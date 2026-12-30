@@ -57,15 +57,29 @@ public final class GunTuning {
     public static final int SLOW_HIT_STOP_TICKS = 2;
     /** Modifier side effects (explosions, chains): no crit, half proc strength, no hit-stop. */
     public static final double SECONDARY_PROC_COEFFICIENT = 0.5;
-    /**
-     * How readily one bullet of a gun sets items off, by build id; 1 for every gun not named here (docs/COMBAT_AND_ITEMS.md §3e).
-     * Every chance of an item is multiplied by it. For a gun whose many small hits would otherwise set off far more than its damage is worth.
-     */
+    /** A gun that lands this many hits a second or fewer, reloads counted, sets items off in full. */
+    public static final double PROC_FULL_HITS_PER_SECOND = 2;
+    /** How steeply a faster gun loses: 1 would give every gun the same number of procs a second, 0 would take nothing. */
+    public static final double PROC_CURVE = 0.75;
+    public static final double PROC_LEAST = 0.25;
+    /** A build that should not follow the rule, by build id. Empty: the rule has held for every gun so far. */
     private static final java.util.Map<String, Double> PROC_COEFFICIENTS = java.util.Map.of();
 
-    public static double procCoefficient(net.minecraft.world.item.ItemStack gun) {
+    /**
+     * How readily one hit of a gun sets items off (docs/COMBAT_AND_ITEMS.md §3e). Every chance of an item is multiplied by it.
+     * From how many hits a second the gun lands over a whole magazine and its reload, because most of what items set off is
+     * worth the same whether a small hit or a big one started it. A slow gun keeps 1.
+     *
+     * @param pellets per pull of the trigger
+     */
+    public static double procCoefficient(net.minecraft.world.item.ItemStack gun, int fireDelayTicks, double pellets, int magazine, int reloadTicks) {
         String id = gun == null || gun.isEmpty() ? null : GunBuilds.buildId(gun);
-        return id == null ? 1.0 : PROC_COEFFICIENTS.getOrDefault(id, 1.0);
+        Double named = id == null ? null : PROC_COEFFICIENTS.get(id);
+        if (named != null) return named;
+        int shots = Math.max(1, magazine);
+        double ticks = shots * (double) Math.max(1, fireDelayTicks) + Math.max(0, reloadTicks);
+        double hits = shots * Math.max(1, pellets) * 20 / ticks;
+        return hits <= PROC_FULL_HITS_PER_SECOND ? 1 : Math.max(PROC_LEAST, Math.pow(PROC_FULL_HITS_PER_SECOND / hits, PROC_CURVE));
     }
 
     // --- Aim ------------------------------------------------------------------------------------------

@@ -123,8 +123,8 @@ public final class ItemTuning {
     // Lucky Seed: what a point of luck does is combat/Luck.
     public static final double SEED_LUCK = 1;
     // Bleeding, from the Memory Leak and the Segfault: 8 damage a bleed, and they add up.
-    public static final double BLEED_PER_SECOND = 2;
-    public static final int BLEED_SECONDS = 4;
+    public static final double BLEED_PER_SECOND = 1.6;
+    public static final int BLEED_SECONDS = 5;
     public static final double LEAK_CHANCE = 0.15;
     public static final double CONFIDENCE_CRIT = 0.10;
     // Positive Feedback: attack speed for each crit in a row, so many times over, for so long after the last.

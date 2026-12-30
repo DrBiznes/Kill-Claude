@@ -1057,7 +1057,11 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 - **A hit remembers what led to it** (`DamageEvent.chain`), which is how nothing is set off twice. Kills are the exception on purpose: Cascading Failure and Orphan Process start a new chain with every enemy that falls, or a room would not clear itself.
 - **Statuses are one list** (`combat/status/Status`): bleed, burn, cold, mark, shock. `Statuses` puts them on, counts them, and tells whoever listens. A new one is one more line there, and Bug Report counts it without being told: shock and frost came that way (§3f).
 - **A weaker fire on a stronger one burns as the stronger.** Before, the first fire kept its strength whatever came after.
-- **Every weapon can have its own proc coefficient.** Spells and melee moves had one; guns now do too (`GunTuning.PROC_COEFFICIENTS`, by build). All guns are still at 1, so nothing plays differently yet: which gun gets less is a question for the item design.
+- **Every weapon has its own proc coefficient,** and every chance of an item is multiplied by it. Spells and melee moves have one each. **A gun's comes from how fast it lands hits** (`GunTuning.procCoefficient`; **Decided**, james, 2026-12-29: "we can slow down bleed a bit on these super fast and fast guns", after a bleed build on a machine gun was "too strong and fast"; the numbers are Claude's and no person has played them). Most of what items set off is worth the same whether a small hit or a big one started it, so a gun of many small hits got several times as much from every item.
+  - **The rule:** hits a second over a whole magazine and its reload, pellets counted, modifiers included. At 2 a second or fewer the gun keeps 1. Above, it is (2 ÷ hits a second) to the power 0.75, never below 0.25. A faster gun still sets off more in a second, only no longer in step with its speed.
+  - **What that gives:** Revolver, Flintlock, Musket, Arquebus 1 · Clockwork Rifle 0.77 · Six Shooter 0.71 · Token Stream 0.41 · Blunderbuss about 0.35 a pellet. In procs a second with everything hitting: Musket 0.3, Revolver 1.2, Six Shooter and Clockwork Rifle 2.2, Token Stream 2.7 (it was 6.7).
+  - **A build that should not follow the rule** gets a number by hand in `GunTuning.PROC_COEFFICIENTS`. None does yet.
+- **A bleed is 8 damage over 5 seconds** (it was over 4, same decision): the same wound, a fifth slower.
 
 ### 3f. Items 2.0: the new items
 

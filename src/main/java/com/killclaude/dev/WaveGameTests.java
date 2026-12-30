@@ -34,6 +34,26 @@ public final class WaveGameTests {
         return DamageEvent.of(s.player, target, HAND, DamageEvent.Kind.RANGED, amount).noCrit();
     }
 
+    /** A slow gun sets items off in full; a fast one less with every hit, and still more often in a second. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "wave_guns")
+    public static void fastGunsSetOffLess(GameTestHelper helper) {
+        var none = net.minecraft.world.item.ItemStack.EMPTY;
+        double revolver = com.killclaude.combat.gun.GunTuning.procCoefficient(none, 10, 1, 6, 40);
+        double musket = com.killclaude.combat.gun.GunTuning.procCoefficient(none, 1, 1, 1, 60);
+        double sixShooter = com.killclaude.combat.gun.GunTuning.procCoefficient(none, 3, 1, 6, 20);
+        double stream = com.killclaude.combat.gun.GunTuning.procCoefficient(none, 2, 1, 30, 30);
+        double blunderbuss = com.killclaude.combat.gun.GunTuning.procCoefficient(none, 5, 8, 2, 30);
+        if (revolver != 1 || musket != 1) helper.fail("a slow gun lost: revolver " + revolver + ", musket " + musket);
+        if (!(stream < sixShooter && sixShooter < 1)) helper.fail("faster should lose more: six shooter " + sixShooter + ", stream " + stream);
+        if (Math.abs(stream - 0.405) > 0.01) helper.fail("the Token Stream: " + stream);
+        // Hits a second times the coefficient: the fast gun still sets off more, only no longer five times as much.
+        double slow = 6 * 20.0 / 100 * revolver, fast = 30 * 20.0 / 90 * stream;
+        if (!(fast > slow && fast < slow * 3)) helper.fail("procs a second: revolver " + slow + ", stream " + fast);
+        if (blunderbuss < com.killclaude.combat.gun.GunTuning.PROC_LEAST) helper.fail("below the floor: " + blunderbuss);
+        helper.succeed();
+    }
+
     /** A shocked enemy passes a quarter on to one other, and with the Load Balancer to three, each harder than the last. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "wave_shock", timeoutTicks = 200)

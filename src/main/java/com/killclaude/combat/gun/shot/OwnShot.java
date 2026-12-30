@@ -36,6 +36,12 @@ public abstract class OwnShot extends Entity {
     /** The gun as it was when it fired, so that its version counts whatever the hand does since. */
     protected ItemStack gun = ItemStack.EMPTY;
     protected double damage;
+    /** How readily its hits set items off, from the gun that fired it (GunTuning.procCoefficient). */
+    private double proc = 1;
+
+    public final void proc(double coefficient) {
+        this.proc = coefficient;
+    }
 
     protected OwnShot(EntityType<? extends OwnShot> type, Level level) {
         super(type, level);
@@ -106,7 +112,7 @@ public abstract class OwnShot extends Entity {
 
     /** The shot itself: it can crit and sets off items like a bullet. */
     protected final void hit(ServerPlayer owner, LivingEntity target, double amount, Vec3 push, int hitStop) {
-        Combat.api().damage(event(owner, target, DamageEvent.Kind.RANGED, amount).knockback(push).hitStop(hitStop));
+        Combat.api().damage(event(owner, target, DamageEvent.Kind.RANGED, amount).knockback(push).hitStop(hitStop).proc(proc, 0));
     }
 
     /** What else it hurts: no crit, items answer half as often, as for the blast of any other gun. */

@@ -105,6 +105,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 3 | An enemy, a boss, a final boss and a branch are each one entry in a list (BOSSES §1a). Fights that ask for tags, and casts, go to the enemy thread | New enemies, final bosses |
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
+   | 6 | **An item is one definition** (**Decided**, james, 2026-12-29: part of 0.3.0, finished early, "before any more items or weapons are added to the game"). Its tier, stacking, numbers, the numbers its text shows, its hit tags, what it hooks into, its worn place and its effect sit in one entry, where today they are spread over `Passive`, `ItemTuning`, `Procs`, `Wave`, `Wave2`, the lang file and the worn files. All 86 items move over with no change in play; the game tests must pass unchanged. Weapons get the same where it is cheap | **Any new item or weapon** |
 
 2. **Playtest stats,** being built (thread "Record playtest stats and logs"; **Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
 
