@@ -60,10 +60,10 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     /** What it wears: 0 is nothing, 1 the first of all {@link Clothes}. */
     private static final EntityDataAccessor<Byte> HAT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SCARF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
     /** How long until F works again, in ticks, and how long that wait was at its start. For the face beside the hotbar. */
     private static final EntityDataAccessor<Integer> WAIT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WAIT_OF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
@@ -151,9 +151,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         builder.define(SKIN, (byte) 0);
         builder.define(HAT, (byte) 0);
         builder.define(SCARF, (byte) 0);
+        builder.define(HELD, ItemStack.EMPTY);
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
-        builder.define(HELD, ItemStack.EMPTY);
         builder.define(WAIT, 0);
         builder.define(WAIT_OF, 0);
     }
@@ -180,9 +180,13 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return false;
     }
 
-    /** What it shows in its box. Nothing, since a Carry throws things instead of keeping them. */
+    /** What floats over it: what a Lost Subagent has for you, or wants. Nothing over your own. */
     public ItemStack held() {
         return entityData.get(HELD);
+    }
+
+    void showHeld(ItemStack stack) {
+        entityData.set(HELD, stack);
     }
 
     private void mode(Mode mode) {

@@ -1,4 +1,4 @@
-"""The Subagents, the pets of the ranch (docs/SUBAGENTS.md): one model that carries the gear of all eight kinds, and a texture for each skin.
+"""The Subagents, the pets of the ranch (docs/SUBAGENTS.md): one model that carries the gear of all nine kinds, and a texture for each skin.
 
     python3 art/scripts/subagents.py      needs Pillow
 
@@ -88,6 +88,9 @@ def subagent(skin='clay'):
       Cube((-2,14,-1),(4,3,3),'purple'),Cube((0,17,0),(3,2,2),'purple'))
     B.append(Bone('gear_wizard_2','arm_right',(6,6,0),[Cube((7,1,-1),(1,13,1),'plank'),Cube((6,14,-2),(3,3,3),'blue')]))
     G('medic','body',(0,10,0),Cube((-4,10,-2),(8,3,6),'paper',{'north':heart}),Cube((5,2,1),(2,3,3),'paper'))
+    # A looking glass on a stalk. Last, so that nobody else's place on the texture moves.
+    G('search','body',(0,10,0),Cube((-1,10,-1),(2,4,2),'plank'),Cube((-4,14,-1),(8,1,2),'yellow'),Cube((-4,19,-1),(8,1,2),'yellow'),
+      Cube((-4,15,-1),(1,4,2),'yellow'),Cube((3,15,-1),(1,4,2),'yellow'),Cube((-3,15,0),(6,4,0),'blue'))
     return B
 
 # ---- Animations. The rig is what hops and sits, the body what leans. --------------------------------------------------

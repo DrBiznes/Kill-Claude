@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * What one kind does when its owner presses F (docs/SUBAGENTS.md §2): once, and then a wait. One object for each body, so it may remember
- * things. Server only. A kind without one is still as it was before 2.0, and F is not its key.
+ * things. Server only.
  */
 interface Ability {
     /** How long until it can be used again, in ticks. */

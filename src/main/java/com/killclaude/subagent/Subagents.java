@@ -3,7 +3,6 @@ package com.killclaude.subagent;
 import com.killclaude.KcIds;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
-import com.killclaude.items.ItemKind;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.save.SavePart;
@@ -18,7 +17,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -41,15 +39,8 @@ public final class Subagents {
         final SubagentKind kind;
         SubagentSkin skin;
         Outfit wears = Outfit.NONE;
-        float health = SubagentTuning.HEALTH;
-        boolean down;
         /** How long until F works again, in ticks, and how long that wait was when it began. */
         int wait, waitOf;
-        /** What a Carry has. It counts for nothing until it is taken back. */
-        ItemStack held = ItemStack.EMPTY;
-        /** What it had when the run began. Nothing comes into a run, and nothing out of it. */
-        private ItemStack outside = ItemStack.EMPTY;
-        private boolean inRun;
         /** What it shows off with, or null. */
         @Nullable String trick;
         @Nullable SubagentEntity body;
@@ -66,18 +57,18 @@ public final class Subagents {
     }
 
     private static final Map<UUID, Pet> WITH = new HashMap<>();
-    /** What Carry held when the run was left. Its owner gets it with the rest of their pack. */
+    /**
+     * What a Carry of 0.2.3 or before held in a run that was saved: it kept things then. Its owner gets it back when the run
+     * goes on.
+     */
     private static final Map<UUID, ItemStack> WAITING = new HashMap<>();
     private static boolean hushed;
 
     static void init(IEventBus bus) {
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
-        // Before a run or anything else looks at the pack for the last time.
-        bus.addListener(EventPriority.HIGHEST, (PlayerEvent.PlayerLoggedOutEvent event) -> {
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             Pet pet = WITH.get(event.getEntity().getUUID());
-            if (pet == null || !(event.getEntity() instanceof ServerPlayer player)) return;
-            giveBack(player, pet);
-            away(pet);
+            if (pet != null) away(pet);
         });
         // F is Minecraft's key for swapping hands. With a Subagent that is equipment it is the key for that, so we add none of our own
         // (docs/SUBAGENTS.md §3). Before PackRules, which only says that there is nothing to swap in a run.
@@ -130,7 +121,6 @@ public final class Subagents {
         sendHome(player);
         Pet pet = new Pet(kind, skin);
         pet.wears = wears;
-        pet.inRun = inRun(player);
         WITH.put(player.getUUID(), pet);
         if (player.isAlive() && !player.isSpectator()) arrive(player, pet, from == null ? SubagentEntity.beside(player) : from);
         say(player, pet, "hello");
@@ -139,19 +129,18 @@ public final class Subagents {
     public static void sendHome(ServerPlayer player) {
         Pet pet = WITH.remove(player.getUUID());
         if (pet == null) return;
-        giveBack(player, pet);
         away(pet);
     }
 
     /**
-     * F, or the playground's button: the one that is along does its one thing, if it is equipment, in a fight and ready.
+     * F, or the playground's button: the one that is along does its one thing, if it is ready and there is something to do.
      *
      * @return whether the key was this one's, also when it only shook its head. False leaves F to Minecraft.
      */
     public static boolean use(ServerPlayer player) {
         Pet pet = of(player);
         SubagentEntity body = body(player);
-        if (pet == null || body == null || !pet.kind.flies() || Ranch.at(player)) return false;
+        if (pet == null || body == null || Ranch.at(player)) return false;
         if (body.using()) return true;
         if (pet.wait > 0) {
             body.no();
@@ -186,14 +175,6 @@ public final class Subagents {
         return pet == null ? 0 : pet.wait;
     }
 
-    /** For tests and the playground: the last hit of ten. */
-    public static void knockOut(ServerPlayer player) {
-        Pet pet = of(player);
-        if (pet == null || pet.body == null) return;
-        pet.health = SubagentTuning.HIT;
-        pet.body.wound();
-    }
-
     /** What it does when there is something to be glad about, from now on. It does it once to show. */
     static void trick(ServerPlayer player, @Nullable String trick) {
         Pet pet = of(player);
@@ -203,7 +184,7 @@ public final class Subagents {
     }
 
     private static void showOff(Pet pet) {
-        if (pet.trick != null && !pet.down && pet.body != null && !pet.body.isRemoved() && (pet.body.mode() == SubagentEntity.Mode.WALK || pet.body.mode() == SubagentEntity.Mode.FLY && !pet.body.using())) pet.body.play(pet.trick);
+        if (pet.trick != null && pet.body != null && !pet.body.isRemoved() && (pet.body.mode() == SubagentEntity.Mode.WALK || pet.body.mode() == SubagentEntity.Mode.FLY && !pet.body.using())) pet.body.play(pet.trick);
     }
 
     static void paint(ServerPlayer player, SubagentSkin skin) {
@@ -254,12 +235,6 @@ public final class Subagents {
                 away(pet);
                 continue;
             }
-            if (inRun(owner) != pet.inRun) {
-                pet.inRun = !pet.inRun;
-                if (pet.inRun) pet.outside = pet.held;
-                hold(pet, pet.inRun ? ItemStack.EMPTY : pet.outside);
-                if (!pet.inRun) pet.outside = ItemStack.EMPTY;
-            }
             boolean here = owner.isAlive() && !owner.isSpectator() && CombatZones.isCombatZone(owner);
             if (pet.body != null && (!here || pet.body.isRemoved() || pet.body.level() != owner.level() || pet.body.owner() != owner)) away(pet);
             if (here && pet.body == null) arrive(owner, pet, SubagentEntity.beside(owner));
@@ -270,44 +245,9 @@ public final class Subagents {
         }
     }
 
-    // ---- What Carry holds ------------------------------------------------------------------------------
+    // ---- What an old Carry held -----------------------------------------------------------------------
 
-    private static void hold(Pet pet, ItemStack stack) {
-        pet.held = stack;
-        if (pet.body != null) pet.body.showHeld(stack);
-    }
-
-    private static void giveBack(ServerPlayer player, Pet pet) {
-        if (pet.held.isEmpty()) return;
-        ItemStack back = pet.held;
-        hold(pet, ItemStack.EMPTY);
-        player.getInventory().placeItemBackInInventory(back);
-    }
-
-    /** What is in the hand and what is in the box change places. */
-    static void swap(ServerPlayer player, Pet pet) {
-        ItemStack hand = player.getMainHandItem();
-        if (hand.isEmpty() && pet.held.isEmpty()) {
-            tell(player, Component.translatable("killclaude.subagent.carry.empty"));
-            return;
-        }
-        // Wool and cards are nobody's to put away, and some things never leave whoever has them.
-        if (!hand.isEmpty() && (ItemKind.of(hand) == ItemKind.OTHER || hand.getItem() instanceof ItemKind.Bound)) {
-            tell(player, Component.translatable("killclaude.subagent.carry.no", hand.getHoverName()));
-            return;
-        }
-        ItemStack back = pet.held;
-        hold(pet, hand.copy());
-        player.setItemInHand(InteractionHand.MAIN_HAND, back);
-        tell(player, pet.held.isEmpty() ? Component.translatable("killclaude.subagent.carry.back", back.getHoverName())
-                : Component.translatable("killclaude.subagent.carry.has", pet.held.getHoverName()));
-        if (pet.body != null) {
-            pet.body.play("give");
-            pet.body.chirp(back.isEmpty() ? 1.4f : 1.7f);
-        }
-    }
-
-    /** What is in the boxes, in a run's save. */
+    /** What is still owed, in a run's save. */
     private static final class InTheBox implements SavePart {
         @Override
         public String id() {
@@ -316,12 +256,8 @@ public final class Subagents {
 
         @Override
         public CompoundTag save(HolderLookup.Provider registries) {
-            Map<UUID, ItemStack> all = new HashMap<>(WAITING);
-            WITH.forEach((id, pet) -> {
-                if (pet.inRun && !pet.held.isEmpty()) all.put(id, pet.held);
-            });
             ListTag list = new ListTag();
-            all.forEach((id, stack) -> {
+            WAITING.forEach((id, stack) -> {
                 CompoundTag one = new CompoundTag();
                 one.putUUID("Player", id);
                 one.put("Item", stack.save(registries));
@@ -354,7 +290,7 @@ public final class Subagents {
         hushed = quiet;
     }
 
-    /** One of its few lines, over the hotbar: {@code hello}, {@code down}, {@code up} or {@code home}. */
+    /** One of its few lines, over the hotbar: {@code hello} or {@code home}. */
     static void say(ServerPlayer owner, Pet pet, String line) {
         if (!hushed) tell(owner, Component.translatable("killclaude.subagent.says", pet.title(), Component.translatable("killclaude.subagent.line." + line)));
     }

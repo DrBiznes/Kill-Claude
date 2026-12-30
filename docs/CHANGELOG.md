@@ -19,7 +19,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.4
-- **Subagents are equipment:** the Scout flies beside you and fires a burst at your crosshair on F. The other kinds follow.
+
+- **Subagents are equipment:** yours flies beside you and uses its ability on F.
+- **Search:** a new Subagent that puts chests and shrines on the map.
+- The Site Map item is gone.
 
 ## 0.2.3
 **Saves and starting**

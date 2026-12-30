@@ -44,6 +44,6 @@ final class AbilityHud {
                     pet -> pet.owner() == game.player && !(pet instanceof RanchPet));
             mine = near.isEmpty() ? null : near.get(0);
         }
-        return mine != null && mine.equipment() && mine.mode() == SubagentEntity.Mode.FLY ? mine : null;
+        return mine != null && mine.mode() == SubagentEntity.Mode.FLY ? mine : null;
     }
 }

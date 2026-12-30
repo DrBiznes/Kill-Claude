@@ -2,10 +2,10 @@
 
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 
-**2.0 is the plan on this page, and none of it is built.** **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
+**This page is the plan for 2.0.** The abilities are built (§7, steps 1 to 3); finding and the ranch are not yet. **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-**In the game today** is 1.0 (§9): pets that do a job by themselves. Its ranch, skins, clothes, errands, book and finding stay and are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+The ranch, skins, clothes, errands, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 
@@ -33,7 +33,7 @@ Each kind is one ability. **The pet does it,** with its own animation and its ge
 | **Carry** | Lifts the loose thing your crosshair is on, or the nearest, and throws it where you look | From the pet, aimed | 20 s | A Sable body within 12 blocks, thrown hard (`physics`, GAME_DESIGN §1b). With nothing to lift it throws itself: 20 damage |
 | **Search** | Finds what is left to take: chests you haven't opened and shrines nobody has used show on the locator bar and the maps, hidden ones too | By itself: it flies up, turns once and comes back | 60 s | The nearest three, for the whole party, until each is opened or used. Calling it again adds the next three |
 
-- **Search takes over the Site Map** (**Decided**, james, 2026-12-30: "remove our passive item that reveals chests and shrines on the map and move it to one of our new sub agents"). The passive item goes when Search is built (§7). It is the one kind that wins no fight, so taking it is a choice: loot for the party, or a hit on F. Its name and numbers are **Claude's call**.
+- **Search takes over the Site Map** (**Decided**, james, 2026-12-30: "remove our passive item that reveals chests and shrines on the map and move it to one of our new sub agents"). The passive item is gone. It is the one kind that wins no fight, so taking it is a choice: loot for the party, or a hit on F. Its name and numbers are **Claude's call**.
 - **Its hits count as yours** (**Decided**, james, 2026-12-27): you are the attacker in the damage pipeline, so your passive items work on them. What needs a certain weapon in your hand doesn't.
 - **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it.
 - **Two of the same kind in a party** each have their own wait.
@@ -60,7 +60,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **At the ranch they walk,** as built: the meadow, the toys and the greeting are where walking has room.
 - **It is in nobody's way:** no shot, sword, door or pressure plate notices it, it pushes nothing, and nothing hurts it.
 - **A few short lines**, over the hotbar. They can be hushed.
-- **Animations:** each kind gets `ability`, and all get `fly` and `ready`, in `art/scripts/subagents.py`. The effect of each ability is its own: particles, a sound in `KcSounds`, and for the Rocket its rocket.
+- **Animations:** all have `fly`, `ready` and `no`, and each ability plays one of the others, in `art/scripts/subagents.py`. The effect of each ability is its own: particles, a sound in `KcSounds`, and for the Rocket its rocket.
 
 ## 4. Finding one
 
@@ -151,8 +151,9 @@ Each step is a pull request that works alone and has a button on the playground'
 
 1. **The key and one ability:** F in a run, the Scout's burst, the face beside the hotbar, flying round you like a drone, `fly`, `ready` and `ability`. This is the slice james plays first. If the key is not fun here, the rest waits.
    **Built, awaiting playtest** (0.2.4). A kind is 2.0 once it has an `Ability` in `SubagentKind`: then it flies (`SubagentEntity#soar`), and F is its key (`Subagents#use`, from the swap of hands). The Scout's is `ScoutBurst`, its animation `burst`. The face is `client/AbilityHud`. Playground, board SUBAGENTS: **Call Scout**, **Small fight**, then F, or **Use it** and **Ready again**. Test: `scoutBursts`. Game tests have run it. **No client and no person has seen it fly, the face or the animations.**
-2. **The other seven abilities, and Search,** the ninth kind: a bone `gear_search`, its faces in the album, and the Site Map taken out of `Passive`, the chests and COMBAT §3's table. `run/Locator` keeps the marks and learns to show them to a party.
-3. **The old usage goes** (§9): the eight jobs, health and being knocked out. What a Carry still holds is put into its owner's pack when the save is loaded.
+2. **The other seven abilities, and Search,** the ninth kind.
+   **Built, awaiting playtest** (0.2.4): one class for each (`FetchSweep`, `CarryThrow`, `DistractWave`, `TorchRing`, `RocketBarrage`, `WizardSpell`, `MedicHeal`, `SearchPing`). The Site Map is gone; `SiteLoot#find` keeps what was found, as run facts. Playground: a **Call** button for each, then F. Game tests cover Fetch, Carry throwing itself, Distract, Scout, Torch, Rocket, Wizard and Medic. **Not covered:** Search (it needs a run), Carry lifting a loose body, and anything a client draws.
+3. **The old usage goes.** **Built** (0.2.4): no more jobs, health or being knocked out. What a Carry of an earlier version held in a saved run is put back into its owner's pack when the run goes on.
 4. **Finding:** the Tutorial's Scout, the kind shown at once, taking the found one, the new rates, no super rare.
 5. **The ranch:** the dummy, the book's ability page, the fourth step of the first visit, calls in the record. HUD_AND_UI §2m loses its gold edge for a super rare kind.
 6. **Items for it** (§2a), if james says yes to them.
@@ -174,14 +175,8 @@ Each step is a pull request that works alone and has a button on the playground'
 
 He learns who called which kind and what it did, as a `Happening`. That is enough for him to talk about it. Cards for later, each to be written in AI_DIRECTOR when it is built: he calls one by its name tag, he gives it a task of his own so that its wait is longer once, he takes it and the party gets it back in a short side room. None of them takes it away for good.
 
-## 9. What is in the game today (1.0), until §7 replaces it
+## 9. What is still as in 1.0, until §7 replaces it
 
-So that nobody reads the code against the plan above. `SubagentTuning` has the numbers.
-
-- **The Scout is 2.0 already** (§7, step 1). All below is about the other seven.
-- **The pet works by itself.** Fetch brings Tokens, bullets and food. Carry holds one thing out of your hand (save part `subagents`). Distract makes one enemy look. Torch, Rocket and Wizard shoot. Medic heals the most hurt.
-- **Scout, Torch, Rocket, Wizard and Medic are super rare:** one find in ten, certain after twelve without.
-- **It has 10 hearts,** loses one to any hit that touches it, and sits knocked out until the fight is won (`Fights`).
+- **Scout, Torch, Rocket, Wizard and Medic are still super rare:** one find in ten, certain after twelve without (`SubagentKind#rare`). Search is not.
 - **A find is one layer in three,** and its kind shows only at the ranch.
-- **It walks behind you** in a run, climbs onto your shoulder when you are off the ground or ride something, and pops to your side when it is stuck.
-- **F does nothing in a run** for whoever has one of these seven along.
+- **At the ranch they walk,** and climb onto your shoulder when you are off the ground.

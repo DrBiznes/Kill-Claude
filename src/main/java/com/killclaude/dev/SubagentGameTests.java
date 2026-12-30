@@ -16,8 +16,8 @@ import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.items.ItemKind;
 import com.killclaude.items.ItemModule;
-import com.killclaude.subagent.DistractJob;
 import com.killclaude.meta.Profiles;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Ranch;
@@ -34,7 +34,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -64,7 +63,7 @@ public final class SubagentGameTests {
         player.setOnGround(true);
     }
 
-    /** It walks after its owner, no attack of theirs can hit it, and it goes when they go. */
+    /** It keeps up with its owner, no attack of theirs can hit it, and it goes when they go. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 140)
     public static void subagentFollows(GameTestHelper helper) {
@@ -82,7 +81,7 @@ public final class SubagentGameTests {
         });
         helper.runAtTickTime(5, () -> put(player, level, base, 12));
         helper.runAtTickTime(70, () -> {
-            check(helper, !pet.isRemoved() && pet.distanceTo(player) < SubagentTuning.FOLLOW_FROM + 0.5 && farthest[0] > 8, "still " + pet.distanceTo(player) + " away, was " + farthest[0]);
+            check(helper, !pet.isRemoved() && pet.distanceTo(player) < 6 && farthest[0] > 8, "still " + pet.distanceTo(player) + " away, was " + farthest[0]);
             // The next one takes its place.
             Subagents.call(player, SubagentKind.SCOUT, SubagentSkin.CLAY);
             check(helper, pet.isRemoved(), "two at once");
@@ -94,9 +93,9 @@ public final class SubagentGameTests {
         });
     }
 
-    /** Tokens and bread from far off end up at its owner's feet. A weapon, and what somebody threw away, stay where they are. */
+    /** F sends it through the room: Tokens and bread from far off come to its owner, with a few bullets. A weapon, and what somebody threw away, stay. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 260)
+    @GameTest(template = "empty", batch = BATCH + "_fetch", timeoutTicks = 260)
     public static void fetchBrings(GameTestHelper helper) {
         ServerLevel level = arena(helper);
         BlockPos base = floor(helper, new BlockPos(-16, 86, -10));
@@ -108,10 +107,13 @@ public final class SubagentGameTests {
         Vec3 bladeAt = blade.position();
         Subagents.call(player, SubagentKind.FETCH, SubagentSkin.CLAY);
         helper.onEachTick(() -> player.setOnGround(true));
+        helper.runAtTickTime(20, () -> check(helper, Subagents.use(player) && Subagents.waits(player) == SubagentTuning.FETCH_WAIT, "F did nothing"));
         helper.runAtTickTime(220, () -> {
-            check(helper, coin.isRemoved() || coin.distanceTo(player) < 6, "the Tokens are " + coin.distanceTo(player) + " away");
-            check(helper, bread.isRemoved() || bread.distanceTo(player) < 2.5, "the bread is " + bread.distanceTo(player) + " away");
+            check(helper, coin.isRemoved() || coin.distanceTo(player) < 3, "the Tokens are " + coin.distanceTo(player) + " away");
+            check(helper, bread.isRemoved() || bread.distanceTo(player) < 3, "the bread is " + bread.distanceTo(player) + " away");
             check(helper, blade.position().distanceTo(bladeAt) < 1 && thrown.distanceTo(player) > 8, "it moved what it should leave");
+            int bullets = player.getInventory().items.stream().filter(stack -> ItemKind.of(stack) == ItemKind.AMMO).mapToInt(ItemStack::getCount).sum();
+            check(helper, bullets == SubagentTuning.FETCH_BULLETS, "it brought " + bullets + " bullets");
             for (Entity e : List.of(coin, bread, blade, thrown)) e.discard();
             leave(player);
             helper.succeed();
@@ -138,17 +140,9 @@ public final class SubagentGameTests {
         Subagents.call(player, SubagentKind.SCOUT, SubagentSkin.GOLD);
         SubagentEntity pet = Subagents.body(player);
         check(helper, !Subagents.use(player) || Subagents.waits(player) == 0, "it began with nobody to shoot at");
-        LivingEntity target = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 9)));
-        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
-        target.setHealth(500);
-        int[] hits = {0};
-        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
-            if (ctx.owner() == player && ctx.other() == target) hits[0]++;
-        });
-        helper.onEachTick(() -> {
-            player.setOnGround(true);
-            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
-        });
+        LivingEntity target = sturdy(level, base, 9);
+        int[] hits = hits(player, target);
+        helper.onEachTick(() -> aim(player, target));
         helper.runAtTickTime(40, () -> {
             check(helper, pet.mode() == SubagentEntity.Mode.FLY && pet.getY() > player.getY() + 1 && pet.distanceTo(player) < 6, "it doesn't fly beside its owner: " + pet.mode() + ", " + pet.position());
             check(helper, target.getHealth() == 500, "it shot by itself");
@@ -169,85 +163,125 @@ public final class SubagentGameTests {
         });
     }
 
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH + "_torch", timeoutTicks = 160)
-    public static void torchBurns(GameTestHelper helper) {
-        strength(helper, SubagentKind.TORCH, new BlockPos(-16, 94, -10), 7, 5, 2.2, 5, 15);
-    }
-
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH + "_rocket", timeoutTicks = 320)
-    public static void rocketHomes(GameTestHelper helper) {
-        strength(helper, SubagentKind.ROCKET, new BlockPos(-16, 94, -10), 12, 12, 2, 5, 3);
-    }
-
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH + "_wizard", timeoutTicks = 320)
-    public static void wizardCasts(GameTestHelper helper) {
-        strength(helper, SubagentKind.WIZARD, new BlockPos(-16, 94, -10), 9, 12, 1.2, 3.5, 2);
-    }
-
-    /** Lets one work on a Token that stands still, and checks what it does a second and that the hits are its owner's. */
-    private static void strength(GameTestHelper helper, SubagentKind kind, BlockPos at, int away, int seconds, double least, double most, int leastHits) {
-        ServerLevel level = arena(helper);
-        BlockPos base = floor(helper, at);
-        ServerPlayer player = owner(helper, base);
+    /** A Token that stands still and takes a lot. */
+    private static LivingEntity sturdy(ServerLevel level, BlockPos base, int away) {
         LivingEntity target = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, away)));
         target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
         target.setHealth(500);
-        // A few lucky hits would change the number, and a test that fails leaves its player standing in the next ones.
-        Combat.api().stats(player).setModifier(KcIds.id("test_no_crit"), Stat.CRIT_CHANCE, StatSheet.Op.MULTIPLY, 0);
+        return target;
+    }
+
+    private static int[] hits(ServerPlayer player, LivingEntity target) {
         int[] hits = {0};
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (ctx.owner() == player && ctx.other() == target) hits[0]++;
         });
+        return hits;
+    }
+
+    private static void aim(ServerPlayer player, LivingEntity target) {
+        player.setOnGround(true);
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+    }
+
+    /** One F, at a Token that stands still: what it takes off it in all, and that the hits are its owner's. */
+    private static void strength(GameTestHelper helper, SubagentKind kind, int away, int after, double least, double most) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 94, -10));
+        ServerPlayer player = owner(helper, base);
+        // A few lucky hits would change the number.
+        Combat.api().stats(player).setModifier(KcIds.id("test_no_crit"), Stat.CRIT_CHANCE, StatSheet.Op.MULTIPLY, 0);
+        LivingEntity target = sturdy(level, base, away);
+        int[] hits = hits(player, target);
         Subagents.call(player, kind, SubagentSkin.GOLD);
-        helper.onEachTick(() -> player.setOnGround(true));
-        float[] before = {0};
-        helper.runAtTickTime(40, () -> before[0] = target.getHealth());
-        helper.runAtTickTime(40 + seconds * 20, () -> {
-            double each = (before[0] - target.getHealth()) / seconds;
-            KillClaude.LOGGER.info("[subagents] {}: {} a second, {} hits by its owner", kind, each, hits[0]);
-            check(helper, each > least && each < most, kind + " does " + each + " a second");
-            check(helper, hits[0] >= leastHits, "only " + hits[0] + " hits counted as its owner's");
+        helper.onEachTick(() -> aim(player, target));
+        helper.runAtTickTime(30, () -> {
+            check(helper, target.getHealth() == 500, kind + " began by itself");
+            check(helper, Subagents.use(player) && Subagents.waits(player) > 0, "F did nothing");
+        });
+        helper.runAtTickTime(30 + after, () -> {
+            double dealt = 500 - target.getHealth();
+            KillClaude.LOGGER.info("[subagents] {}: {} in {} hits by its owner", kind, dealt, hits[0]);
+            check(helper, dealt > least && dealt < most, kind + " did " + dealt);
+            check(helper, hits[0] > 0, "no hit counted as its owner's");
             target.discard();
             leave(player);
             helper.succeed();
         });
     }
 
-    /** Half a heart, while there is a fight and its owner is badly hurt, and not a second one right after. */
+    /** 15 when the ring lights, then 1 four times a second. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH + "_medic", timeoutTicks = 200)
-    public static void medicHeals(GameTestHelper helper) {
+    @GameTest(template = "empty", batch = BATCH + "_torch", timeoutTicks = 200)
+    public static void torchBurns(GameTestHelper helper) {
+        strength(helper, SubagentKind.TORCH, 2, SubagentTuning.TORCH_TICKS + 40, 30, 45);
+    }
+
+    /** All four at the one enemy there is. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_rocket", timeoutTicks = 200)
+    public static void rocketHomes(GameTestHelper helper) {
+        strength(helper, SubagentKind.ROCKET, 10, 120, SubagentTuning.ROCKET_DAMAGE * 3 - 1, SubagentTuning.ROCKET_DAMAGE * 5);
+    }
+
+    /** With nothing loose to lift, Carry throws itself. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_carry", timeoutTicks = 200)
+    public static void carryThrowsItself(GameTestHelper helper) {
+        strength(helper, SubagentKind.CARRY, 8, 60, SubagentTuning.CARRY_SELF_DAMAGE - 1, SubagentTuning.CARRY_SELF_DAMAGE * 1.3);
+    }
+
+    /** Frost round its owner first, lightning the next time. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_wizard", timeoutTicks = 160)
+    public static void wizardCasts(GameTestHelper helper) {
         ServerLevel level = arena(helper);
         BlockPos base = floor(helper, new BlockPos(-16, 94, -10));
         ServerPlayer player = owner(helper, base);
-        player.setHealth(6);
-        float[] last = {6};
-        int[] healed = {0, 0};
-        Subagents.call(player, SubagentKind.MEDIC, SubagentSkin.PAPER);
-        boolean[] fight = {false};
-        helper.onEachTick(() -> {
-            player.setOnGround(true);
-            if (player.getHealth() > last[0]) healed[fight[0] ? 1 : 0]++;
-            player.setHealth(6);
-            last[0] = player.getHealth();
+        Combat.api().stats(player).setModifier(KcIds.id("test_no_crit"), Stat.CRIT_CHANCE, StatSheet.Op.MULTIPLY, 0);
+        LivingEntity target = sturdy(level, base, 4);
+        Subagents.call(player, SubagentKind.WIZARD, SubagentSkin.GOLD);
+        helper.onEachTick(() -> aim(player, target));
+        helper.runAtTickTime(30, () -> check(helper, Subagents.use(player), "F did nothing"));
+        helper.runAtTickTime(70, () -> {
+            double frost = 500 - target.getHealth();
+            check(helper, Math.abs(frost - SubagentTuning.WIZARD_FROST_DAMAGE) < 3, "the frost did " + frost);
+            target.setHealth(500);
+            Subagents.ready(player);
+            check(helper, Subagents.use(player), "no second spell");
         });
-        Vec3 there = Vec3.atBottomCenterOf(base.offset(0, 1, 9));
-        helper.runAtTickTime(40, () -> {
-            fight[0] = true;
-            ArenaSpawner.spawnAt(level, KcIds.TOKEN, there);
-        });
-        helper.runAtTickTime(180, () -> {
-            check(helper, healed[0] == 0 && healed[1] == 1, "healed " + healed[0] + " times without a fight and " + healed[1] + " times in 7 s of one");
-            level.getEntitiesOfClass(KcEnemyEntity.class, new AABB(base).inflate(16)).forEach(Entity::discard);
+        helper.runAtTickTime(110, () -> {
+            double lightning = 500 - target.getHealth();
+            check(helper, Math.abs(lightning - SubagentTuning.WIZARD_DAMAGE) < 6, "the lightning did " + lightning);
+            target.discard();
             leave(player);
             helper.succeed();
         });
     }
 
-    /** An enemy that is after a player stands and looks at the flags, and goes on afterwards. */
+    /** Three hearts for a hurt owner. With nobody hurt F costs nothing. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_medic", timeoutTicks = 100)
+    public static void medicHeals(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 94, -10));
+        ServerPlayer player = owner(helper, base);
+        Subagents.call(player, SubagentKind.MEDIC, SubagentSkin.PAPER);
+        helper.onEachTick(() -> player.setOnGround(true));
+        helper.runAtTickTime(20, () -> {
+            check(helper, Subagents.use(player) && Subagents.waits(player) == 0, "it healed somebody who was whole");
+            player.setHealth(6);
+            check(helper, Subagents.use(player) && Subagents.waits(player) == SubagentTuning.MEDIC_WAIT, "F did nothing");
+        });
+        helper.runAtTickTime(20 + SubagentTuning.DART_TICKS + 4, () -> {
+            double healed = player.getHealth() - 6;
+            check(helper, healed > SubagentTuning.MEDIC_HEALS - 1 && healed < SubagentTuning.MEDIC_HEALS + 2, "healed " + healed);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** An enemy that is after a player stands and looks at the flags. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH + "_wave", timeoutTicks = 200)
     public static void distractWaves(GameTestHelper helper) {
@@ -257,7 +291,6 @@ public final class SubagentGameTests {
         Vec3 there = Vec3.atBottomCenterOf(base.offset(3, 1, 8));
         ArenaSpawner.spawnAt(level, KcIds.TOKEN, there);
         KcEnemyEntity enemy = level.getEntitiesOfClass(KcEnemyEntity.class, new AABB(there, there).inflate(3)).getFirst();
-        DistractJob.ready(level);
         Subagents.call(player, SubagentKind.DISTRACT, SubagentSkin.CLAY);
         SubagentEntity pet = Subagents.body(player);
         int[] looked = {0, 0};
@@ -271,6 +304,7 @@ public final class SubagentGameTests {
             looked[1] = Math.max(looked[1], looked[0]);
             was[0] = enemy.position();
         });
+        helper.runAtTickTime(40, () -> check(helper, Subagents.use(player) && Subagents.waits(player) == SubagentTuning.DISTRACT_WAIT, "F did nothing, the Token is " + enemy.getEnemyState()));
         helper.runAtTickTime(160, () -> {
             KillClaude.LOGGER.info("[subagents] distract: the Token stood and looked for {} ticks", looked[1]);
             check(helper, looked[1] >= SubagentTuning.DISTRACT_TICKS - 8, "it looked for " + looked[1] + " ticks, now it is " + enemy.getEnemyState() + " after " + enemy.huntedPlayer() + ", " + enemy.distanceTo(pet) + " away");
@@ -278,71 +312,6 @@ public final class SubagentGameTests {
             leave(player);
             helper.succeed();
         });
-    }
-
-    /** Knocked out it sits there while an enemy is near and awake. Then it gets up, whole again. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH + "_rest", timeoutTicks = 260)
-    public static void subagentGetsUp(GameTestHelper helper) {
-        ServerLevel level = arena(helper);
-        BlockPos base = floor(helper, new BlockPos(-16, 110, -10));
-        ServerPlayer player = owner(helper, base);
-        Subagents.call(player, SubagentKind.CARRY, SubagentSkin.CLAY);
-        SubagentEntity pet = Subagents.body(player);
-        pet.wound();
-        pet.wound();
-        check(helper, pet.getHealth() == SubagentTuning.HEALTH - SubagentTuning.HIT, "two hits at once took it to " + pet.getHealth());
-        helper.onEachTick(() -> {
-            player.setOnGround(true);
-            player.setHealth(player.getMaxHealth());
-        });
-        Vec3 there = Vec3.atBottomCenterOf(base.offset(0, 1, 9));
-        ArenaSpawner.spawnAt(level, KcIds.CURSOR, there);
-        KcEnemyEntity enemy = level.getEntitiesOfClass(KcEnemyEntity.class, new AABB(there, there).inflate(3)).getFirst();
-        helper.runAtTickTime(40, () -> {
-            Subagents.knockOut(player);
-            check(helper, pet.mode() == SubagentEntity.Mode.DOWN && pet.isAlive(), "the last hit left it " + pet.mode());
-        });
-        helper.runAtTickTime(130, () -> {
-            check(helper, pet.mode() == SubagentEntity.Mode.DOWN, "it got up in the middle of the fight");
-            enemy.discard();
-        });
-        helper.runAtTickTime(130 + SubagentTuning.REST_TICKS + 25, () -> {
-            check(helper, pet.mode() == SubagentEntity.Mode.WALK && pet.getHealth() == SubagentTuning.HEALTH, "after the fight it is " + pet.mode() + " with " + pet.getHealth());
-            leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** One thing goes into the box and comes back, whether it is asked for, sent home or its owner leaves. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
-    public static void carryHolds(GameTestHelper helper) {
-        BlockPos base = floor(helper, new BlockPos(-16, 118, -10));
-        ServerPlayer player = owner(helper, base);
-        ItemStack blade = new ItemStack(KitRegistry.BLADE.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, blade.copy());
-        Subagents.call(player, SubagentKind.CARRY, SubagentSkin.CLAY);
-        SubagentEntity pet = Subagents.body(player);
-        pet.interact(player, InteractionHand.MAIN_HAND);
-        check(helper, player.getInventory().isEmpty() && ItemStack.matches(pet.held(), blade), "it holds " + pet.held());
-        pet.interact(player, InteractionHand.MAIN_HAND);
-        check(helper, pet.held().isEmpty() && ItemStack.matches(player.getMainHandItem(), blade), "back in the hand: " + player.getMainHandItem());
-        pet.interact(player, InteractionHand.MAIN_HAND);
-        Subagents.sendHome(player);
-        check(helper, player.getInventory().countItem(blade.getItem()) == 1, "sent home, it kept the blade");
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-        Subagents.call(player, SubagentKind.CARRY, SubagentSkin.CLAY);
-        pet = Subagents.body(player);
-        pet.interact(player, InteractionHand.MAIN_HAND);
-        check(helper, pet.held().isEmpty(), "it took something it shouldn't");
-        player.getInventory().clearContent();
-        player.setItemInHand(InteractionHand.MAIN_HAND, blade.copy());
-        pet.interact(player, InteractionHand.MAIN_HAND);
-        leave(player);
-        check(helper, player.getInventory().countItem(blade.getItem()) == 1, "its owner left without the blade");
-        Subagents.sendHome(player);
-        helper.succeed();
     }
 
     /** Whoever had one along finds it at their side when they come back, in its paint. */

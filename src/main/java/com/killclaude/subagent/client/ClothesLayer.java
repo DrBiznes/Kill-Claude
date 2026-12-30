@@ -49,6 +49,7 @@ final class ClothesLayer extends GeoRenderLayer<SubagentEntity> {
             case SCOUT -> 15;
             case ROCKET -> 16;
             case CARRY -> 17;
+            case SEARCH -> 20;
         };
     }
 }

@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Calls each Subagent and gives it something to do. It then goes along everywhere, so the other boards and a run can be tried with it. */
+/** Calls each Subagent and gives it something to use F on. The Search finds nothing here: it needs a run. It then goes along everywhere, so the other boards and a run can be tried with it. */
 @PlaygroundStation
 public final class SubagentStation extends BasicStation {
     private static final int WIDTH = 25, HEIGHT = 8, DEPTH = 28, SHOW_Z = 5;
@@ -54,18 +54,13 @@ public final class SubagentStation extends BasicStation {
                 StationButton.action("things", "Drop things", "for Fetch", this::things),
                 StationButton.action("fight", "Small fight", "4 enemies", this::fight),
                 StationButton.action("clear", "End the fight", "", player -> clear(player.serverLevel())),
-                StationButton.action("knock", "Knock it out", "until it's won", Subagents::knockOut),
+                StationButton.action("hurt", "Hurt me", "for Medic", player -> player.setHealth(player.getMaxHealth() / 2)),
                 StationButton.toggle("hush", "Its lines", () -> Subagents.hushed() ? "hushed" : "on", player -> Subagents.hush(!Subagents.hushed()))));
         return out;
     }
 
     private static StationButton call(SubagentKind kind) {
-        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "",
-                player -> {
-                    Subagents.call(player, kind, skin);
-                    DistractJob.ready(player.level());
-                    MedicJob.ready(player.level());
-                });
+        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "", player -> Subagents.call(player, kind, skin));
     }
 
     private Vec3 spot(double x, double z) {
@@ -94,7 +89,6 @@ public final class SubagentStation extends BasicStation {
         into(player);
         ResourceLocation[] who = {KcIds.TOKEN, KcIds.TOKEN, KcIds.CURSOR, KcIds.TOKEN};
         for (int i = 0; i < who.length; i++) ArenaSpawner.spawnAt(player.serverLevel(), who[i], spot(5 + i * 5, 23));
-        DistractJob.ready(player.level());
     }
 
     private void clear(ServerLevel level) {
