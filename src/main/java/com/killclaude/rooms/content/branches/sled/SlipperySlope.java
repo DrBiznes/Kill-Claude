@@ -108,6 +108,9 @@ public final class SlipperySlope {
         site.link(-4, HAT, 3, (int) end.x, BELLY, (int) end.z + 5);
         VoidCourse.Leg leg = leg();
         site.onSetup.add(live -> live.play(new Slope(live, leg)));
+        site.hints(ID)
+                .step("belly", live -> !live.isCleared("belly"))
+                .step("wool", live -> true);
         site.camera("top", -6, HAT + 6, 14, on.x + 12, HAT - 4, on.z - 10)
                 .camera("man", 75, 120, 120, 0, 90, 0)
                 .camera("back", -90, 60, -110, 0, 95, 0)

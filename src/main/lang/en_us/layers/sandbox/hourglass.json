@@ -10,5 +10,18 @@
   "killclaude.sign.sand_ring.3": "sand runs out gets stuck.",
   "killclaude.hourglass.fight": "The floor comes and goes in here. Low wheels fill it, high ones empty it.",
   "killclaude.hourglass.figure": "That stone fellow stands right on the ring. Hit a high wheel and see where he goes.",
-  "killclaude.hourglass.stuck": "Stuck in the neck! That opened the way out. Fill the glass and walk up."
+  "killclaude.hourglass.stuck": "Stuck in the neck! That opened the way out. Fill the glass and walk up.",
+  "killclaude.hint.hourglass.low.goal": "win the fight in the lower glass",
+  "killclaude.hint.hourglass.low.1": "Start in the well. The sand does the carrying if you ask it with a wheel.",
+  "killclaude.hint.hourglass.low.2": "Stand on the sand and hit the wheel to ride down. At the bottom, hit the other wheel to ride back up into the glass.",
+  "killclaude.hint.hourglass.low.3": "In the fight, hit a low wheel on the wall to fill the sand and a high one to empty it. Beat every wave.",
+  "killclaude.hint.hourglass.figure.goal": "find the way into the upper glass",
+  "killclaude.hint.hourglass.figure.1": "That stone fellow is standing right on the ring. The ring is right over the neck.",
+  "killclaude.hint.hourglass.figure.2": "Hit a wheel and let all the sand run out from under him. He gets stuck, and the door up high opens.",
+  "killclaude.hint.hourglass.boss.goal": "beat The Egg Timer",
+  "killclaude.hint.hourglass.boss.1": "Fill the glass, walk out and take the stairs round the outside. It's too fat for the neck, just saying.",
+  "killclaude.hint.hourglass.boss.2": "Get it standing on the ring in the middle, then hit a wheel. It sticks in the neck and you can hit it.",
+  "killclaude.hint.hourglass.wool.goal": "take the wool by the top glass",
+  "killclaude.hint.hourglass.wool.1": "Ding! You can take all the time you need now.",
+  "killclaude.hint.hourglass.wool.2": "Go through the south door of the upper glass, take the wool and ride the line down toward the monument."
 }

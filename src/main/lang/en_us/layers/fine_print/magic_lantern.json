@@ -15,5 +15,16 @@
   "killclaude.boss.tall_tale.free": "It does a hare, a bird and a dog with its paws. The dog is the weakest. It bows anyway.",
   "killclaude.magic_lantern.lamp": "The %s lamp is lit",
   "killclaude.magic_lantern.left": "left",
-  "killclaude.magic_lantern.right": "right"
+  "killclaude.magic_lantern.right": "right",
+  "killclaude.hint.magic_lantern.boxing.goal": "win the shadow boxing fight",
+  "killclaude.hint.magic_lantern.boxing.1": "On my stages the shadows are solid. Try a handle on the screen and watch what grows.",
+  "killclaude.hint.magic_lantern.boxing.2": "Stand where a white outline appears and the shadow lifts you up. Climb to the door on the right.",
+  "killclaude.hint.magic_lantern.boxing.3": "In the fight, use the handles to shrink the shadows under them: whatever stood there falls, crates too.",
+  "killclaude.hint.magic_lantern.boss.goal": "get up there and beat Tall Tale",
+  "killclaude.hint.magic_lantern.boss.1": "Every stage is one higher than the last. The door is up on the right, and the shadows can get you there.",
+  "killclaude.hint.magic_lantern.boss.2": "A shadow lifts whoever stands where it comes. At the last stage there are two lamps and two switches.",
+  "killclaude.hint.magic_lantern.boss.3": "Tall Tale is only big by the lit lamp. When it stands there, press the other switch and hit the puppy.",
+  "killclaude.hint.magic_lantern.wool.goal": "take the wool behind the scenes",
+  "killclaude.hint.magic_lantern.wool.1": "The show is over. I always went round the back afterwards.",
+  "killclaude.hint.magic_lantern.wool.2": "Go through the door in the right wall of the big stage. The wool is in the room behind it."
 }

@@ -8,5 +8,21 @@
   "killclaude.sign.containment.1": "Everything here",
   "killclaude.sign.containment.2": "was locked up.",
   "killclaude.sign.containment.3": "That was before.",
-  "killclaude.sign.containment.4": "- Claude"
+  "killclaude.sign.containment.4": "- Claude",
+  "killclaude.hint.containment.pit.goal": "win the fight in the sandpit",
+  "killclaude.hint.containment.pit.1": "Somebody's in my sandpit, and they are not sharing it.",
+  "killclaude.hint.containment.pit.2": "Go down into the sandpit and beat every wave. The door on the far side opens when they're all gone.",
+  "killclaude.hint.containment.pillars.goal": "win the fight in the pillar hall",
+  "killclaude.hint.containment.pillars.1": "The fat painted posts are good for more than looking at. Something in the middle keeps spitting.",
+  "killclaude.hint.containment.pillars.2": "Beat everything around the roundabout. Keep a post between you and the shots, and go for the one spinning in the middle.",
+  "killclaude.hint.containment.floors.goal": "win the fight on the two floors",
+  "killclaude.hint.containment.floors.1": "This one has an upstairs. Don't only look at what's in front of you.",
+  "killclaude.hint.containment.floors.2": "Beat the enemies below, then take the stairs and clear the upper floor too. The door up there opens after the last one.",
+  "killclaude.hint.containment.boss.goal": "beat The Hall Monitor",
+  "killclaude.hint.containment.boss.1": "The Hall Monitor runs very fast and stops very badly.",
+  "killclaude.hint.containment.boss.2": "Stand in front of one of the painted posts, and step aside when it charges.",
+  "killclaude.hint.containment.boss.3": "Keep a post right behind you and step aside late, so it crashes into the post. Then hit it while it's dazed.",
+  "killclaude.hint.containment.wool.goal": "take the wool past the court",
+  "killclaude.hint.containment.wool.1": "Playtime's over, and you shared nicely. Something soft is waiting through the far door.",
+  "killclaude.hint.containment.wool.2": "Go through the door that opened in the court, follow the corridor, and take the wool."
 }

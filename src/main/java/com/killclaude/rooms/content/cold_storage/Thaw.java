@@ -118,6 +118,15 @@ public final class Thaw {
             Halls.mouth(s, 0, FEET, m[0], m[1] == 0 ? Direction.SOUTH : Direction.NORTH);
         }
 
+        site.hints(ID)
+                .step("weight", live -> !live.facts().has(ID, "r1"))
+                .step("barrels", live -> !live.facts().has(ID, "r2"))
+                .step("shaft", live -> !live.facts().has(ID, "r3"))
+                .step("pond", live -> !live.isCleared("thaw_pond"))
+                .step("pools", live -> !live.facts().has(ID, "r5"))
+                .step("boss", live -> !live.isCleared("boiler"))
+                .step("wool", live -> true);
+
         site.camera("r1", -8, 6, 21, 0, 1, 40)
                 .camera("r2", -8, 6, 61, 0, 2, 80)
                 .camera("r3", -8, 7, 103, 0, 2, 122)

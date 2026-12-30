@@ -113,6 +113,13 @@ public final class Heist {
         });
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("cars", -14, 10, 16, 0, 3, 44).camera("inside", 0, 3, 22, 0, 2, 36).camera("flats", -14, 9, 60, 0, 2, 90)
                 .camera("dining", 0, 4, 106, 0, 2, 132).camera("van", -14, 10, 150, 0, 2, 180).camera("wool", 6, 5, 206, -2, 2, 215);
+        site.hints(ID)
+                .step("cars", live -> !live.isCleared("cars"))
+                .step("flats", live -> !live.isCleared("flats"))
+                .step("dining", live -> !live.isCleared("dining"))
+                .step("crane", live -> !live.facts().has("crane", "fed"))
+                .step("boss", live -> !live.isCleared("van"))
+                .step("wool", live -> true);
         return site;
     }
 

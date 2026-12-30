@@ -272,7 +272,9 @@ site.hints(ID)                                                    // the branch'
 - The game test `directorHintsAreWritten` reads every step of every level and fails on a missing or overlong goal or hint.
 - **Look at them:** playground, HUD, **Goal lines** shows each written goal under the minimap, one a press.
 
-**Have them:** The Clock Tower, The Playhouse, The Buried Pyramid, Garbage Collection, The Toy Chest, The Lighthouse, The Snow Globe, The Ice Hotel. **Still to write:** every other branch, combat ones included, and the rounds of a boss. Without a list Claude falls back on the branch's one sentence, and the HUD says *Get the wool in* and the branch's name.
+**Have them:** every branch of The Terraces, The Sandbox, Cold Storage and Fine Print, and Last Call, Short Fuse and The Heist on The Frontier. **Without:** Derby and Few Shot (they stand in the open with no box of their own, so their goal would show all over the main area), the generated combat sets, the rounds of a boss, and The Cache, which goes in 0.2.2. Without a list Claude falls back on the branch's one sentence, and the HUD says *Get the wool in* and the branch's name.
+
+**Coarse on purpose:** a step can only be as fine as what the branch remembers. Magic Lantern keeps its cards and lamp in memory only, so its climb is one step with the boss; the sled rides have no step of their own; a page of Page Turner counts when somebody walks out of it. A fight that shuts no door (Moving Parts, the lower Drop Tower, Line of Sight's mast) stays the goal until it is won or a later fight starts. **No person has played any of these with the line on, and the hints were written from the code.**
 
 ## 4a. Zelda progression (the core puzzle philosophy)
 

@@ -10,5 +10,21 @@
   "killclaude.sign.moving_parts.1": "Platforms leave",
   "killclaude.sign.moving_parts.2": "on time.",
   "killclaude.sign.moving_parts.3": "They don't wait.",
-  "killclaude.sign.moving_parts.4": "- Claude"
+  "killclaude.sign.moving_parts.4": "- Claude",
+  "killclaude.hint.moving_parts.disc.goal": "win the fight on the turntable",
+  "killclaude.hint.moving_parts.disc.1": "All aboard! Things here move on their own. Wait for them, and they'll take you where you're going.",
+  "killclaude.hint.moving_parts.disc.2": "Ride the shuttle over the first drop, hop onto the big turntable, and beat whoever is riding it with you.",
+  "killclaude.hint.moving_parts.lifts.goal": "win the fight up the first lift",
+  "killclaude.hint.moving_parts.lifts.1": "My three lifts never did agree with each other. Watch one go up and down before you trust it.",
+  "killclaude.hint.moving_parts.lifts.2": "Take the first lift up to the wooden ledge and beat the enemies who come for you there.",
+  "killclaude.hint.moving_parts.shaft.goal": "win the fight high in the shaft",
+  "killclaude.hint.moving_parts.shaft.1": "It's a long way up. Every turntable, lift and shuttle in the shaft is a ride, so take them one at a time.",
+  "killclaude.hint.moving_parts.shaft.2": "Climb the steps to the turntable, ride the lift, then the shuttle, and beat the enemies on the platform it brings you to.",
+  "killclaude.hint.moving_parts.boss.goal": "beat The Stationmaster",
+  "killclaude.hint.moving_parts.boss.1": "There's a coupling on the Stationmaster's back. It can't see its own back.",
+  "killclaude.hint.moving_parts.boss.2": "Take a lift up in the engine shed and ride a round deck until you are behind it.",
+  "killclaude.hint.moving_parts.boss.3": "Ride round behind it and hit the coupling. When it whistles it is changing floors, so go to that floor and wait for its back.",
+  "killclaude.hint.moving_parts.wool.goal": "take the wool past the engine shed",
+  "killclaude.hint.moving_parts.wool.1": "The line is running again. There's one last stop beyond the shed.",
+  "killclaude.hint.moving_parts.wool.2": "Go through the west door of the engine shed, follow the corridor, and take the wool."
 }

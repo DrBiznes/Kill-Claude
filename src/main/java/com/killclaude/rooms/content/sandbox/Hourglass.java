@@ -404,6 +404,12 @@ final class Hourglass {
     // ---- What holds for all of it ------------------------------------------------------------------------
 
     private void rules() {
+        site.hints(ID)
+                .step("low", live -> !live.isCleared(LOWER))
+                // A run opened again after the fight finds the figure stuck without the fact, so the boss counts too.
+                .step("figure", live -> !live.facts().has("progress", "hourglass_figure") && !live.isCleared(UPPER))
+                .step("boss", live -> !live.isCleared(UPPER))
+                .step("wool", live -> true);
         List<Site.Spawn> spawns = new ArrayList<>();
         for (int k = 0; k < 8; k++) {
             BlockPos at = around(Math.toRadians(22.5 + k * 45), 11, TOP_FULL);

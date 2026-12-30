@@ -105,6 +105,14 @@ public final class Rink {
             Halls.mouth(s, 0, FEET, m[0], m[1] == 0 ? Direction.SOUTH : Direction.NORTH);
         }
 
+        site.hints(RinkTuning.LEVEL_ID)
+                .step("plates", live -> !live.facts().has("plate", "r1_plate") || !live.facts().has("plate", "r1_plate_2"))
+                .step("practice", live -> !live.isCleared("practice"))
+                .step("bumpers", live -> !live.isCleared("bumpers"))
+                .step("halves", live -> !live.isCleared("two_halves"))
+                .step("boss", live -> !live.isCleared("goalkeeper"))
+                .step("wool", live -> true);
+
         site.camera("lobby", -6, 5, -4, 1, 2, 8)
                 .camera("hire_in", -8, 6, 20, 0, 1, 45)
                 .camera("practice_in", -12, 8, 66, 1, 1, 90)

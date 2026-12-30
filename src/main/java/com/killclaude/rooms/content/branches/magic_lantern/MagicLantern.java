@@ -118,6 +118,10 @@ public final class MagicLantern {
         box(site, s);
         TallStage.build(site, s, BIG);
         outside(s);
+        site.hints(ID)
+                .step("boxing", live -> !live.isCleared("boxing"))
+                .step("boss", live -> !live.isCleared("boss"))
+                .step("wool", live -> true);
 
         // Every stage with a screen is seen from the side. Said again now and then, for whoever comes late.
         List<com.killclaude.camera.SideZone> zones = STAGES.stream().filter(st -> st != BOX).map(st -> Shadows.zone(site, st)).toList();

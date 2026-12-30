@@ -207,6 +207,8 @@ public final class HourglassSand {
         well().put(well().top());
         well().onWheel((player, wheel) -> {});
         stand(-STUCK);
+        // A run left between the fight and the thud comes back with it stuck: the steps should know (Hourglass's hints).
+        live.facts().mark("progress", "hourglass_figure");
         live.openDoor("glass_out");
     }
 

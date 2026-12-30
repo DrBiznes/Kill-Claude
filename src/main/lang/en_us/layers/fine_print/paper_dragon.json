@@ -13,5 +13,22 @@
   "killclaude.boss.paper_dragon.hint3.plain": "The white creases show where the head is going. Get behind the one nearest to there.",
   "killclaude.boss.paper_dragon.round1": "Right in the face! It's only letting half of that fold up now.",
   "killclaude.boss.paper_dragon.round2": "Now it won't lie still. It thinks you won't keep up.",
-  "killclaude.boss.paper_dragon.free": "It says thank you, and would anybody like a ride."
+  "killclaude.boss.paper_dragon.free": "It says thank you, and would anybody like a ride.",
+  "killclaude.hint.paper_dragon.ribs.goal": "win the fight in the ribs",
+  "killclaude.hint.paper_dragon.ribs.1": "Walk up it from the tail. When it breathes out, you want something between you and its head.",
+  "killclaude.hint.paper_dragon.ribs.2": "Stand just behind a raised fold, on the side away from the head. Win the fight and the way on opens.",
+  "killclaude.hint.paper_dragon.heart.goal": "blow all three bellows (%s of 3)",
+  "killclaude.hint.paper_dragon.heart.1": "I hung the bellows up high, where nobody can jump. Something in that room goes up with every breath out.",
+  "killclaude.hint.paper_dragon.heart.2": "Stand on a white crease before it rises, and let the fold carry you up to the ledge with the bellows.",
+  "killclaude.hint.paper_dragon.heart.3": "Ride a fold up to each of the three bellows. The third crease only rises every second breath, so wait for it.",
+  "killclaude.hint.paper_dragon.belly.goal": "win the fight in the belly",
+  "killclaude.hint.paper_dragon.belly.1": "Its breath hurts them as much as you. I would let it do some of the work.",
+  "killclaude.hint.paper_dragon.belly.2": "Hide behind a fold when it breathes out, and mind the loose lanterns: the gust throws them.",
+  "killclaude.hint.paper_dragon.boss.goal": "beat The Paper Dragon",
+  "killclaude.hint.paper_dragon.boss.1": "It can't stand its own breath. Think about who could send it back.",
+  "killclaude.hint.paper_dragon.boss.2": "Folds don't only shelter you. Look at the one nearest its nose.",
+  "killclaude.hint.paper_dragon.boss.3": "When it draws breath, stand behind the fold nearest its nose. Then hit it while it lies there.",
+  "killclaude.hint.paper_dragon.wool.goal": "take the wool in the paper stack",
+  "killclaude.hint.paper_dragon.wool.1": "It said thank you. I think something has opened in the corners of the court.",
+  "killclaude.hint.paper_dragon.wool.2": "Look in the stacks of paper at the corners of the court. One flap has opened on my red wool."
 }
