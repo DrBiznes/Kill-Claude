@@ -3110,7 +3110,7 @@ public final class RunSelfTest {
         check(Math.min(high[1], high[2]) > high[0] + 0.5, "no double jump after a jump off the water: " + java.util.Arrays.toString(high));
     }
 
-    /** Pushes a crate onto the first plate with the same shove a walking player gives it. */
+    /** Pushes a crate onto the first plate with the same shove a walking player gives it, leaves it there and goes through the door it holds open. */
     private static void crate(LiveSite site) {
         act(() -> stand(site, new BlockPos(0, 1, 24)));
         until("the crates", 200, () -> site.bodyId("p1_a") != null);
@@ -3121,9 +3121,13 @@ public final class RunSelfTest {
             Vec3 at = SableBridge.position(site.level, crate), v = SableBridge.velocity(site.level, crate);
             Vec3 way = new Vec3(plate.x - at.x, 0, plate.z - at.z);
             if (way.length() > 0.3 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
-            return site.facts().has("plate", "plate");
+            return site.level.getBlockState(site.site.world(new BlockPos(0, 1, 44))).isAir();
         });
-        log("  a crate holds the plate down");
+        log("  a crate holds the plate down, and the door is open");
+        // The crate stays where it is. Only somebody going through makes the door stay open for good.
+        check(on(() -> !site.facts().has("plate", "plate")), "the first plate is down for good before anyone went through its door");
+        act(() -> stand(site, new BlockPos(0, 1, 45)));
+        until("the door to stay open", 100, () -> site.facts().has("plate", "plate"));
 
         // One on the ferry, over, and see whether it is still aboard.
         act(() -> stand(site, new BlockPos(0, 4, 98)));
