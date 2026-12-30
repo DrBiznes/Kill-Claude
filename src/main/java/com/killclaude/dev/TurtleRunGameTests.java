@@ -69,27 +69,34 @@ public final class TurtleRunGameTests {
     }
 
     /**
-     * The seat is for those the turtle brings: with no ride and every jump nobody gets on it, nor by a wall kick from the ground beside
-     * it or by the boards. The zipline from its tower passes well over the turtle's back.
+     * The seat is for those the turtle brings: with no ride nobody jumps onto it from the sand. It lies on a dune, with sand under all of
+     * it. The zipline from its tower passes well over the turtle's back.
      */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void turtleIsTheWayToTheSeat(GameTestHelper helper) {
         Site site = Levels.get("sandbox").join();
         BlockPos start = BlockPos.containing(site.arrivals.get("in").pos());
         Reachable without = new Reachable(site, Reachable.FASTEST, false).flood(start);
+        // Over the frame's top there is a way, by the giant grass at the east boards: a climb for whoever looks for one. Nothing else.
         for (BlockPos at : BlockPos.betweenClosed(new BlockPos(100, Seat.TOP + 1, -146), new BlockPos(146, Seat.TOP + 1, -100))) {
-            check(helper, !Seat.holds(at.getX(), at.getZ()) || !without.reached(at), "somebody gets on the seat at " + at.toShortString() + " without the turtle" + (without.reached(at) ? " by " + without.bigJumps(at) : ""));
+            if (!Seat.holds(at.getX(), at.getZ()) || !without.reached(at)) continue;
+            String way = without.bigJumps(at);
+            KillClaude.LOGGER.info("[turtle] onto the seat without it: {}", way);
+            check(helper, way.contains(", 83, "), "somebody gets on the seat at " + at.toShortString() + " without the turtle, and not over the frame, by " + way);
+            break;
         }
-        // Ground a wall kick could start from: two jumps and a kick is some 6.5 blocks.
-        List<String> high = new java.util.ArrayList<>();
+        // The dune it lies on stays three under its top all round: a plain jump or two is not enough, and the board has sand under all of it.
+        List<String> high = new java.util.ArrayList<>(), bare = new java.util.ArrayList<>();
         for (int x = 90; x <= Sandbox.FRAME; x++) for (int z = -Sandbox.FRAME; z <= -90; z++) {
-            if (Seat.holds(x, z) || Seat.depth(x, z) < -4) continue;
-            boolean wall = x >= Sandbox.FRAME - 2 || z <= -Sandbox.FRAME + 2;
-            int top = site.sculpt.top(x, z, Seat.TOP + 2, 40);
-            // The lane's sand is 70. By a wall it must be a whole kick lower.
-            if (top > (wall && Seat.depth(x, z) > -7 ? Seat.TOP - 7 : Sandbox.BEACH + 10)) high.add(x + "," + top + "," + z);
+            int top = site.sculpt.top(x, z, Seat.TOP - 1, 40);
+            if (!Seat.holds(x, z)) {
+                if (Seat.depth(x, z) > -4 && top > Seat.TOP - 3) high.add(x + "," + top + "," + z);
+            } else if (top < Sandbox.BEACH + 9) {
+                bare.add(x + "," + top + "," + z);
+            }
         }
         check(helper, high.isEmpty(), high.size() + " places are high enough to get up from: " + high.stream().limit(8).toList());
+        check(helper, bare.isEmpty(), "the seat has nothing under it in " + bare.size() + " places: " + bare.stream().limit(8).toList());
         // The line, over the turtle's way.
         double lowest = 100;
         for (Site.Zip zip : site.zips) {

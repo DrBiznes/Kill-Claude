@@ -118,7 +118,8 @@ The numbers below are Claude's call.
 | Each room cleared | 8 |
 | Each Token stash, down a side route | 15 |
 | **The boss: its bounty** | Whatever is left of the 200 but 10, so at least 35. Paid the moment it falls |
-| The wool | 10. In a branch without a boss, all that is left: at least 45 |
+| The wool | 10. In a branch without a boss, all that is left, at least 45: 150 at the Lighthouse, 137 on Slippery Slope, 123 on Gradient Descent (`Economy.WOOL_NO_BOSS`: the enemies there share only what is left under it) |
+| Coins lying on the way, as on a sled course's ice (`site.lying`) | 1 each. They count towards the 200, with the stashes |
 
 **A branch's boss pays a bounty** (james, 2026-12-30: "figuring out branch boss token drops or rewards", "it should be a big factor including the enemies in a branch"). Until 0.2.2 the end of a branch paid when the
 wool was taken, and a boss gave nothing anybody saw. Now the boss hands over what its branch has left, in gold in the chat with a chime and a burst of sparks: "+93 Tokens: Boss bounty".

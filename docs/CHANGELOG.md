@@ -24,6 +24,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Load Test:** a plate is down only while a crate stays on it. Knock it off and the door shuts, until someone has gone through.
 - **(fix)** Nothing gets under a lift any more: crates no longer jam lifts or the scales.
 - **(fix)** Claude has his eyes again on the main menu and in the hub's screens.
+- **The sand turtle:** a hill in The Sandbox gets up on your first wool, with the big chest on its back. Ride it.
+- **The seat in the corner:** the turtle climbs a dune to it. The Challenge of the Mountain is up there.
+- **The Lighthouse and the sled rides pay most of their Tokens at the wool.** The branch pays what every branch does.
 
 ## 0.2.2
 **Money, chests and rarity**

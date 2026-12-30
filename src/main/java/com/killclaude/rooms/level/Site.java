@@ -430,6 +430,8 @@ public final class Site {
     public @Nullable BlockPos examBell;
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
+    /** Tokens that lie about on the way through this branch, on layer 1, as the coins on a sled course's ice do. They are part of what the branch pays ({@code Economy}). */
+    public int lying;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
     /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
     public final Map<String, Set<Move>> lends = new HashMap<>();

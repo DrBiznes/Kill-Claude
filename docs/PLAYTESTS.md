@@ -81,6 +81,12 @@ The rows of the thread "Cold Storage changes". Liked as it is, so don't change i
 | "its physics shouldnt start until someone gets on the sled right now at the top of the lightouse they are sliding backwards off the lightouse plateau" | An empty sled is held where it was put, at the top and wherever one is brought to somebody, until a player sits on it | **Waiting** |
 | "the boost pads also arent obvious they are confusing they could look like hazards so those should be updated and hazards distinct in all branches that use the sleds" | Speed strips are green with white arrows that run the way they push, was an orange check. A red ring goes with every snowball. One rule for all rides: green helps, red hurts (ROOM_KIT §4j) | **Waiting** |
 | "right at the spawn for cold storage there is a chest location that is intersecting with the house right next to spawn" | Houses keep off every chest's place: the town was built first and the chests cut into it after | **Waiting** |
+## Notes of 2026-12-30, on the sand turtle's branch
+
+| james said | What was done | Now |
+|---|---|---|
+| "the corner of the sandbox with the turtle and shelf looks weird like the sand isnt slopping up to it", "properly slopes up to the corner thing with sand and doesnt have nothing beneath it", "ignore the previous rules you can change the area and move stuff" | The pit under the seat was cut on purpose, so that nobody could jump up. It is gone: the corner is one dune with the seat lying on it, the climb has long dune backs beside it, the frame's raised boards are gone, the tower stands on four legs (sandbox/TURTLE §3) | **Waiting** |
+| "change the reward for the lighthouse and the two sled branches so that you recieve the 200 tokens there too just because theres no boss doesnt mean you shouldnt get 200 tokens for beating the branch and getting the wool" | A branch without a boss still pays 200 in all, and 150 of it at the wool: its enemies pay less, and the coins on a sled course's ice count towards the 200, 1 each (LOOT, "Income"). james: "the boss is the usual pay out system for our branches at the end the big reward", he "just wanted to make sure the player gets rewarded properly"; a first try that paid 200 on top was wrong | **Waiting** |
 
 ## Notes of 2026-12-29, on 0.2.0
 

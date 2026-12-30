@@ -46,7 +46,9 @@ public final class VoidCourse {
     private VoidCourse() {}
 
     static final BlockState LIGHT = Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
-    private static final int SLEDS = 4, COIN = 2;
+    private static final int SLEDS = 4;
+    /** What a coin on the ice pays, on layer 1. */
+    static final int COIN = 1;
 
     /** What something is made of, by how far along or how high it is. */
     interface Paint {
@@ -230,7 +232,7 @@ public final class VoidCourse {
                 coins.remove(id);
                 site.facts().mark("coin", id);
                 site.hide(id);
-                for (ServerPlayer member : site.playersHere()) Tokens.add(member, COIN, "coins");
+                for (ServerPlayer member : site.playersHere()) Tokens.add(member, com.killclaude.director.Economy.pay(COIN, site.run == null ? 1 : site.run.layer()), "coins");
                 site.level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.6f);
             }
         }
