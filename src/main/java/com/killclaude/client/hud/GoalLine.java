@@ -11,7 +11,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 
 /**
- * What to do next, in a line under the minimap (HUD_AND_UI §2o). The words are the pause screen's ({@link RunPanel}): both read
+ * What to do next, in a line under the minimap (HUD_AND_UI §2u). The words are the pause screen's ({@link RunPanel}): both read
  * {@link RunStatusPayload#next}, which the run writes once. It blinks when it changes, so that nobody misses a new errand.
  */
 final class GoalLine {

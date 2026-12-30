@@ -12,7 +12,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What a branch would tell somebody who is stuck in it, step by step (docs/ROOMS_AND_PUZZLES.md §4b). The branch lists its steps in the order
- * they are done, each with a check that it is still to do; the first such step is where the party is. Claude says the hint when he is asked.
+ * they are done, each with a check that it is still to do; the first such step is where the party is. Its goal is on everybody's screen, under
+ * the minimap (docs/HUD_AND_UI.md §2u). Claude says the hint when he is asked.
  *
  * <pre>{@code
  * site.hints(ID)
@@ -21,7 +22,10 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  *
  * <p>The words are {@code killclaude.hint.<place>.<step>.1}, {@code .2} and so on: first a nudge, then plainer, the last one the answer.
- * Somebody who asks again gets the next. At least two, 140 characters at most, {@code %s} for what the step hands over. A game test reads them all.
+ * Somebody who asks again gets the next. At least two, 140 characters at most, {@code %s} for what the step hands over.
+ *
+ * <p>The goal is {@code killclaude.hint.<place>.<step>.goal}: what to do, never how. One for every step, {@link #GOAL_LENGTH} characters at most, without
+ * a capital or a full stop, as the pause screen says it after "Next:". It gets the same {@code %s}. A game test reads them all.
  */
 public final class Hints {
     /**
@@ -45,7 +49,16 @@ public final class Hints {
             int lines = lines();
             return lines == 0 ? null : Component.translatable(key(place, step, Math.clamp(asked, 1, lines)), with).getString();
         }
+
+        /** What this step asks for, for the line under the minimap. Null if nobody wrote it. */
+        public @Nullable Component goal() {
+            String key = goalKey(place, step);
+            return Language.getInstance().has(key) ? Component.translatable(key, with) : null;
+        }
     }
+
+    /** A goal has two rows under the minimap at most. */
+    public static final int GOAL_LENGTH = 34;
 
     private static final Object[] NOTHING = {};
 
@@ -80,6 +93,10 @@ public final class Hints {
 
     public static String key(String place, String step, int nth) {
         return "killclaude.hint." + place + "." + step + "." + nth;
+    }
+
+    public static String goalKey(String place, String step) {
+        return "killclaude.hint." + place + "." + step + ".goal";
     }
 
     public static int lines(String place, String step) {

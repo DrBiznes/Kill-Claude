@@ -238,7 +238,14 @@ How, **Claude's call:**
 5. Ghost players see extra information, so death still contributes.
 6. Co-op puzzles must be solvable solo (Weight Cube or a timer stands in for the second player).
 
-## 4b. Hints
+## 4b. Steps: goals and hints
+
+**A branch lists its steps once, and each step has two kinds of words** (**Claude's call**, 2026-12-29, after playtesters didn't know what a puzzle wanted of them):
+
+| | Says | Who sees it |
+|---|---|---|
+| **The goal** | What to do, never how: *Make the painted hill whole*, *Beat The Prompter* | Everybody, always: the line under the minimap and the pause screen ([HUD_AND_UI.md](HUD_AND_UI.md) §2u) |
+| **The hints** | How, a little plainer each time | Whoever asks Claude |
 
 **Decided** (james, 2026-12-29: The Playhouse's bottom floor "needs a sign or better yet a hint in chat claude can give if you ask for it"). How it is built and worded is Claude's call.
 
@@ -248,7 +255,7 @@ How, **Claude's call:**
 - **With a key** the real Claude gets the written hint on his page and says it in his own words, with the order not to give away more. **Without one** the stand-in says the written line. A grumble that doesn't name him is always answered with the written line, and nothing of it is sent anywhere.
 - In a boss fight the boss's own tip comes first (BOSSES).
 
-**Adding hints to a branch** takes a list and its lines, and nothing in the director's code:
+**Adding steps to a branch** takes a list and its lines, and nothing in the director's or the HUD's code:
 
 ```java
 site.hints(ID)                                                    // the branch's id: this site's own, or a building's
@@ -260,10 +267,12 @@ site.hints(ID)                                                    // the branch'
 
 - Steps stand in the order they are done. A check is only asked once every step before it is done, so it needn't repeat them. Read from `live.facts()` and `live.isCleared`, which a run that is opened again still has.
 - The lines are `killclaude.hint.<branch>.<step>.1`, `.2` and optionally more, in the branch's own lang file. At least two, 140 characters at most, whole sentences, in Claude's voice: he built the place and is fond of it.
-- Hints of a building count inside its box, all others in the whole level. Nothing is said for a branch whose wool is taken.
-- The game test `directorHintsAreWritten` reads every step of every level and fails on a missing or overlong line.
+- The goal is `killclaude.hint.<branch>.<step>.goal`, one for every step. 34 characters at most, no capital at the start and no full stop (the pause screen puts it after *Next:*). It names the thing to get done and leaves the way open: *break the orange floor*, not *drop two anchors on it*. It gets the step's `%s` too: *find the three keys (2 of 3)*. Two steps of one branch never share a goal, or the line wouldn't blink.
+- Steps of a building count inside its box, all others in the whole level. Nothing is said for a branch whose wool is taken.
+- The game test `directorHintsAreWritten` reads every step of every level and fails on a missing or overlong goal or hint.
+- **Look at them:** playground, HUD, **Goal lines** shows each written goal under the minimap, one a press.
 
-**Have them:** The Clock Tower, The Playhouse, The Buried Pyramid, Garbage Collection, The Toy Chest, The Lighthouse, The Snow Globe, The Ice Hotel. **Still to write:** every other puzzle branch. Without a list he falls back on the branch's one sentence, as before.
+**Have them:** The Clock Tower, The Playhouse, The Buried Pyramid, Garbage Collection, The Toy Chest, The Lighthouse, The Snow Globe, The Ice Hotel. **Still to write:** every other branch, combat ones included, and the rounds of a boss. Without a list Claude falls back on the branch's one sentence, and the HUD says *Get the wool in* and the branch's name.
 
 ## 4a. Zelda progression (the core puzzle philosophy)
 

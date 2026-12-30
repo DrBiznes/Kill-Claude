@@ -24,6 +24,7 @@ import com.killclaude.net.RunStatusPayload;
 import com.killclaude.net.SayPayload;
 import com.killclaude.rooms.finale.FinalBosses;
 import com.killclaude.rooms.level.ArrivalSpots;
+import com.killclaude.rooms.level.Hints;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.lift.Lift;
@@ -1677,22 +1678,39 @@ public final class Run {
                     : player.getInventory().contains(stack -> stack.is(Wings.get(id).wool().asItem())) ? RunStatusPayload.Wool.YOURS : RunStatusPayload.Wool.TAKEN;
             branches.add(new RunStatusPayload.Branch(Wings.get(id).title(), wool));
         }
-        return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), RunModifier.ids(progress.modifiers), progress.ticks, branches, Optional.ofNullable(next(player)).map(Component::translatable));
+        return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), RunModifier.ids(progress.modifiers), progress.ticks, branches, Optional.ofNullable(next(player)));
     }
 
-    /** What {@link #goals} says, in words, and one thing only. The pause screen and the line under the minimap both show it. */
-    private @Nullable String next(ServerPlayer player) {
+    /**
+     * What {@link #goals} says, in words, and one thing only. The pause screen and the line under the minimap both show it.
+     * Inside a branch that lists its steps it is the goal of the step the party is at ({@link Hints}).
+     */
+    private @Nullable Component next(ServerPlayer player) {
         LiveSite site = siteOf(player);
-        if (keeperWaits) return "killclaude.pause.next.keeper";
-        if (site == null || examStarted || outcome != null || stage()) return null;
         String next = "killclaude.pause.next.";
-        if (site != hub) return next + (progress.isDone(site.site.id) ? "back" : "wool");
-        if (!progress.held.isEmpty()) return next + "monument";
+        if (keeperWaits) return Component.translatable(next + "keeper");
+        if (site == null || examStarted || outcome != null || stage()) return null;
+        if (site != hub) {
+            if (progress.isDone(site.site.id)) return Component.translatable(next + "back");
+            Component step = stepGoal(site, player);
+            if (step != null) return step;
+            // No steps of its own: at least it says where you are.
+            return dealt.containsValue(site.site.id) ? Component.translatable(next + "wool.in", Wings.get(site.site.id).title()) : Component.translatable(next + "wool");
+        }
+        if (!progress.held.isEmpty()) return Component.translatable(next + "monument");
+        // A branch that is a building in the main area, while they stand in it.
+        Component step = stepGoal(site, player);
+        if (step != null) return step;
         // The first wool on the monument opens it, and nothing else says so.
-        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.site.bigChest != null) return next + "chest";
-        if (progress.placed.size() < WOOLS_NEEDED) return next + (progress.placed.isEmpty() ? "branch" : "another");
+        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.site.bigChest != null) return Component.translatable(next + "chest");
+        if (progress.placed.size() < WOOLS_NEEDED) return Component.translatable(next + (progress.placed.isEmpty() ? "branch" : "another"));
         // Enough for the last fight, and a branch is still to be had.
-        return next + (hub.site.examBell == null ? "exam" : "bell") + (progress.placed.size() < dealt.size() ? ".or_branch" : "");
+        return Component.translatable(next + (hub.site.examBell == null ? "exam" : "bell") + (progress.placed.size() < dealt.size() ? ".or_branch" : ""));
+    }
+
+    private static @Nullable Component stepGoal(LiveSite site, ServerPlayer player) {
+        Hints.Now now = Hints.at(site, player);
+        return now == null ? null : now.goal();
     }
 
     /** The door to a teammate in another part of the layer: their branch's gate, or from inside a branch the nearest way out. Null when one of them is nowhere. */
