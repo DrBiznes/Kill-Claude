@@ -107,7 +107,7 @@ public final class ItemFxClient {
             case FIRE_RING -> add(new Effects.FireRing(floor(p.a(), 5), p.size()));
             case FROST -> add(new Effects.Frost(floor(p.a(), 5), p.size()));
             case SHOCKWAVE -> add(new Effects.Shockwave(p.a(), floor(p.a(), 3), p.size(), p.strength()));
-            case BOLT -> add(new Effects.Bolt(p.a(), p.b(), p.id(), p.other(), p.strength() > 0.5f, item(p.item())));
+            case BOLT -> add(new Effects.Bolt(p.a(), p.b(), p.id(), p.other(), p.strength() > 0.5f, item(p.item()), (int) p.size()));
             case MISSILE -> MISSILES.computeIfAbsent(p.id(), id -> new Effects.Missile(p.a(), p.strength() > 0.5f, launch(p))).move(p.a(), p.b());
             case MISSILE_END -> {
                 MISSILES.remove(p.id());
@@ -133,7 +133,7 @@ public final class ItemFxClient {
                 if (once(p.id(), 1000, 16)) add(new Tiered.Cherry(p.a(), p.id()));
             }
             case SHATTER -> add(new Tiered.Shatter(p.a(), floor(p.a(), 4), p.size()));
-            case SURGE -> add(new Tiered.Surge(p.a(), floor(p.a(), 5), p.size(), p.other()));
+            case SURGE -> add(new Tiered.Surge(p.a(), p.b(), floor(p.a(), 5), p.size(), p.other()));
             case CRATER -> add(new Tiered.Crater(floor(p.a(), 3), p.size()));
             case COLUMN -> add(new Tiered.Column(floor(p.a(), 3)));
             case GHOST -> add(new Tiered.Ghost(p.a(), p.id(), p.other(), p.strength() > 0.5f));
@@ -156,6 +156,7 @@ public final class ItemFxClient {
             }
             case BLOOD_BURST -> add(new Blood.Burst(p.a(), floor(p.a(), 3), p.size()));
             case BLOOD_LINK -> add(new Blood.Link(p.a(), p.b(), p.id()));
+            case SIGN -> sign(p);
         }
     }
 
@@ -177,6 +178,22 @@ public final class ItemFxClient {
         if (last != null && now - last >= 0 && now - last < every) return false;
         SPOTS.put(key, now);
         return true;
+    }
+
+    /** The signs that a fast gun would repeat: at most so often on one target. */
+    private static void sign(ItemFxPayload p) {
+        Passive item = item(p.item());
+        if (item == null) return;
+        int every = switch (item) {
+            case BUG_REPORT, QUICK_DRAW, STACK_TRACE, FIRST_IMPRESSION -> 8;
+            case CHECKSUM_RING, ROUNDING_RING, GRACE_PERIOD, RATE_LIMIT_BRACELET, FIREWALL_BRACELET, BACKOFF_ANKLET, THERMAL_THROTTLE -> 4;
+            default -> 0;
+        };
+        if (every > 0 && !once(p.id(), 2000 + item.ordinal(), every)) return;
+        // Most of what reaches out over the ground is drawn on it.
+        boolean feet = item == Passive.GRADIENT_DESCENT;
+        Effect made = Signs.of(item, p, floor(feet ? p.a().add(0, 0.3, 0) : p.a(), 3));
+        if (made != null) add(made);
     }
 
     private static void spot(int id, @Nullable Passive item, boolean heavy) {

@@ -62,12 +62,12 @@
 
     // A save flag on its pole, strapped to the back and standing over the shoulder.
     items.checkpoint = [
-        box([-0.25, -3, -0.75], [0.25, 5, -0.25], 'G'),
-        box([-0.5, 5, -1], [0.5, 6, 0], 'y'),
-        box([0.25, 2.25, -0.65], [1.75, 4.75, -0.35], 't', {glow: true, art: {sides: ['...', '.T.', 'TTT', '.T.', '...']}}),
-        box([1.75, 2.75, -0.65], [2.75, 4.25, -0.35], 't', glow),
-        box([2.75, 3.25, -0.65], [3.5, 3.75, -0.35], 'd', glow),
-        box([-0.75, -1.5, -0.9], [0.75, -0.5, 0], 'b'),
+        // A little flag planted: thick pole, gold knob, teal pennant.
+        box([-1.75, -2.25, -1.25], [0, -1.5, 0], 'b'),
+        box([-1.25, -1.5, -1], [-0.5, 1.5, -0.25], 'G'),
+        box([-1.4, 1.5, -1.15], [-0.35, 2.25, -0.1], 'y'),
+        box([-0.5, -0.25, -1], [1, 1.5, -0.25], 't', {glow: true, art: {sides: ['...', '.T.', 'TTT']}}),
+        box([1, 0.25, -1], [1.75, 1, -0.25], 't', glow),
     ];
 
     // A test tube that passed: green in the bottom, a green tick before it.
@@ -163,6 +163,11 @@
             return [feather(1.5, 4, 0.5, 1.25, 'w', 22.5), feather(1.5, 3.5, -0.25, 0.5, 'C', 0), feather(1.5, 2.75, -1, -0.25, 'w', -22.5)];
         }),
     ];
+
+    // Thin cards get depth and a painted edge.
+    items.first_impression = window.kcWorn.card(items.first_impression, 2, 'B');
+    items.heap_space = window.kcWorn.card(items.heap_space, 1.7, 'B');
+    items.frost_byte = window.kcWorn.card(items.frost_byte, 2.2, 'x');
 
     window.kcPilot = items;
 })();

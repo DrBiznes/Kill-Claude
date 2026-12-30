@@ -10,6 +10,7 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -87,7 +88,93 @@ public final class ItemFxStation extends BasicStation {
                 StationButton.action("parcel", "Package Manager", "a delivery", ItemFx::parcel),
                 StationButton.action("wound", "Bleed: a wound", "beats and trail", ItemFxStation::bleeding),
                 StationButton.action("segfault", "Segfault spread", "to three others", ItemFxStation::segfault),
-                StationButton.action("spots", "Worn flashes", "of what you carry", ItemFxStation::spots));
+                StationButton.action("spots", "Worn flashes", "of what you carry", ItemFxStation::spots),
+                StationButton.action("ladder_old", "LADDER: older items", "one of each step", ItemFxStation::olderLadder),
+                StationButton.action("backprop", "Backprop", "in, then out", p -> ItemFx.sign(p.serverLevel(), Passive.BACKPROP, ahead(p, 7, 1), ahead(p, 7, 1),
+                        ItemTuning.BACKPROP_RADIUS, 1, -1, 0)),
+                StationButton.action("descent", "Descent sign", "arrows down", p -> sign(p, Passive.GRADIENT_DESCENT, 6, 0, ItemTuning.DESCENT_RADIUS)),
+                StationButton.action("burn_rate", "Burn Rate", "ring of tongues", p -> sign(p, Passive.BURN_RATE, 7, 1, ItemTuning.BURN_RATE_RADIUS)),
+                StationButton.action("breaker", "Circuit Breaker", "fence of current", p -> sign(p, Passive.CIRCUIT_BREAKER, 8, 0.9, ItemTuning.BREAKER_RADIUS)),
+                StationButton.action("impression", "First Impression", "a small stamp", p -> ItemFx.sign(Passive.FIRST_IMPRESSION, dummy(p, 4, 0, 30))),
+                StationButton.action("gaze", "Attention Head", "focusing beam", ItemFxStation::gaze),
+                StationButton.action("trace", "Stack Trace", "error lines", p -> ItemFx.sign(Passive.STACK_TRACE, dummy(p, 4, 0, 30))),
+                StationButton.action("zero", "Zero-Shot", "crosshair", p -> ItemFx.sign(Passive.ZERO_SHOT, dummy(p, 5, 0, 40))),
+                StationButton.action("quick", "Quick Draw", "gold tracer", p -> ItemFx.signFrom(p, Passive.QUICK_DRAW, dummy(p, 8, 0, 30), 1)),
+                StationButton.action("warm", "Warm Cache", "a mote", p -> ItemFx.ownSign(p, Passive.WARM_CACHE, ahead(p, 6, 1), ahead(p, 1.2, 1.2), 1, -1, 0)),
+                StationButton.action("bug", "Bug Report", "circled cross", p -> {
+                    ArmorStand stand = dummy(p, 4, 0, 30);
+                    ItemFx.ownSign(p, Passive.BUG_REPORT, stand.position(), stand.position(), 1, stand.getId(), 0);
+                }),
+                StationButton.action("feedback", "Positive Feedback", "arrows, 1 to 6", p -> {
+                    for (int i = 1; i <= 6; i++) {
+                        int step = i;
+                        DelayedHits.later(i * 8, () -> ItemFx.ownSign(p, Passive.POSITIVE_FEEDBACK, ahead(p, 1.4, 1.2), ahead(p, 1.4, 1.2), 1, -1, step));
+                    }
+                }),
+                StationButton.action("guard_common", "Guard: Common", "thin arc", p -> ItemFx.ownSign(p, Passive.CHECKSUM_RING, p.position(), ahead(p, 6, 1), 0.6, p.getId(), 0)),
+                StationButton.action("guard_uncommon", "Guard: Uncommon", "a pane", p -> ItemFx.ownSign(p, Passive.FIREWALL_BRACELET, p.position(), ahead(p, 6, 1), 0.6, p.getId(), 0)),
+                StationButton.action("balance", "Load Balancer", "thicker each jump", ItemFxStation::balance),
+                StationButton.action("fine", "Fine-Tune", "full strength", p -> {
+                    ArmorStand stand = dummy(p, 4, 0, 30);
+                    ItemFx.ownSign(p, Passive.FINE_TUNE, stand.position().add(0, 1, 0), stand.position(), 1, stand.getId(), 0);
+                }),
+                StationButton.action("hot", "Hot Reload", "arrows chase", p -> ItemFx.sign(Passive.HOT_RELOAD, dummy(p, 4, 0, 30))),
+                StationButton.action("rollback", "Rollback", "runs backwards", p -> sign(p, Passive.ROLLBACK, 6, 0, 0)),
+                StationButton.action("failover", "Failover Necklace", "a dome", p -> ItemFx.sign(Passive.FAILOVER_NECKLACE, dummy(p, 5, 0, 40))),
+                StationButton.action("feeder", "Chain of Thought", "feeder, then chain", ItemFxStation::feeder));
+    }
+
+    private static void sign(ServerPlayer player, Passive item, double far, double up, double size) {
+        ItemFx.sign(player.serverLevel(), item, ahead(player, far, up), ahead(player, far, up), size, 1, -1, 0);
+    }
+
+    /** The same row with items from before 2.0: Stack Trace, Burn Rate, Circuit Breaker, Blast Radius. */
+    private static void olderLadder(ServerPlayer player) {
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90), middle = ahead(player, 11, 1);
+        ArmorStand common = dummy(player, 11, 0, 60);
+        common.teleportTo(middle.x - side.x * 9, player.getY(), middle.z - side.z * 9);
+        ItemFx.sign(Passive.STACK_TRACE, common);
+        Vec3 burn = middle.add(side.scale(-5)), breaker = middle.add(side.scale(0.5));
+        ItemFx.sign(player.serverLevel(), Passive.BURN_RATE, burn, burn, ItemTuning.BURN_RATE_RADIUS, 1, -1, 0);
+        ItemFx.sign(player.serverLevel(), Passive.CIRCUIT_BREAKER, breaker, breaker, ItemTuning.BREAKER_RADIUS, 1, -1, 0);
+        ItemFx.blast(player.serverLevel(), middle.add(side.scale(8)), ItemTuning.BLAST_RADIUS, 0.6);
+    }
+
+    private static void gaze(ServerPlayer player) {
+        ArmorStand stand = dummy(player, 9, 0, 70);
+        DelayedHits.repeat(5, 10, i -> {
+            ItemFx.signFrom(player, Passive.ATTENTION_HEAD, stand, Math.min(1, i / 6.0));
+            return true;
+        });
+    }
+
+    /** Stands in a row, and a bolt that goes down it, thicker each time. */
+    private static List<ArmorStand> row(ServerPlayer player) {
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        List<ArmorStand> row = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            ArmorStand stand = dummy(player, 8 + (i % 2) * 2, 0, 60);
+            stand.teleportTo(stand.getX() + side.x * (i - 2) * 2.5, stand.getY(), stand.getZ() + side.z * (i - 2) * 2.5);
+            row.add(stand);
+        }
+        return row;
+    }
+
+    private static void balance(ServerPlayer player) {
+        List<ArmorStand> row = row(player);
+        for (int i = 0; i + 1 < row.size(); i++) {
+            int jump = i;
+            DelayedHits.later(5 + i * ItemTuning.THOUGHT_DELAY, () -> ItemFx.balancedBolt(player.serverLevel(), row.get(jump), row.get(jump + 1), jump));
+        }
+    }
+
+    private static void feeder(ServerPlayer player) {
+        List<ArmorStand> row = row(player);
+        DelayedHits.later(5, () -> ItemFx.boltFrom(player, Passive.CHAIN_OF_THOUGHT, row.getFirst(), false));
+        for (int i = 0; i + 1 < row.size(); i++) {
+            int jump = i;
+            DelayedHits.later(5 + (i + 1) * ItemTuning.THOUGHT_DELAY, () -> ItemFx.bolt(player.serverLevel(), row.get(jump), row.get(jump + 1)));
+        }
     }
 
     /** One effect of each tier side by side, the Common on the left. */
@@ -143,10 +230,11 @@ public final class ItemFxStation extends BasicStation {
 
     private static void surge(ServerPlayer player) {
         Vec3 at = ahead(player, 9, 1.6);
-        ItemFx.surge(player.serverLevel(), at, ItemTuning.SURGE_RANGE, ItemTuning.SURGE_TICKS);
+        Vec3 cloud = ItemFx.cloudOver(player.serverLevel(), at);
+        ItemFx.surge(player.serverLevel(), at, cloud, ItemTuning.SURGE_RANGE, ItemTuning.SURGE_TICKS);
         ArmorStand stand = dummy(player, 12, 0, ItemTuning.SURGE_TICKS + 10);
         DelayedHits.repeat(ItemTuning.SURGE_EVERY, ItemTuning.SURGE_TICKS / ItemTuning.SURGE_EVERY, i -> {
-            ItemFx.heavyBolt(player.serverLevel(), at.add(0, 2.2, 0), stand);
+            ItemFx.heavyBolt(player.serverLevel(), cloud, stand);
             return true;
         });
     }

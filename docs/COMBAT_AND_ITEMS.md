@@ -976,6 +976,14 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 
 | Effect | Looks like | Tier and who |
 |---|---|---|
+| **Fold back** | Gold streaks are drawn in to the struck enemy, then a gold and a teal wave go out to the reach | Rare: Backprop |
+| **Fence** | A ten-sided fence of current snaps out to the reach, and a second ring follows | Rare: Circuit Breaker |
+| **Beam** | A beam from the eye on you to whom you watch, thicker as it focuses; at full focus a white core and a ring on them | Rare: Attention Head |
+| **Crosshair** | A red reticle closes on the enemy, then flashes | Rare: Zero-Shot |
+| **Tracer** | A gold line from the revolver on you, and a gold diamond where it lands | Rare: Quick Draw |
+| **Backwards spiral** | A spiral runs down over you and closes in a ring | Rare: Rollback |
+| **Dome** | Gold hoops shut round you and pulse once more | Rare: Failover Necklace |
+| **Balanced lightning** | Each jump thicker and more golden than the last, with a bigger flash | Rare: Load Balancer |
 | **Lance** | A gold beam from you to what the last shot struck | Rare: Last Token |
 | **Loop** | A violet ghost that closes in and turns in a circle | Rare: Recursion |
 | **Parcel** | A box drops into your arms and pops in gold | Rare: Package Manager |
@@ -990,8 +998,13 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 | **Jump ring** | Teal rings leave the feet and widen as they drop, to the real radius | Uncommon: Jump Table |
 | **Fire ring**, **Ice shards** | Fire along the ground to the band's radius; ice out of the ground round the one struck | Uncommon: the two bands |
 | **Missile**, **Chain lightning** | A small rocket with a smoke trail; a jagged bolt that follows both ends | Uncommon: Webhook, Chain of Thought, Autocomplete |
-| **Shockwave**, **Payload** | A flash and a teal wave to the real radius; Payload adds white spears to the rim | Uncommon and Rare: Backprop, Gradient Descent; Payload on any blast |
+| **Payload** | White spears to the rim on top of a blast's own | Uncommon: Payload, on any blast |
 | **Heal**, **Gold** | A mote flies to you and breaks into pluses or golden hearts. Only when it gave something | Mark and Sweep, Unit Test, Checkpoint, Heap Space |
+| **Arrows down**, **ring of tongues** | Chevrons driving into a ring at the reach; a thin ring of flame | Uncommon: Gradient Descent, Burn Rate |
+| **Circled cross**, **rising arrows**, **hexagon** | Over the enemy the Bug Report counts against; one arrow by your hands for each step; a hexagon tightening on a fully tuned target | Uncommon: Bug Report, Positive Feedback, Fine-Tune (for you alone) |
+| **Chasing arrows** | Two gold arcs circle you | Uncommon: Hot Reload |
+| **Guard** | A thin arc on the side the hit came from; a pane of hexagons if a bracelet or the anklet helped | For you alone: the items that make a hit on you smaller |
+| **Stamp**, **error lines**, **mote** | One small mark on the enemy; three red lines over a marked one; an orange mote to your hands | Common: First Impression, Stack Trace, Warm Cache |
 | **Ignition** | A few flames up the body, once as it catches | Common: Overheat |
 | **Crackle**, **passed-on lightning** | Arcs over a shocked body; one thin white strand to the next | Shock |
 | **Frost**, **Frozen** | Ice growing up from the feet; a block of ice for the whole freeze | Frost |
@@ -1001,27 +1014,18 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 - **Bleeding is a build and reads as one.** A wound is a red slash across the enemy. Every half second of bleeding pumps drops out of it, more with more wounds; drops fall off it in between, and it
   leaves a trail on the ground that lasts five seconds, denser and bigger the more wounds it has.
 - **Effects come out of the worn model** (james, 2026-12-29: "missiles should come out of the missile launcher ... but not too much"). Single missiles and Autocomplete's shots leave the Webhook's launcher, a salvo Fan-Out's pod; Memory Leak's chip flicks red as it opens a wound;
-  Chain of Thought's and Broadcast Storm's lightning start at their units; and a short flash shows on the bands, the bomb, the lens, the heat sink, the jar, the coil, the jump and landing models and,
+  Chain of Thought's and Broadcast Storm's lightning start at their units; and a short flash shows on the bands, the bomb, the lens, the heat sink, the jar, the coil, the jump and landing models, the older items' own (the eye, the weight, the flame, the switch, the crosshair, the revolver, the red line, the bullet) and,
   while you are low, the handle. Never a standing glow otherwise. The place is read from the item's `worn/` file as it runs (`items/fx/client/WornSpot`): the body's turn, the head's and crouching are
   followed, a swinging arm or leg is not. Your own in first person come from just off the edge of the screen on the item's side.
 - **What lasts is told, not guessed** (`items/fx/AuraWatch`): the server watches whoever gets shock, a chill or a wound (and a player who is low or hanging) and tells everyone near their wounds, chills, freeze and shock as one
   number, when it changes and every half second while it stays. The client forgets it by itself if nothing more comes. Round your own head no crackle or ice is drawn.
 - **A new item gets its hit for free** by having the tag (§3e). One target shows one sort at most every fifth of a second.
 - **Colours:** teal (31, 212, 192) is the player's (§1) and is what neutral effects are; fire is fire-coloured, ice pale blue, so none of it can be taken for an attack.
-- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: those above, and Burn Rate and Circuit Breaker with the older flat ring.
-- **Older signs** (`items/ProcFx`, four teal particles at full light) still draw what is not in the tables: Burn Rate, Circuit Breaker's ring, First Impression, the Attention Head, and the signs below.
-- **Right in front of your own eyes they fade out,** from three blocks to one. What lies at your feet (cloud, dust) fades later, or you would never see your own. Lightning that leaves you begins about two blocks out.
-- **Who sees what.** What hits an enemy is sent to everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight:
-
-| Item | Sign, for you alone |
-|---|---|
-| Anything that made a hit on you smaller (the rings, bracelets, Grace Period, Backoff Anklet) | One piece of shield on the side the hit came from, for all of them together, larger the more they took. From a quarter heart |
-| Positive Feedback | Sparks rise in front of you, more with every step |
-| Warm Cache | A stroke of light from the enemy that fell to your hands |
-| Fine-Tune | Sparks on the enemy once, as it reaches full strength |
-| Bug Report, Heartbeat Pendant | A few sparks |
-
-- **Everyone sees** Zero-Shot's and Quick Draw's hit (a flash and sparks, and for Zero-Shot a small ring and a sound), and a ring over an enemy as Stack Trace marks it.
+- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: those above, Burn Rate and Circuit Breaker among them.
+- **Right in front of your own eyes they fade out,** from three blocks to one. What lies at your feet (cloud, dust) fades later, or you would never see your own.
+- **Who sees what.** What hits an enemy is seen by everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight: the guard,
+  Warm Cache, Fine-Tune, Bug Report, Positive Feedback, the heals and the gold.
+- **Drawn by `items/fx` only.** The four teal particles of `items/ProcFx` are no longer used by any item.
 - **Blast Radius draws its shockwave at most four times a second** (`BLAST_RING_EVERY`).
 - **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, Rollback, Failover's golden hearts).
 - **Try them** in the playground: the page ITEM EFFECTS plays each without a fight.

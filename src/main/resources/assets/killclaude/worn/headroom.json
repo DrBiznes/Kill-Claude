@@ -2,6 +2,6 @@
   "model": "killclaude:worn/headroom",
   "name_lift": 5,
   "places": [
-    {"bone": "head", "at": [0, 8.5, 0]}
+    {"bone": "head", "at": [0, 8.5, 0], "scale": [0.62, 0.62, 0.62]}
   ]
 }

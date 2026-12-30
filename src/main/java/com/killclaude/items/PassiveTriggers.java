@@ -1,5 +1,6 @@
 package com.killclaude.items;
 
+import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi;
 import com.killclaude.combat.CombatApi.TriggerContext;
@@ -53,7 +54,10 @@ final class PassiveTriggers {
             if (ctx.owner() instanceof ServerPlayer player) Defences.roomCleared(player);
         });
         api.registerTrigger(TriggerType.ON_RELOAD, ctx -> {
-            if (ctx.owner() instanceof ServerPlayer player) ProcFeed.show(player, Passive.LAZY_LOADING);
+            if (ctx.owner() instanceof ServerPlayer player) {
+                ProcFeed.show(player, Passive.LAZY_LOADING);
+                ItemFx.spot(player, Passive.LAZY_LOADING);
+            }
         });
         Wave.register();
         Wave2.register();
@@ -83,8 +87,8 @@ final class PassiveTriggers {
             hit.crit = true;
             hit.amount *= 1 + (Passive.ZERO_SHOT.strength(zeroShot) - 1) * ItemTuning.ZERO_SHOT_PER_COPY;
             ProcFeed.show(player, Passive.ZERO_SHOT);
-            ProcFx.strike(player.serverLevel(), target.getBoundingBox().getCenter(), 12);
-            ProcFx.ring(player.serverLevel(), target.getBoundingBox().getCenter(), 0.9);
+            ItemFx.sign(Passive.ZERO_SHOT, target);
+            ItemFx.spot(player, Passive.ZERO_SHOT);
             KitFx.sound(player.serverLevel(), target.getBoundingBox().getCenter(), SoundEvents.TRIDENT_HIT, 0.5f, 1.7f);
         }
 
@@ -98,7 +102,8 @@ final class PassiveTriggers {
         if (s.drawn && quickDraw > 0) {
             hit.amount *= 1 + Passive.QUICK_DRAW.strength(quickDraw) * ItemTuning.QUICK_DRAW_DAMAGE;
             ProcFeed.show(player, Passive.QUICK_DRAW);
-            ProcFx.strike(player.serverLevel(), target.getBoundingBox().getCenter(), 8);
+            ItemFx.signFrom(player, Passive.QUICK_DRAW, target, 1);
+            ItemFx.spot(player, Passive.QUICK_DRAW);
         }
 
         int fineTune = s.counts[Passive.FINE_TUNE.ordinal()];
@@ -114,7 +119,8 @@ final class PassiveTriggers {
             if (s.fineHits >= tuned) ProcFeed.show(player, Passive.FINE_TUNE);
             // Once, as it gets there: a ring that closes on them, for you alone.
             if (s.fineHits == tuned) {
-                ProcFx.own(player, target.getBoundingBox().getCenter(), 8, 0.18);
+                Vec3 middle = target.getBoundingBox().getCenter();
+                ItemFx.ownSign(player, Passive.FINE_TUNE, middle, middle, 1, target.getId(), 0);
                 KitFx.sound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 1.8f);
             }
         }
@@ -153,7 +159,8 @@ final class PassiveTriggers {
         DelayedHits.later(2, () -> {
             if (!player.isAlive() || player.level() != level) return;
             double full = Math.min(1, damage / ItemTuning.BACKPROP_MAX);
-            ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), full);
+            ItemFx.sign(level, Passive.BACKPROP, at, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), full, -1, 0);
+            ItemFx.spot(player, Passive.BACKPROP, true);
             Wave.payloadFx(player, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS));
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * (float) full, 1.5f - 0.5f * (float) full);
             Push.blast(level, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), LooseHits.BACKPROP * full, player);
@@ -221,7 +228,7 @@ final class PassiveTriggers {
         if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) {
             ProcFeed.show(player, Passive.WARM_CACHE);
             // What the kill gives the wand, from where they fell to your hands.
-            ProcFx.ownArc(player, ctx.other().getBoundingBox().getCenter(), Procs.hands(player));
+            ItemFx.ownSign(player, Passive.WARM_CACHE, ctx.other().getBoundingBox().getCenter(), Procs.hands(player), 1, -1, 0);
         }
     }
 
@@ -271,8 +278,8 @@ final class PassiveTriggers {
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
         if (copies == 0 || !Statuses.hold(player, enemy, Status.MARK, ItemTuning.STACK_TRACE_TICKS, copies)) return;
         ProcFeed.show(player, Passive.STACK_TRACE);
-        KitFx.particles(player.serverLevel(), ParticleTypes.CRIT, enemy.getBoundingBox().getCenter(), 6, 0.3, 0.1);
-        ProcFx.ring(player.serverLevel(), enemy.position().add(0, enemy.getBbHeight() + 0.35, 0), 0.45);
+        ItemFx.sign(Passive.STACK_TRACE, enemy);
+        ItemFx.spot(player, Passive.STACK_TRACE);
     }
 
     private static void playerHurt(ServerPlayer player, DamageEvent hit) {
@@ -301,7 +308,9 @@ final class PassiveTriggers {
         // Whatever of theirs made it smaller, one sign for all of it: a piece of shield on the side it came from.
         if (whole > 0 && whole - hit.amount >= ItemTuning.GUARD_SHOWS) {
             Entity from = hit.direct != null ? hit.direct : hit.attacker;
-            ProcFx.ownGuard(player, from == null ? null : from.getBoundingBox().getCenter(), (whole - hit.amount) / whole);
+            Vec3 side = from == null ? player.position().add(player.getLookAngle().scale(3)) : from.getBoundingBox().getCenter();
+            boolean uncommon = s.counts[Passive.FIREWALL_BRACELET.ordinal()] > 0 && hit.direct instanceof KcEnemyProjectile || s.counts[Passive.BACKOFF_ANKLET.ordinal()] > 0;
+            ItemFx.ownSign(player, uncommon ? Passive.FIREWALL_BRACELET : Passive.CHECKSUM_RING, player.position(), side, (whole - hit.amount) / whole, player.getId(), 0);
         }
         int backprop = s.counts[Passive.BACKPROP.ordinal()];
         if (backprop > 0) {
@@ -335,7 +344,7 @@ final class PassiveTriggers {
                 s.heartbeatTicks = 0;
                 Combat.api().heal(player, 1, "heartbeat_pendant");
                 ProcFeed.show(player, Passive.HEARTBEAT_PENDANT);
-                ProcFx.ownRising(player, Procs.hands(player), 2, 0.2);
+                ItemFx.heal(player, player.position(), 0.15);
             }
         }
 
@@ -374,8 +383,9 @@ final class PassiveTriggers {
         }
         ItemFx.dust(player.serverLevel(), player.position(), radius, 1);
         Wave.payloadFx(player, player.position().add(0, 0.3, 0), radius);
-        ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), radius,
-                Math.min(1, damage / (ItemTuning.DESCENT_MAX_FALL * ItemTuning.DESCENT_DAMAGE_PER_BLOCK)));
+        if (s.counts[Passive.TERMINAL_VELOCITY.ordinal()] == 0) {
+            ItemFx.sign(player.serverLevel(), Passive.GRADIENT_DESCENT, player.position(), player.position(), radius, 1, -1, 0);
+        }
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.5f, 1.4f);
         if (felled) Wave2.launch(player, s);
     }

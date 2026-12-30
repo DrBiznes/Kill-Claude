@@ -135,5 +135,8 @@
         ...(b.turn ? {turn: [b.turn[0], b.turn[0] === 'x' ? b.turn[1] : -b.turn[1], [-b.turn[2][0], b.turn[2][1], b.turn[2][2]]]} : {})});
     for (const id of 'skip_connection autocomplete burn_rate bug_report retry'.split(' ')) items[id] = items[id].map(over);
 
+    // Thin cards get depth and a painted edge.
+    items.stack_trace = window.kcWorn.card(items.stack_trace, 1, 'g', true);
+
     window.kcPilot = items;
 })();

@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/exception_handler",
   "places": [
-    {"bone": "left_arm", "at": [0, -2.5, -3]}
+    {"bone": "left_arm", "at": [-0.5, 2.5, -3], "scale": [1.14, 1.14, 1.14]}
   ]
 }

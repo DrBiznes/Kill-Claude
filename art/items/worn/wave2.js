@@ -145,14 +145,17 @@
 
     // Legendary: a comet weight on the outside of each boot, point down and white hot, finned, the air streaming up off it.
     items.terminal_velocity = [
-        box([-0.5, 2.25, -1], [0.5, 2.75, -0.25], 'G'),
-        box([-1.25, -0.5, -1.75], [1.25, 2.25, 0], 'y', {glow: true, art: {north: ['.Y...', '.Y...', '.....', 'ooooo', '.Y...']}}),
-        box([-0.85, -1.5, -1.5], [0.85, -0.5, -0.1], 'a', glow),
-        box([-0.5, -2.25, -1.25], [0.5, -1.5, -0.35], 'Y', glow),
-        box([-0.25, -2.75, -1], [0.25, -2.25, -0.5], 'w', glow),
-        ...[-1, 1].map(n => box([n * 1.6 - 0.4, 0.75, -1], [n * 1.6 + 0.4, 3.25, -0.5], 'r', {glow: true, ...turned('z', -n * 22.5)})),
-        box([-1, 3, -0.75], [-0.5, 4.5, -0.25], 'A', {glow: true, flat: true}),
-        box([0.5, 3.25, -0.75], [1, 5, -0.25], 'A', {glow: true, flat: true}),
+        // Legendary: a long heavy iron weight banded in gold, finned, with the air burning off above it. Slim, for the shin.
+        box([-0.4, 1.5, -1], [0.4, 2.25, -0.25], 'G'),
+        box([-0.75, 0.5, -1.25], [0.75, 1.5, 0], 's'),
+        box([-1.25, -2.75, -1.5], [1.25, 0.5, 0], 's', {art: {north: ['.Y...', '.Y...', '.....', 'yyyyy', '.....', '.Y...']}}),
+        box([-1.4, -0.25, -1.65], [1.4, 0.5, 0.1], 'y', glow),
+        box([-1.4, -3, -1.65], [1.4, -2.25, 0.1], 'y', glow),
+        box([-0.9, -3.75, -1.25], [0.9, -3, -0.25], 'a', glow),
+        box([-0.45, -4.5, -1], [0.45, -3.75, -0.5], 'Y', glow),
+        ...[-1, 1].map(n => box([n * 1.35 - 0.3, 0.25, -1], [n * 1.35 + 0.3, 3, -0.5], 'r', {glow: true, ...turned('z', -n * 22.5)})),
+        box([-0.9, 2.5, -0.9], [-0.4, 4, -0.4], 'A', {glow: true, flat: true}),
+        box([0.4, 2.75, -0.9], [0.9, 4.5, -0.4], 'A', {glow: true, flat: true}),
     ];
 
     // Legendary: one arrow, and beside it its ghost, a frame of the same shape.

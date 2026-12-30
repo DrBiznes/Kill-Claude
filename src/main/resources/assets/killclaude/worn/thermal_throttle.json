@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/thermal_throttle",
   "places": [
-    {"bone": "head", "at": [-5, 4, 3.5], "turn": [0, 90, 0]}
+    {"bone": "head", "at": [-5, 4, 5.5], "turn": [0, 90, 0], "scale": [0.9, 0.9, 0.9]}
   ]
 }

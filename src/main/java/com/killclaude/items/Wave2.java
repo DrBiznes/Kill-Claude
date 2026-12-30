@@ -176,14 +176,15 @@ final class Wave2 {
         double damage = ItemTuning.SURGE_DAMAGE * Passive.POWER_SURGE.strength(surge);
         ProcFeed.show(player, Passive.POWER_SURGE);
         KitFx.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 1.0f, 1.2f);
-        ItemFx.surge(level, at, ItemTuning.SURGE_RANGE, ItemTuning.SURGE_TICKS);
+        Vec3 cloud = ItemFx.cloudOver(level, at);
+        ItemFx.surge(level, at, cloud, ItemTuning.SURGE_RANGE, ItemTuning.SURGE_TICKS);
         ItemFx.spot(player, Passive.POWER_SURGE, true);
         DelayedHits.repeat(ItemTuning.SURGE_EVERY, ItemTuning.SURGE_TICKS / ItemTuning.SURGE_EVERY, i -> {
             if (!player.isAlive() || player.level() != level) return false;
             List<LivingEntity> near = new ArrayList<>(Procs.near(player, at, ItemTuning.SURGE_RANGE, e -> true));
             near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
             for (LivingEntity enemy : near.subList(0, Math.min(near.size(), ItemTuning.SURGE_TARGETS + Wave.moreJumps(s)))) {
-                ItemFx.heavyBolt(level, at.add(0, 2.2, 0), enemy);
+                ItemFx.heavyBolt(level, cloud, enemy);
                 Combat.api().damage(Procs.hit(player, enemy, Passive.POWER_SURGE, DamageEvent.Kind.RANGED, damage).noCrit().hitStop(0).proc(ItemTuning.STORM_PROC, 1));
             }
             if (!near.isEmpty()) KitFx.sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.8f);

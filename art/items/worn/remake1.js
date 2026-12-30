@@ -175,5 +175,9 @@
         box([-0.2, -0.1, -1.75], [1.4, 0.4, -1.5], 't', lit('z', 45, [0, 0.15, -1.6])),
     ];
 
+    // Thin chips get depth and a painted edge, so they don't vanish from the side.
+    items.warm_cache = window.kcWorn.card(items.warm_cache, 1.7, 'S');
+    items.memory_leak = window.kcWorn.card(items.memory_leak, 1.5, 'x');
+
     window.kcPilot = items;
 })();

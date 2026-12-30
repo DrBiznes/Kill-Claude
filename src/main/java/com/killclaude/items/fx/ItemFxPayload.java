@@ -94,7 +94,9 @@ public record ItemFxPayload(Kind kind, Vec3 a, Vec3 b, float size, float strengt
         /** Segfault: the fallen bursts at a, out to size. */
         BLOOD_BURST,
         /** And reaches entity {@code id}, from a to b. */
-        BLOOD_LINK
+        BLOOD_LINK,
+        /** The sign of {@code item}, one of those from before 2.0; what the numbers mean is the sign's own (client/Signs). */
+        SIGN
     }
 
     public static final Type<ItemFxPayload> TYPE = new Type<>(KcIds.id("item_fx"));

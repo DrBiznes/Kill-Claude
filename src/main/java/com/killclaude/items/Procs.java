@@ -111,7 +111,7 @@ final class Procs {
                 s.feedback++;
                 Passive.POSITIVE_FEEDBACK.setFeedback(player, feedback, s.feedback);
                 KitFx.sound(player, SoundEvents.NOTE_BLOCK_BIT.value(), 0.4f, 1f + 0.25f * s.feedback);
-                ProcFx.ownRising(player, hands(player), 3 * s.feedback, 0.25);
+                ItemFx.ownSign(player, Passive.POSITIVE_FEEDBACK, hands(player), hands(player), 1, -1, s.feedback);
             }
         }
     }
@@ -139,12 +139,9 @@ final class Procs {
         int burnRate = s.counts[Passive.BURN_RATE.ordinal()];
         if (burnRate > 0) {
             ProcFeed.show(player, Passive.BURN_RATE);
-            for (int i = 0; i < 20; i++) {
-                double a = i * Math.PI / 10;
-                level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.05, Math.sin(a), 0.2);
-            }
+            ItemFx.sign(level, Passive.BURN_RATE, at, at, ItemTuning.BURN_RATE_RADIUS, 1, -1, 0);
+            ItemFx.spot(player, Passive.BURN_RATE);
             KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.4f, 1.3f);
-            ProcFx.ring(level, at, ItemTuning.BURN_RATE_RADIUS);
             for (LivingEntity near : near(player, at, ItemTuning.BURN_RATE_RADIUS, e -> e != fallen)) {
                 Statuses.burn(player, near, Passive.BURN_RATE.source, ItemTuning.BURN_RATE_PER_SECOND * Passive.BURN_RATE.strength(burnRate), ItemTuning.BURN_RATE_SECONDS);
             }
@@ -170,8 +167,8 @@ final class Procs {
         int copies = s == null ? 0 : s.counts[Passive.BUG_REPORT.ordinal()];
         if (copies == 0 || Statuses.kinds(enemy) < ItemTuning.REPORT_EFFECTS) return;
         hit.amount *= 1 + Passive.BUG_REPORT.strength(copies) * ItemTuning.REPORT_BONUS;
-        KitFx.particles(player.serverLevel(), ParticleTypes.ENCHANTED_HIT, enemy.getBoundingBox().getCenter(), 3, 0.3, 0.1);
-        ProcFx.own(player, enemy.getBoundingBox().getCenter(), 3, 0.15);
+        Vec3 middle = enemy.getBoundingBox().getCenter();
+        ItemFx.ownSign(player, Passive.BUG_REPORT, middle, middle, 1, enemy.getId(), 0);
         ProcFeed.show(player, Passive.BUG_REPORT);
     }
 
@@ -325,7 +322,10 @@ final class Procs {
             been.add(next);
             DamageEvent jump = make.apply(next, damage);
             // What a shocked enemy passes on looks its own way.
-            if (jump.sourceId.equals(Wave.SHOCK)) ItemFx.zap(level, last[0], next);
+            if (growth > 1) {
+                ItemFx.balancedBolt(level, last[0], next, i);
+                if (i == 0) ItemFx.spot(player, Passive.LOAD_BALANCER);
+            } else if (jump.sourceId.equals(Wave.SHOCK)) ItemFx.zap(level, last[0], next);
             else ItemFx.bolt(level, last[0], next);
             last[0] = next;
             KitFx.sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7f, 1.6f + 0.15f * i);

@@ -140,5 +140,13 @@
         ...(b.turn ? {turn: [b.turn[0], b.turn[0] === 'x' ? b.turn[1] : -b.turn[1], [-b.turn[2][0], b.turn[2][1], b.turn[2][2]]]} : {})});
     for (const id of 'regularization hot_reload high_confidence grace_period close_reading bullet_points spell_check shortcut'.split(' ')) items[id] = items[id].map(over);
 
+    // Thin cards get depth and a painted edge.
+    items.high_confidence = window.kcWorn.card(items.high_confidence, 1.6, 'g');
+    items.bullet_points = window.kcWorn.card(items.bullet_points, 1.8, 'k');
+    items.spell_check = window.kcWorn.card(items.spell_check, 1.5, 'g');
+    items.shortcut = window.kcWorn.card(items.shortcut, 1.7, 'g');
+    items.close_reading = window.kcWorn.card(items.close_reading, 1.8, 'k', true);
+    items.rounding_ring = window.kcWorn.card(items.rounding_ring, 2.2, 'B', true);
+
     window.kcPilot = items;
 })();

@@ -5,7 +5,7 @@ assets/killclaude/worn/<item>.json and the model it names, puts each cuboid wher
 standing player, and counts the space two different items both fill.
 
     python art/items/worn_overlaps.py              # every pair that shares more than 1 cubic pixel; exit 1 if any
-    python art/items/worn_overlaps.py webhook      # only this item: its pairs, and its two checks below
+    python art/items/worn_overlaps.py webhook      # only this item: its pairs, and its three checks below
     python art/items/worn_overlaps.py --most 0.5   # a stricter limit, in cubic player pixels
 
 Pairs that are meant to touch (a ring over a ring, a button on a holster) go in art/items/worn_overlaps_allowed.txt,
@@ -14,13 +14,17 @@ one "item_a item_b  # why" a line. Everything else that overlaps fails.
 It also fails an item that goes below the floor, and one whose place is more than 1.5 pixels off the body (a place that
 hovers), unless the item is named in FLOATERS: those are meant to stand off.
 
+And it fails an item whose size does not follow its rarity: its longest side as worn has to lie in the band of the tier that
+Passive.java gives it (SIZES), unless it is named in ANY_SIZE.
+
 What it does not know: limbs that swing (two things on different limbs can meet in a walk), slim arms, and whether a
 piece is buried in the body itself. Units are player pixels: x to the wearer's right, y up, -z forward, feet at y 0.
 """
 import json
 import math
+import re
 import sys
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 
 ASSETS = Path("src/main/resources/assets/killclaude")
@@ -33,6 +37,10 @@ BODY = [((-4, 24, -4), (4, 32, 4)), ((-4, 12, -2), (4, 24, 2)), ((4, 12, -2), (8
 # Meant to stand off the body: the watching eye over the head, the thoughts rising behind it, the orphaned bolts and the two arrows.
 FLOATERS = {"attention_head", "chain_of_thought", "orphan_process", "double_dispatch"}
 FURTHEST = 1.5  # how far off the body anything else may sit, in pixels
+PASSIVES = Path("src/main/java/com/killclaude/items/Passive.java")
+# The longest side of a worn item, in pixels, at least and at most, by rarity.
+SIZES = {"COMMON": (3, 4.5), "UNCOMMON": (3.5, 5.5), "RARE": (5, 6.5), "LEGENDARY": (8, 11)}
+ANY_SIZE = {"chain_of_thought"}  # thoughts rising behind the head: a trail, not a thing
 CELL = 0.5  # the side of one counted cell, in pixels
 STEP = 0.25  # how far apart a cuboid is sampled
 
@@ -97,6 +105,32 @@ def places(item):
     return every
 
 
+def side(item):
+    """The longest side of the item as worn, in pixels: the box round the corners of one of its places, the largest of them."""
+    spec = json.loads((ASSETS / "worn" / f"{item}.json").read_text())
+    model = json.loads((ASSETS / "models" / f"{spec['model'].split(':', 1)[1]}.json").read_text())
+    longest = 0
+    for place in spec["places"]:
+        tx, ty, tz = place.get("turn", [0, 0, 0])
+        scale = place.get("scale", [1, 1, 1])
+        corners = []
+        for element in model.get("elements", []):
+            rotation = element.get("rotation")
+            for p in product(*zip(element["from"], element["to"])):
+                if rotation and rotation.get("angle"):
+                    o = rotation["origin"]
+                    p = turn(tuple(p[i] - o[i] for i in range(3)), rotation["axis"], rotation["angle"])
+                    p = tuple(p[i] + o[i] for i in range(3))
+                p = tuple((p[i] - 8) * scale[i] for i in range(3))
+                corners.append(turn(turn(turn(p, "x", tx), "y", ty), "z", tz))
+        longest = max(longest, *(max(c[i] for c in corners) - min(c[i] for c in corners) for i in range(3)))
+    return longest
+
+
+def tiers():
+    return dict(re.findall(r'\("(\w+)", Tier\.(\w+)', PASSIVES.read_text(encoding="utf-8")))
+
+
 def allowed():
     pairs = set()
     if ALLOWED.exists():
@@ -137,6 +171,15 @@ def main():
         off = max(off_body(part) for part in parts[item])
         if off > FURTHEST and item not in FLOATERS:
             wrong.append(f"{item} hovers {off:.1f} px off the body")
+    tier = tiers()
+    sizes = []
+    for item in args or items:
+        if item in ANY_SIZE:
+            continue
+        least, most_side = SIZES[tier[item]]
+        long = side(item)
+        if not least - 0.05 <= long <= most_side + 0.05:
+            sizes.append(f"{item} is {long:.1f} px; a {tier[item].title()} is {least} to {most_side}")
     fine = allowed()
     found = []
     for a, b in combinations(items, 2):
@@ -154,7 +197,10 @@ def main():
     for line in wrong:
         print(f"  {line}")
     print(f"{len(wrong)} below the floor or hovering (more than {FURTHEST} px off the body, floaters: {', '.join(sorted(FLOATERS))})")
-    sys.exit(1 if bad or wrong else 0)
+    for line in sizes:
+        print(f"  {line}")
+    print(f"{len(sizes)} outside the size of their rarity (any size: {', '.join(sorted(ANY_SIZE))})")
+    sys.exit(1 if bad or wrong or sizes else 0)
 
 
 if __name__ == "__main__":

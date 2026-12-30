@@ -5,7 +5,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.ItemServer.State;
-import net.minecraft.core.particles.ParticleTypes;
+import com.killclaude.items.fx.ItemFx;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -23,8 +23,10 @@ final class HotfixPassives {
                 if (s == null || friend.isSpectator() || friend.distanceTo(player) > ItemTuning.BACKPORT_RANGE) continue;
                 s.mend = s.mendTicks > 0 ? Math.max(s.mend, each) : each;
                 s.mendTicks = ItemTuning.BACKPORT_SECONDS * 20;
+                if (friend != player) ItemFx.heal(friend, player.position(), 0.3);
             }
             ProcFeed.show(player, Passive.BACKPORT);
+            ItemFx.spot(player, Passive.BACKPORT);
         }
         int hot = ItemServer.count(player, Passive.HOT_RELOAD);
         State own = ItemServer.state(player);
@@ -34,6 +36,8 @@ final class HotfixPassives {
             own.hotTicks = (int) Math.round(Passive.HOT_RELOAD.strength(hot) * ItemTuning.HOT_RELOAD_TICKS);
             Passive.HOT_RELOAD.setHot(player, true);
             ProcFeed.show(player, Passive.HOT_RELOAD);
+            ItemFx.sign(Passive.HOT_RELOAD, player);
+            ItemFx.spot(player, Passive.HOT_RELOAD);
         }
     }
 
@@ -60,7 +64,7 @@ final class HotfixPassives {
         s.sparedUntil = now + ItemTuning.ROLLBACK_MERCY_TICKS;
         // Up to so much, never down to it. Combat's heal stops at full health.
         Combat.api().heal(player, charges * ItemTuning.ROLLBACK_HP * Passive.ROLLBACK.strength(copies) - player.getHealth(), "rollback");
-        player.serverLevel().sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
+        ItemFx.sign(player.serverLevel(), Passive.ROLLBACK, player.position(), player.position(), 0, 1, -1, 0);
         KitFx.sound(player, SoundEvents.TOTEM_USE, 0.6f, 1.5f);
         ProcFeed.show(player, Passive.ROLLBACK);
     }

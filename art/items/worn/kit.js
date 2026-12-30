@@ -5,7 +5,7 @@
     const ROOT = 'C:/hackerman/Kill-Claude/.claude/worktrees/items-pipeline';
     const ASSETS = ROOT + '/src/main/resources/assets/killclaude';
 
-    // worn_models.py's MATERIALS, with the darker and brighter letters of item_sprites.py.
+    // The materials, by the letters of item_sprites.py, so a worn item matches its icon.
     const P = {
         k: [44, 42, 40], t: [31, 212, 192], T: [168, 255, 240], d: [22, 118, 108], r: [206, 62, 58], R: [246, 158, 142], m: [126, 32, 36],
         g: [156, 152, 144], G: [224, 219, 208], s: [94, 91, 85], S: [58, 57, 54], y: [236, 184, 72], Y: [253, 235, 172], o: [166, 108, 42],
@@ -143,5 +143,17 @@
         return {id, cubes: cubes.length, size};
     }
 
-    window.kcWorn = {build};
+    // A thin card made thick enough not to vanish from the side: every depth times f, and a painted edge round its widest
+    // plate (round every piece with all, for a ring).
+    function card(cubes, f, edge, all) {
+        const fill = (W, H) => Array(H).fill(edge.repeat(W));
+        const area = c => (c.to[0] - c.from[0]) * (c.to[1] - c.from[1]);
+        const widest = cubes.reduce((a, b) => (area(b) > area(a) ? b : a));
+        const z = p => [p[0], p[1], p[2] * f];
+        return cubes.map(c => ({...c, from: z(c.from), to: z(c.to),
+            ...(c.turn && c.turn[2] ? {turn: [c.turn[0], c.turn[1], z(c.turn[2])]} : {}),
+            ...(all || c === widest ? {art: {...c.art, east: fill, west: fill, up: fill, down: fill}} : {})}));
+    }
+
+    window.kcWorn = {build, card};
 })();

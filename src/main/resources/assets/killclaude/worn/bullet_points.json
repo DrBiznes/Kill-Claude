@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/bullet_points",
   "places": [
-    {"bone": "right_leg", "at": [-2, -10, 2], "turn": [0, 180, 0]}
+    {"bone": "right_leg", "at": [-0.5, -6, 2], "turn": [0, 180, 0]}
   ]
 }

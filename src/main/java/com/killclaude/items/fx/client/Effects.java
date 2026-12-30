@@ -175,8 +175,16 @@ final class Effects {
         /** The worn model it leaves from, or null. */
         private final Passive item;
 
-        Bolt(Vec3 a, Vec3 b, int from, int to, boolean heavy, @Nullable Passive item) {
-            super(heavy ? 10 : 6);
+        /** Which of Load Balancer's jumps, from 1; 0 for any other bolt. */
+        private final int jump;
+
+        Bolt(Vec3 a, Vec3 b, int from, int to, boolean heavy, @Nullable Passive item, int jump) {
+            super(heavy ? 10 : item == Passive.LOAD_BALANCER ? 8 : 6);
+            this.jump = jump;
+            if (jump > 0) {
+                spawn(FxParticles.FLASH, b, 0, 0, 0, 0.5f + 0.35f * Math.min(5, jump));
+                for (int i = 0; i < 2 + 2 * Math.min(5, jump); i++) spawn(FxParticles.GOLD, b, jitter(0.25), jitter(0.25), jitter(0.25), 0.9f);
+            }
             this.a = a;
             this.b = b;
             this.from = from;
@@ -207,12 +215,26 @@ final class Effects {
         void draw(FxCanvas g, Vec3 eye, float partial) {
             Vec3 start = end(from, a, partial), stop = end(to, b, partial);
             Minecraft mc = Minecraft.getInstance();
-            WornSpot.At spot = item == null || mc.level == null || !(mc.level.getEntity(from) instanceof Player wearer) ? null : WornSpot.of(wearer, item, partial);
+            // Load Balancer says which jump with it; its own model is not where it starts.
+            WornSpot.At spot = item == null || item == Passive.LOAD_BALANCER || mc.level == null || !(mc.level.getEntity(from) instanceof Player wearer) ? null : WornSpot.of(wearer, item, partial);
             if (spot != null) start = spot.pos();
             // From a worn model it starts right there; else it is kept clear of the viewer's eyes.
             Vec3 p = spot != null ? start : clear(eye, start, stop), q = clear(eye, stop, start);
             float t = time(partial), alpha = 1 - Mth.clamp((t - 3) / (life - 2), 0, 1);
             long shape = seed + age / 2 * 7919L;
+            // What runs from the chain's unit to its first enemy only feeds it: a thin line, clearly not a hit.
+            if (item == Passive.CHAIN_OF_THOUGHT) {
+                g.lightning(p, q, 0.012, shape, 0, TEAL, alpha * 0.45f);
+                return;
+            }
+            if (jump > 0) {
+                // Thicker, further forked and more golden with every jump.
+                int n = Math.min(5, jump);
+                g.lightning(p, q, 0.045 * n, shape, n, TEAL, alpha);
+                if (n > 1) g.lightning(p, q, 0.018 * n, shape + 2, 0, Tiered.GOLD, alpha);
+                g.light(q, 0.3 + 0.22 * n, n > 2 ? Tiered.GOLD : TEAL, alpha * near(eye, q));
+                return;
+            }
             g.lightning(p, q, heavy ? 0.13 : 0.06, shape, heavy ? 5 : 2, TEAL, alpha);
             if (heavy) g.light(q, 1.1, TEAL, alpha * near(eye, q));
             // A thinner second strand, so that it reads as current and not as a rope.

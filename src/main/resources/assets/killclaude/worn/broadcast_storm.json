@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/broadcast_storm",
   "places": [
-    {"bone": "body", "at": [1, -3.5, 2], "turn": [0, 180, 0]}
+    {"bone": "body", "at": [4, -6.5, 3.5], "turn": [0, 180, 0]}
   ]
 }

@@ -43,17 +43,24 @@
 
     // A red lens over the left eye, with the circuit's steps running back to a chip on the temple.
     items.critical_path = [
-        box([-0.75, 1, -0.75], [0.75, 1.5, 0], 'k'),
-        box([-0.75, -1.5, -0.75], [0.75, -1, 0], 'k'),
-        box([1, -0.75, -0.75], [1.5, 0.75, 0], 'k'),
-        box([-1.5, -0.75, -0.75], [-1, 0.75, 0], 'k'),
-        ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, y]) => box([x * 0.875 - 0.375, y * 0.875 - 0.375, -0.7], [x * 0.875 + 0.375, y * 0.875 + 0.375, -0.05], 'S')),
-        box([-1, -1, -0.5], [1, 1, -0.25], 'r', {glow: true, flat: true, art: {north: ['rrrm', 'rwRr', 'rRrr', 'mrrm']}}),
-        box([-0.25, -0.25, -0.75], [0.25, 0.25, -0.5], 'R', glow),
-        box([-2, 0.25, -0.5], [-1.5, 0.75, 0], 't', glow),
-        box([-2.5, 0.75, -0.5], [-2, 1.25, 0], 't', glow),
-        box([-3, 0.75, -0.5], [-2.5, 1.25, 3], 'd', {art: {west: ['tttttt.']}}),
-        box([-3.25, 0.5, 2.5], [-2.5, 2, 4], 'g', {art: {west: ['...', '.t.', '...']}}),
+        // Legendary: a great lens in its housing over one eye, a flare across it, on a long arm back to a lit box by the ear.
+        box([-1.25, 1.75, -1], [1.25, 2.5, 0], 'k'),
+        box([-1.25, -2.5, -1], [1.25, -1.75, 0], 'k'),
+        box([1.75, -1.25, -1], [2.5, 1.25, 0], 'k'),
+        box([-2.5, -1.25, -1], [-1.75, 1.25, 0], 'k'),
+        ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, y]) => box([x * 1.5 - 0.5, y * 1.5 - 0.5, -0.95], [x * 1.5 + 0.5, y * 1.5 + 0.5, -0.05], 'S')),
+        box([-1.75, -1.75, -0.6], [1.75, 1.75, -0.35], 'r', {glow: true, flat: true, art: {north: [
+            'mrrrrrm', 'rrrrrrr', 'rrwwRrr', 'rrwRrrr', 'rrRrrrr', 'rrrrrrr', 'mrrrrrm']}}),
+        box([-0.5, -0.5, -0.9], [0.5, 0.5, -0.6], 'R', glow),
+        box([-0.2, -0.2, -1.1], [0.2, 0.2, -0.9], 'w', glow),
+        box([2.5, -0.25, -0.75], [3.75, 0.25, -0.25], 'R', glow),
+        box([-3.5, -0.25, -0.75], [-2.5, 0.25, -0.25], 'R', glow),
+        box([-0.25, 2.5, -0.75], [0.25, 3.75, -0.25], 'R', glow),
+        box([1.6, 2.1, -0.7], [3.4, 2.5, -0.3], 'w', {glow: true, ...turned('z', 45, [2, 2.3, -0.5])}),
+        box([-3, 0.5, -0.75], [-2.25, 1.25, 7], 'd', {art: {west: ['tttttttttttt.']}}),
+        box([-3.5, -0.25, 5], [-2.25, 2.25, 8], 'g', {art: {west: ['......', '.tttt.', '.tTTt.', '.tttt.', '......']}}),
+        box([-3.25, 2.25, 6], [-2.75, 3.5, 6.5], 's'),
+        box([-3.4, 3.5, 5.85], [-2.6, 4.1, 6.65], 't', glow),
     ];
 
     // A hook on a short dark cable: the hook is the object, big enough to read from behind.
@@ -119,18 +126,20 @@
 
     // A round bomb on the chest, its fuse lit, with the burst it makes behind it.
     items.blast_radius = [
-        box([-1.5, -1, -1.75], [1.5, 1, -0.25], 'k'),
-        box([-1, -1.5, -1.75], [1, 1.5, -0.25], 'k'),
-        box([-1, -1, -2.25], [1, 1, 0], 'k', {art: {north: ['gs..', 's...', '....', '...x']}}),
-        box([-2.4, -0.25, -0.35], [2.4, 0.25, -0.05], 'a', {glow: true, ...turned('z', 45)}),
-        box([-2.4, -0.25, -0.3], [2.4, 0.25, 0], 'a', {glow: true, ...turned('z', -45)}),
-        box([-2.25, -0.25, -0.25], [2.25, 0.25, 0.05], 'y', glow),
-        box([-1, 1.25, -1.5], [0, 2, -0.5], 'g'),
-        box([-1, 1.9, -1.25], [-0.5, 2.75, -0.75], 'b'),
-        box([-1.6, 2.5, -1.25], [-0.9, 3, -0.75], 'b', turned('z', -22.5)),
-        box([-2.25, 2.5, -1.25], [-1.25, 3.5, -0.9], 'a', glow),
-        box([-2.25, 2.5, -1.3], [-1.25, 3.5, -0.95], 'y', {glow: true, ...turned('z', 45)}),
-        box([-2, 2.75, -1.4], [-1.5, 3.25, -1.25], 'w', glow),
+        // Legendary: a great banded bomb with its fuse alight, and the reach of the blast flaring out round it.
+        box([-2.5, -1.75, -2.75], [2.5, 1.75, -0.25], 'k'),
+        box([-1.75, -2.5, -2.75], [1.75, 2.5, -0.25], 'k'),
+        box([-1.75, -1.75, -3.25], [1.75, 1.75, 0], 'k', {art: {north: ['ggs....', 'gs.....', 's......', '.......', '.......', '......x', '.....xx']}}),
+        box([-2.65, -0.5, -2.9], [2.65, 0.5, -0.2], 'y', glow),
+        box([-1.9, -1.9, -3.35], [1.9, -1.4, -2.9], 'o'),
+        box([-4.25, -0.3, -0.45], [4.25, 0.3, -0.05], 'a', {glow: true, ...turned('z', 45)}),
+        box([-4.25, -0.3, -0.4], [4.25, 0.3, 0], 'a', {glow: true, ...turned('z', -45)}),
+        box([-1.25, 2.5, -2.25], [0.25, 3.25, -0.75], 'g'),
+        box([-0.85, 3.25, -1.75], [-0.25, 4, -1.25], 'b'),
+        box([-1.75, 3.75, -1.75], [-0.75, 4.35, -1.25], 'b', turned('z', -22.5, [-0.75, 4, -1.5])),
+        box([-2.9, 3.7, -1.8], [-1.4, 5.2, -1.3], 'a', glow),
+        box([-2.9, 3.7, -1.85], [-1.4, 5.2, -1.35], 'y', {glow: true, ...turned('z', 45)}),
+        box([-2.5, 4.1, -2], [-1.8, 4.8, -1.85], 'w', glow),
     ];
 
     // A ring on one finger: a band a pixel wide, barely proud of the hand, and the blue stone that is what you see.
@@ -180,6 +189,9 @@
         box([0.2, -2.8, -0.65], [0.7, -2.2, -0.1], 'o', turned('z', 22.5)),
         box([-1.15, 2.4, -0.7], [0.1, 2.9, -0.05], 'Y', glow),
     ];
+
+    // Thin cards get depth and a painted edge.
+    items.low_latency = window.kcWorn.card(items.low_latency, 2.2, 'B', true);
 
     window.kcPilot = items;
 })();

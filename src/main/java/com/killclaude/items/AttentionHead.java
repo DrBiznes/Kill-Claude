@@ -6,6 +6,7 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.items.ItemServer.State;
+import com.killclaude.items.fx.ItemFx;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -39,16 +40,8 @@ final class AttentionHead {
         float focus = Math.min(1, s.gazeShots / (float) ItemTuning.ATTENTION_FULL_SHOTS);
         if (++s.gazeShots >= ItemTuning.ATTENTION_FULL_SHOTS) ProcFeed.show(player, Passive.ATTENTION_HEAD);
 
-        Vec3 from = orb(player), path = target.getBoundingBox().getCenter().subtract(from);
-        int points = Math.max(2, (int) (path.length() * 2.5));
-        for (int i = 1; i <= points; i++) {
-            KitFx.particles(player.serverLevel(), focus >= 1 ? KitFx.TEAL : KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
-        }
-        // At full focus the shot is a stroke of light, and it shows where it lands.
-        if (focus >= 1) {
-            ProcFx.arcFrom(player.serverLevel(), from, from.add(path));
-            ProcFx.strike(player.serverLevel(), from.add(path), 3);
-        }
+        // Its beam, from the eye they wear: stronger as it focuses, and at full focus it shows where it lands.
+        ItemFx.signFrom(player, Passive.ATTENTION_HEAD, target, focus);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.35f, 1.1f + 0.9f * focus);
         Combat.api().damage(Procs.hit(player, target, Passive.ATTENTION_HEAD, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(0.5, 1));
     }
@@ -56,12 +49,6 @@ final class AttentionHead {
     /** What one copy does after this many shots in a row at the same enemy. */
     static double damage(int shots) {
         return Mth.lerp(Math.min(1, shots / (double) ItemTuning.ATTENTION_FULL_SHOTS), ItemTuning.ATTENTION_DAMAGE, ItemTuning.ATTENTION_DAMAGE_FULL);
-    }
-
-    /** Where the worn model hangs ({@code worn/attention_head.json}). */
-    private static Vec3 orb(ServerPlayer player) {
-        double yaw = player.getYRot() * Mth.DEG_TO_RAD;
-        return player.position().add(-Math.cos(yaw) * 0.65, 1.95, -Math.sin(yaw) * 0.65);
     }
 
     /** The enemy nearest the crosshair, within a narrow cone. Only real enemies: a shopkeeper is safe to look at. */

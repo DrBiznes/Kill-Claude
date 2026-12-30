@@ -20,6 +20,7 @@ import com.killclaude.items.fx.FxParticles;
 import com.killclaude.items.fx.Ladder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -244,40 +245,58 @@ final class Tiered {
 
     /** Power Surge: a storm that stands where the enemy fell for as long as it lasts. */
     static final class Surge extends Effect {
-        private final Vec3 at, ground;
+        private final Vec3 at, top, ground;
         private final double range;
         private final long seed = RANDOM.nextInt(1 << 20);
+        /** The puffs of the cloud: where round its middle, how high, how big, how light. */
+        private final double[][] puffs = new double[22][];
 
-        Surge(Vec3 at, Vec3 ground, double range, int ticks) {
+        Surge(Vec3 at, Vec3 top, Vec3 ground, double range, int ticks) {
             super(ticks + 8);
             this.at = at;
+            this.top = top;
             this.ground = ground;
             this.range = range;
+            for (int i = 0; i < puffs.length; i++) {
+                // A dark underside first, then the body, then a few lighter heads on top.
+                int layer = i < 9 ? 0 : i < 17 ? 1 : 2;
+                double a = i * 2.4, r = (layer == 2 ? 0.55 : 1.05) * Math.sqrt(RANDOM.nextDouble());
+                puffs[i] = new double[] {Math.cos(a) * r, -0.2 + layer * 0.2 + jitter(0.06), Math.sin(a) * r, 0.5 + RANDOM.nextDouble() * 0.35 - layer * 0.08, layer};
+            }
             spawn(FxParticles.FLASH, at, 0, 0, 0, 3.5f);
             for (int i = 0; i < 20; i++) spawn(FxParticles.SPARK, at, jitter(0.6), jitter(0.6), jitter(0.6), 1.4f);
         }
 
-        private Vec3 top() {
-            return at.add(0, 2.2, 0);
-        }
-
         @Override
         void tick() {
-            for (int i = 0; i < 2; i++) spawn(FxParticles.SMOKE, top().add(jitter(0.9), jitter(0.25), jitter(0.9)), jitter(0.04), 0, jitter(0.04), 2.2f);
-            spawn(FxParticles.SPARK, at.add(jitter(0.8), jitter(0.8), jitter(0.8)), jitter(0.1), jitter(0.1), jitter(0.1), 1);
+            spawn(FxParticles.SPARK, at.add(jitter(0.8), jitter(0.6), jitter(0.8)), jitter(0.1), jitter(0.1), jitter(0.1), 1);
         }
 
         @Override
         void draw(FxCanvas g, Vec3 eye, float partial) {
             float t = time(partial), a = Math.min(easeOut(t / 4), fade(t, life, life - 10f)), near = Effect.near(eye, at);
-            Vec3 top = top();
-            g.light(top, 1.8 + 0.3 * Math.sin(t), STORM, a * Effect.near(eye, top) * 0.8f);
-            g.floor(Layer.ADD, Cell.SWIRL, top, 1.7, t * 0.35f, STORM.body(), a);
-            g.floor(Layer.ADD, Cell.SWIRL, top.add(0, -0.25, 0), 1.0, -t * 0.55f, STORM.core(), a);
+            float seen = a * Effect.near(eye, top);
+            double grow = 0.4 + 0.6 * easeOut(t / 6);
+            for (int i = 0; i < puffs.length; i++) {
+                double[] p = puffs[i];
+                double turn = t * 0.04 * (p[4] == 1 ? -1 : 1), cos = Math.cos(turn), sin = Math.sin(turn);
+                Vec3 puff = top.add((p[0] * cos - p[2] * sin) * grow, p[1] + 0.03 * Math.sin(t * 0.3 + i), (p[0] * sin + p[2] * cos) * grow);
+                int rgb = p[4] == 0 ? 0x161E2E : p[4] == 1 ? 0x39485E : 0x7A8CA6;
+                g.sprite(Layer.ALPHA, Cell.SMOKE, puff, p[3] * grow, (float) (i + turn), rgb, seen);
+                g.sprite(Layer.ALPHA, Cell.GLOW, puff, p[3] * grow * 0.7, 0, rgb, seen * 0.8f);
+            }
+            // It flickers from the inside.
+            RandomSource flicker = RandomSource.create(seed + (int) (t / 2));
+            if (flicker.nextInt(3) > 0) {
+                Vec3 spot = top.add(flicker.nextDouble() - 0.5, -0.1, flicker.nextDouble() - 0.5);
+                g.light(spot, 0.55 + 0.5 * flicker.nextDouble(), STORM, seen * 0.9f);
+                g.lightning(spot, spot.add(flicker.nextDouble() * 1.4 - 0.7, -0.1, flicker.nextDouble() * 1.4 - 0.7), 0.025, flicker.nextLong(), 1, STORM, seen);
+            }
+            g.floor(Layer.ADD, Cell.SWIRL, top.add(0, -0.3, 0), 1.3 * grow, t * 0.35f, STORM.body(), a * 0.6f);
             band(g, eye, ground, range * easeOut(t / 6), 0.25, 0.25, STORM, a * 0.7f);
             long shape = seed + age / 2 * 7919L;
             // The stem of it, down to the ground, and arcs that lick round the foot.
-            g.lightning(top, ground, 0.09, shape, 3, STORM, a * near);
+            g.lightning(top.add(0, -0.25, 0), ground, 0.09, shape, 3, STORM, a * near);
             for (int i = 0; i < 4; i++) {
                 double angle = t * 0.4 + i * Math.PI / 2;
                 g.lightning(at, round(ground, angle, 1.3), 0.03, shape + 1 + i, 1, STORM, a * near);
@@ -627,7 +646,9 @@ final class Tiered {
                 case COLD_BOOT_BAND -> ICE;
                 case CRITICAL_PATH -> GOLD;
                 case STATIC_CHARGE, POWER_SURGE -> STORM;
-                case EXCEPTION_HANDLER, MEMORY_LEAK -> BLOOD;
+                case EXCEPTION_HANDLER, MEMORY_LEAK, STACK_TRACE -> BLOOD;
+                case BURN_RATE -> FIRE;
+                case QUICK_DRAW, BACKPROP -> GOLD;
                 case RECURSION -> VIOLET;
                 default -> TEAL;
             };
@@ -665,7 +686,8 @@ final class Tiered {
             float t = time(partial), a = fade(t, life, 2);
             Palette c = palette(item);
             Vec3 at = spot.pos().add(spot.out().scale(0.1));
-            double size = heavy ? 0.45 : item == Passive.MEMORY_LEAK ? 0.16 : 0.28;
+            // A Common's flash is small, whatever it is.
+            double size = heavy ? 0.45 : item.tier == Tier.COMMON ? 0.18 : 0.28;
             // The bomb beats twice as it goes off.
             if (item == Passive.BLAST_RADIUS) size *= 1 + 0.6 * Math.abs(Math.sin(t * Math.PI / 7));
             g.light(at, size, c, a);

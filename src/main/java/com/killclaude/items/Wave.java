@@ -75,7 +75,7 @@ final class Wave {
         if (first > 0 && target.getHealth() > target.getMaxHealth() * ItemTuning.IMPRESSION_ABOVE) {
             hit.amount *= 1 + Passive.FIRST_IMPRESSION.strength(first) * ItemTuning.IMPRESSION_DAMAGE;
             ProcFeed.show(player, Passive.FIRST_IMPRESSION);
-            ProcFx.strike(player.serverLevel(), target.getBoundingBox().getCenter(), 6);
+            ItemFx.sign(Passive.FIRST_IMPRESSION, target);
         }
     }
 

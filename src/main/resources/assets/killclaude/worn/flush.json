@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/flush",
   "places": [
-    {"bone": "right_leg", "at": [-6, -9, -3], "scale": [0.75, 0.75, 0.75]}
+    {"bone": "right_leg", "at": [3, -0.5, 2], "turn": [0, -90, 0], "scale": [0.75, 0.75, 0.75]}
   ]
 }

@@ -180,14 +180,14 @@ places (both boots, both knees) is counted once.
 | Head, back | 6 | 2 | 4 | Bug Report, Chain of Thought, Frost Byte, Heap Space |
 | Neck and collar | 3 | 1 | 1 | Failover Necklace |
 | Chest | 6 | 3 | 5 | Blast Radius, Grace Period, Heartbeat Pendant, High Confidence, Hot Reload |
-| Belly and belt | 8 | 7 | 6 | Fine-Tune, Frozen Weights, Overfitting, Regularization, Site Map, Swap Space |
-| Back, upper | 4 | 1 | 3 | Broadcast Storm, Burn Rate, Checkpoint |
-| Back, lower | 6 | 6 | 4 | Cascading Failure, Return Call, Tail Call, Token Limit |
+| Belly and belt | 8 | 7 | 5 | Frozen Weights, Overfitting, Regularization, Site Map, Swap Space |
+| Back, upper | 4 | 1 | 4 | Broadcast Storm, Burn Rate, Cascading Failure, Checkpoint |
+| Back, lower | 6 | 6 | 4 | Fine-Tune, Return Call, Tail Call, Token Limit |
 | Right shoulder, top | 4 | 4 | 3 | Air Gap, Load Balancer, Package Manager |
 | Right upper arm | 4 | 3 | 4 | Follow-Through, Overheat, Payload, Retry |
 | Right forearm and hand | 6 | 3 | 4 | Backport, Firewall Bracelet, Rate Limit Bracelet, Turbo Button |
-| Right thigh | 7 | 6 | 6 | Bounce Buffer, Mark and Sweep, Memory Leak, Quick Draw, Stack Trace, Warm Cache |
-| Right shin | 7 | 3 | 7 | Bullet Points, Close Reading, Flush, Positive Feedback, Segfault, Terminal Velocity, Warm Boot Band |
+| Right thigh | 7 | 6 | 7 | Bounce Buffer, Flush, Mark and Sweep, Memory Leak, Quick Draw, Stack Trace, Warm Cache |
+| Right shin | 7 | 3 | 6 | Bullet Points, Close Reading, Positive Feedback, Segfault, Terminal Velocity, Warm Boot Band |
 | Right foot | 4 | 2 | 3 | Gradient Descent, Low Latency, Skip Connection |
 | Floating over the right shoulder | 2 | 5 | 1 | Double Dispatch |
 | Floating beside the right hip | 2 | 2 | 0 |  |
@@ -209,7 +209,8 @@ Nothing floats behind the back. A ring, cap or strap goes round a limb and only 
 
 **The art** is a real object for each item, to read the way Risk of Rain 2's do: a silhouette of several cuboids, the object its icon shows, its own
 texture at 2 texels a player pixel with a lit and a shaded side, teal for what glows on the player's own tech, orange for fire, pale blue for cold.
-The size follows the rarity, a Common the smallest and a Legendary the largest; some made before this rule do not keep it yet. What goes off visibly
+The size follows the rarity, by the longest side as worn: a Common 3 to 4.5 pixels, an Uncommon 3.5 to 5.5, a Rare 5 to 6.5, a Legendary 8 to 11
+(Chain of Thought, a trail of thoughts, is the one let off). A worn file's `scale` fits a model to it. What goes off visibly
 keeps the thing it goes off from in the middle of its model, which is where its effect starts.
 
 **Adding one, or redoing one,** takes no code in the mod. It is a Blockbench *Java Block/Item* project, one per item, with the point that is pinned to the
@@ -222,7 +223,7 @@ body at (8, 8, 8) and -z forward. Cubes turn about one axis only, by 22.5 or 45 
 2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
    `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
    `copies` (shows from that many on). `name_lift` moves the player's name up for something tall on the head.
-3. Check its place: `python art/items/worn_overlaps.py <id>`. It runs into nothing, goes no lower than the floor and sits no more than 1.5 pixels off the
+3. Check its place and size: `python art/items/worn_overlaps.py <id>`. It is the size of its rarity, runs into nothing, goes no lower than the floor and sits no more than 1.5 pixels off the
    body. What is meant to stand off is named in `FLOATERS` there: Attention Head, Chain of Thought, Orphan Process and Double Dispatch.
 4. Look at it: `python art/items/worn/shots.py <id>` draws it alone and on a plain body into `art/items/worn/shots/`, and `--together <id> ...`
    several at once. Those are not the game: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both

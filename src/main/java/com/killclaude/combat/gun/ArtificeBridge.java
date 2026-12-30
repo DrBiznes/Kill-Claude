@@ -11,6 +11,7 @@ import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.gun.shot.ShotModule;
 import com.killclaude.items.Passive;
 import com.killclaude.items.ProcFeed;
+import com.killclaude.items.fx.ItemFx;
 import io.redspace.irons_artifice.api.AmmoEvent;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
@@ -213,7 +214,10 @@ public final class ArtificeBridge {
 
     /** A shot that costs nothing: Iron's Arms rolls that itself, off the player's attribute, and cancels this. */
     private static void onConsume(AmmoEvent.Consume event) {
-        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player) ProcFeed.show(player, Passive.RETRY);
+        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player) {
+            ProcFeed.show(player, Passive.RETRY);
+            ItemFx.spot(player, Passive.RETRY);
+        }
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {

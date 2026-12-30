@@ -10,7 +10,11 @@ import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
@@ -133,6 +137,45 @@ public final class ItemFx {
         send(wearer.serverLevel(), null, Kind.SPOT, wearer.position(), wearer.position(), 0, heavy ? 1 : 0, wearer.getId(), -1, item.ordinal());
     }
 
+    // ---- The older items' signs ----------------------------------------------------------------
+
+    /**
+     * The sign of {@code item} for everyone near (client/Signs reads the numbers).
+     *
+     * @param id    the entity it is on, -1 for none
+     * @param other the sign's own number; for one that starts at a worn model, whose
+     */
+    public static void sign(ServerLevel level, Passive item, Vec3 a, Vec3 b, double size, double strength, int id, int other) {
+        send(level, null, Kind.SIGN, a, b, size, strength, id, other, item.ordinal());
+    }
+
+    /** The same for its owner alone: what only says that an item of theirs worked. */
+    public static void ownSign(ServerPlayer owner, Passive item, Vec3 a, Vec3 b, double strength, int id, int other) {
+        KcNetwork.sendToPlayer(owner, new ItemFxPayload(Kind.SIGN, a, b, 0, (float) Math.clamp(strength, 0, 1), id, other, item.ordinal()));
+    }
+
+    /** Over or on somebody. */
+    public static void sign(Passive item, LivingEntity on) {
+        if (on.level() instanceof ServerLevel level) sign(level, item, centre(on), centre(on), 0, 1, on.getId(), 0);
+    }
+
+    /** From the worn model of {@code item} on {@code wearer} to {@code to}. */
+    public static void signFrom(ServerPlayer wearer, Passive item, LivingEntity to, double strength) {
+        sign(wearer.serverLevel(), item, centre(to), centre(wearer), 0, strength, to.getId(), wearer.getId());
+    }
+
+    /** Load Balancer's lightning: the {@code jump}th, from 0, thicker than the one before. */
+    public static void balancedBolt(ServerLevel level, LivingEntity from, LivingEntity to, int jump) {
+        send(level, null, Kind.BOLT, centre(from), centre(to), jump + 1, 0, from.getId(), to.getId(), Passive.LOAD_BALANCER.ordinal());
+    }
+
+    /** Where a storm over {@code at} hangs: a little above, but under whatever roof there is. */
+    public static Vec3 cloudOver(ServerLevel level, Vec3 at) {
+        BlockHitResult roof = level.clip(new ClipContext(at, at.add(0, 2.7, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        double top = roof.getType() == HitResult.Type.MISS ? at.y + 2.2 : Math.max(at.y, roof.getLocation().y - 0.5);
+        return new Vec3(at.x, top, at.z);
+    }
+
     // ---- The upper rungs -----------------------------------------------------------------------
 
     public static void cascade(ServerLevel level, Vec3 at, double radius, double strength) {
@@ -159,8 +202,9 @@ public final class ItemFx {
         send(level, null, Kind.SHATTER, at, at, radius, 1, -1, -1, -1);
     }
 
-    public static void surge(ServerLevel level, Vec3 at, double range, int ticks) {
-        send(level, null, Kind.SURGE, at, at, range, 1, -1, ticks, -1);
+    /** @param cloud where its cloud hangs ({@link #cloudOver}) */
+    public static void surge(ServerLevel level, Vec3 at, Vec3 cloud, double range, int ticks) {
+        send(level, null, Kind.SURGE, at, cloud, range, 1, -1, ticks, -1);
     }
 
     public static void crater(ServerLevel level, Vec3 feet, double radius) {

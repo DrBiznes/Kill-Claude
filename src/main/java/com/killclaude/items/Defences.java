@@ -1,5 +1,6 @@
 package com.killclaude.items;
 
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
@@ -74,7 +75,8 @@ final class Defences {
             s.shieldTicks = ItemTuning.FAILOVER_TICKS;
             shield(player, player.getAbsorptionAmount() + Passive.FAILOVER_NECKLACE.strength(failover) * ItemTuning.FAILOVER_HP);
             ProcFeed.show(player, Passive.FAILOVER_NECKLACE);
-            ring(player, 1.2);
+            ItemFx.sign(Passive.FAILOVER_NECKLACE, player);
+            ItemFx.spot(player, Passive.FAILOVER_NECKLACE);
             KitFx.sound(player, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.6f);
         }
     }
@@ -85,7 +87,8 @@ final class Defences {
         ServerLevel level = player.serverLevel();
         Vec3 at = player.position().add(0, 0.9, 0);
         double r = Wave.reach(player, ItemTuning.BREAKER_RADIUS);
-        ring(player, r);
+        ItemFx.sign(level, Passive.CIRCUIT_BREAKER, at, at, r, 1, -1, 0);
+        ItemFx.spot(player, Passive.CIRCUIT_BREAKER);
         Wave.payloadFx(player, at, r);
         KitFx.sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.4f, 1.8f);
         for (Entity shot : level.getEntities((Entity) null, new AABB(at, at).inflate(r), e -> e instanceof KcEnemyProjectile && e.isAlive())) {
@@ -134,14 +137,6 @@ final class Defences {
         } else if (most.removeModifier(Passive.FAILOVER_NECKLACE.source)) {
             // What Cache Hit gave stays.
             player.setAbsorptionAmount((float) Math.min(player.getAbsorptionAmount(), most.getValue()));
-        }
-    }
-
-    private static void ring(ServerPlayer player, double radius) {
-        ProcFx.ring(player.serverLevel(), player.position().add(0, 0.4, 0), radius);
-        for (int i = 0; i < 32; i++) {
-            double a = i * Math.PI / 16;
-            KitFx.particles(player.serverLevel(), KitFx.TEAL, player.position().add(Math.cos(a) * radius, 0.4, Math.sin(a) * radius), 1, 0, 0);
         }
     }
 }

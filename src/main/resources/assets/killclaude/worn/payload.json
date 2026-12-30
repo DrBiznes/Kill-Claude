@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/payload",
   "places": [
-    {"bone": "right_arm", "at": [-1, -3, 3], "turn": [0, 180, 0]}
+    {"bone": "right_arm", "at": [4, -1.5, 3], "turn": [0, 180, 0], "scale": [0.89, 0.89, 0.89]}
   ]
 }
