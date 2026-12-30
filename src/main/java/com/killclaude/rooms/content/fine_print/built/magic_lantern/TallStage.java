@@ -48,8 +48,8 @@ public final class TallStage {
                     o.set(x + d, f + 8, z - 1, PaperBlocks.SHADE.get());
                     o.set(x, f + 8 + d, z - 1, PaperBlocks.SHADE.get());
                 }
-                // Its light on the screen: a row of bright cloth over its end of the stage.
-                for (int dx = -7; dx <= 7; dx++) o.set(x0 + LAMP[n] + dx, f + st.height() - 1, 0, PaperBlocks.SCREEN_MARK.get());
+                // Its light on the screen: a row of lit paper over its end of the stage.
+                for (int dx = -7; dx <= 7; dx++) o.set(x0 + LAMP[n] + dx, f + st.height() - 1, 0, PaperBlocks.SHADE.get());
             });
             BlockPos sw = new BlockPos(x0 + SWITCH[lamp], f + 1, 0);
             s.set(sw.getX(), sw.getY(), sw.getZ(), PaperBlocks.SWITCH.get());

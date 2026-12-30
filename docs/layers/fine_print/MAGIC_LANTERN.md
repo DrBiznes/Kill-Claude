@@ -27,7 +27,7 @@ The design is [README §4b](README.md). This page says how the branch stands in 
 `Shadows` is `lantern_rooms.py` in blocks. You look at the screen from the lamp: x right, y up. From the back: the screen (z 0), the strip you walk on (3 deep, 5 for the boss), the pane, then the house with the cards on rails and the lamp.
 
 - A card has a pin and a few cells. At size 1, 2 or 4 each cell is a square that many blocks wide, that many times as far from the pin. So a card high over its pin goes **up** when it grows.
-- A shadow is `shadow` blocks through the whole depth of the strip. Solid for players, enemies and loose bodies.
+- A shadow is `shadow_blue` or `shadow_rose` blocks (`PaperBlocks.EdgedShadow`; plain `shadow` for the ledges of the boss) through the whole depth of the strip. Solid for players, enemies and loose bodies.
 - A push shows the new outline on the screen for 1.5 s, gray in a white frame, then the shadow changes at once. **Who stands where it comes is set on top of it. What stood on one that goes, falls.**
 - While a card of a stage is on its way, the other handles of that stage don't answer.
 - The card itself hangs in the house in brown card, at size 1, nearer the lamp the bigger its shadow. From the prompter's box you see room 5's from the side.
@@ -57,7 +57,8 @@ What says so, without a wall of text:
 
 - **The line at the top right is the stage's own:** *ride the shadow up to the lit door*, *win the shadow boxing fight*, *get over the wall of shadow*, *have the house carry you up*, *beat Tall Tale*. Until 0.2.4 it said *win the shadow boxing fight* from the door on, in a room with no fight.
 - **The first card shows itself.** When the first of the party walks onto stage 1, the hill's shadow goes one size smaller and back by itself, each time with its outline first. Nobody is under it then and nothing can go wrong.
-- **Words where they are needed, and only there:** *smaller* and *bigger* beside the first pair of plates; the shadow's name (*wall*, *tower*, *house*, *chimney*) at each pair on the floor where there are two cards.
+- **A shadow and its plates have one colour:** the first card of a stage is blue, the second rose. The shadow stays black, with a coloured edge round the whole shape and a coloured top where you stand. Its plates are that colour all over, and their sign is the size they make: a small square, a big one.
+- **Few words, and big ones:** *smaller* and *bigger* left of the first pair of plates, where nobody who stands at them hides them. Where there are two cards each shadow has its name on it (*wall*, *tower*, *house*, *chimney*), which goes with it as it moves.
 - **No move is a race.** Every pair of plates is beside its shadow, in reach from the floor and from on top of the shadow, so you press where you stand and are lifted. Until 0.2.4 rooms 1, 3 and 5 asked you to press on the floor and be on a shadow six blocks away 1.5 s later. The solver's way has no such run left in it.
 - **Plates are never behind a shadow by accident.** A shadow sticks out towards the camera and hides what is just outside its edge, so plates keep one or two cells off. The one exception is the plank in room 5, and there it is the puzzle.
 - **The outline of what comes is gray in a white frame,** a shadow that isn't there yet. White alone could not be seen on the lit screen.

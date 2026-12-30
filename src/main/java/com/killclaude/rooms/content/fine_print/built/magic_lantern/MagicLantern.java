@@ -132,13 +132,14 @@ public final class MagicLantern {
 
         // Every stage with a screen is seen from the side.
         for (Stage st : STAGES) if (st != BOX) site.sides.add(Shadows.zone(st));
-        // The first handle says what its two plates do. After it the squares are enough, and where there are two cards each pair says whose it is.
+        // The first handle says what its two plates do. After it the squares are enough.
         Handle first = HILL.handles().get(0);
         site.onSetup.add(live -> {
-            sign(live, HILL, "smaller", first.x() - 1.1, first.y() + 0.25);
-            sign(live, HILL, "bigger", first.x() - 1.1, first.y() + 1.25);
-            for (Handle handle : TOWER.handles()) sign(live, TOWER, handle.card().equals("a") ? "wall" : "tower", handle.card().equals("a") ? handle.x() - 0.1 : handle.x() + 0.6, handle.y() + 2.1);
-            for (Handle handle : CHIMNEY.handles()) if (handle.y() == 1) sign(live, CHIMNEY, handle.card().equals("a") ? "house" : "chimney", handle.card().equals("a") ? handle.x() + 1.9 : handle.x() - 1.2, handle.y() + 0.75);
+            // Left of whoever stands before the plates, and clear of the shadow.
+            sign(live, HILL, "smaller", first.x() - 1.9, first.y() + 0.1);
+            sign(live, HILL, "bigger", first.x() - 1.9, first.y() + 1.1);
+            Shadows.name(live, TOWER);
+            Shadows.name(live, CHIMNEY);
             watch(live);
         });
         for (Stage st : STAGES) site.arrival(st.id(), st.x0() + 2.5, st.floor(), 2.5, -90);
@@ -183,6 +184,8 @@ public final class MagicLantern {
             }
             s.set(x, top, z, x == x0 || x == x1 || z == -2 || z == front ? band : black);
         }
+        // The last stage is lower: above its roof this one's left wall goes on up, or you see the sky past the screen.
+        if (before != null) for (int z = -2; z <= front; z++) for (int y = z > Shadows.FRONT_Z ? f : before.floor() + before.height(); y <= top; y++) s.set(x0 - 1, y, z, y == top ? band : black);
         // The footlights, so that the pane has an edge you see.
         if (!open) for (int x = x0; x < x1; x++) if (s.v.get(x, f - 1, st.pane()) != null) s.set(x, f - 1, st.pane(), x % 4 == 1 ? PaperBlocks.SHADE.get().defaultBlockState() : band);
         for (long cell : st.ledges()) for (int z = 1; z <= st.deep(); z++) s.set(x0 + Shadows.kx(cell), f + Shadows.ky(cell), z, pale);
@@ -218,7 +221,7 @@ public final class MagicLantern {
     /** A word on the screen, big enough to be read from the stalls: its middle at x, its foot at y, in cells of the stage. */
     private static void sign(com.killclaude.rooms.level.LiveSite live, Stage st, String word, double x, double y) {
         live.label("lantern_" + st.id() + "_" + word, net.minecraft.network.chat.Component.translatable("killclaude.magic_lantern." + word), 0xF2E3B3,
-                new net.minecraft.world.phys.Vec3(st.x0() + x, st.floor() + y, 1.15), 2);
+                new net.minecraft.world.phys.Vec3(st.x0() + x, st.floor() + y, 1.15), 3);
     }
 
     static void lamp(Sculpt s, int x, int floor, int y, int z) {

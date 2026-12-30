@@ -109,15 +109,16 @@ public final class Shadows {
     /** The cards at their first stops, the handles, and a handle on the floor by the way in that puts everything back. */
     static void author(Site site, Sculpt s, Stage st) {
         for (Card card : st.cards()) {
-            for (long cell : card.shadow(card.first())) if (st.has(kx(cell), ky(cell))) solid(s, st, kx(cell), ky(cell), PaperBlocks.SHADOW.get().defaultBlockState());
             cardBlocks(st, card, card.first()).forEach((at, state) -> s.set(at.getX(), at.getY(), at.getZ(), state));
             // Its rail, from the screen to the lamp.
             for (int z = CARDS_Z - 1 + (st.deep() - 3); z <= LAMP_Z; z++) s.set(st.x0() + card.px(), st.floor() + st.height() - 1, z, PaperBlocks.cane(Direction.Axis.Z));
         }
+        blocks(st, Map.of()).forEach((cell, state) -> solid(s, st, kx(cell), ky(cell), state));
         for (Handle handle : st.handles()) {
+            boolean rose = rose(handle.card());
             BlockPos smaller = new BlockPos(st.x0() + handle.x(), st.floor() + handle.y(), 0), bigger = smaller.above();
-            s.set(smaller.getX(), smaller.getY(), smaller.getZ(), PaperBlocks.SMALLER.get());
-            s.set(bigger.getX(), bigger.getY(), bigger.getZ(), PaperBlocks.BIGGER.get());
+            s.set(smaller.getX(), smaller.getY(), smaller.getZ(), (rose ? PaperBlocks.SMALLER_ROSE : PaperBlocks.SMALLER_BLUE).get());
+            s.set(bigger.getX(), bigger.getY(), bigger.getZ(), (rose ? PaperBlocks.BIGGER_ROSE : PaperBlocks.BIGGER_BLUE).get());
             site.interacts.add(new Site.Interact(st.id() + "_" + handle.card() + "_smaller_" + handle.x(), smaller, (live, player) -> push(live, st, handle.card(), -1)));
             site.interacts.add(new Site.Interact(st.id() + "_" + handle.card() + "_bigger_" + handle.x(), bigger, (live, player) -> push(live, st, handle.card(), 1)));
         }
@@ -126,9 +127,63 @@ public final class Shadows {
         // To a handle up on a plank too. The others are pressed from the floor.
         for (Handle handle : st.handles()) if (st.ledges().contains(key(handle.x(), handle.y() - 1))) site.link(st.x0() + 2, st.floor(), 2, st.x0() + handle.x(), st.floor() + handle.y(), 2);
         if (!st.cards().isEmpty()) {
-            BlockPos back = new BlockPos(st.x0() + 2, st.floor() + 1, 0);
+            BlockPos back = new BlockPos(st.x0() + back(st), st.floor() + 1, 0);
             s.set(back.getX(), back.getY(), back.getZ(), PaperBlocks.BACK.get());
             site.interacts.add(new Site.Interact(st.id() + "_back", back, (live, player) -> reset(live, st)));
+        }
+    }
+
+    /** Which column the plate that puts all back is in. On the first stage it leaves room for the words beside the handle. */
+    private static int back(Stage st) {
+        return st.id().equals("hill") ? 0 : 2;
+    }
+
+    /** The first card of a stage is blue and the second rose: the edge of its shadow, and its handles. */
+    private static boolean rose(String card) {
+        return card.equals("b");
+    }
+
+    /** Every solid cell of a stage and its block, with the cards at these stops, or at their first ones. */
+    private static Map<Long, BlockState> blocks(Stage st, Map<String, Integer> stops) {
+        Map<Long, BlockState> out = new LinkedHashMap<>();
+        for (Card card : st.cards()) {
+            Set<Long> own = card.shadow(stops.getOrDefault(card.id(), card.first()));
+            BlockState plain = (rose(card.id()) ? PaperBlocks.SHADOW_ROSE : PaperBlocks.SHADOW_BLUE).get().defaultBlockState();
+            for (long cell : own) {
+                int x = kx(cell), y = ky(cell);
+                if (st.has(x, y)) out.put(cell, PaperBlocks.EdgedShadow.ends(plain, !own.contains(key(x, y + 1)), !own.contains(key(x, y - 1)), !own.contains(key(x + 1, y)), !own.contains(key(x - 1, y))));
+            }
+        }
+        return out;
+    }
+
+    private static Map<Long, BlockState> blocks(LiveSite live, Stage st, Map<String, Integer> changed) {
+        Map<String, Integer> stops = new LinkedHashMap<>();
+        for (Card card : st.cards()) stops.put(card.id(), changed.containsKey(card.id()) ? changed.get(card.id()) : stop(live, st, card.id()));
+        return blocks(st, stops);
+    }
+
+    /** What the shadows are called, written on them. Only where a stage has two that a hint tells apart. */
+    private static final Map<String, String> NAMES = Map.of("tower:a", "wall", "tower:b", "tower", "chimney:a", "house", "chimney:b", "chimney");
+
+    static void name(LiveSite live, Stage st) {
+        for (Card card : st.cards()) {
+            String word = NAMES.get(st.id() + ":" + card.id());
+            if (word == null) continue;
+            int s = SIZES[stop(live, st, card.id())], low = Integer.MAX_VALUE, high = 0, right = 0;
+            for (int[] c : card.cells()) {
+                low = Math.min(low, c[1]);
+                high = Math.max(high, c[1]);
+                right = Math.max(right, c[0]);
+            }
+            // On its lowest row, or in the middle of one that is only a post.
+            double wide = (right + 1) * s, x = card.px() + wide / 2, y = card.py() + s * (right > 0 ? low + 0.5 : (low + high + 1) / 2.0);
+            float size = (float) Math.max(3, Math.min(4, wide / (word.length() * 0.17)));
+            // One that is longer than its shadow ends where that ends, and not over what is right of it.
+            x -= Math.max(0, word.length() * 0.17 * size - wide) / 2;
+            live.hide("lantern_" + st.id() + "_" + card.id());
+            live.label("lantern_" + st.id() + "_" + card.id(), net.minecraft.network.chat.Component.translatable("killclaude.magic_lantern." + word), rose(card.id()) ? 0xFFA6CC : 0x8CC6FF,
+                    new Vec3(st.x0() + x, st.floor() + y - 0.14 * size, 1 + st.deep() + 0.08), size);
         }
     }
 
@@ -199,7 +254,8 @@ public final class Shadows {
     }
 
     private static void move(LiveSite live, Stage st, Map<String, Integer> to) {
-        Set<Long> old = solid(live, st, Map.of()), next = solid(live, st, to);
+        Map<Long, BlockState> was = blocks(live, st, Map.of()), then = blocks(live, st, to);
+        Set<Long> old = was.keySet(), next = then.keySet();
         live.memory().put("lantern_busy:" + st.id(), true);
         // The new outline, white on the screen.
         List<BlockPos> marks = new ArrayList<>();
@@ -219,7 +275,10 @@ public final class Shadows {
             }
             for (Map.Entry<String, Integer> e : to.entrySet()) cardBlocks(st, st.card(e.getKey()), e.getValue()).forEach(live::set);
             for (long cell : old) if (!next.contains(cell)) cell(live, st, cell, Blocks.AIR.defaultBlockState());
-            for (long cell : next) if (!old.contains(cell)) cell(live, st, cell, PaperBlocks.SHADOW.get().defaultBlockState());
+            then.forEach((cell, state) -> {
+                if (state != was.get(cell)) cell(live, st, cell, state);
+            });
+            name(live, st);
             lift(live, st, next);
             wake(live, st);
             BlockPos middle = new BlockPos(st.x0() + st.width() / 2, st.floor() + 4, 2);
@@ -230,7 +289,7 @@ public final class Shadows {
 
     /** Whether a handle's plate is in the screen at this cell. */
     private static boolean plate(Stage st, int x, int y) {
-        if (x == 2 && y == 1) return true;
+        if (x == back(st) && y == 1) return true;
         for (Handle handle : st.handles()) if (handle.x() == x && (handle.y() == y || handle.y() + 1 == y)) return true;
         return false;
     }
