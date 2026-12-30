@@ -56,6 +56,14 @@ final class ColdFinds {
             new Spot("north_road_east", 60, -68, Direction.WEST, Site.Reach.DETOUR),
             new Spot("north_road_west", -38, -88, Direction.EAST, Site.Reach.DETOUR));
 
+    /**
+     * The room each chest needs, as x0, z0, x1, z1: no house goes there. The town was built first and the chests cut into it after,
+     * so the two beside the way in stood in the walls of the first houses (james, 2026-12-29: "its really noticiable").
+     */
+    static List<int[]> rooms() {
+        return SPOTS.stream().map(s -> new int[] {s.x - 3, s.z - 3, s.x + 3, s.z + 3}).toList();
+    }
+
     static boolean near(int x, int z, int r) {
         return SPOTS.stream().anyMatch(s -> Math.abs(s.x - x) <= r + 1 && Math.abs(s.z - z) <= r + 1);
     }

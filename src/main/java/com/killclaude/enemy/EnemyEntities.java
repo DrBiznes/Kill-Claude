@@ -159,6 +159,12 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).own("cold_storage")
             .says("Stands frozen in a block of ice until somebody comes near or hits it, then jumps at them. Pushed, the block bowls over the others.").add();
 
+    /** Ends the fight on the lighthouse's mountain. No fight buys it: {@code Site.Fight.endsWith}. */
+    public static final Enemy<YetiEntity> YETI = Enemy.of("yeti", YetiEntity::new)
+            .size(2.2f, 3.4f, 2.9f).shadow(1.3f).health(YetiEntity.MAX_HP).speed(YetiEntity.MOVE_SPEED).immovable()
+            .tags(Tag.GROUND, Tag.HEAVY, Tag.CHARGER, Tag.NO_MODIFIER).own("cold_storage")
+            .says("A miniboss. Pounds the snow up close, gallops along a line and is winded after, and throws a huge snowball from afar.").add();
+
     public static final Enemy<EvictorEntity> EVICTOR = Enemy.of("evictor", EvictorEntity::new)
             .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")

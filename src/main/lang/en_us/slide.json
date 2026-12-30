@@ -2,5 +2,5 @@
   "block.killclaude.slide_ice": "Slide Ice",
   "block.killclaude.slide_boost": "Speed Strip",
   "block.killclaude.sled_deck": "Sled",
-  "killclaude.text.sled": "Step on a sled to ride.\nLeft and right steer. Forward pushes off, back brakes.\nJump hops. Sneak gets off."
+  "killclaude.text.sled": "Walk onto a sled to ride. It waits for you.\nLeft and right steer. Forward pushes off, back brakes.\nJump hops. Sneak gets off.\nGreen arrows push you on. Red is trouble."
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Polished ice, one to eight eighths of a block high, so that a chute can be laid as a slope. What is seen is what carries. */
-public final class IceBlock extends Block {
+public class IceBlock extends Block {
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
     private static final MapCodec<IceBlock> CODEC = simpleCodec(IceBlock::new);
     private static final VoxelShape[] SHAPES = new VoxelShape[9];
@@ -27,7 +27,7 @@ public final class IceBlock extends Block {
     }
 
     @Override
-    protected MapCodec<IceBlock> codec() {
+    protected MapCodec<? extends IceBlock> codec() {
         return CODEC;
     }
 

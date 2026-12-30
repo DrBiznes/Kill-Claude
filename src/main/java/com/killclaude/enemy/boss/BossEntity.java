@@ -213,6 +213,15 @@ public abstract class BossEntity extends KcEnemyEntity implements com.killclaude
         return applied;
     }
 
+    /**
+     * Down, it lies as {@code stunned} has it. {@code hurt} sets the same bone upright again, so each hit sat it up for a moment
+     * (james, 2026-12-29: "he sits up and down and up and down"). The red flash and the numbers say that the hit counted.
+     */
+    @Override
+    protected boolean flinches() {
+        return !isDown() && getEnemyState() != EnemyState.BREAKING;
+    }
+
     /** Hit while it is shut. A boss that opens to a blow in the right place says so here. */
     protected boolean knockedOpen(DamageSource source) {
         return false;

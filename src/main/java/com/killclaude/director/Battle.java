@@ -46,6 +46,8 @@ public final class Battle implements Encounter {
     private static final double MIN_DISTANCE = 7;
     /** A spot is marked this long before something appears on it. */
     private static final int WARNING = 14;
+    /** How long after its wave the one a fight ends with comes. */
+    private static final int ENDS_AFTER = 60;
     /** How long a fight waits for a chunk that sleeps: for one to spawn in, and for an enemy asleep in one next to a player. */
     private static final int ASLEEP_TICKS = 200;
     /** Chunks this near a player should be awake. */
@@ -133,6 +135,11 @@ public final class Battle implements Encounter {
         for (int i = 1; i <= fight.waves(); i++) {
             List<Order> orders = battle.buy(budget * (1 + 0.35 * i) / share, fight.asks().of(i - 1), grown);
             if (i == fight.waves() && fight.elite()) orders.add(battle.elite());
+            if (i == fight.waves() && fight.asks().last() != null) {
+                String last = fight.asks().last();
+                Enemy<?> ends = EnemyEntities.all().stream().filter(e -> e.id().getPath().equals(last)).findFirst().orElseThrow(() -> new IllegalStateException("no enemy " + last));
+                orders.add(new Order(ends, false, null));
+            }
             if (i == fight.waves() && rules.rival() != null) orders.add(battle.rival(rules.rival()));
             battle.waves.add(orders);
         }
@@ -445,8 +452,11 @@ public final class Battle implements Encounter {
             Spawn spawn = from.get(next[slot] % from.size());
             // A second round on the same marker stands beside the first.
             double off = next[slot]++ / from.size() * 0.9;
+            // Whoever the fight ends with comes when the others have had their moment.
+            boolean ends = asks.last() != null && order.enemy().id().getPath().equals(asks.last());
+            if (ends) KillClaude.LOGGER.info("[battle] {}: its last wave ends with {}", site.id, asks.last());
             pending.add(new Pending(order, site.world(spawn.pos()).add(off * (random.nextBoolean() ? 1 : -1), 0, off * (random.nextBoolean() ? 1 : -1)),
-                    ticks + WARNING + (i++ % 4) * 4));
+                    ticks + WARNING + (ends ? ENDS_AFTER : (i++ % 4) * 4)));
         }
     }
 

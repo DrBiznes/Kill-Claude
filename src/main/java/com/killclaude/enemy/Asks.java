@@ -12,9 +12,14 @@ import java.util.Set;
  * @param waves   the slots of each wave. With fewer than the fight has waves, the last one repeats
  * @param without tags no enemy of this fight may have
  * @param only    the only enemies that may come, by id, whatever the layer's cast is; empty for no such limit
+ * @param last    one enemy by id that the last wave ends with, whatever it costs and whoever else may come; or null
  */
-public record Asks(List<List<Slot>> waves, Set<Tag> without, Set<String> only) {
-    public static final Asks NOTHING = new Asks(List.of(), Set.of(), Set.of());
+public record Asks(List<List<Slot>> waves, Set<Tag> without, Set<String> only, @org.jetbrains.annotations.Nullable String last) {
+    public static final Asks NOTHING = new Asks(List.of(), Set.of(), Set.of(), null);
+
+    public Asks endingWith(String enemy) {
+        return new Asks(waves, without, only, enemy);
+    }
 
     /**
      * One kind of enemy in a wave: whichever fits is picked, and all of the slot are of that kind.
@@ -43,18 +48,18 @@ public record Asks(List<List<Slot>> waves, Set<Tag> without, Set<String> only) {
     public Asks wave(Slot... slots) {
         List<List<Slot>> next = new ArrayList<>(waves);
         next.add(List.of(slots));
-        return new Asks(List.copyOf(next), without, only);
+        return new Asks(List.copyOf(next), without, only, last);
     }
 
     public Asks leavingOut(Tag... tags) {
         Set<Tag> next = EnumSet.noneOf(Tag.class);
         next.addAll(without);
         next.addAll(List.of(tags));
-        return new Asks(waves, Set.copyOf(next), only);
+        return new Asks(waves, Set.copyOf(next), only, last);
     }
 
     public Asks just(String... ids) {
-        return new Asks(waves, without, Set.of(ids));
+        return new Asks(waves, without, Set.of(ids), last);
     }
 
     /** The slots of wave {@code i}, from 0; empty for a mix. */

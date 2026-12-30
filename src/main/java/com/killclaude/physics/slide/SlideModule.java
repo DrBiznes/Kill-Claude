@@ -29,8 +29,8 @@ public final class SlideModule {
             BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(2.0f, 6.0f).friction(0.98f).sound(SoundType.GLASS).noLootTable());
 
     /** The same, but it pushes a sled on. */
-    public static final DeferredBlock<IceBlock> BOOST = BLOCKS.registerBlock("slide_boost", IceBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 6.0f).friction(0.98f).sound(SoundType.GLASS).noLootTable().lightLevel(state -> 10));
+    public static final DeferredBlock<BoostBlock> BOOST = BLOCKS.registerBlock("slide_boost", BoostBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(2.0f, 6.0f).friction(0.98f).sound(SoundType.GLASS).noLootTable().lightLevel(state -> 10));
 
     /** What a sled is made of. There is no item of it. */
     public static final DeferredBlock<SledBlock> SLED = BLOCKS.registerBlock("sled_deck", SledBlock::new,

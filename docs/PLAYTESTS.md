@@ -14,6 +14,21 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Cold Storage, 2026-12-29, on 0.2.2
+
+The rows of the thread "Cold Storage changes". Liked as it is, so don't change it away: **the final boss fight** ("almost perfect"), **the barrels** ("the lighthouse barrel section is good"), and **how the sled rides** ("it feels good to go down", "its fun to go down the track with them").
+
+| james said | What was done | Now |
+|---|---|---|
+| "when the boss is in his downed state you damage him and he sits up and down and up and down" | Every boss's `hurt` animation moves the same bone that `stunned` lays down. A boss that is down no longer plays it (`BossEntity.flinches`) | **Waiting** |
+| The hoist "moves up to the top of the branch only after you pull a minecraft lever or something so you dont have to wait for it to come back down or if one of your party doesnt make it its a long wait" | It waits at the bottom. A lever on the shaft's wall sends it up, it comes back by itself 3 s after the last one steps off, and the lever calls it down too (cold_storage/README §4a) | **Waiting** |
+| "the final wave of the top fight of the lighthouse should be a yeti custom miniboss it doesnt need three phases [...] just a strong enemy with custom moves" | The Yeti: one bar of health, three moves. It comes 3 s after the last wave (ENEMIES §4, `Site.Fight.endsWith`) | **Waiting** |
+| "the wool grabbing it isnt obviious at the end because the door to the lighthouse is closed and the wool is sinside [...] this is confusing" | Landing opens the boathouse's door as well as the cage, and a title says so. Claude's call: a branch's door opens once the branch is done, and here that is the landing | **Waiting** |
+| The sled: "the model is much too big [...] do it in blockbench with a sonnet agent" | Drawn in Blockbench, a block and a half wide and three long, was three by five. Only what is drawn bumps into things. Its weight and springs are as before (ROOM_KIT §4j) | **Waiting** |
+| "its physics shouldnt start until someone gets on the sled right now at the top of the lightouse they are sliding backwards off the lightouse plateau" | An empty sled is held where it was put, at the top and wherever one is brought to somebody, until a player sits on it | **Waiting** |
+| "the boost pads also arent obvious they are confusing they could look like hazards so those should be updated and hazards distinct in all branches that use the sleds" | Speed strips are green with white arrows that run the way they push, was an orange check. A red ring goes with every snowball. One rule for all rides: green helps, red hurts (ROOM_KIT §4j) | **Waiting** |
+| "right at the spawn for cold storage there is a chest location that is intersecting with the house right next to spawn" | Houses keep off every chest's place: the town was built first and the chests cut into it after | **Waiting** |
+
 ## Notes of 2026-12-29, on 0.2.0
 
 Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.

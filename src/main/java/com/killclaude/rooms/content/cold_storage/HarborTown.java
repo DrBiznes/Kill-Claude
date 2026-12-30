@@ -28,6 +28,7 @@ final class HarborTown {
     static synchronized void build(Sculpt s, Land land) {
         TAKEN.clear();
         TAKEN.add(new int[] {-88, 88, -44, 112});
+        TAKEN.addAll(ColdFinds.rooms());
         water(s, land);
         whaler(s);
         rigging(s);

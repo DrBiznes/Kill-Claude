@@ -88,7 +88,7 @@ Two on the map and three that take turns behind the two doors. A run opens three
 
 The Rink and Thaw are out of the draw (§4f). james, 2026-12-28: "a few hidden branch variations for cold storage replacing the gemini ones". Their code stays until the courses have been played.
 
-**What every ride shares.** Floating text at the start says how to ride. The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Step on and you sit. Four of them wait at the top, so four can race. Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
+**What every ride shares.** Floating text at the start says how to ride. The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Walk onto one and you sit. Four of them wait at the top, held still until somebody sits, so four can race. **Green arrows on the ice push you on, and red marks what hurts.** Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
 
 ### 4a. The Lighthouse
 
@@ -96,13 +96,13 @@ The Rink and Thaw are out of the draw (§4f). james, 2026-12-28: "a few hidden b
 |---|---|---|
 | 1 | **The boathouse** | The way in. The wool stands behind glass from the first minute |
 | 2 | **The cooperage** | A hall in the hill. Barrels roll down two ramps, one over the other, in a lane of their own. The fight starts with the first step in. The way up is two flights of stairs beside the lane, and nobody walks in it |
-| 3 | **The counterweight** | The lever stands at the foot of the lower ramp, beside the shutter, and opens it for 3 s. The ramp's rail is glass there, so the barrel is seen coming. A barrel that rolls over the open shutter falls into the basket. Three barrels, three lamps, and the hoist goes: a title says so. Floating text at the lever and at the hoist says what each is for |
-| 4 | **The summit** | Across the deck, through the barrels as they come out of the chute, to the hoist. It brings you to the foot of the lamp. Two waves in the snow |
-| 5 | **The slide** | From the top over a jump of 30 blocks, on trestles over the ship and the sea, a second jump, round the back of the mountain, through a gully, and out beside the boathouse. The cage opens |
+| 3 | **The counterweight** | The lever stands at the foot of the lower ramp, beside the shutter, and opens it for 3 s. The ramp's rail is glass there, so the barrel is seen coming. A barrel that rolls over the open shutter falls into the basket. Three barrels, three lamps, and the hoist is ready: a title says so. Floating text at the lever and at the hoist says what each is for |
+| 4 | **The summit** | Across the deck, through the barrels as they come out of the chute, to the hoist. **It waits at the bottom for the lever on its wall,** brings you to the foot of the lamp, and comes back down by itself once nobody stands on it. The lever also calls it down. Two waves in the snow, **and then The Yeti** (§7) |
+| 5 | **The slide** | From the top over a jump of 30 blocks, on trestles over the ship and the sea, a second jump, round the back of the mountain, through a gully, and out beside the boathouse. The cage opens, **and so does the boathouse's door:** the ride ends outside it, and a title says where the wool is |
 
 **Why it changed** (james, 2026-12-29: "the ramps and parkour is a little strange and the copper lever is strange too [...] the waves didnt activate right when I entered [...] the elevator doesnt seem to come down"). The first hall had its lever two floors up, out of sight of the shutter, the way up led through the barrels' lane and over its rails, and no walkable way reached the deck. A rolling barrel now throws whoever it hits (`PhysicsTuning.ROLL_KNOCKBACK`).
 
-No boss: the mountain is it. `Lighthouse`, `Slide`. Moving the points in `Slide` changes the ride; `sledRidesTheMountain` rides it and fails when it can't be done. Robot: `-Pboss=branch/lighthouse`.
+No boss in three rounds: the mountain is it, and The Yeti guards its top. `Lighthouse`, `Slide`. Moving the points in `Slide` changes the ride; `sledRidesTheMountain` rides it and fails when it can't be done. Robot: `-Pboss=branch/lighthouse`.
 
 ### 4b. The Ice Hotel
 
@@ -320,6 +320,16 @@ james: few, and shared between layers (ENEMIES). Eight from the list, two of its
 
 Built (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LISTS`.
 
+**The Yeti** (james, 2026-12-29) is the last enemy of the fight on the lighthouse's mountain and is met nowhere else. 420 health, one bar, no rounds, never an elite. `YetiEntity`.
+
+| Move | When | Warning | What to do |
+|---|---|---|---|
+| **Pound:** the snow within 5 of it, 5. Then icicles: one at each player's feet and six round it, 3 each | You are within 4 | 1.0 s, a ring. Orange circles under the icicles for 1.2 s | Jump the pound, then leave the circles |
+| **Gallop:** along a line up to 16 long, 4, and it throws you aside, not along | You are 5 to 15 away, every other time | 1.0 s, the line | Step off. **At the end it sits winded for 2.5 s: hit it then** |
+| **Snowball:** as big as a door, onto where you stood, circle of 2.6, 4 | You are further than 5 | 0.9 s, then an orange circle for 1.3 s | Walk out |
+
+It stops its gallop before an edge, so nobody is run off the mountain.
+
 ## 8. Models Claude makes
 
 | Model | For | Until then |
@@ -328,7 +338,8 @@ Built (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LIS
 | The Concierge, and its suitcase | Branch boss | Model done |
 | The Thermostat | Final boss | The fight is built, `FloeArena.THERMOSTAT`, on a borrowed model |
 | Drift, Cold Start | Enemies | §7 |
-| The sled | §4 | Plain blocks |
+| The sled | §4 | Done, as a block model: `art/models/sled.bbmodel` |
+| The Yeti | 4a, §7 | See ENEMIES §8 |
 | The globe's key | 4a. 2 high, turns, shows when it is ready | A lever on a post |
 | The lever with flake and drop | 4d. Shows which way it stands | A lever with a floating word |
 
@@ -370,4 +381,4 @@ Everything on this page. Robots have ridden all three slides, solved the barrels
 
 ## 13. Not tried by anybody
 
-No person has played any of it. Ask first: is the sled fun to steer, are the jumps fair, is the mountain ride too long or too short, and which of the two courses is better. Not tried by a robot either: two riders on one sled, and four sleds racing.
+No person has played any of it. Ask first: is the sled fun to steer, are the jumps fair, is the mountain ride too long or too short, and which of the two courses is better. Not tried by a robot either: two riders on one sled, and four sleds racing. **Since 2026-12-29 james has played** the final boss, the Lighthouse and its slide ([PLAYTESTS](../../PLAYTESTS.md)); nobody has played The Yeti, the hoist's lever or the smaller sled.

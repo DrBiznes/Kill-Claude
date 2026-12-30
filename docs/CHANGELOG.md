@@ -19,6 +19,13 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **The Yeti:** a miniboss ends the fight on top of the Lighthouse.
+- **The Lighthouse's hoist** waits for its lever, and comes back down by itself.
+- **Sleds** are smaller, and wait at the top until you sit on one.
+- **Speed strips** on every slide are green arrows. Red marks what hurts.
+- **(fix)** A downed boss stays down when you hit it.
+- **(fix)** The Lighthouse's door stands open once you are down the slide, with the wool inside.
+- **(fix)** The chests beside Cold Storage's way in no longer stand in a house.
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
 
