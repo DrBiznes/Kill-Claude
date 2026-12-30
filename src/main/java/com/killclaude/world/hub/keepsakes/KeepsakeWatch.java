@@ -39,7 +39,7 @@ final class KeepsakeWatch {
 
     /** What the museum has a place for: everything a fight buys. Bosses are on its gallery. */
     static boolean isShown(Enemy<?> enemy) {
-        return enemy.isBoss() || enemy.cost() > 0;
+        return !enemy.isParked() && (enemy.isBoss() || enemy.cost() > 0);
     }
 
     static void tick() {

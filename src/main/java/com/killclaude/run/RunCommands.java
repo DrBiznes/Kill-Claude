@@ -91,6 +91,10 @@ final class RunCommands {
         for (Layer court : Layers.COURTS) {
             for (FinalBoss boss : court.finals()) courts.then(Commands.literal(boss.id()).executes(ctx -> start(ctx, court.id(), null, Run.FINALE + "trial_0/trial_1/" + boss.id())));
         }
+        // A parked one, on the court kept with it.
+        for (Layer parked : Layers.PARKED) {
+            for (FinalBoss boss : parked.finals()) courts.then(Commands.literal(boss.id()).executes(ctx -> start(ctx, parked.id(), null, Run.FINALE + "trial_0/trial_1/" + boss.id())));
+        }
         // From one stage of the ending to its end, as practice.
         LiteralArgumentBuilder<CommandSourceStack> ending = Commands.literal("ending");
         List<String> stages = Layers.ENDING.stream().map(Layer::id).toList();

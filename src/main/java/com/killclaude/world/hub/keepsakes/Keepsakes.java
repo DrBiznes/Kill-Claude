@@ -24,9 +24,9 @@ public final class Keepsakes {
         return EnemyEntities.forSale();
     }
 
-    /** What stands on the museum's gallery once it was beaten. */
+    /** What stands on the museum's gallery once it was beaten: every boss a run can meet. */
     public static List<Enemy<?>> bosses() {
-        return EnemyEntities.all().stream().filter(Enemy::isBoss).<Enemy<?>>map(e -> e).toList();
+        return EnemyEntities.all().stream().filter(e -> e.isBoss() && !e.isParked()).<Enemy<?>>map(e -> e).toList();
     }
 
     public static void init(IEventBus modBus) {

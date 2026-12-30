@@ -39,10 +39,11 @@ public final class Layers {
     public static final List<Layer> COURTS = List.of(com.killclaude.rooms.content.fine_print.LastPage.COURT);
 
     /**
-     * A scene kept for a world that doesn't exist yet, on the least stage it needs. A {@link Layer#stage} that only the playground starts:
-     * no run goes there, and nothing that counts the worlds of the game or the stages of the ending sees it.
+     * What is kept for a world that doesn't exist yet, on the least stage it needs: a scene as a {@link Layer#stage}, a final boss on a
+     * court of its own. Only the playground starts them: no run goes there, and nothing that counts the worlds of the game or the
+     * stages of the ending sees them.
      */
-    public static final List<Layer> PARKED = List.of(com.killclaude.rooms.content.parked.kraken.KrakenDeep.STAGE);
+    public static final List<Layer> PARKED = List.of(com.killclaude.rooms.content.parked.kraken.KrakenDeep.STAGE, com.killclaude.rooms.content.parked.collector.CollectorCourt.COURT);
 
     /** The layers and stages this seed's run crosses, by id. */
     public static List<String> route(long seed) {

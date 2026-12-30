@@ -249,7 +249,7 @@ How, **Claude's call:**
 | A hidden branch behind a door | `<world>/hidden/<branch>/` | `<world>/<BRANCH>.md` | Terraces: `moving_parts`, `containment`, `load_test`, `line_of_sight`. Sandbox: `garbage_collection`, `pull_request`, `high_noon`, `toy_chest`. Cold Storage: `snow_globe`, `sled` (both courses). The Fine Print: `page_turner`. The Frontier: `last_call`, `short_fuse`, `heist` |
 | A themed set: its rooms and boss rooms | `<world>/hidden/<set>/` | `<world>/<SET>.md` | `onboarding/hidden/firework`, `sandbox/hidden/sand` |
 | A branch out of the draw | Stays where it is, and its layer class says so | | None: The Rink and Thaw were deleted in 0.2.2 |
-| A scene kept for a world that doesn't exist yet | `parked/<scene>/`, named in `Layers.PARKED` | ROADMAP §3c | `parked/kraken/`. So already |
+| A scene or a boss kept for a world that doesn't exist yet | `parked/<scene>/`, named in `Layers.PARKED`. A boss's entity stays in `enemy/boss`, marked `parked()` | ROADMAP §3c | `parked/kraken/`, `parked/collector/`. So already |
 | A world's own rules, if it has any (TECH_ARCHITECTURE §6a) | `<world>/rules/` | `<world>/README.md` | None yet |
 
 - **`content/branches/` and `content/sets/` are gone.** Nothing is shared between worlds (§2c), so no branch needs a place outside its world.

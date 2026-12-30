@@ -1556,7 +1556,16 @@ Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and
 
 ## 42. The Collector
 
-**Not in the game.** It was The Cache's final boss and left with that world in 0.2.2 (ROADMAP §3c). The design below stays for a world with a sea, **Proposed**. Its models' sources are still in `art/models/collector.bbmodel` and `collector_arm.bbmodel`, with `art/scripts/collector.py` and `collector_arm.py`; its code (`CollectorEntity`, `CollectorArmEntity`, `HoardArena`) is in the history, last at commit `c4b69a66`. A robot won all three rounds there with the blade in 2½ minutes; no person played it.
+**Parked** (**Decided**, james, 2026-12-30: "You can park the collector too"). It was The Cache's final boss. That world left the game in 0.2.2, and the boss is kept whole for a world with a sea (ROADMAP §3c): **no run meets it,** and it is in no layer's finale, no unlock, not in the museum, and unknown to the director. Claude designed and built it; which world gets it is **Proposed**.
+
+| What | Where |
+|---|---|
+| The boss and its arm | `enemy/boss/CollectorEntity` and `CollectorArmEntity`, registered in `EnemyEntities` as `parked()`; renderers in `enemy/client`; its barrage, film and words (`lang/en_us/parked/collector.json`) |
+| Its stage | `rooms/content/parked/collector`: `CollectorCourt`, a bare round deck of planks, named in `Layers.PARKED`. The inside of The Cache's sea chest, where it used to fight, was not kept |
+| The models' sources | `art/models/collector.bbmodel` and `collector_arm.bbmodel`, with `art/scripts/collector.py` and `collector_arm.py` |
+| To try it | Playground, WORLDS, **THE COLLECTOR**, *The Collector*. Or `/killclaude run court collector` |
+| Not kept | Its song, its trophy and Keeper's line in the hub, and its machine to drive in the ending. Whoever takes it gives it those |
+| Checked | Two game tests (`collector`). A robot with the real client fights it: `runRunSelfTest -Pboss=finale/trial_0/trial_1/collector`. No person has played it |
 
 It used to find what people had lost at sea and give it back. Then it stopped giving back.
 

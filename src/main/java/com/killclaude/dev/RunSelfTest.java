@@ -1517,15 +1517,19 @@ public final class RunSelfTest {
         if (wing.equals("clock_tower")) ClockRobot.puzzles(run, site, false);
         if (wing.equals("pyramid")) PyramidRobot.puzzles(run, site, false);
         if (wing.equals("playhouse")) PlayRobot.puzzles(run, site, false);
-        if (wing.equals("line_of_sight")) {
-            BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
-            check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");
+        // A branch with a tool: from its stand first, as a player has to. Only from then on is it lent, and lent again to whoever comes back in.
+        Site.Loan loan = building ? null : site.site.tools.get(wing);
+        if (loan != null) {
+            BlockPos stand = site.site.interacts.stream().filter(i -> i.id().equals(loan.fact())).findFirst().orElseThrow().pos();
+            Site.Door out = site.site.doors.get("hook_out");
+            check(on(() -> me().getInventory().countItem(loan.tool().item())) == 0, wing + ": " + loan.tool() + " is held before anyone took it from its stand");
+            if (out != null) check(on(() -> !site.level.getBlockState(site.site.world(out.cells().get(0))).isAir()), wing + ": the door is open before anyone took the " + loan.tool());
             act(() -> {
                 stand(site, stand.offset(0, -1, -2));
                 click(site, stand);
             });
-            check(on(() -> site.level.getBlockState(site.site.world(door)).isAir()), "taking the Hookshot opens no door");
-            until("the Hookshot from its stand", 20, () -> me().getInventory().countItem(com.killclaude.items.ItemModule.HOOKSHOT.get()) == 1);
+            if (out != null) check(on(() -> site.level.getBlockState(site.site.world(out.cells().get(0))).isAir()), wing + ": taking the " + loan.tool() + " opens no door");
+            until(wing + ": the " + loan.tool() + " from its stand", 20, () -> me().getInventory().countItem(loan.tool().item()) == 1);
         }
         for (Site.Sensor sensor : site.site.sensors) {
             act(() -> {

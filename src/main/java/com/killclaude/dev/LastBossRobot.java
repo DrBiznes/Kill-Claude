@@ -12,7 +12,11 @@ import com.killclaude.KcIds;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity.Phase;
+import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ThermostatEntity;
+import com.killclaude.rooms.content.parked.collector.CollectorCourt;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
@@ -29,7 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Fights The Thermostat with the real client, in its own arena. Part of {@link RunSelfTest}. */
+/** Fights The Thermostat with the real client, in its own arena, and The Collector on the court it is parked on. Part of {@link RunSelfTest}. */
 final class LastBossRobot {
     private LastBossRobot() {}
 
@@ -41,22 +45,23 @@ final class LastBossRobot {
     private static final Set<String> SHOTS = new HashSet<>();
 
     static boolean knows(String boss) {
-        return boss.endsWith("/thermostat");
+        return boss.endsWith("/thermostat") || boss.endsWith("/collector");
     }
 
     static void fight(String id) {
         called = id.substring(id.lastIndexOf('/') + 1);
         act(() -> RunSelfTest.server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "cold_storage", RunSelfTest.SEED, RunSelfTest.SET, id));
+        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), called.equals("thermostat") ? "cold_storage" : CollectorCourt.ID, RunSelfTest.SEED, RunSelfTest.SET, id));
         if (refused != null) throw new IllegalStateException("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         run = RunManager.current();
         site = run.hub();
         waitTicks(60);
         middle = on(() -> site.site.world(site.site.examFloor.centre()));
-        RunSelfTest.ring(site);
-        until("the way to the last fight", site.site.examDelay + 100, () -> site.fighting(Run.EXAM));
-        Supplier<BossEntity> find = () -> RunSelfTest.enemies(site.level).stream().filter(e -> e instanceof ThermostatEntity).map(e -> (BossEntity) e).findFirst().orElse(null);
+        // A court has no bell: the fight starts by itself.
+        if (called.equals("thermostat")) RunSelfTest.ring(site);
+        until("the way to the last fight", site.site.examDelay + 600, () -> site.fighting(Run.EXAM));
+        Supplier<BossEntity> find = () -> RunSelfTest.enemies(site.level).stream().filter(e -> e instanceof ThermostatEntity || e instanceof CollectorEntity).map(e -> (BossEntity) e).findFirst().orElse(null);
         until("the boss", 400, () -> find.get() != null);
         BossEntity boss = on(find);
         // The level clears its own things away for the fight, so not before now.
@@ -92,7 +97,8 @@ final class LastBossRobot {
             PlaygroundSelfTest.holdForward = false;
             // It gets to show what it can do for a while.
             boolean wins = RunSelfTest.ticks - started > 700;
-            thermostat((ThermostatEntity) boss, round, state, wins, did);
+            if (boss instanceof ThermostatEntity it) thermostat(it, round, state, wins, did);
+            else thieving((CollectorEntity) boss, round, state, wins, did);
         }
         RunSelfTest.holdAttack = false;
         PlaygroundSelfTest.holdForward = false;
@@ -158,6 +164,61 @@ final class LastBossRobot {
             waitTicks(3);
         }
         if (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK) shot("r" + round + "_" + doing, state == EnemyState.TELEGRAPH ? 12 : 8);
+        waitTicks(2);
+    }
+
+    /** Looks at one arm after another, and once it has seen enough beats the nearest one off. */
+    private static void thieving(CollectorEntity boss, int round, EnemyState state, boolean wins, Map<String, Integer> did) {
+        CollectorArmEntity arm = on(() -> boss.arms().stream().filter(a -> !a.isEmpty() && a.phase() != Phase.UNDER && a.phase() != Phase.RISING)
+                .min(java.util.Comparator.comparingDouble(a -> a.distanceToSqr(me()))).orElse(null));
+        if (state == EnemyState.TELEGRAPH) {
+            did.merge("MINE", 1, Integer::sum);
+            PlaygroundSelfTest.aimAt = () -> boss.position().add(0, 3, 0);
+            place(middle.add(0, 0, -11));
+            shot("r" + round + "_mine", 12);
+            waitTicks(4);
+            return;
+        }
+        if (wins && arm != null) {
+            PlaygroundSelfTest.aimAt = () -> arm.getBoundingBox().getCenter();
+            if (on(() -> me().position().subtract(arm.position()).horizontalDistance() > 3)) place(on(() -> arm.position().add(middle.subtract(arm.position()).normalize().scale(-2.4))));
+            RunSelfTest.attack();
+            shot("r" + round + "_beaten", 12);
+            waitTicks(1);
+            // In round 3 it gets to fetch one of them first.
+            if (round == 3 && on(() -> boss.arms().stream().anyMatch(a -> a.lying(1) > 0)) && SHOTS.add("felt")) {
+                RunSelfTest.holdAttack = false;
+                CollectorArmEntity lies = on(() -> boss.arms().stream().filter(a -> a.lying(1) > 0).findFirst().orElseThrow());
+                PlaygroundSelfTest.aimAt = () -> lies.position().add(0, 1, 0);
+                place(on(() -> lies.position().add(middle.subtract(lies.position()).normalize().scale(6))));
+                waitTicks(60);
+                quick("r3_lies");
+                until("a hand to feel for it", 300, () -> lies.phase() == Phase.FELT_FOR || !lies.isEmpty());
+                waitTicks(20);
+                quick("r3_felt_for");
+            }
+            return;
+        }
+        CollectorArmEntity rises = on(() -> boss.arms().stream().filter(a -> a.phase() == Phase.RISING).findFirst().orElse(null));
+        if (rises != null && !SHOTS.contains("rises")) {
+            PlaygroundSelfTest.aimAt = () -> rises.position().add(0, 1, 0);
+            shot("rises", 2);
+        }
+        CollectorArmEntity busy = on(() -> boss.arms().stream().filter(a -> a.phase() == Phase.TELEGRAPH || a.phase() == Phase.ATTACK).findFirst().orElse(null));
+        if (on(() -> me().position().subtract(middle).horizontalDistance() < 14 || me().position().subtract(middle).horizontalDistance() > 19)) place(middle.add(0, 0, -16));
+        if (busy == null) {
+            PlaygroundSelfTest.aimAt = () -> boss.position().add(0, 3, 0);
+            shot("r" + round + "_all", 30);
+            waitTicks(2);
+            return;
+        }
+        String doing = on(() -> busy.thing() + "_" + busy.phase());
+        did.merge(doing, 1, Integer::sum);
+        PlaygroundSelfTest.aimAt = () -> busy.position().add(0, 2.5, 0);
+        if (!SHOTS.contains(doing)) {
+            place(on(() -> busy.position().add(middle.subtract(busy.position()).normalize().cross(new Vec3(0, 1, 0)).scale(7))));
+            shot(doing, on(busy::phase) == Phase.ATTACK && busy.thing() == CollectorArmEntity.Thing.ANCHOR ? 0 : 9);
+        }
         waitTicks(2);
     }
 }

@@ -6,6 +6,10 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity.Phase;
+import com.killclaude.enemy.boss.CollectorArmEntity.Thing;
+import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ExamYard;
 import com.killclaude.enemy.boss.GhostwriterEntity;
 import com.killclaude.enemy.boss.ThermostatEntity;
@@ -468,6 +472,99 @@ public final class LastBossGameTests {
             helper.assertTrue(gantries[0] >= 2 && hurtGantry[0] == 1, gantries[0] + " gantries hit somebody " + hurtGantry[0] + " times: once standing, never ducking");
             helper.assertTrue(hurtElse[0] == 0, "hurt " + hurtElse[0] + " times by something else");
             helper.assertTrue(boss.sacksHanging().isEmpty(), "sacks are left hanging");
+            leave(s, boss);
+        });
+    }
+
+    /** The Collector is parked (rooms/content/parked/collector), and still has to work. The head is out of reach until every hand is empty. In round 3 what it let go is fetched once, and not a second time. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void collectorComesUpWithEmptyHands(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 142);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        CollectorEntity boss = enter(s, EnemyEntities.COLLECTOR.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] opened = new int[4], hands = new int[4], fetched = {0}, down = {0};
+        boolean[] was = {false};
+        Map<CollectorArmEntity, Boolean> lay = new HashMap<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            stand(s, floor.middle.add(0, 0, -7));
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            List<CollectorArmEntity> arms = boss.arms();
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.check(boss.getY() > floor.middle.y - 0.1, "it lies there sunk");
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while sunk");
+            hands[round] = Math.max(hands[round], arms.size());
+            for (CollectorArmEntity arm : arms) {
+                if (lay.getOrDefault(arm, false) && !arm.isEmpty()) fetched[0]++;
+                lay.put(arm, arm.isEmpty());
+            }
+            // In round 3 one of them is left lying until it has been fetched.
+            boolean waits = round == 3 && fetched[0] == 0;
+            int empty = (int) arms.stream().filter(CollectorArmEntity::isEmpty).count();
+            for (CollectorArmEntity arm : arms) {
+                if (arm.isEmpty() || arm.phase() == Phase.UNDER || waits && empty > 0) continue;
+                s.hit(arm, 12);
+                return;
+            }
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] collector in round {}, {}, opened {}, fetched {}, arms {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), fetched[0],
+                boss.arms().stream().map(CollectorArmEntity::phase).toList()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(hands[1] == 3 && hands[2] == 4 && hands[3] == 5, "arms " + Arrays.toString(hands));
+            helper.assertTrue(fetched[0] == 1, "fetched " + fetched[0]);
+            helper.assertTrue(s.level.getEntitiesOfClass(CollectorArmEntity.class, boss.getBoundingBox().inflate(30)).isEmpty(), "arms are left");
+            leave(s, boss);
+        });
+    }
+
+    /** Everything an arm does can be got out of the way of, and hits whoever stays: the bell's ring by a jump. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void collectorArmsStrike(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 174);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        CollectorEntity boss = enter(s, EnemyEntities.COLLECTOR.get().create(s.level), floor.middle, 2);
+        boss.setYard(floor);
+        // Each has its turn, one after the other, and the bell a second one with the player in the air.
+        List<Thing> turns = List.of(Thing.ANCHOR, Thing.BELL, Thing.HOSE, Thing.IDOL, Thing.BELL);
+        int[] turn = {0}, hits = new int[turns.size()];
+        boolean[] strikes = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.invulnerableTime = 0;
+            if (turn[0] == turns.size()) return;
+            Thing thing = turns.get(turn[0]);
+            boss.letOnly(thing);
+            CollectorArmEntity arm = boss.arms().stream().filter(a -> a.thing() == thing).findFirst().orElse(null);
+            if (arm == null) return;
+            boolean attacks = arm.phase() == Phase.ATTACK;
+            if (strikes[0] && s.player.getHealth() < s.player.getMaxHealth()) hits[turn[0]]++;
+            if (strikes[0] && !attacks) turn[0]++;
+            strikes[0] = attacks;
+            // On the far side of it from the middle, out of reach of the slap.
+            Vec3 out = arm.position().subtract(floor.middle).multiply(1, 0, 1).normalize();
+            stand(s, arm.position().add(out.scale(6)).add(0, attacks && turn[0] == 4 ? 0.8 : 0, 0));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(turn[0] == turns.size(), "at turn " + turn[0] + ", hits " + Arrays.toString(hits));
+            for (int i = 0; i < 4; i++) s.check(hits[i] > 0, turns.get(i) + " struck nobody");
+            s.check(hits[4] == 0, "the ring hit somebody in the air");
             leave(s, boss);
         });
     }
