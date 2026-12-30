@@ -198,13 +198,15 @@ Silent, because they only change a number all the time: Headroom, Low Latency, S
 
 **Our own screen over Minecraft's slots, in the dark look** (**Decided**, james, 2026-12-28: "the dark mode ones look better"). Nothing is blurred or dimmed, because the game goes on.
 
-- **Left, your items,** best tier first, with how many slots of the pack are taken. Under a line: bullets, then wool and whatever else is in the pack. Empty slots don't show, except the three for ammo (a faint bullet, `items/client/PackSlots`)
+- **Left, your items,** best tier first, with how many slots of the pack are taken. Under a line: bullets, then whatever else is in the pack. Empty slots don't show, except the three for ammo (a faint bullet, `items/client/PackSlots`)
   and one free slot while you carry something that fits there. The list gets wider, up to 9 columns, when it is long.
 - **Middle, you,** with what you wear.
 - **Right, one card** for the item you point at (`client/pack/ItemCard`): it stays in its place, so it never covers what you point at. Below it your stats; the part of a stat the item gives turns clay. A weapon with a lot to say takes the room of the stats.
   The card is two fifths of the window wide, between 128 and 200, and gives way to the list and to you in the middle (james, 2026-12-29: "maybe give it more space"). A sentence of several lines stands a little apart from the next, so
   what LMB does, what RMB does and what copies add can each be found; rows of numbers stay together.
-- **The hotbar and the offhand** are the HUD's own, at the same place, and work.
+- **The hotbar** is the HUD's own, at the same place, and works.
+- **No off hand** (**Decided**, james, 2026-12-30). It is the wool's, and the game alone fills and empties it, so it has no slot here, with a wool or without, and the HUD's own beside the hotbar
+  hides while the inventory is open (`mixin/client/HotbarHandMixin`). No click or key takes a wool out (`PackRules.isLocked`).
 - The party, the map and the difficulty hide while it is open (`HudClient.covered`).
 
 **What the mouse does** (james: "think about easy interaction for fast paced gameplay"):

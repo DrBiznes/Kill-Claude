@@ -59,6 +59,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
 
 **Screen and camera**
+- **The inventory shows no off hand:** it is the wool's, and a wool can't be taken out or dropped.
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
 - **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
 - **What to do next:** inside a branch the line under the minimap names the step you are at.
