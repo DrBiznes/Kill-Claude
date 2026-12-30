@@ -54,7 +54,13 @@ public final class LastCall {
     private static final int[][] PEDALS = {{-9, CZ + 6}, {9, CZ + 6}};
     private static final int KEGS = 6;
     /** The stockroom's plates, each a block up, as the piano's are: {x, z}. */
-    private static final int[][] TREADLES = {{-7, 154}, {7, 154}};
+    private static final int[][] TREADLES = {{-6, 158}, {6, 158}};
+    /** The locker's plate, across the room from it: {x, z}. */
+    private static final int[] LOCKER = {-6, 147};
+    /** The locker's front: seen through from the door, and nothing is grabbed through it. */
+    private static final BlockState BARS = Blocks.IRON_BARS.defaultBlockState().setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true);
+    /** The brass that joins a plate to what it works. */
+    private static final BlockState BRASS = Blocks.GOLD_BLOCK.defaultBlockState();
     /** What the bar is shut with, here and over the piano. */
     private static final BlockState SHUTTER = Blocks.WAXED_COPPER_GRATE.defaultBlockState();
     /** For the playground: where a practice run of this branch begins, if it starts before {@link #practiseUntil}. 0 is as always. */
@@ -168,6 +174,8 @@ public final class LastCall {
         site.sensors.add(new Site.Sensor("tool_again", box(-6, F, 20, 6, F + 4, 25), true, 1e9, LastCall::take, null));
         site.sensors.add(new Site.Sensor("tool_porch", box(-8, F, 174, 8, F + 5, 186), true, 1e9, live -> {
             take(live);
+            // Practice begins past the first three rooms, and nobody is told to win them.
+            if (live.memory().containsKey("practise")) List.of("bar", "balcony", "cards").forEach(live::skip);
             toStock(live);
         }, null));
         site.lendTool(Tool.TOOL_USE, "tool");
@@ -255,40 +263,76 @@ public final class LastCall {
     }
 
     /**
-     * 4. The stockroom, and nobody to fight: last call, and the bar's shutter is down across the way on. Two brass plates hold it up
-     * for as long as a keg stands on each. They are a block up, so that no keg is pushed onto one, and low enough to be seen from the door. The kegs are on the racks.
+     * 4. The stockroom, and nobody to fight: last call, and the bar's shutter is down across the way on. Two brass plates before it
+     * hold it up for as long as a keg stands on each, and there is one keg. The other is in a locker behind bars, which
+     * a third plate opens. So the first keg opens the locker, and the turn is to see that it needn't stay there: once the second
+     * is out, it is free. The plates are a block up, so that no keg is pushed onto one.
      */
     private static void stockroom(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-12, F, 140, 12, F + 9, 166, 2), null, F, Space.Bays.STRAIGHT);
+        // A cellar's stone floor, which the brass and the kegs stand out against.
+        s.box(-11, F - 1, 141, 11, F - 1, 165, Blocks.STONE_BRICKS);
         String[] plates = new String[TREADLES.length];
         for (int i = 0; i < TREADLES.length; i++) {
             int x = TREADLES[i][0], z = TREADLES[i][1], side = Integer.signum(x);
             plates[i] = "treadle_" + i;
-            Halls.heldPlate(site, s, plates[i], x, F + 1, z);
-            // A brass line in the floor from each stand to its side of the shutter: what the plate works.
-            s.box(x, F - 1, z + 3, x, F - 1, 163, Blocks.CUT_COPPER);
-            s.box(Math.min(x, side * 4), F - 1, 163, Math.max(x, side * 4), F - 1, 163, Blocks.CUT_COPPER);
-            s.box(side * 4, F - 1, 163, side * 4, F - 1, 166, Blocks.CUT_COPPER);
+            brass(site, s, plates[i], x, z, new int[][] {{x, z + 3, x, 165}, {Math.min(x, side * 2), 165, Math.max(x, side * 2), 165}, {side * 2, 166, side * 2, 166}});
+            lamp(s, x, z, F + 6, F + 9);
         }
         Halls.heldDoor(site, "stock_out", Direction.SOUTH, plates);
-        // Racks along both walls with the kegs on them, out of reach of a hand, and one keg left on the floor.
-        int rack = F + 3;
-        int[][] kegs = {{0, F, 146}, {-12, rack + 1, 145}, {-12, rack + 1, 148}, {12, rack + 1, 145}, {12, rack + 1, 148}};
-        for (int side : new int[] {-1, 1}) {
-            s.box(side * 12, rack, 143, side * 12, rack, 150, Sculpt.slab(Blocks.SPRUCE_SLAB, true));
-            s.box(side * 11, rack, 143, side * 11, rack, 150, Sculpt.slab(Blocks.DARK_OAK_SLAB, true));
-            for (int z = 143; z <= 150; z += 7) s.box(side * 11, F, z, side * 11, rack - 1, z, Blocks.SPRUCE_FENCE);
-            // Empties under the racks: barrels are scenery, kegs are the game's crates.
-            s.set(side * 12, F, 144, Sculpt.facing(Blocks.BARREL, Direction.UP));
-            s.set(side * 12, F, 147, Sculpt.facing(Blocks.BARREL, side < 0 ? Direction.EAST : Direction.WEST));
-            s.set(side * 12, F + 1, 147, Sculpt.facing(Blocks.BARREL, side < 0 ? Direction.EAST : Direction.WEST));
-            s.set(side * 12, F, 149, Sculpt.facing(Blocks.BARREL, Direction.UP));
-        }
-        for (int i = 0; i < kegs.length; i++) Halls.crate(site, s, "stock_" + i, kegs[i][0], kegs[i][1], kegs[i][2]);
-        // Too light for a plate, and good for knocking a keg off its rack.
-        furniture(site, s, "stock", F, new int[][] {{-4, 149, 0}, {5, 151, 1}, {3, 144, -1}});
+        // The locker on the left as you come in, with its plate across from it, and the brass between them right in front of whoever comes in.
+        int lz = LOCKER[1];
+        brass(site, s, "locker_plate", LOCKER[0], lz, new int[][] {{LOCKER[0] + 3, lz, 7, lz}});
+        lamp(s, LOCKER[0], lz, F + 6, F + 9);
+        s.box(8, F, lz - 2, 12, F + 3, lz + 2, s.look.shaft);
+        s.box(9, F, lz - 1, 11, F + 2, lz + 1, Sculpt.AIR);
+        s.set(12, F + 2, lz, s.look.light);
+        s.box(9, F - 1, lz - 1, 11, F - 1, lz + 1, s.look.light);
+        s.box(8, F + 4, lz - 2, 12, F + 4, lz + 2, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
+        site.door("locker", 8, F, lz - 1, 8, F + 2, lz + 1, BARS, true);
+        Halls.heldGate(site, "locker", Direction.EAST, 4, "locker_plate");
+        Halls.crate(site, s, "stock_0", 0, F, 151);
+        Halls.crate(site, s, "stock_1", 10, F, lz + 1);
+        shelves(s);
+        // Too light for a plate.
+        furniture(site, s, "stock", F, new int[][] {{-9, 153, 1}, {9, 153, 3}});
         Halls.reset(site, s, "stock_", 5, F + 1, 140, Direction.SOUTH);
         site.arrival("stock", 0.5, F, 142.5, 0);
+    }
+
+    /** Shelves of bottles and jugs along both walls, hay and jugs on the floor under them. Nothing here looks like a keg. */
+    private static void shelves(Sculpt s) {
+        BlockState[] bottles = {Blocks.GREEN_STAINED_GLASS.defaultBlockState(), Blocks.BROWN_STAINED_GLASS.defaultBlockState(), Blocks.DECORATED_POT.defaultBlockState(), Blocks.ORANGE_STAINED_GLASS.defaultBlockState()};
+        for (int[] rack : new int[][] {{-12, 142, 145}, {-12, 151, 163}, {12, 151, 163}}) {
+            int x = rack[0], z0 = rack[1], z1 = rack[2];
+            for (int y = F + 2; y <= F + 4; y += 2) {
+                s.box(x, y, z0, x, y, z1, Sculpt.slab(Blocks.SPRUCE_SLAB, true));
+                for (int z = z0; z <= z1; z++) if (Math.floorMod(z * 7 + y, 5) != 0) s.set(x, y + 1, z, bottles[Math.floorMod(z * 3 + y + x, bottles.length)]);
+            }
+            for (int z = z0; z <= z1; z += 6) s.box(x, F, z, x, F + 4, z, Blocks.STRIPPED_SPRUCE_WOOD);
+            for (int z = z0 + 1; z <= z1; z += 3) s.set(x, F, z, z % 2 == 0 ? Blocks.HAY_BLOCK : Blocks.DECORATED_POT);
+        }
+    }
+
+    /** A held plate a block up with a brass rim, and brass in the floor from it to what it works: {x0, z0, x1, z1} each. All of it lights up while a keg is on it. */
+    private static void brass(Site site, Sculpt s, String id, int x, int z, int[][] line) {
+        Halls.heldPlate(site, s, id, x, F + 1, z);
+        s.box(x - 2, F, z - 2, x + 2, F, z - 2, BRASS);
+        s.box(x - 2, F, z + 2, x + 2, F, z + 2, BRASS);
+        s.box(x - 2, F, z - 2, x - 2, F, z + 2, BRASS);
+        s.box(x + 2, F, z - 2, x + 2, F, z + 2, BRASS);
+        for (int[] l : line) s.box(l[0], F - 1, l[1], l[2], F - 1, l[3], BRASS);
+        BlockState lit = s.look.light;
+        site.stage(id + "_lit", o -> {
+            o.box(x - 1, F, z - 1, x + 1, F, z + 1, lit);
+            for (int[] l : line) o.box(l[0], F - 1, l[1], l[2], F - 1, l[3], lit);
+        });
+    }
+
+    /** A lamp on a chain. */
+    private static void lamp(Sculpt s, int x, int z, int y, int ceiling) {
+        s.box(x, y + 1, z, x, ceiling, z, Blocks.CHAIN);
+        s.set(x, y, z, s.look.light);
     }
 
     /** For the playground: a practice run that was asked to begin in the stockroom goes there from the porch. */
@@ -339,17 +383,15 @@ public final class LastCall {
         }
         for (int i = 0; i < PEDALS.length; i++) {
             int x = PEDALS[i][0], z = PEDALS[i][1], side = Integer.signum(x);
-            Halls.heldPlate(site, s, "pedal_" + i, x, F + 1, z);
-            // The same brass line, to the foot of the stage.
-            s.box(x, F - 1, z + 3, x, F - 1, cz + 12, Blocks.CUT_COPPER);
-            s.box(Math.min(x, side * 6), F - 1, cz + 12, Math.max(x, side * 6), F - 1, cz + 12, Blocks.CUT_COPPER);
+            // The same brass, to the foot of the stage.
+            brass(site, s, "pedal_" + i, x, z, new int[][] {{x, z + 3, x, cz + 12}, {Math.min(x, side * 6), cz + 12, Math.max(x, side * 6), cz + 12}});
         }
-        // The shutter over its top: a lid, a skirt round the top third of it, and the chains it hangs on.
+        // The shutter hangs under the ceiling with lamps at its corners, which shine on the piano's top. In the last round it is
+        // let down over that top on its chains, and the lamps are gone.
+        shutter(s, F + 12, true, false);
         site.stage("piano_lid", o -> {
-            int top = F + 6, z0 = cz + 9, z1 = cz + 15;
-            o.box(-3, top, z0, 3, top, z1, SHUTTER);
-            for (int y = top - 2; y < top; y++) for (int x = -3; x <= 3; x++) for (int z = z0; z <= z1; z++) if (Math.abs(x) == 3 || z == z0 || z == z1) o.set(x, y, z, SHUTTER);
-            for (int x : new int[] {-3, 3}) for (int z : new int[] {z0, z1}) o.box(x, top + 1, z, x, F + 14, z, Blocks.CHAIN);
+            shutter(o, F + 12, true, true);
+            shutter(o, F + 6, false, false);
         });
         site.fights.add(new Site.Fight("piano", box(-17, F, cz - 17, 17, F + 5, cz + 17), List.of("piano_in"), List.of("piano_out"),
                 List.of(ground(-14, F, cz), ground(14, F, cz), ground(0, F, cz + 14), ground(-5, F, cz + 12), ground(5, F, cz + 12), ground(-13, F, cz - 4), ground(13, F, cz + 4), Site.air(-7, F + 8, cz + 5),
@@ -364,6 +406,18 @@ public final class LastCall {
             live.memory().put("piano_lid_of", piano.getUUID());
             watchLid(live, piano);
         }, (live, round) -> live.run.say(Component.translatable("killclaude.boss.player_piano.round" + round)), player -> {}));
+    }
+
+    /** The piano's shutter with its lid at this height: the lid, a skirt two deep, lamps at the skirt's corners, and its chains. */
+    private static void shutter(Sculpt o, int top, boolean lamps, boolean gone) {
+        int z0 = CZ + 9, z1 = CZ + 15;
+        BlockState what = gone ? Sculpt.AIR : SHUTTER;
+        o.box(-3, top, z0, 3, top, z1, what);
+        for (int y = top - 2; y < top; y++) for (int x = -3; x <= 3; x++) for (int z = z0; z <= z1; z++) if (Math.abs(x) == 3 || z == z0 || z == z1) o.set(x, y, z, what);
+        for (int x : new int[] {-3, 3}) for (int z : new int[] {z0, z1}) {
+            o.box(x, top + 1, z, x, F + 14, z, Blocks.CHAIN);
+            if (lamps) o.set(x, top - 2, z, gone ? Sculpt.AIR : SALOON.light);
+        }
     }
 
     /** What the piano knows of its room: the floor, the kegs that fly, and the two plates that hold its shutter up. */
@@ -439,7 +493,15 @@ public final class LastCall {
             live.unstage("piano_lid");
             live.sound(at, SoundEvents.IRON_DOOR_OPEN, 3f, 0.5f);
             live.sound(at, SoundEvents.CHAIN_BREAK, 3f, 0.6f);
+            live.sound(at, SoundEvents.BELL_BLOCK, 3f, 1.2f);
+            shine(live, 40);
         }
+    }
+
+    /** Sparks over its open top. */
+    private static void shine(LiveSite live, int count) {
+        Vec3 at = live.site.world(new Vec3(0.5, F + 7.5, CZ + 12.5));
+        live.level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON, at.x, at.y, at.z, count, 1.2, 1, 1.2, 0.5);
     }
 
     /**
@@ -454,6 +516,7 @@ public final class LastCall {
             live.memory().remove("piano_lid_of");
             return;
         }
+        if (here && piano.round() == PlayerPianoEntity.ROUNDS && !lidShut(live) && !piano.entering() && piano.tickCount % 6 < 2) shine(live, 3);
         live.after(2, () -> watchLid(live, piano));
     }
 }

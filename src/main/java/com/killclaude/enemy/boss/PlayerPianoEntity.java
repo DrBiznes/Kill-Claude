@@ -36,7 +36,7 @@ import org.joml.Vector3f;
  *       keg count, and whenever it gets up again it stamps on what holds it open.</li>
  * </ul>
  */
-public class PlayerPianoEntity extends BossEntity implements FloorMarks {
+public class PlayerPianoEntity extends BossEntity implements FloorMarks, com.killclaude.physics.ThrowTarget {
     public static final double HP_PER_ROUND = 95;
 
     public static final int NOTES = 8;
@@ -125,6 +125,19 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
     /** Its open top, where a thrown thing has to land. */
     public Vec3 top() {
         return position().add(0, getBbHeight(), 0);
+    }
+
+    /** Its upper half and the air over it count as its top, so that a keg goes in for whoever looks at the paper roll, the lid or a little over them. */
+    @Override
+    public @Nullable Vec3 thrownAt(Vec3 eye, Vec3 end) {
+        net.minecraft.world.phys.AABB box = getBoundingBox();
+        box = box.setMinY(box.minY + box.getYsize() * 0.4).setMaxY(box.maxY + 4.5).inflate(0.8, 0, 0.8);
+        return box.contains(eye) || box.clip(eye, end).isEmpty() ? null : throwPoint();
+    }
+
+    @Override
+    public Vec3 throwPoint() {
+        return top().add(0, 0.3, 0);
     }
 
     /** For tests and the robot: how often its roll was torn. */

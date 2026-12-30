@@ -231,10 +231,34 @@ public final class GrabController {
             int holders = holders(hold.body);
             if (body.mass() > PhysicsTuning.DRAG_MASS * holders) continue;
             boolean carry = body.mass() <= PhysicsTuning.LIFT_MASS * holders;
+            if (carry) gap = overStep(level, body, point).subtract(body.position());
             Vec3 wanted = gap.scale(PhysicsTuning.HOLD_GAIN);
             if (wanted.length() > PhysicsTuning.HOLD_MAX_SPEED) wanted = wanted.normalize().scale(PhysicsTuning.HOLD_MAX_SPEED);
             SableBridge.steer(level, hold.body, wanted, carry ? PhysicsTuning.HOLD_PULL : PhysicsTuning.DRAG_PULL, carry, PhysicsTuning.HOLD_CALM);
         }
+    }
+
+    /**
+     * The hold point, raised so that the body goes over a step on its way there: held low, it would push against the step's side and
+     * stay behind. Only a step of up to {@link PhysicsTuning#HOLD_STEP} from where the body is; anything higher is a wall and stops it.
+     */
+    private static Vec3 overStep(ServerLevel level, SableBridge.Body body, Vec3 point) {
+        Vec3 at = body.position(), ahead = point.subtract(at).multiply(1, 0, 1);
+        double half = body.box().getYsize() / 2, bottom = Math.max(point.y - half, body.box().minY), floor = Double.NEGATIVE_INFINITY;
+        if (ahead.length() > 0.2) floor = stepAt(level, at.add(ahead.normalize().scale(Math.min(ahead.length(), body.box().getXsize() / 2 + 0.3))), bottom);
+        floor = Math.max(floor, stepAt(level, point, bottom));
+        return point.y - half >= floor + PhysicsTuning.HOLD_CLEAR ? point : new Vec3(point.x, floor + half + PhysicsTuning.HOLD_CLEAR, point.z);
+    }
+
+    /** The top of what stands in this column between the bottom of a body and a step above it, or minus infinity: nothing, or a wall. */
+    private static double stepAt(ServerLevel level, Vec3 at, double bottom) {
+        double top = Double.NEGATIVE_INFINITY;
+        for (int y = (int) Math.floor(bottom - 0.01); y <= Math.floor(bottom + PhysicsTuning.HOLD_STEP); y++) {
+            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(at.x, y, at.z);
+            var shape = level.getBlockState(pos).getCollisionShape(level, pos);
+            if (!shape.isEmpty()) top = y + shape.max(net.minecraft.core.Direction.Axis.Y);
+        }
+        return top > bottom + PhysicsTuning.HOLD_STEP ? Double.NEGATIVE_INFINITY : top;
     }
 
     static Vec3 holdPoint(ServerPlayer player) {
@@ -253,8 +277,14 @@ public final class GrabController {
         Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(far));
         BlockHitResult wall = SableBridge.clip(level, eye, end, player, id -> id.equals(through));
         Vec3 at = wall.getType() == HitResult.Type.MISS ? end : SableBridge.toWorld(level, wall.getLocation());
+        // Somebody with one place to hit comes before whoever stands between, as long as it is that place that is looked at.
+        for (net.minecraft.world.entity.Entity big : level.getEntities(player, new AABB(eye, at).inflate(6), entity -> entity instanceof ThrowTarget && entity.isAlive())) {
+            Vec3 there = ((ThrowTarget) big).thrownAt(eye, at);
+            if (there != null) return there;
+        }
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, at, new AABB(eye, at).inflate(1), entity -> entity.isPickable() && !entity.isSpectator(), 0f);
         if (hit == null) return at;
+        if (hit.getEntity() instanceof ThrowTarget big) return big.throwPoint();
         // Its middle, but never so low that what is thrown meets the floor before it meets them.
         Vec3 middle = hit.getEntity().getBoundingBox().getCenter();
         return new Vec3(middle.x, Math.max(middle.y, hit.getEntity().getY() + half + 0.1), middle.z);
@@ -278,7 +308,7 @@ public final class GrabController {
         // What is nearer than the body, or beside it, is not thrown at: then it goes as the look does.
         if (way.lengthSqr() < 9.0 || way.normalize().dot(look) < 0.7) way = look;
         else if (ends.distanceTo(player.getEyePosition()) > PhysicsTuning.LAUNCH_AIM_RANGE - 0.5) way = way.normalize();
-        else way = lobbed(level, body.position(), ends, speed);
+        else way = lobbed(level, body.position(), ends, speed, atItsPlace(level, player, ends));
         // Replace the speed it had: a throw goes where you look, whatever the body was doing.
         SableBridge.steer(level, hold.body, way.scale(speed), 1.0, true, 0.0);
         ToolFx.thrown(level, body.position(), way);
@@ -291,9 +321,18 @@ public final class GrabController {
      * less of it and the farthest none, so nothing is ever lobbed high: there the throw is straight, and falls short as a throw does.
      */
     static Vec3 lobbed(ServerLevel level, Vec3 from, Vec3 to, double speed) {
+        return lobbed(level, from, to, speed, false);
+    }
+
+    /** Whether a throw goes at the one place of a {@link ThrowTarget}: then it gets there from anywhere. */
+    private static boolean atItsPlace(ServerLevel level, ServerPlayer player, Vec3 to) {
+        return !level.getEntities(player, new AABB(to, to).inflate(6), entity -> entity instanceof ThrowTarget big && big.throwPoint().distanceToSqr(to) < 1e-6).isEmpty();
+    }
+
+    private static Vec3 lobbed(ServerLevel level, Vec3 from, Vec3 to, double speed, boolean whole) {
         Vec3 gap = to.subtract(from), straight = gap.normalize();
         double flat = gap.horizontalDistance(), g = Math.abs(SableBridge.gravity(level).y);
-        double share = Math.min(1.0, (PhysicsTuning.LAUNCH_LOB_NONE - gap.length()) / (PhysicsTuning.LAUNCH_LOB_NONE - PhysicsTuning.LAUNCH_LOB_FULL));
+        double share = whole ? 1 : Math.min(1.0, (PhysicsTuning.LAUNCH_LOB_NONE - gap.length()) / (PhysicsTuning.LAUNCH_LOB_NONE - PhysicsTuning.LAUNCH_LOB_FULL));
         double root = speed * speed * speed * speed - g * (g * flat * flat + 2 * gap.y * speed * speed);
         if (share <= 0 || flat < 0.5 || g < 1e-6 || root < 0) return straight;
         double level0 = Math.atan2(gap.y, flat), lob = Math.atan((speed * speed - Math.sqrt(root)) / (g * flat));
