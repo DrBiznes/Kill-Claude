@@ -30,7 +30,7 @@ For a newer build, send a new pack.
 | Kill Claude | Built when you run the command, and inside the file |
 | The mods the game needs | The versions Gradle gives the dev client |
 | Touch'n Motion | `libs/touch-n-motion`, inside the file with its license and source, because it isn't on Modrinth yet |
-| Three resource packs | Fresh Animations and its Player Extension, and Music : Backported (289 MB) for the newer Minecraft songs ([SOUND.md](../SOUND.md) §3d), as links. The game turns them on by itself |
+| Four resource packs | Fresh Animations and its Player Extension, Just Expressions for the eyes ([MOTION.md](../MOTION.md) §4a), and Music : Backported (289 MB) for the newer Minecraft songs ([SOUND.md](../SOUND.md) §3d), as links. The game turns them on by itself |
 | Your extra mods | Whatever is in `run/mods` when you run the command |
 | Settings | Only a render distance of 18, because the layer 1 peak fades out below that. The game sets its other starting options itself ([HUD_AND_UI.md](../HUD_AND_UI.md) §6d) |
 

@@ -29,7 +29,8 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 /**
- * Turns on Fresh Animations and its Player Extension, which do the everyday moves of the body (docs/MOTION.md §4), and the pack with
+ * Turns on Fresh Animations and its Player Extension, which do the everyday moves of the body (docs/MOTION.md §4), Just Expressions,
+ * which moves the eyes (§4a), and the pack with
  * the newer Minecraft songs (docs/SOUND.md §3d). We may not carry them
  * in our jar, so the modpack puts them into the resourcepacks folder, where Minecraft would leave them off. A dev client gets them from Gradle.
  */
@@ -45,7 +46,10 @@ final class PlayerPacks {
     }
 
     /** The lower one first. */
-    private static final Named[] PACKS = {new Named("FreshAnimations_", "fresh-animations-", "the player's body moves as in plain Minecraft", false),
+    private static final Named[] PACKS = {
+            // Just Expressions lies under the Player Extension: that one's body is the one to draw, and it asks for this one's face.
+            new Named("JustExpressions_", "just-expressions-", "nobody's eyes blink or look about", false),
+            new Named("FreshAnimations_", "fresh-animations-", "the player's body moves as in plain Minecraft", false),
             new Named("FA+Player-", "fa-player-extension-", "the player's body moves as in plain Minecraft", false),
             // Newer Minecraft songs (docs/SOUND.md §3d). Only its song files are taken: it also carries a newer Minecraft's whole list of
             // sounds, which would be added to every sound of ours and name hundreds of files that 1.21.1 doesn't have.
