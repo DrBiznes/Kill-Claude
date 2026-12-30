@@ -89,7 +89,9 @@ public final class PhysicsDamage {
             if (credit != null && credit.until < now) credit = null;
             // Still flying or rolling from that push, however long the ramp.
             if (credit != null) CREDITS.put(body.id(), new Credit(credit.player, now + PhysicsTuning.CREDIT_TICKS, credit.safeUntil));
-            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, body.box().inflate(0.15), LivingEntity::isAlive)) {
+            // Also where it will be a tick from now: the physics shoves a small enemy ahead of a fast crate before this is asked, and
+            // it then stands a hand's breadth clear of the crate's box, pushed along and never hit.
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, body.box().inflate(0.15).expandTowards(body.velocity().scale(0.05)), LivingEntity::isAlive)) {
                 if (target.isSpectator() || GrabController.isHolding(target, body.id())) continue;
                 if (credit != null && now < credit.safeUntil && target.getUUID().equals(credit.player)) continue;
                 if (body.id().equals(SableBridge.bodyUnder(target)) || !com.killclaude.physics.page.Passing.touches(target, body.id())) continue;

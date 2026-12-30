@@ -65,7 +65,7 @@ public final class TurtlePlot extends BasicStation {
                 StationButton.action("wake", "Wake it", "if it is a hill", player -> awake(player.serverLevel()).wake(player.serverLevel())),
                 StationButton.action("ride", "Ride it", "on its back", this::ride),
                 StationButton.action("second", "Stop 2", "ring for it", this::second),
-                StationButton.action("way", "In its way", "right in front of its head", this::inItsWay),
+                StationButton.action("way", "In its way", "in front of its head", this::inItsWay),
                 StationButton.action("reset", "Reset", "a hill again", player -> reset(player.serverLevel())));
     }
 

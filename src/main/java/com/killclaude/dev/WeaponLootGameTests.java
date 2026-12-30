@@ -333,8 +333,9 @@ public final class WeaponLootGameTests {
         check(helper, killsForBullets(player, enemy, 40) == 0, "bullets for a player with no gun");
         ItemStack gun = GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER);
         player.getInventory().add(gun);
-        GunKit.bullets(GunTuning.STARTING_BULLETS).forEach(player.getInventory()::add);
-        check(helper, GunKit.rounds(player) == GunTuning.STARTING_BULLETS + 6, "rounds " + GunKit.rounds(player));
+        // Well stocked: the Revolver kit's one stack is less than that since 0.2.3, so its owner sees ammo drops from the start.
+        GunKit.bullets(com.killclaude.director.Pacer.WELL_STOCKED).forEach(player.getInventory()::add);
+        check(helper, GunKit.rounds(player) == com.killclaude.director.Pacer.WELL_STOCKED + 6, "rounds " + GunKit.rounds(player));
         check(helper, killsForBullets(player, enemy, 40) == 0, "bullets for a full bag");
         player.getInventory().clearOrCountMatchingItems(GunKit::isBullet, -1, player.inventoryMenu.getCraftSlots());
         int dropped = killsForBullets(player, enemy, 40);
