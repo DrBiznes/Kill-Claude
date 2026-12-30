@@ -333,7 +333,7 @@ def zero_latency():
     w.draw("..gg..\n.gkkg.\ngkbbkG\ngkbbkG\n.gkkG.\n..GG..", {"b": 1.1, "k": 0.8, "*": 1.2}, (5, -1.8, 5), plane="top")
     w.draw("\n".join(["CC", "WC", "CW"] * 4), {"W": 2.1, "*": 1.8}, (8, -2, 7))
     w.draw("gG\nbb", {"*": 2.2}, (8, -14, 7))
-    w.write(held(in_hand((-38, 16, 12), 0.5, -6), ((-10, 0, 0), (0, 7.7, 0.5), 1.25), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
+    w.write(held(in_hand((-38, 16, 12), 0.5, -6), ((-10, 0, 0), (0, 17.5, 0.5), 1.25), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
 
 
 def cherry_picks():
@@ -436,9 +436,9 @@ dDd.............dDd
 ..ddDDDdGCGdDDDdd..
 .....ddddgdddd.....
 """, {"t": 1.2, "C": 4.2, "g": 3.8, "G": 3.8, "*": 3.2}, (8, 1.03, -1.5))
-    w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, -5, 7))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 2 + ["Ll"]), {"*": 2}, (8, -5, 7))
     w.draw(".dd.\ndDDd\ndtCd\n.dd.", {"t": 3.4, "C": 3.4, "*": 3}, (8, -12, 6))
-    w.write(held(in_hand((-34, 22, 16), 0.45, -9), ((-10, 0, 0), (0, 9, 0.5), 1.45), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
+    w.write(held(in_hand((-34, 22, 16), 0.45, -9), ((-10, 0, 0), (0, 22.9, 0.5), 1.45), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
 
 
 NODE = ".gGg.\ngbkbg\nGkCkG\ngbkbg\n.gGg."
@@ -474,12 +474,12 @@ def hard_fork():
         w.draw(NODE, {"C": 3.2, "k": 2.4, "b": 2.4, "*": 2.8}, (8, y, z + 0.03))
     pole = ["km", "mh"] + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "gG", "Gg", "bb"]
     w.draw("\n".join(pole), {"g": 2.6, "G": 2.6, "b": 2.6, "l": 2.1, "L": 2.1, "*": 1.8}, (8, 3.03, 7.03))
-    w.write(held(in_hand((-36, 18, 16), 0.5, -4), ((-12, 0, 0), (0, 7, 0.5), 1.25), ((0, 70, -45), (-0.8, -0.8, 0), 0.36)))
+    w.write(held(in_hand((-36, 18, 16), 0.5, -4), ((-12, 0, 0), (0, 11, 0.5), 1.25), ((0, 70, -45), (-0.8, -0.8, 0), 0.36)))
 
 
-def _pose(w, hand, third=0.9, gui=0.5):
+def _pose(w, hand, third=0.9, gui=0.5, lift=5.4):
     """The poses of the weapons that reuse an older one's swings."""
-    w.write(held(in_hand((-36, 18, 14), 0.5, hand), ((-10, 0, 0), (0, 5.4, 0.5), third), ((0, 70, -45), (-1.2, -1.2, 0), gui)))
+    w.write(held(in_hand((-36, 18, 14), 0.5, hand), ((-10, 0, 0), (0, lift, 0.5), third), ((0, 70, -45), (-1.2, -1.2, 0), gui)))
 
 
 GRIP = ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"]
@@ -510,7 +510,7 @@ gb......
 """, {"*": 1.6}, (8, 11, 3))
     w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, 9, 7))
     w.draw("gG\nbb", {"*": 2.4}, (8, 11.03, 7.03))
-    _pose(w, 2)
+    _pose(w, 2, lift=0.7)
 
 
 def brute_force():
@@ -538,11 +538,10 @@ lLLLlLLl
     # The keys: each a cream cap with a dark side, driven in at its own height, on both flanks and on the front.
     for x in (5.2, 10.8):
         w.draw("NW..\nnN..\n....\n..WN\n..Nn\n....\nWN..\nNn..\n....\n..NW\n..nN", {"*": 1.2}, (x, 26.5, 5.5))
-        w.draw("....\n..kk\n....\n....\nkk..\n....\n....\n..kk\n....", {"*": 0.9}, (x, 26.5 - 2, 5.5))
-    w.draw(".NW.\n.nN.\n....\nWN..\nNn..\n....\n..NW\n..nN", {"*": 1.2}, (10.5, 25.5, 3.7), plane="front")
+    w.draw(".NW.\n.nN.\n....\nWN..\nNn..", {"*": 1.2}, (10.5, 25.5, 3.7), plane="front")
     w.draw("\n".join(["cC", "lL", "Cc", "Ll"] * 2 + ["cC"]), {"c": 2.4, "C": 2.4, "*": 2}, (8, 11, 7))
     w.draw(".ll.\nlLLl\n.ll.", {"*": 3}, (8, 2.5, 6))
-    _pose(w, 2)
+    _pose(w, 2, lift=-1.1)
 
 
 def cron_job():
@@ -580,9 +579,9 @@ def ping():
     for n, y in ((3, 9.6), (5, 7.8), (7, 6)):
         w.draw(ring(n), {"*": 0.7}, (8 - n / 2, y, 8 - n / 2), plane="top")
     w.draw("gG\nbb", {"*": 2.4}, (8, 6.03, 7))
-    w.draw("\n".join(["Ll", "lL", "LL"] * 2 + ["Ll"]), {"*": 1.8}, (8, 5, 7))
-    w.draw(".g.\ngGg\n.b.", {"*": 3}, (8, -1.5, 6.5))
-    _pose(w, 2)
+    w.draw("\n".join(["Ll", "lL", "LL"] * 2 + ["Ll"]), {"*": 1.8}, (8, 4, 7))
+    w.draw(".g.\ngGg\n.b.", {"*": 3}, (8, -2.5, 6.5))
+    _pose(w, 2, lift=3.6)
 
 
 def force_quit():
@@ -591,15 +590,15 @@ def force_quit():
     w.draw("""
 wwwwwwwwwwwwwww
 wHHHHHHHHHHHHHH
-wHw.wHHHhhhhhhh
-wHHwHHhhhhhhhhk
-wHw.wHkkkkkkkk.
-wHHHHHkkkkkkk..
-wkkkkkkmmmkk...
-wkmmmmmmmkk....
-wkmmmmmmkk.....
+wHkkkkkkkHhhhhh
+wHkwkkkwkHhhhhk
+wHkkwkwkkHkkkk.
+wHkkkwkkkHkkk..
+wHkkwkwkkHkk...
+wHkwkkkwkHk....
+wHkkkkkkkHk....
+wHHHHHHHHkk....
 wkmmmmmkk......
-wkmmmmkk.......
 wkmmmkk........
 .wkkkk.........
 ..wkk..........
@@ -625,7 +624,7 @@ def daisy_chain():
     w.draw("gGGGGg\n.bggb.", {"*": 2.6}, (8, y + 0.03, 5))
     w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, y - 2, 7))
     w.draw("gG\nbb", {"*": 2.4}, (8, y - 11, 7))
-    _pose(w, y - 9, 0.95, 0.4)
+    _pose(w, y - 9, 0.95, 0.4, 13.2)
 
 
 ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, singularity, hard_fork, backslash, brute_force, cron_job, ping, force_quit, daisy_chain, cherry_picks, throw_exception)}

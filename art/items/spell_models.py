@@ -224,9 +224,9 @@ def callback():
     w = Weapon("callback")
     _rod(w, "nN", "gG")
     _head(w, "gGGGg\n.gGg.", {"*": 2.6}, 14)
-    _head(w, _ring(11, "w", "t", 3.6), {"w": 0.8, "t": 1.2}, 25.5)
-    w.draw(_ring(5, "G", "g", 1.2), {"*": 0.9}, (8, 22.5, 5.5), glows=())
-    w.draw("w", {"*": 1.4}, (8, 20.5, 7.5))
+    _head(w, _ring(11, "w", "t", 3.6), {"w": 0.8, "t": 1.2}, 25)
+    w.draw(_ring(5, "G", "g", 1.2), {"*": 0.9}, (8, 22, 5.5), glows=())
+    w.draw("w", {"*": 1.4}, (8, 20, 7.5))
     w.write(WAND, credit="art/items/spell_models.py")
 
 
@@ -235,9 +235,9 @@ def bubble_sort():
     w = Weapon("bubble_sort")
     _rod(w, "vV", "gG")
     _head(w, "gGGGg\n.gGg.", {"*": 2.4}, 13.5)
-    _head(w, _ring(7, "g", "G", 2.4), {"*": 1.1}, 19.5, glows=())
-    bubble = lambda n: _ring(n, "A", "M", n / 2 - 1.3).replace("A", "M", 1)
-    for n, x, y, z in ((4, 8, 18, 8), (2, 10.5, 22.5, 8), (3, 5.5, 25.5, 7), (5, 9, 30, 8.5)):
+    _head(w, _ring(7, "g", "G", 2.4), {"*": 1.1}, 20.5, glows=())
+    bubble = lambda n: _ring(n, "A", "M")
+    for n, x, y, z in ((4, 8, 19, 8), (2, 10.5, 22.5, 8), (3, 5.5, 25.5, 7), (5, 9, 30, 8.5)):
         _head(w, bubble(n) if n > 2 else "MA\nAA", {"*": max(1, n - 1)}, y, {"M"}, x=x, z=z)
     w.write(WAND, credit="art/items/spell_models.py")
 
@@ -269,7 +269,7 @@ def spin_lock():
         vane = "\n".join("".join("A" if (x + y_) % 3 else "a" for x in range(n)) for y_ in range(n))
         cross = "\n".join("".join(c if abs(x - n // 2) < 1 or abs(y_ - n // 2) < 1 else "." for x, c in enumerate(r)) for y_, r in enumerate(vane.split("\n")))
         w.draw(cross, {"*": 0.8}, (8 - n / 2, y, 8 - n / 2), "top", ("y", angle, (8, y, 8)), glows=())
-    w.draw("\n".join(["Aa"] * 9), {"*": 1.4}, (8, 24, 7), glows=())
+    w.draw("\n".join(["Aa"] * 10), {"*": 1.4}, (8, 24, 7), glows=())
     w.ball((8, 26.5, 8), ("wwt\nwtt\nttq", "wwt\nwtt\nttq", "www\nwwt\nwtt"))
     w.write(WAND, credit="art/items/spell_models.py")
 
@@ -291,13 +291,13 @@ def overclock():
     w = Weapon("overclock")
     _rod(w, "fd", "aA", "dD")
     fire = set("OGC")
+    _head(w, "aAAAa\n.aAa.", {"*": 2.8}, 14, glows=())
     w.draw("\n".join(["OG", "GO", "CO", "OC", "GO", "OG"] * 2), {"*": 2}, (8, 26, 7), glows=fire)
     for i in range(6):
         n = 7 if i % 2 == 0 else 6
         fin = "\n".join("".join("A" if x in (0, n - 1) or y in (0, n - 1) else "a" for x in range(n)) for y in range(n))
         w.draw(fin, {"*": 0.8}, (8 - n / 2, 14 + i * 2, 8 - n / 2), "top", glows=())
     _head(w, "..G..\n.GO..\n.OGO.\nOGCGO\n.OCO.", {"O": 1.4, "*": 1.8}, 31, fire)
-    w.draw("G.\nOG\nCO", {"*": 1}, (8, 29.5, 7), glows=fire)
     w.write(WAND, credit="art/items/spell_models.py")
 
 

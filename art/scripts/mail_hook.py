@@ -6,14 +6,21 @@
 Bolted on: box_1 the claw (`finger_1` to `finger_3`), box_2 its motor on the shoulder, box_3 the cable along the boom.
 """
 from express import *
-tones('canvas','CDB88E','E6D5B0','A08C64','D9C69E','A08C64')
+tones('canvas','F3EAD2','FFFBEC','CFC2A0','FBF4E0','BFB28E')   # the mail sack's own cloth (mail_sack.py)
 tones('navy','2F4668','4C688F','1E2F49','3C567C','1E2F49')
+FONT={'M':['#...#','##.##','#.#.#','#...#','#...#'],'A':['.#.','#.#','###','#.#','#.#'],'I':['#','#','#','#','#'],'L':['#..','#..','#..','#..','###']}
 PY,PZ=60,24; L1,L2=46,38   # shoulder, and how long its two bones are
 def envelope(im):
     pl('crimson')['north'](im); W,H=im.size; a,b=W//2-8,H//2-5; D=ImageDraw.Draw(im); D.rectangle((a,b,a+15,b+10),fill=PALE,outline=MAT['gilt'][0]); D.line((a+1,b+1,a+7,b+6),fill=MAT['gilt'][2]); D.line((a+14,b+1,a+8,b+6),fill=MAT['gilt'][2])
 def sackface(im):
     grain('canvas',3,nails=False)['north'](im); W,H=im.size
-    if W>10 and H>10: a,b=W//2-5,H//2-3; D=ImageDraw.Draw(im); D.rectangle((a,b,a+9,b+6),outline=MAT['crimson'][0]); D.line((a,b,a+4,b+3),fill=MAT['crimson'][0]); D.line((a+9,b,a+5,b+3),fill=MAT['crimson'][0])
+    if W>=15 and H>=7:
+        x=(W-15)//2; y=(H-5)//2
+        for ch in 'MAIL':
+            for j,r in enumerate(FONT[ch]):
+                for i,c in enumerate(r):
+                    if c=='#': im.putpixel((x+i,y+j),h('D8402F'))
+            x+=len(FONT[ch][0])+1
 def letters(im):
     W,H=im.size; im.paste(MAT['coal'][2],(0,0,W,H))
     for i in range(W*H//22): x,y=noise(i,3,1)*W//97,noise(4,i,2)*H//97; im.paste((PALE,h('E9D9B4'),h('D9E4EA'))[i%3],(x,y,x+6,y+4)); im.putpixel((min(W-1,x+4),min(H-1,y+1)),MAT['crimson'][0])
