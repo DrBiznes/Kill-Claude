@@ -1,7 +1,7 @@
 # Roadmap
 
-The one place that says what is happening. Last rewritten 2026-12-27, after playtest four. The coordinator, or the thread that lands
-something, updates it in the same pull request.
+The one place that says what is happening. Last rewritten 2026-12-27, after playtest four. Whoever lands something updates it in the same
+pull request. Thread names in the tables are chats of one Claude project: a chat working alone can't reach them, and picks the work up from the doc its row names ([dev/ONE_CHAT.md](dev/ONE_CHAT.md)).
 
 ## 1. Where we are
 
@@ -52,7 +52,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 ## 2. Now: finish what is open
 
-**Everything is combined in PR 16,** branch `claude/project-thread-d92x34`. It is a whole run on The Terraces, from the starting sets to the finale ([the brief](layers/onboarding/README.md)).
+**PR 16 is in `main`** (2026-12-29), and **`main` is the trunk:** every branch starts from it and every pull request goes into it. PR 16 brought a whole run on The Terraces, from the starting sets to the finale ([the brief](layers/onboarding/README.md)).
 
 | In the build | |
 |---|---|
@@ -66,7 +66,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **Watching runs, and only the same build gets in** (james, 2026-12-28, for the playtest of 0.1.0 with friends): built. Robots watched whole runs and were turned away; no person has tried it ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a).
 
-**What still runs** and ends in PR 16. The round's first wave starts beside it, because it touches none of these files.
+**What still runs:**
 
 | Work | Thread |
 |---|---|
@@ -82,20 +82,13 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
-**Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
-
-### Getting it into `main`
+### Into `main`
 
 Only on james's word.
 
-1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12 (docs only, aimed at PR 16's branch).
-2. Build, game tests and one robot run on PR 16.
-3. **Merge PR 16 alone, with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every other branch would then clash with `main`.
-4. The PRs it fully contains should then show as merged by themselves. **Check, don't assume:** one that stays open still holds something. Look at what, then merge it or close it.
-   Don't merge the others one by one first; it is the same work fourteen times over.
-5. New branches start from `main` again.
-
-Nothing has touched `main` so far, so the parts can still be merged one at a time.
+1. One slice, one pull request into `main`, with build and game tests green ([dev/ONE_CHAT.md](dev/ONE_CHAT.md) §5).
+2. **Merge with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every open branch that holds the same work would then clash with `main`.
+3. A branch that is merged is deleted, here and on GitHub. What is left open on 2026-12-29: PR 330 (models, second pass), PR 226 (layer 4's design) and PR 157 (The Cache's finale, a draft). 226 and 157 have conflicts with `main` to settle first.
 
 ## 3. Next: the big round
 

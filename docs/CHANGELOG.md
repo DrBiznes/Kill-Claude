@@ -21,6 +21,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 ## 0.2.2
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
+- **Old Man Mythos and Sonnet 5 sit on the ground,** not in it.
 
 ## 0.2.1
 **Weapons and items**

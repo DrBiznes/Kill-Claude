@@ -5,7 +5,7 @@ NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable 
 base package `com.killclaude`.
 
 **This is the start page for every agent.** Claude reads it through `CLAUDE.md`. Change it here, never in a copy. Keep it under 12,000 characters.
-**james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **Not one of Claude's threads? Read [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) next.**
+**james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **In a chat of your own? Read [docs/dev/ONE_CHAT.md](docs/dev/ONE_CHAT.md) next. Not Claude? [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) too.**
 
 ## Read first
 
@@ -35,7 +35,7 @@ base package `com.killclaude`.
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
 | **Designing any branch, enemy, boss, chest or world**: what the director sees and does there | `docs/dev/ORCHESTRATION.md` §3a, `docs/dev/DIRECTOR_HARNESS.md` §7 |
-| **Working beside other agents**, and what past rounds taught us | `docs/dev/ORCHESTRATION.md`, §9 for the lessons |
+| **Working alone,** or beside other agents | `docs/dev/ONE_CHAT.md`, `docs/dev/ORCHESTRATION.md` (§9) |
 
 `docs/archive/` is history. Never build from it. Words: a layer has a **main area** and **branches** (code and older notes say *wing*, and *hub* or *hall* for the main area).
 The **hub** is the place between runs.
@@ -46,26 +46,25 @@ The **hub** is the place between runs.
 ./gradlew build          # compile + jar -> build/libs/killclaude-<version>.jar
 ./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
-./gradlew playtestPack   # an .mrpack of the dev setup for a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
+./gradlew playtestPack   # an .mrpack for a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
 scripts\playtest.cmd     # Windows, by double-click: version, .mrpack, play (docs/dev/PLAYTEST_BUTTON.md)
 ./gradlew runServer      # dedicated server, --nogui
-./gradlew runGameTestServer          # all game tests, 4 minutes; -Ptests=<part of a name>,... for some, =failed for the last failures, -Ptimes=<n> to repeat
-./gradlew runMenuSelfTest # presses the main menu's buttons, with screenshots -> build/selftest/menu/; opens a client
+./gradlew runGameTestServer          # all game tests, 4 minutes; -Ptests=<part of a name>,... for some, =failed, -Ptimes=<n>
+./gradlew runMenuSelfTest # presses the main menu's buttons, with screenshots -> build/selftest/menu/
 ./gradlew runLobbyHost    # with runLobbyGuest: two robots go through the invite lobby (docs/LOBBY.md)
-./gradlew levelViews -Plevel=<id>   # ray-traced pictures of a level without a game, and its checks (-Pviews=<camera>,...) -> build/room-review/views/
-./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
+./gradlew levelViews -Plevel=<id>   # pictures of a level without a game, and its checks (-Pviews=<camera>,...) -> build/room-review/views/
+./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
 ./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
 ./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer and the ending, and what the profile keeps
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
-./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/; opens a client
+./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/
 ./gradlew playtestReport  # what ran out and what killed people, in runs played here -> build/playtest-report.html (docs/dev/PLAYTEST_STATS.md)
-./gradlew roomBake        # older baked test rooms only (-Proom=<id>), like roomSim, runData and roomShots without level:
 ```
 
-Without a display, start clients with `scripts/cloud-client.sh`; see `docs/dev/CLOUD.md`.
+No display: `scripts/cloud-client.sh` (`docs/dev/CLOUD.md`).
 
-On Windows `gradlew.bat`. A dev client is "up" when `run/logs/latest.log` shows
+Robot tasks open a client. A dev client is "up" when `run/logs/latest.log` shows
 `Kill Claude client loaded` followed by `Sound engine started`.
 
 Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Change them there only.
@@ -139,6 +138,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - Agents co-direct: make design calls, record them in the doc that owns the subject, bring few, real questions, and ship work in playtestable slices.
   The user playtests. ROADMAP §4 says what to ask first.
 - **Anything the user should try gets a playground button** in the same slice ([docs/dev/PLAYGROUND.md](docs/dev/PLAYGROUND.md)). Don't ask them to type commands.
+- **The trunk is `main`.** Branch from it, pull requests into it.
 - `C:\hackerman\Kill-Claude` on the user's PC is where they play. Don't switch its branch, pull, build or stop a program there unless asked. Use a worktree.
 - **Versions** (james, 2026-12-29): 0.2.1, 0.2.2 and so on are fixes and playtest feedback, new content included. 0.3.0 is a big content update. No `-b` builds. One `docs/CHANGELOG.md` entry each.
 - When a plan changes, rewrite the passage. Don't stack notes on it. Status goes in ROADMAP only.

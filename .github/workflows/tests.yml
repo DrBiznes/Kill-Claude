@@ -11,7 +11,7 @@ on:
       - "art/**"
   # Only to fill the download cache below, when what is downloaded changes. A pull request can read the cache of the branch it goes into, never another one's.
   push:
-    branches: [main, claude/project-thread-d92x34]
+    branches: [main]
     paths:
       - "build.gradle"
       - "settings.gradle"

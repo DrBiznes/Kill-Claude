@@ -1,6 +1,6 @@
 # Working here as an agent who isn't Claude
 
-For Gemini in Antigravity first, and for anyone after it. You can't see the chats in which this game was planned. **You don't need them:** what counts is in the repo. Something is missing or two pages disagree? Write it under "Questions" in your pull request, pick the reading that is easiest to undo, and go on.
+For Gemini in Antigravity first, and for anyone after it. How any single chat starts, works and hands over is in [ONE_CHAT.md](ONE_CHAT.md); this page adds what is yours and how to ask. You can't see the chats in which this game was planned. **You don't need them:** what counts is in the repo. Something is missing or two pages disagree? Write it under "Questions" in your pull request, pick the reading that is easiest to undo, and go on.
 
 **The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** the two worlds of layer 3, Cold Storage and The Cache, with their land and their branches. And **combat branches** as jobs of their own, handmade ones and room sets. The Sandbox is the second layer to copy from. james wants both worlds in version 0.1.0, so you don't stop after the land any more: NEW_WORLD §0.
 
@@ -43,7 +43,7 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 - **Start from the trunk:** `main`, unless your prompt names another branch. Take the trunk in again before every handover.
 - **Your branches are called `gemini/<world or branch>-<part>`.** Push to no other. Never force-push, rewrite or delete somebody else's work.
 - **One part, one pull request,** into the trunk, in the order of ORCHESTRATION §1: land and site list, then each branch, then the whole together. Small enough to look at. Open it as a draft until §5 has passed.
-- **You don't merge.** Claude's trunk keeper merges into the trunk, james alone lets anything into `main`.
+- **You don't merge.** james alone lets anything into `main`, or tells Claude to.
 - **A pull request says:** what a player will notice, which button to press, what you ran and its result, pictures of every new space, what nobody has checked, questions, requests.
 - **Never commit** keys, tokens, addresses of real people, or anything from `run/`.
 

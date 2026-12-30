@@ -42,6 +42,14 @@ above and below. For chests also how hard it is to reach. If a place moves, the 
 | Chests, shrines, shop, money | One |
 | Easter eggs and secrets | One, late, when it is known what is there |
 
+**Which model** (**Decided**, james, 2026-12-29), so that layers can be bigger for less and still look good:
+
+| Work | Model |
+|---|---|
+| The builds: base terrain of an area, every building, scenery, the map | **Sonnet 5.6.** It is good at building from blocks. Give it more of the work, the base terrain above all |
+| The complex parts: puzzles inside branches, Sable physics within levels, complex details and additions in a layer | **An Opus agent** |
+| Game direction: briefs, design calls, what goes together, review | **Opus 5.6** |
+
 Prefer few agents with a whole thing each over many with a slice. Two agents who must agree on every wall are one agent.
 
 ### Step 3: combining
@@ -124,11 +132,12 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 
 ## 4. Git
 
+- **The trunk is `main`** (james, 2026-12-29). One chat working alone: [ONE_CHAT.md](ONE_CHAT.md).
 - Each thread pushes to its own branch and to no other. Build on another thread's work by merging its branch.
 - Push early: unpushed work can't be built on, and a cloud machine can disappear.
 - Pull requests to `main` say which others they contain or must come after. **james approves what goes into `main`.**
 - Never force-push over someone else's work.
-- **When parts are combined on one branch, that branch is the trunk** until it is merged, and it goes into `main` as one merge commit. Never squash it: the branches inside it would no longer
+- **When parts of one layer are combined on one branch,** it goes into `main` as one merge commit. Never squash it: the branches inside it would no longer
   be recognised and would all clash.
 
 ## 5. Machines
