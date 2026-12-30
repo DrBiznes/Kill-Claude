@@ -116,6 +116,47 @@ public final class HookAim {
         return best;
     }
 
+    /**
+     * Seen from behind (docs/CAMERA.md §3), the crosshair is the middle of the picture, and the player's look is turned onto what it is on. With the
+     * crosshair beside an anchor and on nothing near, that look passes the anchor at another angle than the picture shows. This is where the look
+     * should go instead: onto the anchor or enemy nearest the camera's line, by the cones of {@link #find}, if the player's eyes can see it. Then
+     * {@link #find}, here and on the server, takes what is nearest the crosshair as the player sees it.
+     *
+     * @param camera   where the camera is, and {@code way} the way it looks
+     * @param on       the block the camera's line ends on, if it does
+     * @param somebody whether it ends on somebody: then the look stays there
+     */
+    public static @Nullable Vec3 lookFor(Player player, List<BlockPos> anchors, Vec3 camera, Vec3 way, @Nullable BlockPos on, boolean somebody) {
+        if (somebody) return null;
+        Level level = player.level();
+        Vec3 eye = player.getEyePosition();
+        double bestScore = Double.MAX_VALUE;
+        if (on != null) {
+            if (level.getBlockState(on).is(HookshotItem.ANCHORS)) return null;
+            if (HookLoose.comes(level, SableBridge.bodyAt(level, on))) bestScore = BODY_HANDICAP;
+        }
+        Vec3 best = null;
+        for (BlockPos pos : anchors) {
+            Vec3 centre = centre(level, pos);
+            double angle = angle(camera, way, centre);
+            if (angle >= bestScore || angle > cone(ANCHOR_CONE, camera, centre)) continue;
+            Target seen = see(player, eye, pos, HookMotion.RANGE);
+            if (seen == null) continue;
+            // Just inside the side the eyes see, so that their line ends on this block.
+            best = SableBridge.toWorld(level, Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(seen.face().getNormal()).scale(0.45)));
+            bestScore = angle;
+        }
+        for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HookMotion.RANGE), e -> hookable(player, e))) {
+            Vec3 centre = middle(enemy);
+            double angle = angle(camera, way, centre);
+            if (angle >= bestScore || angle > cone(ENEMY_CONE, camera, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
+            if (clip(player, eye, centre).getType() != HitResult.Type.MISS) continue;
+            best = centre;
+            bestScore = angle;
+        }
+        return best;
+    }
+
     /** The middle of a block in the world now, also of one on a physics body. */
     public static Vec3 centre(Level level, BlockPos pos) {
         return SableBridge.toWorld(level, Vec3.atCenterOf(pos));

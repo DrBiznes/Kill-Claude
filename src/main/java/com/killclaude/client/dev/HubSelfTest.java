@@ -143,7 +143,8 @@ public final class HubSelfTest {
     private static void throughTheLobby() {
         step("start", LobbyClient::canGo, 40, () -> press("killclaude.lobby.button.play"));
         // The way in (docs/CAMERA.md §4).
-        step("the way in", LobbyClient::filming, 2, () -> {});
+        // Not while the screen is still up: the film begins when the party has gone on.
+        step("the way in", () -> !LobbyClient.waiting() && LobbyClient.filming(), 0, () -> shot("way_in_0"));
         for (int i = 1; i <= 9; i++) {
             int number = i;
             step("the way in " + i, () -> true, 5, () -> shot("way_in_" + number));

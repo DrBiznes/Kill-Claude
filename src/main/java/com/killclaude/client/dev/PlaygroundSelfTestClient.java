@@ -188,6 +188,8 @@ public final class PlaygroundSelfTestClient {
     public static void init() {
         if (PlaygroundSelfTest.ENABLED || Integer.getInteger("killclaude.dev.runSelfTest", 0) > 0) MusicCheck.init();
         if (!PlaygroundSelfTest.ENABLED) return;
+        // The scripts were written through its own eyes, and say when they want the view from behind. KC_SELFTEST_BEHIND=1 plays any of them from behind.
+        CameraClient.robot(System.getenv("KC_SELFTEST_BEHIND") != null);
         // As the mouse does it: down once, before the game looks at its keys. Whoever takes the click may let the key go, and it stays up.
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> {
             Minecraft mc = Minecraft.getInstance();

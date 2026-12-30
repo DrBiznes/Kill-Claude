@@ -19,7 +19,9 @@ public final class CameraStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("shoulder", "Shoulder view", "or press V", player -> Films.play(player, Kind.SHOULDER)),
+                StationButton.action("shoulder", "Behind / own eyes", "or press V", player -> Films.play(player, Kind.SHOULDER)),
+                StationButton.action("nearer", "Camera nearer", "or V and the wheel", player -> Films.distance(player, -0.4f)),
+                StationButton.action("farther", "Camera farther", "or V and the wheel", player -> Films.distance(player, 0.4f)),
                 StationButton.action("shake_small", "Small shake", "a hit nearby", player -> Films.shake(player, 0.45f)),
                 StationButton.action("shake_big", "Big shake", "a boss lands", player -> Films.shake(player, 0.95f)),
                 StationButton.action("entrance", "Entrance", "after the lobby", player -> Films.play(player, Kind.ENTRANCE)),

@@ -96,7 +96,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `meta` | Unlocks, challenges, per-player save data |
 | `credits` | The credits, after a win and on the main menu |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (our only keybinds in a run: Claude's offers) |
-| `camera` | Tilt, shakes, shoulder view (V), films |
+| `camera` | Tilt, shakes, the view from behind (V), films |
 | `motion` | Player moves |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |
@@ -107,6 +107,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 
 - **Client/server split.** Anything touching `net.minecraft.client` lives in `client` (or a
   `client` subpackage of a module) and is never referenced from common code. Must run on a dedicated server.
+- **Two views.** Seen from behind by default, own eyes on V. Build and check both (`docs/CAMERA.md` §3).
 - **Server-authoritative.** Gameplay state and damage are decided on the server. The client only predicts
   its own animations and movement abilities. Animation triggers go out from the server (`triggerAnim`).
 - **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`

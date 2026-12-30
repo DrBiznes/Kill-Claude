@@ -21,6 +21,7 @@ public final class TubeClient {
         });
         NeoForge.EVENT_BUS.addListener(TubeRenderer::render);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, TubeBoard::onClick);
+        com.killclaude.camera.client.CameraClient.pull(TubeBoard::lookFor);
         NeoForge.EVENT_BUS.addListener(TubeBoard::onOutline);
     }
 

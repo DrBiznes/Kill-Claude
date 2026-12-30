@@ -42,6 +42,7 @@ public final class SwapClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> pointed = look());
         // Before the weapons, as for chests.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SwapClient::onClick);
+        com.killclaude.camera.client.CameraClient.pull(SwapClient::lookFor);
     }
 
     private static void hear(SwapPayload payload) {
@@ -68,6 +69,22 @@ public final class SwapClient {
             if (on.isEmpty() || on.get().distanceTo(eye) > best) continue;
             best = on.get().distanceTo(eye);
             out = item;
+        }
+        return out;
+    }
+
+    /** Seen from behind: the item on the ground there is no room for that the middle of the picture is on, for the player to look at (docs/CAMERA.md §3). */
+    private static @Nullable Vec3 lookFor(net.minecraft.client.player.LocalPlayer player, Vec3 camera, Vec3 way, @Nullable net.minecraft.core.BlockPos on, boolean somebody, double far) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.screen != null || player.isSpectator() || !PackRules.apply(player)) return null;
+        double best = far + 0.3;
+        Vec3 out = null;
+        for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(REACH))) {
+            if (ItemKind.of(item.getItem()) != ItemKind.PASSIVE || PackRules.hasRoom(player.getInventory(), item.getItem())) continue;
+            Vec3 in = com.killclaude.camera.client.CameraClient.into(item.getBoundingBox().inflate(0.3), camera, way, best);
+            if (in == null || in.distanceTo(camera) > best) continue;
+            best = in.distanceTo(camera);
+            out = in;
         }
         return out;
     }

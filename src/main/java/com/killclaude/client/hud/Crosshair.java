@@ -30,7 +30,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * A gun keeps the one Iron's Arms draws for it, with nothing of ours on it.
  * It stays Minecraft's own layer, so whatever moves or hides that one goes for ours too (camera/client/ShoulderAim).
  */
-final class Crosshair {
+public final class Crosshair {
     private Crosshair() {}
 
     private enum Frame {
@@ -108,6 +108,14 @@ final class Crosshair {
             else if (!mc.player.isSpectator()) render(g, mc.player, delta);
             else if (mc.hitResult instanceof EntityHitResult) drawAlone(g);
         };
+    }
+
+    /** Seen from behind, something is in the way of the player's eyes that the camera sees past: where their shot would end, in gui pixels. */
+    public static void stopped(GuiGraphics g, float x, float y) {
+        if (Math.abs(x - g.guiWidth() / 2f) < 3 && Math.abs(y - g.guiHeight() / 2f) < 3) return;
+        RenderSystem.enableBlend();
+        sprite(g, POINT, x - g.guiWidth() / 2f, y - g.guiHeight() / 2f, POINT_SIZE, 1, Ui.RED, 0.9f);
+        RenderSystem.disableBlend();
     }
 
     private static void drawAlone(GuiGraphics g) {

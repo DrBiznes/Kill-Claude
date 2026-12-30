@@ -15,18 +15,18 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Behind the player and a little to one side, close enough to fight from. V turns it on and off; F5 is still Minecraft's (docs/CAMERA.md §3). */
+/** Behind the player and a little to one side, close enough to fight from: the view the game is played in unless a player would rather have their own eyes. V goes from one to the other; F5 is still Minecraft's (docs/CAMERA.md §3). */
 final class ShoulderView implements PerspectiveBehavior {
     static final String ID = KcIds.id("shoulder").toString();
     static final ShoulderView INSTANCE = new ShoulderView();
 
-    private static final double SIDE = 0.75, UP = 0.15, BACK = 2.6;
+    private static final double SIDE = 0.75, UP = 0.15;
     /** Kept free around the camera, or the corner of a wall fills the screen. */
     static final double ROOM = 0.12;
     /** If the game's own camera is farther from the player than this, something else has it. */
     private static final double LOST = 8;
 
-    private boolean on;
+    private boolean on = true;
     private double eyes, eyesBefore;
     /** How much of the way out there was room for: at once when a wall comes, slowly when it goes. */
     private double side = 1, back = 1;
@@ -54,6 +54,13 @@ final class ShoulderView implements PerspectiveBehavior {
         if (Math.abs(eyesBefore - eyes) > 1) eyesBefore = eyes;
     }
 
+    /** Before a tick: whatever the game does in it goes by where the player looks, so that is put right first ({@link ShoulderAim}). */
+    void aim(LocalPlayer player) {
+        Vec3 eye = player.position().add(0, eyes, 0);
+        ShoulderAim.follow(player, eye);
+        ShoulderAim.converge(player, player.getEyePosition(), spot(eye, ShoulderAim.yaw(), ShoulderAim.pitch()));
+    }
+
     @Override
     public void onActivate() {
         side = back = 1;
@@ -67,17 +74,30 @@ final class ShoulderView implements PerspectiveBehavior {
     /** @param vanilla the game's own camera from behind, which knows the shakes and the recoil */
     View place(View vanilla, Entity entity, float partialTick) {
         Vec3 eye = entity.getPosition(partialTick).add(0, Mth.lerp(partialTick, eyesBefore, eyes), 0);
-        if (eye.distanceTo(vanilla.at()) > LOST) return vanilla;
+        if (eye.distanceTo(vanilla.at()) > LOST || !(entity instanceof LocalPlayer player)) return vanilla;
+        // What the game has added to the player's look for the picture alone: the kick of a gun.
+        float kickPitch = vanilla.pitch() - player.getViewXRot(partialTick), kickYaw = Mth.wrapDegrees(vanilla.yaw() - player.getViewYRot(partialTick));
+        ShoulderAim.follow(player, eye);
+        float yaw = ShoulderAim.yaw(), pitch = ShoulderAim.pitch();
         long now = System.nanoTime();
         double seconds = Mth.clamp((now - last) / 1e9, 0, 0.1);
         last = now;
-        Vec3 look = Vec3.directionFromRotation(vanilla.pitch(), vanilla.yaw());
-        double a = Math.toRadians(vanilla.yaw()), hand = CameraOptions.left() ? -1 : 1;
-        Vec3 out = new Vec3(-Math.cos(a) * SIDE * hand, UP, -Math.sin(a) * SIDE * hand);
+        Vec3 out = out(yaw), behind = Vec3.directionFromRotation(pitch, yaw).scale(-CameraOptions.distance());
         side = towards(side, free(entity, eye, out), seconds);
-        Vec3 shoulder = eye.add(out.scale(side)), behind = look.scale(-BACK);
-        back = towards(back, free(entity, shoulder, behind), seconds);
-        return vanilla.at(shoulder.add(behind.scale(back)));
+        back = towards(back, free(entity, eye.add(out.scale(side)), behind), seconds);
+        Vec3 at = spot(eye, yaw, pitch);
+        ShoulderAim.converge(player, player.getEyePosition(partialTick), at);
+        return new View(at, pitch + kickPitch, yaw + kickYaw, vanilla.roll(), vanilla.fov());
+    }
+
+    private static Vec3 out(float yaw) {
+        double a = Math.toRadians(yaw), hand = CameraOptions.left() ? -1 : 1;
+        return new Vec3(-Math.cos(a) * SIDE * hand, UP, -Math.sin(a) * SIDE * hand);
+    }
+
+    /** Where the camera stands when it looks this way, with the room there is just now. */
+    Vec3 spot(Vec3 eye, float yaw, float pitch) {
+        return eye.add(out(yaw).scale(side)).add(Vec3.directionFromRotation(pitch, yaw).scale(-CameraOptions.distance() * back));
     }
 
     private static double towards(double now, double room, double seconds) {

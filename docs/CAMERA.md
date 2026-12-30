@@ -1,8 +1,10 @@
 # The camera
 
 **Decided** (james, 2026-12-28): our own camera in place of the mod Camera Overhaul. Subtle, like the first person of an action game, and nothing for flying or
-creative mode. A view over the shoulder on V, which leaves F5 alone. Films at the entrance, at the gate and when a boss comes in. The numbers and how each film
-moves are Claude's call.
+creative mode. Films at the entrance, at the gate and when a boss comes in. The numbers and how each film moves are Claude's call.
+
+**Decided** (james, 2026-12-30, for 0.2.2): "move the game towards being in third person by default with first person as the optional other view. but we should build the
+game for both views". So the game starts in the view from behind (§3), V goes to the player's own eyes and back, and **everything is built and checked in both.**
 
 It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera` (the server only says what happens) and `camera/client` (everything that looks).
 
@@ -28,13 +30,29 @@ It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera`
 - Anything else: `CameraClient.shake` on the client, `Films.shake` on the server.
 - The small kick when you hit something or are hit is older and stays in `client/fx/ImpactFx`.
 
-## 3. Over the shoulder (V)
+## 3. From behind, and through your own eyes (V)
 
-- 2.6 blocks behind the player's eyes and 0.75 to the right, or to the left in the options. A wall pushes the camera in at once, and it eases back out.
+**The view from behind is what the game starts in.** V changes to the player's own eyes and back, and the game remembers which (`fromBehind` in `config/killclaude-client.toml`). No person has played the view as it is now. Robots have.
+
+- **Where it stands:** 2.6 blocks behind the player's eyes and 0.75 to the right, or to the left in the options. A wall pushes the camera in at once, and it eases back out.
+- **How far** is the player's own: 1.6 to 6 blocks, in the options, or **hold V and turn the mouse wheel** while playing (asked for by james, 2026-12-30). Then letting V go doesn't change the view.
 - **F5 is Minecraft's own.** V goes to our view and back to whatever F5 was on. F5 leaves our view.
-- **The crosshair tells the truth.** Shots still leave from the player's eyes, so it sits on what those eyes look at instead of the middle of the screen. Guns keep their own crosshair; ours is in [HUD_AND_UI.md](HUD_AND_UI.md) §2l.
-- Looking through a scope goes to first person for as long as it lasts. At the controls of a Guardian its own camera has the view.
+- Looking through a scope goes to the player's eyes for as long as it lasts. At the controls of a Guardian its own camera has the view.
 - Code that wants another view for a while uses `CameraClient.vanilla(...)`, never `options.setCameraType`: that one is ours to set while a view of ours is on.
+
+### The crosshair is the middle of the screen, and it is what you hit
+
+**Asked for** (james, 2026-12-30): "better accuracy especially when using our physicallized world menus and in puzzles like hookshot branches". How is Claude's call.
+
+Until 0.2.2 the camera looked the same way the player did, from 0.75 blocks beside them, so the two lines never met: the crosshair had to wander over the screen to stay on what the eyes looked at, and jumped at every edge. Now it is as in other games seen from behind:
+
+- **The camera has angles of its own,** and the mouse turns those. Every frame, and before every tick, the player's look is turned onto the point the middle of the picture is on (`ShoulderAim`). Shots, the Hookshot, a click on a board in the world, a chest: all of them still go from the player's eyes along the player's look, on the client and on the server, and **need to know nothing of the camera.** Don't add a second way of aiming for the view from behind, and don't send the camera's line to the server. If something misses there, it is this that is wrong.
+- **What the picture's middle is on:** the first thing that stops a shot, or somebody, from beside the player on. What stands between the camera and the player isn't aimed at. Grass and flowers are aimed through. A thing that only takes a click and stands free, a button on a post, counts within the player's reach.
+- **Something in the way of the eyes that the camera sees past,** the top of a low wall: a small red point marks where the shot would end, as other games do it. The crosshair stays where it is.
+- **The keys go by the picture.** Up close the player's look is turned a good way to one side of the camera's, and forward is still into the picture.
+- **Guns keep Iron's Arms' own crosshair,** which is drawn in the middle of the screen and now belongs there. It and Minecraft's only draw in first person, so for that one layer of the HUD it is. Their recoil turns the player, and the camera goes with it. Ours is in [HUD_AND_UI.md](HUD_AND_UI.md) §2l.
+- **When the server turns the player** (put down facing a door, a robot's aim), the camera turns so that the crosshair is on what the player was turned to (`ServerTurnMixin`). The same when the view comes back from a scope or from the player's eyes.
+- **What isn't aimed at the plain way says where the look should go** (`CameraClient.pull`). The Hookshot takes the anchor or enemy nearest the crosshair inside a small cone, not only one right under it: seen from behind, that cone is measured from the camera's line, and the look is turned onto what it catches (`HookAim.lookFor`), so the server, which knows only the look, takes the same one. A chest's offered items, an item on the ground there is no room for and the map of the mail tubes float where nothing stops a shot: the look goes onto the one the crosshair is on. **A new thing in the world that is clicked and neither stops a shot nor is somebody needs a line like theirs,** or from behind the click lands beside it.
 
 ## 3a. The ship that rolls
 
@@ -46,13 +64,13 @@ Some places are a picture you walk about in: a strip three blocks deep in front 
 
 - The server says where such places are: `Films.sideViews(player, zones)` with a `SideZone` each (the box you stand in, where the camera is, which way it looks, the angle). `SideView` on the client does the rest, and goes back to your own view when you step out.
 - Where the place is wider than the picture, the camera slides along with you and stops at the ends.
-- **The keys go by the picture:** left and right along it, forward into it, back towards the camera. **The mouse still turns and tilts you,** so you aim as always, and the crosshair sits on what your eyes look at, as over the shoulder.
-- It is above the view over the shoulder and below films. Looking through a scope leaves it.
+- **The keys go by the picture:** left and right along it, forward into it, back towards the camera. **The mouse still turns and tilts you,** so you aim as always. The camera can't turn here, so the crosshair leaves the middle and sits on what your eyes look at.
+- It is above the view from behind and below films. Looking through a scope leaves it.
 - Nothing may stand between the camera and the place. The Magic Lantern keeps its cards and its lamp behind the camera for that.
 
 ## 4. Films
 
-A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Only a boss's film can be skipped (§4a).
+A film starts wherever the camera is and ends in the view the player plays in, from behind or through their eyes, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Only a boss's film can be skipped (§4a).
 
 | Film | When | What |
 |---|---|---|
@@ -109,9 +127,13 @@ The server only says who goes and when (`Films.leave`, which returns the ticks t
 
 ## 5. Options
 
-**Options > Camera...**, for each player: movement tilt and shake (0 to 200%), boss intros, which shoulder. Minecraft's **Distortion Effects** turns tilt and shake down too.
+**Options > Camera...**, for each player: the view (from behind or own eyes), how far behind, which shoulder, movement tilt and shake (0 to 200%), boss intros. Minecraft's **Distortion Effects** turns tilt and shake down too.
+
+A screen on the first start that asks for the view among other things is planned for 0.3.0 ([HUD_AND_UI.md](HUD_AND_UI.md) §6e).
 
 ## 6. Trying it
 
-The playground's **CAMERA** board (Moves) has every shake and film on a button, with **To the next layer** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
+The playground's **CAMERA** board (Moves) has the view, the camera nearer and farther, and every shake and film on a button, with **To the next layer** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, moves the camera off and back, walks, stands
 at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object. The entrance and the gate as they really are: `runHubSelfTest`.
+
+**The playground's robot plays through its own eyes** until its script presses V, and keeps nothing it changes. `KC_SELFTEST_BEHIND=1` plays any part of it from behind instead: that is how to check something in both views. The robots that play the hub and whole runs are seen from behind, as a new player is.

@@ -80,6 +80,11 @@ final class HookClient {
         scanIn = 0;
     }
 
+    /** Seen from behind: where the look should go so that the hook takes what is nearest the crosshair ({@link HookAim#lookFor}). */
+    static @Nullable Vec3 lookFor(LocalPlayer player, Vec3 camera, Vec3 way, @Nullable BlockPos on, boolean somebody, double far) {
+        return holding(player) ? HookAim.lookFor(player, anchors, camera, way, on, somebody) : null;
+    }
+
     static boolean holding(@Nullable LocalPlayer player) {
         return player != null && player.isAlive() && !player.isSpectator() && CombatZones.isCombatZone(player)
                 && player.getMainHandItem().getItem() instanceof HookshotItem;

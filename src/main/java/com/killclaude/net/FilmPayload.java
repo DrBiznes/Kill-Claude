@@ -14,10 +14,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  *               {@link Kind#ROLL}
  * @param amount ticks for {@link Kind#BOSS}, percent for {@link Kind#SHAKE}, degrees for {@link Kind#ROLL}. For {@link Kind#VOTES}: how many
  *               want the boss's film skipped, times 100, plus how many watch it. For {@link Kind#LEAVE}: the ticks until that player is gone,
- *               times 1000, plus the ticks until the whole party is. For {@link Kind#LAND}: how many land before them
+ *               times 1000, plus the ticks until the whole party is. For {@link Kind#LAND}: how many land before them. For {@link Kind#DISTANCE}: tenths of a block
+ *               farther behind the player, or nearer
  */
 public record FilmPayload(int kind, int entity, int amount) implements CustomPacketPayload {
-    public enum Kind { BOSS, SHAKE, SHOULDER, ENTRANCE, GATE, ARRIVAL, ROLL, VOTES, SKIP, LEAVE, LAND }
+    public enum Kind { BOSS, SHAKE, SHOULDER, ENTRANCE, GATE, ARRIVAL, ROLL, VOTES, SKIP, LEAVE, LAND, DISTANCE }
 
     public static final Type<FilmPayload> TYPE = new Type<>(KcIds.id("film"));
     public static final StreamCodec<RegistryFriendlyByteBuf, FilmPayload> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FilmPayload::kind,

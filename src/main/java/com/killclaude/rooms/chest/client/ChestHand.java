@@ -76,6 +76,27 @@ final class ChestHand {
         return out;
     }
 
+    /** Seen from behind: the item of an open chest that the middle of the picture is on, for the player to look at (docs/CAMERA.md §3). */
+    static @Nullable Vec3 lookFor(net.minecraft.client.player.LocalPlayer player, Vec3 camera, Vec3 way, @Nullable BlockPos on, boolean somebody, double far) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.screen != null || player.isSpectator()) return null;
+        // The chest itself is no wall: its lid may stand in front of them.
+        BlockState state = on == null ? null : mc.level.getBlockState(on);
+        double now = ChestViews.now(), best = state != null && (state.getBlock() instanceof ChestPartBlock || state.getBlock() instanceof ChestBlock) ? far + 3 : far;
+        Vec3 out = null;
+        for (ChestView view : ChestViews.all()) {
+            if (!view.open || view.items.isEmpty() || !view.pos.closerToCenterThan(camera, REACH + 8)) continue;
+            for (ChestPayload.Item item : view.items) {
+                if (view.up(item, now) < 0.5f) continue;
+                Vec3 at = view.at(item, now), in = com.killclaude.camera.client.CameraClient.into(new AABB(at, at).inflate(view.size(item) * 0.52), camera, way, best);
+                if (in == null || in.distanceTo(camera) > best) continue;
+                best = in.distanceTo(camera);
+                out = in;
+            }
+        }
+        return out;
+    }
+
     /** Where the chest is that this points at, or null. */
     private static @Nullable BlockPos chest(BlockHitResult hit) {
         Minecraft mc = Minecraft.getInstance();

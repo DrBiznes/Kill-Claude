@@ -35,19 +35,26 @@ public final class CameraScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = (width - WIDE) / 2, y = Math.max(36, height / 2 - 70);
-        addRenderableWidget(new Percent(x, y, "movement", CameraOptions.MOVEMENT));
-        addRenderableWidget(new Percent(x, y + 24, "shake", CameraOptions.SHAKE));
-        addRenderableWidget(CycleButton.onOffBuilder(CameraOptions.bosses()).withTooltip(on -> Tooltip.create(text("bosses.tip"))).create(x, y + 48, WIDE, 20, text("bosses"), (b, on) -> CameraOptions.BOSSES.set(on)));
+        int x = (width - WIDE) / 2, y = top();
+        addRenderableWidget(CycleButton.booleanBuilder(text("view.behind"), text("view.eyes")).withInitialValue(CameraClient.behind())
+                .withTooltip(behind -> Tooltip.create(text("view.tip", CameraClient.VIEW.getTranslatedKeyMessage()))).create(x, y, WIDE, 20, text("view"), (b, behind) -> CameraClient.view(behind)));
+        addRenderableWidget(new Distance(x, y + 24));
         addRenderableWidget(CycleButton.booleanBuilder(text("side.left"), text("side.right")).withInitialValue(CameraOptions.left())
-                .withTooltip(left -> Tooltip.create(text("side.tip", CameraClient.VIEW.getTranslatedKeyMessage()))).create(x, y + 72, WIDE, 20, text("side"), (b, left) -> CameraOptions.LEFT.set(left)));
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x, y + 108, WIDE, 20).build());
+                .withTooltip(left -> Tooltip.create(text("side.tip"))).create(x, y + 48, WIDE, 20, text("side"), (b, left) -> CameraOptions.LEFT.set(left)));
+        addRenderableWidget(new Percent(x, y + 72, "movement", CameraOptions.MOVEMENT));
+        addRenderableWidget(new Percent(x, y + 96, "shake", CameraOptions.SHAKE));
+        addRenderableWidget(CycleButton.onOffBuilder(CameraOptions.bosses()).withTooltip(on -> Tooltip.create(text("bosses.tip"))).create(x, y + 120, WIDE, 20, text("bosses"), (b, on) -> CameraOptions.BOSSES.set(on)));
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x, y + 156, WIDE, 20).build());
+    }
+
+    private int top() {
+        return Math.max(36, height / 2 - 94);
     }
 
     @Override
     public void render(net.minecraft.client.gui.GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, Math.max(36, height / 2 - 70) - 20, 0xFFFFFF);
+        g.drawCenteredString(font, title, width / 2, top() - 20, 0xFFFFFF);
     }
 
     @Override
@@ -58,6 +65,29 @@ public final class CameraScreen extends Screen {
     @Override
     public void onClose() {
         minecraft.setScreen(parent);
+    }
+
+    /** How far behind the player the camera stands, in tenths of a block. */
+    private static final class Distance extends AbstractSliderButton {
+        Distance(int x, int y) {
+            super(x, y, WIDE, 20, Component.empty(), (CameraOptions.distance() - CameraOptions.NEAREST) / (CameraOptions.FARTHEST - CameraOptions.NEAREST));
+            setTooltip(Tooltip.create(text("distance.tip", CameraClient.VIEW.getTranslatedKeyMessage())));
+            updateMessage();
+        }
+
+        private double blocks() {
+            return Math.round(Mth.lerp(value, CameraOptions.NEAREST, CameraOptions.FARTHEST) * 10) / 10.0;
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(CommonComponents.optionNameValue(text("distance"), text("blocks", String.format(java.util.Locale.ROOT, "%.1f", blocks()))));
+        }
+
+        @Override
+        protected void applyValue() {
+            CameraOptions.DISTANCE.set(blocks());
+        }
     }
 
     /** In steps of ten. */
