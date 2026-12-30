@@ -1,5 +1,6 @@
 package com.killclaude.meta.unlock.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.items.Tier;
 import com.killclaude.meta.client.MyProfile;
@@ -141,10 +142,10 @@ final class AchievementsScreen extends Screen {
         scroll = Mth.clamp(scroll, 0, most());
         Ui.page(g, left, top, WIDE, tall);
         Ui.star(g, left + PAD, top + PAD, 3, Ui.CLAY);
-        g.drawString(font, title, left + PAD + 11, top + PAD, Ui.SLATE, false);
-        String count = Component.translatable("killclaude.achievement.count", earned(), all().size()).getString();
-        g.drawString(font, count, left + WIDE - PAD - font.width(count), top + PAD, Ui.SLATE_3, false);
-        g.drawString(font, Ui.fit(font, Component.translatable("killclaude.achievement.hall").getString(), WIDE - 2 * PAD - 160), left + PAD + 96, top + tall - PAD - 13, Ui.OAT_DARK, false);
+        g.drawString(font, Fonts.display(title), left + PAD + 11, top + PAD, Ui.SLATE, false);
+        Component count = Fonts.small(Component.translatable("killclaude.achievement.count", earned(), all().size()));
+        g.drawString(font, count, left + WIDE - PAD - font.width(count), top + PAD - 1, Ui.SLATE_3, false);
+        g.drawString(font, Fonts.small(Ui.fit(font, Component.translatable("killclaude.achievement.hall").getString(), WIDE - 2 * PAD - 160)), left + PAD + 96, top + tall - PAD - 14, Ui.OAT_DARK, false);
     }
 
     @Override
@@ -188,13 +189,13 @@ final class AchievementsScreen extends Screen {
         if (have) Ui.star(g, x + wide - 12, y + 5, 3, Ui.CLAY);
         g.drawString(font, Ui.fit(font, Unlocks.title(entry.shown().id()).getString(), room - (have ? 10 : 0)), text, y + 5, Ui.SLATE, false);
         String under = have ? Component.translatable("killclaude.achievement.reward", entry.stack().getHoverName()).getString() : entry.goal().hint().getString();
-        g.drawString(font, Ui.fit(font, under, room), text, y + 15, Ui.SLATE_3, false);
+        g.drawString(font, Fonts.small(Ui.fit(font, under, room)), text, y + 14, Ui.SLATE_3, false);
         if (!have && entry.goal().times() > 1) {
             int done = entry.done(mine);
-            String count = done + " / " + entry.goal().times();
+            Component count = Fonts.small(done + " / " + entry.goal().times());
             int bar = room - font.width(count) - 5;
             Ui.line(g, text, y + 28, bar, 2, done / (float) entry.goal().times(), Ui.CLAY, Ui.OAT);
-            g.drawString(font, count, text + bar + 5, y + 25, Ui.SLATE_3, false);
+            g.drawString(font, count, text + bar + 5, y + 24, Ui.SLATE_3, false);
         }
     }
 

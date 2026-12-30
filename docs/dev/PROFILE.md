@@ -34,7 +34,7 @@ public static final ProfilePart<Tracks> PART = new ProfilePart<>("tracks", 1, Tr
 
 ## How it works
 
-- **The file** is `.kill-claude/players/<account>.dat` in the user's own folder, so it outlives worlds, modpacks and reinstalls. It is written whole and then takes the old one's place; the one before stays beside it as `.old`. A damaged file is put aside as `.broken` and the one before counts.
+- **The file** is `killclaude/players/<account>.dat` in the game's own folder, beside `config`, `mods` and `saves` (`world/GameFolder`; **Decided**, james, 2026-12-30: "all save data should stay within the instance if you delete the instance your saves are reset"). So it outlives worlds and updates, and a new instance in a launcher starts with nothing. The dev client's is `run/killclaude`. Until 0.2.3 it was `.kill-claude` in the user's own folder; nothing reads that any more, and nothing was carried over. It is written whole and then takes the old one's place; the one before stays beside it as `.old`. A damaged file is put aside as `.broken` and the one before counts.
 - **On joining,** the player's game sends every part to the host. The host decides all changes, and each goes back at once.
 - **A lost connection loses nothing.** Every change has a number. The host remembers it until the player's game says it has it, and makes it again when they are back. The number is stored with the part, so none is made twice. What is still owed is forgotten when the host closes the game.
 - **An older build** neither reads nor writes a part or a file from a newer one. What is earned then counts for that visit only.

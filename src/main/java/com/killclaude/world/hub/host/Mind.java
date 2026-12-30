@@ -7,6 +7,7 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
 import com.killclaude.watch.Watchers;
 import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.people.ResidentEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -92,6 +93,9 @@ final class Mind {
     private int watchAgain = 20 * 60;
     private Vec3 lastSeen = Vec3.ZERO;
     private int stuck;
+    /** In the Old Town: where he asks, which of them he is asking and since when, how many he has asked on this round, and where the next round begins. */
+    private final List<Stand> doors;
+    private int asking = -1, askedAt, asked, round;
 
     /** Whom he shows the way, stop by stop, or null. The first stop is where he starts. */
     private @Nullable Lead lead;
@@ -125,6 +129,7 @@ final class Mind {
         ways = new Ways(site);
         building = new BuildingSite(level);
         random = level.getRandom();
+        doors = HubHost.asking(site);
         gate = place(HubHost.CHORES.get(Chore.SORTING.id()).getFirst().at());
         position = gate;
         until = 20 * 40;
@@ -228,8 +233,8 @@ final class Mind {
         double[] weights = new double[Chore.values().length];
         double sum = 0;
         for (Chore c : Chore.values()) {
-            if (c.weight == 0 || c == chore || !c.fits(after)) continue;
-            Vec3 there = place(HubHost.CHORES.get(c.id()).getFirst().at());
+            if (c.weight == 0 || c == chore || !c.fits(after) || places(c).isEmpty()) continue;
+            Vec3 there = place(places(c).getFirst().at());
             double w = c.weight;
             // Where somebody might see him, and not from one end of the island to the other every time.
             if (level.players().stream().anyMatch(p -> p.position().distanceTo(there) < 60)) w *= 3;
@@ -249,10 +254,16 @@ final class Mind {
         chore = to;
         hurry = false;
         stand = 0;
+        asking = -1;
+        asked = 0;
+        stroll(place(places(to).getFirst().at()));
+    }
+
+    /** Along the roads to this place, whatever he is doing. */
+    private void stroll(Vec3 goal) {
         at = 0;
         sinceStep = 0;
         stuck = 0;
-        Vec3 goal = place(HubHost.CHORES.get(to.id()).getFirst().at());
         Vec3 from = where().subtract(site.world(Vec3.ZERO)), local = goal.subtract(site.world(Vec3.ZERO));
         way = ways.way(from, local).stream().map(site::world).toList();
         // The road's nearest point can lie behind him. He doesn't walk back to it when the one after it is nearer to him than to that point.
@@ -393,7 +404,16 @@ final class Mind {
     // ---- At work --------------------------------------------------------------------------------
 
     private List<Stand> stands() {
-        return chore == Chore.WAITING ? List.of(HubHost.WELCOME) : HubHost.CHORES.getOrDefault(chore.id(), List.of());
+        return chore == Chore.WAITING ? List.of(HubHost.WELCOME) : places(chore);
+    }
+
+    /** Where this chore is done. The Old Town's doors begin with another one on every round. */
+    private List<Stand> places(Chore what) {
+        if (what != Chore.ASKING) return HubHost.CHORES.getOrDefault(what.id(), List.of());
+        if (doors.isEmpty()) return doors;
+        List<Stand> from = new ArrayList<>(doors);
+        java.util.Collections.rotate(from, -(round % doors.size()));
+        return from;
     }
 
     private Vec3 look() {
@@ -416,6 +436,8 @@ final class Mind {
         if (all.size() > 1 && now > moveOn) {
             moveOn = now + 20 * (7 + random.nextInt(6));
             if (chore != Chore.SORTING || !wanted(COMES)) stand = (stand + 1) % all.size();
+            // From door to door he takes the lane.
+            if (chore == Chore.ASKING) stroll(place(all.get(stand).at()));
             return;
         }
         if (now % 10 == 0 && body.quietFor(0) && !(chore == Chore.SORTING && wanted(COMES))) body.face(look, 12);
@@ -430,6 +452,7 @@ final class Mind {
             case TINKERING -> busy(30, ParticleTypes.WAX_ON, look, SoundEvents.BRUSH_GENERIC);
             case GARDENING -> busy(35, ParticleTypes.HAPPY_VILLAGER, look, SoundEvents.HOE_TILL);
             case FEEDING -> busy(50, ParticleTypes.HEART, look, SoundEvents.GENERIC_EAT);
+            case ASKING -> ask();
             case TRAINING -> busy(18, random.nextInt(3) == 0 ? ParticleTypes.CRIT : null, look, SoundEvents.PLAYER_ATTACK_WEAK);
             case WAITING -> {
                 if (welcomes == null || now < mumbles) return;
@@ -449,6 +472,35 @@ final class Mind {
                 sound(SoundEvents.FISHING_BOBBER_SPLASH, 0.4f, 1);
             }
             default -> {}
+        }
+    }
+
+    /** Three lines at one door: he asks, they answer, he writes it down. After three doors he has enough for today. */
+    private void ask() {
+        if (asking != stand) {
+            asking = stand;
+            askedAt = now;
+            moveOn = now + 20 * 16;
+        }
+        int since = now - askedAt;
+        ResidentEntity who = level.getEntitiesOfClass(ResidentEntity.class, new net.minecraft.world.phys.AABB(look(), look()).inflate(5)).stream()
+                .min(java.util.Comparator.comparingDouble(r -> r.distanceToSqr(look()))).orElse(null);
+        if (since == 15) {
+            line("asking.ask");
+            if (who != null) who.face(body.getEyePosition(), 20 * 12);
+        } else if (since == 100 && who != null) {
+            body.hush();
+            who.say("asked");
+        } else if (since == 195) {
+            if (who != null) who.hush();
+            line("asking.thanks");
+            body.swing(InteractionHand.MAIN_HAND, true);
+            sound(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 0.5f, 1.2f);
+        } else if (since == 270) {
+            moveOn = now;
+            if (++asked < 3) return;
+            round += asked;
+            until = now;
         }
     }
 
@@ -632,14 +684,16 @@ final class Mind {
         promised = now + 20 * 120;
     }
 
-    /** One of his lines for this, never the same twice in a row. */
+    /** One of his lines for this, never the same twice in a row. Before the win he also has those of {@code <event>.before}: what worries him. */
     private void line(String event) {
         if (body() == null) return;
-        int n = 0;
-        while (Language.getInstance().has(LINES + event + "." + (n + 1))) n++;
-        if (n == 0) return;
-        String key = LINES + event + "." + (1 + random.nextInt(n));
-        if (n > 1 && key.equals(said.get(event))) key = LINES + event + "." + (1 + (Integer.parseInt(key.substring(key.lastIndexOf('.') + 1)) % n));
+        List<String> keys = new ArrayList<>();
+        for (String base : after ? List.of(LINES + event + ".") : List.of(LINES + event + ".", LINES + event + ".before."))
+            for (int n = 1; Language.getInstance().has(base + n); n++) keys.add(base + n);
+        if (keys.isEmpty()) return;
+        int pick = random.nextInt(keys.size());
+        if (keys.size() > 1 && keys.get(pick).equals(said.get(event))) pick = (pick + 1) % keys.size();
+        String key = keys.get(pick);
         said.put(event, key);
         body.speak(Component.translatable(key));
     }
@@ -689,13 +743,14 @@ final class Mind {
             return;
         }
         if (what == Chore.ADMIRING || what == Chore.BUILDING) building.nearlyDone();
-        Vec3 there = place(HubHost.CHORES.get(what.id()).getFirst().at());
+        if (places(what).isEmpty()) return;
+        Vec3 there = place(places(what).getFirst().at());
         // A little way off, so that he is seen arriving.
         List<Vec3> way = ways.way(site.world(Vec3.ZERO).scale(-1).add(gate), there.subtract(site.world(Vec3.ZERO)));
         Vec3 from = way.size() < 3 ? there : site.world(way.get(way.size() - 3));
         put(from);
         go(what);
-        Vec3 look = site.world(HubHost.CHORES.get(what.id()).getFirst().look()), side = there.subtract(look).multiply(1, 0, 1).normalize().yRot(0.9f).scale(4);
+        Vec3 look = site.world(places(what).getFirst().look()), side = there.subtract(look).multiply(1, 0, 1).normalize().yRot(0.9f).scale(4);
         Vec3 eye = place(there.add(side).subtract(site.world(Vec3.ZERO)));
         player.teleportTo(level, eye.x, eye.y, eye.z, Set.of(), towards(eye, there), 5);
     }

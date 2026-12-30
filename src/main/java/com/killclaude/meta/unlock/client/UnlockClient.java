@@ -1,5 +1,6 @@
 package com.killclaude.meta.unlock.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.unlock.Catalogue;
 import com.killclaude.meta.unlock.Ledger;
@@ -56,7 +57,7 @@ public final class UnlockClient {
         @Override
         public int width() {
             var font = Minecraft.getInstance().font;
-            return Math.max(160, TEXT + Math.max(font.width(title) + 10, font.width(gave)) + 8);
+            return Math.max(160, TEXT + Math.max(font.width(title) + 10, font.width(Fonts.small(gave))) + 8);
         }
 
         @Override
@@ -65,7 +66,7 @@ public final class UnlockClient {
             var font = toasts.getMinecraft().font;
             Ui.star(g, TEXT, 7, 3, Ui.CLAY);
             g.drawString(font, title, TEXT + 10, 7, Ui.IVORY, false);
-            g.drawString(font, gave, TEXT, 18, Ui.OAT_DARK, false);
+            g.drawString(font, Fonts.small(gave), TEXT, 17, Ui.OAT_DARK, false);
             g.renderFakeItem(stack, 8, 8);
             if (age == 0 && chimed != this) {
                 // Short and soft (james, 2026-12-28: the level-up sound was annoying): two notes, the second a fifth up, a tenth of a second apart.

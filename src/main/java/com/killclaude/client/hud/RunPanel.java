@@ -37,8 +37,10 @@ public final class RunPanel {
         Ui.panel(g, x, y, w, h, Ui.EDGE);
         int left = x + PAD, right = x + w - PAD, bottom = y + h;
         Ui.star(g, left, y + 7, 3, Ui.CLAY);
-        g.drawString(font, run != null ? run.title() : Component.translatable(hub ? "killclaude.pause.hub" : "killclaude.pause.elsewhere"), left + 11, y + 7, Ui.IVORY, false);
-        if (run != null && run.layer() > 0) rightText(g, font, Component.translatable("killclaude.pause.layer", run.layer()), right, y + 7, Ui.OAT_DARK);
+        Component layer = run != null && run.layer() > 0 ? Fonts.small(Component.translatable("killclaude.pause.layer", run.layer())) : null;
+        Ui.fitted(g, font, Fonts.display(run != null ? run.title() : Component.translatable(hub ? "killclaude.pause.hub" : "killclaude.pause.elsewhere")), left + 11, y + 6,
+                right - left - 11 - (layer == null ? 0 : font.width(layer) + 6), 1, Ui.IVORY, false);
+        if (layer != null) rightText(g, font, layer, right, y + 7, Ui.OAT_DARK);
         int row = rule(g, left, right, y + 18);
 
         if (run != null) {
@@ -50,7 +52,7 @@ public final class RunPanel {
                     case PLACED -> Ui.HEALTH;
                 };
                 Ui.star(g, left, row + 2, 3, colour);
-                Component state = Component.translatable("killclaude.pause.wool." + branch.wool().name().toLowerCase(java.util.Locale.ROOT));
+                Component state = Fonts.small(Component.translatable("killclaude.pause.wool." + branch.wool().name().toLowerCase(java.util.Locale.ROOT)));
                 g.drawString(font, Ui.fit(font, branch.name().getString(), right - left - 15 - font.width(state)), left + 11, row + 2, Ui.IVORY, false);
                 rightText(g, font, state, right, row + 2, colour);
                 row += ROW;
@@ -77,14 +79,14 @@ public final class RunPanel {
         }
         g.drawString(font, run.temperature(), at, row + 2, Ui.IVORY, false);
         int seconds = run.ticks() / 20;
-        String time = seconds >= 3600 ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60) : String.format("%d:%02d", seconds / 60, seconds % 60);
-        g.drawString(font, time, right - font.width(time), row + 2, Ui.IVORY, false);
+        Component time = Fonts.small(seconds >= 3600 ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60) : String.format("%d:%02d", seconds / 60, seconds % 60));
+        g.drawString(font, time, right - font.width(time), row + 1, Ui.IVORY, false);
         row += 14;
         // The rules of this run, for everyone in it (docs/MODIFIERS.md §2).
         for (RunModifier modifier : RunModifier.byIds(run.modifiers())) {
             RunModifierIcon.draw(g, modifier, left, row, 9, true);
             int end = g.drawString(font, modifier.displayName(), left + 13, row + 1, modifier.colour, false);
-            g.drawString(font, Ui.fit(font, modifier.brief().getString(), right - end - 6), end + 6, row + 1, GRAY, false);
+            Ui.fitted(g, font, Fonts.small(modifier.brief()), end + 6, row, right - end - 6, 1, GRAY, false);
             row += 12;
         }
         return rule(g, left, right, row);
@@ -109,7 +111,7 @@ public final class RunPanel {
         for (int i = 0; i < inventory.getContainerSize(); i++) if (GunKit.isBullet(inventory.getItem(i))) bullets += inventory.getItem(i).getCount();
         Component count = Component.translatable("killclaude.pause.count", bullets, ItemHud.tokens());
         if (fit < all.size()) count = Component.literal("+" + (all.size() - fit) + "  ").append(count);
-        g.drawString(mc.font, count, left, row, Ui.OAT_DARK, false);
+        g.drawString(mc.font, Fonts.small(count), left, row - 1, Ui.OAT_DARK, false);
         PackGrid.Cell over = grid.at(mouseX, mouseY);
         if (over != null) g.renderTooltip(mc.font, over.stack(), mouseX, mouseY);
     }
@@ -127,8 +129,8 @@ public final class RunPanel {
             Ui.face(g, member.id(), left, row, 16);
             int end2 = right;
             if (build != null) {
-                String tokens = Integer.toString(build.tokens());
-                g.drawString(mc.font, tokens, right - mc.font.width(tokens), row + 4, Ui.IVORY, false);
+                Component tokens = Fonts.small(Integer.toString(build.tokens()));
+                g.drawString(mc.font, tokens, right - mc.font.width(tokens), row + 3, Ui.IVORY, false);
                 end2 = right - mc.font.width(tokens) - 12;
                 small(g, token, end2, row + 3);
             }
@@ -152,7 +154,7 @@ public final class RunPanel {
             g.renderItem(items.get(i), left + i * PackGrid.CELL, y);
             g.renderItemDecorations(mc.font, items.get(i), left + i * PackGrid.CELL, y);
         }
-        if (more) g.drawString(mc.font, "+" + (items.size() - fit), left + fit * PackGrid.CELL + 2, y + 5, Ui.OAT_DARK, false);
+        if (more) g.drawString(mc.font, Fonts.small("+" + (items.size() - fit)), left + fit * PackGrid.CELL + 2, y + 4, Ui.OAT_DARK, false);
     }
 
     private static void small(GuiGraphics g, ItemStack stack, int x, int y) {
@@ -168,7 +170,8 @@ public final class RunPanel {
         return y + 5;
     }
 
+    /** A label in the small font, one pixel up so that it stays in the middle of its row. */
     private static void rightText(GuiGraphics g, Font font, Component text, int right, int y, int colour) {
-        g.drawString(font, text, right - font.width(text), y, colour, false);
+        g.drawString(font, text, right - font.width(text), y - 1, colour, false);
     }
 }

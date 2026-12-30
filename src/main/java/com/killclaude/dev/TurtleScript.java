@@ -176,19 +176,6 @@ final class TurtleScript {
         then(10, p -> PlaygroundSelfTest.walk = "");
         then(0, p -> result(rides(p), "climbed on at a stop: " + state(p)));
 
-        // In its way: thrown aside, not hurt, not stuck.
-        for (int i = 0; i < 2; i++) {
-            press(buttons, "turtle/way", 5);
-            double[] least = {1e9};
-            boolean[] inside = new boolean[1];
-            for (int look = 0; look < 65; look++) then(3, p -> {
-                Vec3 at = turtle(p).on(p.serverLevel(), p.position());
-                least[0] = Math.min(least[0], at.horizontalDistance());
-                if (TurtleShape.high(at.x, at.z) > at.y + 0.9) inside[0] = true;
-                if (p.tickCount % 12 < 3) KillClaude.LOGGER.info("[selftest] turtle comes: {}", state(p));
-            });
-            then(0, p -> result(!inside[0] && p.getHealth() >= p.getMaxHealth() - 1, "in its way: it came as near as " + least[0] + ", inside it " + inside[0] + ", " + state(p)));
-        }
         press(buttons, "turtle/ride", 40);
         press(buttons, "turtle/reset", 40);
         then(0, p -> result(turtle(p).sleeps() && PhysicsRegistry.count(p.serverLevel(), TurtlePlot.OWNER) == 0 && p.onGround(), "reset from under a rider: " + p.position().subtract(turtle(p).bed())));

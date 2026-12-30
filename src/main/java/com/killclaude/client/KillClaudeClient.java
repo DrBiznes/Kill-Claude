@@ -37,6 +37,7 @@ public final class KillClaudeClient {
         com.killclaude.combat.belt.client.BeltClient.init(modBus);
         com.killclaude.rooms.sand.client.SandClient.init(modBus);
         com.killclaude.physics.deck.client.DeckClient.init();
+        com.killclaude.physics.client.ToolUseClient.init(modBus);
         HudClient.init(modBus);
         com.killclaude.camera.client.CameraClient.init(modBus, container);
         com.killclaude.motion.client.MotionClient.init(modBus);
@@ -80,9 +81,11 @@ public final class KillClaudeClient {
         com.killclaude.client.loading.Loading.init(modBus);
         Cursors.init(modBus);
         com.killclaude.client.chat.KcChat.init(modBus);
+        com.killclaude.voice.client.VoiceClient.init();
         FirstOptions.init();
         com.killclaude.sound.client.SoundClient.init(modBus);
         com.killclaude.credits.client.CreditsClient.init();
+        com.killclaude.setup.client.SetupClient.init();
         com.killclaude.world.hub.opening.client.OpeningClient.init();
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();

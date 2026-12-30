@@ -230,7 +230,7 @@ public final class HotfixGameTests {
             s.check(dropped.is(ItemModule.PATCH.get()), "an enemy dropped " + dropped);
             for (ItemStack stack : LootRolls.roll(s.player, LootRolls.Source.SMALL_CHEST, 1, i)) if (stack.is(ItemModule.UPDATE.get())) updates++;
         }
-        s.check(updates > 30 && updates < 120, updates + " Updates in 600 small chests");
+        s.check(updates > 80 && updates < 220, updates + " Updates in 600 small chests");
         medical(s, 1, 4);
         for (int i = 0; i < 4; i++) give(s, new ItemStack(ItemModule.UPDATE.get()));
         for (int i = 0; i < 600; i++) {

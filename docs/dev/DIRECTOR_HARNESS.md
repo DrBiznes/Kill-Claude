@@ -107,7 +107,7 @@ YOUR NOTE Pay Sam some attention.
 - **Haiku's thinking is switched off** for talk. With it on, others measured about 6 s to the first word even at `low`, against about 1 s without. Both are third-party numbers. Measure ours first.
 - **Errors:** 429, 500 and 529 once more after `retry-after`, if there is still time. 400, 401 and 403 not again: tell the host what is wrong. The host's own spending limit arrives as a 400.
 - **Money:** add up `usage` after every answer with the prices in config. Before a call, assume the worst for it, and don't start one that could cross the cap.
-- **The key:** `ANTHROPIC_API_KEY`, for Anthropic only, else `.kill-claude/keys.json` in the user's home folder, one key for each address, readable only by them. Only the connection reads it, and its `toString` hides it. Robots and tests get a home folder of their own (`killclaude.dev.home`, set in `build.gradle`), so they can never spend the host's money.
+- **The key:** `ANTHROPIC_API_KEY`, for Anthropic only, else `killclaude/keys.json` in the game's own folder (`world/GameFolder`; with `claude.json`, `usage.json` and `spent.json`), one key for each address, readable only by the user where the system has such permissions. Whoever exports a pack from a launcher must leave that folder out. Only the connection reads it, and its `toString` hides it. Robots and tests get a home folder of their own (`killclaude.dev.home`, set in `build.gradle`), so they can never spend the host's money.
 - **What nobody counted costs its worst case:** no usage in the answer, or an answer that came too late. Errors cost nothing.
 
 **What it costs:** AI_DIRECTOR §8. A run's log ends with `tokens` lines, one for each kind of call, so every run measures itself.

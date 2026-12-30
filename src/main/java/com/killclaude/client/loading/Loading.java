@@ -3,6 +3,7 @@ package com.killclaude.client.loading;
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.mixin.client.LevelLoadingAccess;
+import com.killclaude.mixin.client.ProgressAccess;
 import com.killclaude.mixin.client.ReceivingLevelAccess;
 import com.killclaude.world.hub.gate.client.Swirl;
 import dev.diorama.Diorama;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -28,8 +30,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Minecraft has three screens between Play and the hub: reading the save, starting the world, and waiting for the land. All three are
- * the inside of the gate here, without a break between them, and when the land is there it opens from the middle as the gate does.
+ * Minecraft has four screens between Play and the hub: reading the save, leaving whatever world was open (one frame, even from the menu),
+ * starting the world, and waiting for the land. All four are the inside of the gate here, without a break between them, and when the land
+ * is there it opens from the middle as the gate does.
  * Leaving a world and changing worlds without the gate look the same, and so does connecting to a friend ({@code mixin/client/ConnectScreenMixin}).
  * What the game shows while it starts is {@link Startup}.
  */
@@ -67,6 +70,8 @@ public final class Loading {
         if (next == null) return;
         if (next.getClass() == GenericMessageScreen.class) {
             event.setNewScreen(new Reading(next.getTitle()));
+        } else if (next.getClass() == ProgressScreen.class) {
+            event.setNewScreen(new Leaving(((ProgressAccess) next).killclaude$clearsAfterStop()));
         } else if (next.getClass() == LevelLoadingScreen.class) {
             event.setNewScreen(new Starting(((LevelLoadingAccess) next).killclaude$progress()));
         } else if (next.getClass() == ReceivingLevelScreen.class) {
@@ -115,6 +120,22 @@ public final class Loading {
 
         @Override
         public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
+    }
+
+    /**
+     * What {@code Minecraft.disconnect()} puts up, which opening a save and connecting to a friend both call first. It is there for one
+     * frame between two of ours, so Minecraft's panorama flashed through the light.
+     */
+    private static final class Leaving extends ProgressScreen {
+        Leaving(boolean clearsAfterStop) {
+            super(clearsAfterStop);
+        }
+
+        /** Minecraft's own render keeps its words and the way it closes; only what is behind them is ours. */
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            cover(g, font, null);
+        }
     }
 
     /** The world starts. Its percent are the few chunks around the spawn, and the hub is put down after them, so no number is shown. */

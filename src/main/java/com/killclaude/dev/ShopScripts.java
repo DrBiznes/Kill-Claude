@@ -139,7 +139,7 @@ final class ShopScripts {
             var left = loot.get().offers().entrySet().stream().filter(e -> e.getValue().goods().meal() == null && !loot.get().had(e.getValue(), player)).findFirst();
             KillClaude.LOGGER.info("[selftest] swap at a shelf: {}", left.map(e -> e.getValue().stack().toString()).orElse("nothing left to buy"));
             if (left.isEmpty()) return;
-            var offer = left.get().getValue();
+            var offer = loot.get().mine(player, left.get().getValue());
             wanted[0] = offer.stack();
             Vec3 at = hub.site.world(Vec3.atBottomCenterOf(left.get().getKey()));
             player.teleportTo(player.serverLevel(), at.x - 2.6, at.y - 1, at.z, Set.of(), -90, 0);

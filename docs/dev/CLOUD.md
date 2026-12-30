@@ -36,7 +36,7 @@ On top of the common package registries, the network settings need these hosts:
 - GeckoLib: `dl.cloudsmith.io`
 - Iron's Arms 'n Artifice: `code.redspace.io`
 - Sable: `maven.ryanhcode.dev`
-- e4mc and Diorama: `api.modrinth.com`, `cdn.modrinth.com`; and `natives.e4mc.link` to test invites
+- e4all, Simple Voice Chat and Diorama: `api.modrinth.com`, `cdn.modrinth.com`
 
 ## Not available there
 

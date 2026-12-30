@@ -1,5 +1,6 @@
 package com.killclaude.sound.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Worlds;
@@ -73,13 +74,13 @@ final class JukeboxScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         Ui.page(g, left, top, WIDE, tall());
-        g.drawString(font, title, left + PAD, top + PAD, Ui.SLATE, false);
-        String count = open + " / " + all.size();
-        g.drawString(font, count, left + WIDE - PAD - font.width(count), top + PAD, Ui.SLATE_3, false);
+        g.drawString(font, Fonts.display(title), left + PAD, top + PAD, Ui.SLATE, false);
+        Component count = Fonts.small(open + " / " + all.size());
+        g.drawString(font, count, left + WIDE - PAD - font.width(count), top + PAD - 1, Ui.SLATE_3, false);
         Track on = Extras.real(GameMusic.record());
         Component line = on != null ? Component.translatable("killclaude.jukebox.now", on.title(), on.by())
                 : Component.translatable(open < all.size() ? "killclaude.jukebox.hint" : "killclaude.jukebox.all");
-        g.drawString(font, Ui.fit(font, line.getString(), WIDE - 2 * PAD - (all.size() > PAGE ? 78 : 56)), left + PAD, top + tall() - PAD - 11, Ui.SLATE_3, false);
+        g.drawString(font, Fonts.small(font.getSplitter().plainHeadByWidth(line.getString(), WIDE - 2 * PAD - (all.size() > PAGE ? 78 : 56), Fonts.SMALL_STYLE)), left + PAD, top + tall() - PAD - 12, Ui.SLATE_3, false);
     }
 
     /** The music goes on while you choose. */

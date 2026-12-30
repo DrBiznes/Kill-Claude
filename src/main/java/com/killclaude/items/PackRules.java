@@ -141,6 +141,14 @@ public final class PackRules {
         return stack.is(ItemTags.WOOL);
     }
 
+    /**
+     * Whether no click, key or drag may take what is in the slot: the off hand, which only the game fills (a wool taken, {@code Run.handOver})
+     * and empties (the monument). No screen shows it (<b>Decided</b>, james, 2026-12-30).
+     */
+    public static boolean isLocked(Player player, int slot) {
+        return slot == Inventory.SLOT_OFFHAND && apply(player);
+    }
+
     private static boolean fits(Inventory inventory, int slot, ItemStack stack) {
         if (slot == Inventory.SLOT_OFFHAND || isWool(stack)) return slot == Inventory.SLOT_OFFHAND && isWool(stack);
         if (isHand(slot)) return ItemKind.of(stack).inHand;

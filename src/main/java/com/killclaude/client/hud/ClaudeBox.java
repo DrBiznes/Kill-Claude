@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
@@ -90,8 +91,13 @@ final class ClaudeBox {
         return thinking > 0 && time - thinking < THINK_MS;
     }
 
+    /** His own font for his own words. The voice that isn't his keeps Minecraft's. */
+    private static Style style() {
+        return now != null && now.copy() ? Style.EMPTY : Fonts.VOICE_STYLE;
+    }
+
     private static List<String> rows(Minecraft mc) {
-        return mc.font.getSplitter().splitLines(FormattedText.of(text), Math.min(WIDTH, mc.getWindow().getGuiScaledWidth() / 2 - 12) - 10, Style.EMPTY).stream().map(FormattedText::getString).toList();
+        return mc.font.getSplitter().splitLines(FormattedText.of(text), Math.min(WIDTH, mc.getWindow().getGuiScaledWidth() / 2 - 12) - 10, style()).stream().map(FormattedText::getString).toList();
     }
 
     /** How much room it takes under the face now. */
@@ -112,7 +118,8 @@ final class ClaudeBox {
         }
         long age = time - since;
         List<String> rows = rows(mc);
-        int w = rows.stream().mapToInt(mc.font::width).max().orElse(0) + 10, h = rows.size() * 10 + 7;
+        Style style = style();
+        int w = rows.stream().mapToInt(row -> mc.font.width(FormattedText.of(row, style))).max().orElse(0) + 10, h = rows.size() * 10 + 7;
         float leave = Mth.clamp((age - stays()) / (float) LEAVE_MS, 0, 1), come = 1 - Mth.clamp(age / 120f, 0, 1);
         g.pose().pushPose();
         g.pose().translate(right - w + Math.round(Math.max(leave, come) * (w + DifficultyFace.MARGIN)), y, 0);
@@ -120,7 +127,7 @@ final class ClaudeBox {
         int shown = (int) (age / LETTER_MS), at = 4;
         for (String row : rows) {
             if (shown <= 0) break;
-            g.drawString(mc.font, row.substring(0, Math.min(row.length(), shown)), 5, at, now.copy() ? 0xFFD0D0D0 : Ui.IVORY, false);
+            g.drawString(mc.font, Component.literal(row.substring(0, Math.min(row.length(), shown))).withStyle(style), 5, at, now.copy() ? 0xFFD0D0D0 : Ui.IVORY, false);
             shown -= row.length();
             at += 10;
         }

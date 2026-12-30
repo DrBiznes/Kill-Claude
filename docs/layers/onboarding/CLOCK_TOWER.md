@@ -2,7 +2,7 @@
 
 The second building for the tower spot of The Terraces (ROOMS_AND_PUZZLES §3b). A map has this or the Drop Tower. That there is one is **Decided** (james, 2026-12-27); everything below is **Claude's call**.
 
-**The lesson was "being on time".** The renovation made it nine o'clock for good. **The idea:** you ring a bell, and the hands leap as many hours on as it has lamps. First that is a puzzle, then a weapon, and in the end what the boss doesn't expect.
+**The lesson was "being on time".** The renovation made it nine o'clock for good. **The idea:** you ring a bell, and the hands leap as many hours on as it has lamps. First that is a puzzle, once, then a weapon, and in the end what the boss doesn't expect.
 
 **Why not the gear wheels that turn** (the first proposal): floors that carry you are Moving Parts' and the Drop Tower's. One clock that lies on its back does everything here, and is read at a glance.
 
@@ -14,8 +14,8 @@ Five round floors, each a dial, 12 blocks apart. A stair in the wall winds three
 |---|---|---|
 | 1, brick | **Puzzle,** six bells | The rule. Easy to get right |
 | 2, copper | **Fight,** one hand going round, four bells | Jump the hand. Ring to sweep enemies away |
-| 3, stone | **Puzzle,** eight bells | The same rule, with one to three ways through. Supplies |
-| 4, dark oak | **Fight,** two hands | Both hands leap at once, so look where the other one is. Supplies |
+| 3, stone | **The big fight,** two hands, eight bells, three waves | A bell is always close, so ring often. Supplies |
+| 4, dark oak | **Fight,** two hands, four bells with long leaps | Both hands leap far at once, so look where the other one is. Supplies |
 | 5, white | **The Grandfather** | Below |
 | Balcony | The wool, and a zip line down | Shutters keep out whoever climbs up the outside, and open when he is free |
 
@@ -27,7 +27,11 @@ again, so nobody can be stuck. `Strikes` is the puzzle by itself, and a test cou
 - Words float over the middle of the dial: *Ring every bell once*, then *The hands jump one bell per lamp. Ring a green bell next*.
 - A bell no hand points at says so over the hotbar, and the two green ones puff.
 - A dead end shows red words, *Both hands point at dark bells. Starting over*, and smoke on the two dark bells. The hands stay put for four seconds before it lights up again.
-- Claude's hints (ROOMS_AND_PUZZLES §4b) end with the order to ring by lamps, on both puzzle floors. A test checks that order.
+- Claude's hints (ROOMS_AND_PUZZLES §4b) end with the order to ring by lamps. A test checks that order.
+
+**One puzzle, not two** (**Decided**, james, 2026-12-30: "we also dont need two of the same puzzle in the clocktower"). Floor 3 was the same puzzle with eight bells. It is the tower's biggest fight now, and keeps its eight bells.
+
+**A fight's hands are black with red heads,** and glow orange in a leap; the puzzle's are dark oak and brass (**Decided**, james, 2026-12-30: "it should be clear its not a puzzle and just a combat room"). The boss's floor has the red ones too: red is a hand that hurts.
 
 **The hands in a fight** sweep at knee height, to the bells but not over them. The slow tick does 6 to enemies, a leap 16. Players take 3 and jump over. A bell rests 3 s after it was rung.
 

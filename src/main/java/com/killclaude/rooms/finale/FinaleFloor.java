@@ -4,7 +4,9 @@ import com.killclaude.enemy.boss.ExamYard;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -28,6 +30,8 @@ public final class FinaleFloor {
     private final Site.ExamFloor floor;
     /** The block the middle of the floor is the bottom of. */
     private final BlockPos middle;
+    /** What was where, before the fight put something of its own there. */
+    private final Map<BlockPos, BlockState> before = new HashMap<>();
 
     FinaleFloor(LiveSite live) {
         this.live = live;
@@ -79,10 +83,19 @@ public final class FinaleFloor {
         return BlockPos.containing(world).subtract(live.site.origin).subtract(middle);
     }
 
-    /** @param y 0 is where feet are, -1 the floor itself. Null puts back what the level had there */
+    /**
+     * @param y 0 is where feet are, -1 the floor itself. Null puts back what was there before this fight first changed it. That is
+     *          not what the level was built with: every layer clears its floor for the last fight
+     */
     public void set(int x, int y, int z, @Nullable BlockState state) {
         BlockPos at = middle.offset(x, y, z);
-        live.set(at, state == null ? live.site.authored(at) : state);
+        if (state == null) {
+            BlockState was = before.remove(at);
+            if (was != null) live.set(at, was);
+            return;
+        }
+        before.putIfAbsent(at, live.level.getBlockState(live.site.world(at)));
+        live.set(at, state);
     }
 
     /** The block that is there now, counted as for {@link #set}. */

@@ -11,13 +11,16 @@ import com.killclaude.watch.Watchers;
 import com.killclaude.world.Home;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -38,6 +41,8 @@ public final class Lobby {
 
     /** In the order they arrived. */
     private static final Set<UUID> LINEUP = new LinkedHashSet<>();
+    /** Which place in the row each has. They keep it, so nobody moves when somebody comes or goes. */
+    private static final Map<UUID, Integer> PLACES = new HashMap<>();
     /** What the buttons said last: whether there is a run to watch. */
     private static boolean watchable;
 
@@ -63,6 +68,7 @@ public final class Lobby {
         });
         bus.addListener((ServerStoppedEvent event) -> {
             LINEUP.clear();
+            PLACES.clear();
         });
     }
 
@@ -76,7 +82,7 @@ public final class Lobby {
         if (!Hub.enter(player)) return false;
         // A fifth, or somebody who only watches: straight into the hub.
         if (Watchers.chose(player.getUUID())) return true;
-        LINEUP.add(player.getUUID());
+        if (LINEUP.add(player.getUUID())) PLACES.put(player.getUUID(), freePlace());
         lineUp(player.server);
         sync(player.server);
         return true;
@@ -114,6 +120,7 @@ public final class Lobby {
         // Asked before they leave the row, because a dedicated server's host is the first in it.
         boolean host = isHost(player);
         if (!LINEUP.remove(player.getUUID())) return;
+        PLACES.remove(player.getUUID());
         if (host) Home.setDoor(Home.Door.HUB);
         player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), LobbyStage.GO_YAW, 0);
         KcNetwork.sendToPlayer(player, LobbyPayload.CLOSED);
@@ -123,6 +130,7 @@ public final class Lobby {
 
     private static void remove(ServerPlayer player) {
         if (!LINEUP.remove(player.getUUID())) return;
+        PLACES.remove(player.getUUID());
         KcNetwork.sendToPlayer(player, LobbyPayload.CLOSED);
         lineUp(player.server);
         sync(player.server);
@@ -152,21 +160,33 @@ public final class Lobby {
         return RunManager.busy() && !RunManager.held();
     }
 
+    /** The first place nobody has, from the middle outwards. A fifth would stand beside the row. */
+    private static int freePlace() {
+        for (int n = 0; n < LobbyStage.PLACES; n++) if (!PLACES.containsValue(LobbyStage.order(n))) return LobbyStage.order(n);
+        return PLACES.size();
+    }
+
+    /** Whoever plays alone, in a world that is closed to others, stands in the middle. */
+    private static int place(ServerPlayer player) {
+        boolean alone = LINEUP.size() == 1 && Home.door() == Home.Door.SOLO && !player.server.isPublished();
+        return alone ? LobbyStage.ALONE : PLACES.getOrDefault(player.getUUID(), LobbyStage.ALONE);
+    }
+
     private static void lineUp(MinecraftServer server) {
-        List<ServerPlayer> players = lineup(server);
-        for (int i = 0; i < players.size(); i++) {
-            Vec3 spot = LobbyStage.spot(i, players.size());
-            ServerPlayer player = players.get(i);
+        for (ServerPlayer player : lineup(server)) {
+            Vec3 spot = LobbyStage.spot(place(player));
             player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, Set.of(), LobbyStage.WAIT_YAW, 0);
+            // A teleport turns the body only; the head is what the others are shown.
+            player.setYHeadRot(LobbyStage.WAIT_YAW);
         }
     }
 
-    /** The client keeps its own player still; this catches pushes and anything else that moves one. */
+    /** The client keeps its own player still; this catches pushes and anything else that moves or turns one, such as what a game sends while it joins. */
     private static void holdStill(MinecraftServer server) {
-        List<ServerPlayer> players = lineup(server);
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).position().distanceToSqr(LobbyStage.spot(i, players.size())) > 0.01) {
+        for (ServerPlayer player : lineup(server)) {
+            if (player.position().distanceToSqr(LobbyStage.spot(place(player))) > 0.01 || Mth.degreesDifferenceAbs(player.getYRot(), LobbyStage.WAIT_YAW) > 1) {
                 lineUp(server);
+                sync(server);
                 return;
             }
         }
@@ -176,7 +196,7 @@ public final class Lobby {
         watchable = runIsOn();
         List<ServerPlayer> players = lineup(server);
         List<LobbyPayload.Member> members = new ArrayList<>();
-        for (ServerPlayer player : players) members.add(new LobbyPayload.Member(player.getUUID(), player.getGameProfile().getName(), Loadouts.get(player).id(), isHost(player)));
+        for (ServerPlayer player : players) members.add(new LobbyPayload.Member(player.getUUID(), player.getGameProfile().getName(), Loadouts.get(player).id(), isHost(player), place(player)));
         LobbyPayload.Go others = !open(server) ? LobbyPayload.Go.WAIT : watchable ? LobbyPayload.Go.WATCH : LobbyPayload.Go.PLAY;
         for (ServerPlayer player : players) KcNetwork.sendToPlayer(player, new LobbyPayload(members, isHost(player) ? LobbyPayload.Go.PLAY : others));
     }

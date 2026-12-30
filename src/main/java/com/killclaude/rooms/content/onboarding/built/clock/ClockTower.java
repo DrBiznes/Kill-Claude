@@ -33,12 +33,12 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Clock Tower (docs/layers/onboarding/CLOCK_TOWER.md), "being on time": the second building for the tower spot of The Terraces. Five round
  * floors, each a clock that lies on its back, and a stair in the wall from one to the next. A bell with three lamps over it sends the
- * hands three hours on: a puzzle, then a weapon, and in the end what the boss doesn't expect.
+ * hands three hours on: a puzzle on the first floor, then a weapon in three fights, and in the end what the boss doesn't expect.
  */
 public final class ClockTower {
     public static final String ID = "clock_tower";
     public static final Wings.Wing WING = new Wings.Wing(ID, null, EnemyEntities.GRANDFATHER.id(), Blocks.RED_WOOL, 0xC94A3D,
-            "A clock tower to climb. Each floor is a clock lying on its back. Ring a bell and the hands leap as many hours as it has lamps: first a puzzle of putting out all the bells, then a way to sweep enemies off the floor. The hands also hit players, who jump over them. Boss: The Grandfather, who hops over the hand when it is on time and is only caught by one that comes early.");
+            "A clock tower to climb. Each floor is a clock lying on its back. Ring a bell and the hands leap as many hours as it has lamps: first a puzzle of putting out all the bells, then a way to sweep enemies off the floor in three fights, the middle one the biggest. The hands also hit players, who jump over them. Boss: The Grandfather, who hops over the hand when it is on time and is only caught by one that comes early.");
 
     /** From one floor's feet to the next, and how high a room is. */
     static final int STOREY = 12, HIGH = 8, TOP_HIGH = 11;
@@ -299,12 +299,15 @@ public final class ClockTower {
         site.hints(ID)
                 .step("hall", live -> !live.facts().has(ID, hall.id()))
                 .step("works", live -> !live.isCleared("clock_works"))
-                .step("strike", live -> !live.facts().has(ID, strike.id()))
+                .step("strike", live -> !live.isCleared("clock_strike"))
                 .step("gallery", live -> !live.isCleared("clock_gallery"))
                 .step("boss", live -> !live.isCleared("clock_top"))
                 .step("wool", live -> true);
-        fight("clock_works", 1, 8).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED));
-        fight("clock_gallery", 3, 10).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.HEAVY));
+        site.fights.add(fight("clock_works", 1, 8, 2).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED)));
+        // The big one: eight bells, so a leap is never far away, and three waves.
+        site.fights.add(fight("clock_strike", 2, 14, 3).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED))
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.HEAVY), Asks.one(Tag.GROUND, Tag.SHOOTER)));
+        site.fights.add(fight("clock_gallery", 3, 10, 2).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.HEAVY)));
         site.supply("clock_strike", x + 5, feet(2), z + 6, Direction.NORTH);
         site.supply("clock_gallery", x - 5, feet(3), z + 6, Direction.NORTH);
 
@@ -352,26 +355,23 @@ public final class ClockTower {
         return out;
     }
 
-    private Site.Fight fight(String id, int storey, int budget) {
+    /** Not in the site yet: every {@code wave} makes a new one, so the caller adds the last. */
+    private Site.Fight fight(String id, int storey, int budget, int waves) {
         // Flyers have no room under this ceiling.
-        Site.Fight fight = new Site.Fight(id, room(storey, 6), List.of("clock_in_" + storey), List.of("clock_out_" + storey), spawns(storey), budget, 2, false, null, null).without(Tag.FLYING);
-        site.fights.add(fight);
-        return fight;
+        return new Site.Fight(id, room(storey, 6), List.of("clock_in_" + storey), List.of("clock_out_" + storey), spawns(storey), budget, waves, false, null, null).without(Tag.FLYING);
     }
 
     private static final String KEY = "clock_tower_dials";
 
     private void live(LiveSite live) {
         Map<String, Dial> dials = new HashMap<>();
-        for (Dial.Plan plan : List.of(hall, strike)) {
-            String door = "clock_out_" + (plan == hall ? 0 : 2);
-            boolean done = live.facts().has(ID, plan.id());
-            if (done) live.openDoor(door);
-            dials.put(plan.id(), Dial.puzzle(live, plan, done, () -> {
-                live.facts().mark(ID, plan.id());
-                live.openDoor(door);
-            }));
-        }
+        boolean done = live.facts().has(ID, hall.id());
+        if (done) live.openDoor("clock_out_0");
+        dials.put(hall.id(), Dial.puzzle(live, hall, done, () -> {
+            live.facts().mark(ID, hall.id());
+            live.openDoor("clock_out_0");
+        }));
+        dials.put(strike.id(), Dial.fight(live, strike, 2, () -> live.fighting(strike.id())));
         dials.put(works.id(), Dial.fight(live, works, 1, () -> live.fighting(works.id())));
         dials.put(gallery.id(), Dial.fight(live, gallery, 2, () -> live.fighting(gallery.id())));
         dials.put(top.id(), Dial.fight(live, top, 1, () -> live.fighting(top.id())));

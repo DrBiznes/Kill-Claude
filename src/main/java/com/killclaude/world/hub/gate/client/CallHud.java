@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.gate.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.net.GatePayload;
 import com.killclaude.net.GatePayload.Member;
@@ -34,13 +35,13 @@ final class CallHud {
         Component title = Component.translatable("killclaude.gate.top." + (now.phase() == Phase.LEAVING ? "leaving" : !stands ? now.goesOn() ? "building_again" : "building" : "stands"));
         // Smoothly, though it comes in steps.
         shown = Mth.lerp(0.08f, shown, now.built() / 100f);
-        String share = stands ? "" : Math.round(shown * 100) + "%";
+        Component share = Fonts.small(stands ? "" : Math.round(shown * 100) + "%");
         int w = Math.max(150, Math.max(font.width(title) + font.width("100%") + 24, together ? members.size() * SEAT + 12 : 0)), h = together ? 38 : 20;
         int x = g.guiWidth() / 2 - w / 2, y = TOP;
         Ui.panel(g, x, y, w, h, Ui.EDGE);
         g.drawString(font, title, x + 6, y + 5, Ui.IVORY, false);
         if (stands) Ui.star(g, x + w - 13, y + 5, 3, Ui.CLAY_LIGHT);
-        else g.drawString(font, share, x + w - 6 - font.width(share), y + 5, Ui.CLAY_LIGHT, false);
+        else g.drawString(font, share, x + w - 6 - font.width(share), y + 4, Ui.CLAY_LIGHT, false);
         Ui.line(g, x + 6, y + 15, w - 12, 2, stands ? 1 : shown, Ui.CLAY, Ui.SLATE_3);
         if (together) {
             int fx = x + w / 2 - members.size() * SEAT / 2;

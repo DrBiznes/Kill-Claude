@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.gate.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.rooms.content.hub.HubGate;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -126,7 +127,7 @@ public final class Inbox {
             // The bar at the top: whose this is, and a light that shows for a moment when something comes in.
             rect(out, -w + edge, top - 0.46, w - edge, top, 2, BAR);
             star(out, -w + 0.3, top - 0.09, 0.04, 3, Ui.CLAY);
-            text(Component.translatable(BASE + "title"), -w + 0.72, top - 0.12, BIG, Ui.IVORY, false);
+            text(Fonts.display(Component.translatable(BASE + "title")), -w + 0.72, top - 0.12, BIG, Ui.IVORY, false);
             boolean fresh = t < 60 && (int) (t / 8) % 2 == 0;
             if (t < 60) text(Component.translatable(BASE + "new"), w - 0.2, top - 0.15, SMALL, fresh ? Ui.CLAY_LIGHT : Ui.OAT_DARK, true);
             // The bar at the bottom: how his Keepers are, and how much is still waiting.
@@ -143,9 +144,9 @@ public final class Inbox {
             double t = t();
             if (t < ARRIVES * 0.4) return;
             // What somebody asked, on the right as in any chat. It slides up into its place.
-            List<String> ask = lines(I18n.get(now.key + ".ask"));
+            List<String> ask = lines(I18n.get(now.key + ".ask"), Style.EMPTY);
             double line = 10 * BIG, pad = 0.14, rise = Mth.clamp(1 - (t - ARRIVES * 0.4) / (ARRIVES * 0.6), 0, 1) * 0.5;
-            double askTop = top - 0.62 - rise, askHigh = ask.size() * line + pad * 2 - 2 * BIG, askWide = wide(ask) * BIG + pad * 2;
+            double askTop = top - 0.62 - rise, askHigh = ask.size() * line + pad * 2 - 2 * BIG, askWide = wide(ask, Style.EMPTY) * BIG + pad * 2;
             bubble(out, w - 0.2 - askWide, askTop - askHigh, w - 0.2, askTop, 2, BUBBLE);
             for (int i = 0; i < ask.size(); i++) text(Component.literal(ask.get(i)), w - 0.2 - askWide + pad, askTop - pad - i * line, BIG, Ui.IVORY, false);
             if (t < ARRIVES) return;
@@ -162,27 +163,29 @@ public final class Inbox {
                 return;
             }
             String whole = I18n.get(now.key + ".reply");
-            List<String> all = lines(whole);
+            // In his own letters, and whoever else answers in plain ones.
+            Style hand = now.wrong ? Style.EMPTY : Fonts.VOICE_STYLE;
+            List<String> all = lines(whole, hand);
             int shown = (int) Math.min(whole.length(), since * (now.wrong ? 3 : WRITES));
-            double replyHigh = all.size() * line + pad * 2 - 2 * BIG, replyWide = wide(all) * BIG + pad * 2 + 0.38;
+            double replyHigh = all.size() * line + pad * 2 - 2 * BIG, replyWide = wide(all, hand) * BIG + pad * 2 + 0.38;
             bubble(out, left, replyTop - replyHigh, left + replyWide, replyTop, 2, Ui.SLATE_2);
             star(out, left + pad - 0.02, replyTop - pad + 0.02, 0.034, 3, star);
             for (int i = 0; i < all.size() && shown > 0; i++) {
                 String part = all.get(i).substring(0, Math.min(shown, all.get(i).length()));
                 shown -= all.get(i).length() + 1;
-                text(Component.literal(part), left + pad + 0.38, replyTop - pad - i * line, BIG, now.wrong ? Ui.OAT_DARK : Ui.IVORY, false);
+                text(Component.literal(part).withStyle(hand), left + pad + 0.38, replyTop - pad - i * line, BIG, now.wrong ? Ui.OAT_DARK : Ui.IVORY, false);
             }
         }
 
-        private List<String> lines(String whole) {
+        private List<String> lines(String whole, Style style) {
             List<String> out = new ArrayList<>();
-            for (FormattedText line : font.getSplitter().splitLines(whole, WRAP, Style.EMPTY)) out.add(line.getString().stripTrailing());
+            for (FormattedText line : font.getSplitter().splitLines(whole, WRAP, style)) out.add(line.getString().stripTrailing());
             return out;
         }
 
-        private int wide(List<String> lines) {
+        private int wide(List<String> lines, Style style) {
             int most = 0;
-            for (String line : lines) most = Math.max(most, font.width(line));
+            for (String line : lines) most = Math.max(most, font.width(Component.literal(line).withStyle(style)));
             return most;
         }
 

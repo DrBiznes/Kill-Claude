@@ -37,8 +37,8 @@ public final class ItemTextGameTests {
     private ItemTextGameTests() {}
 
     private static final Pattern NUMBER = Pattern.compile("(?<![\\w.])\\d+(?:\\.\\d+)?");
-    /** As many letters as two lines above the hotbar hold on a small window. */
-    private static final int BRIEF = 80;
+    /** As many letters as two lines above the hotbar hold on a small window ({@code ItemLine.WIDEST}), with room for a whole sentence. */
+    private static final int BRIEF = 110;
 
     private static String text(String key) {
         return Language.getInstance().getOrDefault(key, "");
@@ -99,7 +99,7 @@ public final class ItemTextGameTests {
         item(w, "return_call.stack", 1);
         item(w, "load_balancer.desc", BALANCER_JUMPS, BALANCER_GROWTH * 100);
         item(w, "load_balancer.stack", BALANCER_JUMPS);
-        item(w, "exception_handler.desc", HANDLER_BELOW * 100, HANDLER_BOOST * 100);
+        item(w, "exception_handler.desc", HANDLER_BELOW * 100, HANDLER_BOOST * 100, HANDLER_BOOST * 100);
         item(w, "exception_handler.stack", HANDLER_BOOST_PER_COPY * 100);
         item(w, "hang_time.desc", HANG_SPEED * 100);
         item(w, "hang_time.stack", HANG_SPEED_PER_COPY * 100);
@@ -138,7 +138,7 @@ public final class ItemTextGameTests {
         copies(w, Passive.LOW_LATENCY, LOW_LATENCY_SPEED * 100);
         item(w, "shortcut.desc", SHORTCUT_SPEED * 100);
         copies(w, Passive.SHORTCUT, SHORTCUT_SPEED * 100);
-        item(w, "turbo_button.desc", TURBO_SPEED * 100);
+        item(w, "turbo_button.desc", TURBO_SPEED * 100, TURBO_SPEED * 100, TURBO_SPEED * 100);
         copies(w, Passive.TURBO_BUTTON, TURBO_SPEED * 100);
         item(w, "autocomplete.desc", AUTOCOMPLETE_EVERY, AUTOCOMPLETE_DAMAGE);
         item(w, "autocomplete.more", AUTOCOMPLETE_RANGE);
@@ -210,8 +210,7 @@ public final class ItemTextGameTests {
         item(w, "backport.desc", BACKPORT_HP * BACKPORT_SECONDS / 2);
         item(w, "backport.more", BACKPORT_SECONDS, BACKPORT_RANGE);
         item(w, "backport.stack", BACKPORT_HP * BACKPORT_SECONDS / 2);
-        item(w, "hot_reload.desc", HOT_RELOAD_SPEED * 100);
-        item(w, "hot_reload.more", HOT_RELOAD_TICKS / 20.0);
+        item(w, "hot_reload.desc", HOT_RELOAD_SPEED * 100, HOT_RELOAD_TICKS / 20.0);
         copies(w, Passive.HOT_RELOAD, HOT_RELOAD_TICKS / 20.0);
         item(w, "rollback.more", ROLLBACK_HP / 2);
         item(w, "rollback.stack", ROLLBACK_HP / 2);
@@ -231,7 +230,7 @@ public final class ItemTextGameTests {
         item(w, "frozen_weights.stack", FROZEN_DAMAGE * 100);
         item(w, "token_limit.desc", LIMIT_CRIT * 100, LIMIT_TOKENS);
         item(w, "token_limit.more", LIMIT_MOST * 100);
-        item(w, "token_limit.stack", LIMIT_CRIT * 100, LIMIT_MOST * 100);
+        item(w, "token_limit.stack", LIMIT_CRIT * 100, LIMIT_TOKENS, LIMIT_MOST * 100);
         item(w, "regularization.desc", REGULARIZATION_DAMAGE * 100);
         item(w, "regularization.more", REGULARIZATION_MOST * 100);
         item(w, "regularization.stack", REGULARIZATION_DAMAGE * 100, REGULARIZATION_MOST * 100);

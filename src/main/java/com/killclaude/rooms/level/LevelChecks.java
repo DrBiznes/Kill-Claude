@@ -114,6 +114,7 @@ public final class LevelChecks {
             if (b.path() != null) sweep(out, site, b, b.path());
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
+        Guards.check(out, site);
 
         chains(out, site.volume);
         ropeEnds(out, site.volume);

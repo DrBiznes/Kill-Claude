@@ -7,6 +7,7 @@ import com.killclaude.ai.model.Key;
 import com.killclaude.ai.model.Keys;
 import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.Setup;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.util.List;
 import java.util.Locale;
@@ -260,10 +261,10 @@ public final class ClaudeScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, Math.max(7, height / 2 - 115), Ui.IVORY);
+        g.drawCenteredString(font, Fonts.display(title), width / 2, Math.max(7, height / 2 - 115), Ui.IVORY);
         Money money = Money.host();
         int at = y + 2;
-        g.drawCenteredString(font, text("spent", Money.text(money.run()), Money.text(money.month()), Money.text(money.total())), width / 2, at, Ui.OAT_DARK);
+        g.drawCenteredString(font, Fonts.small(text("spent", Money.text(money.run()), Money.text(money.month()), Money.text(money.total()))), width / 2, at - 1, Ui.OAT_DARK);
         Component below = status.getString().isEmpty() && minecraft.level != null ? text("next_run") : status;
         List<FormattedCharSequence> lines = font.split(below, WIDE);
         for (int i = 0; i < Math.min(3, lines.size()); i++) g.drawCenteredString(font, lines.get(i), width / 2, at + 13 + i * 10, bad ? Ui.RED : Ui.HEALTH);

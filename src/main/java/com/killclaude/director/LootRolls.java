@@ -46,11 +46,11 @@ public final class LootRolls {
 
     public enum Source {
         CHEST, HIDDEN_CHEST, BIG_CHEST, SHRINE, EXAM,
-        /** The main area's chests, which cost Tokens ({@link Economy}). */
+        /** The main area's chests, which cost Tokens ({@link Economy}): passives, and never a weapon or something to throw. */
         SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST,
-        /** The first of those a player opens in a run, whatever its size: a weapon worth building on. */
+        /** Not used by a run any more (james, 2026-12-30): no chest promises a Rare weapon. Kept for the odds table and its tests. */
         FIRST_CHEST,
-        /** Also for Tokens: always a weapon, and healing without one. */
+        /** Also for Tokens: the only chest with weapons in it, and healing without one. */
         WEAPON_CHEST, MEDICAL_CHEST
     }
 
@@ -64,7 +64,7 @@ public final class LootRolls {
         HEART,
         /** Patches and Updates for the Hotfix ({@link com.killclaude.items.Hotfix}). */
         HEALING,
-        /** Grenades and the Scroll of Interrupt: used up. */
+        /** Grenades and scrolls: used up. Only a branch's supply chests hand them out. */
         CONSUMABLE,
         FOOD,
         AMMO,
@@ -127,11 +127,30 @@ public final class LootRolls {
     }
 
     /**
-     * @param first the player's first chest of the run, one that is no golden one: its weapon is Rare or better. A small one always has a weapon then
+     * @param first the player's first weapon chest of the run: its first weapon is Rare or better
      * @param lean  a sort of weapon that is likelier than usual, or null
      */
     public static List<ItemStack> roll(ServerPlayer player, Source source, int grade, long seed, boolean first, WeaponLoot.@Nullable Kind lean) {
-        return WeaponLoot.leaning(lean, () -> roll(player, first && source == Source.SMALL_CHEST ? Source.FIRST_CHEST : source, grade, seed, first ? Source.FIRST_CHEST : source));
+        return WeaponLoot.leaning(lean, () -> roll(player, source, grade, seed, first && source == Source.WEAPON_CHEST ? Source.FIRST_CHEST : source));
+    }
+
+    /** Whether {@link #boss} has given this player a weapon already. Server thread only. */
+    private static boolean bossWeaponGiven, inBoss;
+
+    /**
+     * What the last boss of a layer leaves one player: passives and a Heart Container, {@code times} over (once more for every
+     * Challenge of the Mountain), and among all of it one weapon at most, often none ({@link LootTuning#BOSS_WEAPON}).
+     */
+    public static List<ItemStack> boss(ServerPlayer player, long seed, int times) {
+        List<ItemStack> out = new ArrayList<>();
+        bossWeaponGiven = false;
+        inBoss = true;
+        try {
+            for (int i = 0; i < times; i++) out.addAll(roll(player, Source.EXAM, 1, seed ^ i * 0x5EEDL));
+        } finally {
+            inBoss = false;
+        }
+        return out;
     }
 
     /** @param weapons where the weapon comes from: the source itself, or the promise of the first chest */
@@ -143,7 +162,6 @@ public final class LootRolls {
         int better = Math.min(MAX_GRADE, t + 1);
         List<ItemStack> out = new ArrayList<>();
         Set<String> used = new HashSet<>();
-        boolean enough = WeaponLoot.carried(player) >= LootTuning.ENOUGH_WEAPONS;
         switch (source) {
             case CHEST -> {
                 draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);
@@ -165,25 +183,35 @@ public final class LootRolls {
                 draw(out, used, player, source, t, random, Kind.WEAPON);
                 draw(out, used, player, source, t, random, Kind.ITEM);
             }
+            // Weapons are in the weapon chest only, and what is thrown or read out in a branch's supply chests (james, 2026-12-30).
             case SMALL_CHEST -> {
-                draw(out, used, player, source, t, random, random.nextInt(100) < (enough ? LootTuning.SMALL_WEAPON_ENOUGH : LootTuning.SMALL_WEAPON) ? Kind.WEAPON : Kind.ITEM);
-                draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ITEM : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
+                draw(out, used, player, source, t, random, Kind.ITEM);
+                // Now and then an Update for the Hotfix, never Patches: those are a branch's supplies. Whoever needs no Update finds a passive.
+                if (random.nextInt(100) < LootTuning.SMALL_UPDATE) draw(out, used, player, source, t, random, Kind.HEALING);
+                if (out.size() < 2) draw(out, used, player, source, t, random, Kind.ITEM);
             }
             case LARGE_CHEST -> {
-                boolean weapon = weapons == Source.FIRST_CHEST || !enough || random.nextInt(100) < LootTuning.LARGE_WEAPON_ENOUGH;
-                draw(out, used, player, weapon ? weapons : source, better, random, weapon ? Kind.WEAPON : Kind.ITEM, Tier.UNCOMMON);
-                draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
-                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.CONSUMABLE, Tier.UNCOMMON);
+                for (int i = 0; i < 3; i++) draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
             }
             case GOLDEN_CHEST -> {
-                draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
                 draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
                 draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.UNCOMMON);
                 draw(out, used, player, source, MAX_GRADE, random, Kind.HEART);
             }
+            // Two to choose between, or to carry both. One entry stands for every weapon, so the second asks with a list of its own.
+            // On the first layer at a small chest's odds: one weapon chest there must not be the way to a Rare (james, 2026-12-30).
             case WEAPON_CHEST -> {
-                draw(out, used, player, weapons, better, random, Kind.WEAPON);
-                draw(out, used, player, source, better, random, Kind.ITEM);
+                int odds = LootOdds.layer() <= 1 ? t : better;
+                draw(out, used, player, weapons, odds, random, Kind.WEAPON);
+                // Never the same one twice, also when the run has shown this player every weapon of the tier before.
+                for (int i = 0; i < 20; i++) {
+                    List<ItemStack> second = new ArrayList<>();
+                    draw(second, new HashSet<>(), player, source, odds, random, Kind.WEAPON);
+                    if (second.isEmpty() || ItemStack.isSameItemSameComponents(second.get(0), out.get(0))) continue;
+                    out.addAll(second);
+                    break;
+                }
             }
             case MEDICAL_CHEST -> {
                 // For Tokens it is sure to make the Hotfix better, as long as it can be.
@@ -196,9 +224,17 @@ public final class LootRolls {
                 if (random.nextInt(100) < LootTuning.MEDICAL_HEART) draw(out, used, player, source, t, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
+            // Mostly passives (james, 2026-12-30): weapons come from the shop and the weapon chests. Now and then one weapon, a good one.
             case EXAM -> {
-                draw(out, used, player, source, better, random, Kind.WEAPON);
+                boolean weapon = random.nextInt(100) < LootTuning.BOSS_WEAPON && !(inBoss && bossWeaponGiven);
+                if (weapon) {
+                    draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
+                    bossWeaponGiven |= !out.isEmpty();
+                }
+                draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
                 draw(out, used, player, source, better, random, Kind.ITEM);
+                // No weapon: a third passive in its place.
+                if (!weapon) draw(out, used, player, source, better, random, Kind.ITEM);
                 draw(out, used, player, source, better, random, Kind.HEART);
             }
         }

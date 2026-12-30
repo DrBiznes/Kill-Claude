@@ -47,6 +47,9 @@ final class ShoulderAim {
     /** Who turns the look to something else than what stops a shot under the crosshair ({@link CameraClient#pull}). */
     static final List<CameraClient.Pull> PULLS = new ArrayList<>();
 
+    /** Bodies the crosshair's line goes through, as if they were not there ({@link CameraClient#through}). */
+    static final List<java.util.function.Predicate<java.util.UUID>> THROUGH = new ArrayList<>();
+
     private static @Nullable CameraType before;
     private static boolean held, told;
     /** The camera's own angles, and the player's as we left them: what they have turned since is the mouse's, or a recoil's. */
@@ -152,7 +155,7 @@ final class ShoulderAim {
      */
     private static Seen seen(LocalPlayer player, Vec3 from, Vec3 way, double far, boolean things) {
         Level level = player.level();
-        BlockHitResult stops = level.clip(new ClipContext(from, from.add(way.scale(far)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        BlockHitResult stops = SableBridge.clip(level, from, from.add(way.scale(far)), player, ShoulderAim::through);
         Seen end = new Seen(SableBridge.toWorld(level, stops.getLocation()), stops.getType() == HitResult.Type.BLOCK ? stops.getBlockPos() : null, false);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, from, end.at, new AABB(from, end.at).inflate(1), entity -> !entity.isSpectator() && entity.isPickable(), from.distanceToSqr(end.at));
         if (hit != null) end = new Seen(hit.getLocation(), null, true);
@@ -166,6 +169,11 @@ final class ShoulderAim {
         if (!state.getCollisionShape(level, pos).isEmpty() || state.getDestroySpeed(level, pos) == 0) return end;
         Vec3 at = SableBridge.toWorld(level, thing.getLocation());
         return at.distanceTo(from) < end.at.distanceTo(from) - 0.05 ? new Seen(at, pos, false) : end;
+    }
+
+    private static boolean through(java.util.UUID body) {
+        for (java.util.function.Predicate<java.util.UUID> one : THROUGH) if (one.test(body)) return true;
+        return false;
     }
 
     /** Where a line ends, and on what: a block, somebody, or nothing. */

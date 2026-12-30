@@ -21,6 +21,7 @@ public final class HookshotStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.asPlayer("take", "Hookshot", "take it", "killclaude playground items hookshot"),
+                StationButton.action("stub", "Stub", "hook its handle", player -> com.killclaude.playground.lab.EnemyLab.spawn(player, com.killclaude.enemy.EnemyEntities.STUB.id())),
                 StationButton.action("start", "Start pad", "go there",
                         player -> PlaygroundBuilder.put(player, Vec3.atBottomCenterOf(Yards.HOOK_START), 0)));
     }

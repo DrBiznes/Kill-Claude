@@ -29,9 +29,7 @@ final class Massing {
             for (int y = 0; y <= 110; y++) if (!s.v.isAir(x, y, z)) s.set(x, y, z, Sculpt.AIR);
             if (far > out) continue;
             boolean corner = Math.abs(x) > in - 2 && Math.abs(z) > in - 2;
-            // Round the seat the boards stand higher, or whoever gets onto them anywhere could walk round and drop on it.
-            boolean high = x > 0 && z < 0 && x - z >= 232;
-            int top = high ? 90 : 82 + (corner ? 3 : 0);
+            int top = 82 + (corner ? 3 : 0);
             for (int y = 14; y <= top; y++) if (y > 56 || Sandbox.toGorge(x, z) > 24) s.set(x, y, z, Beach.BOARD);
             s.set(x, top, z, far == in + 1 || far == out ? Blocks.STRIPPED_ACACIA_WOOD : Blocks.ACACIA_PLANKS);
         }

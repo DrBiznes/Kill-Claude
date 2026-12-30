@@ -59,5 +59,6 @@ jobs:
           java: 21
           dependencies: |
             geckolib(required){modrinth:geckolib}#(ignore:curseforge)
-            e4mc(required){modrinth:e4mc}#(ignore:curseforge)
+            e4all(required){modrinth:e4all}#(ignore:curseforge)
+            voicechat(optional){modrinth:simple-voice-chat}#(ignore:curseforge)
             diorama(required){modrinth:diorama-map}#(ignore:curseforge)

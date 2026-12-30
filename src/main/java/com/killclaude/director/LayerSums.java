@@ -117,7 +117,7 @@ public record LayerSums(String world, int number, int party, double shrine, doub
             for (long seed = 0; seed < SEEDS; seed++) coins += Battle.of(level, site, fight, party, difficulty, Cast.everyone(home), seed).coins() / (double) SEEDS;
         }
         double bounty = boss ? Economy.bounty(site, wing.id(), layer) : 0;
-        return new Branch(wing.id(), coins, rooms, building == null ? stashes(site, layer) : 0, bounty, end - bounty);
+        return new Branch(wing.id(), coins, rooms, building == null ? stashes(site, layer) + Economy.pay(site.lying, layer) : 0, bounty, end - bounty);
     }
 
     private static double stashes(Site site, int layer) {

@@ -14,7 +14,7 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 - **The one that comes along is your equipment** (**Decided**, james), as in Risk of Rain 2: one ability, used with a key, then a wait. One comes along with each player. The others stay at the ranch.
 - **It does nothing by itself** (**Decided**, james: the old usage is scrapped). It follows, talks and waits to be called.
 - **They never get stronger** (**Decided**, james, 2026-12-27): no levels. You collect kinds and skins, not power. What makes an ability stronger is found in the run and gone after it (§2a).
-- **All kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james).
+- **All nine kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james).
 - **It can't be hurt** (**Claude's call**). A pet that is knocked out would be a key that does nothing. It is never lost (**Decided**, james).
 
 ## 2. The kinds
@@ -31,7 +31,9 @@ Each kind is one ability. **The pet does it,** with its own animation and its ge
 | **Distract** | Every enemy in the wave looks at it and its flags | Where the pet is | 45 s | 4 s, within 16 blocks. A boss looks for 1 s, and never while he attacks |
 | **Fetch** | Flies through the room and brings everything lying there, and bullets with it | By itself, then back to you | 50 s | 24 blocks, and 12 bullets for your gun on top. Never items or weapons, and nothing a player threw away |
 | **Carry** | Lifts the loose thing your crosshair is on, or the nearest, and throws it where you look | From the pet, aimed | 20 s | A Sable body within 12 blocks, thrown hard (`physics`, GAME_DESIGN §1b). With nothing to lift it throws itself: 20 damage |
+| **Search** | Finds what is left to take: chests you haven't opened and shrines nobody has used show on the locator bar and the maps, hidden ones too | By itself: it flies up, turns once and comes back | 60 s | The nearest three, for the whole party, until each is opened or used. Calling it again adds the next three |
 
+- **Search takes over the Site Map** (**Decided**, james, 2026-12-30: "remove our passive item that reveals chests and shrines on the map and move it to one of our new sub agents"). The passive item goes when Search is built (§7). It is the one kind that wins no fight, so taking it is a choice: loot for the party, or a hit on F. Its name and numbers are **Claude's call**.
 - **Its hits count as yours** (**Decided**, james, 2026-12-27): you are the attacker in the damage pipeline, so your passive items work on them. What needs a certain weapon in your hand doesn't.
 - **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it.
 - **Two of the same kind in a party** each have their own wait.
@@ -71,7 +73,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **Everybody starts with one.** The Tutorial hands over a Scout in Clay before the first fight, so that nobody plays without the key.
 - **Its kind shows at once,** by the gear it wears while it walks with you. The skin stays in the bundle until the ranch.
 - **You can try it.** Click the helped one and it is yours for the rest of the run, in place of the one you brought, which goes home. One player at a time; click it again to give it back.
-- **How often:** every second layer until you own all eight kinds, then one in three, and never more than three in a row without. The first run always has one on layer 1.
+- **How often:** every second layer until you own all nine kinds, then one in three, and never more than three in a row without. The first run always has one on layer 1.
 - **Missing kinds come first.** Everybody in the party gets the kind that was found, each in a skin of their own. Whoever has that kind in that skin already gets another kind.
 - **No super rare ones.** A Legendary skin is announced to all instead.
 
@@ -148,7 +150,7 @@ In the run's save ([dev/SAVING](dev/SAVING.md)), with 2.0: a lost one you have h
 Each step is a pull request that works alone and has a button on the playground's board SUBAGENTS.
 
 1. **The key and one ability:** F in a run, the Scout's burst, the face beside the hotbar, flying round you like a drone, `fly`, `ready` and `ability`. This is the slice james plays first. If the key is not fun here, the rest waits.
-2. **The other seven abilities.**
+2. **The other seven abilities, and Search,** the ninth kind: a bone `gear_search`, its faces in the album, and the Site Map taken out of `Passive`, the chests and COMBAT §3's table. `run/Locator` keeps the marks and learns to show them to a party.
 3. **The old usage goes** (§9): the eight jobs, health and being knocked out. What a Carry still holds is put into its owner's pack when the save is loaded.
 4. **Finding:** the Tutorial's Scout, the kind shown at once, taking the found one, the new rates, no super rare.
 5. **The ranch:** the dummy, the book's ability page, the fourth step of the first visit, calls in the record. HUD_AND_UI §2m loses its gold edge for a super rare kind.

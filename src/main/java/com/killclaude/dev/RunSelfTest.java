@@ -1304,13 +1304,16 @@ public final class RunSelfTest {
                 run.hub().use(p, at);
                 swap(p);
                 run.hub().use(p, at);
-                check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : offer.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
+                // The shop's own stands hold something else for each player.
+                var theirs = run.hub().loot().mine(p, offer);
+                check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : theirs.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + theirs.stack());
             }));
             waitTicks(60);
             if (refused) return;
             for (ServerPlayer p : on(RunSelfTest::party)) {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
-                BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
+                ItemStack theirs = on(() -> run.hub().loot().mine(p, offer).stack());
+                BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(theirs)) || p.getInventory().contains(i -> i.is(theirs.getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
                 check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + " at " + on(() -> p.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))) + " from it, and lies at "
                         + on(() -> run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(i -> i.getItem() + " " + i.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))).toList()));
@@ -1706,6 +1709,8 @@ public final class RunSelfTest {
             }
             int misses = 0;
             while (!on(boss::isDown)) {
+                // It falls with the floor and is swept by the lamp while it waits for its moment, which is not what is tested here.
+                act(() -> me().setHealth(me().getMaxHealth()));
                 if (misses++ > 6) throw new Failed("round " + round + ": the hook never brought it down; " + on(() -> boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", me " + me().position().subtract(centre)));
                 boolean caught = round == 3 ? swing(run, site, boss, centre) : pull(run, boss, centre, round);
                 log("  round {} try {}: {}", round, misses, caught ? "caught" : "missed");
@@ -2886,14 +2891,26 @@ public final class RunSelfTest {
         });
     }
 
-    /** Rounds 1 and 2: from the floor, at the moment it can't turn. */
+    /** Somewhere on the Stargazer's floor that is there now and from where this round's hook holds, or null. */
+    private static Vec3 footing(com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre, int round) {
+        List<Vec3> spots = new ArrayList<>();
+        Vec3 front = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot());
+        for (double out : new double[] {7, 5, 4, 3}) spots.add(new Vec3(boss.getX(), centre.y, boss.getZ()).add(front.scale(round == 1 ? out : -out)));
+        for (int slab = 0; slab < boss.slabs(); slab++) spots.add(boss.slabMiddle(slab));
+        for (Vec3 spot : spots) {
+            if (boss.level().getBlockState(BlockPos.containing(spot).below()).isAir()) continue;
+            if (round == 3 || boss.wellPlaced(spot, true)) return spot;
+        }
+        return null;
+    }
+
+    /** Rounds 1 and 2: from the floor that is left, at the moment it can't turn. */
     private static boolean pull(Run run, com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre, int round) {
         var when = round == 1 ? com.killclaude.enemy.EnemyState.OPEN : com.killclaude.enemy.EnemyState.TELEGRAPH;
-        until("its moment", 400, () -> boss.getEnemyState() == when);
+        until("its moment", 900, () -> boss.getEnemyState() == when && footing(boss, centre, round) != null);
         act(() -> {
-            Vec3 out = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(round == 1 ? 7 : -7);
-            Vec3 at = new Vec3(boss.getX(), centre.y, boss.getZ()).add(out);
-            run.teleport(me(), at, 0);
+            Vec3 at = footing(boss, centre, round);
+            if (at != null) run.teleport(me(), at, 0);
         });
         PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
@@ -2906,12 +2923,18 @@ public final class RunSelfTest {
         return on(boss::isDown);
     }
 
-    /** Round 3: up on the anchor nearest to it, let go, and at it from the air. */
+    /** Round 3: from a slab that is there, or from the ledge, up on the anchor nearest to it, let go, and at it from the air. */
     private static boolean swing(Run run, LiveSite site, com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre) {
-        act(() -> run.teleport(me(), centre, 0));
+        Vec3 ledge = site.site.world(new Vec3(0.5, 9, 193.5));
+        act(() -> {
+            Vec3 at = footing(boss, centre, 3);
+            run.teleport(me(), at == null ? ledge : at, 0);
+        });
         waitTicks(10);
         BlockPos anchor = on(() -> boss.anchors().stream().filter(a -> site.level.getBlockState(a).is(com.killclaude.items.tool.HookshotItem.ANCHORS))
-                .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElseThrow());
+                .filter(a -> Vec3.atCenterOf(a).distanceTo(me().getEyePosition()) < com.killclaude.items.tool.HookMotion.RANGE - 2)
+                .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElse(null));
+        if (anchor == null) return false;
         PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
         quick("r3_from_the_floor");
@@ -3110,7 +3133,7 @@ public final class RunSelfTest {
         check(Math.min(high[1], high[2]) > high[0] + 0.5, "no double jump after a jump off the water: " + java.util.Arrays.toString(high));
     }
 
-    /** Pushes a crate onto the first plate with the same shove a walking player gives it. */
+    /** Pushes a crate onto the first plate with the same shove a walking player gives it, leaves it there and goes through the door it holds open. */
     private static void crate(LiveSite site) {
         act(() -> stand(site, new BlockPos(0, 1, 24)));
         until("the crates", 200, () -> site.bodyId("p1_a") != null);
@@ -3121,9 +3144,13 @@ public final class RunSelfTest {
             Vec3 at = SableBridge.position(site.level, crate), v = SableBridge.velocity(site.level, crate);
             Vec3 way = new Vec3(plate.x - at.x, 0, plate.z - at.z);
             if (way.length() > 0.3 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
-            return site.facts().has("plate", "plate");
+            return site.level.getBlockState(site.site.world(new BlockPos(0, 1, 44))).isAir();
         });
-        log("  a crate holds the plate down");
+        log("  a crate holds the plate down, and the door is open");
+        // The crate stays where it is. Only somebody going through makes the door stay open for good.
+        check(on(() -> !site.facts().has("plate", "plate")), "the first plate is down for good before anyone went through its door");
+        act(() -> stand(site, new BlockPos(0, 1, 45)));
+        until("the door to stay open", 100, () -> site.facts().has("plate", "plate"));
 
         // One on the ferry, over, and see whether it is still aboard.
         act(() -> stand(site, new BlockPos(0, 4, 98)));
@@ -3265,6 +3292,11 @@ public final class RunSelfTest {
                     seen[0]++;
                     if (e instanceof com.killclaude.enemy.boss.BossEntity boss && !boss.isDown()) {
                         boss.forceDown();
+                        continue;
+                    }
+                    // Nothing hurts a Stub in the ground. The robot takes it by the handle, as Tool Use and the Hookshot do.
+                    if (e instanceof com.killclaude.enemy.StubEntity stub && !stub.isPulled()) {
+                        stub.pull(me());
                         continue;
                     }
                     // The robot never walks round anybody, and a Linter alone with it would turn its shield to it for ever.

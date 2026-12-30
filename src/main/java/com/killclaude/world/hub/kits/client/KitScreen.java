@@ -2,6 +2,7 @@ package com.killclaude.world.hub.kits.client;
 
 import com.killclaude.client.hubscreen.HubScreen;
 import com.killclaude.client.hubscreen.Parts;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.hub.client.HubClient;
@@ -87,7 +88,7 @@ public final class KitScreen extends HubScreen {
             List<ItemStack> holds = items(set);
             Parts.stage(g, font, cx, top, wide, STAGE, holds.isEmpty());
             if (!holds.isEmpty()) Parts.item(g, cx, top, wide, STAGE + 14, holds.getFirst(), false);
-            g.drawCenteredString(font, Ui.fit(font, set.displayName().getString(), wide - 8), cx + wide / 2, top + STAGE - 12, yours ? Ui.CLAY_LIGHT : Ui.IVORY);
+            Ui.fitted(g, font, Fonts.display(set.displayName()), cx + wide / 2, top + STAGE - 12, wide - 8, 1, yours ? Ui.CLAY_LIGHT : Ui.IVORY, true);
             if (yours) Ui.star(g, cx + wide - 12, top + 4, 3, Ui.CLAY_LIGHT);
             // Everything it starts with, the weapon first.
             int sy = top + STAGE + GAP, sx = cx + (wide - holds.size() * (Parts.SLOT + 2) + 2) / 2;

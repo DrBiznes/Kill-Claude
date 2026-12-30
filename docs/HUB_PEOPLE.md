@@ -46,7 +46,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Who | Is | Wants | You see it | After the win |
 |---|---|---|---|---|
 | Lighthouse keeper | Lonely, faithful, writes everything down | A ship, any ship | A bed made up for her captain, two small ones on the shelf | Logs the greeter's, twice |
-| Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the pier | She sails, as far as her chain |
+| Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the jetty's head | She sails, as far as her chain |
 | Postmaster | Knows everybody's mail | One letter of his own | One pigeonhole kept clean, with a candle in it | It holds a letter |
 | Mailman | Fond of every message, however short | To catch the gray one that goes the wrong way | It flies past in the tubes | Caught it. It wanted directions |
 | Tinkerer | Can't leave anything alone | His helper on the crane to wave | The helper, one arm | It is lit and waves |
@@ -86,6 +86,8 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 ## 4. Inviting a friend at the post office
 
+**Two ways to invite, one code** (james, 2026-12-30: the post office "can function as the npc for inviting people if you don't want to do it through the menu"): the party's screen has the code on the next friend's plate ([HUD_AND_UI.md](HUD_AND_UI.md) §2h), and once you have pressed Play the postmaster has it. The post office is part of the port: from where you arrive, the boardwalk along the water leads to its harbour door ([HUB.md](HUB.md) §2e). The pause menu's *Invite friends* stays for everywhere else.
+
 1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope." Nothing has happened yet.
 2. **Taking the envelope from the counter is the yes.** Only then does the world open to friends, which can't be undone until it is closed, and the game no longer pauses in menus. You hold a **letter** while they write the address, a few seconds. If the world is open already, the address is there at once.
 3. The letter then shows the address. **Use it, and the address is copied.** The letter is gone, and you paste the address to your friend.
@@ -94,7 +96,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 - **Only the host can invite,** because the friends join the host's game. A guest gets a joke instead of a letter.
 - **On top of the pigeonholes** stands the party: a head for everyone who is here, an empty flower pot for each place left.
 - **No answer from the relay:** the letter stays blank. Clicking the envelopes again tries again.
-- **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4mc itself writes it in the host's own chat.)
+- **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4all itself writes it in the host's own chat.)
 - **The address can change** when the relay hangs up. So `InviteLink.state()` and `address()` are read when the letter is used and never kept, and nothing is copied unless the state is `OPEN`.
 - **Not in the playground's save** (`Playground.owns`), like the pause menu's button. There the letter gets a made-up address and nothing is opened or copied.
 - **Not testable by robots:** a real address. They test the wait, the failure and the guest.
@@ -161,15 +163,16 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 | `building`, `admiring` | His own site west of the road, plot `claude_site`: a star, a mug, a smile, a birdhouse, block by block. He looks at each when it is done, takes it down the next time and begins another. How far he is stays with the save |
 | `tinkering` | The first worktable, in the workshop |
 | `mending` | Cracks beside the main road, only before the win. They open again when he has gone |
+| `asking` | The Old Town, only before the win (STORY §2c, james, 2026-12-30: "walking through the old town asking the other claudes if theyve seen anything weird"). Three doors a round, along the lane, beginning where the last round ended: the seven early Claudes and Old Man Mythos. At each he asks, they answer, he writes it down |
 | `fishing`, `gardening`, `feeding`, `reading`, `resting`, `training` | Jetty, fields, ranch, the great oak, campfire, training ground |
 | `watching` | Beside a player for up to a minute, with a notebook. At most every four minutes or so |
 | `waiting` | On the landing, when a party comes back from a run that was won or lost |
 | `leading` | Shows somebody the way, for other code (`HubClaude.lead`) |
 
-He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
+He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. **Before the win he is worried:** an event may have more lines under `<event>.before.<n>`, which he only has until he is saved (so far `greet` and `click`). At a door he says `asking.ask.<n>` and `asking.thanks.<n>`, and whoever lives there answers with `killclaude.people.<who>.before.asked.<n>` in `hub_people.json`: somebody gray, who looked like him. Nobody names anybody. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
 
 **In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`, `ring`. Places are in `rooms/content/hub/HubHost`.
-**A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file.
+**A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file. The doors he asks at are not in that table: `HubHost.asking` puts him in front of each of `HubHost.ASKED`, where they look.
 **What he puts into the world** is taken away before it is saved, so the land always matches its plan.
 **Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the bell, the gate, coming back from a run and leading, `host_chat` for typing near him. `HubHostGameTests` holds every place to having ground and a way to it.
 

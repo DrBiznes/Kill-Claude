@@ -212,7 +212,7 @@ public final class ToyChest {
         HookBranch.words(site, "umbrella", 0.5, HIGH + 3, 129.5);
     }
 
-    /** Now throw them. */
+    /** Now throw them. And one that has to be pulled out of the floor first. */
     private static void playroom(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-15, HIGH, 180, 15, HIGH + 12, 210, 2), null, HIGH, Space.Bays.STRAIGHT);
         int[][] at = {{-4, 184}, {4, 184}, {-9, 190}, {9, 190}, {-3, 194}, {3, 194}, {-9, 200}, {9, 200}, {0, 188}, {0, 202}};
@@ -221,7 +221,9 @@ public final class ToyChest {
         Halls.cover(s, 8, HIGH, 195);
         site.fights.add(new Site.Fight("playroom", box(-15, HIGH, 181, 15, HIGH + 5, 210), List.of("playroom_in"), List.of("playroom_out"),
                 List.of(ground(-12, HIGH, 184), ground(12, HIGH, 184), ground(-12, HIGH, 206), ground(12, HIGH, 206), ground(0, HIGH, 207), ground(-5, HIGH, 206), ground(5, HIGH, 206), Site.air(-6, HIGH + 7, 203), Site.air(6, HIGH + 7, 203)),
-                15, 3, false, null, null).wave(Asks.many(Tag.GROUND, Tag.FODDER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.NORMAL)));
+                15, 3, false, null, null).wave(Asks.many(Tag.GROUND, Tag.FODDER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.NORMAL))
+                // The branch's own: under the floor until Tool Use takes it by the handle.
+                .endsWith("stub"));
         Halls.reset(site, s, "playroom_", -5, HIGH + 1, 180, Direction.SOUTH);
         HookBranch.words(site, "playroom", 0.5, HIGH + 3, 182.5);
     }

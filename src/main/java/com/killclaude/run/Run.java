@@ -638,7 +638,7 @@ public final class Run {
         return progress.bought.contains(player.getUUID());
     }
 
-    /** @return true the first time a player opens a chest they paid for */
+    /** @return true the first time a player opens a weapon chest */
     public boolean firstChest(ServerPlayer player) {
         return progress.bought.add(player.getUUID());
     }
@@ -1372,7 +1372,7 @@ public final class Run {
         List<ServerPlayer> party = party();
         for (ServerPlayer p : party) {
             List<ItemStack> loot = new ArrayList<>();
-            for (int i = 0; i <= progress.mountains; i++) loot.addAll(LootRolls.roll(p, LootRolls.Source.EXAM, 1, seed ^ p.getUUID().getLeastSignificantBits() ^ i * 0x5EEDL));
+            loot.addAll(LootRolls.boss(p, seed ^ p.getUUID().getLeastSignificantBits(), progress.mountains + 1));
             loot.removeIf(ItemStack::isEmpty);
             finds(loot);
             tellGot(p, RunEvent.Source.FINALE, "", 0, loot);

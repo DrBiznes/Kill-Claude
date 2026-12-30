@@ -1,6 +1,7 @@
 package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.util.ArrayList;
 import java.util.List;
@@ -198,11 +199,12 @@ final class FloorPlan {
 
             int ink = lit ? Ui.SLATE : !active ? FAINT : empty ? SOFT : Ui.IVORY, soft = lit ? Ui.SLATE : active ? SOFT : FAINT;
             int room = width - 8, row = y + 7;
-            if (big && font.width(getMessage()) * 2 <= room) {
+            Component name = Fonts.display(getMessage());
+            if (big && font.width(name) * 2 <= room) {
                 g.pose().pushPose();
                 g.pose().translate(x + 6, row, 0);
                 g.pose().scale(2, 2, 1);
-                g.drawString(font, getMessage(), 0, 0, ink, false);
+                g.drawString(font, name, 0, 0, ink, false);
                 g.pose().popPose();
                 row += 19;
             } else {
@@ -212,7 +214,7 @@ final class FloorPlan {
                     row += 10;
                 }
             }
-            if (under != null) g.drawString(font, Ui.fit(font, under.getString(), room), x + 6, row, soft, false);
+            if (under != null) g.drawString(font, Fonts.small(font.getSplitter().plainHeadByWidth(under.getString(), room, Fonts.SMALL_STYLE)), x + 6, row - 1, soft, false);
             int iconX = iconRight ? x + width - 42 : x + 6, iconY = iconRight ? y + 5 : y + height - 20;
             // A narrow room has only its door, and a long name in another language needs the place more.
             boolean head = lit && (iconRight || width < NARROW);

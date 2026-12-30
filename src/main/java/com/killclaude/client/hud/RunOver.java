@@ -107,7 +107,7 @@ public final class RunOver {
             float pop = Mth.clamp((age - 350) / 200f, 0, 1), size = 4 + (1 - pop) * 1.5f;
             g.pose().pushPose();
             g.pose().translate(w / 2f, h / 2f - 22, 0);
-            Ui.fitted(g, font, over.title(), 0, 0, w - 16, size, colour, true);
+            Ui.fitted(g, font, Fonts.display(over.title().copy().withStyle(style -> style.withBold(false))), 0, 0, w - 16, size, colour, true);
             g.pose().popPose();
             List<Component> lines = over.lines();
             for (int i = 0; i < lines.size(); i++) Ui.fitted(g, font, lines.get(i), w / 2, h / 2 + 18 + i * 11, w - 16, 1, Ui.IVORY, true);

@@ -22,7 +22,7 @@ Centres in blocks from the feet origin. "Forward" is the way it faces.
 | `stunned` start | 1.09 up, 1.21 forward | 1.22 up, 1.62 behind | 2.48 up, 0.48 to one side |
 
 The box is clamped on crooked, which puts `handle_back` 0.06 blocks off the centre line. Each grip is 10 px (0.63 blocks) wide.
-While `attack_stare` plays the eye leaves the barrel between shots, so spawn the shots from about 1.6 up, 0.9 forward.
+`attack_stare` fires no shots any more (BOSSES §3): the lamp beam is drawn on the floor by the game.
 
 ## Bones
 
@@ -53,9 +53,11 @@ Pivots are the brief's. Rest rotation is what makes the box look clamped on and 
 | `move` | 2.0 s | loop | |
 | `spawn` | 2.0 s | once | Falls 6 blocks on `root`, stops at 0.7 s, lids open from 1.2 s |
 | `telegraph_stare` | 1.2 s | hold | |
-| `attack_stare` | 1.0 s | once | Barrel is fully back at each shot (0, 0.2, 0.4, 0.6, 0.8 s) and out halfway between |
-| `telegraph_drop` | 0.9 s | hold | |
+| `attack_stare` | 1.5 s | once | Holds the end of `telegraph_stare` for 1.3 s while the lamp beam goes round, then straightens up |
+| `telegraph_drop` | 2.0 s | hold | The old one at 0.45 of its speed: it is the warning for the floor |
 | `attack_drop` | 0.5 s | once | Bottom of the slam at 0.1 s, squash at 0.15 s |
+| `telegraph_blackout` | 1.5 s | hold | `telegraph_stare`, tipped back to look up at an anchor |
+| `attack_blackout` | 0.5 s | once | Holds that for 0.15 s, then straightens up |
 | `strain` | 1.0 s | loop | |
 | `yanked` | 0.5 s | loop | |
 | `stunned` | 2.0 s | loop | Body sits 3 px lower; box corners sink a few px into the floor |

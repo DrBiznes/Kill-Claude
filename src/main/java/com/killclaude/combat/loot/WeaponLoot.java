@@ -64,6 +64,9 @@ public final class WeaponLoot {
 
     public static final Set<Kind> WEAPONS = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON, Kind.BOOK);
 
+    /** What a weapon chest, a shop or a boss gives: no books, which wait in a branch's supply chests (docs/CHESTS.md §2). */
+    public static final Set<Kind> FIGHTING = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON);
+
     /** @param tags what it is: its kind, and what it says for itself (docs/TIERS.md §6a) */
     public record Entry(String id, Kind kind, Tier tier, Set<BuildTag> tags, Supplier<ItemStack> stack) {}
 
@@ -170,11 +173,11 @@ public final class WeaponLoot {
      * a better grade gives more of them.
      */
     static void register() {
-        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST));
+        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST, LootRolls.Source.EXAM));
         chests.removeAll(good);
         for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
-            entry("weapons", grade, chests, WEAPONS, Tier.COMMON);
-            entry("good_weapons", grade, good, WEAPONS, Tier.UNCOMMON);
+            entry("weapons", grade, chests, FIGHTING, Tier.COMMON);
+            entry("good_weapons", grade, good, FIGHTING, Tier.UNCOMMON);
             entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN), Tier.COMMON);
             supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
             supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
@@ -184,8 +187,18 @@ public final class WeaponLoot {
             supply("scroll_of_firewall", grade, 20, SpellModule.SCROLL_OF_FIREWALL, 2);
             supply("scroll_of_meteor_shower", grade, 15, SpellModule.SCROLL_OF_METEOR_SHOWER, grade == 1 ? 1 : 2);
         }
+        // A last boss's weapon is a rare event, so a rarer weapon: Uncommon or better on the first layer, Rare or better after it.
+        LootRolls.register(new LootRolls.Entry("weapons/boss", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0, EnumSet.of(LootRolls.Source.EXAM),
+                (player, random) -> pick(player, LootOdds.atLeast(LootOdds.layer() <= 1 ? Tier.UNCOMMON : Tier.RARE, LootOdds.WEAPON.roll(LootRolls.MAX_GRADE, held(), Luck.of(player), random)), random, FIGHTING).stack().get(), false));
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
-                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, WEAPONS).stack().get(), false));
+                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, FIGHTING).stack().get(), false));
+    }
+
+    /** A spellbook this player doesn't carry, for a supply chest, or an empty stack for somebody who has them all. */
+    public static ItemStack book(Player player, RandomSource random) {
+        Set<String> carried = carriedIds(player);
+        List<Entry> books = all().stream().filter(e -> e.kind() == Kind.BOOK && !carried.contains(e.id()) && ItemPool.allows(e.id())).toList();
+        return books.isEmpty() ? ItemStack.EMPTY : WeaponVersions.found(books.get(random.nextInt(books.size())).stack().get());
     }
 
     private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {

@@ -1,6 +1,7 @@
 package com.killclaude.meta;
 
 import com.killclaude.KillClaude;
+import com.killclaude.world.GameFolder;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -84,13 +85,11 @@ public final class ProfileFile implements AutoCloseable {
     }
 
     /**
-     * In the user's own folder, so that it outlives a world, a modpack and a reinstall. Robots and tests have a folder of
-     * their own ({@code build.gradle}), like the live director's files.
+     * In the game's own folder ({@link GameFolder}), so that it outlives a world and an update, and is gone with the game's folder.
+     * Robots and tests have a folder of their own ({@code build.gradle}), like the live director's files.
      */
     public static ProfileFile of(UUID account) {
-        String test = System.getProperty("killclaude.dev.home", "");
-        Path home = test.isEmpty() ? Path.of(System.getProperty("user.home"), ".kill-claude") : Path.of(test);
-        return new ProfileFile(home.resolve("players").resolve(account + ".dat"));
+        return new ProfileFile(GameFolder.dir().resolve("players").resolve(account + ".dat"));
     }
 
     /** What is on the disk now. A damaged file is put aside as {@code .broken}, and the one before it counts. */

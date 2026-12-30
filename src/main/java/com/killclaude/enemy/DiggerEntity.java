@@ -64,7 +64,7 @@ public class DiggerEntity extends KcEnemyEntity {
         return this.entityData.get(DATA_OUT);
     }
 
-    private void comeOut(boolean out) {
+    protected void comeOut(boolean out) {
         if (isOut() == out) return;
         this.entityData.set(DATA_OUT, out);
         spray(out ? 14 : 10);
@@ -184,7 +184,7 @@ public class DiggerEntity extends KcEnemyEntity {
     }
 
     /** What lies under these feet. In the air it is what they jumped from, two blocks down at most. */
-    private boolean hard(double x, double y, double z) {
+    protected boolean hard(double x, double y, double z) {
         BlockPos at = BlockPos.containing(x, y - 0.1, z);
         for (int i = 0; i < 3; i++, at = at.below()) {
             BlockState state = level().getBlockState(at);
@@ -208,7 +208,7 @@ public class DiggerEntity extends KcEnemyEntity {
     }
 
     /** Of whatever it digs in. */
-    private void spray(int count) {
+    protected void spray(int count) {
         if (!(level() instanceof ServerLevel server)) return;
         BlockState ground = getBlockStateOn();
         if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.15, getZ(), count, 0.35, 0.1, 0.35, 0.1);

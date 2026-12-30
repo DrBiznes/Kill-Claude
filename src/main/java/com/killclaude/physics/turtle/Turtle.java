@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -42,7 +41,7 @@ import org.joml.Vector3d;
 
 /**
  * A giant sand turtle. {@link #sleep} lays it under its hill at the first stop of its way, {@link #wake} gets it up, and from then on
- * it crawls round by itself: nobody steers it, whoever is on its back is carried. Its shell is one physics body and each flipper
+ * it crawls round by itself: nobody steers it, and whoever stands on its back is carried by the physics. All it does to people is throw aside whoever stands right in front of its head. Its shell is one physics body and each flipper
  * another. Server thread only.
  */
 public final class Turtle {
@@ -59,8 +58,6 @@ public final class Turtle {
 
     /** Keeps the ground round it awake, so that a bell far off can call it: a platform whose body sleeps is dropped from its path. */
     private static final TicketType<ChunkPos> UNDER_WAY = TicketType.create("kc_turtle", Comparator.comparingLong(ChunkPos::toLong), 40);
-    /** Nobody is thrown again for so many ticks. */
-    private static final int THROWN = 10;
 
     private static final List<Turtle> ALL = new ArrayList<>();
 
@@ -71,6 +68,8 @@ public final class Turtle {
     private final Keeper keeper;
     private final Crawl crawl;
     private final Map<BlockPos, Integer> bells = new HashMap<>();
+    /** Nobody is thrown again for so many ticks. */
+    private static final int THROWN = 10;
     private final Map<UUID, Long> thrown = new HashMap<>();
 
     private Phase phase = Phase.SLEEPS;
@@ -130,12 +129,16 @@ public final class Turtle {
         return made;
     }
 
-    /** Nobody is buried under what has just come here: they stand on top of it. */
+    /** Nobody is buried under a hill that is built where they stand: they are put on top of it. */
     private void over(ServerLevel level, java.util.function.DoubleBinaryOperator surface) {
         for (ServerPlayer player : level.players()) {
             Vec3 off = own(player.position().subtract(at));
             double high = player.isSpectator() ? 0 : surface.applyAsDouble(off.x, off.z);
-            if (high > 0 && off.y < high && off.y > -Hill.SUNK) put(player, new Vec3(player.getX(), at.y + high, player.getZ()));
+            if (high <= 0 || off.y >= high || off.y <= -Hill.SUNK) continue;
+            player.teleportTo(player.getX(), at.y + high, player.getZ());
+            player.setDeltaMovement(Vec3.ZERO);
+            player.hurtMarked = true;
+            player.fallDistance = 0;
         }
     }
 
@@ -230,16 +233,11 @@ public final class Turtle {
         ALL.clear();
     }
 
-    /** Takes it away, and the world is as if it had never been there. Whoever was on it stands on the ground. */
+    /** Takes it away, and the world is as if it had never been there. */
     public void remove(ServerLevel level) {
-        List<ServerPlayer> riders = riders(level);
         PhysicsRegistry.remove(level, owner);
         hill.clear(level);
         ALL.remove(this);
-        for (ServerPlayer rider : riders) {
-            BlockPos column = rider.blockPosition();
-            put(rider, new Vec3(rider.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()), rider.getZ()));
-        }
     }
 
     // ---- Asking
@@ -311,7 +309,7 @@ public final class Turtle {
         return in == null ? null : own(in.subtract(own));
     }
 
-    /** Everyone on its shell, or in the air just over it. */
+    /** Everyone on its shell, or in the air just over it. Only to tell who has ridden it. */
     public List<ServerPlayer> riders(ServerLevel level) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer player : level.players()) {
@@ -571,7 +569,7 @@ public final class Turtle {
             case CRAWLS -> crawls(level, here);
             default -> {}
         }
-        if (phase == Phase.RISES || phase == Phase.CRAWLS) people(level);
+        if (phase == Phase.CRAWLS) people(level);
     }
 
     private void pours(ServerLevel level) {
@@ -625,21 +623,19 @@ public final class Turtle {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch);
     }
 
-    /** Whoever is in its way is thrown aside, and whoever has got under or into it all the same stands on top of it: never run over, never stuck. */
+    /**
+     * Whoever stands right in front of its head as it comes is thrown aside, and nobody else: its sides and the front of its shell
+     * and flippers are where people get on.
+     */
     private void people(ServerLevel level) {
-        double ahead = phase == Phase.CRAWLS && crawl.speed() > 2 ? 1 + crawl.speed() * TurtleTuning.LOOKS : -1;
-        Set<UUID> mine = Set.copyOf(bodies);
+        if (crawl.speed() <= 2) return;
+        double ahead = TurtleTuning.NOSE + 1 + crawl.speed() * TurtleTuning.LOOKS;
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !player.isAlive()) continue;
             Vec3 off = on(level, player.position());
-            if (off == null || off.horizontalDistanceSqr() > 30 * 30 || off.y > 8 || off.y < -4) continue;
-            int high = TurtleShape.high(off.x, off.z);
-            if (high > 0 && off.y < high - 0.9) {
-                put(player, point(level, new Vec3(off.x, high + 0.1, off.z)));
-                continue;
-            }
+            if (off == null || Math.abs(off.x) > TurtleTuning.HEAD || off.z < TurtleTuning.NECK || off.z > ahead || off.y > 2.5 || off.y < -4) continue;
             UUID under = SableBridge.bodyUnder(player);
-            if (ahead < 0 || off.y > 2.5 || under != null && mine.contains(under) || !comes(off, ahead)) continue;
+            if (under != null && bodies.contains(under)) continue;
             long now = level.getGameTime();
             if (now - thrown.getOrDefault(player.getUUID(), -100L) < THROWN) continue;
             thrown.put(player.getUUID(), now);
@@ -647,22 +643,6 @@ public final class Turtle {
             player.setDeltaMovement(side.x * TurtleTuning.ASIDE, TurtleTuning.ASIDE_UP, side.z * TurtleTuning.ASIDE);
             player.hurtMarked = true;
         }
-    }
-
-    /** Whether a part of it gets here within so many blocks of its way. */
-    private static boolean comes(Vec3 off, double ahead) {
-        for (double way = 0; way <= ahead; way += 0.5) {
-            double z = off.z - way;
-            if (TurtleShape.high(off.x, z) > 0 || Math.abs(off.x) < 14.5 && z > 2 && z < 8.5) return true;
-        }
-        return false;
-    }
-
-    private static void put(ServerPlayer player, Vec3 at) {
-        player.teleportTo(at.x, at.y, at.z);
-        player.setDeltaMovement(Vec3.ZERO);
-        player.hurtMarked = true;
-        player.fallDistance = 0;
     }
 
     // ---- Bells

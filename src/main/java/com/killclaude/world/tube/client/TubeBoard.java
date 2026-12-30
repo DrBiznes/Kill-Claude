@@ -1,5 +1,6 @@
 package com.killclaude.world.tube.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.world.tube.TubeMap;
 import com.killclaude.world.tube.TubeNet;
@@ -201,10 +202,10 @@ final class TubeBoard {
                 text(Component.literal(player.getGameProfile().getName()), x, y + 0.13, 0.007, Ui.HEALTH);
             }
 
-            text(Component.translatable("killclaude.tube.board.title"), 0, h - 0.09, 0.02, Ui.IVORY);
+            text(Fonts.display(Component.translatable("killclaude.tube.board.title")), 0, h - 0.09, 0.02, Ui.IVORY);
             if (to < 0) text(Component.translatable("killclaude.tube.board.pick"), 0, -h + 0.32, 0.0135, Ui.OAT);
             else {
-                text(Component.translatable(TubeStation.name(net, to) + ".1"), 0, -h + 0.42, 0.018, Ui.CLAY_LIGHT);
+                text(Fonts.display(Component.translatable(TubeStation.name(net, to) + ".1")), 0, -h + 0.42, 0.018, Ui.CLAY_LIGHT);
                 int seconds = Math.max(1, Math.round(TubePath.ride(net, net.route(here, to)).ticks() / 20f));
                 text(to == picked ? Component.translatable("killclaude.tube.board.step") : Component.translatable("killclaude.tube.board.about", Component.translatable(TubeStation.name(net, to) + ".2"), seconds),
                         0, -h + 0.21, 0.0115, Ui.OAT);

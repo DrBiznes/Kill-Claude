@@ -64,7 +64,7 @@ The Terraces --> one of a few  -->  one of a few  -->  New World
 
 ## 3. Layer 4, and where a run parts
 
-Layer 4 is always the same world. The plan for it, which may change after playtests while this structure stays (ROADMAP §3, point 6), is [New World](layers/new_world/README.md): Claude's first Minecraft world, twice as far across as any other, with a minecart line round it and a dragon in its sky who comes down as its Guardian. james has read it ("pretty cool") and his four changes are in it.
+Layer 4 is always the same world. The plan for it, which may change after playtests while this structure stays (ROADMAP §3, point 1), is [New World](layers/new_world/README.md): Claude's first Minecraft world, twice as far across as any other, with a minecart line round it and a dragon in its sky who comes down as its Guardian. james has read it ("pretty cool") and his four changes are in it.
 
 After its Guardian a run goes one of three ways. The Guardian is fought and the Keeper freed whichever it is.
 

@@ -274,7 +274,12 @@ public final class Site {
         }
     }
 
-    public record Camera(String name, Vec3 eye, Vec3 look) {}
+    /** @param fov vertical, in degrees */
+    public record Camera(String name, Vec3 eye, Vec3 look, double fov) {
+        public Camera(String name, Vec3 eye, Vec3 look) {
+            this(name, eye, look, 70);
+        }
+    }
 
     /** A move the reachability check does not model: a platform ride, a push, a dive. Feet positions, one way. */
     public record Route(BlockPos from, BlockPos to) {}
@@ -386,6 +391,8 @@ public final class Site {
     /** Paths a body is sent on during the run, for the level checks. */
     public final Map<String, KinematicMover.Path> laterPaths = new HashMap<>();
     public final Map<String, Stage> stages = new LinkedHashMap<>();
+    /** What {@link Guards} worked out for each body, kept. */
+    final Map<String, List<com.killclaude.physics.PlatformGuard.Column>> guards = new java.util.concurrent.ConcurrentHashMap<>();
     public final List<AABB> pits = new ArrayList<>();
     /** Feet positions nobody can get out of again, worked out by {@link Reachable}: standing on one brings you back. */
     public it.unimi.dsi.fastutil.longs.LongSet traps = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;
@@ -428,6 +435,8 @@ public final class Site {
     public @Nullable BlockPos examBell;
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
+    /** Tokens that lie about on the way through this branch, on layer 1, as the coins on a sled course's ice do. They are part of what the branch pays ({@code Economy}). */
+    public int lying;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
     /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
     public final Map<String, Set<Move>> lends = new HashMap<>();
@@ -679,6 +688,12 @@ public final class Site {
 
     public Site camera(String name, double x, double y, double z, double lx, double ly, double lz) {
         cameras.add(new Camera(name, new Vec3(x, y, z), new Vec3(lx, ly, lz)));
+        return this;
+    }
+
+    /** A camera with a lens of its own, such as the lobby's. */
+    public Site camera(String name, Vec3 eye, Vec3 look, double fov) {
+        cameras.add(new Camera(name, eye, look, fov));
         return this;
     }
 

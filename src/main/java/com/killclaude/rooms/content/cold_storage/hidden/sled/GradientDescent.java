@@ -118,6 +118,7 @@ public final class GradientDescent {
         site.link(-132, PEAK, -82, -122, DIP, -8);
         site.link(-128, RIM, 6, 38, LOWEST, -82);
         List<VoidCourse.Leg> legs = legs();
+        site.lying = VoidCourse.COIN * legs.stream().mapToInt(l -> l.coins().size()).sum();
         site.onSetup.add(live -> live.play(new Descent(live, legs)));
         site.hints(ID)
                 .step("dip", live -> !live.isCleared("local_minimum"))

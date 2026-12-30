@@ -18,8 +18,8 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * The settings our game starts with where Minecraft's own don't suit it (docs/HUD_AND_UI.md §8): fullscreen, a field of view of 75, no dark
- * bars behind chat, chat on Enter, because T sits beside the reload key, sprint on Shift with sneak on Ctrl, and a render distance of 18
- * chunks, which is what the worlds are built to be seen at.
+ * bars behind chat, chat on Enter, because T sits beside the reload key, sprint on Shift with sneak on Ctrl, a render distance of 18
+ * chunks, which is what the worlds are built to be seen at, and voice chat's keys off ours ({@code voice/client/VoiceClient}).
  *
  * <p>They are set once per game folder, on its first start with this in the mod, and only where a setting still has Minecraft's value: what a
  * player chose stays, in an old folder as later. {@link #DONE} remembers that it happened.
@@ -39,7 +39,7 @@ public final class FirstOptions {
     private static final InputConstants.Key CONTROL = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_CONTROL);
     private static final String DONE = "killclaude-first-options.txt";
     /** How many sets there are. A folder that has had the earlier ones gets only the later. */
-    private static final int SETS = 3;
+    private static final int SETS = 4;
     private static final String SET_LINE = "sets:";
 
     private static boolean looked;
@@ -54,6 +54,7 @@ public final class FirstOptions {
             ((KeyDefaultAccess) options.keyChat).killclaude$setDefaultKey(CHAT);
             ((KeyDefaultAccess) options.keySprint).killclaude$setDefaultKey(SHIFT);
             ((KeyDefaultAccess) options.keyShift).killclaude$setDefaultKey(CONTROL);
+            com.killclaude.voice.client.VoiceClient.everyStart();
             Path done = FMLPaths.CONFIGDIR.get().resolve(DONE);
             int had = had(done);
             if (had >= SETS) return;
@@ -61,6 +62,7 @@ public final class FirstOptions {
             if (had < 1) first(options, FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen"));
             if (had < 2) sprintOnShift(options);
             if (had < 3 && options.renderDistance().get() == MINECRAFT_DISTANCE) options.renderDistance().set(DISTANCE);
+            if (had < 4) com.killclaude.voice.client.VoiceClient.firstKeys();
             KeyMapping.resetMapping();
             options.save();
             KillClaude.LOGGER.info("Starting options set: fov {}, render distance {}, chat background {}, fullscreen {}, chat on {}, sprint on {}, sneak on {}", options.fov().get(), options.renderDistance().get(),
@@ -68,7 +70,7 @@ public final class FirstOptions {
                     options.keySprint.getKey().getName(), options.keyShift.getKey().getName());
             try {
                 Files.createDirectories(done.getParent());
-                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, render distance, chat, sprint and sneak keys). Delete this file to have it do so again.\n"
+                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, render distance, chat, sprint, sneak and voice chat keys). Delete this file to have it do so again.\n"
                         + SET_LINE + SETS + "\n");
             } catch (IOException e) {
                 KillClaude.LOGGER.error("Can't write {}: the starting options will be set again next time", done, e);

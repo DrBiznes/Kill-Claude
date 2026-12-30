@@ -3,6 +3,7 @@ package com.killclaude.physics;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.ToolGripPayload;
 import com.killclaude.net.ToolGripPayload.Grip;
+import com.killclaude.net.ToolHoldPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -15,6 +16,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,12 +38,19 @@ import org.jetbrains.annotations.Nullable;
  * pulled towards the speed that would bring it to a point 2.5 blocks in front of the holder's
  * eyes. It still collides, so a wall stops it and a hard knock breaks the grip.
  *
+ * <p><b>Throwing.</b> At what the holder looks at, through what they hold: the body is thrown from where it is so that it comes down on the
+ * point their look ends on, what it falls on the way included ({@link #lobbed}). So it lands on the crosshair in both views, also while the body
+ * still lags behind a turn. With the look on nothing it flies straight.
+ *
+ * <p><b>Somebody who can be taken hold of</b> ({@link GrabTarget}) is no body and is never carried. A grab on one only tells it.
+ *
  * <p>Memory only. Server thread only.
  */
 public final class GrabController {
     private GrabController() {}
 
-    private record Hold(UUID body, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level) {}
+    /** @param holder the player's entity id, for telling the clients when the player is gone */
+    private record Hold(UUID body, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level, int holder) {}
 
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
     /** What each player with the tool in hand was last told ({@link #tell}). */
@@ -89,9 +101,41 @@ public final class GrabController {
     public static boolean grab(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         SableBridge.Body body = aimedAt(level, player);
-        if (body == null || tooHeavy(body)) return false;
-        HOLDS.put(player.getUUID(), new Hold(body.id(), level.dimension()));
+        if (body == null) {
+            GrabTarget target = targetAt(player);
+            if (target != null) target.grabbed(player);
+            return target != null;
+        }
+        if (tooHeavy(body)) return false;
+        release(player);
+        HOLDS.put(player.getUUID(), new Hold(body.id(), level.dimension(), player.getId()));
+        AABB blocks = SableBridge.blocks(level, body.id());
+        if (blocks != null) {
+            Vec3 half = new Vec3(blocks.getXsize() / 2, blocks.getYsize() / 2, blocks.getZsize() / 2);
+            announce(level, new ToolHoldPayload(player.getId(), true, body.id(), blocks.getCenter(), half));
+        }
         return true;
+    }
+
+    /** Everyone in the level draws the beam, so everyone is told. */
+    private static void announce(ServerLevel level, ToolHoldPayload payload) {
+        for (ServerPlayer to : level.players()) KcNetwork.sendToPlayer(to, payload);
+    }
+
+    private static void letGo(net.minecraft.server.MinecraftServer server, Hold hold) {
+        ServerLevel level = server.getLevel(hold.level);
+        if (level != null) announce(level, ToolHoldPayload.letGo(hold.holder));
+    }
+
+    /** Somebody on the player's line of sight who can be taken hold of now, with nothing in the way, or null. */
+    private static @Nullable GrabTarget targetAt(ServerPlayer player) {
+        Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(PhysicsTuning.GRAB_RANGE));
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player.level(), player, eye, end, new AABB(eye, end).inflate(1),
+                entity -> entity instanceof GrabTarget target && entity.isAlive() && target.canGrab(player), PhysicsTuning.GRAB_SLACK);
+        if (hit == null) return null;
+        Vec3 at = hit.getEntity().getBoundingBox().getCenter();
+        HitResult wall = player.level().clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        return wall.getType() == HitResult.Type.MISS || SableBridge.toWorld(player.level(), wall.getLocation()).distanceTo(at) < 0.8 ? (GrabTarget) hit.getEntity() : null;
     }
 
     /** Too heavy even to drag with everyone already on it plus one more: the tool finds no grip. */
@@ -103,7 +147,8 @@ public final class GrabController {
     private static Grip grip(ServerPlayer player) {
         if (held(player) != null) return Grip.HELD;
         SableBridge.Body body = aimedAt(player.serverLevel(), player);
-        return body == null || tooHeavy(body) ? Grip.NOTHING : Grip.IN_REACH;
+        if (body == null) return targetAt(player) == null ? Grip.NOTHING : Grip.IN_REACH;
+        return tooHeavy(body) ? Grip.NOTHING : Grip.IN_REACH;
     }
 
     /** Tells whoever has the tool in hand, when it changes. */
@@ -122,7 +167,9 @@ public final class GrabController {
 
     /** Lets go. The body keeps whatever speed it had. */
     public static boolean release(Player player) {
-        return HOLDS.remove(player.getUUID()) != null;
+        Hold hold = HOLDS.remove(player.getUUID());
+        if (hold != null && player.getServer() != null) letGo(player.getServer(), hold);
+        return hold != null;
     }
 
     /** The nearest grabbable body on the player's line of sight, or null. */
@@ -171,12 +218,14 @@ public final class GrabController {
             SableBridge.Body body = SableBridge.info(level, hold.body);
             if (player == null || !player.isAlive() || player.level() != level || body == null || !grabbable(level, body)) {
                 it.remove();
+                announce(level, ToolHoldPayload.letGo(hold.holder));
                 continue;
             }
             Vec3 point = holdPoint(player);
             Vec3 gap = point.subtract(body.position());
             if (gap.length() > PhysicsTuning.GRIP_BREAK || body.position().distanceTo(player.getEyePosition()) > PhysicsTuning.GRIP_BREAK_HOLDER) {
                 it.remove();
+                announce(level, ToolHoldPayload.letGo(hold.holder));
                 continue;
             }
             int holders = holders(hold.body);
@@ -195,7 +244,24 @@ public final class GrabController {
     // ---- Launch and shove ----------------------------------------------------------------------
 
     /**
-     * Throws the held body along the player's look direction. A body of mass 1 or less leaves at
+     * Where the player's look ends: on a wall, on a body, on somebody, or {@code far} blocks off. One body is looked through.
+     *
+     * @param half half the height of what will be thrown there: somebody small is aimed at that far above their feet
+     */
+    static Vec3 lookEnds(ServerPlayer player, @Nullable UUID through, double far, double half) {
+        ServerLevel level = player.serverLevel();
+        Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(far));
+        BlockHitResult wall = SableBridge.clip(level, eye, end, player, id -> id.equals(through));
+        Vec3 at = wall.getType() == HitResult.Type.MISS ? end : SableBridge.toWorld(level, wall.getLocation());
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, at, new AABB(eye, at).inflate(1), entity -> entity.isPickable() && !entity.isSpectator(), 0f);
+        if (hit == null) return at;
+        // Its middle, but never so low that what is thrown meets the floor before it meets them.
+        Vec3 middle = hit.getEntity().getBoundingBox().getCenter();
+        return new Vec3(middle.x, Math.max(middle.y, hit.getEntity().getY() + half + 0.1), middle.z);
+    }
+
+    /**
+     * Throws the held body at what the player looks at ({@link #lookEnds}). A body of mass 1 or less leaves at
      * full speed; heavier ones get proportionally less.
      *
      * @return false if the player holds nothing
@@ -203,14 +269,36 @@ public final class GrabController {
     public static boolean launch(ServerPlayer player) {
         Hold hold = HOLDS.remove(player.getUUID());
         if (hold == null) return false;
+        letGo(player.server, hold);
         ServerLevel level = player.serverLevel();
         SableBridge.Body body = SableBridge.info(level, hold.body);
         if (body == null) return false;
         double speed = PhysicsTuning.LAUNCH_SPEED / Math.max(1.0, body.mass());
+        Vec3 look = player.getLookAngle(), ends = lookEnds(player, hold.body, PhysicsTuning.LAUNCH_AIM_RANGE, body.box().getYsize() / 2), way = ends.subtract(body.position());
+        // What is nearer than the body, or beside it, is not thrown at: then it goes as the look does.
+        if (way.lengthSqr() < 9.0 || way.normalize().dot(look) < 0.7) way = look;
+        else if (ends.distanceTo(player.getEyePosition()) > PhysicsTuning.LAUNCH_AIM_RANGE - 0.5) way = way.normalize();
+        else way = lobbed(level, body.position(), ends, speed);
         // Replace the speed it had: a throw goes where you look, whatever the body was doing.
-        SableBridge.steer(level, hold.body, player.getLookAngle().scale(speed), 1.0, true, 0.0);
+        SableBridge.steer(level, hold.body, way.scale(speed), 1.0, true, 0.0);
+        ToolFx.thrown(level, body.position(), way);
         PhysicsDamage.credit(level, hold.body, player);
         return true;
+    }
+
+    /**
+     * The way to throw so that the body comes down on {@code to}: a little above the straight line, by what it falls on the way. Far things get
+     * less of it and the farthest none, so nothing is ever lobbed high: there the throw is straight, and falls short as a throw does.
+     */
+    static Vec3 lobbed(ServerLevel level, Vec3 from, Vec3 to, double speed) {
+        Vec3 gap = to.subtract(from), straight = gap.normalize();
+        double flat = gap.horizontalDistance(), g = Math.abs(SableBridge.gravity(level).y);
+        double share = Math.min(1.0, (PhysicsTuning.LAUNCH_LOB_NONE - gap.length()) / (PhysicsTuning.LAUNCH_LOB_NONE - PhysicsTuning.LAUNCH_LOB_FULL));
+        double root = speed * speed * speed * speed - g * (g * flat * flat + 2 * gap.y * speed * speed);
+        if (share <= 0 || flat < 0.5 || g < 1e-6 || root < 0) return straight;
+        double level0 = Math.atan2(gap.y, flat), lob = Math.atan((speed * speed - Math.sqrt(root)) / (g * flat));
+        double pitch = level0 + (lob - level0) * share;
+        return new Vec3(gap.x / flat * Math.cos(pitch), Math.sin(pitch), gap.z / flat * Math.cos(pitch));
     }
 
     /**

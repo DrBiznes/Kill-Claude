@@ -1,5 +1,6 @@
 package com.killclaude.rooms.text.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.rooms.text.FloatingTextEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -52,7 +53,7 @@ final class ChatBubbles {
 
     /** Round the point the pose is at. */
     static void draw(Font font, FloatingTextEntity text, PoseStack pose, MultiBufferSource buffers, double far, float alpha) {
-        Bubble ask = Bubble.of(font, text.ask(), 0), reply = Bubble.of(font, text.reply(), STAR + STAR_GAP);
+        Bubble ask = Bubble.of(font, text.ask(), 0), reply = Bubble.of(font, Fonts.voice(text.reply()), STAR + STAR_GAP);
         int wide = Math.max(Math.max(ask.wide, reply.wide), Math.min(ask.wide, reply.wide) + STAGGER), left = -wide / 2, below = ask.high + GAP;
         pose.pushPose();
         Matrix4f at = FloatingBox.face(pose, far, -(below + reply.high) / 2f), onTop = new Matrix4f(at).translate(0, 0, ON_TOP);

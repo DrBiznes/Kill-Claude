@@ -311,6 +311,11 @@ MOTIONS = {
         left_arm=((-178, 0, 9), (2, 0, 1), 0),
         right_leg=((-16, 0, 2), (7, 0, 0), 0.25),
         left_leg=((-26, 0, -2), (-7, 0, 0), 0.25)),
+    # Pushing a crate (physics.PlayerPush): leant into it, both hands flat against it a little under the shoulders (the arms hang on the waist, so -102 on a waist leant 22 is 10 degrees under level). The legs are not named: they walk.
+    "push": sway(12,
+        waist=((22, 0, 0), (2, 0, 1.5), 0),
+        right_arm=((-102, 0, 4), (3, 0, 0), 0.25),
+        left_arm=((-102, 0, -4), (3, 0, 0), 0.75)),
     # Hanging under the paper plane, a hand on each side of its fold, legs trailing.
     "plane": sway(40,
         body=((10, 0, 0), (3, 0, 4), 0),
