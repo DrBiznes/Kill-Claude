@@ -292,7 +292,7 @@ public final class LastCall {
         site.door("locker", 8, F, lz - 1, 8, F + 2, lz + 1, BARS, true);
         Halls.heldGate(site, "locker", Direction.EAST, 4, "locker_plate");
         Halls.crate(site, s, "stock_0", 0, F, 151);
-        Halls.crate(site, s, "stock_1", 10, F, lz);
+        Halls.crate(site, s, "stock_1", 10, F, lz + 1);
         shelves(s);
         // Too light for a plate.
         furniture(site, s, "stock", F, new int[][] {{-9, 153, 1}, {9, 153, 3}});
