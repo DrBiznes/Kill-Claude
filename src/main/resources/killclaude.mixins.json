@@ -31,6 +31,8 @@
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
     "client.KeyDefaultAccess",
+    "client.LevelLoadingAccess",
+    "client.ReceivingLevelAccess",
     "client.SlotAccess",
     "client.SongChannelAccess",
     "client.SoundEngineAccess",

@@ -77,6 +77,7 @@ public final class KillClaudeClient {
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
+        com.killclaude.client.loading.Loading.init(modBus);
         Cursors.init(modBus);
         com.killclaude.client.chat.KcChat.init(modBus);
         FirstOptions.init();

@@ -78,8 +78,31 @@ public final class MenuSelfTest {
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.menuSelfTest")) return;
         MusicCheck.init();
+        watchLoading();
         script();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
+    }
+
+    private static final java.util.Set<String> LOADING = new java.util.HashSet<>();
+    /** When the screen that waits for the land was last drawn. */
+    private static long landing;
+
+    /** A picture of each wait between the menu and a world, and of the light opening onto the land. None of them may be Minecraft's own screen. */
+    private static void watchLoading() {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event) -> {
+            Screen screen = event.getScreen();
+            String name = screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen ? "landing"
+                    : screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen ? "starting"
+                    : screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen ? "reading" : null;
+            if (name == null) return;
+            if (name.equals("landing")) landing = net.minecraft.Util.getMillis();
+            if (!LOADING.add(screen.getClass().getName())) return;
+            check(!screen.getClass().getName().startsWith("net.minecraft."), "Minecraft's own loading screen showed: " + screen.getClass().getSimpleName());
+            if (LOADING.add(name)) shot("loading_" + name);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) -> {
+            if (landing != 0 && Minecraft.getInstance().screen == null && net.minecraft.Util.getMillis() - landing > 400 && LOADING.add("opening")) shot("loading_opening");
+        });
     }
 
     private static void script() {
