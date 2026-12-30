@@ -5,7 +5,7 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**Versions** (**Decided**, james, 2026-12-29): minor versions (0.2.1, 0.2.2, perhaps up to 0.2.20) are fixes and playtest feedback, even when that adds content. A version like **0.3.0** is a big, focused content update: layer 4, the modifiers and the other ending. The `-b` builds ended with 0.2.0-b6.
+**Versions** (**Decided**, james, 2026-12-29): minor versions (0.2.1, 0.2.2, perhaps up to 0.2.20) are fixes and playtest feedback, even when that adds content. A version like **0.3.0** is a big, focused content update: more branches behind the same doors (§3b), layer 4, the modifiers and the other ending. The `-b` builds ended with 0.2.0-b6.
 
 **The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, and a run can cross into a second layer:
 
@@ -172,10 +172,47 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 1. **The main game.**
    1. 0.1.0 as it stands, layers 1 to 3 and the ending, with what the playtest of 2026-12-29 asked for. james plays the ending.
    2. Cold Storage moves to layer 2.
-   3. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step and the ending follows layer 4. That is the first complete game.
+   3. 0.3.0 begins with more branches behind the same doors, themed sets first (§3b).
+   4. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step and the ending follows layer 4. That is the first complete game.
    All of it is built so that the loop needs no rebuilding: WHOLE_GAME §7.
 2. **The loop:** the choice at the Keep, layers 5 and 6, the taken-over look, one loop-only world, and until layer 7 exists the way home after layer 6.
 3. **Layer 7 and the new final boss,** and more loop-only worlds.
+
+## 3b. For 0.3.0: more branches behind the same doors
+
+**Decided** (james, 2026-12-29). Every world keeps its own branches, none is shared. A map keeps its two landmark spots and its few hidden doors, and gets **more hidden branches than it has doors**, swapped at those doors from run to run. The rules: [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §3b and §3c. Nothing of this section is built yet.
+
+**Where each world stands,** from its layer class on 2026-12-29:
+
+| World | On the map | Hidden, in the draw | Set | Waiting or out |
+|---|---|---|---|---|
+| The Terraces | 2 spots, 2 buildings each | 5, each with a front of its own | The Firework Shed | |
+| The Sandbox | 2 spots, 3 buildings | 4, behind 4 plain doors | | The Sand Works: built, playground only until james has played it |
+| The Frontier | 2 on the land, no spots | 3 | | |
+| Cold Storage | 2 spots, 1 building each | 3 | | The Rink and Thaw, out of the draw |
+| The Cache | 1 spot, 1 building | 3 | | |
+| The Fine Print | 2 on the land, no spots | 1 | | A fourth branch is planned in its README |
+
+**The work,** in this order (**Claude's call**):
+
+1. **Every world's README lists its doors:** where each is, its look, and which branches fit it. Today only The Sandbox's doors take any branch; elsewhere a door and its branch are one.
+2. **The draw goes by door:** a layer names its doors and each door's branches, as a spot names its buildings. The Sandbox works so already.
+3. **The files follow the layout:** world, then built in or hidden (ROOMS §3d). Packages move, ids stay. One thread, alone, while nobody else builds a branch.
+4. **More themed sets,** the kind james wants most. One per world, behind a door it suits:
+
+   | World | Set | Door | Twist |
+   |---|---|---|---|
+   | The Terraces | The Firework Shed | Its own front | Powder kegs. **In runs** |
+   | The Sandbox | The Sand Works | A plain door | **Built.** Goes into the draw when james has played it |
+   | The Frontier | **Proposed:** The Stockyard | A barn door | Gates that swing shut and pens that open: a fight you fence in |
+   | Cold Storage | **Proposed:** The Cannery | A harbor shed | Conveyor floors, with crates riding them |
+   | The Cache | **Proposed:** The Bilge | A hatch | Water that rises and falls through the fight |
+
+   The three proposed ones are a start; whoever builds one picks its door first and may find a better idea. The Fine Print gets hand-built branches first.
+5. **More hidden branches by hand,** until every world has two more than it has doors. First where a run sees everything today: The Fine Print, then The Cache, Cold Storage and The Frontier.
+6. **Second buildings** for the spots that have one, as before (ROOMS §3b).
+
+Cold Storage's branches need their revisions first (§3a), and The Rink and Thaw may come back as variations once the sled rides are judged.
 
 ## 4. What agents may decide alone
 
@@ -201,6 +238,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **Is the sand yacht fun now?** It is faster and drags crates out of the sand. In the playground under SAND YACHT, and in The Sandbox behind the castle | It stays as it is |
 | **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
+| **The next three sets:** The Stockyard, The Cannery, The Bilge? And the files sorted by world, then built in or hidden? (**Proposed**, §3b, ROOMS §3d) | Yes to both |
 
 ## 6. Open, for a playtest to answer
 
