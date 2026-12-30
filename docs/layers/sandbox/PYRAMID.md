@@ -1,6 +1,6 @@
 # The Buried Pyramid
 
-The second building for the wide spot of The Sandbox (README §4). A map has this or The Toy Boat. **Claude's call,** all of it. **Built** and crossed by a robot, not played by a person yet. Code: `rooms/content/branches/pyramid`, `enemy/boss/SphinxEntity`.
+The second building for the wide spot of The Sandbox (README §4). A map has this or The Toy Boat. **Claude's call,** all of it. **Built** and crossed by a robot, not played by a person yet. Code: `rooms/content/sandbox/built/pyramid`, `enemy/boss/SphinxEntity`.
 
 **The idea:** **a key comes out of its lock again, and the gate shuts behind it.** You never have enough keys for every gate, so the question is always which one you can spare. A small dungeon like Zelda's, but nothing in it is ever used up.
 

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * The Drop Tower, a wing that stands on the layer's own ground (FIRST_PLAYABLE §3): a fairground ride (STORY §5e). Up the
  * inside round its carousel, out onto the outside of the timber, over the deck at the top, and off it into the pool.
  */
-final class DropTower {
+public final class DropTower {
     private static final int FRAME = 10, DECK = 12;
 
     private final Site site;
@@ -45,7 +45,7 @@ final class DropTower {
     }
 
     /** Takes 15 blocks round (x, z), 33 to the south for the pool, 8 down there and 66 up. The door faces west. */
-    static void build(Site site, Sculpt s, int x, int z, int floor) {
+    public static void build(Site site, Sculpt s, int x, int z, int floor) {
         Look before = s.look;
         float depth = s.depth;
         s.look = Looks.FAIRGROUND;

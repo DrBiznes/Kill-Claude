@@ -2,7 +2,7 @@
 
 What stands in the game, and what differs from the design in [README §4c](README.md). Everything here is **Claude's call**. The rules of a page room are there, the engine is §5 there and `physics/page`.
 
-**Where it is:** a branch of The Fine Print, behind the flap door in the east. On the playground's page FINE PRINT BRANCHES. The code is `rooms/content/branches/page_turner`, the boss is `enemy/boss/StaplerEntity`.
+**Where it is:** a branch of The Fine Print, behind the flap door in the east. On the playground's page FINE PRINT BRANCHES. The code is `rooms/content/fine_print/hidden/page_turner`, the boss is `enemy/boss/StaplerEntity`.
 
 ![A puzzle, the fight on a page, and The Stapler](pictures/page_turner.jpg)
 

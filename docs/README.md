@@ -30,7 +30,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | Run modifiers (as Risk of Rain 2's artifacts): how they are switched and shown, Greed, adding one | [MODIFIERS.md](MODIFIERS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
-| A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first, [sets/SAND_WORKS.md](sets/SAND_WORKS.md) for the second (paused) |
+| A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [layers/onboarding/FIREWORK_SHED.md](layers/onboarding/FIREWORK_SHED.md) for the first, [layers/sandbox/SAND_WORKS.md](layers/sandbox/SAND_WORKS.md) for the second (paused) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | How one chat works alone: where it starts, where it works, how it hands over | [dev/ONE_CHAT.md](dev/ONE_CHAT.md) |

@@ -42,8 +42,8 @@ import net.minecraft.world.phys.Vec3;
  * In at the stern and through the hull to the bow, up a stair, and back to the stern over the main deck, which is the boss's. The
  * hull stands still; its four floors of deck planks don't. What happens on them is {@link BoatDecks}'.
  */
-final class ToyBoat {
-    static final String ID = "toy_boat", HOLD = "boat_hold", DECK = "boat_deck";
+public final class ToyBoat {
+    public static final String ID = "toy_boat", HOLD = "boat_hold", DECK = "boat_deck";
     /** The decks, as {@link TippingDeck#of} knows them, from the way in to the boss. */
     static final String STEERAGE = "steerage", CARGO = "cargo", TRUNK = "trunk", MAIN = "main";
 
@@ -74,7 +74,7 @@ final class ToyBoat {
         this.cz = z + 0.5;
     }
 
-    static void build(Site site, Sculpt s) {
+    public static void build(Site site, Sculpt s) {
         Look before = s.look;
         float depth = s.depth;
         s.look = ToyLooks.BOAT;

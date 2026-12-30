@@ -87,5 +87,5 @@ They are hidden branches, so walls, posts, ceiling and light are enough (ROOM_KI
 
 **Start two robots at least 40 seconds apart:** they read the same launch files, and started together one gets the other's branch.
 
-**In code:** `rooms/content/sandbox/GarbageCollection`, `PullRequest` and what they share, `HookBranch`. The parts any level can use are in `rooms/hook` (ROOM_KIT §4).
+**In code:** `rooms/content/sandbox/hidden/garbage_collection` and `hidden/pull_request`, and what they share, `rooms/content/sandbox/HookBranch`. The parts any level can use are in `rooms/hook` (ROOM_KIT §4).
 Robot: `gradlew runRunSelfTest -Pruns=1 -Pwing=garbage_collection` and `-Pboss=garbage_collection`, the same for `pull_request`. Tests: `HookBranchGameTests`.

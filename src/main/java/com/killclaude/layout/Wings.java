@@ -38,7 +38,7 @@ public final class Wings {
         }
     }
 
-    /** Started from the playground only, until james has played it (docs/sets/SAND_WORKS.md). */
+    /** Started from the playground only, until james has played it (docs/layers/sandbox/SAND_WORKS.md). */
     private static final Wing SAND_WORKS = new Wing(SandWorks.SET.id(), () -> Levels.get(SandWorks.SET.id()).join(), EnemyEntities.CORE_DUMPER.id(), Blocks.MAGENTA_WOOL, 0xC74EBD, SandWorks.SET.says());
 
     /**

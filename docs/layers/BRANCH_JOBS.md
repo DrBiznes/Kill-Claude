@@ -7,9 +7,9 @@ Each row is a job for one agent, without the rest of its world. It is finished w
 
 | # | Job | Kind | Where its design is | Its code | Size |
 |---|---|---|---|---|---|
-| **J1** | **The Rink** (deleted 2026-12-29, with Thaw: the sled courses took their doors) | Handmade combat branch | [Cold Storage](cold_storage/README.md) §4c, with §1 (three rules) and §7 | `rooms/content/branches/rink` | Six rooms, one boss |
-| **J3** | **The Cold Store** | Room set | §2 below | `rooms/content/sets/cold_store` | Ten rooms, two bosses |
-| **J4** | **The Engine Room** | Room set | §3 below | `rooms/content/sets/engine_room` | Ten rooms, two bosses |
+| **J1** | **The Rink** (deleted 2026-12-29, with Thaw: the sled courses took their doors) | Handmade combat branch | [Cold Storage](cold_storage/README.md) §4c, with §1 (three rules) and §7 | Deleted | Six rooms, one boss |
+| **J3** | **The Cold Store** | Room set | §2 below | `rooms/content/cold_storage/hidden/cold_store` | Ten rooms, two bosses |
+| **J4** | **The Engine Room** | Room set | §3 below | `rooms/content/<world>/hidden/engine_room`, once it has a world | Ten rooms, two bosses |
 
 **Order:** J1 or J2 first. A set only after a handmade branch by the same agent has been played and liked: a set is ten rooms of the same quality, and its mistakes come ten times. J3 waits for J1 in any case, because it takes over its idea in a simple version.
 **Two agents never share a job.** Whoever takes a world does not also build its J1 or J2 a second time: the world uses the finished branch.
@@ -23,7 +23,7 @@ Each row is a job for one agent, without the rest of its world. It is finished w
 3. The boss's fight on a stand-in, three rounds, opened by every starting weapon from the place a player stands (BOSSES §1).
 4. A board in the playground: whole branch, each room, the boss alone, the boss from each round.
 5. A robot from door to wool, game tests for its one idea, pictures of every room.
-6. A page `README.md` in `docs/layers/branches/<id>/`: how it works, what is tested, what is open.
+6. A page `<BRANCH>.md` in `docs/layers/<world>/`: how it works, what is tested, what is open.
 
 **A room set:** everything in [../sets/README.md](../sets/README.md): rooms for each role, sizes, doors, classes to copy, checks. The Firework Shed is the example. Three things differ for you:
 

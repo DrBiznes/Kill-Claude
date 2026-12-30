@@ -1,12 +1,12 @@
 # Themed sets: how to make one
 
-What a set is and why: [ROOMS_AND_PUZZLES](../ROOMS_AND_PUZZLES.md) §3c. The first one, to copy from: [FIREWORK_SHED.md](FIREWORK_SHED.md). One set is one job that can be handed over by itself.
+What a set is and why: [ROOMS_AND_PUZZLES](../ROOMS_AND_PUZZLES.md) §3c. The first one, to copy from: [FIREWORK_SHED.md](../layers/onboarding/FIREWORK_SHED.md). One set is one job that can be handed over by itself.
 Everything here is **Claude's call** unless §3c says otherwise.
 
 | Set | World | Twist | State |
 |---|---|---|---|
-| [The Firework Shed](FIREWORK_SHED.md) | The Terraces | Powder kegs | In runs, taking turns with the six handmade branches |
-| [The Sand Works](SAND_WORKS.md) | The Sandbox | Moving belts that carry you and the enemies, and a target that turns them round | Built, waits for james to play it. Playground only |
+| [The Firework Shed](../layers/onboarding/FIREWORK_SHED.md) | The Terraces | Powder kegs | In runs, taking turns with the six handmade branches |
+| [The Sand Works](../layers/sandbox/SAND_WORKS.md) | The Sandbox | Moving belts that carry you and the enemies, and a target that turns them round | Built, waits for james to play it. Playground only |
 | The Cold Store | Cold Storage | Slick lanes of ice: you slide, and what is hit slides on into walls and others | Gemini's, layers/BRANCH_JOBS.md §2 (comes with PR 83) |
 
 Free to take: **lights that go out**, or a twist of your own that nobody above has. Agree on it before you build. Hooks and crumbling floors belong to handmade branches of The Sandbox.
@@ -36,10 +36,10 @@ Free to take: **lights that go out**, or a twist of your own that nobody above h
 
 ## 3. In code
 
-1. `rooms/content/sets/<set>/`: the look, the rooms and one `RoomSet`. Bosses in `enemy/boss`. What the twist does during play is a class of its own, like `rooms/sets/KegRack`.
+1. `rooms/content/<world>/hidden/<set>/`: the look, the rooms and one `RoomSet`. Bosses in `enemy/boss`. What the twist does during play is a class of its own, like `rooms/sets/KegRack`.
 2. Add it to `Layouts.SETS` and one line to `Wings`. Runs, saving, the monument and the boss board then know it.
 3. Texts in `src/main/lang/en_us/sets/<set>.json`.
-4. A page here, with the table of rooms.
+4. A page in `docs/layers/<world>/`, with the table of rooms, and a row in the table above.
 
 **It comes from the run's seed** (`Layouts.ofRun`), so a save holds nothing about it. A run's seed is picked so that the layout differs from the last one. Don't draw anything from the clock.
 

@@ -78,7 +78,7 @@ public final class Lighthouse {
     /** Where a ride is over: the end of the ice, on the shore. */
     private static final AABB LANDED = box(58, 60, -36, 70, 66, -23);
 
-    static void build(Site site, Sculpt s) {
+    public static void build(Site site, Sculpt s) {
         hall(site, s);
         hoist(site, s);
         boathouse(site, s);
@@ -232,7 +232,7 @@ public final class Lighthouse {
     }
 
     /** The hall by itself, for a test of what rolls in it. */
-    static Site cooperage() {
+    public static Site cooperage() {
         Site site = new Site("cooperage", BlockPos.ZERO, 7);
         hall(site, site.sculpt);
         return site;
@@ -416,7 +416,7 @@ public final class Lighthouse {
         }
 
         /** Down the upper ramp to the north and down the lower one to the south: whichever it is on, a barrel is not to lie about. */
-        static boolean urge(net.minecraft.server.level.ServerLevel level, Vec3 origin, SableBridge.Body body) {
+        public static boolean urge(net.minecraft.server.level.ServerLevel level, Vec3 origin, SableBridge.Body body) {
             Vec3 at = body.position().subtract(origin);
             if (at.x < LANE0 || at.x > X1 || at.y < LOW + 0.8) return true;
             int way = at.y > 75.7 ? -1 : 1;

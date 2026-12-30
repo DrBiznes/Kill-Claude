@@ -730,7 +730,7 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 
 ## 17. The Party Popper
 
-A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it twice. The second time, with kegs that fly to it and harder hits: "perfect" (2026-12-27). Tokens come with each round, four, then four and a Cursor, then three and two Cursors: a couple more than james fought. Claude built it for one birthday and it never knew
+A boss of a themed set, [The Firework Shed](layers/onboarding/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it twice. The second time, with kegs that fly to it and harder hits: "perfect" (2026-12-27). Tokens come with each round, four, then four and a Cursor, then three and two Cursors: a couple more than james fought. Claude built it for one birthday and it never knew
 when the party was over.
 
 **Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.
@@ -752,7 +752,7 @@ when the party was over.
 
 ## 18. The Catherine Wheel
 
-The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built.** james has fought it and likes the fight as it is (2026-12-27). Its model is §20. Claude let it off once and it is still going.
+The second boss of [The Firework Shed](layers/onboarding/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built.** james has fought it and likes the fight as it is (2026-12-27). Its model is §20. Claude let it off once and it is still going.
 
 **It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
 rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
@@ -1242,7 +1242,7 @@ When it is in, the names in `CastleKingEntity.Attack` and `attackNames` change, 
 
 ## 32. The Core Dumper
 
-A boss of a themed set, [The Sand Works](sets/SAND_WORKS.md) (`CoreDumperEntity`, its room `UnloadingBay`). **Built, not played.** A wind-up toy truck that carries sand to a castle that is long finished.
+A boss of a themed set, [The Sand Works](layers/sandbox/SAND_WORKS.md) (`CoreDumperEntity`, its room `UnloadingBay`). **Built, not played.** A wind-up toy truck that carries sand to a castle that is long finished.
 
 **Only a press opens it.** It drives to where you stood and parks there to wind itself up. Two long belts have a press at their far end. Stand on one, step aside, and turn the belts with the target once it has parked: they take it under the press.
 Its horn turns the belts away from the presses before every drive, so they have to be turned each time.
@@ -1294,7 +1294,7 @@ When it is in, `CoreDumperEntity` plays `parked` while it stands (`RECOVER`), th
 
 ## 34. The Bit Bucket
 
-The second boss of [The Sand Works](sets/SAND_WORKS.md) (`BitBucketEntity`, its room `SandPit`). **Built, not played.** A sand pail as big as a shed, stuck in the middle of its room. You throw things in and never see them again.
+The second boss of [The Sand Works](layers/sandbox/SAND_WORKS.md) (`BitBucketEntity`, its room `SandPit`). **Built, not played.** A sand pail as big as a shed, stuck in the middle of its room. You throw things in and never see them again.
 
 **It swallows whatever the belts bring, and only a toy brick jams it.** Four belts lead to it. A load hangs over one of them for 1.7 s, then drops: in turns a red brick and yellow sand, each with an outline in its color. Its horn turns the belts the way it likes: toward it for sand, away from it for a brick.
 So every load has to be answered with the target. Sand that arrives washes a brick down, and it belches. A brick that was missed comes again after the next sand.

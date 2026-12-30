@@ -9,7 +9,7 @@ For Gemini in Antigravity first, and for anyone after it. How any single chat st
 There are two kinds of job. Your prompt says which one is yours:
 
 - **A world.** Its brief is `docs/layers/<world>/README.md`: the look, the branches, the enemies you get, the order of work. How a world gets into the game, and what to do when Claude doesn't answer: [NEW_WORLD.md](../layers/NEW_WORLD.md).
-- **A combat branch or a room set,** without a world. Its brief is one row in [BRANCH_JOBS.md](../layers/BRANCH_JOBS.md). For some, that row points into a world's brief, where the branch's design stands: read that part, and leave the rest of the world alone. It is finished when it can be played from the playground; its place in a run comes after james likes it. Also read [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §3c, and for a set [FIREWORK_SHED.md](../sets/FIREWORK_SHED.md) as the example. The generator in `rooms/sets` is shared code: use it, don't change it.
+- **A combat branch or a room set,** without a world. Its brief is one row in [BRANCH_JOBS.md](../layers/BRANCH_JOBS.md). For some, that row points into a world's brief, where the branch's design stands: read that part, and leave the rest of the world alone. It is finished when it can be played from the playground; its place in a run comes after james likes it. Also read [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §3c, and for a set [FIREWORK_SHED.md](../layers/onboarding/FIREWORK_SHED.md) as the example. The generator in `rooms/sets` is shared code: use it, don't change it.
 
 Read in this order, and no more than your step needs:
 
@@ -29,7 +29,7 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 | `rooms/content/<world>`: land, main area, branches, entrances, puzzles, fights as lists of enemies | `run`, `rooms/level`, `layout`, `combat`, `items`, `enemy`, `physics`, `director`, `ai`, `stats`, `meta`, `client`: shared by every world |
 | `rooms/style/<World>`: its palette. The other files there (`Look`, `Looks`, `Props`, `WoolStand`) are shared: small changes, asked for first | Other worlds and the hub |
 | `docs/layers/<world>/` except the brief itself | The brief, `docs/ROADMAP.md`, and every page in capitals. Say in your pull request what should change |
-| For a branch or a set without a world: `rooms/content/branches/<branch>` or `rooms/content/sets/<set>`, and a page of its own beside its brief | The generator `rooms/sets`, and every other set |
+| For a branch or a set without the rest of its world: its package in that world, `rooms/content/<world>/built/<branch>` or `rooms/content/<world>/hidden/<branch>` (ROOMS §3d), and a page of its own beside the world's brief | The generator `rooms/sets`, and every other set |
 | The fight of a boss in a branch you build, in that branch's package, from the design in your brief and on a stand-in model | `enemy/boss`, final bosses, and what all bosses share |
 | Its text: a file of its own in `src/main/lang/en_us/` | Models, textures and animations: `art/`, `geo/`, `animations/`, `textures/` |
 | Its pages in the playground's menu, in your own package | `build.gradle`, `gradle.properties`, `.github/`, new mods or libraries |

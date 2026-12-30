@@ -55,4 +55,4 @@ He is down for 6 s. 120 health a round.
 - **Played:** james, 2026-12-29, alone, stuck on floor 1. What the floor shows since then was seen by a robot's pictures only.
 - **Not checked:** nobody with a party.
 - **Open:** he has no part in The Tutorial's fight yet (BOSSES, `Friend`). Until then other friends come.
-- **Code:** `rooms/content/branches/clock`, `enemy/boss/GrandfatherEntity`, `dev/ClockRobot`. Map id `terraces.clock_tower.greenhouse`.
+- **Code:** `rooms/content/onboarding/built/clock`, `enemy/boss/GrandfatherEntity`, `dev/ClockRobot`. Map id `terraces.clock_tower.greenhouse`.

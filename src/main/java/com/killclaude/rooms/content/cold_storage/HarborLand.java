@@ -10,11 +10,11 @@ import com.killclaude.rooms.sculpt.Noise;
  * The ground of the harbor town (docs/layers/cold_storage/README.md §2): a frozen round harbor that opens to the sea in the north,
  * a town that climbs away from it in the south, a headland with a lighthouse in the east, and wooded hills behind all of it.
  */
-final class HarborLand {
+public final class HarborLand {
     private HarborLand() {}
 
     /** Where the harbor ends, the height of the quay, and where the headland is and how high. */
-    static final int HARBOR = 76, QUAY = 62, HEAD_X = 108, HEAD_Z = -52, HEAD_TOP = 158;
+    public static final int HARBOR = 76, QUAY = 62, HEAD_X = 108, HEAD_Z = -52, HEAD_TOP = 158;
     /** Beyond this the sea in the north is open. */
     static final int ICE_ENDS = 122;
 

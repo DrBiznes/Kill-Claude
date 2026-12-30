@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The Bit Bucket, a boss of The Sand Works (docs/sets/SAND_WORKS.md): a sand pail as big as a shed, stuck in the middle of its
+ * The Bit Bucket, a boss of The Sand Works (docs/layers/sandbox/SAND_WORKS.md): a sand pail as big as a shed, stuck in the middle of its
  * room, that swallows whatever the belts bring. Sand feeds it. A toy brick jams it, and only that opens it. Its horn always
  * turns the belts the way it likes, so they have to be turned round for every load.
  */

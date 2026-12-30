@@ -46,11 +46,11 @@ public final class Derby {
     // ---- Numbers, all first guesses (README §10) -------------------------------------------------
 
     /** Blocks a second: a little faster than a gallop without carrots (about 11.9), no faster than that on a bend, and his rocket. */
-    static final double PACE = 12.8, SLOW = 11.8, ROCKET = 16;
+    public static final double PACE = 12.8, SLOW = 11.8, ROCKET = 16;
     /** At a fence of the steeplechase he is this slow, from this far before it to as far behind: about a third of a second lost at each. */
     static final double HOP = 7, HOP_NEAR = 2.5;
     /** His rocket burns this long on a stretch that allows it, then rests. He shows a white flash this long before. */
-    static final int BURN = 36, REST = 70, WARN = 20;
+    public static final int BURN = 36, REST = 70, WARN = 20;
     /** Each lost heat makes him this much slower, down to the second: eight lost heats, so that nobody is stuck at a wool for good (the README said 12%). */
     static final double EASIER = 0.03, EASIEST = 0.24;
     static final int COUNT = 80, AFTER = 100, TOO_LONG = 20 * 240;
@@ -90,7 +90,7 @@ public final class Derby {
     private static boolean met;
     /** How long this heat's count is: longer by his film when it plays, so that the numbers come after his name. */
     private static int counts = COUNT;
-    static final int FILM = 110;
+    public static final int FILM = 110;
     /** Blocks a heat put into the world, and what was there. */
     private static final Map<BlockPos, BlockState> PUT = new HashMap<>();
     private static final Map<BlockPos, Integer> BALES_COMING = new HashMap<>();
@@ -104,10 +104,10 @@ public final class Derby {
     private static final Map<Integer, Map<String, Integer>> BEST = new HashMap<>();
     /** How well each won heat went, 1 to 1.5, and whose purse is still to be paid. */
     private static final double[] QUALITY = new double[4];
-    static final List<UUID> PURSES = new ArrayList<>();
+    public static final List<UUID> PURSES = new ArrayList<>();
 
     /** 0 for a branch won at the bare mark, 1 for one won half as well again or better: the three heats together. */
-    static double quality() {
+    public static double quality() {
         return Math.max(0, Math.min(1, ((QUALITY[1] + QUALITY[2] + QUALITY[3]) / 3 - 1) / 0.5));
     }
 
@@ -121,17 +121,17 @@ public final class Derby {
     }
 
     /** What a run that was saved and loaded had won already. */
-    static void restore(int heat, boolean won) {
+    public static void restore(int heat, boolean won) {
         open = Math.max(1, Math.min(3, heat));
         champion = won;
     }
 
-    static void wonForTest(ServerLevel level) {
+    public static void wonForTest(ServerLevel level) {
         if (phase != Phase.IDLE) end(level, false);
         restore(3, true);
     }
 
-    static int openHeat() {
+    public static int openHeat() {
         return open;
     }
 
@@ -139,7 +139,7 @@ public final class Derby {
         return phase == Phase.COUNT && RIDERS.containsKey(player.getUUID());
     }
 
-    static void forget() {
+    public static void forget() {
         Hoops.clear();
         phase = Phase.IDLE;
         RIDERS.clear();
@@ -228,7 +228,7 @@ public final class Derby {
     /** Where he waits between heats: in front of the gate, facing whoever comes up to it. */
     static final double HOST_X = 84, HOST_Z = Ranch.MID_Z + 0.5;
     /** How long his offer stands after the first right click, in ticks. */
-    static final int OFFER = 240;
+    public static final int OFFER = 240;
     private static boolean hosts;
     private static int hostClock, saidAt = -1;
     private static final Map<UUID, Integer> OFFERED = new HashMap<>();
@@ -240,7 +240,7 @@ public final class Derby {
      * @param wanted whether there is anything left to ride
      * @param start  what taking him up on it does
      */
-    static void host(ServerLevel level, List<ServerPlayer> here, boolean wanted, java.util.function.Consumer<ServerPlayer> start) {
+    public static void host(ServerLevel level, List<ServerPlayer> here, boolean wanted, java.util.function.Consumer<ServerPlayer> start) {
         if (phase != Phase.IDLE) return;
         hostClock++;
         boolean there = rival != null && rival.isAlive() && jockey != null && jockey.isAlive() && rival.level() == level;
@@ -334,7 +334,7 @@ public final class Derby {
         jockey.moveTo(world.x, y + SADDLE, world.z, yaw, 0);
     }
 
-    static void tick(ServerLevel level, List<ServerPlayer> here) {
+    public static void tick(ServerLevel level, List<ServerPlayer> here) {
         if (phase == Phase.IDLE) return;
         clock++;
         Map<UUID, ServerPlayer> present = new HashMap<>();

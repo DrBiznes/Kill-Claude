@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * A board with chalk on it, the motif of this world (README §1): who is ahead, the mark to beat, what is left. Writing in the
  * air in front of a black board, which a game rewrites as often as it likes.
  */
-final class Boards {
+public final class Boards {
     private Boards() {}
 
     private static final Map<String, Display.TextDisplay> LIVE = new HashMap<>();
@@ -32,12 +32,12 @@ final class Boards {
      * @param yaw  the way it faces: 0 south, 180 north, 90 west, -90 east
      * @param size 1 is a name tag's
      */
-    static void write(ServerLevel level, String id, Vec3 at, float yaw, float size, List<Component> lines) {
+    public static void write(ServerLevel level, String id, Vec3 at, float yaw, float size, List<Component> lines) {
         write(level, id, at, yaw, size, lines, false);
     }
 
     /** @param turns whether it turns to whoever reads it, as something said does, with a dark ground and a narrow line */
-    static void write(ServerLevel level, String id, Vec3 at, float yaw, float size, List<Component> lines, boolean turns) {
+    public static void write(ServerLevel level, String id, Vec3 at, float yaw, float size, List<Component> lines, boolean turns) {
         Display.TextDisplay board = LIVE.get(id);
         if (board == null || !board.isAlive() || board.level() != level) {
             board = EntityType.TEXT_DISPLAY.create(level);
@@ -70,25 +70,25 @@ final class Boards {
         return list;
     }
 
-    static void wipe(String id) {
+    public static void wipe(String id) {
         Display.TextDisplay board = LIVE.remove(id);
         if (board != null) board.discard();
     }
 
-    static void forget() {
+    public static void forget() {
         LIVE.values().forEach(Display.TextDisplay::discard);
         LIVE.clear();
     }
 
     /** Big words in the middle of the screen, for a count and a result. */
-    static void title(ServerPlayer player, Component big, Component small, int ticks) {
+    public static void title(ServerPlayer player, Component big, Component small, int ticks) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(2, ticks, 6));
         player.connection.send(new ClientboundSetSubtitleTextPacket(small));
         player.connection.send(new ClientboundSetTitleTextPacket(big));
     }
 
     /** 1:02.3 */
-    static String time(int ticks) {
+    public static String time(int ticks) {
         return String.format(java.util.Locale.ROOT, "%d:%04.1f", ticks / 1200, ticks % 1200 / 20.0);
     }
 }

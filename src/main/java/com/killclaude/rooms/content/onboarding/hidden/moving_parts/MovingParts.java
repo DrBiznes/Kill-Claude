@@ -150,7 +150,7 @@ public final class MovingParts {
     }
 
     /** Brick, with a wooden collar under whatever it carries. */
-    static void column(Sculpt s, int x, int z, int y0, int y1) {
+    public static void column(Sculpt s, int x, int z, int y0, int y1) {
         s.fill(Sdf.lathe(x + 0.5, z + 0.5, 2.6, y0, y1, y -> y < y0 + 1 || y > y1 ? 2.3 : 1.6),
                 (bx, y, bz, seed, depth) -> y >= y1 - 1 ? s.look.beam : y == y0 ? s.look.foot : s.look.under.at(bx, y, bz, seed, depth));
     }

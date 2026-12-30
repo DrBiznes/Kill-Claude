@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Core Dumper, a boss of The Sand Works (docs/sets/SAND_WORKS.md): a wind-up toy truck. It drives to where you stood and
+ * The Core Dumper, a boss of The Sand Works (docs/layers/sandbox/SAND_WORKS.md): a wind-up toy truck. It drives to where you stood and
  * parks there to wind itself up. Parked on a belt it goes where the belt goes, and only a press opens it.
  */
 public class CoreDumperEntity extends BossEntity implements PressTarget {

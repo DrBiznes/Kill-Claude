@@ -81,7 +81,7 @@ public final class IceHotel {
     private static final int LAST_Z = -35;
     private static final int[][] PILLARS = {{-106, -44}, {-97, -44}, {-106, -26}, {-98, -26}};
 
-    static void build(Site site, Sculpt s) {
+    public static void build(Site site, Sculpt s) {
         // Before the porch, which has a window of its own in this wall.
         dress(s, WEST, EAST, NORTH, SOUTH, LOBBY, LOBBY + 9, Blocks.SMOOTH_QUARTZ, Blocks.DARK_OAK_PLANKS);
         way(site, s);

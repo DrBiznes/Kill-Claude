@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  * The chandeliers of a level during a run, and the winches that let them go: a hit on the target of a winch does what three hits on
  * the chandelier do. A while after one came down the next is let down in its place. Server thread only.
  */
-final class Chandeliers {
+public final class Chandeliers {
     private static final double NEAR = 48;
 
     /** One place for a chandelier. Positions are the level's own. */

@@ -48,6 +48,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Every item has a new worn model,** and effects that grow with its rarity and start at the item.
 - **Fast guns set items off less with each hit,** and a bleed takes 5 seconds, not 4.
 - **Under the items:** a hit is made bigger first and sets things off after it lands, two items no longer hand a hit back and forth, and a hit a shield stopped sets nothing off. A second, weaker fire no longer loses to the first.
+- **Under the hood:** every branch's files are in its world's folder now, sorted by built in or hidden. A run saved before still loads.
 
 ## 0.2.1
 **Weapons and items**

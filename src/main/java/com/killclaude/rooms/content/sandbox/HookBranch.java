@@ -25,11 +25,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /** What both Hookshot branches share: the tool on its stand by the first door, text in the air, and weights to hang up. */
-final class HookBranch {
+public final class HookBranch {
     private HookBranch() {}
 
     /** The Hookshot by the way in, for whoever has none. Taking it opens the door {@code hook_out}. */
-    static void pedestal(Site site, Sculpt s) {
+    public static void pedestal(Site site, Sculpt s) {
         s.fill(Sdf.cylinder(-3.5, 6.5, 1.8, 0, 0), s.look.dark);
         s.set(-4, 0, 6, s.look.light);
         s.set(-4, 1, 6, s.look.stand);
@@ -54,17 +54,17 @@ final class HookBranch {
     }
 
     /** Text in the air (ROOM_KIT §4c). Its key is {@code killclaude.text.<site>.<id>}. */
-    static void words(Site site, String id, double x, double y, double z) {
+    public static void words(Site site, String id, double x, double y, double z) {
         site.sculpt.text((int) Math.floor(x), (int) Math.round(y - 1.75), (int) Math.floor(z), "killclaude.text." + site.id + "." + id);
     }
 
     /** By the way in: what somebody asked for, and what Claude made of it. */
-    static void asked(Site site) {
+    public static void asked(Site site) {
         site.sculpt.chat(3, 1, 7, "killclaude.text." + site.id + ".lobby");
     }
 
     /** Fills a platform's inside down to the bottom, so that nobody gets under it. */
-    static void solid(Sculpt s, Sdf hall, int x0, int z0, int x1, int z1, int bottom, int top) {
+    public static void solid(Sculpt s, Sdf hall, int x0, int z0, int x1, int z1, int bottom, int top) {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 if (hall.at(x + 0.5, top + 2.5, z + 0.5) <= 0) s.box(x, bottom, z, x, top, z, s.look.pier);
@@ -73,13 +73,13 @@ final class HookBranch {
     }
 
     /** An anchor with a lump of red sand on top of it, on a chain. It crumbles {@code hold} ticks after somebody has hold of it. */
-    static void crumbling(Site site, Sculpt s, int x, int y, int z, int hold, BiConsumer<LiveSite, Vec3> landed) {
+    public static void crumbling(Site site, Sculpt s, int x, int y, int z, int hold, BiConsumer<LiveSite, Vec3> landed) {
         s.set(x, y, z, HookParts.crumbling(false));
         hang(site, s, x, y, z, 1, Blocks.CUT_RED_SANDSTONE.defaultBlockState(), hold, landed);
     }
 
     /** A sack that only comes down when the level drops it. */
-    static void sack(Site site, Sculpt s, int x, int y, int z) {
+    public static void sack(Site site, Sculpt s, int x, int y, int z) {
         s.set(x, y, z, Blocks.WHITE_TERRACOTTA);
         hang(site, s, x, y, z, 1, Blocks.WHITE_TERRACOTTA.defaultBlockState(), 0, null);
     }
@@ -101,11 +101,11 @@ final class HookBranch {
     }
 
     /** A dark round mark on the floor where something will land. */
-    static void mark(Sculpt s, int x, int feet, int z) {
+    public static void mark(Sculpt s, int x, int feet, int z) {
         s.fill(Sdf.cylinder(x + 0.5, z + 0.5, 2.3, feet - 1, feet - 1).cut(Sdf.cylinder(x + 0.5, z + 0.5, 1.4, feet - 1, feet - 1)), s.look.dark);
     }
 
-    static void mouths(Sculpt s, int[][] at) {
+    public static void mouths(Sculpt s, int[][] at) {
         for (int[] m : at) Halls.mouth(s, 0, m[0], m[1], m[2] == 0 ? Direction.SOUTH : Direction.NORTH);
     }
 }

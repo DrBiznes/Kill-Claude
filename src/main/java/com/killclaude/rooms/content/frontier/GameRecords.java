@@ -28,11 +28,11 @@ public record GameRecords(Map<String, Integer> best) {
         best = Collections.unmodifiableMap(fine);
     }
 
-    static String heat(int heat) {
+    public static String heat(int heat) {
         return "derby_heat_" + heat;
     }
 
-    static String round(int round) {
+    public static String round(int round) {
         return "few_shot_round_" + round;
     }
 
@@ -50,12 +50,12 @@ public record GameRecords(Map<String, Integer> best) {
     }
 
     /** Somebody made this: into their profile, if it is their best. */
-    static void made(ServerPlayer player, String id, int value) {
+    public static void made(ServerPlayer player, String id, int value) {
         Profiles.change(player, PART, records -> records.with(id, value));
     }
 
     /** The best of those who are here. @return {name, value} or null if none of them has one */
-    static @Nullable Object[] bestOf(Collection<ServerPlayer> players, String id) {
+    public static @Nullable Object[] bestOf(Collection<ServerPlayer> players, String id) {
         Object[] out = null;
         for (ServerPlayer player : players) {
             Integer value = Profiles.ready(player) ? Profiles.get(player, PART).best().get(id) : null;

@@ -91,7 +91,7 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 - 9 and 10 may find better ideas, as long as one sentence says what is new. **Taken:** see ROOMS §2c, the Firework Shed's kegs, and this table.
 - **The second buildings.** Wide spot: **[The Buried Pyramid](PYRAMID.md),** where a key comes out of its lock again. **Built.** Tall spot: **[The Windmill](WINDMILL.md),** where you turn the wind. Designed, its boss's model is made, and it **waits: james paused new branches** (2026-12-28).
 - **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is (built, [PLACES.md](PLACES.md) §1). A shut one has a plank across. There is room for 10 around each.
-- A combat branch from a themed set can take any door without changing the map.
+- A combat branch from a themed set can take any door without changing the map. This world's set is [The Sand Works](SAND_WORKS.md), in the playground only until james has played it.
 
 ## 5. Things to push, tip and ride
 

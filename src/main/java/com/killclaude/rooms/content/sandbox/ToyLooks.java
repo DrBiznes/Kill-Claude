@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** What The Sandbox's two toys are made of (docs/layers/sandbox/BRANCHES.md). None of the colours a fight needs is in them. */
-final class ToyLooks {
+public final class ToyLooks {
     private ToyLooks() {}
 
     private abstract static class Toy extends Look {
@@ -27,7 +27,7 @@ final class ToyLooks {
     }
 
     /** The Hourglass: turned dark oak, brass fittings, clear glass, and pale stone where the sand rubs. */
-    static final Look HOURGLASS = new Toy(Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB) {
+    public static final Look HOURGLASS = new Toy(Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB) {
         {
             body = Mix.of(Blocks.SMOOTH_SANDSTONE);
             base = under = pier = Mix.of(Blocks.DARK_OAK_PLANKS);
@@ -40,7 +40,7 @@ final class ToyLooks {
     };
 
     /** The Toy Boat: painted white boards, birch trim, brass, and spruce below deck. Its red stays on the outside of the hull. */
-    static final Look BOAT = new Toy(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_WOOD, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB) {
+    public static final Look BOAT = new Toy(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_WOOD, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB) {
         {
             body = Mix.of(BuildingBlocks.CLAPBOARD_WHITE.get());
             base = under = pier = Mix.of(Blocks.STRIPPED_SPRUCE_WOOD);

@@ -234,25 +234,27 @@ How, **Claude's call:**
 - **The first set** has about eight rooms and two bosses. Fewer, and one recognises everything on the second visit.
 - **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The layout follows from the run's seed, so the save needs nothing more. The director may choose the set and the boss through the same path as the seed.
 - **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
-- **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms. How to make another: [sets/README.md](sets/README.md).
+- **The first set is The Firework Shed,** a workshop full of powder kegs: [layers/onboarding/FIREWORK_SHED.md](layers/onboarding/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms. How to make another: [sets/README.md](sets/README.md).
 - **Doors.** A set is a hidden branch like any other: one variation of a door it suits (§3b), drawn with the rest and never in every run (james, 2026-12-27: it was in every run at first). On The Terraces The Firework Shed has a front of its own. In The Sandbox a plain door takes The Sand Works as it is.
 - **More sets, one in each of a few worlds** (**Decided**, james, 2026-12-29: "we want more laid out from a set each run combat branches thats one of the most interesting branch types", "one in a few layers as a hidden enterence variation. they should be on theme with the hidden door enterence"). At most one set per world to start, so that a run never opens two of them in one layer. The set's look starts from its door: decide the door first, then the rooms. Which worlds, and when: ROADMAP §3b.
 
 ### 3d. Where a branch lives in the files
 
-**Claude's call** (2026-12-29), after james asked that the files follow the layout: world first, then built in or hidden. The move itself is a job on the roadmap (ROADMAP §3b); until it is done, the code is as the last column says.
+**Claude's call** (2026-12-29), after james asked that the files follow the layout: world first, then built in or hidden. **The move was made in 0.2.2** (ROADMAP §3b, step 3); the last column says what is where today.
 
 | What | Code, under `rooms/content/` | Its page, under `docs/layers/` | Today |
 |---|---|---|---|
-| A world: its land, its layer definition, its final boss's floor | `<world>/` | `<world>/README.md` | So already |
-| A building on a landmark spot ("built in") | `<world>/built/<branch>/` | `<world>/<BRANCH>.md` | Some in `<world>/`, some in `branches/<branch>/` |
-| A hidden branch behind a door | `<world>/hidden/<branch>/` | `<world>/<BRANCH>.md` | The same mix |
-| A themed set: its rooms and boss rooms | `<world>/hidden/<set>/` | `<world>/<SET>.md` | `sets/<set>/`, pages in `docs/sets/` |
-| A branch out of the draw | Stays where it is, and its layer class says so | | The Rink, Thaw |
+| A world: its land, its layer definition, its final boss's floor | `<world>/` | `<world>/README.md` | `onboarding/` (The Terraces), `sandbox/`, `frontier/`, `cold_storage/`, `fine_print/` |
+| A building on a landmark spot ("built in") | `<world>/built/<branch>/` | `<world>/<BRANCH>.md` | Terraces: `drop_tower`, `greenhouse`, `clock`, `playhouse`. Sandbox: `hourglass`, `toy_boat`, `pyramid`. Cold Storage: `lighthouse`, `ice_hotel`. And those played on the land with a way in of their own: The Fine Print's `paper_dragon` and `magic_lantern`, The Frontier's `derby` and `few_shot` |
+| A hidden branch behind a door | `<world>/hidden/<branch>/` | `<world>/<BRANCH>.md` | Terraces: `moving_parts`, `containment`, `load_test`, `line_of_sight`. Sandbox: `garbage_collection`, `pull_request`, `high_noon`, `toy_chest`. Cold Storage: `snow_globe`, `sled` (both courses). The Fine Print: `page_turner`. The Frontier: `last_call`, `short_fuse`, `heist` |
+| A themed set: its rooms and boss rooms | `<world>/hidden/<set>/` | `<world>/<SET>.md` | `onboarding/hidden/firework`, `sandbox/hidden/sand` |
+| A branch out of the draw | Stays where it is, and its layer class says so | | None: The Rink and Thaw were deleted in 0.2.2 |
 | A scene kept for a world that doesn't exist yet | `parked/<scene>/`, named in `Layers.PARKED` | ROADMAP §3c | `parked/kraken/`. So already |
 | A world's own rules, if it has any (TECH_ARCHITECTURE §6a) | `<world>/rules/` | `<world>/README.md` | None yet |
 
-- **`content/branches/` and `content/sets/` go away.** Nothing is shared between worlds (§2c), so no branch needs a place outside its world.
+- **`content/branches/` and `content/sets/` are gone.** Nothing is shared between worlds (§2c), so no branch needs a place outside its world.
+- **What several branches of one world share stays in `<world>/`:** a look, a tool's stand, the horse. So does a door's front on the land, even one that only ever leads to one branch (`ShedFront`). A building's own outside goes with the building.
+- **A package is named after the branch's id,** or after the thing where one package holds two branches (`sled`) or the id is long (`clock`, `firework`, `sand`).
 - **Shared code stays where it is:** the machinery of the sets in `rooms/sets`, the building blocks, the puzzle and physics pieces. [sets/README.md](sets/README.md), how to make a set, stays too.
 - **Ids don't change,** only packages. A saved run and the lang keys know a branch by its id.
 - **The layer class is the one list:** which spot takes which buildings, which door takes which hidden branches, and what is out of the draw.

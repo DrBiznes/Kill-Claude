@@ -157,7 +157,7 @@ Everything has the colour of its height: red at the top, violet at the bottom.
 1. **The first ride** has two long jumps, and ends in a bowl, the local minimum. A fight there lets you out of it.
 2. **The second ride** goes round a corkscrew and under itself, through a crowd of snowmen that may be run over, over a jump, and into **ten pins**. Getting down opens the cage. **Seven pins or more open a chest.**
 
-Both courses are `rooms/content/branches/sled`: `VoidCourse` holds what they share, and a third course is one more class with a list of points. Robots: `-Pboss=branch/slippery_slope`, `-Pboss=branch/gradient_descent`. Robots need 37 to 60 s for a ride and knock over 3 to 10 pins. No person has tried.
+Both courses are `rooms/content/cold_storage/hidden/sled`: `VoidCourse` holds what they share, and a third course is one more class with a list of points. Robots: `-Pboss=branch/slippery_slope`, `-Pboss=branch/gradient_descent`. Robots need 37 to 60 s for a ride and knock over 3 to 10 pins. No person has tried.
 
 ### 4e. The Snow Globe
 

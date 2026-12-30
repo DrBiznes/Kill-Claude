@@ -1,6 +1,6 @@
 # The Magic Lantern, as built
 
-The design is [README §4b](README.md). This page says how the branch stands in the game and where it left the design. Code: `rooms/content/branches/magic_lantern`, the boss in `enemy/boss/TallTaleEntity`, the blocks in `rooms/content/fine_print/PaperBlocks`.
+The design is [README §4b](README.md). This page says how the branch stands in the game and where it left the design. Code: `rooms/content/fine_print/built/magic_lantern`, the boss in `enemy/boss/TallTaleEntity`, the blocks in `rooms/content/fine_print/PaperBlocks`.
 
 **Where it is:** a branch of The Fine Print, with its own place in the land. On the playground's page FINE PRINT BRANCHES, and in every trial run of the world. No real run draws the world yet.
 

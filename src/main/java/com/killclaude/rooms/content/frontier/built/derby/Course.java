@@ -10,7 +10,7 @@ import java.util.List;
  */
 public final class Course {
     /** What Odds-On does on a stretch of it. */
-    enum Stretch { PLAIN, SLOW, ROCKET, BALES }
+    public enum Stretch { PLAIN, SLOW, ROCKET, BALES }
 
     /** How far to either side of the line still counts as riding it. A fence is wider than this, so nobody goes round one. */
     static final double HALF = 4.5, SLACK = 2;
@@ -79,7 +79,7 @@ public final class Course {
         return new double[] {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / len, (b[1] - a[1]) / len};
     }
 
-    Stretch kind(double s) {
+    public Stretch kind(double s) {
         return kinds.get(segment(Math.max(0, Math.min(length() - 0.001, s))));
     }
 
@@ -87,7 +87,7 @@ public final class Course {
      * Where somebody at (x, z) is on the line, who was at {@code s} a moment ago. Only forwards, only a short way at a time, and only
      * from on or beside the line: a short cut gains nothing, and where a course crosses itself nobody skips to the later part.
      */
-    double follow(double s, double x, double z) {
+    public double follow(double s, double x, double z) {
         double[] at = lengths();
         double best = HALF + SLACK, found = s;
         for (int i = segment(Math.max(0, s - 4)); i < points.size() - 1 && at[i] <= s + 24; i++) {
@@ -112,7 +112,7 @@ public final class Course {
     }
 
     /** Twice round the oval. His rocket fires on both straights. */
-    static Course twiceRound() {
+    public static Course twiceRound() {
         Course c = new Course();
         for (int lap = 0; lap < 2; lap++) {
             firstHalf(c, W, Stretch.ROCKET).on(Stretch.SLOW).bend(W, MID, R, -Math.PI / 2, -Math.PI).on(Stretch.ROCKET).to(Ranch.LINE_X, SOUTH);
@@ -163,7 +163,7 @@ public final class Course {
         return c.on(Stretch.SLOW).to(W - R, MID + 0.5).bend(W, MID, R, Math.PI, -Math.PI / 2).on(Stretch.ROCKET).to(Ranch.LINE_X, SOUTH);
     }
 
-    static Course heat(int heat) {
+    public static Course heat(int heat) {
         return heat == 1 ? twiceRound() : heat == 2 ? steeplechase() : outAndBack();
     }
 }

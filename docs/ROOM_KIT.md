@@ -447,7 +447,7 @@ SledRun.open(level, chute, sleds, owner, snowballs).onFinish(...).onFall(...); /
 
 `-Ptests=sledRides` has robots steer it down every slide there is.
 
-**Snowballs in the way** (`Snowballs`): at places you name one drops onto the ice 42 ahead of a ridden sled and rolls along in front of it. **A slide in empty space** is a class with a list of points on top of `rooms/content/branches/sled/VoidCourse`: rails, coins, pins, a way back up and sleds for whoever fell come with it.
+**Snowballs in the way** (`Snowballs`): at places you name one drops onto the ice 42 ahead of a ridden sled and rolls along in front of it. **A slide in empty space** is a class with a list of points on top of `rooms/content/cold_storage/hidden/sled/VoidCourse`: rails, coins, pins, a way back up and sleds for whoever fell come with it.
 
 ### 4j. A deck that tips
 

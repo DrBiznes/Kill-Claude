@@ -41,8 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * round one axis, bottom to top: a well in the foot where the sand carries you, the lower glass where it runs out in the middle of a
  * fight, a stair round the outside past the waist, and the upper glass with the boss. What happens in it is {@link HourglassSand}'s.
  */
-final class Hourglass {
-    static final String ID = "hourglass", LOWER = "hourglass_low", STAIR = "hourglass_stair", UPPER = "hourglass_top";
+public final class Hourglass {
+    public static final String ID = "hourglass", LOWER = "hourglass_low", STAIR = "hourglass_stair", UPPER = "hourglass_top";
 
     /** Feet: the bottom of the well, its gallery, the lower glass empty and full, the landing at the waist, the upper glass empty and full. */
     static final int WELL = 50, GALLERY = 67, LOW = 75, LOW_FULL = 84, WAIST = 98, TOP = 102, TOP_FULL = 112;
@@ -68,7 +68,7 @@ final class Hourglass {
         this.cz = z + 0.5;
     }
 
-    static void build(Site site, Sculpt s) {
+    public static void build(Site site, Sculpt s) {
         Look before = s.look;
         float depth = s.depth;
         s.look = ToyLooks.HOURGLASS;

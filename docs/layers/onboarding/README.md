@@ -38,6 +38,7 @@ and add a site's id to `Terraces.BUILT` when its building is in.
 | **The Clock Tower** ([its page](CLOCK_TOWER.md)) | Puzzle and combat, building, instead of the Drop Tower | "Being on time" | A brick clock tower | The Grandfather |
 | **The Playhouse** ([its page](PLAYHOUSE.md)) | Combat and puzzle, building, instead of the Greenhouse | "Speaking up" | A round theatre under thatch | The Prompter |
 | **The Greenhouse** | Puzzle and fight, building | "Looking after something" | A glass dome with one enormous flower | The Gardener |
+| **The Firework Shed** ([its page](FIREWORK_SHED.md)) | Combat, sealed, laid out anew from a themed set every run | | A paper-windowed shed at the edge of the clouds | The Party Popper or The Catherine Wheel |
 
 - **What stays:** how they play. james liked it. Layouts may change where that makes them look or play better (**Decided**).
 - **What changes:** palette, pillars, trim, light, a boss arena at the end, and no more item chests.

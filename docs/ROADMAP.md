@@ -182,7 +182,7 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 
 ## 3b. For 0.3.0: more branches behind the same doors
 
-**Decided** (james, 2026-12-29). Every world keeps its own branches, none is shared. A map keeps its two landmark spots and its few hidden doors, and gets **more hidden branches than it has doors**, swapped at those doors from run to run. The rules: [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §3b and §3c. Nothing of this section is built yet.
+**Decided** (james, 2026-12-29). Every world keeps its own branches, none is shared. A map keeps its two landmark spots and its few hidden doors, and gets **more hidden branches than it has doors**, swapped at those doors from run to run. The rules: [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §3b and §3c. Step 3 of the work is done; nothing else of this section is built yet.
 
 **Where each world stands,** from its layer class on 2026-12-29:
 
@@ -198,7 +198,7 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 
 1. **Every world's README lists its doors:** where each is, its look, and which branches fit it. Today only The Sandbox's doors take any branch; elsewhere a door and its branch are one.
 2. **The draw goes by door:** a layer names its doors and each door's branches, as a spot names its buildings. The Sandbox works so already.
-3. **The files follow the layout:** world, then built in or hidden (ROOMS §3d). Packages move, ids stay. One thread, alone, while nobody else builds a branch.
+3. ✅ **The files follow the layout:** world, then built in or hidden (ROOMS §3d). **Done in 0.2.2:** packages moved, ids stayed. A new branch starts in its world's `built/` or `hidden/`.
 4. **More themed sets,** the kind james wants most. One per world, behind a door it suits:
 
    | World | Set | Door | Twist |
@@ -261,7 +261,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **The sand turtle in The Sandbox:** is the long way round worth riding, the seat in the corner worth the trip, and should The Challenge of the Mountain be up there? (**Claude's call,** [layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md) §2, §3). THE SANDBOX page: **Turtle asleep**, **Turtle wakes** | Yes to all three |
 | **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
-| **The next two sets:** The Stockyard, The Cannery? And the files sorted by world, then built in or hidden? (**Proposed**, §3b, ROOMS §3d) | Yes to both |
+| **The next two sets:** The Stockyard, The Cannery? (**Proposed**, §3b) | Yes |
 
 ## 6. Open, for a playtest to answer
 

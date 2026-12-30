@@ -82,7 +82,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
-| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), building blocks (`building`), levels and their life in a run (`level`), the levels (`content/<layer>`), chests (`chest`), shrines (`shrine`), sets of combat rooms laid out by seed (`sets`, `content/sets`), the floor and ending final bosses share (`finale`). `kit`, `shell`, `def` and `bake` are older test rooms: don't build with them |
+| `rooms` | Sculpting (`sculpt`), layer styles (`style`), building blocks (`building`), a level's life in a run (`level`), the worlds (`content/<world>`: land, layer class, branches in `built/` and `hidden/`; `content/parked`), chests (`chest`), shrines (`shrine`), combat room sets (`sets`), the floor final bosses share (`finale`). `kit`, `shell`, `def`, `bake`: old test rooms, don't build with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `subagent` | The pets that follow a player: who has which, their body, a job for each kind |

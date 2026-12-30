@@ -50,7 +50,7 @@ public final class LastCall {
     private static final int F = 1;
 
     /** Dark boards, a green baize band and brass lamps. Plain: a hidden branch has to be read, not admired (ROOM_KIT §3c). */
-    static final Look SALOON = new Look() {
+    public static final Look SALOON = new Look() {
         {
             base = under = Mix.of(Blocks.DARK_OAK_PLANKS);
             body = Mix.of(Blocks.SPRUCE_PLANKS);

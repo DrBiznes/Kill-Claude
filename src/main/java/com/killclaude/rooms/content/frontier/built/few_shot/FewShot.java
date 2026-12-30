@@ -143,10 +143,10 @@ public final class FewShot {
     private static boolean lastPassed, champion;
     /** How well each passed round went, 1 to 1.5, and whose purse is still to be paid. */
     private static final double[] QUALITY = new double[4];
-    static final List<UUID> PURSES = new ArrayList<>();
+    public static final List<UUID> PURSES = new ArrayList<>();
 
     /** 0 for a branch passed at the bare marks, 1 for one passed half as well again or better: the three rounds together. */
-    static double quality() {
+    public static double quality() {
         return Math.max(0, Math.min(1, ((QUALITY[1] + QUALITY[2] + QUALITY[3]) / 3 - 1) / 0.5));
     }
     /** The Barker has come in with his film once this run. */
@@ -195,22 +195,22 @@ public final class FewShot {
         return champion;
     }
 
-    static void wonForTest(ServerLevel level) {
+    public static void wonForTest(ServerLevel level) {
         if (phase != Phase.IDLE) end(level);
         restore(3, true);
     }
 
-    static int openRound() {
+    public static int openRound() {
         return open;
     }
 
     /** What a run that was saved and loaded had passed already. */
-    static void restore(int next, boolean won) {
+    public static void restore(int next, boolean won) {
         open = Math.max(1, Math.min(3, next));
         champion = won;
     }
 
-    static void forget() {
+    public static void forget() {
         if (host != null) host.discard();
         host = null;
         saidAt = -1;
@@ -243,7 +243,7 @@ public final class FewShot {
      * Between rounds he stands behind the counter, and a right click talks to him: the first has him say what is next, the
      * second takes him up on it. For round 3 he goes to his stage.
      */
-    static void host(ServerLevel level, List<ServerPlayer> here, boolean wanted, java.util.function.Consumer<ServerPlayer> start) {
+    public static void host(ServerLevel level, List<ServerPlayer> here, boolean wanted, java.util.function.Consumer<ServerPlayer> start) {
         if (phase != Phase.IDLE) return;
         hostClock++;
         boolean there = host != null && host.isAlive() && host.level() == level;
@@ -300,7 +300,7 @@ public final class FewShot {
     }
 
     /** @param shown false for a test, which wants the sheet and the scores and nothing to look at */
-    static void start(ServerLevel level, int which, List<ServerPlayer> players, boolean shown) {
+    public static void start(ServerLevel level, int which, List<ServerPlayer> players, boolean shown) {
         if (phase != Phase.IDLE) end(level);
         show = shown;
         if (players.isEmpty()) return;
@@ -355,7 +355,7 @@ public final class FewShot {
      * and bag there was none: the weapon was gone (found by a robot, 0.2.1). Now it is kept with the player and comes back to
      * the same slot, whichever way the round ends for them: {@link #handBack}.
      */
-    static void lend(ServerPlayer player) {
+    public static void lend(ServerPlayer player) {
         handBack(player);
         ItemStack gun = new ItemStack(FrontierModule.PEA_SHOOTER.get());
         GunItem.setMagazine(gun, GunItem.getMagazine(gun).with(LOADS));
@@ -370,7 +370,7 @@ public final class FewShot {
     }
 
     /** The gun goes, and what it stood in for is back where it was. Harmless for somebody who was lent nothing. */
-    static void handBack(ServerPlayer player) {
+    public static void handBack(ServerPlayer player) {
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(FrontierModule.PEA_SHOOTER.get()), -1, player.inventoryMenu.getCraftSlots());
         CompoundTag data = player.getPersistentData();
         if (!data.contains(KEPT)) return;
@@ -385,7 +385,7 @@ public final class FewShot {
     }
 
     /** Hears the Pea Shooter: when it may fire, where its shot went, and that loading it costs nothing. */
-    static void init() {
+    public static void init() {
         // Whoever goes while the gun is lent has their own back first: before they are saved, and before what they carry falls.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) handBack(player);
@@ -428,7 +428,7 @@ public final class FewShot {
     }
 
     /** One shot, along a line. Returns where it rang tin, in the world, or null for a miss. */
-    static Vec3 shot(ServerLevel level, ServerPlayer player, Vec3 from, Vec3 way) {
+    public static Vec3 shot(ServerLevel level, ServerPlayer player, Vec3 from, Vec3 way) {
         Shooter shooter = SHOOTERS.get(player.getUUID());
         if (shooter == null || phase != Phase.ROUND || shooter.shots <= 0) return null;
         shooter.shots--;
@@ -537,7 +537,7 @@ public final class FewShot {
 
     // ---- The clock ----------------------------------------------------------------------------------
 
-    static void tick(ServerLevel level, List<ServerPlayer> here) {
+    public static void tick(ServerLevel level, List<ServerPlayer> here) {
         SAID.entrySet().removeIf(entry -> {
             entry.getKey().setPos(entry.getKey().position().add(0, 0.04, 0));
             if (entry.setValue(entry.getValue() - 1) > 0) return false;
@@ -622,13 +622,13 @@ public final class FewShot {
     }
 
     /** For a test: what somebody's own screen says, as plain words. */
-    static String hudOf(ServerPlayer player) {
+    public static String hudOf(ServerPlayer player) {
         Shooter shooter = SHOOTERS.get(player.getUUID());
         return shooter == null ? "" : hud(shooter).getString();
     }
 
     /** For a test: the board's lines, as plain words. */
-    static List<String> boardLines() {
+    public static List<String> boardLines() {
         return lines().stream().map(Component::getString).toList();
     }
 

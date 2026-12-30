@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * the east, three stepped floors with snowy balconies over it, a mansard roof with lit dormers, and a slender clock tower on the south-east corner.
  * Its floors are hollow; {@link IceHotel} furnishes them.
  */
-final class HotelShell {
+public final class HotelShell {
     private HotelShell() {}
 
     /** Where feet are on each floor, from the street up. The sauna is as wide as the ballroom over it. */
@@ -29,7 +29,7 @@ final class HotelShell {
 
     private static final BlockState HANGING_LANTERN = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
 
-    static void build(Sculpt s) {
+    public static void build(Sculpt s) {
         Plot p = ColdStorage.plot("tall_spot");
         int cx = p.x(), cy = p.y(), cz = p.z();
 
@@ -212,7 +212,7 @@ final class HotelShell {
     }
 
     /** Its rooms are of ice. From outside that shows nowhere: every bit of it that the open air touches gets the wall's boards. */
-    static void clad(Sculpt s) {
+    public static void clad(Sculpt s) {
         BlockState wall = BuildingBlocks.CLAPBOARD_WHITE.get().defaultBlockState();
         BlockPos low = new BlockPos(-132, 64, -66), high = new BlockPos(-64, 152, -4);
         Set<BlockPos> seen = new HashSet<>();

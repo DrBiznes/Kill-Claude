@@ -12,17 +12,17 @@ import net.minecraft.world.level.block.Blocks;
  * Few-Shot's hall (README §5a): a long room behind a front on Main Street, painted in fairground colours. You stand at the
  * counter in the west and shoot east. Every target is tin.
  */
-final class Gallery {
+public final class Gallery {
     private Gallery() {}
 
     private static final int F = Frontier.FLOOR;
     /** The hall, outside: from the street's east side back to the far wall. */
-    static final int X0 = 7, X1 = 62, Z0 = 76, Z1 = 100, HIGH = 13;
+    public static final int X0 = 7, X1 = 62, Z0 = 76, Z1 = 100, HIGH = 13;
     /** Where the shooters stand, behind the counter, and the nearest and farthest that a target can be. */
-    static final int COUNTER = 22, NEAR = 30, FAR = 58;
+    public static final int COUNTER = 22, NEAR = 30, FAR = 58;
     private static final Block[] STRIPES = {Blocks.RED_CONCRETE, Blocks.WHITE_CONCRETE};
 
-    static void build(Site site, Sculpt s) {
+    public static void build(Site site, Sculpt s) {
         s.box(X0, F, Z0, X1, F, Z1, Mesa.PLANKS);
         s.box(X0, F + 1, Z0, X1, F + HIGH, Z1, Blocks.SPRUCE_PLANKS);
         s.clear(X0 + 1, F + 1, Z0 + 1, X1 - 1, F + HIGH - 1, Z1 - 1);

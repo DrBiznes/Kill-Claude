@@ -13,15 +13,15 @@ import net.minecraft.world.level.block.FenceGateBlock;
  * The ranch east of town, where The Derby is run (README §5b): a white-fenced oval 104 by 68, a barn and a paddock. The track is
  * packed earth without a single half step, so that a gallop on it is smooth.
  */
-final class Ranch {
+public final class Ranch {
     private Ranch() {}
 
     private static final int F = Frontier.FLOOR;
     /** The oval: two straights between (WEST, z) and (EAST, z), joined by half circles of {@link #BEND} round those two points. */
-    static final int MID_Z = 62, WEST = 120, EAST = 156;
-    static final double BEND = 29.5, HALF_WIDE = 4.5;
+    public static final int MID_Z = 62, WEST = 120, EAST = 156;
+    public static final double BEND = 29.5, HALF_WIDE = 4.5;
     /** Where every heat starts and ends, on the south straight. */
-    static final int LINE_X = 138;
+    public static final int LINE_X = 138;
 
     /** How far (x, z) is from the middle line of the track's two straights: on the track's own middle it is {@link #BEND}. */
     static double ring(double x, double z) {
@@ -29,7 +29,7 @@ final class Ranch {
         return Math.hypot(x - cx, z - MID_Z);
     }
 
-    static boolean near(int x, int z) {
+    public static boolean near(int x, int z) {
         return ring(x, z) < BEND + 12 || x > 80 && x < 124 && z > 96 && z < 128 || RIDDEN.contains(net.minecraft.core.BlockPos.asLong(x, 0, z));
     }
 
@@ -44,7 +44,7 @@ final class Ranch {
         }
     }
 
-    static void build(Site site, Sculpt s) {
+    public static void build(Site site, Sculpt s) {
         for (int x = WEST - 40; x <= EAST + 40; x++) for (int z = MID_Z - 40; z <= MID_Z + 40; z++) {
             double r = ring(x + 0.5, z + 0.5);
             if (r > BEND + HALF_WIDE + 1.5) continue;

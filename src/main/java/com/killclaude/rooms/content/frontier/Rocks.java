@@ -9,7 +9,7 @@ import java.util.List;
  * What stands out of the open ground, in the way of Arches: fins (thin walls of red rock) with arches a horse fits under, the Eye,
  * the Spires and the Hat. All of it is shape, laid over the land once that is blocks.
  */
-final class Rocks {
+public final class Rocks {
     private Rocks() {}
 
     /**
@@ -27,13 +27,13 @@ final class Rocks {
      * @param thick at the foot. It is about half that at the crest
      * @param round how square its outline is: 1.6 falls away early, 3.2 stays high and drops at the ends
      */
-    record Fin(String id, double ax, double az, double bx, double bz, double high, double thick, double round, List<Arch> arches) {
+    public record Fin(String id, double ax, double az, double bx, double bz, double high, double thick, double round, List<Arch> arches) {
         double length() {
             return Math.hypot(bx - ax, bz - az);
         }
 
         /** The middle of an arch, on the ground. */
-        double[] under(int arch) {
+        public double[] under(int arch) {
             double t = arches.get(arch).at / length();
             return new double[] {ax + (bx - ax) * t, az + (bz - az) * t};
         }
@@ -65,7 +65,7 @@ final class Rocks {
     static final Fin CAMP_EAST = fin("camp_east", -48, 51, -72, 14, 46, 6, new Arch(21, 5, 9)), CAMP_WEST = fin("camp_west", -72, 66, -96, 29, 52, 6, new Arch(24, 5.5, 10));
 
     /** The Windows: five in a row, an arch in each, never two in line. A slalom on a horse. */
-    static final List<Fin> WINDOWS = List.of(
+    public static final List<Fin> WINDOWS = List.of(
             fin("window_1", 102, 140, 102, 196, 44, 6, new Arch(15, 5, 9)),
             fin("window_2", 124, 138, 124, 198, 56, 6.5, new Arch(41, 5, 10)),
             fin("window_3", 146, 142, 146, 196, 40, 6, new Arch(19, 5.5, 9)),

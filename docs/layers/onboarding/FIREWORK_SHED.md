@@ -1,7 +1,7 @@
 # The Firework Shed
 
 The first themed set of combat rooms (ROOMS §3c). A branch from it is laid out anew from a seed. **On The Terraces it takes turns with the six handmade branches.** james: "pretty fun" (2026-12-27).
-Everything here is **Claude's call**. What every set has to follow: [README.md](README.md).
+Everything here is **Claude's call**. What every set has to follow: [sets/README.md](../../sets/README.md).
 
 ## 1. What it is
 
@@ -22,8 +22,8 @@ do it. Between fights the kegs come back, and a keg beside a paper wall tears it
 | Breather, one of two | `paper_store` | Supplies, and Tokens behind a paper wall |
 | | `fuse_gallery` | Eight kegs in a row to a paper wall. Light the first and watch |
 | Before the boss, always | `last_shelf` | Supplies |
-| Boss, one of two | `proving_ground` | The Party Popper ([BOSSES.md](../BOSSES.md) §17): bring kegs to it |
-| | `round_yard` | The Catherine Wheel ([BOSSES.md](../BOSSES.md) §18): time a keg as it rolls by |
+| Boss, one of two | `proving_ground` | The Party Popper ([BOSSES.md](../../BOSSES.md) §17): bring kegs to it |
+| | `round_yard` | The Catherine Wheel ([BOSSES.md](../../BOSSES.md) §18): time a keg as it rolls by |
 
 Twelve rooms with the bosses'. A branch has seven of them.
 
@@ -49,7 +49,7 @@ has another boss than the last (`Layouts.seedForRun`). Kegs are not saved: they 
 
 ## 3. Adding a room
 
-1. Write it as a method on a `Piece`, in `rooms/content/sets/firework/FireworkShed`. Its doorway is at `(0, 1, 0)` and it goes north; the first free row is z −5. Call `enter`, `exit`, then `fight`, `keg` and `plug`.
+1. Write it as a method on a `Piece`, in `rooms/content/onboarding/hidden/firework/FireworkShed`. Its doorway is at `(0, 1, 0)` and it goes north; the first free row is z −5. Call `enter`, `exit`, then `fight`, `keg` and `plug`.
 2. Add it to the list of its role in `SET`. The shuffler does the rest.
 3. No bodies, chests, ziplines, launch pads or lifts yet: `Layout` refuses them, because it can't turn them.
 4. Look at it with `./gradlew levelViews -Plevel=firework_shed:<seed>`, then run the checks below. A layout that fails is a bug in a room or a joint. Mend that, don't skip the seed.

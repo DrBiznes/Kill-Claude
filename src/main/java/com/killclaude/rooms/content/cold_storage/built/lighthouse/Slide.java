@@ -16,21 +16,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** The Lighthouse, Cold Storage's branch on the mountain (docs/layers/cold_storage/README.md §4a). */
-final class Slide {
+public final class Slide {
     private Slide() {}
 
     /**
      * From beside the lighthouse west off the mountain with a jump, on trestles over the harbor and out over the sea, back in along the
      * mountain's north and east faces, over a gully, and through the hill to the shore.
      */
-    static final Chute CHUTE = new Chute(List.of(
+    public static final Chute CHUTE = new Chute(List.of(
             new Point(112, 160, -58, 6), new Point(98, 160, -60, 6), new Point(84, 153, -65, 5.5), new Point(73, 147.5, -71, 5.5, Kind.BOOST), new Point(63, 145.8, -76, 5.5), new Point(54, 147, -80.5, 5.5, Kind.GAP),
             new Point(42, 142.5, -86.5, 6.5), new Point(22, 134.5, -95, 6.5), new Point(0, 130, -101, 6.5), new Point(-22, 126, -107, 6), new Point(-41, 122.5, -115, 5.5, Kind.OPEN), new Point(-50, 119, -129, 5.5),
             new Point(-41, 115.5, -144, 6), new Point(-20, 112, -150, 6), new Point(4, 109, -146, 5.5, Kind.OPEN), new Point(25, 106, -134, 5, Kind.OPEN), new Point(46, 102.5, -124, 5), new Point(66, 99.5, -113, 5.5),
             new Point(84, 96.5, -104, 6), new Point(106, 92.5, -108, 6, Kind.OPEN_LEFT), new Point(127, 88.5, -99, 6), new Point(140, 85, -80, 6, Kind.OPEN_LEFT), new Point(143, 81.5, -60, 5.5, Kind.BOOST), new Point(141, 80, -47, 5.5),
             new Point(138, 81.3, -38, 5.5, Kind.GAP), new Point(134, 78, -26, 6.5), new Point(127, 72, -9, 6.5), new Point(113, 69.5, 0, 6), new Point(102.5, 67.3, -13, 5), new Point(104, 65, -31, 5),
             new Point(98, 63, -47, 5), new Point(85, 62, -53, 5), new Point(73, 61.3, -47, 5), new Point(66, 61, -36, 5), new Point(64, 61, -26, 5)));
-    static final double ON_LEDGE = along(84, 96.5, -104), JUMPS = along(138, 81.3, -38), LANDS = along(134, 78, -26), INTO_HILL = along(113, 69.5, 0);
+    public static final double ON_LEDGE = along(84, 96.5, -104), JUMPS = along(138, 81.3, -38), LANDS = along(134, 78, -26), INTO_HILL = along(113, 69.5, 0);
     private static final double LEGS = 15;
     /** How much a trestle's legs stand apart more, for each block down. */
     private static final double SPLAY = 0.11;
@@ -39,7 +39,7 @@ final class Slide {
         return CHUTE.nearest(new Vec3(x, y, z), -1);
     }
 
-    static void build(Site site, Sculpt s, Land land) {
+    public static void build(Site site, Sculpt s, Land land) {
         for (double at = along(54, 147, -80.5) - 4; at < ON_LEDGE; at += LEGS) if (CHUTE.kind(at) != Kind.GAP) trestle(s, land, at);
         CHUTE.build(1, 9, (pos, state) -> {
             s.set(pos.getX(), pos.getY(), pos.getZ(), state);

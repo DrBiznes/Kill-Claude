@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
  * What The Frontier is made of: red sand, terracotta in level bands, spruce. The fins and arches are the dark reds, the Rim is
  * pale with white on top, so the two never run together. Nothing here is sandstone: that is The Sandbox's.
  */
-final class Mesa {
+public final class Mesa {
     private Mesa() {}
 
     /** Where the Rim's pale rock takes over from the red of the open ground, going north. */
@@ -54,10 +54,10 @@ final class Mesa {
 
     static final Mix SOIL = Mix.of(Blocks.TERRACOTTA);
     /** Packed red earth: what a street, a yard and a fight's floor are made of. */
-    static final Mix EARTH = Mix.patches(Blocks.PACKED_MUD, 5, Blocks.TERRACOTTA, 2, Blocks.COARSE_DIRT, 2);
+    public static final Mix EARTH = Mix.patches(Blocks.PACKED_MUD, 5, Blocks.TERRACOTTA, 2, Blocks.COARSE_DIRT, 2);
     static final Mix EARTH_EDGE = Mix.patches(Blocks.TERRACOTTA, 3, Blocks.PACKED_MUD, 1);
     static final Mix BALLAST = Mix.uniform(Blocks.GRAVEL, 3, Blocks.COBBLESTONE, 2, Blocks.ANDESITE, 1);
-    static final Mix PLANKS = Mix.patches(Blocks.SPRUCE_PLANKS, 5, Blocks.STRIPPED_SPRUCE_WOOD, 1);
+    public static final Mix PLANKS = Mix.patches(Blocks.SPRUCE_PLANKS, 5, Blocks.STRIPPED_SPRUCE_WOOD, 1);
 
     static final Land.Skin SKIN = new Land.Skin(GROUND, SOIL, ROCK, ROCK, GROUND, Mix.of(Blocks.TERRACOTTA), EARTH, EARTH_EDGE, Sculpt.slab(Blocks.MUD_BRICK_SLAB, false), PLANKS);
 }

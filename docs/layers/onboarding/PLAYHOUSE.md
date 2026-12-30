@@ -1,6 +1,6 @@
 # The Playhouse
 
-The second building for the house spot of The Terraces (ROOMS_AND_PUZZLES §3b). A map has this or the Greenhouse. That there is one is **Decided** (james, 2026-12-27); everything below is **Claude's call. Built** and crossed by a robot, not played by a person yet. Code: `rooms/content/branches/playhouse`, `enemy/boss/PrompterEntity`.
+The second building for the house spot of The Terraces (ROOMS_AND_PUZZLES §3b). A map has this or the Greenhouse. That there is one is **Decided** (james, 2026-12-27); everything below is **Claude's call. Built** and crossed by a robot, not played by a person yet. Code: `rooms/content/onboarding/built/playhouse`, `enemy/boss/PrompterEntity`.
 
 **The lesson was "speaking up".** The renovation gave everybody's lines to one loud voice. **The idea:** ropes on the post in the middle of the stage let scenery down. It is cover first, then it falls on enemies, and in the end it throws a voice back.
 

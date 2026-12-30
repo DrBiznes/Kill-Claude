@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * garden in it, 28 across, where everything happens: {@link GardenerArena}. Beside it a flower the size of a house (STORY §5e)
  * grows out of the pond and leans over the garden. Its leaves are the stairs to the wool.
  */
-final class Greenhouse {
+public final class Greenhouse {
     private static final double OUTER = 27, BASIN = 19.9, GARDEN = 14;
 
     private final Site site;
@@ -43,7 +43,7 @@ final class Greenhouse {
     }
 
     /** Takes 31 blocks round (x, z), stairs west to x - 43, 3 down and 40 up. The door faces west. */
-    static void build(Site site, Sculpt s, int x, int z, int floor) {
+    public static void build(Site site, Sculpt s, int x, int z, int floor) {
         Look before = s.look;
         float depth = s.depth;
         s.look = Looks.GLASSHOUSE;
