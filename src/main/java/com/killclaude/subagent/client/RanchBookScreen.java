@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.subagent.Clothes;
@@ -183,9 +184,8 @@ public final class RanchBookScreen extends Screen {
     /** His face and one line: about what the mouse is on, or what to do next. */
     private void says(GuiGraphics g, Herd.@Nullable One one) {
         int fx = x + PAD, fy = y + PAD, tx = fx + FACE + 6;
-        g.blit(SKIN, fx, fy, FACE, FACE, 8, 8, 8, 8, 64, 64);
-        g.blit(SKIN, fx, fy, FACE, FACE, 40, 8, 8, 8, 64, 64);
-        List<FormattedCharSequence> lines = font.split(about != null ? about : line(one), WIDE - 2 * PAD - FACE - 6);
+        Ui.claudeFace(g, SKIN, fx, fy, FACE);
+        List<FormattedCharSequence> lines = font.split(Fonts.voice(about != null ? about : line(one)), WIDE - 2 * PAD - FACE - 6);
         int ty = fy + (lines.size() == 1 ? 7 : 2);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, Ui.IVORY, false);
         g.fill(x + PAD, y + TOP - 5, x + WIDE - PAD, y + TOP - 4, Ui.SLATE_3);
@@ -258,11 +258,11 @@ public final class RanchBookScreen extends Screen {
         shown.wear(one);
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, mx + 2, my + 2, mx + MODEL - 2, my + high - 26, 58, 0.0625f, mouseX, mouseY, shown);
         Component name = one.wrapped() ? Component.translatable("killclaude.ranch.book.new") : name(one);
-        g.drawCenteredString(font, Ui.fit(font, name.getString(), MODEL - 8), mx + MODEL / 2, my + high - 23, one.isA().rare() && !one.wrapped() ? GOLD : Ui.IVORY);
+        Ui.fitted(g, font, Fonts.display(name), mx + MODEL / 2, my + high - 23, MODEL - 8, 1, one.isA().rare() && !one.wrapped() ? GOLD : Ui.IVORY, true);
         if (!one.wrapped()) {
             // Without a name tag its kind stands above already.
             String what = (one.name().isEmpty() ? one.look().title() : Component.translatable("killclaude.ranch.name", one.isA().title(), one.look().title())).getString();
-            g.drawCenteredString(font, Ui.fit(font, what, MODEL - 8), mx + MODEL / 2, my + high - 12, Ui.OAT_DARK);
+            Ui.fitted(g, font, Fonts.small(what), mx + MODEL / 2, my + high - 13, MODEL - 8, 1, Ui.OAT_DARK, true);
         }
         if (along(one)) Ui.star(g, mx + MODEL - 11, my + 4, 3, Ui.CLAY_LIGHT);
         if (!one.wrapped() && in(mouseX, mouseY, mx, my, MODEL, high)) {
@@ -288,7 +288,7 @@ public final class RanchBookScreen extends Screen {
         Things things = herd().things();
         int sy = ry + 24 + ROW + 7;
         for (boolean hats : new boolean[] {true, false}) {
-            g.drawString(font, Component.translatable(hats ? "killclaude.ranch.book.hats" : "killclaude.ranch.book.scarves"), rx, sy, Ui.OAT_DARK, false);
+            g.drawString(font, Fonts.small(Component.translatable(hats ? "killclaude.ranch.book.hats" : "killclaude.ranch.book.scarves")), rx, sy - 1, Ui.OAT_DARK, false);
             Clothes[] pieces = Clothes.all(hats);
             for (int i = 0; i < pieces.length; i++) {
                 Clothes piece = pieces[i];
@@ -302,7 +302,7 @@ public final class RanchBookScreen extends Screen {
             }
             sy += 10 + SLOT + 5;
         }
-        g.drawString(font, Component.translatable("killclaude.ranch.book.paint"), rx, sy, Ui.OAT_DARK, false);
+        g.drawString(font, Fonts.small(Component.translatable("killclaude.ranch.book.paint")), rx, sy - 1, Ui.OAT_DARK, false);
         for (int i = 0; i < Ranch.PAINTS.size(); i++) {
             SubagentSkin paint = Ranch.PAINTS.get(i);
             int sx = rx + i * (SLOT + SLOT_GAP);
@@ -314,7 +314,7 @@ public final class RanchBookScreen extends Screen {
             about = has ? says(on ? "wash" : "paint") : Component.translatable("killclaude.ranch.paint.none." + paint.id());
         }
         int ex = errandsX();
-        g.drawString(font, Component.translatable("killclaude.ranch.book.errand"), ex, sy, Ui.OAT_DARK, false);
+        g.drawString(font, Fonts.small(Component.translatable("killclaude.ranch.book.errand")), ex, sy - 1, Ui.OAT_DARK, false);
         for (Errand errand : Errand.values()) {
             int sx = ex + errand.ordinal() * (SLOT + SLOT_GAP);
             boolean open = things.open(errand), on = errand == one.sent(), over = in(mouseX, mouseY, sx, sy + 10, SLOT, SLOT);
@@ -364,7 +364,7 @@ public final class RanchBookScreen extends Screen {
         long album = Stream.of(SubagentKind.values()).mapToLong(kind -> Stream.of(SubagentSkin.values()).filter(skin -> !skin.earned() && herd.knows(kind, skin)).count()).sum();
         long clothes = Stream.of(Clothes.values()).filter(herd.things()::has).count(), cards = Stream.of(Postcard.values()).filter(herd.things()::has).count();
         Component line = Component.translatable("killclaude.ranch.book.foot", album, SubagentKind.values().length * skins, clothes, Clothes.values().length, cards, Postcard.values().length);
-        g.drawString(font, Ui.fit(font, line.getString(), WIDE - 2 * PAD), x + PAD, y + TALL - PAD - 8, Ui.PLATE, false);
+        Ui.fitted(g, font, Fonts.small(line), x + PAD, y + TALL - PAD - 9, WIDE - 2 * PAD, 1, Ui.PLATE, false);
     }
 
     @Override

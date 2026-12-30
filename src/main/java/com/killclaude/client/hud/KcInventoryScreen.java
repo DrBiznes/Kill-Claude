@@ -22,7 +22,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
@@ -127,13 +126,11 @@ public final class KcInventoryScreen extends InventoryScreen {
                 int index = slot.getSlotIndex();
                 PackGrid.Cell cell = items.of(index);
                 if (cell == null) cell = rest.of(index);
+                // The off hand is the wool's and the game's: not here, wool or no wool.
                 if (Inventory.isHotbarSlot(index)) {
                     x = width / 2 - 88 + index * 20;
                     y = height - 19;
-                } else if (index == Inventory.SLOT_OFFHAND) {
-                    x = offhandX();
-                    y = height - 19;
-                } else if (cell != null) {
+                } else if (cell != null && !PackRules.isLocked(inventory.player, index)) {
                     x = cell.x();
                     y = cell.y();
                 }
@@ -144,11 +141,6 @@ public final class KcInventoryScreen extends InventoryScreen {
         if (shown >= 0 && inventory.getItem(shown).isEmpty()) shown = -1;
         // Never what happened to move into its place.
         if (marked >= 0 && inventory.getItem(marked) != markedStack && !ItemStack.isSameItemSameComponents(inventory.getItem(marked), markedStack)) mark(-1);
-    }
-
-    /** Where the HUD draws it. */
-    private int offhandX() {
-        return minecraft.player.getMainArm() == HumanoidArm.RIGHT ? width / 2 - 91 - 26 : width / 2 + 91 + 10;
     }
 
     private boolean onPanel(double x, double y) {
@@ -186,15 +178,15 @@ public final class KcInventoryScreen extends InventoryScreen {
         Ui.panel(g, MARGIN, TOP, listWidth, listHeight, Ui.EDGE);
         int x = MARGIN + PAD, right = MARGIN + listWidth - PAD;
         Ui.star(g, x, TOP + 6, 3, Ui.CLAY);
-        g.drawString(font, Component.translatable("killclaude.pack.title"), x + 11, TOP + 6, Ui.IVORY, false);
+        g.drawString(font, Fonts.display(Component.translatable("killclaude.pack.title")), x + 11, TOP + 5, Ui.IVORY, false);
         int used = 0, all = 0;
         for (int slot : PackGrid.packSlots()) {
             if (PackRules.isForAmmo(slot) || PackRules.isRow(slot) && !PackRules.rowOpen(inventory())) continue;
             all++;
             if (!inventory().getItem(slot).isEmpty()) used++;
         }
-        Component count = Component.translatable("killclaude.pack.count", used, all);
-        g.drawString(font, count, right - font.width(count), TOP + 6, used >= all ? Ui.CLAY_LIGHT : Ui.OAT_DARK, false);
+        Component count = Fonts.small(Component.translatable("killclaude.pack.count", used, all));
+        g.drawString(font, count, right - font.width(count), TOP + 5, used >= all ? Ui.CLAY_LIGHT : Ui.OAT_DARK, false);
         g.fill(x, TOP + 16, right, TOP + 17, Ui.SLATE_3);
         items.plates(g);
         if (!rest.cells.isEmpty()) {
@@ -204,7 +196,6 @@ public final class KcInventoryScreen extends InventoryScreen {
         LessonClient.render(g, x, right, ruleY + 5 + rest.height, TOP + listHeight - 4);
         // The hotbar is the HUD's own, unless that is off.
         if (minecraft.options.hideGui || !CombatZones.isCombatZone(minecraft.player)) Ui.panel(g, width / 2 - 91, height - 22, 182, 22, Ui.EDGE);
-        if (minecraft.player.getOffhandItem().isEmpty()) Ui.panel(g, offhandX() - 3, height - 22, 22, 22, Ui.EDGE);
 
         int left = MARGIN + listWidth + 4, end = cardX - 4, floor = height - Math.max(39, minecraft.gui.leftHeight) - 4;
         if (end - left > 50) {
@@ -273,10 +264,10 @@ public final class KcInventoryScreen extends InventoryScreen {
     /** @param from how much of the value the item on the card gives */
     private void stat(GuiGraphics g, int index, String name, double value, double from) {
         int x = cardX + PAD + index % 2 * (card / 2 - 3), y = statsY + 5 + index / 2 * 20;
-        g.drawString(font, Component.translatable("killclaude.stat." + name), x, y, Ui.OAT_DARK, false);
-        String text = Math.round(value * 100) + "%";
+        g.drawString(font, Fonts.small(Component.translatable("killclaude.stat." + name)), x, y, Ui.OAT_DARK, false);
+        Component text = Fonts.small(Math.round(value * 100) + "%");
         g.drawString(font, text, x, y + 9, from > 0 ? Ui.CLAY_LIGHT : Ui.IVORY, false);
-        if (from > 0) g.drawString(font, "+" + Math.round(from * 100), x + font.width(text) + 4, y + 9, Ui.CLAY, false);
+        if (from > 0) g.drawString(font, Fonts.small("+" + Math.round(from * 100)), x + font.width(text) + 4, y + 9, Ui.CLAY, false);
     }
 
     // ---- The mouse ------------------------------------------------------------------------------

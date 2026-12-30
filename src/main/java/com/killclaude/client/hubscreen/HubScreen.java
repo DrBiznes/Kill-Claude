@@ -1,5 +1,6 @@
 package com.killclaude.client.hubscreen;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -114,7 +115,7 @@ public abstract class HubScreen extends Screen {
         tip = List.of();
         draw(g, mouseX, mouseY, partialTick);
         Component foot = foot();
-        if (foot != null) g.drawString(font, Ui.fit(font, foot.getString(), inner()), x + PAD, y + TALL - PAD - 8, Ui.PLATE, false);
+        if (foot != null) g.drawString(font, Fonts.small(font.getSplitter().plainHeadByWidth(foot.getString(), inner(), Fonts.SMALL_STYLE)), x + PAD, y + TALL - PAD - 9, Ui.PLATE, false);
         says(g);
         if (!tip.isEmpty()) g.renderTooltip(font, tip, mouseX, mouseY);
     }
@@ -122,9 +123,7 @@ public abstract class HubScreen extends Screen {
     private void says(GuiGraphics g) {
         int fx = x + PAD, fy = y + PAD, tx = fx + FACE + 6;
         ResourceLocation skin = face();
-        g.blit(skin, fx, fy, FACE, FACE, 8, 8, 8, 8, 64, 64);
-        // What they wear on their head.
-        g.blit(skin, fx, fy, FACE, FACE, 40, 8, 8, 8, 64, 64);
+        Ui.claudeFace(g, skin, fx, fy, FACE);
         List<FormattedCharSequence> lines = font.split(about != null ? about : line(), inner() - FACE - 6);
         int ty = fy + (lines.size() == 1 ? 7 : 2);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, Ui.IVORY, false);

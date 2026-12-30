@@ -3,6 +3,7 @@ package com.killclaude.rooms.level;
 import com.killclaude.KillClaude;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.PlatformGuard;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.run.Run;
 import java.util.HashMap;
@@ -228,9 +229,14 @@ final class LiveBodies {
         KinematicMover.Path path = pathOverrides.getOrDefault(body.id(), body.path());
         if (path != null) KinematicMover.start(level, id, path);
         PhysicsRegistry.track(level, owner + "/" + body.id(), id);
+        // Nothing gets under a lift (ROOM_KIT §5a). The cells are put back with the level, whatever happens.
+        for (PlatformGuard.Column c : Guards.of(site, body)) for (int y = c.from(); y <= c.to(); y++) live.touch(new BlockPos(c.x(), y, c.z()));
+        PlatformGuard.watch(level, id, Guards.inWorld(site, body));
     }
 
     private void removeBody(Site.Body body) {
+        UUID id = bodies.get(body.id());
+        if (id != null) PlatformGuard.forget(level, id);
         PhysicsRegistry.remove(level, owner + "/" + body.id());
         bodies.remove(body.id());
         for (BlockPos p : BlockPos.betweenClosed(body.from(), body.to())) level.setBlock(site.world(p), site.authored(p), LiveSite.FLAGS);

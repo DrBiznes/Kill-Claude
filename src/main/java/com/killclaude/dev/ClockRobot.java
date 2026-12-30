@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A robot climbs The Clock Tower: gradlew runRunSelfTest -Pboss=branch/clock_tower. It puts out both rings of bells, walks the first stair, stands in the
+ * A robot climbs The Clock Tower: gradlew runRunSelfTest -Pboss=branch/clock_tower. It puts out the ring of bells, walks the first stair, stands in the
  * way of a hand once, and rings so that the hands catch The Grandfather in every round. Whole runs do it too, without the pictures and up to the boss.
  */
 final class ClockRobot {
@@ -75,7 +75,7 @@ final class ClockRobot {
         fight(run, live, "clock_works", 1, pictures);
         put(live, 2, 7, 0);
         look(live, 2, -6, 2, 0, pictures, "2_strike");
-        strike(live, "clock_strike", 2, new int[] {0, 7, 1, 4, 5, 3, 6, 2}, pictures);
+        fight(run, live, "clock_strike", 2, pictures);
         put(live, 3, 0, 7);
         look(live, 3, 0, 1, -6, pictures, "3_gallery");
         fight(run, live, "clock_gallery", 3, pictures);

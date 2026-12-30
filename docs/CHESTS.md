@@ -21,16 +21,22 @@ The rest is Claude's call: change it for a good reason and say why.
 
 | Chest | Tokens on layer 1 | Gives | Never |
 |---|---|---|---|
-| **Small** | 25 | 2: a weapon or a passive, and something small. Grade 1 | |
-| **Weapon** | 55 | 2: a weapon and a passive. Grade 2 | A Common weapon |
+| **Small** | 25 | 2: a passive, and a second passive or (1 in 4, while your Hotfix can still take one) an Update. Grade 1 | A weapon, a grenade, a scroll, a book, a Patch |
+| **Weapon** | 55 | 2 weapons, to choose between or to carry both, with ammo for a gun. Grade 2 | A Common weapon, a book, a passive |
 | **Medical** | 25 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
-| **Large** | 75 | 3: a weapon, a passive, and another passive or something to use up. Grade 2 | Anything Common |
-| **Golden** | 190 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
-| **Supply** | Free | 2: ammo if you carry a gun, or food, and two Patches | Anything with a tier |
+| **Large** | 75 | 3 passives. Grade 2 | Anything Common, a weapon |
+| **Golden** | 190 | 4: two Rare or Legendary passives, another passive, a Heart Piece. Grade 3 | Anything Common, a weapon |
+| **Supply** | Free | 3: ammo if you carry a gun, or food, two Patches, and grenades or a scroll. Now and then (12%) a spellbook you lack | A weapon, a passive |
 | **Big chest** | Free | Three things to choose **one** from: a movement item (Tail Call among them), a Rare or Legendary weapon, a Rare or Legendary passive | |
 
+**Weapons are in the weapon chest and nowhere else, and what you throw or read out is in the supply chests** (**Decided**, james, 2026-12-30: "move weapons and utilities out of the normal chest item pool and instead put them into a separate weapons chest",
+"utilities should move into the restock chests that the director has access to that we place in branches"). The chests for Tokens are for collecting passives. **No Patches in them either** (james, same day: "the patch upgrades can remain in there but not the patch refils that should just be in the supplies chests"):
+a small chest can hold an Update, and Patches come from supply chests, enemies, deliveries and the canteen. **The medical chest keeps its four Patches** (**Claude's call**, ask james: it is bought as healing, and without them it is empty once the Hotfix is at version 5).
+**Claude's call:** "utilities" are grenades, scrolls and spellbooks; two weapons in a weapon chest, since it is the only one; a book only now and then, because it is kept and a branch has several supply chests (`LootTuning.SUPPLY_BOOK`).
+The weapon in the shop, the big chest and a boss's reward never is a book either (`WeaponLoot.FIGHTING`).
+
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
-**Every layer has fourteen for Tokens: nine small, one weapon, one medical, two large and one golden** (since 0.2.2; [LOOT.md](LOOT.md), "Chests"). All of them cost a little less than a layer's three branches and its combat shrine pay,
+**Every layer has fourteen for Tokens: nine small, one weapon, one medical, two large and one golden; in a third of runs one of the small ones is a second weapon chest** (since 0.2.2; [LOOT.md](LOOT.md), "Chests"). All of them cost a little less than a layer's three branches and its combat shrine pay,
 and how often the better ones hold a Legendary grows with the layer ([TIERS.md](TIERS.md) §3b).
 
 ## 3. Opening one
@@ -137,6 +143,7 @@ james (2026-12-28): the mystery box and every shrine were not big enough and had
 | Shrine of Combat | `shrine_combat` | 48 × 50 × 28 | A gong between red posts. A mallet strikes it, the fires leap up, and then it is dark for good |
 | Challenge of the Mountain | `shrine_mountain` | 46 × 45 × 38, grown 63 high | A mountain on a table. Used, the old summit bursts and a higher one with a star comes through |
 
+- **The Shrine of Chance has no model yet:** it is the reels (`chance_shrine`), which pull their lever for every try. Brief for the Blockbench queue: a shrine of its own, two blocks wide, that reads as a gamble from 25 blocks and is not mistaken for the weapon shrine.
 - The box stands in the middle with the hammer to your left and the reels to your right, seven blocks wide in all: `Halls.weaponShrine`.
 - **`shrine_part`** cells round each are solid and hand clicks on, like `chest_part`.
 - What a model shows follows from its block (`open`, `used`), so somebody who comes later sees the right thing. Only `strike` and `pull` are sent by the server.

@@ -14,6 +14,16 @@ What others see of you, and what you see of yourself over the shoulder (V, [CAME
 
 A bone that a move doesn't name keeps doing what it did, so legs go on running under a blow.
 
+### 1a. Pushing a crate
+
+**Claude's call** (0.2.3; james asked for it and left the way to us). Walking a loose body along (GAME_DESIGN §1b) shows as a state: leant 22 degrees into it, both hands flat against it at chest height, swaying with the steps. The legs are not named, so they walk as the pack or Minecraft has them.
+
+- **Player Animation Library, not Touch'n Motion.** Touch'n Motion decides by itself, on each client, from the blocks around a hand; it has nothing the server can switch on, and a Sable body is not a block to it. Our state layer is where things that last already are, `EmfBody` lays it over the pack's walk, and others must see it, which needs the server's word anyway.
+- **The server says who pushes** (`PlayerPush.pushing`, `PushingPayload`): on after 2 ticks with a body in hand, off after 4 without, and again every 10 ticks while it lasts, so somebody who comes near later sees it too. A client that hears nothing for 25 ticks takes it as over.
+- **What wins:** a blow plays over it, as over any state. With a gun in the main hand, or while using something (a drink, a bow), there is no pose: those arms are busy and the crate goes on all the same. A blade or wand in hand goes along, pointing at the crate. A ride comes first.
+- **Not in first person:** the library draws nothing there.
+- **Try it:** PHYSICS TOYS, **Push a crate**. `KC_SELFTEST_ONLY=push` has a robot walk one along, straight and at a slant, with pictures from behind.
+
 ## 2. A new move
 
 1. Draw it: a line in `art/motion/player_motions.py`, or in Blockbench as a GeckoLib animation, saved in `assets/killclaude/player_animations/`. Bones: `head`, `torso`, `right_arm`, `left_arm`, `right_leg`, `left_leg`, `right_item`, `left_item`, and `body` for all of them.
@@ -58,6 +68,7 @@ What a move doesn't name goes on as the pack has it. A held gun keeps the arms I
 - **It works on anybody of ours drawn with the player's model,** the hub's Claudes included. Seen in a cloud session, by `KC_FACE_SHOTS=host,gardener scripts/cloud-client.sh` (`client/dev/FaceShots`): pictures of faces moment by moment while the head turns, in `run/screenshots/face_*.png`.
 - **A player's own skin** only keeps its corners if ETF's "Allow skin transparency" says "All skins"; otherwise they come out black. `motion/client/emf/EtfSkins` sets that at every start. Seen in the log and in ETF's file after a start in a cloud session; no skin from Mojang was looked at there, it can't fetch one.
 - **Our Claudes have their own eyes, that now blink and look** (james, 2026-12-30: "looking dots"): the pack's 2 by 2 eye with a pupil of ink and a socket in the colour of the skin, so the face is the one it was. `Skin.eyes()` in `art/scripts/skinkit.py` paints it on every skin it saves, shopkeepers too. An eye not whole or not in its usual place stays still: the slid one of the renovated, the dummy's crosses, the last shopkeeper's. The face under an eye has no ink, or it shows black under the lid; so without the pack they have no eyes.
+- **Where the pack doesn't reach, we draw the eyes ourselves from the same pixels:** the flat faces beside what somebody says (`Ui.claudeFace`: the gate, the study's offer, the ranch book, every `HubScreen`) and Claude at his workbench on the main menu (`Figure.eyes()`). The pupil's column goes where the ink was, the lid's pixel over it for a blink. Paint a face through these, never straight from the skin, or it has no eyes.
 - **Seen** in a cloud session on ten of the hub's skins, hats, glasses and a renovated one among them. No shopkeeper was looked at, and no person has seen any.
 
 ## 5. Open

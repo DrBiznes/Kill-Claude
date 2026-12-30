@@ -45,10 +45,10 @@ final class GhostHud {
         if (!watching && (me == null || !me.downed())) return;
         Font font = mc.font;
         long now = Util.getMillis();
-        Component head = Component.translatable(watching ? "killclaude.ghost.watching" : "killclaude.run.ghost");
+        Component head = Fonts.display(Component.translatable(watching ? "killclaude.ghost.watching" : "killclaude.run.ghost"));
         Component line = watching ? Component.translatable("killclaude.ghost.watching.sub") : why != null ? why : Component.translatable("killclaude.run.ghost.sub");
         Component team = others == 0 ? Component.empty() : Component.translatable(up == 1 ? "killclaude.ghost.up.one" : "killclaude.ghost.up", up, others);
-        Component hint = Component.translatable("killclaude.ghost.fly");
+        Component hint = Fonts.small(Component.translatable("killclaude.ghost.fly"));
         int w = Math.min(Ui.room(g, 400, 6), Math.max(Math.max(font.width(head) * 2, font.width(line)), Math.max(font.width(team), font.width(hint))) + 20), h = others == 0 ? 49 : 59;
         int x = (g.guiWidth() - w) / 2, y = g.guiHeight() - h - 8;
         if (!watching) {
@@ -67,6 +67,6 @@ final class GhostHud {
             Ui.fitted(g, font, team, mid, at, w - 12, 1, up == 0 ? Ui.RED : Ui.HEALTH, true);
             at += 10;
         }
-        Ui.fitted(g, font, hint, mid, at, w - 12, 1, 0xFF8A877E, true);
+        Ui.fitted(g, font, hint, mid, at - 1, w - 12, 1, 0xFF8A877E, true);
     }
 }

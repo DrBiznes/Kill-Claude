@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -97,7 +98,7 @@ final class RanchBoard {
         SubagentKind[] kinds = SubagentKind.values();
         float wide = ((float) HubRanch.ALBUM_WIDE - LABELS - MARGIN * 2) / SKINS.size(), high = ((float) HubRanch.ALBUM_HIGH - TITLE - HEADS - MARGIN * 2) / kinds.length;
         long has = Stream.of(kinds).mapToLong(kind -> SKINS.stream().filter(skin -> herd.knows(kind, skin)).count()).sum();
-        text(pose, buffers, font, Component.translatable("killclaude.ranch.album", has, kinds.length * SKINS.size()), (float) HubRanch.ALBUM_WIDE / 2, 0.2f, LETTER * 2, Ui.IVORY, light, true);
+        text(pose, buffers, font, Fonts.display(Component.translatable("killclaude.ranch.album", has, kinds.length * SKINS.size())), (float) HubRanch.ALBUM_WIDE / 2, 0.2f, LETTER * 2, Ui.IVORY, light, true);
         for (int x = 0; x < SKINS.size(); x++) text(pose, buffers, font, SKINS.get(x).title(), LABELS + MARGIN + wide * (x + 0.5f), MARGIN + TITLE + 0.08f, LETTER * 1.1f, Ui.OAT, light, true);
         // A face is ten by seven.
         float faceHigh = high * 0.82f, faceWide = faceHigh * 10 / 7;
@@ -117,7 +118,7 @@ final class RanchBoard {
     private static void errands(PoseStack pose, MultiBufferSource buffers, Herd herd, int light) {
         Font font = Minecraft.getInstance().font;
         float all = (float) HubRanch.ERRANDS_WIDE, wide = HubRanch.ERRAND_WIDE;
-        text(pose, buffers, font, Component.translatable("killclaude.ranch.board"), all / 2, 0.14f, LETTER * 2, Ui.IVORY, light, true);
+        text(pose, buffers, font, Fonts.display(Component.translatable("killclaude.ranch.board")), all / 2, 0.14f, LETTER * 2, Ui.IVORY, light, true);
         text(pose, buffers, font, Component.translatable("killclaude.ranch.board.how"), all / 2, 0.42f, LETTER * 1.1f, Ui.OAT, light, true);
         long waiting = herd.things().news().size();
         Component foot = waiting > 0 ? Component.translatable("killclaude.ranch.board.waiting", waiting) : Component.translatable("killclaude.ranch.board.click");
@@ -148,7 +149,7 @@ final class RanchBoard {
         float wide = ((float) HubRanch.CARDS_WIDE - MARGIN * 2) / across, high = ((float) HubRanch.CARDS_HIGH - 0.42f - MARGIN) / 2;
         // A picture is sixteen by nine with a white edge round it, and each hangs a little askew.
         float w = Math.min(wide * 0.9f, high * 0.88f * CARD), h = w / CARD;
-        text(pose, buffers, font, Component.translatable("killclaude.ranch.cards", things.cards().size(), all.length), (float) HubRanch.CARDS_WIDE / 2, 0.14f, LETTER * 1.8f, Ui.IVORY, light, true);
+        text(pose, buffers, font, Fonts.display(Component.translatable("killclaude.ranch.cards", things.cards().size(), all.length)), (float) HubRanch.CARDS_WIDE / 2, 0.14f, LETTER * 1.8f, Ui.IVORY, light, true);
         for (int i = 0; i < all.length; i++) {
             boolean own = things.has(all[i]);
             pose.pushPose();

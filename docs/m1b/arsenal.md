@@ -110,7 +110,7 @@ patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 Bold = ours.
 
 The starter revolver of the Revolver set stays the plain frame with the `starter` flag. The flag only
-keeps it from being gambled at the weapon shrine: since 2026-12-27 it uses ammo, and the set brings 128 bullets.
+keeps it from being gambled at the weapon shrine: since 2026-12-27 it uses ammo, and the set brings 64 bullets, one stack.
 
 ## 2a. Token Stream, our first own gun (2026-12-25)
 

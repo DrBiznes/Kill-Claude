@@ -38,6 +38,6 @@ Only our own jar and what lies in `libs` are inside the file. Everything else is
 finds each link by the hash of the jar you play with, so it is the same file down to the last byte. Any other jar that isn't on Modrinth stops the task and is named.
 
 - **`run/mods` isn't in git,** so a pack made in another checkout, a worktree or a cloud session has no extra mods unless you put them there.
-- **The pack is for players.** Don't make a dedicated server from it: e4mc would put that server on the internet ([LOBBY.md](../LOBBY.md)).
+- **The pack is for players.** Don't make a dedicated server from it: e4all would put that server on the internet ([LOBBY.md](../LOBBY.md)).
 
 The code is `gradle/playtest-pack.gradle`.

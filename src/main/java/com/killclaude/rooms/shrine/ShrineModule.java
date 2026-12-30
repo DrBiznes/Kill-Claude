@@ -25,7 +25,7 @@ public final class ShrineModule {
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.WOOD));
 
     public static final Supplier<BlockEntityType<ShrineBlockEntity>> ENTITY = ENTITIES.register("shrine",
-            () -> BlockEntityType.Builder.of(ShrineBlockEntity::new, WeaponLootModule.SHRINE_BOX.get(), RoomBlocks.COMBAT_SHRINE.get(), RoomBlocks.MOUNTAIN_SHRINE.get()).build(null));
+            () -> BlockEntityType.Builder.of(ShrineBlockEntity::new, WeaponLootModule.SHRINE_BOX.get(), RoomBlocks.COMBAT_SHRINE.get(), RoomBlocks.MOUNTAIN_SHRINE.get(), RoomBlocks.CHANCE_SHRINE.get()).build(null));
 
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);

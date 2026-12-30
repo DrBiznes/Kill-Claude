@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.killclaude.KillClaude;
+import com.killclaude.world.GameFolder;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -13,8 +14,8 @@ import java.nio.file.attribute.PosixFilePermissions;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code .kill-claude} in the user's own folder: the key, the choices on the Claude page and what was spent. Not in the game folder,
- * so sharing a save, a pack or a log can't give any of it away.
+ * The key, the choices on the Claude page and what was spent, in the game's own folder ({@link GameFolder}). Not in the world, the
+ * config or the logs, so sharing a save or a log can't give the key away. A pack exported from a launcher must leave the folder out.
  */
 final class HomeFiles {
     private HomeFiles() {}
@@ -23,12 +24,11 @@ final class HomeFiles {
 
     /** Tests have a folder of their own and never see the real key. */
     private static Path dir() {
-        String test = System.getProperty("killclaude.dev.home", "");
-        return test.isEmpty() ? Path.of(System.getProperty("user.home"), ".kill-claude") : Path.of(test);
+        return GameFolder.dir();
     }
 
     static boolean testing() {
-        return !System.getProperty("killclaude.dev.home", "").isEmpty();
+        return GameFolder.testing();
     }
 
     static synchronized <T> @Nullable T read(String name, Class<T> type) {
@@ -49,7 +49,7 @@ final class HomeFiles {
         try {
             Files.createDirectories(dir);
             Files.deleteIfExists(next);
-            // On Windows the user's folder is already closed to others.
+            // Windows has no such permissions: there the file is as closed as the game's folder is.
             if (Files.getFileStore(dir).supportsFileAttributeView("posix")) {
                 Files.createFile(next, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
             }

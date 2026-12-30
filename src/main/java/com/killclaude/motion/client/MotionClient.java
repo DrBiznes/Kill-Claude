@@ -7,7 +7,9 @@ import com.killclaude.motion.client.emf.EmfBody;
 import com.killclaude.motion.client.emf.EmfSitters;
 import com.killclaude.motion.client.emf.EtfSkins;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.combat.gun.GunKit;
 import com.killclaude.net.MotionPayload;
+import com.killclaude.net.PushingPayload;
 import com.killclaude.rooms.zip.ZipTrolleyEntity;
 import com.killclaude.world.tube.TubeRideEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -50,6 +52,11 @@ public final class MotionClient {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(STATE, 1000, StateLayer::new);
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(MOVE, 1500, player -> new PlayerAnimationController(player, (controller, data, setter) -> PlayState.STOP));
         KcNetwork.onMotion = MotionClient::receive;
+        KcNetwork.onPushing = payload -> Minecraft.getInstance().execute(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (payload.on() && mc.level != null) PUSHING.put(payload.player(), mc.level.getGameTime());
+            else PUSHING.remove(payload.player());
+        });
         EmfBody.register();
         EmfSitters.register();
         EtfSkins.register(modBus);
@@ -59,6 +66,23 @@ public final class MotionClient {
             // On a zipline the body faces down the cable, wherever they look.
             if (player.getVehicle() instanceof ZipTrolleyEntity zip) player.yBodyRot = player.yBodyRotO = zip.getYRot();
         });
+    }
+
+    /** Who pushes a loose body, by entity id, and when the server last said so (physics.PlayerPush). */
+    private static final java.util.Map<Integer, Long> PUSHING = new java.util.HashMap<>();
+
+    /**
+     * Leant into a crate, both hands on it. Not with a gun up or while using something: those arms are busy, and the crate goes on
+     * all the same. A blow plays over it, as over any state.
+     */
+    private static boolean pushes(AbstractClientPlayer player) {
+        Long heard = PUSHING.get(player.getId());
+        if (heard == null) return false;
+        if (Math.abs(player.level().getGameTime() - heard) > PushingPayload.EVERY * 2 + 5) {
+            PUSHING.remove(player.getId());
+            return false;
+        }
+        return !player.isUsingItem() && !player.isSwimming() && !player.isFallFlying() && !GunKit.isGun(player.getMainHandItem());
     }
 
     private static void receive(MotionPayload payload) {
@@ -114,7 +138,8 @@ public final class MotionClient {
 
         @Override
         public void tick(com.zigythebird.playeranimcore.animation.AnimationData data) {
-            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : player.getVehicle() instanceof ZipTrolleyEntity ? Motions.ZIP : player.getVehicle() instanceof com.killclaude.world.plane.PaperPlaneEntity ? Motions.PLANE : "";
+            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : player.getVehicle() instanceof ZipTrolleyEntity ? Motions.ZIP : player.getVehicle() instanceof com.killclaude.world.plane.PaperPlaneEntity ? Motions.PLANE
+                    : player.getVehicle() == null && pushes(player) ? Motions.PUSH : "";
             if (!now.equals(playing)) {
                 playing = now;
                 Animation animation = now.isEmpty() ? null : PlayerAnimResources.getAnimation(KcIds.id(now));

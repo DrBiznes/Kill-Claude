@@ -124,7 +124,7 @@ public final class HudLayoutScreen extends Screen {
             }
         }
         int y = height / 2 - 22;
-        Component[] help = {title, Component.translatable("killclaude.hud.layout.help.1"), Component.translatable("killclaude.hud.layout.help.2")};
+        Component[] help = {Fonts.display(title), Component.translatable("killclaude.hud.layout.help.1"), Component.translatable("killclaude.hud.layout.help.2")};
         int wide = 0;
         for (Component line : help) wide = Math.max(wide, font.width(line));
         wide = Math.min(wide, width - 28);

@@ -11,7 +11,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The Clock Tower: the map it stands on, and its two rings of bells. */
+/** The Clock Tower: the map it stands on, and its ring of bells. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class ClockGameTests {
@@ -28,15 +28,13 @@ public final class ClockGameTests {
         helper.succeed();
     }
 
-    /** The first ring is easy to get right, the second has few ways, and a dark dial never leaves anybody stuck. */
+    /** The ring is easy to get right, and a dark dial never leaves anybody stuck. */
     @GameTest(template = "empty")
     public static void clockBellsHaveAWay(GameTestHelper helper) {
-        int easy = Strikes.solutions(3, 2, 2, 1, 1, 2).size(), hard = Strikes.solutions(1, 3, 4, 3, 1, 2, 4, 2).size();
+        int easy = Strikes.solutions(3, 2, 2, 1, 1, 2).size();
         helper.assertTrue(easy >= 2, "the hall has " + easy + " ways");
-        helper.assertTrue(hard >= 1 && hard <= 3, "the strike room has " + hard + " ways");
         // What Claude's last hint says: whoever rings by these lamps, taking any bell that fits, gets through.
         helper.assertTrue(byLamps(new Strikes(3, 2, 2, 1, 1, 2), 0, 3, 1, 2, 1, 2, 2), "the hall's hint is wrong");
-        helper.assertTrue(byLamps(new Strikes(1, 3, 4, 3, 1, 2, 4, 2), 0, 1, 2, 3, 1, 2, 3, 4, 4), "the strike room's hint is wrong");
         Strikes bells = new Strikes(1, 1, 1, 1);
         helper.assertTrue(bells.ring(0) == Strikes.Rung.ON && bells.ring(2) == Strikes.Rung.NOTHING, "a bell no hand points at was rung");
         bells.reset();

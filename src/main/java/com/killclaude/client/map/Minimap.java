@@ -1,5 +1,6 @@
 package com.killclaude.client.map;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.LocatorBar;
 import com.killclaude.client.hud.Ui;
@@ -241,10 +242,10 @@ public final class Minimap {
 
         if (!places.isEmpty() && !DioramaClient.OPEN_MAP.isUnbound()) {
             // Where there is time to learn it: in the hub.
-            Component key = DioramaClient.OPEN_MAP.getTranslatedKeyMessage();
+            Component key = Fonts.small(DioramaClient.OPEN_MAP.getTranslatedKeyMessage());
             int w = mc.font.width(key) + 7;
             Ui.panel(g, x + size - w, y + size - 13, w, 13, Ui.PLATE);
-            g.drawString(mc.font, key, x + size - w + 4, y + size - 10, Ui.IVORY, false);
+            g.drawString(mc.font, key, x + size - w + 4, y + size - 11, Ui.IVORY, false);
         }
 
         for (LocatorPayload.Entry entry : LocatorBar.entries()) {

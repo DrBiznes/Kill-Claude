@@ -1,5 +1,6 @@
 package com.killclaude.items.swap.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.pack.ItemCard;
 import com.killclaude.client.pack.PackGrid;
@@ -91,7 +92,7 @@ public final class SwapScreen extends Screen {
         List<List<Integer>> all = destroys ? PackGrid.byTier(inventory) : List.of(IntStream.range(0, Inventory.getSelectionSize()).boxed().toList());
         List<List<Integer>> groups = all.stream().map(group -> group.stream().filter(i -> Swaps.replaces(minecraft.player, offer.stack(), i)).toList()).toList();
         int columns = destroys ? COLUMNS : HOTBAR;
-        listWidth = Math.max(PackGrid.width(columns), font.width(title) + 11) + 2 * PAD;
+        listWidth = Math.max(PackGrid.width(columns), font.width(Fonts.display(title)) + 11) + 2 * PAD;
         int beside = (width - 8 - listWidth - 2 * GAP) / 2;
         boolean wide = beside >= NARROWEST;
         cardWidth = Math.min(WIDEST, wide ? beside : (width - 8 - GAP) / 2);
@@ -157,7 +158,7 @@ public final class SwapScreen extends Screen {
 
         Ui.panel(g, x, y, listWidth, listHeight, Ui.EDGE);
         Ui.star(g, x + PAD, y + 6, 3, Ui.CLAY);
-        g.drawString(font, title, x + PAD + 11, y + 6, Ui.IVORY, false);
+        g.drawString(font, Fonts.display(title), x + PAD + 11, y + 5, Ui.IVORY, false);
         g.fill(x + PAD, y + 16, x + listWidth - PAD, y + 17, Ui.SLATE_3);
         grid.plates(g);
         grid.items(g, font);
@@ -175,22 +176,22 @@ public final class SwapScreen extends Screen {
         if (stats == null) return;
         StatPreview.Numbers now = stats.now(), then = chosen == null ? null : stats.after().get(chosen.slot());
         boolean same = then != null && ROWS.stream().noneMatch(row -> changes(row, now, then));
-        Component head = Component.translatable(then == null ? "killclaude.swap.stats" : same ? "killclaude.swap.stats.same" : "killclaude.swap.stats.after");
-        g.drawString(font, head, statsX + PAD, statsY + 5, then == null || same ? Ui.OAT_DARK : Ui.IVORY, false);
+        Component head = Fonts.display(Component.translatable(then == null ? "killclaude.swap.stats" : same ? "killclaude.swap.stats.same" : "killclaude.swap.stats.after"));
+        Ui.fitted(g, font, head, statsX + PAD, statsY + 5, statsWidth - 2 * PAD, 1, then == null || same ? Ui.OAT_DARK : Ui.IVORY, false);
         int columns = statColumns(), cell = (statsWidth - 2 * PAD) / columns;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             int left = statsX + PAD + i % columns * cell, top = statsY + HEAD - 2 + i / columns * LINE;
-            Component label = Component.translatable("killclaude.stat." + row.key());
+            Component label = Fonts.small(Component.translatable("killclaude.stat." + row.key()));
             float before = row.value().apply(now);
             boolean changed = then != null && changes(row, now, then);
-            Component value = changed ? Component.translatable("killclaude.swap.stats.change", row.text().apply(before), row.text().apply(row.value().apply(then)))
-                    : Component.literal(row.text().apply(before));
+            Component value = Fonts.small(changed ? Component.translatable("killclaude.swap.stats.change", row.text().apply(before), row.text().apply(row.value().apply(then)))
+                    : Component.literal(row.text().apply(before)));
             int colour = !changed ? Ui.PLATE : row.value().apply(then) > before ? BETTER : Ui.RED;
             int need = font.width(label) + 4 + font.width(value);
             float size = Math.min(1, (cell - 6) / (float) need);
             g.pose().pushPose();
-            g.pose().translate(left, top, 0);
+            g.pose().translate(left, top - 1, 0);
             g.pose().scale(size, size, 1);
             g.drawString(font, label, 0, 0, changed ? Ui.OAT : Ui.PLATE, false);
             g.drawString(font, value, font.width(label) + 4, 0, colour, false);
@@ -239,11 +240,12 @@ public final class SwapScreen extends Screen {
         g.pose().popPose();
     }
 
-    private void strip(GuiGraphics g, int left, Component text, int edge) {
+    private void strip(GuiGraphics g, int left, Component words, int edge) {
+        Component text = Fonts.display(words);
         Ui.panel(g, left, cardsTop, cardWidth, STRIP, edge);
         float size = Math.min(1, (cardWidth - 8) / (float) font.width(text));
         g.pose().pushPose();
-        g.pose().translate(left + (cardWidth - font.width(text) * size) / 2, cardsTop + 5, 0);
+        g.pose().translate(left + (cardWidth - font.width(text) * size) / 2, cardsTop + 4, 0);
         g.pose().scale(size, size, 1);
         g.drawString(font, text, 0, 0, Ui.IVORY, false);
         g.pose().popPose();

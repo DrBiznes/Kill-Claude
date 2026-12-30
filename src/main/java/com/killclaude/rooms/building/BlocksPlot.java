@@ -152,6 +152,7 @@ public final class BlocksPlot extends BasicStation {
         if (body == null) return;
         SableBridge.setMass(level, body, 100);
         KinematicMover.start(level, body, KinematicMover.shuttle(new Vec3(0, 0.02, 0), way.add(0, 0.02, 0), 2, 2));
+        if (way.y > 0) com.killclaude.physics.PlatformGuard.watch(level, body, at, end, 0.02, way.y + 0.02);
         PhysicsRegistry.track(level, OWNER, body);
     }
 }

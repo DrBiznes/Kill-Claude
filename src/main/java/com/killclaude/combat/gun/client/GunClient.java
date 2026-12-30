@@ -1,5 +1,6 @@
 package com.killclaude.combat.gun.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.shot.client.ShotClient;
@@ -39,13 +40,13 @@ public final class GunClient {
         if (GunKit.isStarter(stack)) {
             // Right under the name, so it reads before Iron's Arms' stat block.
             lines.add(Math.min(1, lines.size()),
-                    Component.translatable("item.killclaude.starter_gun").withStyle(ChatFormatting.DARK_AQUA));
+                    Fonts.small(Component.translatable("item.killclaude.starter_gun").withStyle(ChatFormatting.DARK_AQUA)));
         }
         // Locked guns: "N Modifier Slots (Open: [G])" becomes "Built in:" above the baked modifier list.
         if (event.getEntity() != null && GunKit.isGun(stack)) {
             for (int i = 0; i < lines.size(); i++) {
                 if (lines.get(i).getContents() instanceof TranslatableContents t && SLOTS_LINE_KEY.equals(t.getKey())) {
-                    lines.set(i, Component.translatable("killclaude.gun.built_in").withStyle(ChatFormatting.GOLD));
+                    lines.set(i, Fonts.small(Component.translatable("killclaude.gun.built_in").withStyle(ChatFormatting.GOLD)));
                     break;
                 }
             }

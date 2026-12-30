@@ -55,6 +55,13 @@ public final class HubHostGameTests {
                     }
                 }
             }
+            // The doors in the Old Town where he asks what they have seen: ground in front of each, and somebody home.
+            List<Stand> doors = HubHost.asking(site);
+            if (doors.size() != HubHost.ASKED.size()) wrong.add(site.id + ": he asks at " + doors.size() + " doors of " + HubHost.ASKED.size());
+            for (Stand door : doors) {
+                Vec3 there = Ways.ground(site, door.at().x, door.at().y, door.at().z);
+                if (there == null || Math.abs(there.y - door.at().y) > 2.1) wrong.add(site.id + " asking at " + door.at() + ": no ground, " + there);
+            }
             if (Ways.ground(site, HubHost.WELCOME.at().x, HubHost.WELCOME.at().y, HubHost.WELCOME.at().z) == null) wrong.add(site.id + ": nowhere to welcome a party");
             // The plan leaves his building site bare, whatever he builds there.
             for (List<BuildingSite.Piece> thing : BuildingSite.THINGS) for (BuildingSite.Piece piece : thing) {
@@ -91,10 +98,10 @@ public final class HubHostGameTests {
         Map<String, String> all = Language.getInstance().getLanguageData();
         for (Chore chore : Chore.values()) {
             if (chore == Chore.WALKING || chore == Chore.WATCHING || chore == Chore.WAITING || chore == Chore.LEADING) continue;
-            helper.assertTrue(HubHost.CHORES.containsKey(chore.id()), "no place for " + chore.id());
+            helper.assertTrue(chore == Chore.ASKING || HubHost.CHORES.containsKey(chore.id()), "no place for " + chore.id());
             helper.assertTrue(all.containsKey(base + "doing." + chore.id() + ".1"), "nothing to say while " + chore.id());
         }
-        for (String event : new String[] {"greet", "click", "gate", "called", "after_win", "after_loss", "watched"}) helper.assertTrue(all.containsKey(base + event + ".1"), "nothing to say for " + event);
+        for (String event : new String[] {"greet", "click", "gate", "called", "after_win", "after_loss", "watched", "asking.ask", "asking.thanks"}) helper.assertTrue(all.containsKey(base + event + ".1"), "nothing to say for " + event);
         all.forEach((key, line) -> {
             if (!key.startsWith(base)) return;
             helper.assertTrue(line.length() <= 60, key + " is longer than 60");

@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public final class HubLives {
     private HubLives() {}
 
-    /** The greeter's ship lies here, along z: the middle of her deck, on the water's surface. */
-    private static final int SHIP_X = 10, SHIP_Z = 108, WATER = 112, HALF = 4;
+    /** The greeter's ship lies here, beside the head of the landing's jetty, along z: the middle of her deck, on the water's surface. */
+    private static final int SHIP_X = 10, SHIP_Z = HubLanding.END - 4, WATER = 112, HALF = 4;
 
     static void build(Site site, boolean before) {
         Sculpt s = site.sculpt;
@@ -72,11 +72,11 @@ public final class HubLives {
             s.set(7, 115, SHIP_Z + 1, slab(Blocks.SPRUCE_SLAB, false));
             return;
         }
-        s.box(SHIP_X, WATER + 1, SHIP_Z, SHIP_X, WATER + 11, SHIP_Z, Blocks.SPRUCE_FENCE);
-        for (int y : new int[] {WATER + 4, WATER + 10}) s.box(SHIP_X - 2, y, SHIP_Z - 1, SHIP_X + 2, y, SHIP_Z - 1, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        for (int y = WATER + 5; y <= WATER + 9; y++) s.box(SHIP_X - 2, y, SHIP_Z - 1, SHIP_X + 2, y, SHIP_Z - 1, y == WATER + 7 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
-        s.set(SHIP_X, WATER + 12, SHIP_Z, Blocks.ORANGE_WOOL);
-        s.set(SHIP_X, WATER + 12, SHIP_Z + 1, Blocks.ORANGE_WOOL);
+        s.box(SHIP_X, WATER + 1, SHIP_Z, SHIP_X, WATER + 10, SHIP_Z, Blocks.SPRUCE_FENCE);
+        for (int y : new int[] {WATER + 3, WATER + 9}) s.box(SHIP_X - 2, y, SHIP_Z - 1, SHIP_X + 2, y, SHIP_Z - 1, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        for (int y = WATER + 4; y <= WATER + 8; y++) s.box(SHIP_X - 2, y, SHIP_Z - 1, SHIP_X + 2, y, SHIP_Z - 1, y == WATER + 6 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
+        s.set(SHIP_X, WATER + 11, SHIP_Z, Blocks.ORANGE_WOOL);
+        s.set(SHIP_X, WATER + 11, SHIP_Z + 1, Blocks.ORANGE_WOOL);
         s.set(SHIP_X, WATER + 2, SHIP_Z + HALF, Blocks.LANTERN);
         s.set(SHIP_X - 1, WATER + 1, SHIP_Z + HALF - 1, Blocks.BARREL);
         // The rope. It's a very good rope.

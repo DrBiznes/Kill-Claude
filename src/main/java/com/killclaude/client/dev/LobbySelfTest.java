@@ -147,7 +147,7 @@ public final class LobbySelfTest {
             }
             case 3 -> {
                 if (inLobby || LobbyClient.filming() || stepTicks < 60 || !members.isEmpty()) return;
-                if (!Hub.isHub(mc.level) || Math.abs(mc.player.getZ() - LobbyStage.spot(0, 1).z) > 0.1 || Math.abs(Mth.wrapDegrees(mc.player.getYRot() - LobbyStage.GO_YAW)) > 1)
+                if (!Hub.isHub(mc.level) || Math.abs(mc.player.getZ() - LobbyStage.spot(LobbyStage.ALONE).z) > 0.1 || Math.abs(Mth.wrapDegrees(mc.player.getYRot() - LobbyStage.GO_YAW)) > 1)
                     finish(mc, "FAIL: not where they waited, facing the hub: " + mc.player.position() + ", yaw " + mc.player.getYRot());
                 else if (mc.getCameraEntity() != mc.player) finish(mc, "FAIL: the camera was not given back");
                 else if (MenuMusic.track() != null) finish(mc, "FAIL: the menu music plays on after the lobby");

@@ -36,6 +36,11 @@ public final class HostClient {
         }
 
         @Override
+        protected boolean himself(HostEntity entity) {
+            return true;
+        }
+
+        @Override
         public void render(HostEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             super.render(entity, yaw, partialTick, pose, buffers, light);
             entity.line().ifPresent(water -> line(entity, water, partialTick, pose, buffers));

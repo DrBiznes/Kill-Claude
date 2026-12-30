@@ -83,6 +83,25 @@ public final class Ui {
         g.fill(x, y, x + filled, y + h, full);
     }
 
+    /**
+     * The face of one of ours with a player's skin, with what they wear on their head and their eyes. The eyes are no longer on the
+     * face: Just Expressions draws them from a corner of the skin (docs/MOTION.md §4a), and so do we, from the same pixels. They
+     * blink. A skin without them, or with one, shows what it has.
+     */
+    public static void claudeFace(GuiGraphics g, ResourceLocation skin, int x, int y, int size) {
+        // Now and then, not all of them at once.
+        boolean shut = (Util.getMillis() + (skin.hashCode() & 0xFFF)) % 4300 < 130;
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(size / 8f, size / 8f, 1);
+        g.blit(skin, 0, 0, 8, 8, 8, 8, 8, 8, 64, 64);
+        // The pupil's column of each eye, where the ink was; its lid is the pixel above it.
+        g.blit(skin, 2, 3, 1, 2, 29, shut ? 5 : 6, 1, shut ? 1 : 2, 64, 64);
+        g.blit(skin, 5, 3, 1, 2, 30, shut ? 5 : 6, 1, shut ? 1 : 2, 64, 64);
+        g.blit(skin, 0, 0, 8, 8, 40, 8, 8, 8, 64, 64);
+        g.pose().popPose();
+    }
+
     public static void face(GuiGraphics g, UUID player, int x, int y, int size) {
         Minecraft mc = Minecraft.getInstance();
         PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(player);

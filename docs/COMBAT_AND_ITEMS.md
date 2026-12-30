@@ -78,7 +78,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Other | The hub's cards | yes | yes |
   | Wool | A branch's wool | **no** | **no** |
 
-  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there. F does
+  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there, and only the monument takes it out: the inventory shows no off hand and no click reaches it (`PackRules.isLocked`). F does
   nothing in a run. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
   the party took it (`Run.handOver`). The monument takes it from either hand. This ends the offhand shield and Mirror Plate as written below until they get another slot.
 
@@ -118,12 +118,12 @@ A class is a **starting item set** and nothing more: a weapon, a Hotfix (§2.9),
 | Set | Contents | Plays like |
 |---|---|---|
 | **Blade set** | Blade (M1) | Melee and air combos; rising slash launches enemies |
-| **Revolver set** | Blackpowder Revolver, starter build (§2.2), 128 bullets | Mid-range, steady fire |
+| **Revolver set** | Blackpowder Revolver, starter build (§2.2), 64 bullets | Mid-range, steady fire |
 | **Wand set** | Spark Wand | Juggling cooldowns across several wands |
 
 There was a fourth, the Chakram set. It went with the Chakram (**Decided**, james, 2026-12-28).
 
-The Revolver set comes with 128 bullets on top of the loaded six. The starting revolver uses ammo like
+The Revolver set comes with one stack of 64 bullets on top of the loaded six (james, 2026-12-30: "only start with one stack of bullets not two"). The starting revolver uses ammo like
 any other gun (user call, 2026-12-27; it used to be unlimited). After that the Pacer supplies it ("Ammo" in §2.2).
 More sets can be unlocked later through challenges:
 - **Shield set:** Flintlock Pistol + Content Filter shield (§2.3);
@@ -580,7 +580,8 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 **Grab (*call*): hold RMB.**
 - Range is 8 blocks. It only grabs bodies tagged `killclaude:grabbable`: crates, barrels, Weight
   Cubes, debris, room props.
-- Never platforms, never fixed or kinematic parts, never players or enemies.
+- Never platforms, never fixed or kinematic parts, never players or enemies. One exception: an enemy that sits in the ground to be pulled out
+  (`GrabTarget`, the Stub, ENEMIES §4). A grab on it pulls it out and holds nothing.
 - The held object floats 2.5 blocks in front of you, pulled there by a spring force rather than
   teleported. It still collides, so it can't pass through walls and can be knocked out of your grip.
 - Mass limit: up to 1.0 cube-mass lifts freely, up to 3.0 drags along the floor, anything heavier
@@ -591,8 +592,26 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
   computed on the server.
 
 **Launch (*return*): LMB while holding.**
-- One impulse along your look direction, with a 0.6 s cooldown shown on the hotbar as the vanilla
-  item cooldown.
+- One impulse, with a 0.6 s cooldown shown on the hotbar as the vanilla item cooldown.
+- **It lands on the crosshair** (**Claude's call,** 0.2.3; james, 2026-12-30: the branch "has some issues with aiming with our third person
+  camera"). The throw goes from where the object floats to the point your look ends on, and is aimed above that by what the object falls on
+  the way. So you aim at the enemy or the hole in the wall, not over it. All of the drop is allowed for up to 14 blocks, less and less up to 24,
+  none beyond, and none with the look on nothing: a far throw is straight and falls short. An enemy is aimed at its middle, a small one high
+  enough that the crate doesn't meet the floor first.
+- **Seen from behind, the crosshair looks through what you hold** (`CameraClient.through`, CAMERA §3). Until 0.2.3 its line ended on the crate
+  in front of you, the look was turned onto that, and throws left about 17° to one side of the crosshair.
+- **A square hit on a small enemy counts.** The crate shoved it along before the damage was worked out, and the two seemed to travel together.
+  Now at most 6 blocks a second of the target's own speed is taken off the crate's (`PhysicsDamage`).
+
+**What it looks like** (0.2.3, **Claude's call**; james asked for "a custom model and effect for our tool instead of just the placeholder").
+- **In the hand:** Claude's own tool, lent out: an ivory housing with clay trim, and two jaws at the front that are a pair of curly braces
+  seen from above. What they shut on is the argument of the call. Everything that glows is teal, as its crosshair is. The jaws shut and the
+  core lights while it holds. Made by `art/items/tool_use_model.py`.
+- **While it holds:** a thin teal beam from the jaws to the object, with lights running home along it, and a mark at each of the object's
+  eight corners, turned as it is: the crosshair's four corners, in the world. Everybody sees everybody's (`ToolHoldPayload`,
+  `physics/client/ToolUseClient`).
+- **A grab, a throw, a shove:** teal dust on the object, a ring where it left and sparks along its way, rings that open out in front of you.
+- **Sounds** are still Minecraft's own. Nobody has seen any of this move but a robot's screenshots.
 
 **Shove: LMB with nothing held.**
 - A short cone (4 blocks). It pushes physics objects and knocks back light enemies (Tokens, Cursors).
@@ -630,8 +649,8 @@ Items may scale it later ("Echo": the launch fires twice).
   their own throw for 0.5 s.
 - **Aim note:** a crate thrown at a small enemy's middle hits the floor first and skids. Aim at
   head height. Watch for this in the playtest; a little aim help may be wanted.
-- **Walking into a body** pushes it (`PlayerPush`): up to 4 blocks/s, lighter is quicker, nothing
-  over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
+- **Walking into a body** pushes it (`PlayerPush`, GAME_DESIGN §1b): at the walker's own pace up to mass 1, slower by as much as it
+  is heavier, and nothing over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
 - **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
   telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
 - **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Charge
@@ -895,10 +914,10 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 
 | Key (`item.killclaude.<id>`) | What it holds | Where it shows |
 |---|---|---|
-| `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
+| `.desc` | What it does and the number that matters, in whole sentences: at most 110 letters, which is two lines of the box | Above the hotbar while you look at it in a chest, and first on the card |
 | `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
 | `.big` | A wand's RMB spell | The card |
-| `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
+| `.stack` | What copies add, and of what. "Each copy: +4 bolt damage." or "2 copies: 26% chance. Limit: 90%." | The card |
 
 A gun's short line is `killclaude.gun.<build>.desc`.
 
@@ -906,6 +925,9 @@ A gun's short line is `killclaude.gun.<build>.desc`.
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
 - **A weapon names its buttons** (james, 2026-12-29, after b6: "the base weapon blade doesnt say anything about right mouse boutton"). The short line of anything you attack or cast with starts with `LMB` or says where it
   comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. `ItemText` gives both words their own clay colour, so the two moves are found at a glance. Guns don't: they all fire and aim the same way.
+- **Who does what to whom** (james, 2026-12-30, on Thermal Throttle's "take 15% more from you": "15% more what thats confusing?"). Every number names what it counts:
+  "you deal 20% more damage", "you take 15% less damage", "attack 10% faster". Never a bare "more", "less", "harder" or "softer". A chance is "Each hit has a 15% chance to". Enemies are killed and die;
+  cooldowns are "Ready again after". An item that needs another says which. The limit was 80 letters until 0.2.3, and that is what squeezed these words out: if a sentence doesn't fit, move a detail to `.more`, not a word out of it.
 - **A sentence stands alone.** No "the rest of it", "that" or "them" that needs the line before to make sense: the short line is read by itself above the hotbar.
 - **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
 
@@ -1113,7 +1135,7 @@ Notes on the first wave:
 | **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Wands | On cast |
 | **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks for 8 | +8 each | Guns up close, Payload | On reload, explosion |
 | **Follow-Through** | Uncommon | Every third swing sends a wave 6 blocks ahead of the blade: 6 damage | +6 each | Melee | On swing |
-| **Thermal Throttle** | Uncommon | Chilled enemies hit you 20% softer and take 15% more from you | +15% taken each; softer up to 50% | Frost | On weakness, asks for cold |
+| **Thermal Throttle** | Uncommon | Slowed and chilled enemies deal 20% less damage to you and take 15% more damage from you | +15% damage taken each; they deal up to 50% less | Frost | On weakness, asks for cold |
 | **Root Access** | Uncommon | +20% damage to bosses | +20% each | Sniper | Modify hit |
 | **Under Load** | Uncommon | +5% damage for each enemy within 6 blocks, up to 6 of them | +5% for each | Brawler | Every tick |
 | **Package Manager** | Rare | Every fifth different item you get brings a free copy of a Common you carry | One more free item each | Collector | Counted as items arrive |

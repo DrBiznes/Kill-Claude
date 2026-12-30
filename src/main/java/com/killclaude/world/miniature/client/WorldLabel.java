@@ -1,5 +1,6 @@
 package com.killclaude.world.miniature.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.Worlds;
 import com.killclaude.rooms.text.client.FloatingBox;
@@ -53,7 +54,7 @@ final class WorldLabel {
         float alpha = Math.max(FloatingBox.alpha(far, FADE_FROM, GONE), looked);
         if (alpha == 0) return;
         List<Component> lines = played == null ? List.of(Component.translatable("killclaude.miniature.unknown"))
-                : List.of(world.name(), Component.translatable("killclaude.miniature.played", time(played.seconds())), Component.translatable("killclaude.miniature.last", date(played.lastPlayed())));
+                : List.of(Fonts.display(world.name()), Fonts.small(Component.translatable("killclaude.miniature.played", time(played.seconds()))), Fonts.small(Component.translatable("killclaude.miniature.last", date(played.lastPlayed()))));
         int text = 0;
         for (Component line : lines) text = Math.max(text, font.width(line));
         int wide = PAD + PICTURE + GAP + text + PAD + 1, high = PICTURE + PAD * 2, half = (wide + 1) / 2;

@@ -18,6 +18,54 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.3
+**Saves and starting**
+- **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.
+- **First start:** our own setup asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
+- **Claude writes to you** for help when you first reach the hub. The letter on the main menu is gone.
+- **A local stops Claude** on your first visit to each world, and in the hub he asks round the Old Town.
+- **(fix)** Minecraft's loading screens no longer show at the start, while a world loads or when you join a friend.
+
+**Playing together**
+- **Invites are short codes** like ABCD-EFGH, and friends connect to you directly. Everyone needs this version.
+- **The party screen is new:** your party stands at the port, and the next empty place holds the invite code.
+- **Voice chat:** talk to friends near you. J opens its menu, K mutes you. Needs Simple Voice Chat.
+- **The port:** a quay, a jetty and a boardwalk to the post office, where the postmaster invites too.
+
+**Loot**
+- **A layer's last boss leaves items:** two or three, and a Heart Container. A weapon only now and then, never two, rarer on later layers.
+- **Weapons come from weapon chests and the shop:** two in each weapon chest, one or two chests a layer.
+- **The gift shop is your own:** every player finds other things there, one weapon among them.
+- **Supply chests in branches** also hold grenades or a scroll, now and then a spellbook.
+- **Shrine of Chance:** on some layers in place of a small chest. Each try costs more.
+- **The Revolver kit starts with one stack of bullets,** not two.
+- **The Lighthouse and the sled rides pay most of their Tokens at the wool.**
+- **Chests and shops** show how many of an item you already carry.
+
+**Worlds**
+- **The sand turtle:** a hill in The Sandbox gets up on your first wool, the big chest on its back. Ride it to the Challenge of the Mountain.
+- **The Stargazer's floor comes apart:** it stamps slabs away and puts out anchors, so swing. Jump its lamp.
+- **The Stub:** new enemy in The Toy Chest. Pull it out by its handle with Tool Use before anything hurts it.
+- **The Playhouse:** Hecklers under the stage. Drop a shutter while one takes its breath.
+- **The Clock Tower's third floor is a fight.** Clock hands that hurt are black and red.
+- **Load Test:** a plate is down only while a crate stays on it.
+- **The Hourglass:** no fight on the stair.
+
+**Moves, screen and tools**
+- **Tool Use has a model and a beam,** and its throws land on the crosshair, from behind too.
+- **Pushing crates is smoother,** and has a pose.
+- **Fonts:** headings, small print and what Claude says each have a font of their own. Chat is smaller and holds twelve lines.
+- **The inventory shows no off hand:** it is the wool's, and a wool can't be taken out.
+- **Menus and HUD start smaller** on big screens: size 3 at 1080p.
+
+**Fixes**
+- **(fix)** Nothing gets under a lift: crates no longer jam lifts or the scales.
+- **(fix)** Line of Sight's boss door stays shut until the fight before it is won.
+- **(fix)** The Tutorial's train leaves no row of blocks across the floor.
+- **(fix)** Item descriptions say what every number means.
+- **(fix)** A crate thrown squarely at a small enemy hurts it.
+- **(fix)** Claude has his eyes again on the main menu and in the hub's screens.
+
 ## 0.2.2
 **Money, chests and rarity**
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.

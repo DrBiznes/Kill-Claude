@@ -52,6 +52,7 @@ Until 0.2.2 the camera looked the same way the player did, from 0.75 blocks besi
 - **The keys go by the picture.** Up close the player's look is turned a good way to one side of the camera's, and forward is still into the picture.
 - **Guns keep Iron's Arms' own crosshair,** which is drawn in the middle of the screen and now belongs there. It and Minecraft's only draw in first person, so for that one layer of the HUD it is. Their recoil turns the player, and the camera goes with it. Ours is in [HUD_AND_UI.md](HUD_AND_UI.md) §2l.
 - **When the server turns the player** (put down facing a door, a robot's aim), the camera turns so that the crosshair is on what the player was turned to (`ServerTurnMixin`). The same when the view comes back from a scope or from the player's eyes.
+- **What you carry in front of you is looked through** (`CameraClient.through`). Tool Use holds a crate 2.5 blocks before your eyes, right on the line. The crosshair's line goes through that one body and ends on what is behind it, and that is where the throw goes (COMBAT §2.7a). Anything else a player holds in the air before them needs the same line.
 - **What isn't aimed at the plain way says where the look should go** (`CameraClient.pull`). The Hookshot takes the anchor or enemy nearest the crosshair inside a small cone, not only one right under it: seen from behind, that cone is measured from the camera's line, and the look is turned onto what it catches (`HookAim.lookFor`), so the server, which knows only the look, takes the same one. A chest's offered items, an item on the ground there is no room for and the map of the mail tubes float where nothing stops a shot: the look goes onto the one the crosshair is on. **A new thing in the world that is clicked and neither stops a shot nor is somebody needs a line like theirs,** or from behind the click lands beside it.
 
 ## 3a. A room that rolls
@@ -74,7 +75,7 @@ A film starts wherever the camera is and ends in the view the player plays in, f
 
 | Film | When | What |
 |---|---|---|
-| `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub. Can't be skipped: it is the way from the lobby's picture into your eyes |
+| `EntranceFilm`, 2.3 s | Going on from picking a kit (LOBBY §1) | From in front of the party, half a circle round you and over your shoulder into your own view: from the sea to the island. You face the hub already. Can't be skipped: it is the way from the lobby's picture into your eyes |
 | `GateFilm`, 3.4 s | The gate takes the party (HUB §8a) | Steps out of you, shows you before the light, then flies into it as it closes over the screen. If something is in the way, or the gate is far off, it only rises and looks. Can't be skipped |
 | `ArrivalFilm`, 1.7 s | The light opens on the other side | From above and behind into your eyes. You can walk already. Left out under a low ceiling |
 | `LeaveFilm`, 0.9 s and then as long as the light is shut | The party goes on to the next layer (§4d) | Steps out of you, up and behind, so you see yourself go. `ArrivalFilm` brings it back on the other side. Can't be skipped |
@@ -134,6 +135,6 @@ A screen on the first start that asks for the view among other things is planned
 ## 6. Trying it
 
 The playground's **CAMERA** board (Moves) has the view, the camera nearer and farther, and every shake and film on a button, with **To the next layer** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, moves the camera off and back, walks, stands
-at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object. The entrance and the gate as they really are: `runHubSelfTest`.
+at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object, `camera_tool` grabs a crate with Tool Use from behind, looks past it and throws it at a mark. The entrance and the gate as they really are: `runHubSelfTest`.
 
 **The playground's robot plays through its own eyes** until its script presses V, and keeps nothing it changes. `KC_SELFTEST_BEHIND=1` plays any part of it from behind instead: that is how to check something in both views. The robots that play the hub and whole runs are seen from behind, as a new player is.

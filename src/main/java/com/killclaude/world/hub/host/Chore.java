@@ -25,6 +25,8 @@ public enum Chore {
     FEEDING(() -> Items.WHEAT, 25, 40, 2),
     READING(() -> Items.BOOK, 40, 70, 3),
     RESTING(() -> Items.BAKED_POTATO, 40, 60, 2),
+    /** Goes from door to door in the Old Town and asks the early Claudes what they have seen. Only before the win: afterwards he knows. */
+    ASKING(() -> Items.WRITABLE_BOOK, 60, 90, 4),
     /** Hits a practice dummy. Not well. */
     TRAINING(() -> Items.WOODEN_SWORD, 20, 30, 2),
     /** Walks along with a player and takes notes. */
@@ -57,7 +59,7 @@ public enum Chore {
     }
 
     boolean fits(boolean after) {
-        return this != MENDING || !after;
+        return this != MENDING && this != ASKING || !after;
     }
 
     boolean sits() {
@@ -66,7 +68,7 @@ public enum Chore {
 
     Stance stance() {
         return switch (this) {
-            case READING, WATCHING -> Stance.READ;
+            case READING, WATCHING, ASKING -> Stance.READ;
             case FISHING -> Stance.FISH;
             default -> Stance.NONE;
         };

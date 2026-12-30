@@ -73,6 +73,7 @@ public final class ChestDeal {
         for (; medical > 0; medical--) kinds.add(ChestKind.MEDICAL);
         // Once the secrets have the golden chest, one out in the open is an event.
         if (secret && !kinds.isEmpty() && random.nextDouble() < Luck.chance(Economy.GOLDEN_IN_THE_OPEN, luck)) kinds.set(0, ChestKind.GOLDEN);
+        if (random.nextDouble() < Economy.SECOND_WEAPON_CHEST) kinds.add(ChestKind.WEAPON);
         List<Site.ChestSpot> more = new ArrayList<>();
         for (Site.ChestSpot spot : rest) if (more.size() < count - out.size() && Stream.concat(out.keySet().stream(), more.stream()).allMatch(c -> c.pos().distSqr(spot.pos()) >= APART * APART)) more.add(spot);
         for (Site.ChestSpot spot : rest) if (more.size() < count - out.size() && !more.contains(spot)) more.add(spot);
@@ -85,6 +86,23 @@ public final class ChestDeal {
             out.put(secrets.get(1).spot(), ChestKind.LARGE);
         }
         return out;
+    }
+
+    /** For the playground: a Shrine of Chance on every layer, to try it. */
+    public static volatile boolean alwaysChance;
+
+    /**
+     * The small chest whose spot holds a Shrine of Chance this run, or null: most layers have none. Never one of the three beside the
+     * combat shrine, whose pay is spent there, and only out in the open.
+     */
+    public static Site.@Nullable ChestSpot chance(Site site, long seed, Map<Site.ChestSpot, ChestKind> dealt) {
+        Random random = new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4A2CEL));
+        if (random.nextDouble() >= Economy.CHANCE_SHRINE && !alwaysChance) return null;
+        List<Site.ChestSpot> starters = site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().map(shrine -> site.chestSpots.stream()
+                .filter(c -> c.reach() == Site.Reach.PLAIN).sorted(near(shrine.pos())).limit(NEAR).toList()).orElse(List.of());
+        List<Site.ChestSpot> small = dealt.entrySet().stream().filter(e -> e.getValue() == ChestKind.SMALL && e.getKey().reach() == Site.Reach.PLAIN && !starters.contains(e.getKey()))
+                .map(Map.Entry::getKey).toList();
+        return small.isEmpty() ? null : small.get(random.nextInt(small.size()));
     }
 
     private static void put(Map<Site.ChestSpot, ChestKind> out, List<Site.ChestSpot> rest, Site.ChestSpot spot, ChestKind kind) {

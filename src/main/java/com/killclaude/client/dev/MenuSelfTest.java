@@ -24,7 +24,7 @@ import com.killclaude.sound.Tracks;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.HubStation;
-import com.killclaude.world.hub.opening.client.LetterScreen;
+import com.killclaude.world.hub.opening.client.MessageScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -93,7 +93,8 @@ public final class MenuSelfTest {
             Screen screen = event.getScreen();
             String name = screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen ? "landing"
                     : screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen ? "starting"
-                    : screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen ? "reading" : null;
+                    : screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen ? "reading"
+                    : screen instanceof net.minecraft.client.gui.screens.ProgressScreen ? "leaving" : null;
             if (name == null) return;
             if (name.equals("landing")) landing = net.minecraft.Util.getMillis();
             if (!LOADING.add(screen.getClass().getName())) return;
@@ -105,10 +106,17 @@ public final class MenuSelfTest {
         });
     }
 
+    /** Where the mouse was put on the lobby's screen. */
+    private static double pointedX;
+
     private static void script() {
         Minecraft mc = Minecraft.getInstance();
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("photos")) {
             photos();
+            return;
+        }
+        if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("lobby")) {
+            lobby();
             return;
         }
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("join")) {
@@ -188,6 +196,21 @@ public final class MenuSelfTest {
             mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
         });
         step("out of the credits", MenuSelfTest::atMenu, 5, () -> {});
+        step("first-time setup", MenuSelfTest::atMenu, 5, () -> mc.setScreen(new com.killclaude.setup.client.SetupScreen(mc.screen, false, 0)));
+        for (int i = 0; i < 4; i++) {
+            int page = i;
+            step("setup page " + page, () -> mc.screen instanceof com.killclaude.setup.client.SetupScreen, 10, () -> {
+                shot("setup_" + page);
+                if (page == 1) mc.setScreen(new com.killclaude.client.hud.HudLayoutScreen(mc.screen));
+                else ((com.killclaude.setup.client.SetupScreen) mc.screen).show(page + 1);
+            });
+            if (page == 1) step("the HUD from the setup", () -> mc.screen instanceof com.killclaude.client.hud.HudLayoutScreen, 10, () -> {
+                shot("setup_hud");
+                mc.screen.onClose();
+                ((com.killclaude.setup.client.SetupScreen) mc.screen).show(2);
+            });
+        }
+        step("out of the setup", () -> mc.screen instanceof com.killclaude.setup.client.SetupScreen, 5, () -> mc.screen.onClose());
         claudePage();
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("claude")) return;
         // The playground first: a win in there must not count in the game.
@@ -227,17 +250,9 @@ public final class MenuSelfTest {
         });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
         step("into the little world", MenuSelfTest::atMenu, 9, () -> shot("menu_dive"));
-        step("a letter first", () -> mc.screen instanceof LetterScreen, 10, () -> {
-            playing(MenuMusic.BEFORE);
-            mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
-        });
-        step("not now", MenuSelfTest::atMenu, 5, () -> {
-            check(!mc.getLevelSource().levelExists(Home.SAVE_ID), "a letter that was put away made the save");
-            press("killclaude.menu.play");
-        });
-        step("the letter again", () -> mc.screen instanceof LetterScreen, 140, () -> {
-            shot("letter");
-            press("killclaude.opening.letter.go");
+        step("his message first", () -> inWorld() && LobbyClient.waiting() && mc.screen instanceof MessageScreen, 140, () -> {
+            shot("message");
+            press("killclaude.opening.message.go");
         });
         step("pick a class", () -> inWorld() && LobbyClient.waiting() && mc.screen != null, 80, () -> {
             check(!mc.getSingleplayerServer().isPublished(), "singleplayer opened the world to others");
@@ -249,19 +264,25 @@ public final class MenuSelfTest {
             pickScreen = mc.screen;
             // Over the first starting item, for its tooltip in the pictures.
             double scale = mc.getWindow().getGuiScale();
-            pointAt((mc.screen.width / 2.0 + 25) * scale, (mc.screen.height - 27) * scale);
+            pointedX = LobbyClient.firstItem()[0] * scale;
+            pointAt(pointedX, LobbyClient.firstItem()[1] * scale);
         });
         for (StartingSet set : new StartingSet[] {StartingSet.REVOLVER, StartingSet.BLADE, StartingSet.WAND}) {
             step("press " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 5, () -> press("killclaude.set." + set.id()));
             step("look at " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 20, () -> {
                 // A new screen puts the mouse back in the middle.
                 check(mc.screen == pickScreen, "picking " + set.id() + " opened the class screen again");
-                check(Math.abs(mc.mouseHandler.xpos() - (mc.screen.width / 2.0 + 25) * mc.getWindow().getGuiScale()) < 2, "picking " + set.id() + " moved the mouse");
+                check(Math.abs(mc.mouseHandler.xpos() - pointedX) < 2, "picking " + set.id() + " moved the mouse");
                 check(mc.player.getMainHandItem().is(set.startingItems().get(0).getItem()), "holding " + mc.player.getMainHandItem() + " after picking " + set.id());
                 shot("class_" + set.id());
             });
         }
         step("start", LobbyClient::canGo, 20, () -> press("killclaude.lobby.button.play"));
+        // The camera's way round into your own eyes, for looking at.
+        for (int frame = 1; frame <= 4; frame++) {
+            String name = "entrance_" + frame;
+            step("the camera comes round", () -> !LobbyClient.waiting(), frame == 1 ? 6 : 10, () -> shot(name));
+        }
         step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
             check(mc.player.getInventory().contains(StartingSet.WAND.startingItems().get(0)), "the class I picked is not in my hands");
@@ -381,16 +402,16 @@ public final class MenuSelfTest {
             });
             step("resized", () -> atMenu() && mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h, 10, () -> {
                 mc.resizeDisplay();
-                mc.keyboardHandler.setClipboard("  <https://brave-fox.sg.e4mc.link/>  ");
+                mc.keyboardHandler.setClipboard("  `abcd-ef12`  ");
                 press("killclaude.menu.join");
             });
-            step("a link in the clipboard", () -> mc.screen != null && !atMenu(), 30, () -> {
+            step("a code in the clipboard", () -> mc.screen != null && !atMenu(), 30, () -> {
                 shot(at);
-                check(field().getValue().equals("brave-fox.sg.e4mc.link"), "the link in the clipboard became '" + field().getValue() + "'");
-                check(active("killclaude.menu.join.go"), "Join is off with a link in the field");
-                field().setValue("not a link");
+                check(field().getValue().equals("ABCD-EF12"), "the code in the clipboard became '" + field().getValue() + "'");
+                check(active("killclaude.menu.join.go"), "Join is off with a code in the field");
+                field().setValue("not a code");
             });
-            step("not a link", () -> mc.screen != null && !atMenu(), 10, () -> {
+            step("not a code", () -> mc.screen != null && !atMenu(), 10, () -> {
                 shot(at + "_wrong");
                 check(!active("killclaude.menu.join.go"), "Join is on for something that is no address");
                 mc.keyboardHandler.setClipboard("192.168.1.20:25565");
@@ -415,6 +436,78 @@ public final class MenuSelfTest {
     }
 
     /** Points at a button and looks: at once, and after its tooltip has come. */
+    /** Friends who are only in the pictures of {@link #lobby}. */
+    private static final java.util.List<net.minecraft.world.entity.Entity> MADE_UP = new java.util.ArrayList<>();
+
+    /**
+     * {@code -Ponly=lobby}: the party's screen at several window sizes ({@code -Psizes} as for photos), with a party of one to four and the
+     * invite in each of its states. The friends and the invite are made up (LobbyClient.pretend), so nothing is checked: the pictures are
+     * for looking at. They are named {@code lobby_<size>_<state>}.
+     */
+    private static void lobby() {
+        Minecraft mc = Minecraft.getInstance();
+        String sizes = System.getProperty("killclaude.dev.menuSelfTest.sizes", "");
+        if (sizes.isEmpty()) sizes = "854x480@0,1280x720@0,1920x1080@0,1920x1080@2,1024x768@0,2560x1080@0";
+        step("the lamp is off", MenuSelfTest::atMenu, 40, () -> mc.screen.keyPressed(InputConstants.KEY_SPACE, 0, 0));
+        step("host", MenuSelfTest::atMenu, 40, () -> press("killclaude.menu.multiplayer"));
+        BooleanSupplier there = () -> {
+            if (mc.screen instanceof MessageScreen) press("killclaude.opening.message.go");
+            return inWorld() && LobbyClient.waiting() && LobbyClient.firstItem() != null;
+        };
+        step("in the row", there, 100, () -> {});
+        // name, how many stand in the row, whether I host, the invite, just copied
+        Object[][] states = {{"1_getting", 1, true, InviteLink.State.OPENING, false}, {"2_code", 1, true, InviteLink.State.OPEN, false}, {"3_copied", 1, true, InviteLink.State.OPEN, true},
+                {"4_failed", 1, true, InviteLink.State.FAILED, false}, {"5_closed", 1, true, InviteLink.State.CLOSED, false}, {"6_two", 2, true, InviteLink.State.OPEN, false},
+                {"7_three_guest", 3, false, InviteLink.State.OPEN, false}, {"8_four", 4, true, InviteLink.State.OPEN, false}};
+        String[] names = {"Ada", "Grace_Hopper_1906", "Linus"};
+        for (String size : sizes.split(",")) {
+            int w = Integer.parseInt(size.substring(0, size.indexOf('x'))), h = Integer.parseInt(size.substring(size.indexOf('x') + 1, size.indexOf('@')));
+            int scale = Integer.parseInt(size.substring(size.indexOf('@') + 1));
+            String at = "lobby_" + w + "x" + h + "_s" + scale + "_";
+            step("window " + size, there, 5, () -> {
+                org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), w, h);
+                mc.options.guiScale().set(scale);
+            });
+            step("resized", () -> there.getAsBoolean() && mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h, 10, mc::resizeDisplay);
+            for (Object[] state : states) {
+                step("a party of " + state[1], there, 5, () -> {
+                    MADE_UP.forEach(net.minecraft.world.entity.Entity::discard);
+                    MADE_UP.clear();
+                    java.util.List<com.killclaude.net.LobbyPayload.Member> party = new java.util.ArrayList<>();
+                    boolean host = (boolean) state[2];
+                    StartingSet mine = com.killclaude.run.kits.Loadouts.get(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst());
+                    party.add(new com.killclaude.net.LobbyPayload.Member(mc.player.getUUID(), mc.player.getGameProfile().getName(), mine.id(), host, com.killclaude.lobby.LobbyStage.order(0)));
+                    for (int i = 1; i < (int) state[1]; i++) {
+                        int place = com.killclaude.lobby.LobbyStage.order(i);
+                        StartingSet set = StartingSet.values()[i % StartingSet.values().length];
+                        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(names[i - 1].getBytes(java.nio.charset.StandardCharsets.UTF_8)), names[i - 1]);
+                        party.add(new com.killclaude.net.LobbyPayload.Member(profile.getId(), profile.getName(), set.id(), !host && i == 1, place));
+                        var body = new net.minecraft.client.player.RemotePlayer(mc.level, profile);
+                        Vec3 spot = com.killclaude.lobby.LobbyStage.spot(place);
+                        body.moveTo(spot.x, spot.y, spot.z, com.killclaude.lobby.LobbyStage.WAIT_YAW, 0);
+                        body.setYHeadRot(com.killclaude.lobby.LobbyStage.WAIT_YAW);
+                        body.setYBodyRot(com.killclaude.lobby.LobbyStage.WAIT_YAW);
+                        body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, set.startingItems().get(0).copy());
+                        mc.level.addEntity(body);
+                        MADE_UP.add(body);
+                    }
+                    LobbyClient.pretend(party, host ? com.killclaude.net.LobbyPayload.Go.PLAY : com.killclaude.net.LobbyPayload.Go.WAIT, host ? (InviteLink.State) state[3] : null, (boolean) state[4]);
+                    pointAt(4, 4);
+                });
+                step("look at it", there, 12, () -> shot(at + state[0]));
+                if (!state[0].equals("6_two")) continue;
+                step("point at the invite", there, 5, () -> pointAt("killclaude.lobby.invite.copy"));
+                step("look at it", there, 30, () -> shot(at + "6_two_pointed"));
+            }
+        }
+        step("no more friends", there, 5, () -> {
+            MADE_UP.forEach(net.minecraft.world.entity.Entity::discard);
+            MADE_UP.clear();
+        });
+        quit("lobby");
+        step("back at the menu", MenuSelfTest::atMenu, 20, () -> {});
+    }
+
     private static void hover(String name, String key, boolean tip) {
         step("point at " + key, MenuSelfTest::atMenu, 5, () -> pointAt(key));
         step("look at it", MenuSelfTest::atMenu, 18, () -> shot(name));

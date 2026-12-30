@@ -14,6 +14,36 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on The Clock Tower
+
+| james said | What was done | Now |
+|---|---|---|
+| "the second hand room with the combat in it the hands should be a different color it should be clear its not a puzzle and just a combat room" | Hands that sweep and hurt are black with red heads, on the fight floors and the boss's. The puzzle's stay dark oak and brass (CLOCK_TOWER §1) | **Waiting** |
+| "we also dont need two of the same puzzle in the clocktower i think the top room should be reworked to a bigger combat with the spinning hands room instead" | Floor 3, the second bell puzzle, is the tower's biggest fight: two hands, eight bells, three waves. Read as the upper puzzle room, not The Grandfather's floor | **Waiting** |
+## Notes of 2026-12-30, on what items say
+
+| james said | What was done | Now |
+|---|---|---|
+| "a lot of the items descriptions arent clear. like thermal throttle says 'and take 15% more from you' 15% more what thats confusing?" | The short line had to fit 80 letters, and a test enforced it, so words like "damage" were cut. It may have 110 now, and all 86 items' texts are rewritten: every number says what it counts and who does it to whom (COMBAT §3b). The test still compares every number with the code. Nobody has read them in the game | **Waiting** |
+| "maybe update shops and our tooltip display in shops to go with this" | The box over a chest or a shop's goods is wider, so the longer lines are still two lines, and it says **You have 2** when you carry the item already. Not seen on a screen yet | **Waiting** |
+## Notes of 2026-12-30, on The Playhouse
+
+| james said | What was done | Now |
+|---|---|---|
+| "the playhouse branch is close to perfect" | Nothing but the room under the stage was touched | |
+| "propose other appropriate puzzles or minigames we could put down below [...] we can use the board as a screen and the pulleys as controls still" | Hecklers took the painted hill's place ([its page](layers/onboarding/PLAYHOUSE.md) §1a) | **Waiting** |
+| "it dose make more sense to train the dropping a flat during its breath lesson in the puzzle so the boss make sense [...] but also make it fun" | A shutter only counts when it is pulled during the heckler's breath | **Waiting** |
+| "dont just repeat the boss fight before it happens that spoils it the hecklers was a good idea" | No Prompter on the board: gray megaphones. A rule for every branch now: its puzzle may train what the boss asks, never show the boss | **Waiting** |
+## Notes of 2026-12-30, on Line of Sight
+
+**Liked. Keep it:** "The boss fight mechanic of pulling it with the hook shot is great".
+
+| james said | What was done | Now |
+|---|---|---|
+| "You shouldnt be able to enter the boss room until beating the wave in the room before" | The door to the Stargazer is shut until the fight past the moving mast is won | **Waiting** |
+| "the bosses attacks and telegraphing is bad" | All three are new or remade, each warned on the floor or on the anchor: a lamp beam that goes round like a skipping rope, a stamp that drops cracked slabs, a thread of light to the anchor it puts out (BOSSES §3) | **Waiting** |
+| "the arena design could be incorporated in the fight more like platforms change during the fight more so you are encouraged to swing around more using the hookshot during the platform change and attacks reworked around that" | The floor is six slabs round a middle. Its stamp drops them and others come back: for a few seconds in rounds 2 and 3 there is no floor, only anchors, and it puts those out under you | **Waiting** |
+
 ## Notes of 2026-12-30, on money, chests and rarity
 
 All of it is worked out and tested by robots; nobody has played it. The model is in [LOOT.md](LOOT.md), "The sums", and [TIERS.md](TIERS.md) §3b.
@@ -35,6 +65,8 @@ All of it is worked out and tested by robots; nobody has played it. The model is
 | "the layer passed and branched passed hud screens are way to big and last too long i wasnt thinking of a whole thing covering it up" | Neither is a title any more. Each is one line at the top of the screen, 15 gui pixels high and as wide as its words: two seconds for a branch, 2.8 for a layer (HUD_AND_UI §2x). Nobody has seen it on a screen yet | **Waiting** |
 | "it also makes it hard to see the keeper animation jumping out of the thing and hard to see to tfollow the keeper" | It stands 30 pixels from the top, where a boss bar ends, and nothing is drawn in the middle. It takes no input | **Waiting** |
 | "change the passed screen make it better and more minimalist but still a celebration" | Stamped on, a star that opens, a rule in the wool's colour that runs out from the middle, a chime. The layer's is gold and bold with a star and a rule on each side and Claude's line under it. Both can be moved and sized in the HUD layout. In the playground: HUD, **Branch passed** and **Layer passed** | **Waiting** |
+| "decreease the font size of chat but leave the chat window the same size so you can see more chat it has to wrap later" | The chat is written in a small font, Tiny5: twelve lines in the same box where there were ten, about a third more words in a line (HUD_AND_UI §2t) | **Waiting** |
+| "introducing different multiple fonts for use in our game for better typhography and hierarachy and readabliity of our uis and tooltips and custom menus and dialog bubbles", then, from a page of candidates: "silkscreen bold, minecraft body, and tiny 5 and whatever you want your own voice font to be" | Four fonts with one job each, on every screen of ours: Silkscreen Bold for headings, Minecraft's for sentences, Tiny5 for labels and numbers, Newsreader for what Claude says (HUD_AND_UI §1a) | **Waiting** |
 
 ## Notes of 2026-12-30, on the hub
 
@@ -46,7 +78,22 @@ All of it is worked out and tested by robots; nobody has played it. The model is
 | "one of the horizontal struts is being replaced with a chain ... the chain should hang from the strut not replace it" | The crane's chain ends under the beam. A lamp that hung through a glass face hangs under a beam too | **Waiting** |
 | "the windows as a part of the slanted roof is cool but it leaves a gap using panes and half slabs at the bottom" | The glass faces are full blocks, with a beam under each where the sky showed | **Waiting** |
 
+## The Toy Chest, 2026-12-30, for 0.2.3
+
+| james said | What was done | Now |
+|---|---|---|
+| "the toy chest branch is great" | **Keep.** | |
+| It "has some issues with aiming with our third person camera" | Seen from behind the crosshair's line ended on the crate in your hand, so throws left about 17° beside it. Now it looks through what you hold, a throw lands on the crosshair and allows for its drop, and a square hit on a small enemy counts (COMBAT §2.7a) | **Waiting** |
+| "it also needs a custom model and effect for our tool instead of just the placeholder" | A model, shut jaws while it holds, a beam and corner marks on what is held, dust for a grab, throw and shove (COMBAT §2.7a). Made by script: Blockbench could not be reached from the cloud session | **Waiting** |
+| In its fight, an enemy "you can only kill with using the tool by pulling it out of the ground that works for hookshot and this" | The Stub (ENEMIES §4), a new enemy beside the Digger, in the playroom's last wave. Both tools pull it out. On the Digger's model until its own is made (S1) | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.2
+
+The Hourglass.
+
+| james said | What was done | Now |
+|---|---|---|
+| "get rid of the second wave combat fight after exiting the bottom layer of the hour glass [...] you should just walk right up to the egg timer fight [...] the branch is good without it" | The flyers' fight on the stair is gone. The rest of the branch is as it was (sandbox/BRANCHES §1) | **Waiting** |
 
 The rows of the thread on the hub's Old Town.
 
@@ -81,6 +128,12 @@ The rows of the thread "Cold Storage changes". Liked as it is, so don't change i
 | "its physics shouldnt start until someone gets on the sled right now at the top of the lightouse they are sliding backwards off the lightouse plateau" | An empty sled is held where it was put, at the top and wherever one is brought to somebody, until a player sits on it | **Waiting** |
 | "the boost pads also arent obvious they are confusing they could look like hazards so those should be updated and hazards distinct in all branches that use the sleds" | Speed strips are green with white arrows that run the way they push, was an orange check. A red ring goes with every snowball. One rule for all rides: green helps, red hurts (ROOM_KIT §4j) | **Waiting** |
 | "right at the spawn for cold storage there is a chest location that is intersecting with the house right next to spawn" | Houses keep off every chest's place: the town was built first and the chests cut into it after | **Waiting** |
+## Notes of 2026-12-30, on the sand turtle's branch
+
+| james said | What was done | Now |
+|---|---|---|
+| "the corner of the sandbox with the turtle and shelf looks weird like the sand isnt slopping up to it", "properly slopes up to the corner thing with sand and doesnt have nothing beneath it", "ignore the previous rules you can change the area and move stuff" | The pit under the seat was cut on purpose, so that nobody could jump up. It is gone: the corner is one dune with the seat lying on it, the climb has long dune backs beside it, the frame's raised boards are gone, the tower stands on four legs (sandbox/TURTLE §3) | **Waiting** |
+| "change the reward for the lighthouse and the two sled branches so that you recieve the 200 tokens there too just because theres no boss doesnt mean you shouldnt get 200 tokens for beating the branch and getting the wool" | A branch without a boss still pays 200 in all, and 150 of it at the wool: its enemies pay less, and the coins on a sled course's ice count towards the 200, 1 each (LOOT, "Income"). james: "the boss is the usual pay out system for our branches at the end the big reward", he "just wanted to make sure the player gets rewarded properly"; a first try that paid 200 on top was wrong | **Waiting** |
 
 ## Notes of 2026-12-29, on 0.2.0
 

@@ -19,8 +19,8 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 
 | Chest | Layer 1 | Layer 2 | Layer 3 | Layer 4 | On every layer | Until 0.2.2: layer 1, and how many |
 |---|---|---|---|---|---|---|
-| Small | 25 | 40 | 55 | 85 | 9 | 15, and 4 or 5 |
-| Weapon | 55 | 85 | 125 | 185 | 1 | 35, and 2 |
+| Small | 25 | 40 | 55 | 85 | 9, or 8 beside a second weapon chest | 15, and 4 or 5 |
+| Weapon | 55 | 85 | 125 | 185 | 1, or 2 in a third of runs | 35, and 2 |
 | Medical | 25 | 40 | 55 | 85 | 1 | 15, and 1 |
 | Large | 75 | 115 | 170 | 255 | 2 | 45, and 2 or 3 |
 | Golden | 190 | 285 | 430 | 640 | 1 | 120, and 1 |
@@ -30,15 +30,20 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 
 **Fourteen chests on every layer, at different spots each run** (james, 2026-12-27: "like in ror2 just have predetermined spots and they only spawn in a few spots each time"). A level lists at least twice as many spots, and the seed picks (`ChestDeal`).
 - **Nine of the fourteen are small** (james, 2026-12-30: "too many rare chests on each layer right now", "more common and uncommon items should be received"). Before, half of a layer's chests were weapon, large or golden ones; now five in fourteen are.
-- **Every layer has the same chests, so every layer costs the same to buy out:** 645 Tokens on layer 1. A new map needs no balancing for it.
+- **Weapons are in weapon chests only** (james, 2026-12-30: "move weapons and utilities out of the normal chest item pool", "we want people mostly collecting the items"). A small, large or golden chest holds passives.
+  Every layer has one weapon chest, and in about a third of runs a second one stands where a small chest would (`Economy.SECOND_WEAPON_CHEST`). Never three, and never at a spot of its own.
+  Grenades, scrolls and spellbooks are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
+- **Every layer has the same chests, so every layer costs the same to buy out:** 645 Tokens on layer 1, 675 with a second weapon chest. A new map needs no balancing for it.
+- **A Shrine of Chance stands in place of one small chest in two layers out of five** ("Shrines" below), so that layer has thirteen chests.
 - **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck of whoever is there when the layer before is won: it goes along in the save (`Progress.luck`), so the layer deals the same chests whenever it is built again. Layer 1 has none.
 - They stand at least 34 blocks apart as long as there are spots for it.
 - Three of the five open spots nearest the combat shrine always hold small chests, and one of the three nearest the final fight a medical one.
 - **Secrets** (`site.secret`, ROOMS §2d) hold the best two: the golden and one of the large chests, at spots that take two different moves. Then the large chest in the open is golden in one run out of twenty.
   A map without secrets for two moves puts its golden chest at a hidden spot and both large ones at the hardest spots left.
 
-**Your first chest always holds a Rare or Legendary weapon** if it is a small, weapon or large one. A golden one rolls its own and counts as the first, a medical one doesn't.
-From the first playtest (2026-12-27): "I didn't get any cool weapons".
+**No chest promises a Rare or Legendary weapon** (**Decided**, james, 2026-12-30: "rare and legendary weapons are supposed to be rare and legendary"). A weapon chest rolls both its weapons at its own odds, never Common ([TIERS.md](TIERS.md) §3), and **those odds grow with the layer** (james, same day: "the early layers should not reward you with a super high level weapon just because theres potentially only one weapon chest"):
+on layer 1 each of its weapons is Rare about 8 times in 100 and Legendary almost never (the small chest's row, grade 1), on layer 2 Rare 30 in 100 and Legendary 2, from layer 3 on 34 and 6 (grade 2). The split by layer is **Claude's call**.
+Until then a player's first chest of a run always held one, from the first playtest (2026-12-27): "I didn't get any cool weapons".
 
 The **big chest** is something else: free, opened by the first wool. Each player chooses **one of three** from it: a movement item they lack, a Rare or Legendary weapon with its ammo, or a Rare or Legendary passive (COMBAT §2.5).
 
@@ -47,7 +52,10 @@ The **big chest** is something else: free, opened by the first wool. Each player
 **Decided** (james, 2026-12-29): "the rewards from the layer final bosses should be better presented like in ror2 when you beat the layer boss it pops out of the
 teleporter". Playtesters did not notice that the boss gave them anything, because it went straight into the pack. Only the final boss of a layer; a branch's boss gives the wool.
 
-- **What:** for each player a weapon, a passive item and a Heart Container, at the better grade (`LootRolls.Source.EXAM`), once more for every Challenge of the Mountain.
+- **What:** for each player passive items and a Heart Container, at the better grade (`LootRolls.boss`), once more for every Challenge of the Mountain.
+- **Passives first, a weapon seldom** (**Decided**, james, 2026-12-30: "layer final bosses should only reward one weapon at most sometimes no weapons and focus on reward our ror2 style items instead weapons should come from the shop or weapons chests on the layer usually"). Two passives, one of them Uncommon or better. About one time in three (`LootTuning.BOSS_WEAPON`, 35 in 100) a weapon comes with them; otherwise a third passive does. **Never two weapons,** also not with Challenges of the Mountain: the extra helpings are passives and containers.
+- **A boss's weapon is a rarer one, more so later** (james: "they should be rarer weapons if coming from the bosses on later layers"): Uncommon or better on layer 1, Rare or better from layer 2 on, at the best grade's odds, so a Legendary is likeliest here on a late layer (`weapons/boss` in `WeaponLoot`). The numbers are **Claude's call**.
+- **Until 0.2.3** it was always a weapon, a passive and a container.
 - **How it comes** (`rooms/level/show/RewardShow`): three seconds after the win, when the title "Passed" has gone, it bursts out of the freed boss, one thing every 9 ticks, flies a high arc and lands on a ring
   5 blocks around it. One player's share lands toward them, a party's on a side each.
 - **How it lies:** glowing, with a big picture of it turning over it, its name in its tier's colour (with the owner's name in a party), under a shaft of light of that
@@ -63,8 +71,12 @@ teleporter". Playtesters did not notice that the boss gave them anything, becaus
 
 Three things float over their stands with name and price, so here you choose what you pay for: a passive, a weapon
 (with ammo if it is a gun) and a second passive, never the same one, at grade 2. The price follows the tier: a weapon 25, 40, 65 or 120, a passive 20, 30, 50 or 100, and more on later layers as chests do ([TIERS.md](TIERS.md) §4). The seed picks them, they
-are the same for everyone, and **each player can buy two of the three** (**Decided**, james, 2026-12-29, as the locals' shop sells one; `Economy.shopMost`). Every stand says so under its price: "Buy 2 of these 3". Prices don't rise.
+are **different for each player** (**Decided**, james, 2026-12-30: "the random shop should be different for each person"), always **one weapon and no more** on a stand, and **each player can buy two of the three** (**Decided**, james, 2026-12-29, as the locals' shop sells one; `Economy.shopMost`). Every stand says so under its price: "Buy 2 of these 3". Prices don't rise.
 A stand empties when nobody in the party can buy it any more.
+- **Each player sees only their own three,** with their own prices; what you bought, or can't buy any more, disappears for you alone. A friend standing beside you sees other things on the same stands.
+- **The same player finds the same things in the same run** (`SiteLoot.stock` with their id), whatever they carry, so a run that is left and continued keeps its shop. So it can offer a weapon you already carry (**Claude's call:** nothing more to save).
+- Food and the locals' shelves are the same for everyone. The shopkeeper points at the seed's own goods, not at yours: **not done.**
+- In code the entities over a stand carry a tag, and nobody else is told about them (`rooms/level/OnlyFor`).
 **The locals of each world run a second shop** with three set shelves, one purchase each: [LOCALS.md](LOCALS.md) §4. In the sums below it counts as one purchase of the average price.
 Who stands behind the counter, the shelf put aside and the theme of the shelves: [SHOPKEEPERS.md](SHOPKEEPERS.md). It opens with the run. The sign on the counter: *Gift shop. Pick two. No returns.*
 
@@ -97,6 +109,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 25 Tokens, about 80 with what the enemies drop: the three small chests beside it. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
 | **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15, 25 and 35 Tokens for a player's first three on a layer, then 100, 300, 900 (COMBAT §2.2a). In a party that plays with Greed the first three are 15, 35 and 55 ([MODIFIERS.md](MODIFIERS.md) §3) |
+| **Shrine of Chance** | As in Risk of Rain 2 (james, 2026-12-30: "a chance on each layer to replace a chest with a shrine of chance from ror2"). In two layers of five it stands where a small chest would, never one of the three by the combat shrine. A try costs 20 Tokens, then 30, 40, 55: 1.4 times as much each time. 45 tries in 100 give nothing; the others a passive at the shop's odds (grade 2). After two items it has nothing left for you. Everyone has their own tries, prices and luck. The numbers are **Claude's call** (`Economy.CHANCE_*`). It is the weapon shrine's reels until it has a model of its own |
 | **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
@@ -118,7 +131,8 @@ The numbers below are Claude's call.
 | Each room cleared | 8 |
 | Each Token stash, down a side route | 15 |
 | **The boss: its bounty** | Whatever is left of the 200 but 10, so at least 35. Paid the moment it falls |
-| The wool | 10. In a branch without a boss, all that is left: at least 45 |
+| The wool | 10. In a branch without a boss, all that is left, at least 45: 150 at the Lighthouse, 137 on Slippery Slope, 123 on Gradient Descent (`Economy.WOOL_NO_BOSS`: the enemies there share only what is left under it) |
+| Coins lying on the way, as on a sled course's ice (`site.lying`) | 1 each. They count towards the 200, with the stashes |
 
 **A branch's boss pays a bounty** (james, 2026-12-30: "figuring out branch boss token drops or rewards", "it should be a big factor including the enemies in a branch"). Until 0.2.2 the end of a branch paid when the
 wool was taken, and a boss gave nothing anybody saw. Now the boss hands over what its branch has left, in gold in the chat with a chime and a burst of sparks: "+93 Tokens: Boss bounty".
@@ -196,7 +210,9 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 - **What the playtests said before this:** in james's own runs of b4 he finished two branches a layer, earned about 480 on layer 1 and 770 on layer 2, spent 135 and 490 of it, mostly on small chests and food, and left the golden chest shut both times (`logs/runs`).
   A handful of runs, all before Tokens stayed behind: too few to balance by, so these numbers are worked out, not measured.
 
-**Supply chests** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
+**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and something to throw or read out: [CHESTS.md](CHESTS.md) §2.
+
+**Since weapons left the chests** the sums above hold as they are: a second weapon chest makes a layer 30 Tokens dearer (all three branches then buy 105% of The Terraces' chests, two 75%), and a Shrine of Chance takes a small chest's 25 away and asks for more than that.
 
 ## Difficulty
 

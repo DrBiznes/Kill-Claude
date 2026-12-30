@@ -134,7 +134,7 @@ final class Places {
         site.mountainShrine("mountain", p.plot().x(), f, p.plot().z(), p.faces());
         // Where it stood before, west of the castle, the three little mountains are still there.
         mountains(s, new Spot(new Plot("old_mountain", Plot.Kind.SHRINE, -46, Sandbox.BEACH + 4, 22, 5, Direction.EAST, new BlockPos(-40, Sandbox.BEACH + 5, 20), Plot.Reach.PLAIN)), 8);
-        Vec3 eye = p.mid(14, 8, 6);
+        Vec3 eye = p.mid(11, 7, -7);
         site.camera("mountain", eye.x, eye.y, eye.z, p.plot().x(), f + 2, p.plot().z());
     }
 

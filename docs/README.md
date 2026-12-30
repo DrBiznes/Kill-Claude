@@ -60,6 +60,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Skies, horizons and weather | [SKIES.md](SKIES.md) |
 | Sound and music | [SOUND.md](SOUND.md) |
 | Inviting friends | [LOBBY.md](LOBBY.md) |
+| Voice chat | [VOICE.md](VOICE.md) |
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | What a player keeps between runs: how to add to it | [dev/PROFILE.md](dev/PROFILE.md) |

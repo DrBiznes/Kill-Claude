@@ -1,5 +1,6 @@
 package com.killclaude.subagent.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.subagent.Herd;
@@ -44,7 +45,7 @@ final class RanchLessonHud {
         int high = PAD + HEAD + rows.stream().mapToInt(lines -> lines.size() * ROW + GAP).sum() + PAD - GAP;
         int x = 6, y = g.guiHeight() / 3 - high / 2;
         Ui.panel(g, x, y, WIDE, high, Ui.EDGE);
-        g.drawString(font, Component.translatable(all ? "killclaude.ranch.lesson.done" : "killclaude.ranch.lesson.title"), x + PAD, y + PAD, Ui.CLAY_LIGHT, false);
+        Ui.fitted(g, font, Fonts.display(Component.translatable(all ? "killclaude.ranch.lesson.done" : "killclaude.ranch.lesson.title")), x + PAD, y + PAD, WIDE - 2 * PAD, 1, Ui.CLAY_LIGHT, false);
         int ty = y + PAD + HEAD;
         boolean next = true;
         for (int i = 0; i < rows.size(); i++) {

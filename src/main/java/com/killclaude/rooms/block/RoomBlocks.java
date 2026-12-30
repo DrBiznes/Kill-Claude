@@ -49,9 +49,16 @@ public final class RoomBlocks {
     public static final DeferredBlock<PullHandleBlock> PULL_HANDLE = BLOCKS.registerBlock("pull_handle", PullHandleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.CHAIN).lightLevel(state -> 9));
 
+    /** What stands under a platform while it is up (ROOM_KIT §5a). {@code physics/PlatformGuard} puts it there and takes it away. */
+    public static final DeferredBlock<GuardBlock> PLATFORM_GUARD = BLOCKS.registerBlock("platform_guard", GuardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
+            .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().noTerrainParticles().isValidSpawn((state, level, pos, type) -> false)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     // What a run's money goes into and comes out of (docs/LOOT.md). The chests are in rooms/chest.
     public static final DeferredBlock<LootBlock> TOKEN_STASH = loot("token_stash", MapColor.GOLD, 7, 2, 10);
     public static final DeferredBlock<LootBlock> COMBAT_SHRINE = shrine("combat_shrine", MapColor.COLOR_RED, ShrineKind.COMBAT);
+    /** The Shrine of Chance. Until it has a model of its own it is the weapon shrine's reels (docs/CHESTS.md §5a). */
+    public static final DeferredBlock<LootBlock> CHANCE_SHRINE = shrine("chance_shrine", MapColor.COLOR_PURPLE, ShrineKind.REELS);
     public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = shrine("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, ShrineKind.MOUNTAIN);
 
     /** Where one of the shop's goods floats: takes the click, draws nothing. */

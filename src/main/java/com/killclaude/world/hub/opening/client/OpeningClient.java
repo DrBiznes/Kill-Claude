@@ -5,25 +5,38 @@ import com.killclaude.world.hub.opening.Opening;
 import com.killclaude.world.hub.opening.Seen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
-/** Shows Claude's letter: before the first game, and again from the playground. Client thread only. */
+/** Shows Claude's message: over the hub before the first pick of a class, and again from the playground. Client thread only. */
 public final class OpeningClient {
     private OpeningClient() {}
 
+    /** Whether it was answered in this game, for whoever hasn't met him yet. */
+    private static boolean read;
+
     public static void init() {
         LessonClient.init();
-        Opening.onLetter = payload -> Minecraft.getInstance().setScreen(new LetterScreen(null, () -> Minecraft.getInstance().setScreen(null)));
+        Opening.onMessage = payload -> Minecraft.getInstance().setScreen(new MessageScreen(() -> Minecraft.getInstance().setScreen(null)));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> read = false);
     }
 
     /**
-     * Before a game is opened from the main menu. Nobody who has met him gets the letter, and nobody who has saved him.
+     * Before the classes, the first time. Nobody who has met him gets the message, and nobody who has saved him.
      *
-     * @param open what the button was going to do; the letter does it when it is answered
+     * @return what to show first, or null
      */
-    public static void before(boolean saved, Runnable open) {
-        Minecraft mc = Minecraft.getInstance();
-        Screen menu = mc.screen;
-        if (Opening.OFF || saved || MyProfile.get(Seen.PART).met()) open.run();
-        else mc.setScreen(new LetterScreen(menu, open));
+    public static @Nullable Screen before(boolean saved) {
+        if (Opening.OFF || saved || read || MyProfile.get(Seen.PART).met()) return null;
+        return new MessageScreen(() -> {
+            read = true;
+            Minecraft.getInstance().setScreen(null);
+        });
+    }
+
+    /** Whether it is up. */
+    public static boolean showing() {
+        return Minecraft.getInstance().screen instanceof MessageScreen;
     }
 }

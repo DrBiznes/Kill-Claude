@@ -22,7 +22,7 @@ The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wi
 | **The well** | Nothing to fight. You stand on sand, hit a wheel and go down with it. At the bottom a second wheel fills the well, and the sand carries you up through the ceiling |
 | **The lower glass** | Three waves. The sand comes, stays four seconds and runs out over 17. Low wheels fill it, high ones empty it. Turrets sit in bays you reach while it is high. A bay is open to the middle: wood only outside the glass (0.2.1: they were shut boxes) |
 | **The figure** | The fight is won and a stone figure falls on the ring over the neck. Turn a high wheel: the sand goes, the figure sticks in the neck, and that opens the way out. **This is what opens the boss** |
-| **The stair** | Outside, round the waist, with flyers and a view of the whole layer. A supply halfway. A fall puts you back on it |
+| **The stair** | Outside, round the waist, with a view of the whole layer. **Nothing to fight** (james, 2026-12-30: "you should just walk right up to the egg timer fight"; flyers came here before). A supply halfway. A fall puts you back on it |
 | **The upper glass** | The last fight, on sand ten blocks deep, with two wheels |
 | **The wool** | On a platform behind the glass, in sight during the whole fight. A line takes you down towards the castle |
 

@@ -347,6 +347,25 @@ public final class Halls {
         });
     }
 
+    /**
+     * A plate like {@link #plate} that is down only while a crate rests on it: when the crate leaves, it comes up half a second
+     * later and its light goes out. Players are too light for it too. What it works is a {@link #heldDoor}.
+     */
+    public static void heldPlate(Site site, Sculpt s, String id, int cx, int feet, int cz) {
+        HeldPlates.plate(site, s, id, cx, feet, cz);
+    }
+
+    /**
+     * Makes a door open while every one of these {@link #heldPlate held plates} is down, and shut again when one comes up. Once
+     * somebody has gone through, it stays open and the plates stay lit for the rest of the run, so nobody is shut in behind it.
+     * Not for a door that a fight locks as well.
+     *
+     * @param onward the way players go through it
+     */
+    public static void heldDoor(Site site, String door, Direction onward, String... plates) {
+        HeldPlates.door(site, door, onward, java.util.List.of(plates));
+    }
+
     /** A button on a wall that puts a room's crates back. */
     public static void reset(Site site, Sculpt s, String prefix, int x, int y, int z, Direction faces) {
         s.set(x - faces.getStepX(), y, z - faces.getStepZ(), s.look.stand);

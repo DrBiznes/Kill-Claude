@@ -21,7 +21,7 @@ No big swing: "you can ride this new turtle along its track anyways". "Maybe a f
 
 - **It is the big chest's place.** The plot `big_chest` is gone. The chest is a reward for the first wool now, not for finding it.
 - **You ride it,** and that is the layer's ride. Four people stand and fight on its back. It is low, so you step off anywhere, and a front flipper is the ramp up.
-- **It hurts nobody.** Whoever is in its way is pushed aside. Waking never buries anyone: players are put on the shell.
+- **It leaves people alone, but for its head** (james, 2026-12-30). You ride by standing on it, and the physics carries you: nobody is put on its shell. Whoever stands right in front of its head as it comes is pushed aside, in a lane 7 wide. Its sides, flippers and the front of its shell to either side of the head are for getting on.
 - **It crawls, it doesn't walk.** No legs to balance, which is what makes it buildable: the shell is one Sable body on a line, as the yacht's deck was. What it adds to a deck on a track is that it is a creature, a place, and an event of the run.
 
 ## 2. The long way round
@@ -45,14 +45,19 @@ A round through the whole north of the sandbox, **about 475 blocks** and under t
 
 ## 3. The seat
 
-Sandboxes have a board across each corner to sit on. This one's north-east corner has one, and nothing but the turtle is meant to reach it.
+Sandboxes have a board across each corner to sit on. This one's north-east corner has one, on a dune piled into the corner, and the turtle is the way up.
+
+**Decided** (james, 2026-12-30, after seeing it in a run): the corner "looks weird like the sand isnt slopping up to it", it must "properly slope up to the corner thing with sand" and not have "nothing beneath it". The rules that made the pit under it are dropped: "ignore the previous rules you can change the area and move stuff".
 
 - **A triangle of the frame's wood,** about 35 along each board, its edge 5 blocks from the turtle's line. Its top is at 77: **6 over the turtle's lane, 17 over the beach, and 5 under the frame's top.** The climb to the frame's top itself would have been twice as long as the corner has room for.
 - **The turtle stops beside it.** From its back it is 0.8 up and about a block across: a small jump.
 - **Up there: The Challenge of the Mountain** (plot `mountain_shrine`, `Reach.DETOUR`), moved from its spot west of the castle. You look down on the whole sandbox and the castle you are about to knock over. It is a pilgrimage now: the first wool, then the ride.
 - **A zipline leads down** from a lifeguard's tower on the seat to behind the castle, at (22, -45).
-- **The boards round that corner are higher,** 30 over the beach, so nobody walks the frame's top and drops on.
-- **Can a move get up from the lane?** A double jump is about 2.75 blocks, and the level's own reach check finds no way. A Wall Kick or a weapon's vault on top of it might. Nobody has tried. A hard trick that works would be welcome, not a fault.
+- **It lies on sand** (`Seat.dune`). The whole corner is one dune, piled against both boards of the frame and running out towards the castle at about one in two. Its sand is three under the board's top all round.
+- **The turtle's lane is a level cut across that dune.** Under the board's edge the lane's sand goes on for ten blocks, because the flippers pass there: a shadow under a thick plank, with the dune behind it.
+- **Where the way climbs,** the land beside it falls away at one in three for up to 44 blocks, a long dune's back and not a bank (`TurtleWay.ground`).
+- **The frame's boards are the same height all round.** Whoever gets onto the frame's top may walk round and drop on.
+- **Can a move get up?** Not a jump or two: the board's face is three blocks, and the level's own reach check finds no way. A Wall Kick or a weapon's vault does it. That is meant: the movement item comes out of the big chest, which the turtle brings.
 - **It bends a rule** (ROOM_KIT §4f): "nothing depends on a ride that can't be reached another way, unless it runs by itself as the chairlift does". The turtle runs by itself.
 - **The shrine's old spot** keeps its three sand mountains as scenery, and the zipline from the rim there down to the west canyon door (PLACES §3) is where it was.
 - `Seat` builds it. `Turtle.brushes` checks the turtle's real blocks against it, leaning and hopping: the head passes with about half a block to spare.
@@ -92,8 +97,9 @@ All through `ZipLine.build` (ROOM_KIT §4f). **Improving the lines waits** for j
 1. **Done:** the playground page. james rode it.
 2. **Done:** the turtle in the layer: waking on the first wool, the chest, saving, the finale. The yacht and its crates out.
 3. **Done, roughly:** the land: the long way round, the track, the seat and its shrine, the line down.
-4. **Next, after james has ridden it:** the look. The climb reads as paving, the seat as a thin shelf with a spindly tower, the raised boards as a block on the frame, and the hill is still stepped.
-5. The other lines of §4.
+4. **Done** (2026-12-30, for 0.2.3): the corner. A dune under the seat and round it, long backs beside the climb, the raised boards gone, a tower on four legs.
+5. **Next:** the track still reads as paving where its half steps are slabs, and the hill is still stepped.
+6. The other lines of §4.
 
 ## 8. Checked, and not
 
@@ -102,5 +108,5 @@ whole way is clear and no steeper than one in ten; its real blocks never touch t
 
 **james rode it** in the playground at the first speed, 4.3 blocks a second on average and 8 at most, and asked for more. It goes 5.5 and 10 now.
 
-**Not checked:** a person or a game client on it in a run. The climb with someone on its back: nobody has ridden a slope. The jump onto the seat, the line down, the chest and its mark as a player sees them. Four players. The map with The Buried Pyramid on the wide spot, where the
+**Not checked:** a person or a game client on it since 0.2.3, where it pushes only from in front of its head and puts nobody on its shell: getting on from the front to either side of the head, and being on the hill as it wakes, have only the physics now. A person or a game client on it in a run. The climb with someone on its back: nobody has ridden a slope. The jump onto the seat, the line down, the chest and its mark as a player sees them. Four players. The map with The Buried Pyramid on the wide spot, where the
 way passes 12.6 blocks from the spot's edge. The robots for a whole run (`RunSelfTest`, `TurtleRunRobot`) were rewritten and not run.

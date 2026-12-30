@@ -39,10 +39,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Hourglass, a branch that stands on The Sandbox's tall spot (docs/layers/sandbox/BRANCHES.md §1): the floor runs out. Everything is
  * round one axis, bottom to top: a well in the foot where the sand carries you, the lower glass where it runs out in the middle of a
- * fight, a stair round the outside past the waist, and the upper glass with the boss. What happens in it is {@link HourglassSand}'s.
+ * fight, a stair round the outside past the waist with nothing to fight, and the upper glass with the boss. What happens in it is {@link HourglassSand}'s.
  */
 public final class Hourglass {
-    public static final String ID = "hourglass", LOWER = "hourglass_low", STAIR = "hourglass_stair", UPPER = "hourglass_top";
+    public static final String ID = "hourglass", LOWER = "hourglass_low", UPPER = "hourglass_top";
 
     /** Feet: the bottom of the well, its gallery, the lower glass empty and full, the landing at the waist, the upper glass empty and full. */
     static final int WELL = 50, GALLERY = 67, LOW = 75, LOW_FULL = 84, WAIST = 98, TOP = 102, TOP_FULL = 112;
@@ -310,21 +310,6 @@ public final class Hourglass {
         site.supply("hourglass_waist", rest.getX(), WAIST, rest.getZ(), Direction.SOUTH);
         BlockPos hint = around(middle + 0.2, 16.6, WAIST);
         s.text(hint.getX(), WAIST, hint.getZ(), "killclaude.sign.sand_ring", 3);
-        List<Site.Spawn> flyers = new ArrayList<>();
-        for (double deg : new double[] {30, 70, 110, 150}) {
-            BlockPos p = around(Math.toRadians(deg), 28, WAIST + 2);
-            flyers.add(air(p.getX(), p.getY(), p.getZ()));
-        }
-        BlockPos from = around(Math.toRadians(55), 19, 0);
-        flyers.add(ground(from.getX(), standing(from), from.getZ()));
-        site.fights.add(new Site.Fight(STAIR, box(from.getX() - 4, LOW_FULL + 2, from.getZ() - 4, from.getX() + 4, LOW_FULL + 9, from.getZ() + 4), List.of(), List.of(), flyers, 7, 2, false, null, null)
-                .wave(Asks.many(Tag.FLYING)).wave(Asks.many(Tag.FLYING)));
-    }
-
-    /** The feet height of the stair at a column. */
-    private int standing(BlockPos at) {
-        for (int y = TOP_FULL; y >= LOW_FULL; y--) if (!s.v.isAir(at.getX(), y - 1, at.getZ()) && s.v.isAir(at.getX(), y, at.getZ())) return y;
-        throw new IllegalStateException("The stair does not pass " + at);
     }
 
     private BlockPos around(double angle, double r, int y) {

@@ -118,7 +118,7 @@ public final class Workshop {
         garden = world.bone("garden").parts;
         for (int i = 0; i < garden.size(); i++) garden.get(i).shown = i < (won ? PLANTED_AFTER : PLANTED);
 
-        claude = new Figure(KcIds.id("textures/entity/claude/host.png"), false, 0.94f);
+        claude = new Figure(KcIds.id("textures/entity/claude/host.png"), false, 0.94f).eyes();
         claude.all.at(-27, 0, 8).turn.y = -0.62f;
         room.add(claude.all);
         Part hand = claude.rightArm.add(Part.group()).at(0, -11, -3);
@@ -323,6 +323,7 @@ public final class Workshop {
         claude.leftArm.turn.x = toward(claude.leftArm.turn.x, wave ? 2.7f : 0.42f, ease);
         claude.leftArm.turn.z = wave && !calm ? -0.25f + Mth.sin(time * 11) * 0.22f : 0;
         claude.all.at.y = calm ? 0 : Mth.sin(time * 1.6f) * 0.12f;
+        if (!calm) claude.blink(time);
 
         visitors(dt);
         puffs.removeIf(puff -> {

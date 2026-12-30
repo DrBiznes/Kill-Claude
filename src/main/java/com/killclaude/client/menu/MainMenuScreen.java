@@ -3,6 +3,7 @@ package com.killclaude.client.menu;
 import com.killclaude.KcIds;
 import com.killclaude.changelog.client.ChangelogScreen;
 import com.killclaude.changelog.client.News;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.menu.workshop.Workshop;
 import com.killclaude.credits.client.CreditsScreen;
@@ -309,7 +310,7 @@ public final class MainMenuScreen extends TitleScreen {
     private void front(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         dark(g);
         if (!awake) {
-            Component text = Component.translatable("killclaude.menu.wake");
+            Component text = Fonts.display(Component.translatable("killclaude.menu.wake"));
             g.pose().pushPose();
             g.pose().translate(LEFT + LOGO_W / 2f - font.width(text), top + 128, 0);
             g.pose().scale(2, 2, 1);
@@ -324,11 +325,11 @@ public final class MainMenuScreen extends TitleScreen {
         int noteX = LEFT + ROOMS_X + 101, noteY = y + ROOMS_Y + 152;
         String version = "Kill Claude " + News.version();
         g.fill(noteX - 1, noteY - 4, noteX, noteY + 23, FloorPlan.SOFT);
-        g.drawString(font, version, noteX + 5, noteY, FloorPlan.LINE, false);
+        g.drawString(font, Fonts.small(version), noteX + 5, noteY - 1, FloorPlan.LINE, false);
         // The name of the small button you point at is written here, where it covers no room.
         Component tool = null;
         for (GuiEventListener one : children()) if (one instanceof FloorPlan.Tool button && button.lit()) tool = button.getMessage();
-        if (tool == null) g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
+        if (tool == null) g.drawString(font, Fonts.small(Component.translatable("killclaude.menu.drawn_by")), noteX + 5, noteY + 11, FloorPlan.SOFT, false);
         else g.drawString(font, Ui.fit(font, tool.getString(), LEFT + SHEET_W - 4 - noteX - 5), noteX + 5, noteY + 12, Ui.IVORY, false);
 
         if (finePrint(g)) {
@@ -349,7 +350,7 @@ public final class MainMenuScreen extends TitleScreen {
         int scale = (int) minecraft.getWindow().getGuiScale(), under = sheetY() + SHEET_H + 6;
         for (int pixels = scale; pixels >= 1; pixels--) {
             float size = pixels / (float) scale;
-            List<FormattedCharSequence> lines = font.split(Component.translatable("killclaude.menu.legal"), (int) (SHEET_W / size));
+            List<FormattedCharSequence> lines = font.split(Fonts.small(Component.translatable("killclaude.menu.legal")), (int) (SHEET_W / size));
             if (under + lines.size() * 10 * size > height) continue;
             g.pose().pushPose();
             g.pose().translate(LEFT, under, 0);
@@ -363,7 +364,7 @@ public final class MainMenuScreen extends TitleScreen {
 
     /** At the bottom right. A small window has no room for it under or beside the plan, and shows it only before the lamp is on. */
     private void legal(GuiGraphics g, int from, int most) {
-        List<FormattedCharSequence> lines = font.split(Component.translatable("killclaude.menu.legal"), Math.min(400, width - from - 6));
+        List<FormattedCharSequence> lines = font.split(Fonts.small(Component.translatable("killclaude.menu.legal")), Math.min(400, width - from - 6));
         if (lines.size() > most) return;
         for (int i = 0; i < lines.size(); i++) {
             FormattedCharSequence text = lines.get(i);
@@ -375,7 +376,7 @@ public final class MainMenuScreen extends TitleScreen {
         if (said == null) return;
         // Never over the plan: in a narrow window it has more and shorter lines.
         int from = LEFT + SHEET_W + 6;
-        List<FormattedCharSequence> lines = font.split(said, Mth.clamp(width - 4 - from - 9, 40, BUBBLE));
+        List<FormattedCharSequence> lines = font.split(Fonts.voice(said), Mth.clamp(width - 4 - from - 9, 40, BUBBLE));
         int w = lines.stream().mapToInt(font::width).max().orElse(0) + 9, h = lines.size() * 10 + 7;
         float[] mouth = workshop.mouth();
         int x = Math.max(from, Math.min(Math.round(mouth[0] * width - w / 2f), width - 4 - w)), y = Math.max(FMLEnvironment.production ? 4 : 50, Math.round(mouth[1] * height) - h);

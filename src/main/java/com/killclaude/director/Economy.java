@@ -50,6 +50,21 @@ public final class Economy {
     public static final int BEST = 2;
     /** Of the other chests. What is left is small, and that is three in four: nine of twelve, with one large, one weapon and one medical chest. */
     public static final double LARGE_SHARE = 1 / 12.0, WEAPON_SHARE = 1 / 12.0, MEDICAL_SHARE = 0.1;
+    /** How often a second weapon chest takes the place of a small one. Never a third: a layer is for collecting items (james, 2026-12-30). */
+    public static final double SECOND_WEAPON_CHEST = 0.35;
+    /**
+     * The Shrine of Chance, as in Risk of Rain 2 (james, 2026-12-30): how often a layer has one in place of a small chest, what a
+     * player's first try costs, how much dearer each further one is, out of 100 how often a try gives nothing, and after how many
+     * items it has nothing left for that player.
+     */
+    public static final double CHANCE_SHRINE = 0.4, CHANCE_DEARER = 1.4;
+    public static final int CHANCE_PRICE = 20, CHANCE_MISS = 45, CHANCE_WINS = 2;
+
+    /** What this player's next try at a Shrine of Chance costs, after so many. */
+    public static int chancePrice(int tries, int layer) {
+        return price((int) Math.round(CHANCE_PRICE * Math.pow(CHANCE_DEARER, tries)), layer);
+    }
+
     /** How often the large one in the open is golden, on a map whose secrets hold the golden chest. */
     public static final double GOLDEN_IN_THE_OPEN = 0.05;
     /** This many small chests always stand at the open spots nearest the combat shrine. */
@@ -116,6 +131,9 @@ public final class Economy {
     /** The most the live director may put up for one player in a layer, in bets and deals (ai/Purse). Not in the sums: it is his to give. */
     public static final int DIRECTOR_MOST = 70;
 
+    /** What the wool of a branch without a boss pays, where the way there leaves that much: three quarters of the branch. */
+    public static final int WOOL_NO_BOSS = 150;
+
     /** All a finished branch pays each player, whatever it is made of: rooms, stashes, coins, and the wool with whatever is left of it. */
     public static final int BRANCH_PAY = 200;
 
@@ -123,22 +141,31 @@ public final class Economy {
     public static final int COINS_PER_THREAT = 4;
 
     /** What a branch pays, on layer 1. {@code threat} is what its ordinary fights ask for together. */
-    private record Branch(int threat, int rooms, int stashes) {
+    private record Branch(int threat, int rooms, int stashes, int lying, boolean boss) {
         /** @param building the one it is, if it stands in a main area */
         static Branch of(Site site, @Nullable Site.Building building) {
             List<Site.Fight> fights = site.fights.stream().filter(f -> building == null || inside(building, f)).toList();
             // A stash in the main area belongs to nobody's branch.
             int stashes = building != null ? 0 : (int) site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count();
-            return new Branch(fights.stream().filter(f -> !site.bosses.containsKey(f.id())).mapToInt(Site.Fight::budget).sum(), fights.size(), stashes);
+            return new Branch(fights.stream().filter(f -> !site.bosses.containsKey(f.id())).mapToInt(Site.Fight::budget).sum(), fights.size(), stashes, building != null ? 0 : site.lying,
+                    fights.stream().anyMatch(f -> site.bosses.containsKey(f.id())));
         }
 
-        /** In coins. A branch that is all fighting reaches the limit, and each of its enemies pays less. */
+        /** Rooms, stashes and what lies about. */
+        private double onTheWay() {
+            return rooms * ROOM_PAY + stashes * STASH_PAY + lying;
+        }
+
+        /**
+         * In coins. A branch that is all fighting reaches the limit, and each of its enemies pays less. Where no boss is the big moment
+         * at the end, the wool is: the enemies there share what the way leaves of {@link #BRANCH_PAY} less {@link #WOOL_NO_BOSS}.
+         */
         double coins() {
-            return Math.min(COINS_PER_THREAT * threat, Math.max(0, BRANCH_PAY - WOOL_PAY - rooms * ROOM_PAY - stashes * STASH_PAY));
+            return Math.min(COINS_PER_THREAT * threat, Math.max(0, BRANCH_PAY - (boss ? WOOL_PAY : WOOL_NO_BOSS) - onTheWay()));
         }
 
         double wool() {
-            return Math.max(WOOL_PAY, BRANCH_PAY - rooms * ROOM_PAY - stashes * STASH_PAY - coins());
+            return Math.max(WOOL_PAY, BRANCH_PAY - onTheWay() - coins());
         }
     }
 
@@ -165,7 +192,10 @@ public final class Economy {
         return (int) Math.round(more(coins, layer));
     }
 
-    /** What taking the wool of this branch pays: whatever its rooms, stashes and enemies leave of {@link #BRANCH_PAY}, and never less than {@link #WOOL_PAY}. */
+    /**
+     * What taking the wool of this branch pays: whatever its rooms, stashes and enemies leave of {@link #BRANCH_PAY}, and never less than
+     * {@link #WOOL_PAY}. With no boss that is {@link #WOOL_NO_BOSS} or close to it (james, 2026-12-30).
+     */
     public static int wool(Site site, String wing, int layer) {
         // A branch won out on the land, as a race is, has no rooms and no enemies: its wool is all it pays.
         if (main(site) && !site.buildings.containsKey(wing)) return (int) Math.round(more(BRANCH_PAY, layer));

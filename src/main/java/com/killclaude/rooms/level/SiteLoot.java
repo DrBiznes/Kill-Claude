@@ -71,7 +71,10 @@ public final class SiteLoot implements SavePart {
     /** A held button clicks again every four ticks. It should buy one meal and not five. */
     private static final int HOLD_TICKS = 7;
 
-    /** Something in the shop and its price. The same for everyone; each player can buy it once, or a meal as often as they like. */
+    /**
+     * Something in the shop and its price. Each player can buy it once, or a meal as often as they like. Food and the locals' shelves
+     * are the same for everyone; what the seed puts on the shop's own stands is different for each player ({@link #mine}).
+     */
     public record Offer(Site.Goods goods, ItemStack stack, int price) {}
 
     @NotSaved("made again from the seed")
@@ -84,8 +87,16 @@ public final class SiteLoot implements SavePart {
     private final Map<BlockPos, Site.Supply> stashes = new HashMap<>();
     @NotSaved("made again from the seed")
     private Map<Site.ChestSpot, ChestKind> dealt = Map.of();
+    /** The chest spot that holds a Shrine of Chance this run, or null. */
+    @NotSaved("made again from the seed")
+    private Site.@Nullable ChestSpot chance;
     @NotSaved("made again from the seed")
     private Map<BlockPos, Offer> offers = Map.of();
+    /** What the shop's own stands hold for each player, and which of them that player has been shown. */
+    @NotSaved("made again from the seed and who it is")
+    private final Map<UUID, Map<BlockPos, Offer>> own = new HashMap<>();
+    @NotSaved("put up again when they come")
+    private final Set<String> shown = new HashSet<>();
     @NotSaved("made again from the seed")
     private final ShopStaff staff;
     @NotSaved("made again from the seed")
@@ -99,6 +110,8 @@ public final class SiteLoot implements SavePart {
     // Kinds of facts here: who has opened a chest spot, bought at a shelf or emptied a supply spot, and the shrines used up.
     static final String CHEST = "loot_chest", SUPPLY = "supply";
     private static final String GOODS = "goods", SHRINE = "shrine";
+    /** A player's tries at the Shrine of Chance and what they won there, each under the spot's id and its number. */
+    private static final String CHANCE = "chance", TRY = "#try", WIN = "#win";
     /** When each player last clicked on a meal. */
     @NotSaved("a second long")
     private final Map<UUID, Integer> ordered = new HashMap<>();
@@ -119,6 +132,15 @@ public final class SiteLoot implements SavePart {
 
     /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
     public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan, int layer) {
+        return stock(site, seed, plan, layer, null);
+    }
+
+    /**
+     * @param whose the player whose stands these are, or null for nobody's. Only the seed's stands differ: the same player finds the
+     *              same things in the same run, whatever they carry, so a run that is left and continued keeps its shop
+     */
+    public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan, int layer, @Nullable UUID whose) {
+        long theirs = whose == null ? 0 : HashCommon.mix(whose.getLeastSignificantBits() ^ whose.getMostSignificantBits());
         Map<BlockPos, Offer> out = new LinkedHashMap<>();
         for (Site.Goods goods : site.goods) {
             if (goods.meal() != null) {
@@ -133,7 +155,7 @@ public final class SiteLoot implements SavePart {
             // Nobody in particular: the shelves must not depend on what one player carries.
             // At this layer's odds, whichever layer the run is in while it asks.
             List<ItemStack> shelves = out.values().stream().map(Offer::stack).toList();
-            ItemStack stack = com.killclaude.director.LootOdds.onLayer(layer, () -> plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L, shelves));
+            ItemStack stack = com.killclaude.director.LootOdds.onLayer(layer, () -> plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L ^ theirs, shelves));
             if (stack.isEmpty()) continue;
             int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack), layer);
             out.put(goods.pos(), new Offer(goods, stack, price));
@@ -141,8 +163,15 @@ public final class SiteLoot implements SavePart {
         return out;
     }
 
+    /** Every stand. What the shop's own hold here is nobody's: ask {@link #mine} for a player's. */
     public Map<BlockPos, Offer> offers() {
         return offers;
+    }
+
+    /** What this stand holds for this player: their own thing on one of the shop's stands (james, 2026-12-30), and what everyone gets anywhere else. */
+    public Offer mine(ServerPlayer player, Offer offer) {
+        if (!gift(offer.goods())) return offer;
+        return own.computeIfAbsent(player.getUUID(), id -> stock(live.site, live.run.seed(), plan, live.run.layer(), id)).getOrDefault(offer.goods().pos(), offer);
     }
 
     /** How many chests and shrines a Site Map shows at once: the nearest. */
@@ -216,7 +245,15 @@ public final class SiteLoot implements SavePart {
     }
 
     void setup() {
-        dealt = ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen());
+        dealt = new LinkedHashMap<>(ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen()));
+        chance = ChestDeal.chance(live.site, live.run.seed(), dealt);
+        if (chance != null) {
+            dealt.remove(chance);
+            place(chance.pos(), RoomBlocks.CHANCE_SHRINE.get(), chance.facing());
+            ShrineModule.PART.get().around(ShrineKind.REELS, chance.facing(), chance.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
+            sign(chance.pos(), Component.translatable("killclaude.loot.chance").append("\n")
+                    .append(Component.translatable("killclaude.loot.chance.price", Economy.chancePrice(0, live.run.layer())).withStyle(s -> s.withColor(0xC9BFAE))), 0xC79BFF, 2.6);
+        }
         dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null && !live.site.bigChestComes) {
@@ -247,9 +284,36 @@ public final class SiteLoot implements SavePart {
         offers = stock(live.site, live.run.seed(), plan, live.run.layer());
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
+            // The shop's own stands show each player their own thing, once they are here.
+            if (gift(offer.goods())) return;
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
-            price(pos, offer, null);
+            price(signId(pos), pos, offer, null);
         });
+    }
+
+    /** Puts up what the shop has for each player, for their eyes only, where it can be put up by now. */
+    private void showOwn() {
+        for (ServerPlayer player : live.run.party()) {
+            for (Offer shared : offers.values()) {
+                if (!gift(shared.goods()) || had(shared, player)) continue;
+                BlockPos pos = shared.goods().pos();
+                String id = signId(pos, player);
+                if (shown.contains(id) || !live.level.isPositionEntityTicking(live.site.world(pos))) continue;
+                shown.add(id);
+                Offer offer = mine(player, shared);
+                String only = OnlyFor.tag(player.getUUID());
+                live.show(id, offer.stack(), Vec3.atCenterOf(pos));
+                price(id, pos, offer, shared.goods().id().equals(plan.aside()) && player.getUUID().equals(asideFor) ? player.getDisplayName() : null);
+                for (net.minecraft.world.entity.Entity entity : live.level.getAllEntities()) {
+                    if (entity != null && (entity.getTags().contains("kc_show_" + id) || entity.getTags().contains("kc_label_" + id))) entity.addTag(only);
+                }
+            }
+        }
+    }
+
+    /** Takes down what this player can't buy any more. */
+    private void hideOwn(ServerPlayer player) {
+        for (Offer shared : offers.values()) if (gift(shared.goods()) && had(shared, player)) live.hide(signId(shared.goods().pos(), player));
     }
 
     /** What everyone here already had looks used: for a party that has just come back. */
@@ -286,7 +350,7 @@ public final class SiteLoot implements SavePart {
     }
 
     /** @param whose the player it was put aside for, or null */
-    private void price(BlockPos pos, Offer offer, Component whose) {
+    private void price(String id, BlockPos pos, Offer offer, @Nullable Component whose) {
         int count = offer.stack().getCount();
         Tier tier = ItemTiers.of(offer.stack());
         // The label has one colour, so the name brings its own.
@@ -295,13 +359,14 @@ public final class SiteLoot implements SavePart {
         if (whose != null) text.append("\n").append(Component.translatable("killclaude.loot.aside", whose));
         // On every stand, so that it is read before the first is bought (james, 2026-12-29).
         if (gift(offer.goods()) && Economy.shopMost(gifts()) < gifts()) text.append("\n").append(Component.translatable("killclaude.loot.shop.most", Economy.shopMost(gifts()), gifts()).withStyle(s -> s.withColor(0xC9BFAE)));
-        sign(pos, text, 0xFFD98A);
+        live.label(id, text, 0xFFD98A, Vec3.atBottomCenterOf(pos).add(0, 1.35, 0));
     }
 
     /** Once a second while somebody is in the main area. */
     void tick() {
         live.chests().look();
         if (asideFor == null) putAside();
+        showOwn();
         staff.tick(plan, asideFor);
         locals.tick();
     }
@@ -312,13 +377,8 @@ public final class SiteLoot implements SavePart {
         if (party.isEmpty()) return;
         ServerPlayer whose = party.stream().filter(p -> p.getUUID().equals(plan.asideFor())).findFirst()
                 .orElseGet(() -> party.get((int) Math.floorMod(HashCommon.mix(live.run.seed()), (long) party.size())));
+        // Their stand says so when it is put up, which is after this.
         asideFor = whose.getUUID();
-        offers.forEach((pos, offer) -> {
-            if (!offer.goods().id().equals(plan.aside())) return;
-            live.hide(signId(pos));
-            live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
-            price(pos, offer, whose.getDisplayName());
-        });
     }
 
     void end() {
@@ -384,6 +444,11 @@ public final class SiteLoot implements SavePart {
         live.label(signId(pos), text, color, Vec3.atBottomCenterOf(pos).add(0, up, 0));
     }
 
+    /** Of what only this player sees on a stand. */
+    private static String signId(BlockPos pos, ServerPlayer player) {
+        return signId(pos) + "_" + player.getStringUUID();
+    }
+
     private static String signId(BlockPos pos) {
         return "loot_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
     }
@@ -403,12 +468,14 @@ public final class SiteLoot implements SavePart {
         Site.Shrine shrine = shrines.get(clicked.is(ShrineModule.PART) ? ShrinePart.middle(clicked, local) : local);
         Site.Supply supply = stashes.get(local);
         Offer offer = offers.get(local);
-        if (chest == null && shrine == null && supply == null && offer == null) return false;
+        boolean gamble = chance != null && chance.pos().equals(clicked.is(ShrineModule.PART) ? ShrinePart.middle(clicked, local) : local);
+        if (chest == null && shrine == null && supply == null && offer == null && !gamble) return false;
         if (player.isSpectator()) return true;
-        if (chest != null) chests.use(player, chest);
+        if (gamble) gamble(player);
+        else if (chest != null) chests.use(player, chest);
         else if (shrine != null) pray(player, shrine);
         else if (supply != null) take(player, supply);
-        else buy(player, offer);
+        else buy(player, mine(player, offer));
         return true;
     }
 
@@ -466,6 +533,7 @@ public final class SiteLoot implements SavePart {
         live.facts().mark(GOODS, offer.goods().id(), player);
         ammo.forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
+        hideOwn(player);
         finishIfAllHad(offer);
         return true;
     }
@@ -525,6 +593,49 @@ public final class SiteLoot implements SavePart {
                 });
         live.begin(fight, live.playersHere());
         use(shrine.pos());
+    }
+
+    /** How many of these a player has at the Shrine of Chance: tries or wins. They are counted up, so the first one missing is the count. */
+    private int count(ServerPlayer player, String what) {
+        int n = 0;
+        while (live.facts().has(CHANCE, chance.id() + what + n, player)) n++;
+        return n;
+    }
+
+    /**
+     * One try at the Shrine of Chance (docs/LOOT.md, "Shrines"): each player has their own tries, prices and luck there. Often
+     * nothing comes of it, each try costs more, and after {@link Economy#CHANCE_WINS} items it is done for that player.
+     */
+    private void gamble(ServerPlayer player) {
+        int tries = count(player, TRY), wins = count(player, WIN);
+        if (wins >= Economy.CHANCE_WINS) {
+            refuse(player, Component.translatable("killclaude.loot.chance.done"));
+            return;
+        }
+        int price = Economy.chancePrice(tries, live.run.layer());
+        if (!Tokens.spend(player, price)) {
+            refuse(player, Component.translatable("killclaude.loot.poor", price, Tokens.balance(player)));
+            return;
+        }
+        // Written down before anything is shown, as a chest does.
+        live.facts().mark(CHANCE, chance.id() + TRY + tries, player);
+        BlockPos pos = chance.pos();
+        if (live.level.getBlockEntity(live.site.world(pos)) instanceof com.killclaude.rooms.shrine.ShrineBlockEntity reels) reels.triggerAnim(com.killclaude.rooms.shrine.ShrineBlockEntity.MOVES, com.killclaude.rooms.shrine.ShrineBlockEntity.PULL);
+        long seed = HashCommon.mix(live.run.seed() ^ (live.site.id + chance.id()).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits()) + tries;
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(HashCommon.mix(seed));
+        ItemStack won = random.nextInt(100) < Economy.CHANCE_MISS ? ItemStack.EMPTY
+                : com.killclaude.director.LootOdds.onLayer(live.run.layer(), () -> com.killclaude.director.LootRolls.one(player, com.killclaude.director.LootRolls.Kind.ITEM, 2, seed));
+        int next = Economy.chancePrice(tries + 1, live.run.layer());
+        if (won.isEmpty()) {
+            live.sound(pos, SoundEvents.DISPENSER_FAIL, 0.8f, 0.7f);
+            player.displayClientMessage(Component.translatable("killclaude.loot.chance.miss", next).withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        live.facts().mark(CHANCE, chance.id() + WIN + wins, player);
+        toss(player, pos, won);
+        live.sound(pos, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.3f);
+        live.run.tellGot(player, RunEvent.Source.SHRINE, chance.id(), price, List.of(won));
+        player.displayClientMessage(wins + 1 >= Economy.CHANCE_WINS ? Component.translatable("killclaude.loot.chance.done") : Component.translatable("killclaude.loot.chance.win", next), true);
     }
 
     private void take(ServerPlayer player, Site.Supply supply) {

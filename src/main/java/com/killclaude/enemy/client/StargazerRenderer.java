@@ -19,6 +19,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * The Stargazer, and what the Hookshot can do to it right now: a teal ring round the part to hook while it can be hooked from
@@ -80,18 +81,45 @@ public class StargazerRenderer extends BossRenderer<StargazerEntity> {
 
     /** Where to stand for the handle on its back: a fan on the floor that turns with it. */
     private void floor(StargazerEntity boss, float time, PoseStack pose, MultiBufferSource buffers) {
+        int alpha = (int) (95 + 45 * Mth.sin(time * 0.2f));
+        VertexConsumer out = buffers.getBuffer(KcRenderTypes.FLOOR);
+        if (boss.slabs() > 0) {
+            slabs(boss, alpha, pose, out);
+            return;
+        }
         Vec3 from = boss.position();
         BlockHitResult hit = boss.level().clip(new ClipContext(from, from.add(0, -16, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, boss));
         if (hit.getType() == HitResult.Type.MISS) return;
         float y = (float) (SableBridge.toWorld(boss.level(), hit.getLocation()).y - from.y) + 0.04f;
         float back = (boss.getYRot() - 90) * Mth.DEG_TO_RAD, half = 60 * Mth.DEG_TO_RAD;
-        int alpha = (int) (95 + 45 * Mth.sin(time * 0.2f));
-        VertexConsumer out = buffers.getBuffer(KcRenderTypes.FLOOR);
         for (int i = 0; i < SEGMENTS; i++) {
             float a0 = back - half + 2 * half * i / SEGMENTS, a1 = back - half + 2 * half * (i + 1) / SEGMENTS;
             float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
             KcRenderTypes.quad(out, pose.last(), c0 * 3, y, s0 * 3, c0 * 7, y, s0 * 7, c1 * 7, y, s1 * 7, c1 * 3, y, s1 * 3, R, G, B, alpha);
             KcRenderTypes.quad(out, pose.last(), c0 * 6.8f, y + 0.01f, s0 * 6.8f, c0 * 7, y + 0.01f, s0 * 7, c1 * 7, y + 0.01f, s1 * 7, c1 * 6.8f, y + 0.01f, s1 * 6.8f, R, G, B, 255);
+        }
+    }
+
+    /** On a floor of slabs: the parts of the slabs that are there from which the handle can be hooked. */
+    private void slabs(StargazerEntity boss, int alpha, PoseStack pose, VertexConsumer out) {
+        Vec3 centre = boss.floorCentre().subtract(boss.position());
+        Vector3f shape = boss.slabShape();
+        float y = (float) centre.y + 0.04f, half = shape.z * Mth.DEG_TO_RAD;
+        int across = 10, along = 8;
+        for (int slab = 0; slab < boss.slabs(); slab++) {
+            if (!boss.isUp(slab)) continue;
+            float middle = (boss.slabYaw(slab) + 90) * Mth.DEG_TO_RAD;
+            for (int i = 0; i < across; i++) {
+                float a0 = middle - half + 2 * half * i / across, a1 = middle - half + 2 * half * (i + 1) / across;
+                float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+                for (int j = 0; j < along; j++) {
+                    float r0 = Mth.lerp(j / (float) along, shape.x, shape.y), r1 = Mth.lerp((j + 1) / (float) along, shape.x, shape.y), r = (r0 + r1) / 2, a = (a0 + a1) / 2;
+                    Vec3 spot = boss.floorCentre().add(Mth.cos(a) * r, 0, Mth.sin(a) * r);
+                    if (!boss.wellPlaced(spot, true)) continue;
+                    float x = (float) centre.x, z = (float) centre.z;
+                    KcRenderTypes.quad(out, pose.last(), x + c0 * r0, y, z + s0 * r0, x + c0 * r1, y, z + s0 * r1, x + c1 * r1, y, z + s1 * r1, x + c1 * r0, y, z + s1 * r0, R, G, B, alpha);
+                }
+            }
         }
     }
 

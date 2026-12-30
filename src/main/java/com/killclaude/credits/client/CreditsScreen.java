@@ -2,6 +2,7 @@ package com.killclaude.credits.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.credits.Roll;
 import com.killclaude.sound.client.GameMusic;
@@ -106,23 +107,23 @@ public final class CreditsScreen extends Screen {
                 case Roll.Gap gap -> y += ROW;
                 case Roll.Heading heading -> {
                     y += ROW;
-                    y = text(heading.text(), y, 0, wide, Ui.CLAY) + 4;
+                    y = text(Fonts.display(heading.text()), y, 0, wide, Ui.CLAY) + 4;
                 }
-                case Roll.Note note -> y = text(note.text(), y, 0, wide, Ui.OAT);
+                case Roll.Note note -> y = text(Component.literal(note.text()), y, 0, wide, Ui.OAT);
                 case Roll.Job job -> {
-                    int left = text(job.role(), y, -1, half, Ui.OAT_DARK), right = y;
-                    for (String name : job.names()) right = text(name, right, 1, half, Roll.isClaude(name) ? Ui.CLAY_LIGHT : Ui.IVORY);
+                    int left = text(Fonts.small(job.role()), y, -1, half, Ui.OAT_DARK), right = y;
+                    for (String name : job.names()) right = text(Component.literal(name), right, 1, half, Roll.isClaude(name) ? Ui.CLAY_LIGHT : Ui.IVORY);
                     y = Math.max(left, right) + 3;
                 }
             }
         }
-        y = text(Component.translatable("killclaude.menu.legal").getString(), y + 2 * ROW, 0, wide, Ui.PLATE);
+        y = text(Fonts.small(Component.translatable("killclaude.menu.legal")), y + 2 * ROW, 0, wide, Ui.PLATE);
         tall = y;
     }
 
     /** @return where the next line goes */
-    private int text(String text, int y, int side, int wide, int colour) {
-        for (FormattedCharSequence line : font.split(Component.literal(text), wide)) {
+    private int text(Component text, int y, int side, int wide, int colour) {
+        for (FormattedCharSequence line : font.split(text, wide)) {
             drawn.add(new Drawn(line, y, side, colour));
             y += ROW;
         }
@@ -190,8 +191,8 @@ public final class CreditsScreen extends Screen {
         if (at < cards()) card(g, at - FADE);
         else names(g, (at - cards()) * SPEED);
         renderables.forEach(r -> r.render(g, mouseX, mouseY, partialTick));
-        Component hint = Component.translatable("killclaude.credits.hurry");
-        g.drawString(font, hint, width - 72 - font.width(hint), height - 20, Ui.PLATE);
+        Component hint = Fonts.small(Component.translatable("killclaude.credits.hurry"));
+        g.drawString(font, hint, width - 72 - font.width(hint), height - 21, Ui.PLATE);
     }
 
     private void card(GuiGraphics g, float time) {
@@ -201,9 +202,11 @@ public final class CreditsScreen extends Screen {
         int alpha = (int) (shown * 255);
         // Minecraft draws text that is nearly clear as if it were solid.
         if (i >= roll.cards().size() || alpha < 8) return;
-        String text = roll.cards().get(i);
+        String words = roll.cards().get(i);
         // The one in capitals is the title, so it is the big one.
-        float size = Math.min(text.equals(text.toUpperCase(java.util.Locale.ROOT)) ? 4 : 2, (width - 40f) / font.width(text));
+        boolean big = words.equals(words.toUpperCase(java.util.Locale.ROOT));
+        Component text = big ? Fonts.display(words) : Component.literal(words);
+        float size = Math.min(big ? 4 : 2, (width - 40f) / font.width(text));
         g.pose().pushPose();
         g.pose().translate(width / 2f, height / 2f, 0);
         g.pose().scale(size, size, 1);

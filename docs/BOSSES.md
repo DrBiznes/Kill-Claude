@@ -73,7 +73,7 @@ last as long as it deserves?
 
 | Branch, and its lesson | Helper | The idea | How it opens | What changes each round |
 |---|---|---|---|---|
-| **Line of Sight**, "looking up" | **The Stargazer**, a floating telescope eye | Hookshot | You hook it and drag it out of the air | The floor falls away, ring by ring |
+| **Line of Sight**, "looking up" | **The Stargazer**, a floating telescope eye | Hookshot | You hook it and drag it out of the air | It stamps slabs of the floor away and others come back: three slabs, then two |
 | **Containment**, "sharing the playground" | **The Hall Monitor**, a big toy guard with a gate for a shield | Pure combat | Bait its charge into a post | It loses the gate, then its patience: faster, longer strings |
 | **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
@@ -106,27 +106,35 @@ new room. The others follow with the branch rebuild after the story.
 ## 3. The Stargazer
 
 A telescope that floats, in the observatory at the end of Line of Sight. It taught people to look up. Now it has a gray box
-clamped round it and a cold lamp where its lens light was, and it stares at whoever comes in. The room is the one that is
-there: a round floor in three rings over a drop, anchors in the ceiling, the way out above.
+clamped round it and a cold lamp where its lens light was, and it stares at whoever comes in. The room: a round floor of **six slabs round a middle**, like the petals of a flower, over a drop. An anchor hangs over
+each slab and one higher up in the middle, and the way out is above. The ledge by the entrance never goes.
 
-**Shut:** it hovers about nine blocks up and turns to keep its eye on someone, slower than you can run round it.
+**Reworked 2026-12-30** after james played it: hooking it down is "great", but "the bosses attacks and telegraphing is bad", and the arena should be in the fight more, "like platforms change during the fight more so you are
+encouraged to swing around more using the hookshot during the platform change and attacks reworked around that". The three hooks are as they were. What it does to you, and the floor, are new. How is **Claude's call**.
 
-| Attack | Telegraph | What it does | Answer |
+**The idea: it takes the floor away, so the anchors are where you live.** Every attack is answered best from an anchor, and one of them takes the anchor.
+
+**Shut:** it hovers about nine blocks up and turns to keep its eye on someone, slower than you can run round it. It can't turn while it warns or attacks.
+
+| Attack | Warning | What it does | Answer |
 |---|---|---|---|
-| **Stare** | 1.2 s, white line on the floor, locked | A fan of orange shots along the line, five times | Step off the line, or put cover between you |
-| **Drop** (from round 2) | 0.9 s, white ring | It stamps the air: blue waves run out along the floor | Jump |
-| **Blackout** (round 3) | 1.5 s, the anchor sparks | The anchor you hang on goes dead for 5 s | Let go and take the next one |
+| **Stare** | 1.2 s. A white fan on the floor shows all it will pass over, with a bright line on the edge it starts from | Its lamp draws that line on the floor, and the line goes round through the fan in 1.5 s, like a skipping rope. 3 damage, once | Jump it, or be on an anchor. Close under the lamp is safe |
+| **Stamp** | 2 s. It rises and looks down. The slabs that will go crack, and a white fan fills on each | It stamps the air and the cracked slabs fall, with whoever stands on them. They are back later, and not the same ones | Walk to a slab that isn't cracked, or take an anchor. Hooking it down in those 2 s saves the floor |
+| **Blackout** | 1.5 s. A thread of light from its lamp to the anchor, which sparks | The anchor you hang on goes dead for 5 s | Let go and take the next one |
+
+It stamps when the floor has been left alone for 15 s, 10 s and 8 s by round. Whoever hangs from an anchor gets a Blackout, not twice in a row except with no floor and in round 3. Otherwise it stares.
 
 **Three rounds**
 
-| Round | Floor | How to hook it | Teaches |
-|---|---|---|---|
-| 1 | All of it, with cover | After a Stare its eye stays open, straining, for 3 s. **Hook the eye** | It can be hooked at all |
-| 2 | Outer ring gone | There is a **handle on the back** of the box. It can't turn while it stares: get round it, on foot or over an anchor | Hooking from the right place |
-| 3 | Only the middle left | It keeps out over the drop. **Hook the handle on top from the air**: take an anchor, let go above it, fire. Your weight brings both of you down | Swinging and hooking together |
+| Round | Floor | What its stamp does | How to hook it | Teaches |
+|---|---|---|---|---|
+| 1 | All of it, with cover | Every other slab is gone for 8 s. The middle stays, so you can always walk | After a Stare its eye stays open, straining, for 3 s. **Hook the eye** | It can be hooked at all, and cracked floor falls |
+| 2 | The middle is gone. Three slabs, every other one | All three go. For 4 s there is no floor, and it puts out anchors. Then the other three come | There is a **handle on the back** of the box. It can't turn while it stares: swing round it on the anchors | Hooking from the right place, and living on the anchors |
+| 3 | Two slabs, across from each other | Both go. For 5.5 s there is no floor. Then the next two round come | It keeps out over the slabs and the drop. **Hook the handle on top from the air**: take an anchor, let go above it, fire. Your weight brings both of you down | Swinging and hooking together |
 
 - **Hooked right**, it comes flying down the chain (rounds 1 and 2), or you fly to it and ride it down (round 3). It crashes
-  and lies open for 7 seconds.
+  on the nearest floor that is whole and lies open for 7 seconds. **Its floor holds still while it is down.** Hooked with no floor at all, the slabs that were due come back at once.
+- **Falling** costs what it always does and puts you on the ledge by the entrance. From there two anchors are in reach, and in round 2 a slab touches the ledge half the time.
 - **The mark** sits on the eye or handle, and shows only while the hook would hold from where you are: orange when it comes to
   you, teal in round 3 when you go to it. If the mark was there when you fired, it holds.
 - **Down, it is solid.** You ride it down standing on its lid. When the last piece bursts it pushes you off, so it can lift.
@@ -135,16 +143,17 @@ there: a round floor in three rings over a drop, anchors in the ceiling, the way
 - **Hooked wrong**, the hook clinks off, the right spot flashes, and a line says what to do instead.
 - **What to do is shown on it** (james, playtest four: "telegraphing for what you need to do with the hookshot to beat him could be better"). Teal is always your turn.
   *When it can be hooked from where you are,* a teal ring sits round the eye or handle, with "Hook the eye!" over it. Round the eye the ring closes in as the time runs out.
-  *Round 2:* a teal fan on the floor turns with it and shows where "behind it" is. *Round 3:* the lit anchors sparkle. *After 8 seconds in a round without bringing it down,* words over it say
+  *Round 2:* the parts of the slabs from which the handle can be hooked are teal, and that turns with it. *Round 3, and whenever the floor is cracked through or gone:* the lit anchors sparkle. *After 8 seconds in a round without bringing it down,* words over it say
   what to do next. Claude explains each round 7 seconds into it, instead of after 25.
-- **The anchors:** six in a ring and one higher up in the middle of the room, which can be reached from anywhere on the floor.
-- **Who joins it:** round 1 two Tokens and a Ping, round 2 a Cursor and two Pop-ups, round 3 two Pings and a Pop-up. All of them can drop ammo and healing. One more for each friend. Any boss can name its own crowd (`Site.Boss.crowd`).
-- After each round a piece of the box comes off, the next few enemies drop in, and the next ring of
-  floor cracks, then goes. It does nothing for those four seconds.
-- **Free:** the last piece falls through the middle of the floor and takes it along. The Stargazer wakes up, floats to the
+- **Slabs that come back** glitter for a second first, with a chime.
+- **Who joins it:** round 1 two Tokens and a Ping, round 2 a Cursor and two Pop-ups, round 3 two Pings and a Pop-up. All of them can drop ammo and healing. One more for each friend. Any boss can name its own crowd (`Site.Boss.crowd`). They are only sent to slabs that are there.
+- After each round a piece of the box comes off, the next few enemies drop in, and the floor that the next round does without cracks for 2.5 s, then goes: round 2 keeps the three slabs with the most people on them, round 3 the one it lay on and the one across. It does nothing for those five seconds.
+- **Free:** the last piece falls and what is left of the floor goes with it. The Stargazer wakes up, floats to the
   way out and lights it for you. It stays there and watches you go. You leave by the ceiling anchors, as before.
+- **In code:** the boss decides which pieces are there (`StargazerEntity`, "the floor"); the room knows what a slab is made of (`StargazerArena`). A room without slabs (`Arena.slabs()` is 0) gets the Stare only.
+- **Checked:** three game tests. A robot with the real client and the real rope fights all three rounds (`runRunSelfTest -Pboss=line_of_sight`). No person has played the new fight.
 
-Numbers (first guess): 110 health a round, Stare 2.4 a shot, Drop 3, crash 0.
+Numbers (first guess): 110 health a round, Stare 3, crash 0.
 
 ## 4. Model brief: the Stargazer
 

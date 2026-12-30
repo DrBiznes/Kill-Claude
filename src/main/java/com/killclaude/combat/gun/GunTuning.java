@@ -93,6 +93,6 @@ public final class GunTuning {
 
     /** Bullets handed out with the arena gun loadouts. */
     public static final int ARENA_BULLETS = 128;
-    /** Bullets in the Revolver set, on top of the loaded six: about 35 Tokens' worth with some misses. */
-    public static final int STARTING_BULLETS = 128;
+    /** Bullets in the Revolver set, on top of the loaded six: one stack (james, 2026-12-30; it was two). */
+    public static final int STARTING_BULLETS = 64;
 }

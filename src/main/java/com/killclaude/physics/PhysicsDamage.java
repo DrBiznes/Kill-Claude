@@ -57,6 +57,10 @@ public final class PhysicsDamage {
     /** Bodies on a roll: they hurt from a slower speed on, and more, because a barrel coming down a slope is seen and heard. */
     private static final java.util.Set<UUID> ROLLING = new java.util.HashSet<>();
 
+    static boolean rolls(UUID body) {
+        return ROLLING.contains(body);
+    }
+
     public static void rolling(UUID body, boolean rolls) {
         if (rolls) ROLLING.add(body);
         else ROLLING.remove(body);
@@ -85,7 +89,9 @@ public final class PhysicsDamage {
             if (credit != null && credit.until < now) credit = null;
             // Still flying or rolling from that push, however long the ramp.
             if (credit != null) CREDITS.put(body.id(), new Credit(credit.player, now + PhysicsTuning.CREDIT_TICKS, credit.safeUntil));
-            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, body.box().inflate(0.15), LivingEntity::isAlive)) {
+            // Also where it will be a tick from now: the physics shoves a small enemy ahead of a fast crate before this is asked, and
+            // it then stands a hand's breadth clear of the crate's box, pushed along and never hit.
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, body.box().inflate(0.15).expandTowards(body.velocity().scale(0.05)), LivingEntity::isAlive)) {
                 if (target.isSpectator() || GrabController.isHolding(target, body.id())) continue;
                 if (credit != null && now < credit.safeUntil && target.getUUID().equals(credit.player)) continue;
                 if (body.id().equals(SableBridge.bodyUnder(target)) || !com.killclaude.physics.page.Passing.touches(target, body.id())) continue;
@@ -114,7 +120,11 @@ public final class PhysicsDamage {
         if (towards.lengthSqr() < 1.0e-6) return 0.0;
         // The speed that counts is the body's speed relative to the target, as long as it is coming at it at all:
         // a glancing hit from a fast crate still hurts, one that is moving away does not.
-        Vec3 relative = body.velocity().subtract(target.getDeltaMovement().scale(20.0));
+        // Only as fast as somebody runs, though: a crate that meets a small enemy squarely shoves it along before this is asked, and
+        // by its speed then the two would seem to travel together and the hit would count for nothing.
+        Vec3 own = target.getDeltaMovement().scale(20.0);
+        if (own.lengthSqr() > PhysicsTuning.DAMAGE_TARGET_SPEED * PhysicsTuning.DAMAGE_TARGET_SPEED) own = own.normalize().scale(PhysicsTuning.DAMAGE_TARGET_SPEED);
+        Vec3 relative = body.velocity().subtract(own);
         double speed = relative.length();
         double least = minSpeed(body);
         if (speed <= least || relative.dot(towards) <= 0.0) return 0.0;

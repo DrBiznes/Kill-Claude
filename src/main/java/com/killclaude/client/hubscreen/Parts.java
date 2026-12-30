@@ -2,6 +2,7 @@ package com.killclaude.client.hubscreen;
 
 import com.mojang.math.Axis;
 import net.minecraft.Util;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -67,8 +68,8 @@ public final class Parts {
 
     /** A name and a smaller row under it, at the foot of the stage. */
     public static void captions(GuiGraphics g, Font font, int sx, int sy, int wide, int tall, Component name, int colour, Component below) {
-        g.drawCenteredString(font, Ui.fit(font, name.getString(), wide - 8), sx + wide / 2, sy + tall - 23, colour);
-        g.drawCenteredString(font, Ui.fit(font, below.getString(), wide - 8), sx + wide / 2, sy + tall - 12, Ui.OAT_DARK);
+        g.drawCenteredString(font, Fonts.display(font.getSplitter().plainHeadByWidth(name.getString(), wide - 8, Fonts.DISPLAY_STYLE)), sx + wide / 2, sy + tall - 23, colour);
+        g.drawCenteredString(font, Fonts.small(font.getSplitter().plainHeadByWidth(below.getString(), wide - 8, Fonts.SMALL_STYLE)), sx + wide / 2, sy + tall - 13, Ui.OAT_DARK);
     }
 
     /**
@@ -96,14 +97,14 @@ public final class Parts {
 
     /** A small heading over a row of slots. */
     public static void heading(GuiGraphics g, Font font, Component text, int tx, int ty) {
-        g.drawString(font, text, tx, ty, Ui.OAT_DARK, false);
+        g.drawString(font, Fonts.small(text), tx, ty - 1, Ui.OAT_DARK, false);
     }
 
     /** A thin bar for how far a task is, with its numbers at the right end. */
     public static void progress(GuiGraphics g, Font font, int tx, int ty, int wide, int have, int need) {
-        String numbers = Math.min(have, need) + " / " + need;
+        Component numbers = Fonts.small(Math.min(have, need) + " / " + need);
         int bar = wide - font.width(numbers) - 6;
         Ui.line(g, tx, ty + 3, bar, 2, need <= 0 ? 1 : have / (float) need, have >= need ? Ui.HEALTH : Ui.CLAY, Ui.SLATE_3);
-        g.drawString(font, numbers, tx + bar + 6, ty, have >= need ? Ui.HEALTH : Ui.OAT, false);
+        g.drawString(font, numbers, tx + bar + 6, ty - 1, have >= need ? Ui.HEALTH : Ui.OAT, false);
     }
 }

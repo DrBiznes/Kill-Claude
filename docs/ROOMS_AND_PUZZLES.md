@@ -205,7 +205,7 @@ How, all **Claude's call**:
 | The Terraces | Stands today | The second building (**Proposed**, the builder may find something better) |
 |---|---|---|
 | Tower spot, 15 each way and 33 to the south, 8 below, 68 above | The Drop Tower: movement | **The Clock Tower,** "being on time": bells that make the hands of a clock leap. **Built** ([its page](layers/onboarding/CLOCK_TOWER.md)) |
-| House spot, 31 each way, 13 below, 40 above | The Greenhouse: water puzzle | **The Playhouse,** "speaking up". A round theatre with a fight in every act. Scenery comes down as cover, and trapdoors drop you under the stage, where a painted hill has to be put right. **Built** ([its page](layers/onboarding/PLAYHOUSE.md)) |
+| House spot, 31 each way, 13 below, 40 above | The Greenhouse: water puzzle | **The Playhouse,** "speaking up". A round theatre with a fight in every act. Scenery comes down as cover, and trapdoors drop you under the stage, where hecklers in five windows have to be shut up, each during its breath. **Built** ([its page](layers/onboarding/PLAYHOUSE.md)) |
 
 - **In code:** a map with a choice in it is one level for each combination, four for two spots. The first goes by the layer's own id, the others by one of their own (`terraces.clock_tower.greenhouse`, from `layout/Layer.maps`), or everything that keeps levels by id would hand out the wrong one. All of them go through
   `LevelChecks` and `Reachable`. The seed picks, or the director through the same path (`run/RunChoices`), before the map is built, and the save keeps the pick.
@@ -275,13 +275,13 @@ How, **Claude's call:**
 
 | | Says | Who sees it |
 |---|---|---|
-| **The goal** | What to do, never how: *Make the painted hill whole*, *Beat The Prompter* | Everybody, always: the line under the minimap and the pause screen ([HUD_AND_UI.md](HUD_AND_UI.md) §2u) |
+| **The goal** | What to do, never how: *Shut the hecklers up*, *Beat The Prompter* | Everybody, always: the line under the minimap and the pause screen ([HUD_AND_UI.md](HUD_AND_UI.md) §2u) |
 | **The hints** | How, a little plainer each time | Whoever asks Claude |
 
 **Decided** (james, 2026-12-29: The Playhouse's bottom floor "needs a sign or better yet a hint in chat claude can give if you ask for it"). How it is built and worded is Claude's call.
 
 - **Asking:** say anything to Claude that asks for help or complains, such as *"claude wtf this puzzle is too hard"*. Inside a puzzle branch his name isn't needed: *"hint"*, *"i'm stuck"* or *"i don't get it"* is enough.
-- **The answer fits where the party is.** A branch lists its steps in order, and the first one still to do is the hint he gives. A step may hand him something live: under The Playhouse's stage he names the rope to pull next.
+- **The answer fits where the party is.** A branch lists its steps in order, and the first one still to do is the hint he gives. A step may hand him something live: under The Playhouse's stage he names the window to watch.
 - **Asking again gets a plainer one.** First the nudge, then the pointer, then (if the step has a third) the answer. The count is per step and for the whole party.
 - **With a key** the real Claude gets the written hint on his page and says it in his own words, with the order not to give away more. **Without one** the stand-in says the written line. A grumble that doesn't name him is always answered with the written line, and nothing of it is sent anywhere.
 - In a boss fight the boss's own tip comes first (BOSSES).
@@ -317,7 +317,7 @@ Every mechanic follows **introduce → practise → twist → exam**, and later 
 | Introduce | First room of the branch | You get the thing in a safe room that cannot be left without using it once. No enemies, no timer. |
 | Practise | Next 1–2 rooms of the branch | The same idea with a little pressure or a second step. |
 | Twist | A later room of the branch | The mechanic used in a way you did not expect (grapple an *enemy* to cross; reflect a shot onto a switch). |
-| Exam | The branch's boss | Can't be beaten without the branch's idea. Then the wool. |
+| Exam | The branch's boss | Can't be beaten without the branch's idea. Then the wool. **Nothing before it shows the boss or its fight** (james, 2026-12-30): a room may train what the boss asks for, in other clothes. |
 | Final | The layer's Guardian, in the main area | Draws on the branches the party finished (COMBAT §4). Always winnable without the third. |
 | Carry on | Later layers | What carries over is your items and your skill, never a tool. A later branch may be harder, but never asks for a move it doesn't lend. |
 

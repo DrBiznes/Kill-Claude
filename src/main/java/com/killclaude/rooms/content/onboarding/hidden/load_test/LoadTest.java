@@ -7,7 +7,6 @@ import static com.killclaude.rooms.level.Site.ground;
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Tag;
 import com.killclaude.physics.KinematicMover;
-import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.SupplyKind;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -27,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Load Test, the puzzle wing (FIRST_PLAYABLE §3). Everything is done by walking into crates: hold a
  * plate down, use a crate as a step, take one across on a ferry, then three plates at once while
- * Tokens get in the way. Plates stay down once pressed and every room has a reset, so nothing locks.
+ * Tokens get in the way. A plate is down only while a crate is on it, and its door shuts again when the crate leaves
+ * ({@link Halls#heldPlate}). Once somebody is through a door it stays open, and every room has a reset, so nothing locks.
  * It looks like a warehouse on a quay (STORY §5e): the lesson was lifting.
  */
 public final class LoadTest {
@@ -77,7 +77,8 @@ public final class LoadTest {
         trusses(s, 12, 10, 18, 42);
         Props.barrels(s, 8, 1, 20, Direction.EAST);
         Props.slungLoad(s, -7, 8, 24);
-        Halls.plate(site, s, "plate", 0, 1, 35, live -> live.openDoor("plate_out"));
+        Halls.heldPlate(site, s, "plate", 0, 1, 35);
+        Halls.heldDoor(site, "plate_out", Direction.SOUTH, "plate");
         Halls.crate(site, s, "p1_a", -6, 1, 29);
         Halls.crate(site, s, "p1_b", 7, 1, 27);
         Halls.reset(site, s, "p1_", -12, 2, 31, Direction.EAST);
@@ -136,7 +137,8 @@ public final class LoadTest {
         Halls.crate(site, s, "p3_b", 6, 4, 96);
         Halls.crate(site, s, "p3_c", 8, 4, 98);
         Halls.reset(site, s, "p3_", -14, 5, 98, Direction.EAST);
-        Halls.plate(site, s, "ferry_plate", 0, 4, 125, live -> live.openDoor("ferry_out"));
+        Halls.heldPlate(site, s, "ferry_plate", 0, 4, 125);
+        Halls.heldDoor(site, "ferry_out", Direction.SOUTH, "ferry_plate");
         s.chat(4, 4, 94, "killclaude.sign.ferry");
         site.supply("ferry", 11, 4, 127, Direction.WEST, SupplyKind.MONEY);
         site.pits.add(box(-20, -30, 88, 20, -1, 134));
@@ -159,28 +161,25 @@ public final class LoadTest {
         Props.barrels(s, -12, 4, 129, Direction.EAST);
     }
 
-    private static void press(LiveSite live) {
-        if (List.of("plate_floor", "plate_low", "plate_high").stream().allMatch(id -> live.facts().has("plate", id))) live.openDoor("exam_out");
-    }
-
     private static void exam(Site site, Sculpt s) {
         s.depth = 0.55f;
         Sdf hall = Sdf.slabRound(-20, 4, 141, 20, 27, 180, 1);
         Space.build(s, hall, Space.gable(-20, 20, 18, 0.45), 4, Space.Bays.STRAIGHT);
         trusses(s, 20, 19, 141, 180);
-        // One plate on the floor, one down a slope, one up a lift.
-        Halls.plate(site, s, "plate_floor", -12, 4, 152, LoadTest::press);
+        // One plate on the floor, one down a slope, one up a lift. The door wants all three held at once.
+        Halls.heldPlate(site, s, "plate_floor", -12, 4, 152);
         s.box(7, 1, 146, 17, 3, 158, s.look.base);
         s.clear(8, 2, 147, 16, 3, 157);
         s.box(8, 1, 147, 16, 1, 157, s.look.floor);
         for (int[] edge : new int[][] {{7, 146, 17, 146}, {7, 158, 17, 158}, {17, 146, 17, 158}, {7, 146, 7, 158}}) s.box(edge[0], 3, edge[1], edge[2], 3, edge[3], s.look.rim);
         // Slabs, so a player can walk out again wherever they are.
         s.flight(8, 2, 149, Direction.WEST, 3, 2, Blocks.MUD_BRICK_STAIRS, s.look.base);
-        Halls.plate(site, s, "plate_low", 13, 2, 153, LoadTest::press);
+        Halls.heldPlate(site, s, "plate_low", 13, 2, 153);
         Halls.platform(s, hall, Sdf.box(-24, 8, 172, 24, 8, 184), 9);
         s.box(-20, 4, 172, 20, 7, 180, (x, y, z, seed, depth) -> z == 172 && Math.floorMod(x, 5) == 0 ? s.look.beam : s.look.base.at(x, y, z, seed, depth));
         Halls.lift(site, s, "exam_lift", -3, 167, 3, 171, 4, 5, 1.6, 4);
-        Halls.plate(site, s, "plate_high", -11, 9, 176, LoadTest::press);
+        Halls.heldPlate(site, s, "plate_high", -11, 9, 176);
+        Halls.heldDoor(site, "exam_out", Direction.SOUTH, "plate_floor", "plate_low", "plate_high");
         Halls.crate(site, s, "p4_a", -6, 4, 146);
         Halls.crate(site, s, "p4_b", 1, 4, 150);
         Halls.crate(site, s, "p4_c", 4, 4, 156);

@@ -18,7 +18,7 @@ public enum EnemyVoice {
             Map.entry("uploader", WOOD), Map.entry("fork", WOOD), Map.entry("fork_half", WOOD), Map.entry("outliner", WOOD), Map.entry("deadlock", WOOD),
             // Claude made it.
             Map.entry("keeper", WOOD), Map.entry("sprout", CLOTH),
-            Map.entry("kite", CLOTH), Map.entry("crawler", CLOTH), Map.entry("digger", SAND), Map.entry("bucket", SAND), Map.entry("cold_start", ICE), Map.entry("yeti", CLOTH));
+            Map.entry("kite", CLOTH), Map.entry("crawler", CLOTH), Map.entry("digger", SAND), Map.entry("stub", SAND), Map.entry("bucket", SAND), Map.entry("cold_start", ICE), Map.entry("yeti", CLOTH));
 
     private final Holder<SoundEvent> hurt, death;
 

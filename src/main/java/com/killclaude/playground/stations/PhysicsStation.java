@@ -20,6 +20,7 @@ public final class PhysicsStation extends BasicStation {
         return List.of(
                 StationButton.asPlayer("tool_use", "Tool Use", "grab + throw", "killclaude playground tool"),
                 StationButton.command("targets", "Targets", "3 Tokens", "killclaude playground targets"),
+                StationButton.action("stub", "Stub", "pull it out", player -> com.killclaude.playground.lab.EnemyLab.spawn(player, com.killclaude.enemy.EnemyEntities.STUB.id())),
                 StationButton.command("crate", "Crate", "", "killclaude playground prop crate"),
                 StationButton.command("weight", "Iron block", "heavy?", "killclaude playground prop weight"),
                 StationButton.command("big_crate", "Big crate", "2x2x2", "killclaude playground prop big_crate"),

@@ -103,6 +103,11 @@ public final class HubClient {
             return 0;
         }
 
+        /** Whether this is Claude himself: only what he says is in his own letters. */
+        protected boolean himself(T entity) {
+            return false;
+        }
+
         @Override
         protected void renderNameTag(T entity, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
             pose.pushPose();
@@ -121,7 +126,9 @@ public final class HubClient {
             super.render(entity, yaw, partialTick, pose, buffers, light);
             double top = entity.getBbHeight() + hat(entity) - (entity.sits() ? SEAT : 0);
             // A haiku comes in three rows.
-            SpeechBubble.draw(entity, top, entity.says().getString().replace(" / ", "\n"), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+            String line = entity.says().getString().replace(" / ", "\n");
+            if (himself(entity)) SpeechBubble.claude(entity, top, line, entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+            else SpeechBubble.draw(entity, top, line, entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }
     }
 

@@ -42,7 +42,7 @@ You borrow Tool Use from a stand. Every room asks for a crate somewhere and neve
 | **The holes** | A crate into each of three holes in the wall, the highest nine up |
 | **The scales** | Every crate in the bin lifts your platform a third of the way to the door. Four crates, three needed (`rooms/toys/Scales`). Once won, the platform rides up and down for ever |
 | **The umbrella** | Marbles pour down. Hold a crate over your head, then put it on the plate (`rooms/toys/Marbles`) |
-| **The playroom** | A fight with ten crates to throw |
+| **The playroom** | A fight with ten crates to throw. Its last wave ends with a **Stub** (ENEMIES §4): under the floor, and only hurt once Tool Use has pulled it out by the handle |
 | **The last room** | Six crates, `chest_0` to `chest_5`. **Its boss is Jack** ([BOSSES](../../BOSSES.md) §38) |
 
 **Its boss room:** middle (0.5, **10**, 256.5), radius 18, 15 free above, fight `chest`, arrival `boss`. `JackArena` puts the boss in.
@@ -57,6 +57,7 @@ You borrow Tool Use from a stand. Every room asks for a crate somewhere and neve
 
 - **High Noon:** a robot with the real client went from door to wool, was burned, stayed whole in the shade, cooked enemies in every light, and melted both blocks of ice. It turns mirrors by clicking; a game test shows that a swing and a bullet hit such a block. It was moved through the parasol room in the shade, so nobody has jumped the gaps.
 - **The Toy Chest:** a robot won every room with the real grab, carry and throw, from door to wool. Two seconds of marbles cost 5 hearts, the whole way under a crate nothing. A thrown crate took 7 of a Token's 12 health. It carries in small steps, and loses its grip now and then. It also won a whole Sandbox run with this branch behind a door (`-Pmap=sandbox -Pwing=toy_chest`).
+- **0.2.3, the Toy Chest:** throws land on the crosshair in both views, the tool has a model and a beam, and the playroom has the Stub. Game tests throw at a Token and pull a Stub out; a robot with the real client threw from behind at a mark. The branch's own robot has not been through it again since, and no person has played any of it.
 - **How hard they are:** unknown. The robot can't die.
 - **Not checked:** no person has played either. Two players at once.
 - **For the detail pass:** whether a mirror's pointer is read from across the hall, and the beams, which look thin against pale walls.
