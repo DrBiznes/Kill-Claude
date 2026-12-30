@@ -19,7 +19,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
-- **Loading a world:** the portal's light, which opens onto the hub, in place of Minecraft's loading screens.
+- **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
+- **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
 
 ## 0.2.1
 **Weapons and items**
