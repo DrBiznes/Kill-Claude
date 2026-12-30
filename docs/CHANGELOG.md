@@ -19,41 +19,52 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+**Money, chests and rarity**
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.
 - **Fourteen chests a layer, nine of them small.** Legendaries are rare early and likelier with each layer; the golden chest is where to look.
 - **A branch's boss pays a bounty** when it falls, most of what its wool used to pay.
 - **The weapon shrine** seldom turns a Rare into a Legendary: 2% on layer 1, 10% on layer 3.
-- **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
-- **Swapping with a full pack** shows both items side by side and how your stats change.
-- **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
-- **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
-- **The Cache is gone:** layer 3 is Cold Storage or The Fine Print. Token Limit drops from chests.
-- **The Collector is parked:** The Cache's last boss is in no run, and waits on the playground (Worlds, THE COLLECTOR) for a world with a sea.
-- **What to do next:** inside a branch the line under the minimap names the step you are at.
 - **Legendary weapons are earned:** only Edge Case, Zero Latency and Stack Overflow drop from the start.
-- **Paper plane:** you hang under it by your hands.
-- **Tinkerer's shed:** the big dial opens the HUD layout; the last lever resets all options, on a second pull.
-- **Render distance** starts at 18 chunks.
-- **(fix)** Tinkerer's shed: the roof has no gaps, and the crane's chain hangs from its beam.
-- **Old Town's tube station** stands on the bend of the lane, and every house has a letter box.
-- **(fix)** Old Town: a path leads to every door. No rim of earth before Opus 3's and Sonnet 3.5's.
-- **(fix)** The mail tubes are orange on both maps, not white.
+
+**Items**
+- **26 new items,** and enemies can be shocked or frozen solid.
+- **Every item has a new worn model,** and effects that grow with its rarity and start at the item.
+- **Fast guns set items off less with each hit,** and a bleed takes 5 seconds, not 4.
+- **Swapping with a full pack** shows both items side by side and how your stats change.
+- **Under the items:** a hit is made bigger first and sets things off after it lands, two items no longer hand a hit back and forth, and a hit a shield stopped sets nothing off. A second, weaker fire no longer loses to the first.
+
+**Worlds**
+- **The Cache is gone:** layer 3 is Cold Storage or The Fine Print. Token Limit drops from chests.
+- **The kraken's ride and The Collector are kept** for a later world with a sea, in no run *(playground: Worlds, THE DEEP and THE COLLECTOR)*.
+- **The Sandbox's sand turtle:** a hill that wakes on the first wool and carries the big chest, in the yacht's place.
 - **The Yeti:** a miniboss ends the fight on top of the Lighthouse.
 - **The Lighthouse's hoist** waits for its lever, and comes back down by itself.
 - **Sleds** are smaller, and wait at the top until you sit on one.
 - **Speed strips** on every slide are green arrows. Red marks what hurts.
+- **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
+
+**Screen and camera**
+- **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
+- **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
+- **What to do next:** inside a branch the line under the minimap names the step you are at.
+- **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
+- **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
+- **Render distance** starts at 18 chunks.
+
+**The hub**
+- **Paper plane:** you hang under it by your hands.
+- **Tinkerer's shed:** the big dial opens the HUD layout; the last lever resets all options, on a second pull.
+- **Old Town's tube station** stands on the bend of the lane, and every house has a letter box.
+- **The Claudes' eyes blink and look about.** Just Expressions, the resource pack that does it, comes with the game.
+
+**Fixes**
 - **(fix)** A downed boss stays down when you hit it.
 - **(fix)** The Lighthouse's door stands open once you are down the slide, with the wool inside.
 - **(fix)** The chests beside Cold Storage's way in no longer stand in a house.
-- **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
-- **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
-- **Old Man Mythos and Sonnet 5 sit on the ground,** not in it.
-- **The Claudes' eyes blink and look about.** Just Expressions, the resource pack that does it, comes with the game.
-- **26 new items,** and enemies can be shocked or frozen solid.
-- **Every item has a new worn model,** and effects that grow with its rarity and start at the item.
-- **Fast guns set items off less with each hit,** and a bleed takes 5 seconds, not 4.
-- **Under the items:** a hit is made bigger first and sets things off after it lands, two items no longer hand a hit back and forth, and a hit a shield stopped sets nothing off. A second, weaker fire no longer loses to the first.
-- **Under the hood:** every branch's files are in its world's folder now, sorted by built in or hidden. A run saved before still loads.
+- **(fix)** Old Town: a path leads to every door. No rim of earth before Opus 3's and Sonnet 3.5's.
+- **(fix)** The mail tubes are orange on both maps, not white.
+- **(fix)** Tinkerer's shed: the roof has no gaps, and the crane's chain hangs from its beam.
+- **(fix)** Old Man Mythos and Sonnet 5 sit on the ground, not in it.
 
 ## 0.2.1
 **Weapons and items**
