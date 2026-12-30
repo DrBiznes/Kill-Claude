@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The view from the side (docs/CAMERA.md §3b) on the playground's SIDE VIEW strip: the pointer is put on each of seven targets, to
- * both sides, up and overhead, and a gun and a wand must hit the one it is on. Then a shot at nothing, a lever, the keys, a pause, the
+ * both sides, up and overhead, and a gun and a wand must hit the one it is on. Then a shot at nothing, a swing to each side, the Hookshot, a lever, the keys, a pause, the
  * inventory, and out of the view and in again. The pointer is put where the script wants it; no mouse is moved. For
  * {@link PlaygroundSelfTest}.
  */
@@ -56,10 +56,11 @@ final class SideScript {
         sees("side", "on the strip");
         then(1, player -> check("the pointer is there at once", PlaygroundSelfTest.pointerNow != null, String.valueOf(PlaygroundSelfTest.pointerNow)));
 
+        // The Prompt Wand flies straight. The Spark Wand turns towards whoever is nearest, which says nothing about aim.
         for (String weapon : new String[] {"token_stream", "wand"}) {
             press(buttons, "side_range/targets", 20);
             then(20, player -> {
-                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.SPARK_WAND.get()) : GunBuilds.create(weapon));
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.PROMPT_WAND.get()) : GunBuilds.create(weapon));
                 player.getInventory().selected = 0;
                 player.connection.send(new ClientboundSetCarriedItemPacket(0));
             });
@@ -111,6 +112,45 @@ final class SideScript {
         });
         then(4, player -> walk = "1f");
         then(10, player -> walk = "");
+
+        // A swing at somebody beside you, to the left of the picture and then to the right.
+        press(buttons, "side_range/targets", 20);
+        then(5, player -> {
+            player.getInventory().setItem(0, new ItemStack(com.killclaude.combat.melee.MeleeModule.POINTER.get()));
+            player.getInventory().selected = 0;
+            player.connection.send(new ClientboundSetCarriedItemPacket(0));
+        });
+        for (int n : new int[] {0, 3}) {
+            then(20, player -> {
+                Vec3 spot = range().spots().get(n);
+                player.teleportTo(player.serverLevel(), spot.x + (n == 0 ? 2 : -2), spot.y, spot.z, player.getYRot(), 0);
+                LivingEntity target = at(player, spot);
+                PlaygroundSelfTest.aimAt = target == null ? null : () -> target.getBoundingBox().getCenter();
+            });
+            then(12, player -> walk = "1f");
+            then(6, player -> walk = "");
+            then(20, player -> {
+                LivingEntity target = at(player, range().spots().get(n));
+                check("a swing hits target " + n + " beside you", target != null && target.hasCustomName(), "");
+            });
+        }
+
+        // The Hookshot, the pointer a little beside an anchor: it holds there and pulls up.
+        press(buttons, "side_range/go", 20);
+        double[] stood = new double[1];
+        then(5, player -> {
+            player.getInventory().setItem(0, new ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get()));
+            player.connection.send(new ClientboundSetCarriedItemPacket(0));
+            Vec3 anchor = Vec3.atCenterOf(range().anchor());
+            PlaygroundSelfTest.aimAt = () -> anchor.add(0.7, -0.4, 0);
+            stood[0] = player.getY();
+        });
+        then(25, player -> PlaygroundSelfTest.holdUse = true);
+        then(30, player -> {
+            check("the Hookshot goes to the anchor by the pointer", player.getY() > stood[0] + 4, "up " + (player.getY() - stood[0]) + ", " + player.position() + " for " + range().anchor());
+            PlaygroundSelfTest.holdUse = false;
+        });
+        then(40, player -> player.getInventory().clearContent());
 
         // The lever in the wall: looked at for real, and a click moves it.
         BlockPos[] lever = new BlockPos[1];

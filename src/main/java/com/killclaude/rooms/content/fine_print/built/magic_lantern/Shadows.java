@@ -40,7 +40,7 @@ public final class Shadows {
      * From the screen: where the camera of the side view stands, where the first card hangs, where the rails end at the lamp, and the
      * front wall. Cards and lamp are behind the camera, or a card would hide its own shadow from it.
      */
-    static final int CAMERA_Z = 16, CARDS_Z = 19, LAMP_Z = 31, FRONT_Z = 33;
+    static final int CAMERA_Z = 18, CARDS_Z = 19, LAMP_Z = 31, FRONT_Z = 33;
     private static final float FOV = 70;
     /** How far up the picture the strip's floor lies: clear of the hotbar. */
     private static final double FLOOR_AT = 0.22;
@@ -56,16 +56,10 @@ public final class Shadows {
     }
 
     /**
-     * Two plates in the screen, the small square at {@code y} and the big one over it.
-     *
-     * @param stand how many cells beside the plates you stand to press them: 0 is right in front. A handle beside a shadow, pressed
-     *              from on top of it, is never covered by it
+     * Two plates in the screen, the small square at {@code y} and the big one over it. A shadow sticks out 3 towards the camera, which
+     * stands before the middle: one that ends at the plates' edge hides them, so they keep a cell or two away from it, on its outer side.
      */
-    public record Handle(int x, int y, String card, int stand) {
-        public Handle(int x, int y, String card) {
-            this(x, y, card, 0);
-        }
-    }
+    public record Handle(int x, int y, String card) {}
 
     /**
      * One stage.
@@ -129,7 +123,8 @@ public final class Shadows {
         }
         // The way through is by moving cards, which no drawing of the level shows: say that there is one.
         if (st.door() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + st.width() - 1, st.floor() + st.door(), 2);
-        for (Handle handle : st.handles()) if (handle.y() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + handle.x() + handle.stand(), st.floor() + handle.y(), 2);
+        // To a handle up on a plank too. The others are pressed from the floor.
+        for (Handle handle : st.handles()) if (st.ledges().contains(key(handle.x(), handle.y() - 1))) site.link(st.x0() + 2, st.floor(), 2, st.x0() + handle.x(), st.floor() + handle.y(), 2);
         if (!st.cards().isEmpty()) {
             BlockPos back = new BlockPos(st.x0() + 2, st.floor() + 1, 0);
             s.set(back.getX(), back.getY(), back.getZ(), PaperBlocks.BACK.get());

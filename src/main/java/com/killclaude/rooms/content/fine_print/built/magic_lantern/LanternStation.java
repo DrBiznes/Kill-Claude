@@ -23,7 +23,7 @@ public final class LanternStation extends BasicStation {
                 stage("boxing", "2 Shadow boxing", "a fight on shadows"),
                 stage("tower", "3 Wall and tower", "two cards"),
                 stage("box", "4 The prompter's box", "your own eyes again"),
-                stage("chimney", "5 House and chimney", "three handles"),
+                stage("chimney", "5 House and chimney", "your lift is in the way"),
                 StationButton.command("boss", "6 Tall Tale", "the boss", "killclaude run boss " + MagicLantern.ID));
     }
 

@@ -75,6 +75,7 @@ Some places are a picture you walk about in: a strip three blocks deep in front 
 - **Coming and going:** the camera glides there and back in a quarter of a second. The pointer starts ahead of you, the way you looked. A screen (pause, inventory, chat) leaves it where it was. Stepping out of the place, dying, a film, a scope or leaving the world gives the mouse back to turning you, and you go on looking where the pointer was.
 - **Each player has their own pointer.** Nothing of it is sent: the server gets the look, as from every view.
 - Where the place is wider than the picture, the camera slides along with you and stops at the ends.
+- **The minimap is away** meanwhile: the picture is the map, and a way out at its right would be under it.
 - It is above the view from behind and below films.
 - Nothing may stand between the camera and the place. What the pointer is on is looked for from where its line comes into the place's box, so a pane or a wall in front of that is nothing to it. The Magic Lantern keeps its cards and its lamp behind the camera.
 
@@ -90,11 +91,11 @@ site.sides.add(SideZone.stage(strip, floor, Direction.NORTH, 15, 70, 0.22));
 Films.sideViews(player, List.of(zone));
 ```
 
-`SideZone.stage` puts the camera before the middle of the box. A `SideZone` of your own takes any eye, any of the four ways and any angle. Keep the strip shallow: 3 to 5 deep reads well, and deeper than that the picture lies about who is in front of whom. Whoever is within 0.75 of the box stays in the view, so a step over its edge doesn't flick it.
+`SideZone.stage` puts the camera before the middle of the box. A `SideZone` of your own takes any eye, any of the four ways and any angle. What is solid in it hides what is just outside its edge, on the side away from the middle: keep signs and buttons a block or two off. Keep the strip shallow: 3 to 5 deep reads well, and deeper than that the picture lies about who is in front of whom. Whoever is within 0.75 of the box stays in the view, so a step over its edge doesn't flick it.
 
 **Not built:** a pad's stick as the pointer; a way for a player to switch the view off.
 
-**Try it:** playground, New things, **SIDE VIEW**: a white wall with seven targets to both sides, up and overhead, a lever, a button and two Hookshot anchors. Take any weapon from the menu. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=side` puts the pointer on each target with a gun and a wand and wants every one hit, then a shot at nothing, the lever, the keys, a pause and the inventory, and out and in again.
+**Try it:** playground, New things, **SIDE VIEW**: a white wall with seven targets to both sides, up and overhead, a lever, a button and two Hookshot anchors. Take any weapon from the menu. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=side` puts the pointer on each target with a gun and a wand that shoots straight and wants every one hit, then a shot at nothing, a swing to each side, the Hookshot at an anchor, the lever, the keys, a pause and the inventory, and out and in again.
 
 ## 3c. Where somebody aims
 

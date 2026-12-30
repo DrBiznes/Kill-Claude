@@ -84,24 +84,24 @@ public final class MagicLantern {
     // The stages. Each begins where the last one's door is.
     public static final Stage HILL = new Stage("hill", 0, FEET, 26, 16, 3,
             List.of(new Card("a", 7, 0, cells(0, 1, 1, 1, 2, 1), 2)),
-            // The second pair is beside the shadow, at its left end: pressed from on top of it, no run is asked for.
-            List.of(new Handle(14, 0, "a"), new Handle(6, 2, "a", 1)),
-            all(ledge(21, 21, 7, 9), ledge(19, 20, 7, 7), ledge(14, 15, 2, 2)), 6);
+            // Beside the shadow's left end, in reach from the floor and from on top of it at both sizes: no run is asked for.
+            List.of(new Handle(5, 1, "a")),
+            all(ledge(21, 21, 7, 9), ledge(19, 20, 7, 7)), 6);
     /** A fight. Two rows of shadow, one over the other end of the stage, and crates on top of them. */
     public static final Stage BOXING = new Stage("boxing", 26, FEET + 6, 26, 16, 3,
             List.of(new Card("a", 3, 0, cells(0, 1, 1, 1, 2, 1), 2), new Card("b", 22, 0, cells(-1, 1, -2, 1, -3, 1), 1)),
-            List.of(new Handle(1, 0, "a"), new Handle(23, 0, "b")),
+            List.of(new Handle(0, 0, "a"), new Handle(24, 0, "b")),
             Set.of(), 0);
     public static final Stage TOWER = new Stage("tower", 52, FEET + 6, 26, 16, 3,
             List.of(new Card("a", 16, 0, cells(0, 1, 1, 1), 2), new Card("b", 10, 0, cells(0, 2, 1, 2), 2)),
-            List.of(new Handle(7, 0, "a"), new Handle(6, 0, "b")),
-            all(ledge(17, 17, 6, 9), ledge(3, 6, 6, 6)), 9);
+            List.of(new Handle(7, 1, "a"), new Handle(8, 1, "b")),
+            ledge(17, 17, 6, 9), 9);
     /** The prompter's box: no screen to walk on, and you may go to the front. */
     public static final Stage BOX = new Stage("box", 78, FEET + 15, 12, 9, 3, List.of(), List.of(), Set.of(), 0);
     public static final Stage CHIMNEY = new Stage("chimney", 90, FEET + 15, 26, 16, 3,
-            List.of(new Card("a", 14, 0, cells(0, 1, 1, 1, 0, 2), 2), new Card("b", 11, 2, cells(0, 1, 0, 2), 0)),
-            List.of(new Handle(0, 0, "a"), new Handle(12, 3, "a"), new Handle(19, 0, "b")),
-            all(ledge(16, 16, 7, 10), ledge(12, 14, 2, 2)), 9);
+            List.of(new Card("a", 14, 0, cells(0, 1, 1, 1, 0, 2), 2), new Card("b", 11, 2, cells(0, 1, 0, 2), 1)),
+            List.of(new Handle(8, 1, "b"), new Handle(20, 1, "a"), new Handle(12, 3, "a")),
+            all(ledge(16, 16, 7, 10), ledge(12, 13, 2, 2)), 9);
     public static final Stage BIG = new Stage("big", 116, FEET + 24, 44, 18, 5, List.of(), List.of(), Set.of(), 0);
     static final List<Stage> STAGES = List.of(HILL, BOXING, TOWER, BOX, CHIMNEY, BIG);
 
@@ -132,11 +132,13 @@ public final class MagicLantern {
 
         // Every stage with a screen is seen from the side.
         for (Stage st : STAGES) if (st != BOX) site.sides.add(Shadows.zone(st));
-        // The first handle says what its two plates do. After it the squares alone are enough.
+        // The first handle says what its two plates do. After it the squares are enough, and where there are two cards each pair says whose it is.
         Handle first = HILL.handles().get(0);
         site.onSetup.add(live -> {
-            live.label("lantern_smaller", net.minecraft.network.chat.Component.translatable("killclaude.magic_lantern.smaller"), 0xF2E3B3, new net.minecraft.world.phys.Vec3(HILL.x0() + first.x() + 2.2, HILL.floor() + first.y() + 0.35, 1.15));
-            live.label("lantern_bigger", net.minecraft.network.chat.Component.translatable("killclaude.magic_lantern.bigger"), 0xF2E3B3, new net.minecraft.world.phys.Vec3(HILL.x0() + first.x() + 2.2, HILL.floor() + first.y() + 1.35, 1.15));
+            sign(live, HILL, "smaller", first.x() - 1.1, first.y() + 0.25);
+            sign(live, HILL, "bigger", first.x() - 1.1, first.y() + 1.25);
+            for (Handle handle : TOWER.handles()) sign(live, TOWER, handle.card().equals("a") ? "wall" : "tower", handle.card().equals("a") ? handle.x() - 0.1 : handle.x() + 0.6, handle.y() + 2.1);
+            for (Handle handle : CHIMNEY.handles()) if (handle.y() == 1) sign(live, CHIMNEY, handle.card().equals("a") ? "house" : "chimney", handle.card().equals("a") ? handle.x() + 1.9 : handle.x() - 1.2, handle.y() + 0.75);
             watch(live);
         });
         for (Stage st : STAGES) site.arrival(st.id(), st.x0() + 2.5, st.floor(), 2.5, -90);
@@ -211,6 +213,12 @@ public final class MagicLantern {
         live.after(40 + Shadows.WARNING + 30, () -> {
             if (Shadows.stop(live, HILL, "a") == first - 1 && !Shadows.moving(live, HILL)) Shadows.push(live, HILL, "a", 1);
         });
+    }
+
+    /** A word on the screen, big enough to be read from the stalls: its middle at x, its foot at y, in cells of the stage. */
+    private static void sign(com.killclaude.rooms.level.LiveSite live, Stage st, String word, double x, double y) {
+        live.label("lantern_" + st.id() + "_" + word, net.minecraft.network.chat.Component.translatable("killclaude.magic_lantern." + word), 0xF2E3B3,
+                new net.minecraft.world.phys.Vec3(st.x0() + x, st.floor() + y, 1.15), 2);
     }
 
     static void lamp(Sculpt s, int x, int floor, int y, int z) {

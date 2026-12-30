@@ -4,16 +4,17 @@ The design is [README §4b](README.md). This page says how the branch stands in 
 
 **Where it is:** a branch of The Fine Print, with its own place in the land. On the playground's page FINE PRINT BRANCHES, and in every trial run of the world. No real run draws the world yet.
 
-**Checked:** `levelViews` finds every spot reachable, given that the three solved rooms have a way through (the level says so with `site.link`, since no drawing of it shows a card moving). A robot (`runRunSelfTest -Pboss=branch/magic_lantern`) makes the solver's moves in rooms 1, 3 and 5 and is where the model puts it after each. It does not walk between handles. **james has played it once** (0.2.3): he did not know what the first room wanted and went over it with a wall jump. §2b is the answer to that; nobody has played it since.
+**Checked:** `levelViews` finds every spot reachable, given that the three solved rooms have a way through (the level says so with `site.link`, since no drawing of it shows a card moving). A robot (`runRunSelfTest -Pboss=branch/magic_lantern`) makes the solver's moves in rooms 1, 3 and 5 is where the model puts it after each, and has each plate in reach and in sight of its eyes from where it stands. It does not walk between handles. **james has played it once** (0.2.3): he did not know what the first room wanted and went over it with a wall jump. §2b is the answer to that; nobody has played it since.
 
 ## 1. Changes to the design (Claude's call)
 
 | Design | Built | Why |
 |---|---|---|
 | A tall house | **A long house that climbs:** six stages in a row, each a step higher | The way out of a solved room is high on its right wall. That height is the next room's floor, so the house rises by itself, and from outside it is stairs of black card with a lens and a crooked chimney on the last block |
-| The card moves after 1.0 s | **1.5 s** | Room 1 asks you to get from the handle onto a shadow 6 away and 2 up in that time. A second was the solver's guess. This is a thing to try |
+| The card moves after 1.0 s | **1.5 s** | Time to see the outline and get out of its way, or onto it. No room needs you to be fast (§2b) |
 | A handle works both ways | **A handle is two plates,** one over the other: a small square for smaller, a big one for bigger | One block that does two things needs a rule for which. Two plates need none |
-| Room 1 has one handle, on the floor | **A second pair of plates beside the hill's shadow,** at its left end (§2b) | The floor handle alone asks you to press it and be on a shadow 6 away within 1.5 s, before you know that a shadow lifts. The first room should teach that, not test it |
+| Handles stand away from their cards, and you run | **Plates beside their shadow,** pressed from the floor and from on top of it (§2b) | Pressing and then being on a shadow 6 away within 1.5 s is a test of speed, in a puzzle, before you know that a shadow lifts |
+| Room 5 takes 8 moves, among them a leap over the plank that only works with the chimney at its biggest | **5 moves:** the chimney hangs over the plates you need, so it goes first | Nobody could have seen that leap. What is in the way is now what it looks like |
 | One handle on the floor puts all back | A plate with a round arrow by the way in of each stage | The same, with a sign of its own |
 | The front of the strip | **A pane nobody passes,** with footlights along its foot | Without it you step off a shadow into the house and walk round every wall |
 | You see it with your own eyes | **A camera from the side** on every stage (§2a) | On a strip 3 deep you stand inside the picture and can't read it |
@@ -27,14 +28,14 @@ The design is [README §4b](README.md). This page says how the branch stands in 
 
 - A card has a pin and a few cells. At size 1, 2 or 4 each cell is a square that many blocks wide, that many times as far from the pin. So a card high over its pin goes **up** when it grows.
 - A shadow is `shadow` blocks through the whole depth of the strip. Solid for players, enemies and loose bodies.
-- A push shows the new outline white on the screen for 1.5 s, then the shadow changes at once. **Who stands where it comes is set on top of it. What stood on one that goes, falls.**
+- A push shows the new outline on the screen for 1.5 s, gray in a white frame, then the shadow changes at once. **Who stands where it comes is set on top of it. What stood on one that goes, falls.**
 - While a card of a stage is on its way, the other handles of that stage don't answer.
 - The card itself hangs in the house in brown card, at size 1, nearer the lamp the bigger its shadow. From the prompter's box you see room 5's from the side.
 - A stage's put-back plate also puts its loose crates back.
 
 ## 2a. How you see it
 
-On a stage the camera stands in the house, 15 from the screen, and looks straight at it (docs/CAMERA.md §3b). The whole screen is in the picture; on the big stage it slides with you. Left and right walk you along the strip, forward and back across its depth. **The mouse moves a pointer over the picture, and you look, shoot and click where it is:** to push a handle, put the pointer on its plate from close by and click. In the prompter's box and the lobby you have your own eyes.
+On a stage the camera stands in the house, 17 from the screen, and looks straight at it (docs/CAMERA.md §3b). The whole screen is in the picture; on the big stage it slides with you. Left and right walk you along the strip, forward and back across its depth. **The mouse moves a pointer over the picture, and you look, shoot and click where it is:** to push a handle, put the pointer on its plate from close by and click. In the prompter's box and the lobby you have your own eyes.
 
 The cards on their rails and the lamp hang **behind** the camera, in the back half of the house, or a card would cover its own shadow. You see them from the prompter's box. On a stage a player never sees a card: to them a pair of plates makes a shadow smaller or bigger, and that is all they have to know.
 
@@ -48,27 +49,27 @@ What each stage asks, in a sentence:
 |---|---|
 | 1 | Make the hill's shadow small, stand on it, and make it bigger twice from there: it carries you up to the door |
 | 2 | Win the fight; a shadow made small drops whoever and whatever stood on it |
-| 3 | Leave the wall big, make the tower a step, send it growing and be on it: from its top you hop onto the wall and over |
-| 5 | Shrink the house to get at the plank, grow it from the plank, and ride it to the top |
+| 3 | Make both small: the wall is your step up onto the tower. From up there make the wall big again, let the tower lift you, and hop onto the wall |
+| 5 | Make the chimney small, since it hangs over the plates on the plank. Make the house small, stand on it, and make it big from there: it is the lift |
 | 6 | Light the other lamp while the wolf stands at the lit one, and hit the puppy |
 
 What says so, without a wall of text:
 
-- **The line under the minimap is the stage's own:** *ride the shadow up to the lit door*, *win the shadow boxing fight*, *get over the wall of shadow*, *have the house carry you up*, *beat Tall Tale*. Until 0.2.4 it said *win the shadow boxing fight* from the door on, in a room with no fight.
-- **The first card shows itself.** When the first of the party walks onto stage 1, the hill's shadow goes one size smaller and back by itself, each time with its white outline first. Nobody is under it then and nothing can go wrong. After that, what a white outline means and that a shadow changes size are known.
-- **The first handle has two words:** *smaller* by the small square and *bigger* by the big one, floating beside the plates of stage 1's floor handle. Every later handle has only the squares.
-- **A handle where you need it.** Stage 1 has a second pair of plates in the screen beside the left end of the hill's shadow, where no size of it covers them. Standing on the small shadow you press *bigger* and are lifted, and from up there you reach the same plate again. No run, no clock: the lift is the lesson. The floor handle's old way, press and run, still works.
-- **The way out is lit:** every stage's door has a brass sill and a lit lintel, the only light on the right wall.
+- **The line at the top right is the stage's own:** *ride the shadow up to the lit door*, *win the shadow boxing fight*, *get over the wall of shadow*, *have the house carry you up*, *beat Tall Tale*. Until 0.2.4 it said *win the shadow boxing fight* from the door on, in a room with no fight.
+- **The first card shows itself.** When the first of the party walks onto stage 1, the hill's shadow goes one size smaller and back by itself, each time with its outline first. Nobody is under it then and nothing can go wrong.
+- **Words where they are needed, and only there:** *smaller* and *bigger* beside the first pair of plates; the shadow's name (*wall*, *tower*, *house*, *chimney*) at each pair on the floor where there are two cards.
+- **No move is a race.** Every pair of plates is beside its shadow, in reach from the floor and from on top of the shadow, so you press where you stand and are lifted. Until 0.2.4 rooms 1, 3 and 5 asked you to press on the floor and be on a shadow six blocks away 1.5 s later. The solver's way has no such run left in it.
+- **Plates are never behind a shadow by accident.** A shadow sticks out towards the camera and hides what is just outside its edge, so plates keep one or two cells off. The one exception is the plank in room 5, and there it is the puzzle.
+- **The outline of what comes is gray in a white frame,** a shadow that isn't there yet. White alone could not be seen on the lit screen.
+- **The way out is lit and in the picture:** a brass sill and a lit lintel, the only light on the right wall. The minimap, which stood in front of it, is away while you see from the side.
 - **Hints from Claude,** two or three a stage, the last one the answer ([ROOMS_AND_PUZZLES.md](../../ROOMS_AND_PUZZLES.md) §4b).
-- **The pointer** has an outline on a plate when you are close enough to press it (CAMERA §3b).
-
-**Still as designed, and for james to say:** stages 3 and 5 keep their floor handles, and their last moves ask for a dash from a plate onto a small shadow inside 1.5 s (alone; with a friend one stays at the plate). Plates beside those shadows, as in stage 1, would take the dash out and shorten room 3 from 7 moves to 3.
+- **A plate has an outline** when the pointer is on it and you are close enough to press it (CAMERA §3b).
 
 ## 3. Rooms
 
 | # | Room | What is there |
 |---|---|---|
-| 1 | The hill | Solved room 1: one card, two handles (one on the floor, one beside the shadow), 4 moves |
+| 1 | The hill | Solved room 1: one card, one handle, 4 moves |
 | 2 | Shadow boxing | A fight, two waves. Two rows of shadow with a handle each. Enemies come in under and on top of them. **Three loose crates** stand on the big one: make it small and they come down on whoever is below (`PhysicsDamage`). The put-back plate puts them back |
 | 3 | Wall and tower | Solved room 3: two cards, two handles, 7 moves |
 | 4 | The prompter's box | Supplies, a desk, and a hole in the card to the next stage's house |
@@ -98,6 +99,6 @@ It attacks only when it has stopped.
 ## 5. Still to do
 
 - The side camera: a robot's client aims and hits with it (CAMERA §3b). How it is to walk, aim and fight with it by hand, nobody knows yet. A way to switch it off is not built.
-- Whether stage 1 now teaches itself (§2b), and whether stages 3 and 5 want plates beside their shadows too.
-- Whether 1.5 s is right, and whether three blocks of depth is enough to fight on in room 2.
+- Whether stage 1 now teaches itself, and whether stages 3 and 5 are clear without a hint (§2b).
+- Whether three blocks of depth is enough to fight on in room 2.
 - The spare room in `lantern_rooms.py` is not built.

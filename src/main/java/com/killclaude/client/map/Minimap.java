@@ -215,7 +215,8 @@ public final class Minimap {
             if (mc.screen == null && zone != null) mc.setScreen(new LevelMapScreen());
         }
         Settings s = Settings.get();
-        s.minimap = view != MapFeed.View.NONE;
+        // Seen from the side the place itself is the map, and its way out may be in this corner (docs/CAMERA.md §3b).
+        s.minimap = view != MapFeed.View.NONE && !com.killclaude.camera.client.CameraClient.side();
         s.minimapPixelsPerBlock = inside() ? ZOOM_INSIDE : ZOOM_OPEN;
         // The window or the GUI scale may have changed, and the offsets are shares of the screen.
         place(s);

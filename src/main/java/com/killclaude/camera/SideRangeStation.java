@@ -29,8 +29,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A place to try the view from the side (docs/CAMERA.md §3b): a white wall, a strip three deep in front of it, and targets on both
- * sides of you at three heights (the highest hang in the air) and one overhead. A lever and a button in the wall to click, two anchors for the Hookshot. Walk off
- * either end of the strip, or towards the camera, and you have your own view again. Also the example of a place that turns the view on.
+ * sides of you at three heights (the highest hang in the air) and one overhead. A lever and a button in the wall to click, two anchors
+ * for the Hookshot. Walk off either end of the strip, or towards the camera, and you have your own view again. Also the example of a
+ * place that turns the view on.
  */
 @PlaygroundStation
 public final class SideRangeStation implements Station {
@@ -112,6 +113,12 @@ public final class SideRangeStation implements Station {
     public BlockPos lever() {
         Plot plot = PlaygroundBuilder.plot(this);
         return plot == null ? BlockPos.ZERO : plot.at(11, 1, WALL_Z - 1);
+    }
+
+    /** The anchor on the picture's right, for the robot. */
+    public BlockPos anchor() {
+        Plot plot = PlaygroundBuilder.plot(this);
+        return plot == null ? BlockPos.ZERO : plot.at(9, 10, WALL_Z - 1);
     }
 
     @Override

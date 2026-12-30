@@ -286,9 +286,9 @@ def screen_cloth(x, y):
 
 
 def screen_mark(x, y):
-    """Where a shadow is about to be: the cloth with a white outline that is brighter than the lamp."""
+    """Where a shadow is about to be: gray, as a shadow that has not come yet, in a white outline. White alone is not seen on the lit screen."""
     edge = min(x, y, 15 - x, 15 - y)
-    return WHITE if edge <= 1 else mix(SCREEN, rgb("FFE9A8"), 0.55 if (x + y) % 2 == 0 else 0.4)
+    return WHITE if edge <= 1 else mix(SCREEN, INK, 0.62 if (x + y) % 2 == 0 else 0.5)
 
 
 def card_black(x, y):

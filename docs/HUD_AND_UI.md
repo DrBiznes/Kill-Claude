@@ -436,7 +436,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
 marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text or compass letters, and no map outside combat zones, which the hub is one of.
 
-- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
+- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. Not in a place seen from the side ([CAMERA.md](CAMERA.md) §3b). The effect icons go under both.
   When a boss bar needs the room, the map moves down and the rest follows.
 - **North is up.** You are the arrow in the middle.
 - **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as their faces, dimmed when they are elsewhere, a downed one blinks red. What is off the map is held at
