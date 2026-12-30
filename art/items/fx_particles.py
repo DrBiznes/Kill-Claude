@@ -119,4 +119,10 @@ def flash(size, spike, core):
     return img
 
 
+# Healing, in the pink the texts give it, and a piece of golden heart.
+PINK = {"w": a((255, 235, 244)), "p": a((255, 122, 172)), "d": a((196, 58, 112))}
+save("fx_plus", [art(rows, PINK) for rows in (["..p..", "..p..", "ppwpp", "..p..", "..d.."], [".....", "..p..", ".pwp.", "..d..", "....."])])
+GOLD = {"w": a((255, 250, 214)), "y": a((255, 204, 64)), "d": a((188, 128, 20))}
+save("fx_gold", [art(rows, GOLD) for rows in ([".y.y.", "ywyyy", "yyyyd", ".yyd.", "..d.."], ["..w..", "..y..", "wywyw", "..y..", "..w.."])])
+
 save("fx_flash", [flash(16, 5, 2.6), flash(16, 7.6, 2.0), flash(16, 7.6, 0.8)])

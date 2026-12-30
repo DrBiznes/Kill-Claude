@@ -57,6 +57,7 @@ public final class ItemFxClient {
         LIVE.clear();
         MISSILES.clear();
         IMPACTS.clear();
+        Auras.clear();
     }
 
     private static void tick() {
@@ -72,18 +73,20 @@ public final class ItemFxClient {
             return false;
         });
         MISSILES.values().removeIf(Effects.Missile::tick);
+        Auras.tick(level);
         if (IMPACTS.size() > 256) IMPACTS.clear();
     }
 
     private static void render(RenderLevelStageEvent event) {
         // After the clouds, as the spells are drawn.
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty() && MISSILES.isEmpty()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty() && MISSILES.isEmpty() && Auras.none()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (canvas == null) canvas = new FxCanvas();
         canvas.begin(event.getCamera());
         Vec3 eye = event.getCamera().getPosition();
         for (Effect e : LIVE) e.draw(canvas, eye, partial);
         for (Effects.Missile m : MISSILES.values()) m.draw(canvas, eye, partial);
+        Auras.draw(canvas, level, eye, partial);
         canvas.end();
     }
 
@@ -102,6 +105,14 @@ public final class ItemFxClient {
             case PUFF -> puff(p.a(), 1);
             case DUST -> dust(floor(p.a(), 2), p.size(), p.strength());
             case IMPACT -> impact(p.a(), p.id());
+            case ZAP -> add(new WaveEffects.Zap(p.a(), p.b(), p.id(), p.other()));
+            case STATE -> Auras.told(p.id(), p.other(), (int) p.size());
+            case JUMP_RING -> add(new WaveEffects.JumpRing(p.a(), floor(p.a(), 3), p.size()));
+            case TURN -> add(new WaveEffects.Turn(p.a(), p.b().subtract(p.a())));
+            case IGNITE -> ignite(p.a(), p.size(), p.strength() * 3);
+            case HEAL -> add(new WaveEffects.Gift(p.a(), p.id(), FxParticles.PLUS, Math.round(3 + 9 * p.strength())));
+            case GOLD -> add(new WaveEffects.Gift(p.a(), p.id(), FxParticles.GOLD, 6));
+            case PAYLOAD -> add(new WaveEffects.Payload(p.a(), floor(p.a(), 3), p.size()));
         }
     }
 
@@ -165,6 +176,17 @@ public final class ItemFxClient {
         if ((tags & 1 << HitTag.BLEED.ordinal()) != 0) {
             for (int i = 0; i < 8; i++) spawn(FxParticles.DROP, at, jitter(0.14), 0.1 + jitter(0.1), jitter(0.14), 1);
         }
+    }
+
+    /** Catching fire: flames up round the body and embers thrown off. */
+    private static void ignite(Vec3 feet, double half, double tall) {
+        spawn(FxParticles.FLASH, feet.add(0, tall / 2, 0), 0, 0, 0, 0.9f);
+        for (int i = 0; i < 14; i++) {
+            double a = i * Math.PI * 2 / 14;
+            spawn(FxParticles.FLAME, feet.add(Math.cos(a) * (half + 0.1), 0.1 + RANDOM.nextDouble() * tall * 0.6, Math.sin(a) * (half + 0.1)),
+                    0, 0.08 + RANDOM.nextDouble() * 0.08, 0, 0.9f);
+        }
+        for (int i = 0; i < 8; i++) spawn(FxParticles.EMBER, feet.add(0, tall / 2, 0), jitter(0.18), 0.15 + jitter(0.1), jitter(0.18), 1);
     }
 
     private static void missileHit(Vec3 at) {

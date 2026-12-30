@@ -242,6 +242,7 @@ final class Procs {
             if (s != null && now >= s.blastRingAt) {
                 s.blastRingAt = now + ItemTuning.BLAST_RING_EVERY;
                 ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), damage / 40);
+                Wave.payloadFx(player, at, Wave.reach(player, ItemTuning.BLAST_RADIUS));
             }
             for (LivingEntity near : near(player, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), e -> true)) {
                 Combat.api().damage(hit(player, near, Passive.BLAST_RADIUS, DamageEvent.Kind.AREA, damage).exact().noCrit().hitStop(0).after(cause, 0));
@@ -302,10 +303,13 @@ final class Procs {
             LivingEntity next = nearest(player, from, range, e -> !been.contains(e) && last[0].hasLineOfSight(e));
             if (next == null) return false;
             been.add(next);
-            ItemFx.bolt(level, last[0], next);
+            DamageEvent jump = make.apply(next, damage);
+            // What a shocked enemy passes on looks its own way.
+            if (jump.sourceId.equals(Wave.SHOCK)) ItemFx.zap(level, last[0], next);
+            else ItemFx.bolt(level, last[0], next);
             last[0] = next;
             KitFx.sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7f, 1.6f + 0.15f * i);
-            Combat.api().damage(make.apply(next, damage).exact().noCrit().hitStop(0).after(cause, coefficient));
+            Combat.api().damage(jump.exact().noCrit().hitStop(0).after(cause, coefficient));
             return true;
         });
     }
@@ -343,6 +347,7 @@ final class Procs {
                     if (felled && again > 0) {
                         ProcFeed.show(player, Passive.RETURN_CALL);
                         Vec3 on = way[0].normalize().scale(0.3).add(0, 0.35, 0);
+                        ItemFx.turn(level, at[0].add(to), on);
                         seek(player, null, at[0].add(to), on, passive, damage, cause, again - 1);
                     }
                     return false;

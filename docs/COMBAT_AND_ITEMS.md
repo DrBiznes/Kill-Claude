@@ -944,7 +944,7 @@ mocha"). Low Latency was the one for attack speed already. New in 0.2.1, awaitin
 
 **What you see** (james, 2026-12-29: "in ror2 when the bands go off you get a big fire burst around you going out in a ring it shows you your items working like missiles and ukulele
 actually showing lightning chaining between enemies ... also for movement like a small cloud burst for double jump or just a small dust cloud"). He calls the effects the most important part of items 2.0.
-A pilot of six is built; no person has seen them yet.
+A pilot of six is built and james tried and liked them; the first wave of §3f has its own since, which no person has seen yet.
 
 - **A kit of effects** (`items/fx`, drawn by `items/fx/client`). The server says what happened and where, in one payload. The client draws what has a shape (rings, ice, lightning, missiles) as quads,
   with the spells' `FxCanvas`, and what is loose (flames, smoke, dust, sparks) as particles of our own (`art/items/fx_particles.py`).
@@ -954,16 +954,30 @@ A pilot of six is built; no person has seen them yet.
 | **Fire ring** | A ring of fire races from the struck enemy along the ground to the band's real radius, flames and embers behind its front | Warm Boot Band |
 | **Ice shards** | Pale blue shards break out of the ground round the struck enemy and sink again. Small, because this band hits one: no wide ring | Cold Boot Band |
 | **Shockwave** | A flash, a teal wave to the real radius, smoke thrown out. Wider rim, higher wall and more smoke the more it does | Blast Radius, Cascading Failure, Backprop, Gradient Descent |
+| **Crackle** | Short white-blue arcs jump about over the body for as long as it is shocked, with a flash as it starts | Shock |
+| **Passed-on lightning** | One thin white strand, gone in three ticks: quicker and lighter than the chain lightning | A shocked enemy |
+| **Frost** | Ice grows from the feet up, higher and thicker with each of the 4 chills, on a pale patch of ground | Frost |
+| **Frozen** | A block of ice with bright edges and shards round all of the enemy for the whole freeze; it bursts and cracks when it thaws or the enemy falls | Frost |
+| **Jump ring** | Teal rings leave the feet, widening as they drop to the ground, with streaks down and out, to the real radius | Jump Table |
+| **Turn** | A hook of light and a short stroke the new way, where the bolt's enemy fell | Return Call |
+| **Ignition** | Flames stand up round the body and embers fly, once as it catches | Overheat |
+| **Running low** | A red ring beats at the feet twice a second, with rising embers. Your own beats wider, so you see it without looking down | Exception Handler |
+| **Hanging** | Two thin teal arcs turn under the feet, a wisp of cloud falling from them | Hang Time |
+| **Heal** | A pink mote flies from where it came and breaks into small pluses in front of you; more the bigger the heal. Not at full health | Mark and Sweep, Unit Test, Checkpoint |
+| **Gold** | A golden mote flies from the fallen enemy and breaks into small hearts. Only when a piece arrives | Heap Space |
+| **Payload** | On top of the blast's own: a big flash, white spears out to the rim, a second white wave behind the first | Payload, on Blast Radius, Cascading Failure, Backprop, Gradient Descent, Circuit Breaker, Jump Table |
 | **Missile** | A small white rocket with teal nose and fins, a bright head, a smoke trail that lingers, a flash where it strikes | Webhook, Orphan Process |
 | **Chain lightning** | A jagged, branching bolt that joins the two for a few ticks, follows them, and changes shape as it goes | Chain of Thought, Broadcast Storm, Autocomplete |
 | **Hit by tag** | On the target: sparks (lightning), embers (fire), frost (cold), red drops (bleed) | Every hit with that tag, whatever made it |
 | **Jump cloud** | A small white cloud under the feet on a double jump, smaller on a carried hop | Everyone, seen by all near |
 | **Landing dust** | A low ring of dust after a fall of 4 blocks or more; Gradient Descent's slam raises a wider one with a shockwave | Everyone |
 
+- **What lasts is told, not guessed** (`items/fx/AuraWatch`): the server watches whoever gets shock or a chill (and a player who is low or hanging) and tells everyone near their chills, freeze and shock as one
+  number, when it changes and every half second while it stays. The client forgets it by itself if nothing more comes. Round your own head no crackle or ice is drawn.
 - **A new item gets its hit for free** by having the tag (§3e). One target shows one sort at most every fifth of a second.
 - **Colours:** teal (31, 212, 192) is the player's (§1) and is what neutral effects are; fire is fire-coloured, ice pale blue, so none of it can be taken for an attack.
 - **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: those above, and Burn Rate, Segfault and Circuit Breaker with the older flat ring.
-- **Older signs** (`items/ProcFx`, four teal particles at full light) still draw everything not in the table: Burn Rate, Segfault, Circuit Breaker, the Attention Head, and the signs below.
+- **Older signs** (`items/ProcFx`, four teal particles at full light) still draw everything not in the table: Burn Rate, Segfault, Circuit Breaker's ring, First Impression, the Attention Head, and the signs below.
 - **Right in front of your own eyes they fade out,** from three blocks to one. What lies at your feet (cloud, dust) fades later, or you would never see your own. Lightning that leaves you begins about two blocks out.
 - **Who sees what.** What hits an enemy is sent to everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight:
 

@@ -22,6 +22,8 @@ public final class FxParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DROP = register("fx_drop");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARK = register("fx_spark");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLASH = register("fx_flash");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PLUS = register("fx_plus");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GOLD = register("fx_gold");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> register(String name) {
         return PARTICLES.register(name, () -> new SimpleParticleType(false));

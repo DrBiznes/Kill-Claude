@@ -1,6 +1,8 @@
 package com.killclaude.items.fx;
 
 import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.status.Status;
+import com.killclaude.combat.status.Statuses;
 import com.killclaude.net.KcNetwork;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,6 +38,11 @@ public final class ItemFx {
         FxParticles.PARTICLES.register(modBus);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
                 .playToClient(ItemFxPayload.TYPE, ItemFxPayload.CODEC, (payload, context) -> onReceive.accept(payload)));
+        Statuses.listen((by, target, status) -> {
+            if (status == Status.SHOCK || status == Status.COLD) AuraWatch.watch(target);
+        });
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> AuraWatch.tick());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> AuraWatch.clear());
         NeoForge.EVENT_BUS.addListener((LivingFallEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && event.getDistance() >= HARD_FALL && CombatZones.isCombatZone(player)) {
                 float strength = Math.min(1, event.getDistance() / 14);
@@ -97,6 +106,53 @@ public final class ItemFx {
     /** What a hit with these tags looks like. Real hits don't need it: the client reads their feedback. */
     public static void impact(ServerLevel level, Vec3 at, int tags) {
         send(level, null, ItemFxPayload.Kind.IMPACT, at, at, 0, 1, tags, -1);
+    }
+
+    /** A shocked enemy's passed-on lightning: thinner, whiter and quicker than {@link #bolt}. */
+    public static void zap(ServerLevel level, LivingEntity from, LivingEntity to) {
+        send(level, null, ItemFxPayload.Kind.ZAP, from.getBoundingBox().getCenter(), to.getBoundingBox().getCenter(), 0, 1, from.getId(), to.getId());
+    }
+
+    /** Somebody runs low or is in the air with an item that cares. Said every tick; nothing is sent until it changes. */
+    public static void aura(LivingEntity who, boolean low, boolean hanging) {
+        AuraWatch.own(who, low, hanging);
+    }
+
+    static void state(ServerLevel level, LivingEntity target, int flags, int ticks) {
+        send(level, null, ItemFxPayload.Kind.STATE, target.position(), target.position(), ticks, 0, target.getId(), flags);
+    }
+
+    /** The double jump pushes off: out to {@code radius} and downward. */
+    public static void jumpRing(ServerLevel level, Vec3 feet, double radius) {
+        send(level, null, ItemFxPayload.Kind.JUMP_RING, feet, feet, radius, 1, -1, -1);
+    }
+
+    /** A bolt that felled its enemy turns here. */
+    public static void turn(ServerLevel level, Vec3 at, Vec3 way) {
+        send(level, null, ItemFxPayload.Kind.TURN, at, at.add(way), 0, 1, -1, -1);
+    }
+
+    public static void ignite(ServerLevel level, LivingEntity target) {
+        send(level, null, ItemFxPayload.Kind.IGNITE, target.position(), target.position(), target.getBbWidth() / 2, target.getBbHeight() / 3, -1, -1);
+    }
+
+    /** The owner's own sign of a heal, from where it came. */
+    public static void heal(ServerPlayer owner, Vec3 from, double strength) {
+        own(owner, ItemFxPayload.Kind.HEAL, from, strength);
+    }
+
+    /** A piece of golden heart arrives: for its owner alone. */
+    public static void gold(ServerPlayer owner, Vec3 from) {
+        own(owner, ItemFxPayload.Kind.GOLD, from, 1);
+    }
+
+    /** On top of the shockwave of an explosion that Payload made bigger. */
+    public static void payload(ServerLevel level, Vec3 at, double radius) {
+        send(level, null, ItemFxPayload.Kind.PAYLOAD, at, at, radius, 1, -1, -1);
+    }
+
+    private static void own(ServerPlayer owner, ItemFxPayload.Kind kind, Vec3 from, double strength) {
+        KcNetwork.sendToPlayer(owner, new ItemFxPayload(kind, from, from, 0, (float) Math.clamp(strength, 0, 1), owner.getId(), -1));
     }
 
     private static void send(ServerLevel level, @Nullable ServerPlayer except, ItemFxPayload.Kind kind, Vec3 a, Vec3 b, double size, double strength, int id, int other) {

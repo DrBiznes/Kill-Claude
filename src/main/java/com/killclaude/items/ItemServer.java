@@ -5,6 +5,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.items.worn.Worn;
+import com.killclaude.items.fx.ItemFx;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -192,6 +193,7 @@ public final class ItemServer {
         if (STATES.remove(player.getUUID()) == null) return;
         for (Passive passive : Passive.values()) passive.apply(player, 0);
         Worn.clear(player);
+        ItemFx.aura(player, false, false);
     }
 
     static void clear() {

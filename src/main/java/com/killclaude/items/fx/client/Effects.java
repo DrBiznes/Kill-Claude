@@ -19,16 +19,16 @@ final class Effects {
     private Effects() {}
 
     /** The player's teal, for what is neither fire nor ice. */
-    private static final Palette TEAL = new Palette(0xF0FFFC, 0x1FD4C0, 0x0F7A70, Cell.RUNE_LIGHT);
+    static final Palette TEAL = new Palette(0xF0FFFC, 0x1FD4C0, 0x0F7A70, Cell.RUNE_LIGHT);
     private static final Palette FIRE = new Palette(0xFFF7CC, 0xFFB12E, 0xD33A14, Cell.RUNE_FIRE);
-    private static final Palette ICE = new Palette(0xFFFFFF, 0xB8E8FF, 0x3C86DC, Cell.RUNE_FROST);
+    static final Palette ICE = new Palette(0xFFFFFF, 0xB8E8FF, 0x3C86DC, Cell.RUNE_FROST);
 
-    private static float easeOut(float t) {
+    static float easeOut(float t) {
         t = 1 - Mth.clamp(t, 0, 1);
         return 1 - t * t;
     }
 
-    private static Vec3 round(Vec3 middle, double angle, double radius) {
+    static Vec3 round(Vec3 middle, double angle, double radius) {
         return middle.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
     }
 
@@ -36,7 +36,7 @@ final class Effects {
      * A band on the ground whose outer edge is at {@code radius}, and a low wall of light standing on that edge.
      * The edge is the real reach, so nothing of it is drawn beyond.
      */
-    private static void band(FxCanvas g, Vec3 eye, Vec3 middle, double radius, double wide, double tall, Palette c, float alpha) {
+    static void band(FxCanvas g, Vec3 eye, Vec3 middle, double radius, double wide, double tall, Palette c, float alpha) {
         if (alpha <= 0.01f || radius <= 0.05) return;
         int n = Mth.clamp((int) (radius * 10), 20, 64);
         double inner = Math.max(0, radius - wide), half = Math.max(0, radius - wide * 0.35);
@@ -177,14 +177,14 @@ final class Effects {
         }
 
         /** Where an end is now: on its entity while that is there. */
-        private static Vec3 end(int id, Vec3 fallback, float partial) {
+        static Vec3 end(int id, Vec3 fallback, float partial) {
             Minecraft mc = Minecraft.getInstance();
             Entity e = id < 0 || mc.level == null ? null : mc.level.getEntity(id);
             return e == null ? fallback : e.getPosition(partial).add(0, e.getBbHeight() * (e == mc.player ? 0.65 : 0.5), 0);
         }
 
         /** An end close to the viewer's eyes is moved along the bolt until it is clear of them. */
-        private static Vec3 clear(Vec3 eye, Vec3 end, Vec3 other) {
+        static Vec3 clear(Vec3 eye, Vec3 end, Vec3 other) {
             Vec3 at = end;
             for (int i = 1; i <= 8 && eye.distanceTo(at) < 2.2; i++) at = end.lerp(other, i / 10.0);
             return at;

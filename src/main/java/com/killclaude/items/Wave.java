@@ -17,7 +17,6 @@ import com.killclaude.enemy.Enemy;
 import com.killclaude.items.ItemServer.State;
 import com.killclaude.items.fx.ItemFx;
 import com.killclaude.physics.Push;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,6 +86,11 @@ final class Wave {
         return radius + Math.min(ItemTuning.PAYLOAD_REACH_MOST, ItemTuning.PAYLOAD_REACH + (Passive.PAYLOAD.strength(payload) - 1) * ItemTuning.PAYLOAD_REACH_PER_COPY);
     }
 
+    /** What an explosion of theirs shows on top when Payload made it bigger. */
+    static void payloadFx(ServerPlayer player, Vec3 at, double radius) {
+        if (ItemServer.count(player, Passive.PAYLOAD) > 0) ItemFx.payload(player.serverLevel(), at, radius);
+    }
+
     // ---- Once it has landed ------------------------------------------------------------------
 
     /** Overheat, Freeze Frame, Static Charge, and what a shocked enemy passes on. Never for bleeding or fire, nor for a hit that starts nothing. */
@@ -102,9 +106,10 @@ final class Wave {
 
         int overheat = s.counts[Passive.OVERHEAT.ordinal()];
         if (overheat > 0 && Luck.roll(player, ItemTuning.OVERHEAT_CHANCE * Passive.OVERHEAT.strength(overheat) * hit.procCoefficient)) {
+            // Only as they catch: on one who burns already it would be noise.
+            if (!Statuses.burns(target)) ItemFx.ignite(level, target);
             Statuses.burn(player, target, Passive.OVERHEAT.source, ItemTuning.OVERHEAT_PER_SECOND, ItemTuning.OVERHEAT_SECONDS);
             ProcFeed.show(player, Passive.OVERHEAT);
-            KitFx.particles(level, ParticleTypes.FLAME, at, 8, 0.3, 0.02);
             KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.3f, 1.6f);
         }
 
@@ -119,12 +124,11 @@ final class Wave {
             s.staticHits = 0;
             Statuses.hold(player, target, Status.SHOCK, ItemTuning.SHOCK_TICKS + (int) Math.round((Passive.STATIC_CHARGE.strength(charge) - 1) * ItemTuning.SHOCK_TICKS_PER_COPY), 1);
             ProcFeed.show(player, Passive.STATIC_CHARGE);
-            KitFx.particles(level, ParticleTypes.ELECTRIC_SPARK, at, 14, 0.4, 0.1);
             KitFx.sound(level, at, SoundEvents.BEE_STING, 0.6f, 1.9f);
         }
     }
 
-    /** Adds chills, and shows it: a few flakes, or the ice of a freeze. */
+    /** Adds chills. The ice that builds on them is drawn by their state ({@link ItemFx}); a freeze also breaks out of the ground. */
     static void chill(ServerPlayer player, LivingEntity target, int times) {
         ServerLevel level = player.serverLevel();
         Vec3 at = target.getBoundingBox().getCenter();
@@ -132,7 +136,6 @@ final class Wave {
             ItemFx.frost(level, target.position(), target.getBbWidth() / 2 + 0.6);
             KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 0.9f, 0.5f);
         } else {
-            KitFx.particles(level, ParticleTypes.SNOWFLAKE, at, 4 + 2 * Statuses.chills(target), 0.3, 0.02);
             KitFx.sound(level, at, SoundEvents.POWDER_SNOW_STEP, 0.6f, 1.5f);
         }
     }
@@ -144,23 +147,25 @@ final class Wave {
         s.testReadyAt = now + ItemTuning.UNIT_TEST_EVERY;
         Combat.api().heal(player, Passive.UNIT_TEST.strength(tests) * ItemTuning.UNIT_TEST_HP, "unit_test");
         ProcFeed.show(player, Passive.UNIT_TEST);
-        ProcFx.ownRising(player, Procs.hands(player), 2, 0.2);
+        ItemFx.heal(player, player.position(), 0.2);
     }
 
     /** Garbage Collector, Cache Hit and Hang Time: what a kill gives back. */
     static void killed(ServerPlayer player, State s, LivingEntity fallen, DamageEvent hit) {
         int collector = s.counts[Passive.MARK_SWEEP.ordinal()];
         if (collector > 0 && (Statuses.bleeds(fallen) > 0 || hit.is(HitTag.BLEED))) {
+            if (player.getHealth() < player.getMaxHealth()) ItemFx.heal(player, fallen.getBoundingBox().getCenter(), 0.4);
             Combat.api().heal(player, Passive.MARK_SWEEP.strength(collector) * ItemTuning.COLLECTOR_HP, "mark_sweep");
             ProcFeed.show(player, Passive.MARK_SWEEP);
-            ProcFx.ownArc(player, fallen.getBoundingBox().getCenter(), Procs.hands(player));
         }
         int cache = s.counts[Passive.HEAP_SPACE.ordinal()];
         if (cache > 0) {
             s.cacheTicks = ItemTuning.CACHE_TICKS;
+            float before = player.getAbsorptionAmount();
             cache(player, cache);
             ProcFeed.show(player, Passive.HEAP_SPACE);
-            ProcFx.ownArc(player, fallen.getBoundingBox().getCenter(), Procs.hands(player));
+            // Only when a piece arrived: at the limit nothing does.
+            if (player.getAbsorptionAmount() > before) ItemFx.gold(player, fallen.getBoundingBox().getCenter());
         }
         if (s.hanging) {
             KitModule.refillAirJumps(player);
@@ -195,7 +200,8 @@ final class Wave {
         Vec3 at = player.position();
         double radius = reach(player, ItemTuning.JUMP_TABLE_RADIUS);
         ProcFeed.show(player, Passive.JUMP_TABLE);
-        ItemFx.shockwave(level, at, radius, 0.5);
+        ItemFx.jumpRing(level, at, radius);
+        payloadFx(player, at, radius);
         KitFx.sound(level, at, SoundEvents.WIND_CHARGE_BURST.value(), 0.6f, 1.3f);
         Push.blast(level, at, radius, LooseHits.BREAKER * 0.5, player);
         for (LivingEntity near : Procs.near(player, at.add(0, -0.5, 0), radius, e -> true)) {
@@ -208,9 +214,9 @@ final class Wave {
     private static void roomCleared(ServerPlayer player) {
         int points = ItemServer.count(player, Passive.CHECKPOINT);
         if (points == 0 || !player.isAlive()) return;
+        if (player.getHealth() < player.getMaxHealth()) ItemFx.heal(player, player.position(), 1);
         Combat.api().heal(player, Passive.CHECKPOINT.strength(points) * ItemTuning.CHECKPOINT_HP, "checkpoint");
         ProcFeed.show(player, Passive.CHECKPOINT);
-        ProcFx.ownRising(player, Procs.hands(player), 8, 0.35);
         KitFx.sound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.6f, 1.2f);
     }
 
@@ -225,10 +231,8 @@ final class Wave {
             if (low) {
                 ProcFeed.show(player, Passive.EXCEPTION_HANDLER);
                 KitFx.sound(player, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6f, 0.8f);
-                ProcFx.ring(player.serverLevel(), player.position().add(0, 0.4, 0), 1.2);
             }
         }
-        if (low && ItemServer.now(player) % 6 == 0) KitFx.particles(player.serverLevel(), ParticleTypes.SMALL_FLAME, player.position().add(0, 0.9, 0), 1, 0.3, 0.01);
 
         int hang = s.counts[Passive.HANG_TIME.ordinal()];
         boolean hanging = hang > 0 && s.airborne;
@@ -237,6 +241,7 @@ final class Wave {
             Passive.HANG_TIME.setBoost(player, 0, hanging ? ItemTuning.HANG_SPEED + (Passive.HANG_TIME.strength(hang) - 1) * ItemTuning.HANG_SPEED_PER_COPY : 0);
         }
         if (hanging) ProcFeed.show(player, Passive.HANG_TIME);
+        ItemFx.aura(player, low, hanging);
 
         if (s.cacheTicks > 0 && (--s.cacheTicks == 0 || s.counts[Passive.HEAP_SPACE.ordinal()] == 0)) {
             s.cacheTicks = 0;

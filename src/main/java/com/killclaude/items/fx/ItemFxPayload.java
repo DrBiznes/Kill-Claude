@@ -11,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param size     a radius in blocks, for what has one
  * @param strength how hard it hit, 0 to 1
- * @param id       a missile's number, the entity a bolt starts at (-1: none), or the tag bits of an impact
- * @param other    the entity a bolt ends at (-1: none)
+ * @param id       a missile's number, the entity a bolt starts at or an effect belongs to (-1: none), or the tag bits of an impact
+ * @param other    the entity a bolt ends at (-1: none), or what lasts on {@code id} ({@link Kind#STATE})
  */
 public record ItemFxPayload(Kind kind, Vec3 a, Vec3 b, float size, float strength, int id, int other) implements CustomPacketPayload {
     public enum Kind {
@@ -33,7 +33,23 @@ public record ItemFxPayload(Kind kind, Vec3 a, Vec3 b, float size, float strengt
         /** Dust off the ground round a, size out. */
         DUST,
         /** What a hit of these tags looks like, at a: {@code id} holds one bit for each HitTag. */
-        IMPACT
+        IMPACT,
+        /** A shocked enemy's passed-on lightning from a to b. */
+        ZAP,
+        /** What lasts on entity {@code id}: the bits of {@code other}, for {@code size} ticks unless told again. */
+        STATE,
+        /** A ring that pushes out and down from the feet at a, size out. */
+        JUMP_RING,
+        /** A bolt turns at a and flies on toward b. */
+        TURN,
+        /** Somebody at a catches fire. */
+        IGNITE,
+        /** Healed: from a to entity {@code id}, {@code strength} of a big one. */
+        HEAL,
+        /** A piece of golden heart from a to entity {@code id}. */
+        GOLD,
+        /** What an explosion made bigger by Payload has on top. */
+        PAYLOAD
     }
 
     public static final Type<ItemFxPayload> TYPE = new Type<>(KcIds.id("item_fx"));

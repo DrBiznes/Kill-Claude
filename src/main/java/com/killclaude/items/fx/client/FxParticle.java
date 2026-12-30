@@ -49,6 +49,9 @@ final class FxParticle extends TextureSheetParticle {
         one(event, FxParticles.DROP, new Look(0.075f, 0.06f, 12, 0.95f, 0.7f, false, 1, 2));
         one(event, FxParticles.SPARK, new Look(0.18f, 0.1f, 5, 0.75f, 0, true, 1, 2));
         one(event, FxParticles.FLASH, new Look(0.5f, 0.55f, 5, 1, 0, true, 1, 2));
+        // Your own heals and gold arrive at your chest: they must be seen close up.
+        one(event, FxParticles.PLUS, new Look(0.08f, 0.07f, 13, 0.92f, -0.02f, true, 0.4, 0.8));
+        one(event, FxParticles.GOLD, new Look(0.08f, 0.06f, 9, 0.85f, 0, true, 0.4, 0.8));
     }
 
     private static void one(RegisterParticleProvidersEvent event, DeferredHolder<ParticleType<?>, SimpleParticleType> type, Look look) {

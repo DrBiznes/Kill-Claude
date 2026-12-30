@@ -2,6 +2,8 @@ package com.killclaude.items.fx;
 
 import com.killclaude.combat.HitTag;
 import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.status.Status;
+import com.killclaude.combat.status.Statuses;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
@@ -9,6 +11,7 @@ import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,7 +42,64 @@ public final class ItemFxStation extends BasicStation {
                     Vec3 at = ahead(p, 5, 0);
                     ItemFx.dust(p.serverLevel(), at, ItemTuning.DESCENT_RADIUS, 1);
                     ItemFx.shockwave(p.serverLevel(), at.add(0, 0.15, 0), ItemTuning.DESCENT_RADIUS, 0.7);
+                }),
+                StationButton.action("shock", "Shocked", "crackles 4 seconds", p -> Statuses.hold(null, dummy(p, 4, 0, 100), Status.SHOCK, ItemTuning.SHOCK_TICKS, 1)),
+                StationButton.action("zap", "Shock passes on", "thin, white, quick", ItemFxStation::zap),
+                StationButton.action("chill", "Chills 1 to 4", "frost builds up", ItemFxStation::chills),
+                StationButton.action("freeze", "Frozen", "then it breaks", p -> Statuses.chill(null, dummy(p, 4, 0, 90), Statuses.CHILLS_TO_FREEZE)),
+                StationButton.action("jump_ring", "Jump Table", "ring out and down", p -> ItemFx.jumpRing(p.serverLevel(), ahead(p, 5, 1.6), ItemTuning.JUMP_TABLE_RADIUS)),
+                StationButton.action("turn", "Return Call", "a bolt turns", ItemFxStation::turn),
+                StationButton.action("ignite", "Overheat", "catches fire", p -> ItemFx.ignite(p.serverLevel(), dummy(p, 4, 0, 40))),
+                StationButton.action("low", "Exception Handler", "low on health", p -> ItemFx.aura(dummy(p, 4, 0, 100), true, false)),
+                StationButton.action("hang", "Hang Time", "in the air", p -> ItemFx.aura(dummy(p, 4, 1.5, 100), false, true)),
+                StationButton.action("gold", "Heap Space", "golden piece", p -> ItemFx.gold(p, ahead(p, 6, 1))),
+                StationButton.action("sweep", "Mark and Sweep", "heal from the fallen", p -> ItemFx.heal(p, ahead(p, 6, 1), 0.4)),
+                StationButton.action("unit_test", "Unit Test", "small heal", p -> ItemFx.heal(p, p.position(), 0.2)),
+                StationButton.action("checkpoint", "Checkpoint", "room cleared", p -> ItemFx.heal(p, p.position(), 1)),
+                StationButton.action("payload", "Payload blast", "shockwave and more", p -> {
+                    Vec3 at = ahead(p, 7, 1);
+                    ItemFx.shockwave(p.serverLevel(), at, ItemTuning.BLAST_RADIUS + ItemTuning.PAYLOAD_REACH, 0.3);
+                    ItemFx.payload(p.serverLevel(), at, ItemTuning.BLAST_RADIUS + ItemTuning.PAYLOAD_REACH);
                 }));
+    }
+
+    /** An armour stand to show a state on, gone again after {@code ticks}. */
+    private static ArmorStand dummy(ServerPlayer player, double far, double up, int ticks) {
+        Vec3 at = ahead(player, far, up);
+        ArmorStand stand = new ArmorStand(player.serverLevel(), at.x, at.y, at.z);
+        stand.setNoGravity(true);
+        stand.setInvulnerable(true);
+        player.serverLevel().addFreshEntity(stand);
+        DelayedHits.later(ticks, stand::discard);
+        return stand;
+    }
+
+    private static void zap(ServerPlayer player) {
+        ArmorStand from = dummy(player, 5, 0, 40), to = dummy(player, 7, 0, 40);
+        to.teleportTo(to.getX() + 2, to.getY(), to.getZ());
+        Statuses.hold(null, from, Status.SHOCK, 40, 1);
+        DelayedHits.later(10, () -> ItemFx.zap(player.serverLevel(), from, to));
+    }
+
+    private static void chills(ServerPlayer player) {
+        ArmorStand stand = dummy(player, 4, 0, 160);
+        for (int i = 0; i < 4; i++) DelayedHits.later(1 + i * 20, () -> Statuses.chill(null, stand, 1));
+    }
+
+    private static void turn(ServerPlayer player) {
+        Vec3 at = ahead(player, 7, 1.2), side = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        int first = ItemFx.newMissile(), second = ItemFx.newMissile();
+        DelayedHits.repeat(1, 6, i -> {
+            ItemFx.missile(player.serverLevel(), first, at.add(side.scale(-6 + i)), at.add(side.scale(-5 + i)));
+            if (i < 5) return true;
+            ItemFx.missileHit(player.serverLevel(), first, at);
+            ItemFx.turn(player.serverLevel(), at, new Vec3(0, 0.35, 0).add(side.scale(0.3)));
+            DelayedHits.repeat(1, 8, j -> {
+                ItemFx.missile(player.serverLevel(), second, at.add(side.scale(j * 0.5)).add(0, j * 0.45, 0), at.add(side.scale(j * 0.5 + 0.5)).add(0, j * 0.45 + 0.45, 0));
+                return true;
+            });
+            return true;
+        });
     }
 
     /** So far ahead of their feet, whichever way they face, and {@code up}. */

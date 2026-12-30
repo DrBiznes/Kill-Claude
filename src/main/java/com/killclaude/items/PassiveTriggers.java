@@ -152,6 +152,7 @@ final class PassiveTriggers {
             if (!player.isAlive() || player.level() != level) return;
             double full = Math.min(1, damage / ItemTuning.BACKPROP_MAX);
             ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), full);
+            Wave.payloadFx(player, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS));
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * (float) full, 1.5f - 0.5f * (float) full);
             Push.blast(level, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), LooseHits.BACKPROP * full, player);
             for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(Wave.reach(player, ItemTuning.BACKPROP_RADIUS)),
@@ -177,6 +178,7 @@ final class PassiveTriggers {
             ProcFeed.show(player, Passive.CASCADING_FAILURE);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.3f + 0.4f * level.random.nextFloat());
             ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), damage / ItemTuning.CASCADE_MOST);
+            Wave.payloadFx(player, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS));
             Push.blast(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), LooseHits.CASCADE, player);
             for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(Wave.reach(player, ItemTuning.CASCADE_RADIUS)),
                     e -> KitTargeting.isValidTarget(player, e))) {
@@ -354,6 +356,7 @@ final class PassiveTriggers {
                     .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));
         }
         ItemFx.dust(player.serverLevel(), player.position(), Wave.reach(player, ItemTuning.DESCENT_RADIUS), 1);
+        Wave.payloadFx(player, player.position().add(0, 0.3, 0), Wave.reach(player, ItemTuning.DESCENT_RADIUS));
         ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), Wave.reach(player, ItemTuning.DESCENT_RADIUS),
                 damage / (ItemTuning.DESCENT_MAX_FALL * ItemTuning.DESCENT_DAMAGE_PER_BLOCK));
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.5f, 1.4f);

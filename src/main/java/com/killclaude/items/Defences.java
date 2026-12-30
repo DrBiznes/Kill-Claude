@@ -86,6 +86,7 @@ final class Defences {
         Vec3 at = player.position().add(0, 0.9, 0);
         double r = Wave.reach(player, ItemTuning.BREAKER_RADIUS);
         ring(player, r);
+        Wave.payloadFx(player, at, r);
         KitFx.sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.4f, 1.8f);
         for (Entity shot : level.getEntities((Entity) null, new AABB(at, at).inflate(r), e -> e instanceof KcEnemyProjectile && e.isAlive())) {
             if (shot.position().distanceTo(at) > r) continue;
