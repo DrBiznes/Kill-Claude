@@ -239,7 +239,7 @@ public final class FrontierGameTests {
             String where = "";
             for (net.minecraft.world.phys.Vec3 to : FewShot.sightsForTest(round)) {
                 for (int place = 0; place < 4; place++) {
-                    net.minecraft.world.phys.Vec3 eye = new net.minecraft.world.phys.Vec3(Gallery.COUNTER - 1.5, Frontier.FLOOR + 2.62, Gallery.Z0 + 4.5 + place * 4.5);
+                    net.minecraft.world.phys.Vec3 eye = new net.minecraft.world.phys.Vec3(Gallery.COUNTER - 1.5, Frontier.FLOOR + 2.62, FewShot.STANDS[place]);
                     net.minecraft.core.BlockPos last = null;
                     for (double t = 0; t < 1; t += 0.002) {
                         net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(eye.lerp(to, t));

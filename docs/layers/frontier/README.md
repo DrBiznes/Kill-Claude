@@ -210,8 +210,8 @@ Each round has a set of its own behind a curtain, and its own targets. What each
 
 | Round | The set | Mark | What it asks |
 |---|---|---|---|
-| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,200** | Hold a streak. The top shelf is worth it only if you don't miss |
-| **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **2,000** | Look before you shoot. Thirty shots is fewer than there are targets |
+| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,600** | Hold a streak. The top shelf is worth it only if you don't miss |
+| **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **3,200** | Look before you shoot. Thirty shots is fewer than there are targets |
 | **3. The Barker** | A camp at night: the gallery's own machine rolls out on a rail | **3,000** | Everything from 1 and 2, while it shoots back |
 
 **The Barker.** A tin showman on a rail with a megaphone, who called the scores. The bolted-on part is a gray cabinet on his back that rigs the game: targets that fold away a moment too soon.

@@ -23,9 +23,9 @@ public final class Gallery {
     /** The hall, outside: from the street's east side back to the far wall. */
     public static final int X0 = 7, X1 = 62, Z0 = 76, Z1 = 100, HIGH = 13;
     /** Where the shooters stand, behind the counter, and the nearest and farthest that a target can be. */
-    public static final int COUNTER = 22, NEAR = 30, FAR = 58;
-    /** The arch the stage is seen through, and the board over it. */
-    public static final int ARCH = 36;
+    public static final int COUNTER = 22, NEAR = 33, FAR = 44;
+    /** The arch the stage is seen through, and the board over it. Close to the counter, so that the set fills the view. */
+    public static final int ARCH = 30;
     /** Light blocks are left out of pictures taken without a game, which would draw each as a black cube. */
     static final boolean LIGHTS = System.getProperty("killclaude.views.level", "").isEmpty();
     private static final Block[] STRIPES = {Blocks.RED_CONCRETE, Blocks.WHITE_CONCRETE};
@@ -63,7 +63,7 @@ public final class Gallery {
         }
         // Pennants under the roof, in the colours of the prizes.
         Block[] pennants = {Blocks.RED_WOOL, Blocks.YELLOW_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.WHITE_WOOL};
-        for (int z = Z0 + 1; z < Z1; z++) for (int x : new int[] {X0 + 3, X0 + 8, X0 + 18, X0 + 23}) {
+        for (int z = Z0 + 1; z < Z1; z++) for (int x : new int[] {X0 + 3, X0 + 8, X0 + 18}) {
             if ((z - Z0) % 2 == 0) s.set(x, F + HIGH - 2, z, pennants[Math.floorMod((z - Z0) / 2 + x, pennants.length)]);
         }
         // Prizes nobody has ever won, on shelves along both walls, high enough to leave the wool's case and the door alone.
@@ -80,9 +80,8 @@ public final class Gallery {
             s.box(x, F, Z0 + 1, x, F, Z1 - 1, Blocks.DARK_OAK_PLANKS);
         }
         // In the pit, out of the way of every shot: hay and barrels along both walls.
-        for (int x = COUNTER + 4; x < ARCH - 1; x += 4) for (int z : new int[] {Z0 + 2, Z1 - 2}) {
-            s.set(x, F + 1, z, x % 8 == 2 ? Blocks.BARREL : Blocks.HAY_BLOCK);
-            if (x % 8 == 6) s.set(x + 1, F + 1, z, Blocks.BARREL);
+        for (int x = COUNTER + 4; x < ARCH - 1; x++) for (int z : new int[] {Z0 + 2, Z1 - 2}) {
+            s.set(x, F + 1, z, x % 2 == 0 ? Blocks.BARREL : Blocks.HAY_BLOCK);
         }
         // The arch: striped posts, red curtains drawn back, and over them a board for the scores between rows of bulbs.
         for (int y = F + 1; y <= F + HIGH - 1; y++) {
@@ -102,6 +101,6 @@ public final class Gallery {
         Sets.build(site, s);
         site.camera("few_shot_counter", COUNTER - 1.5, F + 2.6, 88.5, 60, F + 5, 88.5);
         site.camera("few_shot_hall", X0 + 2.5, F + 5, 96.5, ARCH, F + 4, 82);
-        site.camera("few_shot_stage", 30.5, F + 4, 88.5, 60, F + 4, 88.5);
+        site.camera("few_shot_stage", ARCH - 4.5, F + 4, 88.5, 60, F + 4, 88.5);
     }
 }
