@@ -44,8 +44,13 @@ public final class EconomyGameTests {
             paid += Economy.pay(Economy.ROOM_PAY, layer);
             if (!site.bosses.containsKey(fight.id())) coins += Battle.of(level, site, fight, party, difficulty, Cast.everyone(home), seed).coins();
         }
-        if (building == null) paid += stashes(site, layer);
+        if (building == null) paid += stashes(site, layer) + Economy.pay(site.lying, layer);
         return new double[] {coins, paid};
+    }
+
+    private static int wool(Layer world, Wings.Wing wing, int layer) {
+        Site site = wing.building() ? world.maps().stream().map(map -> Levels.get(map).join()).filter(map -> map.buildings.containsKey(wing.id())).findFirst().orElseGet(() -> Levels.get(world.maps().getFirst()).join()) : wing.made() ? Layouts.get(wing.id()).join() : Levels.get(wing.id()).join();
+        return Economy.wool(site, wing.id(), layer);
     }
 
     private static double stashes(Site site, int layer) {
@@ -105,7 +110,7 @@ public final class EconomyGameTests {
                     double[] got = branch(level, layer, wing, party, home, difficulty, seed);
                     for (int i = 0; i < 2; i++) one[i] += got[i] / SEEDS;
                 }
-                KillClaude.LOGGER.info("[economy] {} {}, party of {}: {} in coins, {} paid", layer.id(), wing.id(), party, Math.round(one[0]), Math.round(one[1]));
+                KillClaude.LOGGER.info("[economy] {} {}, party of {}: {} in coins, {} paid, the wool {}", layer.id(), wing.id(), party, Math.round(one[0]), Math.round(one[1]), wool(layer, wing, number));
                 double worth = (one[0] + one[1]) / Economy.pay(Economy.BRANCH_PAY, number);
                 helper.assertTrue(worth > 0.95 && worth < 1.15, layer.id() + " " + wing.id() + ", party of " + party + ": pays " + Math.round(100 * worth) + "% of what a branch should");
                 coins += one[0] / layer.branches().size();

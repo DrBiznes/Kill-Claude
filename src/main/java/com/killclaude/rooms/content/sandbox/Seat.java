@@ -41,25 +41,20 @@ public final class Seat {
         return (x - z - EDGE) / Math.sqrt(2);
     }
 
-    /**
-     * The land under and round the board ({@code height} is what it would be): a drop below it, and nothing near its edge or by the
-     * boards beyond its ends that anybody could jump or kick up from.
-     */
-    static double hollow(int x, int z, double height) {
-        double d = depth(x, z), h = height;
-        // The lane's sand (top block 70) is the highest ground anywhere near: nothing within a jump's reach, however long.
-        if (x - z >= EDGE - 24) h = Math.min(h, Sandbox.BEACH + 10);
-        if (x - z >= EDGE && z >= -Sandbox.FRAME && x <= Sandbox.FRAME) h = Math.min(h, Math.max(Sandbox.BEACH + 1, Sandbox.BEACH + 9.5 - 1.4 * d));
-        // By the boards beyond either end a wall kick would do it from the lane: it is lower there.
-        if (nearEnd(x, z)) h = Math.min(h, Sandbox.BEACH + 4);
-        return h;
-    }
+    /** Top block of the sand the board lies on, and of the dune piled against its edge: three under its top, so that a plain jump doesn't get up. */
+    static final int SAND = TOP - 3;
 
-    /** Whether this is beside the frame near one of the two ends of the board's edge. */
-    static boolean nearEnd(int x, int z) {
-        boolean east = x >= Sandbox.FRAME - 8 && z <= -Sandbox.FRAME + 49 && z >= -Sandbox.FRAME + 25;
-        boolean north = z <= -Sandbox.FRAME + 8 && x >= Sandbox.FRAME - 49 && x <= Sandbox.FRAME - 25;
-        return east || north;
+    /**
+     * The land under and round the board ({@code height} is what it would be): one dune piled into the corner, as sand is in any
+     * sandbox. The board lies on it, and it runs out towards the castle at about one in two. The turtle's way is cut into it afterwards
+     * ({@code TurtleWay.ground}), level, also under the board's edge where its flippers pass.
+     */
+    static double dune(int x, int z, double height) {
+        if (x <= 0 || z >= 0) return height;
+        if (holds(x, z)) return SAND;
+        double pile = SAND + 0.45 * depth(x, z);
+        // Only the beach is piled up: the canyon is far below it.
+        return pile <= Sandbox.BEACH ? height : Math.max(height, pile);
     }
 
     /** Where someone steps onto it from the turtle, and where its bell stands. */
@@ -76,7 +71,7 @@ public final class Seat {
             for (int z = -Sandbox.FRAME; z <= -Sandbox.FRAME + 60; z++) {
                 if (!holds(x, z)) continue;
                 int in = x - z - EDGE;
-                if (in < LIP - EDGE) {
+                if (in < LIP - EDGE && TurtleWay.over(x, z)) {
                     // Half a block thick over the turtle: a darker rim and planks behind.
                     s.set(x, TOP, z, (in < 3 ? Blocks.SPRUCE_SLAB : Blocks.ACACIA_SLAB).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
                 } else {
@@ -105,13 +100,17 @@ public final class Seat {
         s.box(x - 3, floor, z - 3, x + 3, floor, z + 3, Blocks.ACACIA_PLANKS.defaultBlockState());
         s.set(x, floor, z + 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
         s.set(x, floor, z, Blocks.STRIPPED_ACACIA_LOG.defaultBlockState());
-        // Legs at its corners, a rail, and a flag that can be seen from the lane.
+        // Four stout legs with a tie halfway up, a rail, and a flag that can be seen from the lane.
+        int tie = (TOP + floor) / 2;
         for (int dx : new int[] {-3, 3}) for (int dz : new int[] {-3, 3}) {
-            s.box(x + dx, TOP + 1, z + dz, x + dx, floor - 1, z + dz, Blocks.ACACIA_FENCE);
+            s.box(x + dx, TOP + 1, z + dz, x + dx, floor - 1, z + dz, Blocks.STRIPPED_ACACIA_LOG);
             s.box(x + dx, floor + 1, z + dz, x + dx, floor + 1, z + dz, Blocks.ACACIA_FENCE);
         }
-        for (int k = -3; k <= 3; k++) {
-            if (Math.abs(k) == 3) continue;
+        for (int k = -2; k <= 2; k++) {
+            for (int side : new int[] {-3, 3}) {
+                s.set(x + k, tie, z + side, Blocks.STRIPPED_ACACIA_WOOD);
+                s.set(x + side, tie, z + k, Blocks.STRIPPED_ACACIA_WOOD);
+            }
             s.set(x + k, floor + 1, z - 3, Blocks.ACACIA_FENCE);
             s.set(x + 3, floor + 1, z + k, Blocks.ACACIA_FENCE);
         }

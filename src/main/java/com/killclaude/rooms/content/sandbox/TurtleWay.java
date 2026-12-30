@@ -71,8 +71,8 @@ public final class TurtleWay {
     /** Where it stops: at its bed, east of the bed before the climb, at the seat, and in the middle of the west bend. */
     private static final double[] STOPS = {0, 30 - BED_X, SEAT_AT,
             PIECES[0][0] + PIECES[1][0] + PIECES[2][0] + PIECES[3][0] + PIECES[4][0] + PIECES[5][0] + 24.75 * Math.PI / 2};
-    /** How far the land beside its way is shaped by it. */
-    private static final int SHOULDER = 22;
+    /** How far the land beside its way is shaped by it: where it is level with the beach, and where it has climbed. */
+    private static final int SHOULDER = 22, LONG_SHOULDER = 44;
 
     /** In the level's own coordinates. */
     public static final Rut WAY = new Rut(line(), Arrays.stream(STOPS).map(s -> s / LENGTH).toArray());
@@ -117,11 +117,10 @@ public final class TurtleWay {
             Vec3 at = bed.add(ahead.scale(u)).add(right.scale(w));
             out.put(Rut.column(Mth.floor(at.x), Mth.floor(at.z)), bed.y);
         }
-        // Under the seat and by its ends there is no floor to keep: its flippers hang over the drop.
+        // A building spot keeps its own ground. Under the edge of the seat the sand is level too: its flippers pass there.
         out.keySet().removeIf(column -> {
             int x = (int) (column >> 32), z = (int) (long) column;
-            // Nor on a building spot, which keeps its own ground.
-            return Seat.holds(x, z) && Seat.depth(x, z) > 0.8 || Seat.nearEnd(x, z) || onSpot("tall_spot", x, z) || onSpot("wide_spot", x, z);
+            return onSpot("tall_spot", x, z) || onSpot("wide_spot", x, z);
         });
         return out;
     }
@@ -142,7 +141,7 @@ public final class TurtleWay {
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                 int x = (int) at[1] + dx, z = (int) at[2] + dz;
                 double far = Math.hypot(x - at[3], z - at[4]);
-                if (far <= SHOULDER && !out.containsKey(Rut.column(x, z))) open.add(new double[] {far, x, z, at[3], at[4], at[5]});
+                if (far <= LONG_SHOULDER && !out.containsKey(Rut.column(x, z))) open.add(new double[] {far, x, z, at[3], at[4], at[5]});
             }
         }
         return out;
@@ -152,14 +151,21 @@ public final class TurtleWay {
 
     /**
      * How high the ground is here with its way in it, for {@code Land.reshape}: {@code height} is what it would be. Right by the way
-     * the sand stands a step or two over the track, as if the turtle had worn its way through the dunes, and where the land is lower
-     * the track runs on a low bank.
+     * the sand stands a step or two over the track, as if the turtle had worn its way through the dunes. Where the land is lower the
+     * track runs on a low bank, and where it climbs, on the back of a long dune that falls away at one in three.
      */
     static double ground(int x, int z, double height) {
         double[] bank = BANKS.get(Rut.column(x, z));
         if (bank == null) return height;
-        double lane = bank[0] - 1, out = bank[1];
-        return out == 0 ? lane : Math.max(lane - 0.85 * out, Math.min(lane + 0.8 * out, height));
+        double lane = bank[0] - 1, out = bank[1], climbed = Mth.clamp((bank[0] - SAND) / CLIMB, 0, 1);
+        if (out == 0) return lane;
+        if (out > SHOULDER && climbed == 0) return height;
+        return Math.max(lane - Mth.lerp(climbed, 0.85, 0.3) * out, Math.min(lane + 0.8 * out, height));
+    }
+
+    /** Whether the turtle passes over this column, flippers and all. */
+    static boolean over(int x, int z) {
+        return FLOOR.containsKey(Rut.column(x, z));
     }
 
     /** Whether nothing may grow or stand here. */

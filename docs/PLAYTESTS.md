@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on the sand turtle's branch
+
+| james said | What was done | Now |
+|---|---|---|
+| "the corner of the sandbox with the turtle and shelf looks weird like the sand isnt slopping up to it", "properly slopes up to the corner thing with sand and doesnt have nothing beneath it", "ignore the previous rules you can change the area and move stuff" | The pit under the seat was cut on purpose, so that nobody could jump up. It is gone: the corner is one dune with the seat lying on it, the climb has long dune backs beside it, the frame's raised boards are gone, the tower stands on four legs (sandbox/TURTLE §3) | **Waiting** |
+| "change the reward for the lighthouse and the two sled branches so that you recieve the 200 tokens there too just because theres no boss doesnt mean you shouldnt get 200 tokens for beating the branch and getting the wool" | A branch without a boss still pays 200 in all, and 150 of it at the wool: its enemies pay less, and the coins on a sled course's ice count towards the 200, 1 each (LOOT, "Income"). james: "the boss is the usual pay out system for our branches at the end the big reward", he "just wanted to make sure the player gets rewarded properly"; a first try that paid 200 on top was wrong | **Waiting** |
+
 ## Notes of 2026-12-29, on 0.2.0
 
 Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.

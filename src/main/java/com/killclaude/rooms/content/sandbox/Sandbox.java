@@ -202,8 +202,8 @@ public final class Sandbox {
             double high = Math.max(Math.max(16 * inner, 20 * corner), 22 * west);
             return Math.max(h, BEACH + 1 + high * (0.62 + 0.5 * crest));
         });
+        land.reshape(Seat::dune);
         land.reshape(TurtleWay::ground);
-        land.reshape(Seat::hollow);
         land.roads();
         double broad = 3.4, path = 2.6;
         land.road(broad, 5, new double[][] {{0, 130, BEACH}, {0, 112, BEACH}, {0, 99, BEACH + 1}});
@@ -232,7 +232,7 @@ public final class Sandbox {
         for (int[] spot : new int[][] {{-122, -134, 64}, {-100, -140, 64}, {40, -110, 69}, {-122, -106, 66}, {-24, -102, 65}, {72, -110, 68}}) land.plot(spot[0], spot[1], 3, spot[2], 3);
         // Where the mountain shrine used to be: its three mountains still stand there.
         land.plot(-46, 22, 5, BEACH + 4, 3);
-        // The mountain shrine is on the seat, which is no ground.
+        // The mountain shrine is on the seat, which lies on its own dune.
         for (Plot p : PLOTS) if (!p.id().equals("mountain_shrine")) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, 33, COURT, 2);
         return land.settle();

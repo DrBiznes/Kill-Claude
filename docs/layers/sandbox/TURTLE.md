@@ -45,14 +45,19 @@ A round through the whole north of the sandbox, **about 475 blocks** and under t
 
 ## 3. The seat
 
-Sandboxes have a board across each corner to sit on. This one's north-east corner has one, and nothing but the turtle is meant to reach it.
+Sandboxes have a board across each corner to sit on. This one's north-east corner has one, on a dune piled into the corner, and the turtle is the way up.
+
+**Decided** (james, 2026-12-30, after seeing it in a run): the corner "looks weird like the sand isnt slopping up to it", it must "properly slope up to the corner thing with sand" and not have "nothing beneath it". The rules that made the pit under it are dropped: "ignore the previous rules you can change the area and move stuff".
 
 - **A triangle of the frame's wood,** about 35 along each board, its edge 5 blocks from the turtle's line. Its top is at 77: **6 over the turtle's lane, 17 over the beach, and 5 under the frame's top.** The climb to the frame's top itself would have been twice as long as the corner has room for.
 - **The turtle stops beside it.** From its back it is 0.8 up and about a block across: a small jump.
 - **Up there: The Challenge of the Mountain** (plot `mountain_shrine`, `Reach.DETOUR`), moved from its spot west of the castle. You look down on the whole sandbox and the castle you are about to knock over. It is a pilgrimage now: the first wool, then the ride.
 - **A zipline leads down** from a lifeguard's tower on the seat to behind the castle, at (22, -45).
-- **The boards round that corner are higher,** 30 over the beach, so nobody walks the frame's top and drops on.
-- **Can a move get up from the lane?** A double jump is about 2.75 blocks, and the level's own reach check finds no way. A Wall Kick or a weapon's vault on top of it might. Nobody has tried. A hard trick that works would be welcome, not a fault.
+- **It lies on sand** (`Seat.dune`). The whole corner is one dune, piled against both boards of the frame and running out towards the castle at about one in two. Its sand is three under the board's top all round.
+- **The turtle's lane is a level cut across that dune.** Under the board's edge the lane's sand goes on for ten blocks, because the flippers pass there: a shadow under a thick plank, with the dune behind it.
+- **Where the way climbs,** the land beside it falls away at one in three for up to 44 blocks, a long dune's back and not a bank (`TurtleWay.ground`).
+- **The frame's boards are the same height all round.** Whoever gets onto the frame's top may walk round and drop on.
+- **Can a move get up?** Not a jump or two: the board's face is three blocks, and the level's own reach check finds no way. A Wall Kick or a weapon's vault does it. That is meant: the movement item comes out of the big chest, which the turtle brings.
 - **It bends a rule** (ROOM_KIT §4f): "nothing depends on a ride that can't be reached another way, unless it runs by itself as the chairlift does". The turtle runs by itself.
 - **The shrine's old spot** keeps its three sand mountains as scenery, and the zipline from the rim there down to the west canyon door (PLACES §3) is where it was.
 - `Seat` builds it. `Turtle.brushes` checks the turtle's real blocks against it, leaning and hopping: the head passes with about half a block to spare.
@@ -92,8 +97,9 @@ All through `ZipLine.build` (ROOM_KIT §4f). **Improving the lines waits** for j
 1. **Done:** the playground page. james rode it.
 2. **Done:** the turtle in the layer: waking on the first wool, the chest, saving, the finale. The yacht and its crates out.
 3. **Done, roughly:** the land: the long way round, the track, the seat and its shrine, the line down.
-4. **Next, after james has ridden it:** the look. The climb reads as paving, the seat as a thin shelf with a spindly tower, the raised boards as a block on the frame, and the hill is still stepped.
-5. The other lines of §4.
+4. **Done** (2026-12-30, for 0.2.3): the corner. A dune under the seat and round it, long backs beside the climb, the raised boards gone, a tower on four legs.
+5. **Next:** the track still reads as paving where its half steps are slabs, and the hill is still stepped.
+6. The other lines of §4.
 
 ## 8. Checked, and not
 

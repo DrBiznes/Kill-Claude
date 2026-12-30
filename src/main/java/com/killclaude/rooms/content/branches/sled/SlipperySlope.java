@@ -107,6 +107,7 @@ public final class SlipperySlope {
         Vec3 on = CHUTE.at(14), end = CHUTE.at(CHUTE.length() - 6);
         site.link(-4, HAT, 3, (int) end.x, BELLY, (int) end.z + 5);
         VoidCourse.Leg leg = leg();
+        site.lying = VoidCourse.COIN * leg.coins().size();
         site.onSetup.add(live -> live.play(new Slope(live, leg)));
         site.camera("top", -6, HAT + 6, 14, on.x + 12, HAT - 4, on.z - 10)
                 .camera("man", 75, 120, 120, 0, 90, 0)

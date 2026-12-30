@@ -102,6 +102,9 @@ public final class Economy {
     // Branches: the main income. The wool pays at least this, and more where there is less to fight.
     public static final int ROOM_PAY = 8, WOOL_PAY = 45, STASH_PAY = 15;
 
+    /** What the wool of a branch without a boss pays, where the way there leaves that much: three quarters of the branch. */
+    public static final int WOOL_ALONE = 150;
+
     /** All a finished branch pays each player, whatever it is made of: rooms, stashes, coins, and the wool with whatever is left of it. */
     public static final int BRANCH_PAY = 200;
 
@@ -109,22 +112,31 @@ public final class Economy {
     public static final int COINS_PER_THREAT = 4;
 
     /** What a branch pays, on layer 1. {@code threat} is what its ordinary fights ask for together. */
-    private record Branch(int threat, int rooms, int stashes) {
+    private record Branch(int threat, int rooms, int stashes, int lying, boolean boss) {
         /** @param building the one it is, if it stands in a main area */
         static Branch of(Site site, @Nullable Site.Building building) {
             List<Site.Fight> fights = site.fights.stream().filter(f -> building == null || inside(building, f)).toList();
             // A stash in the main area belongs to nobody's branch.
             int stashes = building != null ? 0 : (int) site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count();
-            return new Branch(fights.stream().filter(f -> !site.bosses.containsKey(f.id())).mapToInt(Site.Fight::budget).sum(), fights.size(), stashes);
+            return new Branch(fights.stream().filter(f -> !site.bosses.containsKey(f.id())).mapToInt(Site.Fight::budget).sum(), fights.size(), stashes, building != null ? 0 : site.lying,
+                    fights.stream().anyMatch(f -> site.bosses.containsKey(f.id())));
         }
 
-        /** In coins. A branch that is all fighting reaches the limit, and each of its enemies pays less. */
+        /** Rooms, stashes and what lies about. */
+        private double onTheWay() {
+            return rooms * ROOM_PAY + stashes * STASH_PAY + lying;
+        }
+
+        /**
+         * In coins. A branch that is all fighting reaches the limit, and each of its enemies pays less. Where no boss is the big moment
+         * at the end, the wool is: the enemies there share what the way leaves of {@link #BRANCH_PAY} less {@link #WOOL_ALONE}.
+         */
         double coins() {
-            return Math.min(COINS_PER_THREAT * threat, Math.max(0, BRANCH_PAY - WOOL_PAY - rooms * ROOM_PAY - stashes * STASH_PAY));
+            return Math.min(COINS_PER_THREAT * threat, Math.max(0, BRANCH_PAY - (boss ? WOOL_PAY : WOOL_ALONE) - onTheWay()));
         }
 
         double wool() {
-            return Math.max(WOOL_PAY, BRANCH_PAY - rooms * ROOM_PAY - stashes * STASH_PAY - coins());
+            return Math.max(WOOL_PAY, BRANCH_PAY - onTheWay() - coins());
         }
     }
 
@@ -151,7 +163,10 @@ public final class Economy {
         return (int) Math.round(more(coins, layer));
     }
 
-    /** What taking the wool of this branch pays: whatever its rooms, stashes and enemies leave of {@link #BRANCH_PAY}, and never less than {@link #WOOL_PAY}. */
+    /**
+     * What taking the wool of this branch pays: whatever its rooms, stashes and enemies leave of {@link #BRANCH_PAY}, and never less than
+     * {@link #WOOL_PAY}. With no boss that is {@link #WOOL_ALONE} or close to it (james, 2026-12-30).
+     */
     public static int wool(Site site, String wing, int layer) {
         // A branch won out on the land, as a race is, has no rooms and no enemies: its wool is all it pays.
         if (main(site) && !site.buildings.containsKey(wing)) return (int) Math.round(more(BRANCH_PAY, layer));
