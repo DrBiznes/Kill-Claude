@@ -65,6 +65,7 @@ public final class TurtlePlot extends BasicStation {
                 StationButton.action("wake", "Wake it", "if it is a hill", player -> awake(player.serverLevel()).wake(player.serverLevel())),
                 StationButton.action("ride", "Ride it", "on its back", this::ride),
                 StationButton.action("second", "Stop 2", "ring for it", this::second),
+                StationButton.action("way", "In its way", "right in front of its head", this::inItsWay),
                 StationButton.action("reset", "Reset", "a hill again", player -> reset(player.serverLevel())));
     }
 
@@ -224,6 +225,15 @@ public final class TurtlePlot extends BasicStation {
         // With the bell in front and its way behind it.
         Vec3 at = Stop.beside(way, 1, 0, 19.5), to = Vec3.atBottomCenterOf(Stop.bell(way, 1)).subtract(at);
         PlaygroundBuilder.put(player, at.add(0, 0.1, 0), (float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+    }
+
+    private void inItsWay(ServerPlayer player) {
+        Turtle turtle = awake(player.serverLevel());
+        turtle.wake(player.serverLevel());
+        Rut way = way(PlaygroundBuilder.plot(this));
+        double s = turtle.crawl().along() + 32;
+        afoot(player);
+        PlaygroundBuilder.put(player, way.at(s).add(0, 0.6, 0), (float) Math.toDegrees(-way.yaw(s)) + 180);
     }
 
     private static void afoot(ServerPlayer player) {

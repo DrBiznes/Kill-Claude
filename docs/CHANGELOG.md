@@ -19,7 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.3
-- **The sand turtle** no longer pushes you aside or puts you on its back: stand on it to ride.
+- **The sand turtle** pushes you aside only from right in front of its head: get on from any side.
 
 ## 0.2.2
 **Money, chests and rarity**

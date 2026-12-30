@@ -21,7 +21,7 @@ No big swing: "you can ride this new turtle along its track anyways". "Maybe a f
 
 - **It is the big chest's place.** The plot `big_chest` is gone. The chest is a reward for the first wool now, not for finding it.
 - **You ride it,** and that is the layer's ride. Four people stand and fight on its back. It is low, so you step off anywhere, and a front flipper is the ramp up.
-- **It does nothing to people** (james, 2026-12-30: "no need to push or manage people riding the turtle at all"). You ride by standing on it, and the physics carries you. It pushes nobody aside and puts nobody on its shell.
+- **It leaves people alone, but for its head** (james, 2026-12-30). You ride by standing on it, and the physics carries you: nobody is put on its shell. Whoever stands right in front of its head as it comes is pushed aside, in a lane 7 wide. Its sides, flippers and the front of its shell to either side of the head are for getting on.
 - **It crawls, it doesn't walk.** No legs to balance, which is what makes it buildable: the shell is one Sable body on a line, as the yacht's deck was. What it adds to a deck on a track is that it is a creature, a place, and an event of the run.
 
 ## 2. The long way round
@@ -102,5 +102,5 @@ whole way is clear and no steeper than one in ten; its real blocks never touch t
 
 **james rode it** in the playground at the first speed, 4.3 blocks a second on average and 8 at most, and asked for more. It goes 5.5 and 10 now.
 
-**Not checked:** a person or a game client on it since it stopped pushing people aside and putting them on its shell (0.2.3): somebody in front of it, or on the hill as it wakes, has only the physics now. A person or a game client on it in a run. The climb with someone on its back: nobody has ridden a slope. The jump onto the seat, the line down, the chest and its mark as a player sees them. Four players. The map with The Buried Pyramid on the wide spot, where the
+**Not checked:** a person or a game client on it since 0.2.3, where it pushes only from in front of its head and puts nobody on its shell: getting on from the front to either side of the head, and being on the hill as it wakes, have only the physics now. A person or a game client on it in a run. The climb with someone on its back: nobody has ridden a slope. The jump onto the seat, the line down, the chest and its mark as a player sees them. Four players. The map with The Buried Pyramid on the wide spot, where the
 way passes 12.6 blocks from the spot's edge. The robots for a whole run (`RunSelfTest`, `TurtleRunRobot`) were rewritten and not run.

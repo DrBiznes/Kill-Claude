@@ -41,7 +41,7 @@ import org.joml.Vector3d;
 
 /**
  * A giant sand turtle. {@link #sleep} lays it under its hill at the first stop of its way, {@link #wake} gets it up, and from then on
- * it crawls round by itself: nobody steers it, and it does nothing to people: whoever stands on its back is carried by the physics. Its shell is one physics body and each flipper
+ * it crawls round by itself: nobody steers it, and whoever stands on its back is carried by the physics. All it does to people is throw aside whoever stands right in front of its head. Its shell is one physics body and each flipper
  * another. Server thread only.
  */
 public final class Turtle {
@@ -68,6 +68,9 @@ public final class Turtle {
     private final Keeper keeper;
     private final Crawl crawl;
     private final Map<BlockPos, Integer> bells = new HashMap<>();
+    /** Nobody is thrown again for so many ticks. */
+    private static final int THROWN = 10;
+    private final Map<UUID, Long> thrown = new HashMap<>();
 
     private Phase phase = Phase.SLEEPS;
     private int ticks, alone, heaves;
@@ -566,6 +569,7 @@ public final class Turtle {
             case CRAWLS -> crawls(level, here);
             default -> {}
         }
+        if (phase == Phase.CRAWLS) people(level);
     }
 
     private void pours(ServerLevel level) {
@@ -617,6 +621,28 @@ public final class Turtle {
 
     private static void play(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    /**
+     * Whoever stands right in front of its head as it comes is thrown aside, and nobody else: its sides and the front of its shell
+     * and flippers are where people get on.
+     */
+    private void people(ServerLevel level) {
+        if (crawl.speed() <= 2) return;
+        double ahead = TurtleTuning.NOSE + 1 + crawl.speed() * TurtleTuning.LOOKS;
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator() || !player.isAlive()) continue;
+            Vec3 off = on(level, player.position());
+            if (off == null || Math.abs(off.x) > TurtleTuning.HEAD || off.z < TurtleTuning.NECK || off.z > ahead || off.y > 2.5 || off.y < -4) continue;
+            UUID under = SableBridge.bodyUnder(player);
+            if (under != null && bodies.contains(under)) continue;
+            long now = level.getGameTime();
+            if (now - thrown.getOrDefault(player.getUUID(), -100L) < THROWN) continue;
+            thrown.put(player.getUUID(), now);
+            Vec3 side = SableBridge.direction(level, body, grid(new Vec3(off.x < 0 ? -1 : 1, 0, 0)));
+            player.setDeltaMovement(side.x * TurtleTuning.ASIDE, TurtleTuning.ASIDE_UP, side.z * TurtleTuning.ASIDE);
+            player.hurtMarked = true;
+        }
     }
 
     // ---- Bells

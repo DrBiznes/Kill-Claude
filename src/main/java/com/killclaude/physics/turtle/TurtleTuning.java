@@ -36,6 +36,10 @@ public final class TurtleTuning {
 
     // ---- People
 
+    /** Whoever is right in front of its head is thrown aside this hard, and up. It looks this many seconds ahead. */
+    static final double ASIDE = 0.9, ASIDE_UP = 0.5, LOOKS = 0.3;
+    /** Where that is, from the middle of its belly: this far to either side (its head is 2.5), from its neck on, and its nose. */
+    static final double HEAD = 3.5, NECK = 12.5, NOSE = 19;
     /** Nobody within this far for so many seconds, and it is given up: whoever made it puts the hill back. */
     static final double ALONE = 130, ALONE_FOR = 5;
 }
