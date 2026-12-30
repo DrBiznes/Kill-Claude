@@ -1,5 +1,6 @@
 package com.killclaude.items.fx.client;
 
+import com.killclaude.items.Tier;
 import static com.killclaude.items.fx.client.Effects.FIRE;
 import static com.killclaude.items.fx.client.Effects.TEAL;
 import static com.killclaude.items.fx.client.Effects.band;
@@ -86,6 +87,18 @@ final class Signs {
             }
             case WARM_CACHE -> new Sign(item, p, 8, ground, Signs::mote);
             case BUG_REPORT -> HeadMarks.bug(p.a(), p.id());
+            case LUCKY_SEED -> HeadMarks.luck(p.a(), p.id());
+            case HIGH_CONFIDENCE -> HeadMarks.gauge(p.a(), p.id());
+            case TOKEN_LIMIT -> new Sign(item, p, ticks, ground, Signs::tokens) {
+                @Override
+                void tick() {
+                    // The coins land.
+                    if (age != 7) return;
+                    Vec3 at = on(p, 1);
+                    spawn(FxParticles.FLASH, at, 0, 0, 0, 1.6f);
+                    for (int i = 0; i < 24; i++) spawn(FxParticles.GOLD, at, jitter(0.35), 0.1 + jitter(0.25), jitter(0.35), 1);
+                }
+            };
             case POSITIVE_FEEDBACK -> new Sign(item, p, ticks, ground, Signs::feedback);
             case FINE_TUNE -> new Sign(item, p, ticks, ground, Signs::tuned);
             case HOT_RELOAD -> new Sign(item, p, ticks, ground, Signs::reload);
@@ -265,6 +278,22 @@ final class Signs {
             }
         }
         if (t < 6) g.light(middle, 1.0, GOLD, (1 - t / 6) * Effect.near(eye, middle));
+    }
+
+    /** Token Limit: six coins drop onto the enemy from a ring above and a gold ring goes out where they land. */
+    private static void tokens(Sign s, FxCanvas g, Vec3 eye, float t, float partial) {
+        Vec3 at = on(s.p, partial);
+        double fall = Math.min(1, t / 7);
+        float alpha = s.fade(t, 12) * Effect.near(eye, at);
+        for (int i = 0; i < 6; i++) {
+            double a = i * Math.PI / 3 + t * 0.12, far = 1.0 * (1 - fall * fall);
+            Vec3 coin = at.add(Math.cos(a) * far, 1.4 * (1 - fall * fall), Math.sin(a) * far);
+            if (t >= 7) break;
+            g.sprite(Layer.ALPHA, Cell.GLOW, coin, 0.17, 0, GOLD.body(), alpha);
+            g.sprite(Layer.ADD, Cell.STAR, coin, 0.13, t * 0.4f, GOLD.core(), alpha);
+        }
+        if (t >= 7) Effects.band(g, eye, at.add(0, -0.3, 0), 1.6 * Effects.easeOut((t - 7) / 5), 0.25, 0, GOLD, alpha);
+        g.light(at, Ladder.of(Tier.RARE).light(), GOLD, alpha * (float) fall);
     }
 
     // ---- Uncommon ----------------------------------------------------------------------------

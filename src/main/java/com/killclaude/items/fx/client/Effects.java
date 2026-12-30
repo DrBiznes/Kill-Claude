@@ -4,6 +4,8 @@ import static com.killclaude.items.fx.client.ItemFxClient.RANDOM;
 import static com.killclaude.items.fx.client.ItemFxClient.jitter;
 import static com.killclaude.items.fx.client.ItemFxClient.spawn;
 
+import com.killclaude.items.fx.Ladder;
+import com.killclaude.items.Tier;
 import com.killclaude.combat.spell.client.FxCanvas;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
@@ -56,73 +58,66 @@ final class Effects {
         }
     }
 
-    /** Warm Boot Band: fire that races out along the ground, with flames standing up behind its front. */
+    /**
+     * Warm Boot Band: one burst of fire round whoever was struck, on the Uncommon rung. It burns further than that rung reaches,
+     * so a thin ring runs on to the real radius.
+     */
     static final class FireRing extends Effect {
-        private static final int GROW = 7;
+        private static final int GROW = 5;
+        private static final Ladder STEP = Ladder.of(Tier.UNCOMMON);
         private final Vec3 middle;
         private final double radius;
 
         FireRing(Vec3 middle, double radius) {
-            super(15);
+            super(STEP.ticks());
             this.middle = middle;
             this.radius = radius;
-            spawn(FxParticles.FLASH, middle.add(0, 0.9, 0), 0, 0, 0, 1.4f);
-            for (int i = 0; i < 10; i++) spawn(FxParticles.FLAME, middle.add(0, 0.6, 0), jitter(0.12), jitter(0.12), jitter(0.12), 1.3f);
-        }
-
-        private double front(float ticks) {
-            return radius * easeOut(ticks / GROW);
-        }
-
-        @Override
-        void tick() {
-            if (age > GROW + 1) return;
-            double front = front(age);
-            int tongues = (int) Math.round(front * 7);
-            for (int i = 0; i < tongues; i++) {
-                double a = i * Math.PI * 2 / tongues + jitter(0.2), r = Math.max(0, front - 0.2 - RANDOM.nextDouble() * 0.5);
-                spawn(FxParticles.FLAME, round(middle, a, r).add(0, 0.2, 0), Math.cos(a) * 0.04, 0.02 + RANDOM.nextDouble() * 0.04, Math.sin(a) * 0.04,
-                        0.8f + RANDOM.nextFloat() * 0.5f);
-            }
-            for (int i = 0; i < 6; i++) {
-                double a = RANDOM.nextDouble() * Math.PI * 2;
-                spawn(FxParticles.EMBER, round(middle, a, front).add(0, 0.3, 0), Math.cos(a) * 0.1, 0.15 + jitter(0.1), Math.sin(a) * 0.1, 1);
+            spawn(FxParticles.FLASH, middle.add(0, 0.8, 0), 0, 0, 0, 1);
+            for (int i = 0; i < STEP.pieces(); i++) {
+                double a = i * Math.PI * 2 / STEP.pieces() + jitter(0.2);
+                spawn(i % 3 == 0 ? FxParticles.EMBER : FxParticles.FLAME, middle.add(0, 0.4, 0), Math.cos(a) * 0.11, 0.05 + jitter(0.04), Math.sin(a) * 0.11,
+                        0.8f + RANDOM.nextFloat() * 0.3f);
             }
         }
 
         @Override
         void draw(FxCanvas g, Vec3 eye, float partial) {
-            float t = time(partial), alpha = 1 - Mth.clamp((t - GROW) / (life - GROW), 0, 1);
-            band(g, eye, middle, front(t), 1.1, 0.9 * alpha, FIRE, alpha);
+            float t = time(partial), out = easeOut(t / GROW), alpha = 1 - Mth.clamp((t - GROW) / (life - GROW), 0, 1);
+            band(g, eye, middle, Math.min(radius, STEP.size()) * out, 0.5, 0.6 * alpha, FIRE, alpha);
+            if (radius > STEP.size()) band(g, eye, middle, radius * out, 0.12, 0, FIRE, 0.8f * alpha);
+            g.light(middle.add(0, 0.7, 0), STEP.light(), FIRE, alpha * Effect.near(eye, middle));
         }
     }
 
-    /** Cold Boot Band: shards of ice break out of the ground round whoever was struck, then sink. */
+    /**
+     * Shards of ice break out of the ground round whoever was struck, then sink: the Cold Boot Band's on the Uncommon rung,
+     * and the smaller one of a freeze.
+     */
     static final class Frost extends Effect {
         private final Vec3 middle;
         private final double radius;
         private final double[][] shards;
 
-        Frost(Vec3 middle, double radius) {
-            super(18);
+        Frost(Vec3 middle, double reach, boolean band) {
+            super(band ? Ladder.of(Tier.UNCOMMON).ticks() : 18);
             this.middle = middle;
-            this.radius = radius;
-            shards = new double[Mth.clamp((int) (radius * 9), 9, 36)][];
+            this.radius = band ? Math.min(reach, Ladder.of(Tier.UNCOMMON).size()) : reach;
+            shards = new double[Mth.clamp((int) (radius * 9), 9, band ? Ladder.of(Tier.UNCOMMON).pieces() : 36)][];
             for (int i = 0; i < shards.length; i++) {
                 double a = i * Math.PI * 2 / shards.length + jitter(0.15);
                 // Angle, how far out, how tall, how far it leans out.
                 shards[i] = new double[] {a, radius * (0.7 + RANDOM.nextDouble() * 0.3), 0.5 + RANDOM.nextDouble() * 0.7, 0.15 + RANDOM.nextDouble() * 0.3};
             }
-            for (int i = 0; i < 20; i++) spawn(FxParticles.FROST, middle.add(0, 0.6, 0), jitter(0.25), 0.1 + jitter(0.15), jitter(0.25), 1);
-            for (int i = 0; i < 8; i++) {
-                double a = i * Math.PI / 4;
+            for (int i = 0; i < (band ? 10 : 20); i++) spawn(FxParticles.FROST, middle.add(0, 0.6, 0), jitter(0.25), 0.1 + jitter(0.15), jitter(0.25), 1);
+            for (int i = 0; i < (band ? 6 : 8); i++) {
+                double a = i * Math.PI / (band ? 3 : 4);
                 spawn(FxParticles.CLOUD, middle.add(0, 0.2, 0), Math.cos(a) * 0.12, 0.01, Math.sin(a) * 0.12, 1);
             }
         }
 
         @Override
         void draw(FxCanvas g, Vec3 eye, float partial) {
-            float t = time(partial), up = easeOut(t / 3), down = Mth.clamp((t - 11) / (life - 11), 0, 1);
+            float t = time(partial), up = easeOut(t / 3), down = Mth.clamp((t - life * 0.6f) / (life * 0.4f), 0, 1);
             band(g, eye, middle, radius * up, 0.45, 0, ICE, 1 - down);
             for (double[] shard : shards) {
                 Vec3 base = round(middle, shard[0], shard[1]);

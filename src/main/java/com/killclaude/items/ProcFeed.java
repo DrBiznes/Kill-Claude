@@ -8,6 +8,7 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.net.ProcPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,6 +36,24 @@ public final class ProcFeed {
             ItemFx.cherry(player);
             KitFx.sound(player, SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 1.6f);
         }
+        if (passive == Passive.LUCKY_SEED || passive == Passive.HIGH_CONFIDENCE || passive == Passive.TOKEN_LIMIT) moment(player, s, passive, now);
+    }
+
+    /** What the rolls of this tick are about, for the sign that goes on it. It only shows. */
+    public static void about(ServerPlayer player, LivingEntity on) {
+        State s = ItemServer.state(player);
+        if (s == null) return;
+        s.rollOn = on;
+        s.rollAt = ItemServer.now(player);
+    }
+
+    /** A roll that only this item won: its flash on the worn model, and its mark on the enemy if the roll was about one. */
+    private static void moment(ServerPlayer player, State s, Passive passive, int now) {
+        if (now < s.momentAt[passive.ordinal()]) return;
+        // Crits come often: the Rare one once a second, the others twice.
+        s.momentAt[passive.ordinal()] = now + (passive == Passive.TOKEN_LIMIT ? 20 : 10);
+        ItemFx.spot(player, passive, passive == Passive.TOKEN_LIMIT);
+        if (s.rollAt == now && s.rollOn != null) ItemFx.mark(player, passive, s.rollOn);
     }
 
     /** A roll came out below {@code chance} with luck. If it would have missed without, that was the item the luck is from. */

@@ -996,7 +996,10 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 | **Chevrons** | Blue ones pointing down over a chilled enemy whose hit was softened; gold ones pointing up over a boss | Uncommon: Thermal Throttle, Root Access |
 | **Pips** | A ring at your feet with one point for each enemy that counts, as the number rises | Uncommon: Under Load |
 | **Jump ring** | Teal rings leave the feet and widen as they drop, to the real radius | Uncommon: Jump Table |
-| **Fire ring**, **Ice shards** | Fire along the ground to the band's radius; ice out of the ground round the one struck | Uncommon: the two bands |
+| **Fire burst**, **Ice shards** | One burst of fire round the one struck, with a thin ring running on to the four blocks it burns; ice out of the ground round them | Uncommon: the two bands |
+| **Clover and tick** | A green clover on the worn seed, and a tick over the enemy whose roll the second try saved (for you alone, twice a second at most) | Uncommon: Lucky Seed |
+| **Gauge** | A flash on the worn gauge and a little needle swinging to full over the enemy, on a crit it gave | Common: High Confidence |
+| **Coins** | Tokens jump out of the jar; six coins drop onto the enemy and a gold ring goes out, on a crit it gave (once a second at most) | Rare: Token Limit |
 | **Missile**, **Chain lightning** | A small rocket with a smoke trail; a jagged bolt that follows both ends | Uncommon: Webhook, Chain of Thought, Autocomplete |
 | **Payload** | White spears to the rim on top of a blast's own | Uncommon: Payload, on any blast |
 | **Heal**, **Gold** | A mote flies to you and breaks into pluses or golden hearts. Only when it gave something | Mark and Sweep, Unit Test, Checkpoint, Heap Space |

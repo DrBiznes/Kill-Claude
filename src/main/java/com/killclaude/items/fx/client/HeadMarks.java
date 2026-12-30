@@ -4,6 +4,7 @@ import static com.killclaude.items.fx.client.Effects.ICE;
 import static com.killclaude.items.fx.client.Effects.TEAL;
 import static com.killclaude.items.fx.client.Effects.easeOut;
 import static com.killclaude.items.fx.client.Tiered.BLOOD;
+import static com.killclaude.items.fx.client.Tiered.CLOVER;
 import static com.killclaude.items.fx.client.Tiered.GOLD;
 
 import com.killclaude.combat.spell.client.FxCanvas;
@@ -120,6 +121,36 @@ final class HeadMarks {
                 Vec3 way = x.add(y.scale(side)).normalize().scale(r * 0.75);
                 line(g, at.subtract(way), at.add(way), 0.028 * size, 0xFFFFFF, alpha);
             }
+        });
+    }
+
+    /** Lucky Seed: the green tick of a roll the second try saved, with a clover leaf at its foot. */
+    static Mark luck(Vec3 from, int target) {
+        return new Mark(Passive.LUCKY_SEED, from, target, (g, at, x, size, t, alpha) -> {
+            double drawn = Math.min(1, t / 4) * size;
+            Vec3 foot = at.add(0, -0.12 * size, 0), start = foot.add(x.scale(-0.14 * size)).add(0, 0.13 * size, 0);
+            line(g, start, foot, 0.035 * size, CLOVER.body(), alpha);
+            line(g, foot, foot.add(x.scale(0.24 * drawn)).add(0, 0.3 * drawn, 0), 0.035 * size, CLOVER.body(), alpha);
+            for (int i = 0; i < 4; i++) {
+                double turn = Math.PI / 4 + i * Math.PI / 2;
+                g.sprite(Layer.ALPHA, Cell.GLOW, at.add(x.scale(-0.18 * size + Math.cos(turn) * 0.045 * size)).add(0, -0.1 * size + Math.sin(turn) * 0.045 * size, 0),
+                        0.055 * size, 0, CLOVER.body(), alpha);
+            }
+        });
+    }
+
+    /** High Confidence: a little gauge whose needle swings over to full. */
+    static Mark gauge(Vec3 from, int target) {
+        return new Mark(Passive.HIGH_CONFIDENCE, from, target, (g, at, x, size, t, alpha) -> {
+            double r = 0.2 * size;
+            Vec3 middle = at.add(0, -0.08 * size, 0);
+            for (int i = 0; i < 7; i++) {
+                double a0 = i * Math.PI / 7, a1 = (i + 1) * Math.PI / 7;
+                line(g, middle.add(x.scale(Math.cos(a0) * r)).add(0, Math.sin(a0) * r, 0), middle.add(x.scale(Math.cos(a1) * r)).add(0, Math.sin(a1) * r, 0),
+                        0.018 * size, GOLD.body(), alpha);
+            }
+            double needle = Math.PI * (0.85 - 0.7 * easeOut(t / 4));
+            line(g, middle, middle.add(x.scale(Math.cos(needle) * r * 0.85)).add(0, Math.sin(needle) * r * 0.85, 0), 0.025 * size, 0xFFFFFF, alpha);
         });
     }
 

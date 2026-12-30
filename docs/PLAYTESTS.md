@@ -21,10 +21,10 @@ On the branch `worktree-items-pipeline`, not in a build yet. james played the te
 | james said | What came of it |
 |---|---|
 | The ten remade worn models and the six effects "looked good" | **Keep.** It is the style for every item (`docs/m2b/items.md`, "Worn on the body"; COMBAT §3d) |
-| "more variations in placement most of the agents went for back and torso items more stuff on the head and shoulders and legs" | **Open.** A zone plan with a limit for each part of the body, and all 86 items moved to fit it; in work |
-| "I dont think the effects impressiveness scales with the rarity enough like fan out doesnt look that cool" | **Open.** A rarity ladder for effects, Legendaries first (COMBAT §3d); in work |
-| "bleed also looked a bit weak" | **Open.** With the same work: wounds, drips that grow with the bleeds, Segfault's spread |
-| "effects should be tied to items models and placement on the body like missiles should come out of the missile launcher ... when appropriate but not too much we dont want overwhelming the player model" | **Open.** With the same work: some effects start at the worn model, never a constant glow on the body |
+| "more variations in placement most of the agents went for back and torso items more stuff on the head and shoulders and legs" | **Confirmed** ("looks right", of the pictures). A plan with a limit for each part of the body; all 86 moved to fit it and all 50 old models remade (`cd7c5ec6`, `607d8f3d`); size follows rarity (`b53ff568`) |
+| "I dont think the effects impressiveness scales with the rarity enough like fan out doesnt look that cool" | **Built** (`08071582`, `b53ff568`): a ladder from Common to Legendary (COMBAT §3d). james played it and gave no note on the ladder itself |
+| "bleed also looked a bit weak" | **Built** (`08071582`): wounds, drips that grow with the bleeds, Segfault's spread. No word from james yet |
+| "effects should be tied to items models and placement on the body like missiles should come out of the missile launcher ... when appropriate but not too much we dont want overwhelming the player model" | **Confirmed** ("looked good", of effects following a moving limb, `c580541e`). Some effects start at the worn model, never a constant glow on the body |
 | "the items felt good maybe a bit too strong right now but we will have to do more extensive playtesting"; with a full bleed build "i didnt get kills on first hit but when the bleed kicked in they died quick so thats the goal" | **Keep the feel,** bleed that finishes what a hit started. Nothing retuned yet: it waits for longer play, in runs and not only on playground enemies |
 
 ## Notes of 2026-12-29, on 0.2.0

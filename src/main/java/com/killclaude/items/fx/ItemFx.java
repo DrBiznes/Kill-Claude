@@ -69,6 +69,11 @@ public final class ItemFx {
         send(level, null, Kind.FROST, feet, feet, radius, 1, -1, -1, -1);
     }
 
+    /** The same as the Cold Boot Band's going off, on its own rung. */
+    public static void bandFrost(ServerLevel level, Vec3 feet, double radius) {
+        send(level, null, Kind.FROST, feet, feet, radius, 2, -1, -1, -1);
+    }
+
     /** A blast that reached {@code radius}. */
     public static void shockwave(ServerLevel level, Vec3 at, double radius, double strength) {
         send(level, null, Kind.SHOCKWAVE, at, at, radius, strength, -1, -1, -1);
@@ -152,6 +157,11 @@ public final class ItemFx {
     /** The same for its owner alone: what only says that an item of theirs worked. */
     public static void ownSign(ServerPlayer owner, Passive item, Vec3 a, Vec3 b, double strength, int id, int other) {
         KcNetwork.sendToPlayer(owner, new ItemFxPayload(Kind.SIGN, a, b, 0, (float) Math.clamp(strength, 0, 1), id, other, item.ordinal()));
+    }
+
+    /** For its owner alone: {@code item} is why something happened to {@code on}. */
+    public static void mark(ServerPlayer owner, Passive item, LivingEntity on) {
+        ownSign(owner, item, centre(on), owner.position(), 1, on.getId(), owner.getId());
     }
 
     /** Over or on somebody. */

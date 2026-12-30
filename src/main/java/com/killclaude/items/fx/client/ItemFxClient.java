@@ -114,7 +114,7 @@ public final class ItemFxClient {
         if (Minecraft.getInstance().level == null) return;
         switch (p.kind()) {
             case FIRE_RING -> add(new Effects.FireRing(floor(p.a(), 5), p.size()));
-            case FROST -> add(new Effects.Frost(floor(p.a(), 5), p.size()));
+            case FROST -> add(new Effects.Frost(floor(p.a(), 5), p.size(), p.strength() > 1.5f));
             case SHOCKWAVE -> add(new Effects.Shockwave(p.a(), floor(p.a(), 3), p.size(), p.strength()));
             case BOLT -> add(new Effects.Bolt(p.a(), p.b(), p.id(), p.other(), p.strength() > 0.5f, item(p.item()), (int) p.size()));
             case MISSILE -> MISSILES.computeIfAbsent(p.id(), id -> new Effects.Missile(p.a(), p.strength() > 0.5f, launch(p))).move(p.a(), p.b());

@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -91,6 +92,10 @@ public final class ItemServer {
         /** When Critical Path's starburst may show again. */
         int critFxAt = Integer.MIN_VALUE;
         int cherryFxAt = Integer.MIN_VALUE;
+        /** For the signs of luck and crits: who the last rolls were about, when, and when each may show again. */
+        LivingEntity rollOn;
+        int rollAt = Integer.MIN_VALUE;
+        final int[] momentAt = new int[Passive.values().length];
         int load = -1;
         int kindsMost = -1;
         /** Blast Radius: when its ring may be drawn again. */

@@ -43,6 +43,7 @@ final class Procs {
         DamageEvent hit = ctx.damage();
         if (s == null || hit.kind == DamageEvent.Kind.STATUS || !(hit.procCoefficient > 0)) return;
         LivingEntity target = ctx.other();
+        ProcFeed.about(player, target);
         Wave.landed(player, s, target, hit);
         Wave2.landed(player, s, target, hit);
 
@@ -234,7 +235,7 @@ final class Procs {
             DelayedHits.later(3, () -> {
                 if (!player.isAlive() || !target.isAlive() || target.level() != level) return;
                 Vec3 at = target.getBoundingBox().getCenter();
-                ItemFx.frost(level, target.position(), target.getBbWidth() / 2 + 0.9);
+                ItemFx.bandFrost(level, target.position(), target.getBbWidth() / 2 + 0.9);
                 KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 0.8f, 0.7f);
                 Statuses.slow(player, target, ItemTuning.COLD_SLOW, ItemTuning.COLD_TICKS);
                 // Two chills of the five that freeze (docs/COMBAT_AND_ITEMS.md §3f).

@@ -81,7 +81,10 @@ public final class CombatCore implements CombatApi {
             if (chance > 0.0) {
                 double roll = attacker.getRandom().nextDouble();
                 event.crit = roll < chance;
-                if (event.crit && attacker instanceof ServerPlayer player) ProcFeed.crit(player, roll, plain);
+                if (event.crit && attacker instanceof ServerPlayer player) {
+                    ProcFeed.about(player, target);
+                    ProcFeed.crit(player, roll, plain);
+                }
             }
         }
         if (event.crit) event.amount *= attackerStats != null ? attackerStats.get(Stat.CRIT_MULTIPLIER) : Stat.CRIT_MULTIPLIER.base;

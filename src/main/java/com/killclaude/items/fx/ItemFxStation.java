@@ -28,7 +28,7 @@ public final class ItemFxStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("fire", "Fire ring", "Warm Boot Band", p -> ItemFx.fireRing(p.serverLevel(), ahead(p, 7, 1), ItemTuning.WARM_RADIUS)),
-                StationButton.action("frost", "Ice shards", "Cold Boot Band", p -> ItemFx.frost(p.serverLevel(), ahead(p, 4, 0), 1.2)),
+                StationButton.action("frost", "Ice shards", "Cold Boot Band", p -> ItemFx.bandFrost(p.serverLevel(), ahead(p, 4, 0), 1.2)),
                 StationButton.action("wave_blast", "Blast Radius", "fireball", p -> ItemFx.blast(p.serverLevel(), ahead(p, 6, 1), ItemTuning.BLAST_RADIUS, 0.3)),
                 StationButton.action("wave_cascade", "Cascading Failure", "layered blast", p -> ItemFx.cascade(p.serverLevel(), ahead(p, 8, 1), ItemTuning.CASCADE_RADIUS, 1)),
                 StationButton.action("missile", "Missile", "Webhook", p -> missiles(p, 1)),
@@ -122,6 +122,9 @@ public final class ItemFxStation extends BasicStation {
                 StationButton.action("rollback", "Rollback", "runs backwards", p -> sign(p, Passive.ROLLBACK, 6, 0, 0)),
                 StationButton.action("failover", "Failover Necklace", "a dome", p -> ItemFx.sign(Passive.FAILOVER_NECKLACE, dummy(p, 5, 0, 40))),
                 StationButton.action("feeder", "Chain of Thought", "feeder, then chain", ItemFxStation::feeder),
+                StationButton.action("luck", "Lucky Seed", "a roll it saved", p -> moment(p, Passive.LUCKY_SEED, false)),
+                StationButton.action("confidence", "High Confidence", "a crit it gave", p -> moment(p, Passive.HIGH_CONFIDENCE, false)),
+                StationButton.action("limit", "Token Limit", "a crit it gave", p -> moment(p, Passive.TOKEN_LIMIT, true)),
                 StationButton.action("marks", "All head marks", "on one enemy", ItemFxStation::marks),
                 StationButton.action("stand_in", "Running stand-in", "flashes while it moves", p -> {
                     Vec3 middle = ahead(p, 5, 0), side = Vec3.directionFromRotation(0, p.getYRot() + 90).scale(4);
@@ -157,12 +160,20 @@ public final class ItemFxStation extends BasicStation {
         });
     }
 
+    /** The flash on the worn item, if it is carried, and its mark on a stand. */
+    private static void moment(ServerPlayer player, Passive item, boolean heavy) {
+        ItemFx.spot(player, item, heavy);
+        ItemFx.mark(player, item, dummy(player, 5, 0, 40));
+    }
+
     /** Every mark that goes over a head, on one, for a few seconds. */
     private static void marks(ServerPlayer player) {
         ArmorStand stand = dummy(player, 4, 0, 100);
         DelayedHits.repeat(8, 10, i -> {
             ItemFx.sign(Passive.STACK_TRACE, stand);
             ItemFx.ownSign(player, Passive.BUG_REPORT, stand.position(), stand.position(), 1, stand.getId(), 0);
+            ItemFx.mark(player, Passive.LUCKY_SEED, stand);
+            ItemFx.mark(player, Passive.HIGH_CONFIDENCE, stand);
             ItemFx.throttle(stand);
             ItemFx.root(stand);
             return true;

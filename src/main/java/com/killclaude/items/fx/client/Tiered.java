@@ -30,6 +30,7 @@ final class Tiered {
     private Tiered() {}
 
     static final Palette GOLD = new Palette(0xFFFBE0, 0xFFC93C, 0xC07A10, Cell.RUNE_LIGHT);
+    static final Palette CLOVER = new Palette(0xE8FFD0, 0x6FE04A, 0x1F7A22, Cell.RUNE_LIGHT);
     static final Palette STORM = new Palette(0xFFFFFF, 0x7FE8FF, 0x1C5A8E, Cell.RUNE_LIGHT);
     static final Palette BLOOD = new Palette(0xFF9A8C, 0xD81E24, 0x6E060C, Cell.RUNE_VOID);
     static final Palette VIOLET = new Palette(0xF4ECFF, 0xA77CFF, 0x4A2A9A, Cell.RUNE_VOID);
@@ -604,7 +605,8 @@ final class Tiered {
 
         private static int ticks(Passive item, boolean heavy) {
             return switch (item) {
-                case BLAST_RADIUS, OVERHEAT, POWER_SURGE -> 14;
+                case BLAST_RADIUS, OVERHEAT, POWER_SURGE, TOKEN_LIMIT -> 14;
+                case LUCKY_SEED -> 10;
                 default -> heavy ? 10 : 6;
             };
         }
@@ -619,6 +621,8 @@ final class Tiered {
                 case BURN_RATE -> FIRE;
                 case QUICK_DRAW, BACKPROP -> GOLD;
                 case RECURSION -> VIOLET;
+                case HIGH_CONFIDENCE, TOKEN_LIMIT -> GOLD;
+                case LUCKY_SEED -> CLOVER;
                 default -> TEAL;
             };
         }
@@ -633,6 +637,13 @@ final class Tiered {
             // The leaking chip flicks a little red and nothing else.
             if (item == Passive.MEMORY_LEAK) {
                 for (int i = 0; i < 4; i++) spawn(FxParticles.DROP, at, out.x * 0.1 + jitter(0.06), 0.05 + jitter(0.06), out.z * 0.1 + jitter(0.06), 0.8f);
+                return;
+            }
+            // The clover is all the seed shows.
+            if (item == Passive.LUCKY_SEED) return;
+            // Tokens jump out of the jar.
+            if (item == Passive.TOKEN_LIMIT) {
+                for (int i = 0; i < 14; i++) spawn(FxParticles.GOLD, at, out.x * 0.08 + jitter(0.09), 0.16 + jitter(0.08), out.z * 0.08 + jitter(0.09), 1);
                 return;
             }
             int n = heavy ? 8 : 4;
@@ -673,6 +684,16 @@ final class Tiered {
                         g.lightning(at, to, 0.012, age * 31L + i, 0, STORM, a);
                     }
                 }
+                case LUCKY_SEED -> {
+                    Vec3 x = spot.out().cross(UP).normalize();
+                    double leaf = 0.075 * Math.min(1, t / 3 + 0.3);
+                    for (int i = 0; i < 4; i++) {
+                        double turn = Math.PI / 4 + i * Math.PI / 2;
+                        g.sprite(Layer.ADD, Cell.GLOW, at.add(x.scale(Math.cos(turn) * leaf)).add(0, Math.sin(turn) * leaf, 0), leaf * 1.1, 0, c.body(), a);
+                    }
+                    g.sprite(Layer.ADD, Cell.STAR, at, 0.12, t * 0.3f, c.core(), a);
+                }
+                case TOKEN_LIMIT -> g.sprite(Layer.ADD, Cell.STAR, at, 0.35 * a + 0.05, t * 0.3f, c.core(), a);
                 case OVERHEAT -> g.sprite(Layer.ADD, Cell.GLOW, at, 0.16, 0, 0xFFB12E, a);
                 default -> {
                 }
