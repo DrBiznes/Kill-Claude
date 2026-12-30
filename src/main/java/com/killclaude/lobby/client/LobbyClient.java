@@ -74,7 +74,7 @@ public final class LobbyClient {
         });
         // Above our buttons, or they hide its last line.
         bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {
-            if (waiting() && camera != null) event.setPosY(event.getPosY() - LobbyScreen.CHAT_LIFT);
+            if (waiting() && camera != null) event.setPosY(event.getPosY() - LobbyScreen.chatLift());
         });
     }
 
@@ -172,7 +172,7 @@ public final class LobbyClient {
             pressed.setMessage(Component.translatable("killclaude.lobby.invite.copied"));
         } else {
             InviteLink.open();
-            // Back to the game, where e4mc's message shows up.
+            // Back to the game, where the line about the code shows up.
             Minecraft.getInstance().setScreen(null);
         }
     }

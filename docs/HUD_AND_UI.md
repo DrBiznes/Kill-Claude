@@ -152,6 +152,8 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 - **Frames** (top left, one for each friend; james, playtest of b6: "should be improved"; the design is **Claude's call**): the face, the name, the weapon they hold as a small icon, a health bar and the number beside it.
   A name too long for the frame shrinks, then is cut. When a friend is in another part of the layer, its name follows theirs in grey. Under 30% the bar is red and the edge blinks. Down: the face goes dark, the frame red, *Down* in place of the number. There is no
   timer: they come back at the boss fight and when the branch is cleared (PLAYING_TOGETHER).
+- **Who talks** ([VOICE.md](VOICE.md)): the frame of a friend who talks has an ivory edge, and three moving bars after the name. A crossed-out mark stands there for one who has voice off or is not connected.
+  A pill under the frames is your own: the bars while you are heard, *Muted*, *Voice off*. Only with voice chat installed and company.
 - **Party list** (hold the player list key): everyone's health, Tokens, weapons and tools, and every passive with its count. Works alone too.
 
 ## 2e. Difficulty
@@ -225,15 +227,18 @@ drag the cookie out. Each ticks off when you do it. It comes once, only in the h
 
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
-Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
-- **Card** under each player: face, name, the name of their kit and its weapon. The star is the host. Yours has an ivory edge.
+Drawn over the live view of the party in the hub, so all of it is dark panels under feet and along the bottom, never over a body. **The top of the screen is empty** (james, 2026-12-30: the invite
+"shouldn't crowd where the other party members would stand").
+- **Card** under each player: face, name, the name of their kit and its weapon. The star is the host. Yours has an ivory edge. Bars before the star while they talk.
 - **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
   You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
 - **Play** is the one main action, so it is the tallest button, right of that panel.
-- **Invite link:** top right. While the host waits alone it is a card: *Invite link copied!*, the link, what to do with it, and **Copy link again**; its edge turns ivory for a moment each time it is copied.
-  With a friend in the row it is one line with **Copy link** under it. The star thinks while the link is on its way.
+- **Invite strip** (host only): one strip over the classes, as wide as they are. Left, *Invite code* and the code in clay, and under it one line on what to do with it; right, how many are here (`2/4`) and
+  the one button: **Invite friends**, **Copy code**, **Try again**. Its edge turns ivory and the line reads *Copied!* for a moment each time it is copied. The star thinks while the code is on its way.
+  From top to bottom the screen reads: your party, the way to get more of them, what you play, Play. The chat is lifted over the strip.
+  A window too low to fit it between the cards and the classes (854x480) has it along the top, in the middle, over everybody's head.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
@@ -346,7 +351,7 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 
 Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the minecraft chat that works with our ui and game so stuff doesnt overlap all the time with the out of place vanilla chat". How it looks is **Claude's call**.
 
-- **Minecraft still receives, keeps and sends every message.** Only what is drawn is ours. So commands with their suggestions, the history on the arrow keys, links, other mods' lines (e4mc's invite), typing to Claude and his lines all work as before. Enter opens it, slash opens it on a command (§6d).
+- **Minecraft still receives, keeps and sends every message.** Only what is drawn is ours. So commands with their suggestions, the history on the arrow keys, links, other mods' lines (e4all's, but for those our screens say already: [LOBBY.md](LOBBY.md) §3), typing to Claude and his lines all work as before. Enter opens it, slash opens it on a command (§6d).
 - **The lines** stand bottom left, above the hotbar's row and under Claude's offers: 220 wide, at most 90 high (ten lines), less on a small window. Ivory with a shadow, nothing behind them (Minecraft's *text background opacity* still puts a dark bar there for whoever wants one, and *chat opacity* and *chat: hidden* still count). A line stays ten seconds and fades in the last one.
 - **Open,** the lines get one of our dark boxes, which grows upward to twenty lines or the top of the screen, and the typing row sits under it with a clay edge and the star. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
 - **Names:** a player's line reads `Name: words` with the name in teal, the way Claude's reads with his in clay (`Says.chat`). Minecraft's `<Name>` is gone.
@@ -509,8 +514,9 @@ does is in GAME_DESIGN §2.1.
   Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. What NeoForge shows first, its own small window with the fox, stays: it is up before any mod runs.
 - **While the game starts** (`client/loading/Startup`; asked by james, 2026-12-29). In place of Mojang's red screen, three logos go by as on the console editions, each out of black and back into it:
   Mojang's old red one for 0.9 seconds, **Microsoft Studios** for 1.1, then the studio that made this, **You're Absolutely Right! Games**, "a wholly owned subagent", for 2.4.
-  Then the inside of the gate with a loading bar, for as long as something is left to load, and it opens from the middle onto the main menu. The loading goes on behind the logos, so they cost no time on a slow machine.
-  A later load (new resource packs, F3+T) has only the gate and the bar. Nothing on these screens may use the font, a sprite or a translation: those are what is loading.
+  **Our logo is the last screen** (james, 2026-12-30: the gate with its loading bar is gone). It stays for as long as something is left to load, and only then a thin clay bar comes up under it, so a
+  machine that is done in time never sees a bar. Then it goes to black and the main menu comes out of it. The loading goes on behind the logos, so they cost no time on a slow machine.
+  A later load (new resource packs, F3+T) has only our logo and the bar. Nothing on these screens may use the font, a sprite or a translation: those are what is loading.
   - **The logos are pixel art** (james, 2026-12-29). Ours is in a 5 by 7 alphabet of our own, from `art/gui/loading_logos.py`. The game draws them at whole multiples of their size.
     Microsoft Studios and Mojang are the logos the Xbox 360 Edition's trailer opens with, on white, each taken from a frame of it and made small (james, 2026-12-29: the real ones, and Mojang's old one, not the one in the game).
   - `mixin/client/StartupOverlayMixin` swaps the overlay as it is set; NeoForge's first window is closed at the end, as NeoForge would.
@@ -569,7 +575,7 @@ does is in GAME_DESIGN §2.1.
 
 ### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
 
-Seven of Minecraft's settings start differently in our game:
+Seven of Minecraft's settings start differently in our game, and voice chat's keys ([VOICE.md](VOICE.md) §2, the fourth set):
 
 | Setting | Minecraft | Ours | Why |
 |---|---|---|---|
@@ -595,20 +601,25 @@ Seven of Minecraft's settings start differently in our game:
   The playground's Q doesn't open the menu while Ctrl is held, so not while sneaking.
 - **The file counts the sets it has had** (`sets:2`). A later set of starting options reaches a folder that had the earlier ones without setting those again.
 
-### 6e. First-time setup (planned for 0.3.0)
+### 6e. First-time setup (`setup`, james, 2026-12-30, in 0.2.3)
 
-**Proposed** (james, 2026-12-30: "maybe we will create a first time setup menu where they can setup options like brightness and other stuff like other big aaa games have"). Nothing of it is built. It is part of the 0.3.0 plan ([ROADMAP.md](ROADMAP.md) §1).
+The first start of a game folder opens on our own setup where the main menu would, and never on Minecraft's question about its narrator. Four short pages with a way back and a way on.
+**They are controls, not reading** (james, 2026-12-30: "less writing and recommendation text, more utilitarian"): one plain line a page at most, and whatever else there is to say is a tooltip.
+What a page sets is set at once.
 
-One screen after another on the first start of a game folder, before the main menu, each with a way on and a way back:
-
-| Step | What it asks | Where it is kept today |
+| Page | What it asks | Why it is there |
 |---|---|---|
-| Brightness | A picture with something that should be barely seen, and a slider | Minecraft's own setting |
-| View | From behind or through your own eyes, with a picture of each | Options > Camera ([CAMERA.md](CAMERA.md) §5). From behind unless they choose |
-| Comfort | Less flashing, movement tilt and shake, boss intros, text size if we have it | Camera options; Minecraft's accessibility settings. **Less flashing has no switch of ours yet:** it needs one that our effects obey |
-| Language | Only once the game has a second one | Minecraft's own setting |
-| Claude | The key for the live director, with what it costs and what it is for. **Or skip, and do it later in the game** | The page in the options, and Claude's study ([AI_DIRECTOR.md](AI_DIRECTOR.md), [HUB.md](HUB.md) §10) |
+| **Claude** | One line: what a layer costs on the normal model, his caps per run and per month, and that a stand-in plays him for free without a key. **Get a key**, which opens Anthropic's page for keys, and a box to paste one. Saving a key switches him on. **Not now** goes on without | He is the game's main feature and the only thing that needs an account elsewhere ([AI_DIRECTOR.md](AI_DIRECTOR.md) §8) |
+| **Screen** | The size of menus and HUD, with ours picked already, fullscreen, brightness, and **Look at the HUD and move its parts** (§2n) | james: Minecraft's own size is "too cramped" |
+| **Comfort** | From behind or own eyes, field of view, volume of everything and of music, mouse sensitivity, and the way to the camera's movement and shake ([CAMERA.md](CAMERA.md) §5) | |
+| **Voice chat** | On or off, open microphone or hold a key; both start as we recommend ([VOICE.md](VOICE.md) §1). Only with Simple Voice Chat installed | |
 
-- **Every step can be skipped,** and everything it sets can be changed later where the table says. It never asks twice in one game folder (as §6d remembers its own).
-- §6d still sets its starting options first, with no questions.
-- **Open:** which comfort options there are beyond these, and whether the main menu gets a button to run it again.
+- **The size we pick** (**Claude's call**; james asked for "3 or 2"): one gui pixel for every 360 of the window's height, never under 2 and never more than fits. That is 3 at 1080p, 2 at 720p, 4 at 1440p,
+  where Minecraft's "auto" gives 4, 3 and 6. It is set when the setup opens, and only if the size still is "auto": a size somebody chose stays.
+- **Once per game folder.** `config/killclaude-setup.txt` remembers that it was gone through to the end; delete it to see it again. Until then every start opens on it. On the first start there is no way out but through, and Escape does nothing.
+- **Again at any time:** Options > **Setup...**, top left beside Camera. There Escape and Cancel leave it.
+- **Robots and dev worlds never get it** (any `killclaude.dev.*` property set), nor Minecraft's question. `-Dkillclaude.dev.setup=true` shows it anyway. The plain `runClient` gets it, as a player would.
+- **§6d still sets its starting options first,** with no questions.
+- **The key box** takes only an Anthropic key (it starts with `sk-ant-`). Another provider is set up in the options, and the page says so.
+- **Not there:** language (we have one), less flashing (no switch of ours that our effects obey yet), a picture for brightness, and Minecraft's narrator, whose question we took away:
+  it is still in Options > Accessibility, and Ctrl+B switches it on from anywhere.

@@ -94,7 +94,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 - **Only the host can invite,** because the friends join the host's game. A guest gets a joke instead of a letter.
 - **On top of the pigeonholes** stands the party: a head for everyone who is here, an empty flower pot for each place left.
 - **No answer from the relay:** the letter stays blank. Clicking the envelopes again tries again.
-- **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4mc itself writes it in the host's own chat.)
+- **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4all itself writes it in the host's own chat.)
 - **The address can change** when the relay hangs up. So `InviteLink.state()` and `address()` are read when the letter is used and never kept, and nothing is copied unless the state is `OPEN`.
 - **Not in the playground's save** (`Playground.owns`), like the pause menu's button. There the letter gets a made-up address and nothing is opened or copied.
 - **Not testable by robots:** a real address. They test the wait, the failure and the guest.

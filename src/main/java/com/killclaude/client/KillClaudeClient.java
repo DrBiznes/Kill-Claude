@@ -80,9 +80,11 @@ public final class KillClaudeClient {
         com.killclaude.client.loading.Loading.init(modBus);
         Cursors.init(modBus);
         com.killclaude.client.chat.KcChat.init(modBus);
+        com.killclaude.voice.client.VoiceClient.init();
         FirstOptions.init();
         com.killclaude.sound.client.SoundClient.init(modBus);
         com.killclaude.credits.client.CreditsClient.init();
+        com.killclaude.setup.client.SetupClient.init();
         com.killclaude.world.hub.opening.client.OpeningClient.init();
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();

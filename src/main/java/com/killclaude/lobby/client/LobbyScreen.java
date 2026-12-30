@@ -7,6 +7,8 @@ import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyActionPayload.Action;
 import com.killclaude.net.LobbyPayload;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.voice.client.Voice;
+import com.killclaude.voice.client.VoiceMark;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -25,13 +27,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Over the lobby's camera: a card under each player, the classes with what you start with, and Play. The host also gets the
- * invite link: a card that says it is copied and what to do with it while they wait alone, one line once somebody is there. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
+ * invite code, as a strip over the classes. The top of the screen and the row where friends stand stay free. The world stays visible
+ * behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
     private static final int ITEMS_WIDTH = 96, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8;
     private static final int CARD_WIDTH = 92, CARD_HEIGHT = 26;
-    /** The host's card while nobody has come yet: at least this wide, and how long it shows that the link was just copied. */
-    private static final int LINK_WIDTH = 178, LINK_PAD = 6, COPIED_MILLIS = 1500, NEW_MILLIS = 2500;
+    /** The host's invite strip, how long its button and its edge show that the code was just copied, and how many can play. */
+    private static final int STRIP = 32, COPIED_MILLIS = 1500, NEW_MILLIS = 2500, PARTY = 4;
     /** The panel under the classes: four lines of text high. */
     private static final int PANEL = 50, SLOT = 18, PAD = 6;
     static final int CHAT_LIFT = 44;
@@ -53,7 +56,7 @@ final class LobbyScreen extends Screen {
         int y = itemsY();
         for (int i = 0; i < all.length; i++) addRenderableWidget(new ItemsButton(all[i], left + i * (each + GAP), y, each));
         go = addRenderableWidget(Button.builder(Component.empty(), b -> send(new LobbyActionPayload(Action.PLAY))).bounds(goX(), y + ROW + GAP, each, PANEL).build());
-        invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(width - MARGIN - INVITE_WIDTH, MARGIN + 20, INVITE_WIDTH, ROW).build());
+        invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(left + all() - PAD - INVITE_WIDTH, stripY() + (STRIP - ROW) / 2, INVITE_WIDTH, ROW).build());
         refresh();
     }
 
@@ -80,17 +83,14 @@ final class LobbyScreen extends Screen {
             case PLAY -> Component.translatable("killclaude.lobby.button.play");
             case WATCH -> Component.translatable("killclaude.lobby.button.watch");
         });
-        invite.visible = LobbyClient.inviting() && InviteLink.state() != InviteLink.State.OPENING;
-        boolean card = linkCard();
+        invite.visible = LobbyClient.inviting();
+        invite.active = InviteLink.state() != InviteLink.State.OPENING;
         invite.setMessage(Component.translatable("killclaude.lobby.invite." + switch (InviteLink.state()) {
-            case OPEN -> InviteLink.copiedWithin(COPIED_MILLIS) ? "copied" : card ? "copy.again" : "copy";
+            case OPEN -> InviteLink.copiedWithin(COPIED_MILLIS) ? "copied" : "copy";
             case FAILED -> "retry";
             default -> "open";
         }));
-        if (card) {
-            int w = linkWidth();
-            invite.setRectangle(w - 2 * LINK_PAD, ROW, width - MARGIN - w + LINK_PAD, MARGIN + linkHeight(w) - LINK_PAD - ROW);
-        } else invite.setRectangle(INVITE_WIDTH, ROW, width - MARGIN - INVITE_WIDTH, MARGIN + 20);
+        invite.setRectangle(INVITE_WIDTH, ROW, left + all() - PAD - INVITE_WIDTH, stripY() + (STRIP - ROW) / 2);
     }
 
     private void pressInvite() {
@@ -98,37 +98,56 @@ final class LobbyScreen extends Screen {
         else InviteLink.open();
     }
 
-    /** A host with a link and nobody to play with yet is told what to do with it. Once a friend is here, they know. */
-    private boolean linkCard() {
-        return LobbyClient.inviting() && InviteLink.state() == InviteLink.State.OPEN && LobbyClient.members().size() <= 1;
+    /** How far the chat is lifted over what stands at the bottom. */
+    static int chatLift() {
+        return CHAT_LIFT + (LobbyClient.inviting() && net.minecraft.client.Minecraft.getInstance().screen instanceof LobbyScreen lobby && lobby.low() ? STRIP + GAP : 0);
     }
 
-    private int linkWidth() {
-        int widest = Math.max(font.width(InviteLink.address()), font.width(Component.translatable("killclaude.lobby.invite.copied.title")) + 11);
-        return Mth.clamp(widest + 2 * LINK_PAD, LINK_WIDTH, Math.max(LINK_WIDTH, width - 2 * MARGIN));
+    /** Whether the strip has room between the cards under the party's feet and the classes. A small window has none. */
+    private boolean low() {
+        return itemsY() - GAP - STRIP >= screenY(LobbyStage.spot(0, 1)) + 4 + CARD_HEIGHT + 2;
     }
 
-    private List<FormattedCharSequence> linkSteps(int w) {
-        return font.split(Component.translatable("killclaude.lobby.invite.send"), w - 2 * LINK_PAD);
+    /** Over the classes; in a window too low for that, along the top, over everybody's head. */
+    private int stripY() {
+        return low() ? itemsY() - GAP - STRIP : MARGIN;
     }
 
-    private int linkHeight(int w) {
-        return LINK_PAD + 12 + 13 + linkSteps(w).size() * 10 + 4 + ROW + LINK_PAD;
-    }
-
-    /** Top right, clear of the row: that it is copied, the link itself, what to do with it, and the button to copy it again. */
-    private void link(GuiGraphics graphics) {
-        int w = linkWidth(), h = linkHeight(w), x = width - MARGIN - w, y = MARGIN, in = x + LINK_PAD;
+    /**
+     * The host's invite, as one strip over the classes and as wide as they are: the code, what to do with it, and the one button that gets
+     * it, copies it or tries again. Down here it is beside the thing you came to do, and the row where friends stand stays free.
+     */
+    private void strip(GuiGraphics graphics) {
+        InviteLink.State state = InviteLink.state();
+        boolean fresh = state == InviteLink.State.OPEN && InviteLink.copiedWithin(NEW_MILLIS);
+        int w = all() , x = left, y = stripY(), in = x + PAD, room = w - 3 * PAD - INVITE_WIDTH;
         // Ivory for a moment each time it is copied, so that pressing the button shows.
-        Ui.panel(graphics, x, y, w, h, InviteLink.copiedWithin(NEW_MILLIS) ? Ui.IVORY : Ui.EDGE);
-        Ui.star(graphics, in, y + LINK_PAD, 3, Ui.CLAY_LIGHT);
-        graphics.drawString(font, Component.translatable("killclaude.lobby.invite.copied.title"), in + 11, y + LINK_PAD, Ui.IVORY, false);
-        graphics.drawString(font, Ui.fit(font, InviteLink.address(), w - 2 * LINK_PAD), in, y + LINK_PAD + 12, Ui.CLAY_LIGHT, false);
-        int lineY = y + LINK_PAD + 25;
-        for (FormattedCharSequence line : linkSteps(w)) {
-            graphics.drawString(font, line, in, lineY, Ui.OAT_DARK, false);
-            lineY += 10;
+        Ui.panel(graphics, x, y, w, STRIP, fresh ? Ui.IVORY : Ui.EDGE);
+        if (state == InviteLink.State.OPENING) Ui.thinking(graphics, in, y + 6, Ui.CLAY_LIGHT);
+        else Ui.star(graphics, in, y + 6, state == InviteLink.State.OPEN ? 3 : 0, state == InviteLink.State.OPEN ? Ui.CLAY_LIGHT : Ui.OAT_DARK);
+        String id = switch (state) {
+            case OPEN -> "label";
+            case OPENING -> "opening";
+            case FAILED -> "failed";
+            case CLOSED -> "closed";
+        };
+        Component head = Component.translatable("killclaude.lobby.invite." + id);
+        graphics.drawString(font, head, in + 11, y + 6, state == InviteLink.State.OPEN ? Ui.OAT_DARK : Ui.IVORY, false);
+        if (state == InviteLink.State.OPEN) {
+            int codeX = in + 11 + font.width(head) + 6;
+            graphics.drawString(font, Ui.fit(font, InviteLink.address(), x + PAD + room - codeX), codeX, y + 6, Ui.CLAY_LIGHT, false);
         }
+        Component under = Component.translatable("killclaude.lobby.invite." + (fresh ? "copied.title" : state == InviteLink.State.OPEN ? LobbyClient.members().size() > 1 ? "more" : "send" : id + ".sub"));
+        Ui.fitted(graphics, font, under, in, y + 18, room, 1, fresh ? Ui.HEALTH : Ui.OAT_DARK, false);
+        // How many are here, of how many there can be.
+        Component count = Component.translatable("killclaude.lobby.party", LobbyClient.members().size(), PARTY);
+        graphics.drawString(font, count, x + w - PAD - INVITE_WIDTH - PAD - font.width(count), y + 6, Ui.OAT_DARK, false);
+    }
+
+    /** How wide the classes are together. */
+    private int all() {
+        int count = StartingSet.values().length;
+        return count * (each + GAP) - GAP;
     }
 
     private static void send(LobbyActionPayload payload) {
@@ -143,8 +162,8 @@ final class LobbyScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Before the buttons: one of them lies on the link's card.
-        if (LobbyClient.inviting()) address(graphics);
+        // Before the buttons: one of them lies on the strip.
+        if (LobbyClient.inviting()) strip(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         List<LobbyPayload.Member> members = LobbyClient.members();
         for (int i = 0; i < members.size(); i++) card(graphics, members.get(i), LobbyStage.spot(i, members.size()));
@@ -180,35 +199,16 @@ final class LobbyScreen extends Screen {
         return items.computeIfAbsent(set, StartingSet::shown);
     }
 
-    private void address(GuiGraphics graphics) {
-        if (linkCard()) {
-            link(graphics);
-            return;
-        }
-        InviteLink.State state = InviteLink.state();
-        // No star when it failed: nothing is on its way.
-        int star = state == InviteLink.State.OPENING || state == InviteLink.State.OPEN ? 11 : 0;
-        Component line = switch (state) {
-            case OPEN -> Component.translatable("killclaude.lobby.invite.address", InviteLink.address());
-            case OPENING -> Component.translatable("killclaude.lobby.invite.opening");
-            case FAILED -> Component.translatable("killclaude.lobby.invite.failed");
-            case CLOSED -> Component.translatable("killclaude.lobby.invite.closed");
-        };
-        int w = font.width(line) + 11 + star, x = width - MARGIN - w;
-        Ui.panel(graphics, x, MARGIN, w, 17, Ui.EDGE);
-        if (state == InviteLink.State.OPENING) Ui.thinking(graphics, x + 5, MARGIN + 5, Ui.CLAY_LIGHT);
-        else if (state == InviteLink.State.OPEN) Ui.star(graphics, x + 5, MARGIN + 5, 3, Ui.CLAY_LIGHT);
-        graphics.drawString(font, line, x + 5 + star, MARGIN + 5, Ui.IVORY, false);
-    }
-
     /** Face, name and starting items, centred under the player's feet. The star is whoever hosts. */
     private void card(GuiGraphics graphics, LobbyPayload.Member member, Vec3 feet) {
         int x = screenX(feet) - CARD_WIDTH / 2, y = screenY(feet) + 4;
         boolean mine = minecraft.player != null && member.id().equals(minecraft.player.getUUID());
         Ui.panel(graphics, x, y, CARD_WIDTH, CARD_HEIGHT, mine ? Ui.IVORY : Ui.EDGE);
         Ui.face(graphics, member.id(), x + 5, y + 5, 16);
-        int room = CARD_WIDTH - 25 - 13;
+        boolean talks = Voice.talking(member.id());
+        int room = CARD_WIDTH - 25 - 13 - (talks ? 11 : 0);
         graphics.drawString(font, Ui.fit(font, member.name(), room), x + 25, y + 5, Ui.IVORY, false);
+        if (talks) VoiceMark.talking(graphics, x + CARD_WIDTH - 23, y + 5, Ui.HEALTH);
         StartingSet set = StartingSet.byId(member.set());
         if (set != null) {
             graphics.drawString(font, Ui.fit(font, set.displayName().getString(), CARD_WIDTH - 46), x + 25, y + 15, Ui.OAT_DARK, false);

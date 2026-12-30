@@ -188,6 +188,21 @@ public final class MenuSelfTest {
             mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
         });
         step("out of the credits", MenuSelfTest::atMenu, 5, () -> {});
+        step("first-time setup", MenuSelfTest::atMenu, 5, () -> mc.setScreen(new com.killclaude.setup.client.SetupScreen(mc.screen, false, 0)));
+        for (int i = 0; i < 4; i++) {
+            int page = i;
+            step("setup page " + page, () -> mc.screen instanceof com.killclaude.setup.client.SetupScreen, 10, () -> {
+                shot("setup_" + page);
+                if (page == 1) mc.setScreen(new com.killclaude.client.hud.HudLayoutScreen(mc.screen));
+                else ((com.killclaude.setup.client.SetupScreen) mc.screen).show(page + 1);
+            });
+            if (page == 1) step("the HUD from the setup", () -> mc.screen instanceof com.killclaude.client.hud.HudLayoutScreen, 10, () -> {
+                shot("setup_hud");
+                mc.screen.onClose();
+                ((com.killclaude.setup.client.SetupScreen) mc.screen).show(2);
+            });
+        }
+        step("out of the setup", () -> mc.screen instanceof com.killclaude.setup.client.SetupScreen, 5, () -> mc.screen.onClose());
         claudePage();
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("claude")) return;
         // The playground first: a win in there must not count in the game.
@@ -381,16 +396,16 @@ public final class MenuSelfTest {
             });
             step("resized", () -> atMenu() && mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h, 10, () -> {
                 mc.resizeDisplay();
-                mc.keyboardHandler.setClipboard("  <https://brave-fox.sg.e4mc.link/>  ");
+                mc.keyboardHandler.setClipboard("  `abcd-ef12`  ");
                 press("killclaude.menu.join");
             });
-            step("a link in the clipboard", () -> mc.screen != null && !atMenu(), 30, () -> {
+            step("a code in the clipboard", () -> mc.screen != null && !atMenu(), 30, () -> {
                 shot(at);
-                check(field().getValue().equals("brave-fox.sg.e4mc.link"), "the link in the clipboard became '" + field().getValue() + "'");
-                check(active("killclaude.menu.join.go"), "Join is off with a link in the field");
-                field().setValue("not a link");
+                check(field().getValue().equals("ABCD-EF12"), "the code in the clipboard became '" + field().getValue() + "'");
+                check(active("killclaude.menu.join.go"), "Join is off with a code in the field");
+                field().setValue("not a code");
             });
-            step("not a link", () -> mc.screen != null && !atMenu(), 10, () -> {
+            step("not a code", () -> mc.screen != null && !atMenu(), 10, () -> {
                 shot(at + "_wrong");
                 check(!active("killclaude.menu.join.go"), "Join is on for something that is no address");
                 mc.keyboardHandler.setClipboard("192.168.1.20:25565");

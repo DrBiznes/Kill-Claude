@@ -18,6 +18,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.3
+- **First start:** a setup of our own asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
+- **Voice chat:** talk to friends near you. J opens its menu, K mutes you; party frames show who talks. Needs Simple Voice Chat.
+- **Invites are short codes** like ABCD-EFGH, and friends connect to you directly. Everyone needs this version.
+- **The lobby:** the invite code is a strip over the classes, and the top of the screen is free.
+- **Menus and HUD start smaller** on big screens: size 3 at 1080p.
+- **Starting the game:** the loading bar's own screen is gone. Our logo waits until the game is ready.
+
 ## 0.2.2
 **Money, chests and rarity**
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.
