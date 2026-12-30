@@ -245,7 +245,7 @@ still playing in.
 
 **A nod is fond, small and ours:** our own characters and lines, nothing copied, no name or face taken (GAME_DESIGN §2.9 in spirit).
 
-**Themes we have,** and the worlds that carry them: a first-day garden (The Terraces), a beach and its sandcastle (The Sandbox), a snowed-in harbor town (Cold Storage), a storybook (The Fine Print), small planets (Latent Space), a western (The Frontier), and Minecraft itself (New World). **Themes james has named for later:** a pirate sea with a ship for the party ([The High Seas](layers/high_seas/README.md)), and science fiction with the speeder ([The Outpost](layers/outpost/README.md)).
+**Themes we have,** and the worlds that carry them: a first-day garden (The Terraces), a beach and its sandcastle (The Sandbox), a snowed-in harbor town (Cold Storage), a storybook (The Fine Print), small planets (Latent Space), a western (The Frontier), and Minecraft itself (New World). **Themes james has named for later:** a pirate sea with a ship for the party ([The High Seas](layers/high_seas/README.md)), science fiction with the speeder ([The Outpost](layers/outpost/README.md)), a samurai tower out of an anime ([The Training Arc](layers/training_arc/README.md)), and the deep after *Twenty Thousand Leagues Under the Sea* (ROADMAP §3c).
 
 **The worlds in the pool that are still only a row** (The Workshop, The Cookie Jar, The Server Farm, The Gallery) each get this table before anything else is designed for them.
 
@@ -262,7 +262,7 @@ still playing in.
 
 ### The pool
 
-Twelve worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is one world that is always the same. The plan for it is [New World](layers/new_world/README.md), and that plan may change after playtests (ROADMAP §3, point 6). **Layer 2 is The Sandbox or The Frontier, and layer 3 is Cold Storage or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Cold Storage is to move to layer 2 beside The Sandbox (**Decided**, james, 2026-12-28). The Cache, sunken treasure in a drowned cavern, left the game in 0.2.2 (**Decided**, james, 2026-12-30); what is kept of it is in ROADMAP §3c. The Workshop is the plan for the world after them, the others stay free for later layers.
+Thirteen worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is one world that is always the same. The plan for it is [New World](layers/new_world/README.md), and that plan may change after playtests (ROADMAP §3, point 6). **Layer 2 is The Sandbox or The Frontier, and layer 3 is Cold Storage or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Cold Storage is to move to layer 2 beside The Sandbox (**Decided**, james, 2026-12-28). The Cache, sunken treasure in a drowned cavern, left the game in 0.2.2 (**Decided**, james, 2026-12-30); what is kept of it is in ROADMAP §3c. The Workshop is the plan for the world after them, the others stay free for later layers.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|
@@ -278,6 +278,7 @@ Twelve worlds. Layer 1 is designed below; the others are starting points. **Laye
 | **The Frontier** | *"cowboy town. somewhere with a view"* | A sheer wall of rock with a canyon cut into it, stone arches and fins, one street of false fronts, the hour before sundown, with dust storms. Built, for layer 2: [layers/frontier](layers/frontier/README.md) | Red sand, banded terracotta, spruce | Dust | A horse for each player |
 | **The High Seas** | *"pirates. real ones. with a ship"* | Five small islands in a warm shallow sea, noon with tall clouds. A start: [layers/high_seas](layers/high_seas/README.md). **Proposed** | Sand, dark oak, mossy cobblestone | The sea, bright and open | A sloop the whole party sails |
 | **The Outpost** | *"space adventure. the kind with the bikes"* | A forest of tower-high trees on a moon, a ringed planet in the sky, just after rain. A start: [layers/outpost](layers/outpost/README.md). **Proposed** | Podzol, dark oak, moss | Glowing bog water | A walking machine as tall as the trees |
+| **The Training Arc** | *"a samurai tower. like in my shows"* | One pagoda far too tall, on a mountain of cedars and red gates, at the hour the sun goes down. A start: [layers/training_arc](layers/training_arc/README.md). **Proposed** | Dark spruce, white plaster, red lacquer | Falling petals, by the river-load | The tower: every floor is somebody's episode |
 
 ## 5. Layer 1: Onboarding
 

@@ -215,6 +215,25 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 **A new world** is one `Layer` in its own package, named in `Layers`, and put on `ROUTE` once runs should go there. Until then "Start" by its map name plays it alone. **What it will still hit:** `RunSky` paints one sky,
 and plots for the next layer have to be found close to the origin (§5b).
 
+### 6a. A world with rules of its own
+
+**Claude's call** (2026-12-30), for worlds to come (ROADMAP §3c): a world may change how the game is played there, as far as its own gravity. james's example is small cube planets you walk round, with Sable. None of it is built. This says where such a world goes and what it will run into, so that nothing built before it shuts the door.
+
+**Where it lives.** By ROOMS §3d a world is `rooms/content/<world>/`, with `built/` and `hidden/` under it for its branches. A world with rules gets one more thing: **a package for its machinery, `rooms/content/<world>/rules/`** (or a module of its own, if other worlds will want it), with a `package-info.java` that says what the rule is. The land and the branches call into it. `run`, `rooms/level` and `physics` never ask "is this that world?"; they offer hooks, and the world uses them.
+
+| Today | Helps | In the way |
+|---|---|---|
+| A world is one `Layer`, named in `Layers`, picked by the seed | The rule can hang on the layer: nothing else needs to know which worlds exist | `Layer` has no place for it. It needs one field, **what holds in this world**: its gravity, and what it turns off. Whoever builds the first such world adds it |
+| Only `SableBridge` imports Sable, and `LiveSite` owns a level's bodies | One place to add a pull towards a point or a face, applied before every substep as the platforms and Tool Use's spring are | Sable's gravity is one vector for a whole dimension (`SableBridge.gravity`), and every layer of a run is in `killclaude:run`. So a world's own pull is a force on each of its bodies, with the dimension's taken out, not a setting |
+| Every level is stamped near the origin of one dimension | | A world in a dimension of its own would get its gravity for nothing, but a run, its save and the stamper know one dimension. Not worth it for a weaker pull; perhaps for a world where down turns |
+| A player's and a mob's pull is one number (`generic.gravity`) | A lighter world is cheap, and the director's *low gravity* already wants it undoable for each player | Turning "down" is not: movement, the camera, hit boxes, Sable's hold on a player and our moves (`motion`) all take down as −Y. It needs a library, or a trick: the planet turns under you |
+| `LevelChecks` and `Reachable` walk a level before anyone plays it | | They walk with −Y as down and one jump height. A world with its own rule brings its own check, or the level fails |
+| The minimap and the big map draw from above | | A cube planet has six tops. Such a world brings its own map, or none |
+| Enemies ask the world's `Cast` | A world can name who lives there | Ground enemies path on a floor that is below them. Flyers and turrets are safe on any face |
+| The director reads a world's knowledge (dev/ORCHESTRATION §3a) | The rule is one more thing a world tells him | *Low gravity* and anything else that touches the pull must be off there |
+
+**The order to find out,** before anybody draws such a world: one planet on the playground with a pull towards its middle for loose bodies; then a player on it; then an enemy. Latent Space's page (its §4 and §8) has the cheap half: worlds that are only lighter.
+
 ## 7. AI integration (not built, except the Pacer)
 
 How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What holds whatever the design:

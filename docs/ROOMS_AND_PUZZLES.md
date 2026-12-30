@@ -249,6 +249,8 @@ How, **Claude's call:**
 | A hidden branch behind a door | `<world>/hidden/<branch>/` | `<world>/<BRANCH>.md` | The same mix |
 | A themed set: its rooms and boss rooms | `<world>/hidden/<set>/` | `<world>/<SET>.md` | `sets/<set>/`, pages in `docs/sets/` |
 | A branch out of the draw | Stays where it is, and its layer class says so | | The Rink, Thaw |
+| A scene kept for a world that doesn't exist yet | `parked/<scene>/`, named in `Layers.PARKED` | ROADMAP §3c | `parked/kraken/`. So already |
+| A world's own rules, if it has any (TECH_ARCHITECTURE §6a) | `<world>/rules/` | `<world>/README.md` | None yet |
 
 - **`content/branches/` and `content/sets/` go away.** Nothing is shared between worlds (§2c), so no branch needs a place outside its world.
 - **Shared code stays where it is:** the machinery of the sets in `rooms/sets`, the building blocks, the puzzle and physics pieces. [sets/README.md](sets/README.md), how to make a set, stays too.

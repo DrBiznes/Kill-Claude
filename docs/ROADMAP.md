@@ -214,6 +214,29 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 
 Cold Storage's branches need their revisions first (§3a), and The Rink and Thaw may come back as variations once the sled rides are judged.
 
+## 3c. For 0.3.0: new worlds, what is parked for them, and room for a world with rules of its own
+
+Notes, not a plan: none of it is started, and each world gets its brief when its turn comes. Where a world goes among the layers is in [WHOLE_GAME.md](WHOLE_GAME.md).
+
+**1. Parked: the elevator and the kraken** (**Decided**, james, 2026-12-30: "save the kraken and elevator, that part is very good"). The Cache left the game in 0.2.2, and this one scene of it stayed: a little copper submarine on rails sinks through a ring of falling water into a closed deep, past a reef and three wrecks to a lost city, and on the way a squid on the wall, whose eye has followed the cabin, takes hold of it, shakes it and lets it fall. Claude designed and built it.
+
+| What | Where |
+|---|---|
+| The code | `rooms/content/parked/kraken`: `Elevator` (the submarine, its rails and the ride), `Deep` (the chamber, reef, wrecks, squid and city), `SeaRock` (its few colours), `KrakenDeep` (the least stage it needs: a drum of rock with a landing), `KrakenStation` |
+| Its haze | `client/sky/DeepScene`, and the air `sound/Air.DEEP` |
+| How it stays alive | `Layers.PARKED` names the stage, so it has a level id (`kraken_deep`), is sculpted and checked like any level, and compiles with the rest. No run goes there and nothing is saved |
+| To try it | Playground, WORLDS, **THE DEEP**, *Ride it*. Ring the bell on the landing and stay on the deck |
+| Checked | The game tests build and check the stage. **No robot and no person has ridden it since it was cut out of The Cache,** where a robot rode it |
+
+- **For which world** (**Proposed**, james's two ideas): a pirate sea, where it is the way down under [The High Seas](layers/high_seas/README.md)' Wreck Reef, or a world of its own after *Twenty Thousand Leagues Under the Sea*, all brass and portholes, where the kraken comes back as the final boss.
+- **Whoever takes it** moves the classes into the world's own package, gives the elevator its stops, and takes the stage out of `Layers.PARKED`.
+- **Also kept, as sources only:** the Blockbench files and scripts of The Cache's bosses and people in `art/` (`collector`, `collector_arm`, `angler`, `magpie`, `siphon`, `figurehead`, `deck_cannon`, `evictor`, `bottling`, `keeper_cache`, `world_cache`, and `art/items/golden_things.py`). **The Collector,** a copper octopus in a diving helmet whose hands you empty, was Claude's too and fits a sea: its design is still [BOSSES](BOSSES.md) §42 and §43, its code is in the history, last at commit `c4b69a66`. The torpedo tubes (`physics/torpedo`, ROOM_KIT §4l), the brass and verdigris blocks, the sea glass and the room that rolls (CAMERA §3a) are in the game and free.
+- **Not kept:** the land, the tide, the four branches and their rooms. They are in the history at the same commit, and nobody should build from them.
+
+**2. A new world: a pagoda** (**Proposed**; the theme and three ideas are james's, 2026-12-30). A tower in the Japan of the Edo period, samurai with anime powers, and the joke is on the shows everybody has been watching: Demon Slayer and its kind, and the isekai ones. The start of a brief is [layers/training_arc/README.md](layers/training_arc/README.md).
+
+**3. Room for a world that brings rules of its own** (**Claude's call**). james wants a later world with its own gravity, small cube planets you walk all the way round, as in Super Mario Galaxy, with Sable doing the physics. [Latent Space](layers/latent_space/README.md) is the nearest plan we have. Nothing is built for it. What the layout has to allow, and what is in the way today, is in [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6a. The short of it: such a world is still one `Layer` in `rooms/content/<world>/`, and its machinery is a package of its own beside the land, never a special case in `run` or `rooms/level`.
+
 ## 4. What agents may decide alone
 
 | Go ahead, and write it down | Ask james first |

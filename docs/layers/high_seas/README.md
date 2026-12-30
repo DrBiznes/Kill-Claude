@@ -61,6 +61,10 @@ It is apart from the ship, as New World's dragon is apart from the minecarts.
 
 **Crabs in hats.** One captain with a tricorn and a wooden claw, a crew that agrees with everything. The nod here is to pirate adventure games: a crab who wants to duel, and does it by insult, and loses to any answer at all. Our own lines, nothing copied (GAME_DESIGN §2.9 in spirit).
 
+## What is already built for it
+
+**The elevator and the kraken** (ROADMAP §3c), parked when The Cache left: a submarine on rails that sinks to a lost city, and a squid that takes hold of it on the way. james named a pirate world as one home for it. **Proposed:** it is the way down under Wreck Reef, into the one dark place of a bright world. The Collector (BOSSES §42), a copper octopus that won't let go of what it found, is free for the same sea.
+
 ## What is not known
 
 Which layer. Whether a ship for four can be built at all, and whether sailing is fun for the two who aren't steering. Whether a map that is mostly water has enough to do.
