@@ -41,7 +41,7 @@ public final class WaterTower implements Monument.Design {
             double r = r(dx, dz);
             if (r <= 3.2) {
                 for (int h = 4; h <= 8; h++) {
-                    if (r > 2.2 && h % 2 == 0) p.bed(sockets[(h - 4) / 2], dx, h, dz, Blocks.GRAY_TERRACOTTA.defaultBlockState(), "terracotta");
+                    if (r > 2.2 && h % 2 == 0) p.bed(sockets[(h - 4) / 2], dx, h, dz, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), "terracotta");
                     else p.set(dx, h, dz, Blocks.STRIPPED_OAK_WOOD);
                 }
             }

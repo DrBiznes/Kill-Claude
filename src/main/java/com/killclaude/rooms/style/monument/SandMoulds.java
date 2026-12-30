@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The Sandbox's: three red sand pies turned out of a bucket in the castle's hall, a pinwheel on a lolly stick behind them, and
- * white sand raked in rings round it all. A wool on a pie colours the raked sand of its side, as coloured play sand, and the
+ * pale lines raked in rings round it all. A wool on a pie colours the raked sand of its side, as coloured play sand, and the
  * second one gives the pinwheel its four colours.
  */
 public final class SandMoulds implements Monument.Design {
@@ -74,14 +74,14 @@ public final class SandMoulds implements Monument.Design {
             boolean ring = r >= 4.5 && r < 5.5 || r >= 6.5 && r < 7.5;
             if (!ring || pieAt(dx, dz) || dz > 0 && dx >= -2 && dx <= 1) continue;
             if ((dz < 0 ? 1 : dx < 0 ? 0 : 2) != socket) continue;
-            p.bed(socket, dx, -1, dz, Blocks.WHITE_CONCRETE_POWDER.defaultBlockState(), "concrete_powder");
+            p.bed(socket, dx, -1, dz, Blocks.CALCITE.defaultBlockState(), "concrete_powder");
         }
     }
 
     /** A paper flag stuck in the sand behind a pie: a thin stick with a small pennant, which takes the pie's colour. */
     private static void flag(Monument.Plan p, int socket, int x, int z, int way) {
         for (int h = 0; h <= 4; h++) p.set(x, h, z, Blocks.BIRCH_FENCE);
-        for (int[] at : new int[][] {{1, 4}, {2, 4}, {1, 3}}) p.bed(socket, x + way * at[0], at[1], z, Blocks.WHITE_WOOL.defaultBlockState(), "wool");
+        for (int[] at : new int[][] {{1, 4}, {2, 4}, {1, 3}}) p.bed(socket, x + way * at[0], at[1], z, Blocks.SMOOTH_QUARTZ.defaultBlockState(), "wool");
     }
 
     /** Flat, facing south: four sails round a pin on a lolly stick, white until the second wool. */
