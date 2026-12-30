@@ -10,7 +10,6 @@ import com.killclaude.run.save.SaveFile;
 import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
-import com.killclaude.world.hub.opening.client.OpeningClient;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -100,13 +99,8 @@ public final class Menus {
         }
     }
 
-    /** Opens the save through this door, making it the first time. A new player reads Claude's letter before. */
+    /** Opens the save through this door, making it the first time. */
     static void play(Home.Door door) {
-        if (door == Home.Door.CONTINUE) open(door);
-        else OpeningClient.before(saved(), () -> open(door));
-    }
-
-    private static void open(Home.Door door) {
         Minecraft mc = Minecraft.getInstance();
         Home.setDoor(door);
         if (mc.getLevelSource().levelExists(Home.SAVE_ID)) {

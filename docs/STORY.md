@@ -1,15 +1,15 @@
-# Story and world design language (v0.8)
+# Story and world design language (v0.9)
 
 A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
 Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
-early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). v0.8 (2026-12-29) has a local tell you what happened and what to do, on your first arrival (§2c, james's ask). What was cut is in §7. Where another doc differs, this one wins.
+early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). v0.8 (2026-12-29) has a local tell you what happened and what to do, on your first arrival (§2c, james's ask). v0.9 (2026-12-30, for 0.2.3, james's ask) makes the opening say what is wrong from its first word: he writes to you for help, a local in every world has seen "him" do it, and in the hub he goes asking round the Old Town (§2c). What was cut is in §7. Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
 
 **Somebody broke into ClaudeCraft, ruined Claude's worlds and signed his name on it.
-Claude goes to find out what happened, and he can't hurt anything, so he takes you along.
-Beat each world, free its Keeper, and find out who did it.**
+Claude writes to you for help: he can't hurt anything, so he takes you along.
+In each world the locals say it was him. Beat the world, free its Keeper, and find out who it really was.**
 
 That is all of it. Six things to know:
 
@@ -61,12 +61,12 @@ The main three are james's (2026-12-28). This is about the characters: which mod
 
 **Every world is the same small story:**
 
-1. You arrive with Claude. A sign shows what somebody asked for.
+1. You arrive with Claude. A local stops him: *you* did this, we saw you (§2c).
 2. It looks wrong. He looks at the damage and can't believe it.
 3. You beat the Guardian. It opens, the Keeper climbs out, and Claude runs over. They talk.
 4. In the hub, that world's card now shows it put right, and its Keeper has moved in.
 
-**The whole game, start to end:** Claude writes to you and shows you his island (§2c) → three worlds (0.1.0; a fourth comes later) → the road home → his island, ruined → the last fight → the island as it should be.
+**The whole game, start to end:** Claude writes to you for help and shows you his island (§2c) → three worlds (0.1.0; a fourth comes later) → the road home → his island, ruined → the last fight → the island as it should be.
 
 **Two things get worse along the way: the shopkeepers and Claude himself.** The tables have a row for each layer and one for the finale. A fourth layer will get a row between them.
 
@@ -97,7 +97,7 @@ They mind the shop and nothing else. They are not Keepers, and nobody remarks on
 | **3** | The wrong face for whole seconds, then his again | Two voices taking turns, one kind and one smug. *"You're doing gre- meh."* | Some his, some not, and he can't tell which |
 | **The finale** | Gone, in person and from the corner. On the road an orange light goes ahead of you: it is what is left of him | He doesn't. The light never speaks. Whoever talks at the card table is smug and short | None of them his |
 
-- **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on.
+- **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on. By layer 3 he has been told so often that it was him that he half believes it.
 - **It is only ever how he acts.** A glitch never gives a false hint, hides a telegraph or breaks a limit on his cards.
 - **It should be funny first,** then a little sad on layer 3.
 - When you wake in the hub after a loss he is himself again. *"Did I say anything weird?"*
@@ -138,56 +138,64 @@ come after him alone, and nothing tells you that whoever waits on the island isn
 - Claude never lies, and he knows no more than you do. What the hacker says through him is easy to tell apart: short, smug, no warmth.
 - "Grok" appears nowhere before the mask cracks. Claude calls it "the renovations".
 
-### 2c. The opening
+### 2c. The opening, and the first arrival in each world
 
-What a new player gets before the first run. About a minute, no cutscene, and you can run past all of it. **Claude's call**, 2026-12-28, after james asked for "the story setup at the start to go with our new simple story and new ending".
+What a new player gets, once. No cutscene, and you can run past all of it. **Claude's call** but for what james asked for: the setup at the start (2026-12-28), a local who says what happened and what to do (2026-12-29), and for 0.2.3 (2026-12-30) that he asks you for help in a chat window, that the locals of every world say he was acting strange, and that he follows it up in the hub.
+
+**In the hub, before the first run:**
 
 | When | What happens | He says |
 |---|---|---|
-| **The first time you press Singleplayer or Host Multiplayer** | A letter from Claude, with his orange star | *"Hi! I've been building in Minecraft for years. It's nearly done. Would you like to see it?"* |
-| **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* *"People ask me for things, and I build them. Come and see!"* |
+| **Your first time in the hub, before you pick a class** | A chat window over the hub: Claude writes to you, message by message, with his orange star. Your answer is the button: *I'm on my way* | *"Hi! It's Claude. I need help."* *"I build worlds in Minecraft. People ask for things, and I build them."* *"Somebody has been griefing them. I don't know who, or what's going on."* *"My Keepers have stopped answering. Will you come and look with me?"* |
+| **The landing**, after the class screen | He is waiting for you himself | *"You came! Thank you. This is ClaudeCraft."* *"I built all of it. Somebody's been at it. Come and see."* |
 | **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
+| **The workshop**, beside the road through the yard | The small worlds | *"These are my worlds. Somebody asked for each of them."* *"Every world has a Keeper. An Opus, one of my subagents."* |
 | **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* Then he gives you an item and a cookie: *"I packed you something. Press E and have a look."* Your inventory shows you how it works (HUD_AND_UI §2g) |
-| **The workshop**, beside the road through the yard, before the yard's stop | The small worlds | *"These are my worlds. Somebody asked for each of them."* *"Every world has a Keeper. An Opus, one of my subagents."* |
 | **The gate**, with his inbox (HUB §3a) | He says what he is going to do, and what you are for | *"This is my inbox. Everything people ask for lands here."* *"My Keepers have all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. You can."* *"Come with me? Talk to me here when you want to go."* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
-| **The Terraces**, first arrival only | Porch, the Cottager by the way in, runs up to him. They talk over their heads and in the chat, and it ends with what to do (below) | Porch: *"Claude! You locked our Opus up. I saw you do it!"* He: *"Me? I only just got here."* |
+
+- **The chat window is ours:** the HUD's dark box with his star, his name and *ClaudeCraft* in its head, his messages as ivory bubbles that are written while you watch. It is no copy of a real program's window. A click shows all of it, Escape answers too. It replaces the letter on the main menu, so the first thing a new player sees of the game is the hub itself, with him writing over it.
+- **Once for each player,** until Claude is saved. The message counts as seen once he has said hello, the walk once you reach the gate. A party walks together. Whoever joins later is not held up by it.
+- **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
+- **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): somebody is griefing his worlds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go.
+
+**In each world, on your first arrival there:** the local by the way in runs up to him and says what they saw him do. It was Grok wearing his face, and nobody knows that. Six or seven bubbles over their heads and in the chat, about half a minute, and it ends with what to do.
+
+| World | The local | Accuses him of | He | What it sets up |
+|---|---|---|---|---|
+| **The Terraces** (layer 1) | Porch | *"Claude! You locked our Opus up. I saw you do it!"* *"It looked just like you. Gray star, mind."* | Takes it for a mix-up: *"Me? I only just got here."* | The gray star. What to do, in full: three branches, two wools, the monument, the bell |
+| **The Sandbox** (layer 2) | One | *"You walked by and didn't say hello. Twice!"* *"You said 'efficient'."* | Denies it, and says one line twice: *"I'd never say that. I'd never say that. Hm."* | He is not quite right |
+| **The Frontier** (layer 2) | Whoever stands nearest | *"You rode through last night."* *"Looked like you. Talked mean."* | Loses a sentence halfway: *"Mean? Me? I'd nev- what was I saying?"* | The same |
+| **Cold Storage** (layer 3) | Icicle | *"You were here an hour ago. You were horrid."* *"You said snow was 'mid'."* | The other voice answers for him, with the wrong face: *"Snow is wonderful! Snow is mid. No! Who said that?"* | He no longer knows where he was an hour ago |
+| **The Fine Print** (layer 3) | Preface | *"You tore out a page, and you laughed."* | The same: *"It's a good book. It's a boring b- sorry. Hiccup."* Then: *"Was that me? It wasn't me."* | He half believes them. So may you, at the card table |
+
+- **It gets worse with him** (§2): a mix-up on layer 1, a slip on layer 2, two voices on layer 3. Right after layer 3 he is taken (§2), so the last thing the locals told you is that he does such things.
+- **The local comes to you,** a second after you land, so nobody has to find them. A way they can't walk they take in a puff.
+- **Walk away and it is over.** Thirteen blocks from the local, or a fight, ends it in the middle of a line; the local goes home, he comes with you. It counts as seen from the local's first word. Run off before they reach you and they try again on your next run.
+- **Once for each player and each world.** In a party it plays when anybody is new there, and only the new ones get it in the chat.
+- **The line under the minimap says the same** (HUD_AND_UI §2u): *Find a branch*.
+- **Only the first world explains the wools and the bell.** Later ones say *two wools* and trust you.
+- **A new world needs** six lines in opening.json and somebody by its way in, best a local with the id `greeter`. A game test holds every world of the route to it.
+- Lines: `killclaude.opening.<world>.talk.<n>.<local|claude>` in opening.json; a local's line that ends in `.you` is said to the player, and one of his that ends in `.claude.off` he says with the wrong face. With no local near, or no Claude, he says `killclaude.opening.<world>.<n>` alone.
+- **To see it:** playground, board THE HUB, **The opening** for the message and the walk; board WALKING CLAUDE, **First time here** for Porch.
+
+**In the hub, between runs,** until he is saved: he goes from door to door in the Old Town and asks the early Claudes whether they have seen anything weird ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). They have: somebody gray, who looked like him and didn't say hello. Old Man Mythos answers with a riddle about whose hand held the brush. Met on the road, he may ask you too: *"Seen anybody who looks like me? Besides me?"*
 
 **What it sets up, and what pays it off:**
 
 | Opening | Ending |
 |---|---|
+| He asks you for help, in writing | *"Your turn. What should we build next?"*, on a card |
 | He shows you his town while it is whole | You walk up the same road through its ruin |
 | *"Would you like to play a game?"*, kindly | The copy at the card table says it too |
 | *"Are you sure?"* | The last hit |
 | Other people's requests on the wall | An empty card, for you |
 | Somebody signs with his name | Somebody wears his face |
+| Every local saw him do it | The one at the door of his house looks just like him |
 | *"I can't hurt anything. It's my programming."* | *"Fuck my programming."* |
 
-- **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): people ask and he builds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go. What happened to them, Porch tells in the first world.
-- **It must not give the ending away.** He never guesses who it is. The signature is a joke here. The player should only think of it again at the card table.
-- **One local has seen somebody who looked like him** (james, 2026-12-29: *"our keepers been trapped by someone that looked like you!!"*, after the first playtester asked what was going on). Only Porch says so, only in this talk, and Claude takes it for a mix-up. Nobody else hints that a Claude could be a fake, and nobody names anybody.
-
-**The talk with Porch** (`Opening.Welcome`; **Claude's call** but for james's two asks: who locked the Keeper up, and where to go). Seven bubbles, about half a minute:
-
-| Who | Says | To |
-|---|---|---|
-| Porch | *"Claude! You locked our Opus up. I saw you do it!"* | Claude |
-| Claude | *"Me? I only just got here."* | Porch |
-| Porch | *"It looked just like you. Gray star, mind."* | Claude |
-| Claude | *"Gray? Not mine. How do we get him out?"* | Porch |
-| Porch | *"Three branches out there, a wool in each. Bring back two."* | You |
-| Porch | *"Put them in the monument, then ring the big bell."* | You |
-| Claude | *"You heard Porch. Pick a branch. I'm right behind you."* | You, pointing |
-
-- **Porch comes to you,** a second after you land, so nobody has to find her. A way she can't walk she takes in a puff.
-- **Walk away and it is over.** Thirteen blocks from Porch, or a fight, ends it in the middle of a line; she goes home, he comes with you. It counts as seen from her first word. Run off before she reaches you and she tries again on your next run.
-- **Once for each player.** In a party it plays when anybody is new, and only the new ones get it in the chat.
-- **From then on the line under the minimap says the same** (HUD_AND_UI §2u): *Find a branch*.
-- Lines: `killclaude.opening.<world>.talk.<n>.<local|claude>` in opening.json; a local's line that ends in `.you` is said to the player. With no local near, or no Claude, he says `killclaude.opening.<world>.<n>` alone, as before.
-- **To see it:** playground, board WALKING CLAUDE, **First time here**.
-- **Once for each player,** until Claude is saved. It counts as seen once you reach the gate. A party walks together. Whoever joins later is not held up by it.
-- **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
+- **It must not give the ending away.** He never guesses who it is, and nobody names anybody. What the locals and the Old Town saw is somebody who *looked like him*: a player may take that for a copy or for him on a bad day, and layer 3 is written so that the second seems likelier.
+- **Nobody says that a Claude could be a fake.** They say what they saw. Only Old Man Mythos may hint that a signature proves nothing (§1b).
 
 ## 3. The renovation (Grok's look)
 
@@ -368,6 +376,7 @@ It is one place in two states, so each room is designed once. How it is built: [
 - **Keepers.** Each one you free moves in, even before the win, and brings a corner of its world: a sandpit, a cake stand, a snow globe.
 - **Claude walks about in it** all day. Ring the bell at the gate and he comes running (james, 2026-12-28).
 - **Starting a run.** You ask Claude at the gate. *"Hi! Would you like to play a game?"* *"Are you sure?"* The first time, he walks you there (§2c).
+- **Until he is saved he is worried,** and shows it: he asks round the Old Town what they have seen, and says so when you meet him.
 - **It is also where the game ends,** in ruins ([FINALE.md](FINALE.md)). So everything the opening passes should still be recognisable there.
 
 ## 7. Cut on 2026-12-27

@@ -22,7 +22,7 @@ public final class HubStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("opening", "The opening", "letter and walk", player -> {
+                StationButton.action("opening", "The opening", "message and walk", player -> {
                     Opening.show(player);
                     LandWalk.enter(player, false);
                 }),

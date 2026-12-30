@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.hub;
 
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.world.hub.people.Resident;
 import com.killclaude.world.miniature.MiniWorld;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,22 @@ public final class HubHost {
             Map.entry("resting", List.of(stand(FIRE.x() + 3, FIRE.y() + 1, FIRE.z(), FIRE.x(), FIRE.y() + 1, FIRE.z()))),
             // In front of the first dummy, which stands on the same line.
             Map.entry("training", List.of(stand(RANGE.x() - 6, RANGE.y() + 1, RANGE.z() + 3, RANGE.x() - 4, RANGE.y() + 2, RANGE.z() + 3))));
+
+    /** Whom he asks what they have seen (docs/HUB_PEOPLE.md §7): the early Claudes, oldest first, and the old man under the oak. */
+    public static final List<String> ASKED = List.of("claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "mythos");
+
+    /** Where he stands to ask each of {@link #ASKED} who lives on this land: in front of them, where they look. */
+    public static List<Stand> asking(Site site) {
+        List<Stand> out = new java.util.ArrayList<>();
+        for (String id : ASKED) {
+            Resident who = Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
+            Vec3 at = site.labels.get(who.label());
+            if (at == null) continue;
+            double yaw = Math.toRadians(who.yaw());
+            out.add(new Stand(at.add(-Math.sin(yaw) * 2.6, 0, Math.cos(yaw) * 2.6), at.add(0, 1.5, 0)));
+        }
+        return out;
+    }
 
     private static Stand stand(int x, int y, int z, int lookX, int lookY, int lookZ) {
         return new Stand(Site.mid(x, y, z), new Vec3(lookX + 0.5, lookY + 0.5, lookZ + 0.5));

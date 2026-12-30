@@ -1,5 +1,5 @@
 /**
- * What a player gets once, before their first run (docs/STORY.md §2c): a letter from Claude in the main menu, his walk with them
- * from the landing to the gate, and two lines on first arriving in The Terraces.
+ * What a player gets once (docs/STORY.md §2c): a message from Claude over the hub before they pick a class, his walk with them
+ * from the landing to the gate, and in each world the local who stops him on their first arrival there.
  */
 package com.killclaude.world.hub.opening;

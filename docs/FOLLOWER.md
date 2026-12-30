@@ -8,6 +8,7 @@ james's idea (2026-12-28): the Claude from the hub follows you through every lay
 - **Never in the way.** People, shots, hits and crosshairs go through him, no enemy goes for him and nothing hurts him. In a fight he keeps 11 to 17 blocks off, moves away from enemies within 7, and steps out of what anybody aims at. While your camera is inside him he isn't drawn.
 - **He keeps up.** Over a jump, a rope or a wall he can't follow, he is simply there with a puff, behind you, once you stand on something. The same when he is more than 30 blocks off.
 - **He looks at what is wrong.** Every work order within 16 blocks of you, once: he goes there, stands in front of it, says something. A fight, or you walking on, calls him back. At most one every 12 seconds.
+- **A local stops him** on your first arrival in each world, and says what they saw him do (STORY §2c). He answers, a little less like himself in each layer, and then comes with you.
 - **He runs to a Keeper who has just climbed out.** He, the Keeper, he: three lines in bubbles.
 - **He is being hacked,** a little more in each layer (STORY §2): once near the end of layer 1 his face flickers, in layer 2 now and then, in layer 3 it is the wrong face for two to four seconds. Only his looks.
 - **Not in the ending.** He is taken after the last layer.

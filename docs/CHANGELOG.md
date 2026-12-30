@@ -38,6 +38,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Stub:** new enemy in The Toy Chest's fight. Nothing hurts it until you pull it out by its handle with Tool Use.
 - **(fix)** A crate thrown squarely at a small enemy hurts it.
 - **Stub** *(playground: PHYSICS and HOOKSHOT)*: the Hookshot pulls it out too.
+- **Claude writes to you** for help, in a chat window, the first time you come to the hub. The letter on the main menu is gone.
+- **In every world a local stops Claude** on your first visit: they saw him do it. He says he didn't.
+- **In the hub Claude asks round the Old Town** whether anybody has seen something weird, until he is saved.
 
 ## 0.2.2
 **Money, chests and rarity**
