@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Walking into a loose body pushes it (TECH §5b, GAME_DESIGN §1b). Sable makes a body solid to a player but does not let
@@ -50,6 +51,8 @@ public final class PlayerPush {
     private static final class Drive {
         final ResourceKey<Level> level;
         long time;
+        /** The deck the pusher stands on, or null: speeds are counted on it. */
+        @Nullable UUID ground;
         Vec3 wanted = Vec3.ZERO;
         double most, share = 1;
 
@@ -84,9 +87,12 @@ public final class PlayerPush {
             Track track = TRACKS.computeIfAbsent(player.getUUID(), id -> new Track());
             Vec3 moved = player.position().subtract(track.last);
             track.last = player.position();
-            Vec3 flat = new Vec3(moved.x, 0.0, moved.z);
+            // On a deck that moves, only what they walk on it counts.
+            UUID under = SableBridge.bodyUnder(player);
+            Vec3 carried = under == null ? null : SableBridge.velocityAt(level, under, player.position());
+            Vec3 flat = carried == null ? new Vec3(moved.x, 0.0, moved.z) : new Vec3(moved.x - carried.x / 20.0, 0.0, moved.z - carried.z / 20.0);
             // Faster than a sprint is a teleport, not a walk.
-            if (flat.lengthSqr() >= 1.0) {
+            if (moved.horizontalDistanceSqr() >= 1.0) {
                 track.speed = Vec3.ZERO;
                 track.still = 99;
                 track.slowing = 0;
@@ -103,7 +109,7 @@ public final class PlayerPush {
                 track.hands.clear();
             } else {
                 if (bodies == null) bodies = SableBridge.bodies(level);
-                push(level, player, track, flat, bodies, now);
+                push(level, player, track, flat, under, bodies, now);
             }
             show(player, track, now);
         }
@@ -126,10 +132,9 @@ public final class PlayerPush {
         }
     }
 
-    private static void push(ServerLevel level, ServerPlayer player, Track track, Vec3 moved, List<SableBridge.Body> bodies, long now) {
+    private static void push(ServerLevel level, ServerPlayer player, Track track, Vec3 moved, @Nullable UUID under, List<SableBridge.Body> bodies, long now) {
         AABB box = player.getBoundingBox();
         double half = box.getXsize() / 2;
-        UUID under = SableBridge.bodyUnder(player);
         double pace = Math.min(PhysicsTuning.PUSH_MAX_SPEED, player.getAttributeValue(Attributes.MOVEMENT_SPEED) * PACE_PER_ATTRIBUTE * (player.isCrouching() ? 0.3 : 1.0) * PhysicsTuning.PUSH_PACE);
         Vec3 heading = track.still == 0 ? moved.normalize() : null;
         Map<UUID, Double> had = new HashMap<>(track.hands);
@@ -140,7 +145,8 @@ public final class PlayerPush {
             // From the knees up: a body under the feet is a floor, not an obstacle.
             if (body.box().maxY < box.minY + 0.3 || body.box().minY > box.maxY) continue;
             // Taken a moment before they reach it, so it is under way when they do. In hand, kept over what a late client explains.
-            double far = PhysicsTuning.PUSH_REACH + (held == null ? track.speed.horizontalDistance() * PhysicsTuning.PUSH_EARLY : body.velocity().horizontalDistance() * PhysicsTuning.PUSH_LAG * 2);
+            Vec3 has = on(level, under, body);
+            double far = PhysicsTuning.PUSH_REACH + (held == null ? track.speed.horizontalDistance() * PhysicsTuning.PUSH_EARLY : has.length() * PhysicsTuning.PUSH_LAG * 2);
             if (!body.box().intersects(box.inflate(far + 0.5, 0, far + 0.5))) continue;
             if (KinematicMover.isPlatform(level, body.id()) || GrabController.isHeld(body.id())) continue;
             // Which side of it they stand at, in the body's own grid, where its sides are straight.
@@ -157,7 +163,7 @@ public final class PlayerPush {
             if (away.lengthSqr() < 0.25) away = new Vec3(body.position().x - player.getX(), 0, body.position().z - player.getZ());
             if (away.lengthSqr() < 1.0e-6) continue;
             away = away.normalize();
-            double along = body.velocity().x * away.x + body.velocity().z * away.z;
+            double along = has.dot(away);
             double square;
             if (heading != null) {
                 square = heading.dot(away);
@@ -170,7 +176,7 @@ public final class PlayerPush {
                 continue;
             }
             // Faster than a push gets it: thrown or shoved, and it may fly on.
-            if (body.velocity().horizontalDistance() >= PhysicsTuning.PUSH_MAX_SPEED * 1.25) continue;
+            if (has.length() >= PhysicsTuning.PUSH_MAX_SPEED * 1.25) continue;
             track.hands.put(body.id(), square);
             PhysicsDamage.credit(level, body.id(), player);
             // At the pusher's pace while they are close behind. Farther ahead of them than a late client explains, it lets them catch up.
@@ -185,6 +191,7 @@ public final class PlayerPush {
             Drive drive = DRIVES.computeIfAbsent(body.id(), id -> new Drive(level.dimension()));
             if (drive.time != now) {
                 drive.time = now;
+                drive.ground = under;
                 drive.wanted = Vec3.ZERO;
                 drive.most = 0;
             }
@@ -192,6 +199,12 @@ public final class PlayerPush {
             drive.most = Math.max(drive.most, speed);
             drive.share = share;
         }
+    }
+
+    /** How fast a body goes, level, as seen from the deck somebody stands on. */
+    private static Vec3 on(ServerLevel level, @Nullable UUID ground, SableBridge.Body body) {
+        Vec3 carried = ground == null || ground.equals(body.id()) ? null : SableBridge.velocityAt(level, ground, body.position());
+        return carried == null ? new Vec3(body.velocity().x, 0, body.velocity().z) : new Vec3(body.velocity().x - carried.x, 0, body.velocity().z - carried.z);
     }
 
     /** Once per physics step: holds every pushed body at its speed, and stops the ones let go. */
@@ -206,13 +219,14 @@ public final class PlayerPush {
             long since = now - drive.time;
             SableBridge.Body body = since > PhysicsTuning.PUSH_BRAKE_TICKS || since < 0 ? null : SableBridge.info(level, entry.getKey());
             // Falling, thrown, or in someone's hands: no longer ours to steer or stop.
-            if (body == null || Math.abs(body.velocity().y) > PhysicsTuning.PUSH_FALLING || body.velocity().horizontalDistance() > PhysicsTuning.PUSH_MAX_SPEED * 1.25 || GrabController.isHeld(body.id())) {
+            Vec3 has = body == null ? Vec3.ZERO : on(level, drive.ground, body);
+            if (body == null || Math.abs(body.velocity().y) > PhysicsTuning.PUSH_FALLING || has.length() > PhysicsTuning.PUSH_MAX_SPEED * 1.25 || GrabController.isHeld(body.id())) {
                 it.remove();
                 continue;
             }
             // A barrel is pushed to roll: its spin is its own.
             double calm = PhysicsDamage.rolls(body.id()) ? 0 : calmed;
-            Vec3 has = new Vec3(body.velocity().x, 0, body.velocity().z);
+            Vec3 ground = new Vec3(body.velocity().x - has.x, 0, body.velocity().z - has.z);
             if (since > 1) {
                 // Let go: to a stop, evenly. A barrel rolls on (toys.Barrels).
                 if (calm == 0) {
@@ -221,7 +235,7 @@ public final class PlayerPush {
                 }
                 double speed = has.length(), less = PhysicsTuning.PUSH_STOP * seconds;
                 if (speed < 1.0e-3) continue;
-                SableBridge.steer(level, body.id(), has.scale(Math.max(0, speed - less) / speed), 1.0, false, calm);
+                SableBridge.steer(level, body.id(), ground.add(has.scale(Math.max(0, speed - less) / speed)), 1.0, false, calm);
                 continue;
             }
             Vec3 wanted = drive.wanted.length() > drive.most ? drive.wanted.normalize().scale(drive.most) : drive.wanted;
@@ -230,7 +244,7 @@ public final class PlayerPush {
             double along = has.dot(way);
             Vec3 aside = has.subtract(way.scale(along));
             double change = Math.clamp(speed - along, -PhysicsTuning.PUSH_STOP * seconds, PhysicsTuning.PUSH_START * drive.share * seconds);
-            SableBridge.steer(level, body.id(), way.scale(along + change).add(aside.scale(1 - straight)), 1.0, false, calm);
+            SableBridge.steer(level, body.id(), ground.add(way.scale(along + change)).add(aside.scale(1 - straight)), 1.0, false, calm);
         }
     }
 }
