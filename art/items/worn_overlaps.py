@@ -5,11 +5,14 @@ assets/killclaude/worn/<item>.json and the model it names, puts each cuboid wher
 standing player, and counts the space two different items both fill.
 
     python art/items/worn_overlaps.py              # every pair that shares more than 1 cubic pixel; exit 1 if any
-    python art/items/worn_overlaps.py webhook      # only pairs with this item
+    python art/items/worn_overlaps.py webhook      # only this item: its pairs, and its two checks below
     python art/items/worn_overlaps.py --most 0.5   # a stricter limit, in cubic player pixels
 
 Pairs that are meant to touch (a ring over a ring, a button on a holster) go in art/items/worn_overlaps_allowed.txt,
 one "item_a item_b  # why" a line. Everything else that overlaps fails.
+
+It also fails an item that goes below the floor, and one whose place is more than 1.5 pixels off the body (a place that
+hovers), unless the item is named in FLOATERS: those are meant to stand off.
 
 What it does not know: limbs that swing (two things on different limbs can meet in a walk), slim arms, and whether a
 piece is buried in the body itself. Units are player pixels: x to the wearer's right, y up, -z forward, feet at y 0.
@@ -24,6 +27,12 @@ ASSETS = Path("src/main/resources/assets/killclaude")
 ALLOWED = Path("art/items/worn_overlaps_allowed.txt")
 # Where each body part turns, as PlayerModel has it.
 JOINTS = {"head": (0, 24, 0), "body": (0, 24, 0), "right_arm": (5, 22, 0), "left_arm": (-5, 22, 0), "right_leg": (2, 12, 0), "left_leg": (-2, 12, 0)}
+# The body of a standing player, as boxes: head, torso, arms, legs.
+BODY = [((-4, 24, -4), (4, 32, 4)), ((-4, 12, -2), (4, 24, 2)), ((4, 12, -2), (8, 24, 2)), ((-8, 12, -2), (-4, 24, 2)),
+        ((0, 0, -2), (4, 12, 2)), ((-4, 0, -2), (0, 12, 2))]
+# Meant to stand off the body: the watching eye over the head, the thoughts rising behind it, the orphaned bolts and the two arrows.
+FLOATERS = {"attention_head", "chain_of_thought", "orphan_process", "double_dispatch"}
+FURTHEST = 1.5  # how far off the body anything else may sit, in pixels
 CELL = 0.5  # the side of one counted cell, in pixels
 STEP = 0.25  # how far apart a cuboid is sampled
 
@@ -50,11 +59,24 @@ def spread(a, b):
 
 def cells(item):
     """Every cell of space the item fills on a standing player, all its places together."""
+    return set().union(*places(item))
+
+
+def off_body(filled):
+    """How far the nearest of these cells is from the body, in pixels: 0 if any touches it or is inside."""
+    return min(min(math.sqrt(sum(max(lo[i] - (c[i] + 1) * CELL, c[i] * CELL - hi[i], 0) ** 2 for i in range(3))) for lo, hi in BODY)
+               for c in filled)
+
+
+def places(item):
+    """The cells of each of the item's places, one set a place."""
     spec = json.loads((ASSETS / "worn" / f"{item}.json").read_text())
     name = spec["model"].split(":", 1)[1]
     model = json.loads((ASSETS / "models" / f"{name}.json").read_text())
-    filled = set()
+    every = []
     for place in spec["places"]:
+        filled = set()
+        every.append(filled)
         joint, at = JOINTS[place["bone"]], place["at"]
         tx, ty, tz = place.get("turn", [0, 0, 0])
         scale = place.get("scale", [1, 1, 1])
@@ -72,7 +94,7 @@ def cells(item):
                         p = tuple((p[i] - 8) * scale[i] for i in range(3))
                         p = turn(turn(turn(p, "x", tx), "y", ty), "z", tz)
                         filled.add(tuple(math.floor((p[i] + at[i] + joint[i]) / CELL) for i in range(3)))
-    return filled
+    return every
 
 
 def allowed():
@@ -105,7 +127,16 @@ def main():
     unknown = [a for a in args if a not in items]
     if unknown:
         sys.exit(f"no worn file for: {', '.join(unknown)}")
-    filled = {item: cells(item) for item in items}
+    parts = {item: places(item) for item in items}
+    filled = {item: set().union(*parts[item]) for item in items}
+    wrong = []
+    for item in args or items:
+        low = min(c[1] for c in filled[item]) * CELL
+        if low < 0:
+            wrong.append(f"{item} goes {-low:g} px into the floor")
+        off = max(off_body(part) for part in parts[item])
+        if off > FURTHEST and item not in FLOATERS:
+            wrong.append(f"{item} hovers {off:.1f} px off the body")
     fine = allowed()
     found = []
     for a, b in combinations(items, 2):
@@ -120,7 +151,10 @@ def main():
     for volume, a, b, spot, ok in found:
         print(f"{volume:7.1f} px3  {a} + {b}  at {spot}{'  (allowed)' if ok else ''}")
     print(f"{len(items)} items, {len(bad)} pairs overlap by more than {most} cubic pixels" + (f", {len(found) - len(bad)} allowed" if len(found) > len(bad) else ""))
-    sys.exit(1 if bad else 0)
+    for line in wrong:
+        print(f"  {line}")
+    print(f"{len(wrong)} below the floor or hovering (more than {FURTHEST} px off the body, floaters: {', '.join(sorted(FLOATERS))})")
+    sys.exit(1 if bad or wrong else 0)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/blast_radius",
   "places": [
-    {"bone": "body", "at": [0.5, -4.5, -4.5]}
+    {"bone": "body", "at": [1, -2, -4.5]}
   ]
 }

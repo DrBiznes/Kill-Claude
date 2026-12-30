@@ -179,38 +179,38 @@ places (both boots, both knees) is counted once.
 | Head, right | 6 | 1 | 3 | First Impression, Lucky Seed, Recursion |
 | Head, back | 6 | 2 | 4 | Bug Report, Chain of Thought, Frost Byte, Heap Space |
 | Neck and collar | 3 | 1 | 1 | Failover Necklace |
-| Chest | 6 | 3 | 3 | Blast Radius, Grace Period, Heartbeat Pendant |
-| Belly and belt | 8 | 7 | 8 | Fine-Tune, High Confidence, Hot Reload, Overfitting, Regularization, Site Map, Swap Space, Token Limit |
-| Back, upper | 4 | 1 | 2 | Checkpoint, Warm Cache |
-| Back, lower | 6 | 6 | 4 | Burn Rate, Frozen Weights, Return Call, Tail Call |
-| Right shoulder, top | 4 | 4 | 4 | Air Gap, Load Balancer, Package Manager, Pretraining |
+| Chest | 6 | 3 | 5 | Blast Radius, Grace Period, Heartbeat Pendant, High Confidence, Hot Reload |
+| Belly and belt | 8 | 7 | 6 | Fine-Tune, Frozen Weights, Overfitting, Regularization, Site Map, Swap Space |
+| Back, upper | 4 | 1 | 3 | Broadcast Storm, Burn Rate, Checkpoint |
+| Back, lower | 6 | 6 | 4 | Cascading Failure, Return Call, Tail Call, Token Limit |
+| Right shoulder, top | 4 | 4 | 3 | Air Gap, Load Balancer, Package Manager |
 | Right upper arm | 4 | 3 | 4 | Follow-Through, Overheat, Payload, Retry |
-| Right forearm and hand | 6 | 3 | 3 | Firewall Bracelet, Rate Limit Bracelet, Turbo Button |
-| Right thigh | 7 | 6 | 3 | Mark and Sweep, Quick Draw, Stack Trace |
-| Right shin | 7 | 3 | 7 | Bounce Buffer, Bullet Points, Close Reading, Flush, Positive Feedback, Terminal Velocity, Warm Boot Band |
+| Right forearm and hand | 6 | 3 | 4 | Backport, Firewall Bracelet, Rate Limit Bracelet, Turbo Button |
+| Right thigh | 7 | 6 | 6 | Bounce Buffer, Mark and Sweep, Memory Leak, Quick Draw, Stack Trace, Warm Cache |
+| Right shin | 7 | 3 | 7 | Bullet Points, Close Reading, Flush, Positive Feedback, Segfault, Terminal Velocity, Warm Boot Band |
 | Right foot | 4 | 2 | 3 | Gradient Descent, Low Latency, Skip Connection |
 | Floating over the right shoulder | 2 | 5 | 1 | Double Dispatch |
-| Floating beside the right hip | 2 | 2 | 1 | Backport |
-| Left shoulder, top | 4 | 3 | 2 | Autocomplete, Power Surge |
-| Left upper arm | 4 | 2 | 2 | Circuit Breaker, Exception Handler |
-| Left forearm and hand | 6 | 2 | 3 | Backprop, Checksum Ring, Hang Time |
-| Left thigh | 7 | 4 | 7 | Drop Table, Last Token, Lazy Loading, Memory Leak, Root Access, Unit Test, Webhook |
-| Left shin | 7 | 4 | 7 | Backoff Anklet, Cold Boot Band, Jump Table, Segfault, Shortcut, Spell Check, Under Load |
+| Floating beside the right hip | 2 | 2 | 0 |  |
+| Left shoulder, top | 4 | 3 | 3 | Autocomplete, Power Surge, Pretraining |
+| Left upper arm | 4 | 2 | 4 | Backprop, Circuit Breaker, Exception Handler, Fan-Out |
+| Left forearm and hand | 6 | 2 | 3 | Checksum Ring, Hang Time, Rollback |
+| Left thigh | 7 | 4 | 6 | Drop Table, Last Token, Lazy Loading, Root Access, Unit Test, Webhook |
+| Left shin | 7 | 4 | 6 | Backoff Anklet, Cold Boot Band, Jump Table, Shortcut, Spell Check, Under Load |
 | Left foot | 4 | 0 | 0 |  |
-| Floating over the left shoulder | 2 | 6 | 0 |  |
-| Floating beside the left hip | 2 | 2 | 2 | Broadcast Storm, Rollback |
-| Floating behind | 4 | 5 | 3 | Cascading Failure, Fan-Out, Orphan Process |
+| Floating over the left shoulder | 2 | 6 | 1 | Orphan Process |
+| Floating beside the left hip | 2 | 2 | 0 |  |
+| Floating behind | 4 | 5 | 0 |  |
 
-Behind the back, only old items float. A ring, cap or strap goes round a limb and only slides along it.
+Nothing floats behind the back. A ring, cap or strap goes round a limb and only slides along it.
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.
 
-**The art** is being redone item by item, to read as real objects the way Risk of Rain 2's do. Ten old ones have it so far (Headroom, Critical Path,
-Webhook, both Boot Bands, Chain of Thought, Blast Radius, Checksum Ring, Tail Call, Low Latency) and every new one; the rest are the flat-colour models of
-`art/items/worn_models.py` until their turn. The style: a silhouette of several cuboids, the object its icon shows, its own texture at 2 texels
-a player pixel with a lit and a shaded side, teal for what glows on the player's own tech, orange for fire, pale blue for cold.
+**The art** is a real object for each item, to read the way Risk of Rain 2's do: a silhouette of several cuboids, the object its icon shows, its own
+texture at 2 texels a player pixel with a lit and a shaded side, teal for what glows on the player's own tech, orange for fire, pale blue for cold.
+The size follows the rarity, a Common the smallest and a Legendary the largest; some made before this rule do not keep it yet. What goes off visibly
+keeps the thing it goes off from in the middle of its model, which is where its effect starts.
 
 **Adding one, or redoing one,** takes no code in the mod. It is a Blockbench *Java Block/Item* project, one per item, with the point that is pinned to the
 body at (8, 8, 8) and -z forward. Cubes turn about one axis only, by 22.5 or 45 degrees: the game drops the whole model over any other angle.
@@ -222,9 +222,9 @@ body at (8, 8, 8) and -z forward. Cubes turn about one axis only, by 22.5 or 45 
 2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
    `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
    `copies` (shows from that many on). `name_lift` moves the player's name up for something tall on the head.
-3. Take the item out of `MODELS` in `worn_models.py` if it is there.
-4. Check that it runs into nothing: `python art/items/worn_overlaps.py <id>`.
-5. Look at it: `python art/items/worn/shots.py <id>` draws it alone and on a plain body into `art/items/worn/shots/`, and `--together <id> ...`
+3. Check its place: `python art/items/worn_overlaps.py <id>`. It runs into nothing, goes no lower than the floor and sits no more than 1.5 pixels off the
+   body. What is meant to stand off is named in `FLOATERS` there: Attention Head, Chain of Thought, Orphan Process and Double Dispatch.
+4. Look at it: `python art/items/worn/shots.py <id>` draws it alone and on a plain body into `art/items/worn/shots/`, and `--together <id> ...`
    several at once. Those are not the game: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both
    player models.
 

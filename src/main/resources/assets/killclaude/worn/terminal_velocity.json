@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/terminal_velocity",
   "places": [
-    {"bone": "right_leg", "at": [4, -11, 2], "turn": [0, -90, 0], "scale": [0.75, 0.75, 0.75]},
-    {"bone": "left_leg", "at": [-4, -11, 2], "turn": [0, 90, 0], "scale": [0.75, 0.75, 0.75]}
+    {"bone": "right_leg", "at": [3, -9.5, 4], "turn": [0, -90, 0], "scale": [0.75, 0.75, 0.75]},
+    {"bone": "left_leg", "at": [-3, -9.5, 4], "turn": [0, 90, 0], "scale": [0.75, 0.75, 0.75]}
   ]
 }

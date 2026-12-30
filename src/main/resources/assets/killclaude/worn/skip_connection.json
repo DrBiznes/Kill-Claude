@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/skip_connection",
   "places": [
-    {"bone": "right_leg", "at": [0, -14, 0]},
-    {"bone": "left_leg", "at": [0, -14, 0]}
+    {"bone": "right_leg", "at": [-1, -9, 3], "turn": [0, 180, 0]},
+    {"bone": "left_leg", "at": [1, -9, 3], "turn": [0, -180, 0]}
   ]
 }

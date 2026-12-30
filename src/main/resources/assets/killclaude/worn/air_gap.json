@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/air_gap",
   "places": [
-    {"bone": "right_arm", "at": [1, 0, 0], "turn": [0, 0, -10]}
+    {"bone": "right_arm", "at": [3, 0, 0], "turn": [0, -90, 0]}
   ]
 }

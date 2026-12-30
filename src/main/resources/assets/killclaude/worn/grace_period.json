@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/grace_period",
   "places": [
-    {"bone": "body", "at": [-1.5, -5.5, -2]}
+    {"bone": "body", "at": [-4, -2, -4]}
   ]
 }

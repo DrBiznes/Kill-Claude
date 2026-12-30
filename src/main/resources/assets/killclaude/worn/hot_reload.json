@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/hot_reload",
   "places": [
-    {"bone": "body", "at": [1, -9, -2]}
+    {"bone": "body", "at": [-3.5, -2.5, -2]}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/attention_head",
-  "name_lift": 7,
+  "name_lift": 4.5,
   "places": [
-    {"bone": "head", "at": [-3.5, 12.5, 4]}
+    {"bone": "head", "at": [6, 12.5, 0]}
   ]
 }

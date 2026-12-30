@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/gradient_descent",
   "places": [
-    {"bone": "right_leg", "at": [0, -13.5, 0], "scale": [1, 0.75, 1]},
-    {"bone": "left_leg", "at": [0, -13.5, 0], "scale": [1, 0.75, 1]}
+    {"bone": "right_leg", "at": [0, -12, -2]},
+    {"bone": "left_leg", "at": [0, -12, -2]}
   ]
 }

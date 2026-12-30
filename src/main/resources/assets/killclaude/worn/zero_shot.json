@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/zero_shot",
   "places": [
-    {"bone": "head", "at": [2, 3.5, -5]}
+    {"bone": "head", "at": [2, 3.5, -4]}
   ]
 }

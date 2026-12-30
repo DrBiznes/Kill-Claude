@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/turbo_button",
   "places": [
-    {"bone": "right_arm", "at": [1, -8.5, -3]}
+    {"bone": "right_arm", "at": [3, -6.5, -0.5], "turn": [0, -90, 0]}
   ]
 }

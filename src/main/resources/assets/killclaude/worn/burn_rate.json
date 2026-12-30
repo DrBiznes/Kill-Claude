@@ -1,7 +1,6 @@
 {
   "model": "killclaude:worn/burn_rate",
   "places": [
-    {"bone": "body", "at": [1, -7.5, 9], "turn": [0, 180, 0]},
-    {"bone": "body", "at": [-1, -7.5, 9], "turn": [0, -180, 0]}
+    {"bone": "body", "at": [4, -1, 4.5], "turn": [0, 180, 0]}
   ]
 }

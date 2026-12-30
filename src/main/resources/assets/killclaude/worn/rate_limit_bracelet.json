@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/rate_limit_bracelet",
   "places": [
-    {"bone": "right_arm", "at": [1, -4, 0], "turn": [0, -90, 0], "scale": [1, 0.6, 1]},
-    {"bone": "left_arm", "at": [-1, -4, 0], "turn": [0, 90, 0], "scale": [1, 0.6, 1], "copies": 2}
+    {"bone": "right_arm", "at": [1.5, -10, 2], "turn": [0, 180, 0], "scale": [0.85, 0.85, 0.85]},
+    {"bone": "left_arm", "at": [-1.5, -10, 2], "turn": [0, -180, 0], "scale": [0.85, 0.85, 0.85], "copies": 2}
   ]
 }

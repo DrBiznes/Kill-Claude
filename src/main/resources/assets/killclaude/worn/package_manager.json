@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/package_manager",
   "places": [
-    {"bone": "right_arm", "at": [5.5, 0, -2.5], "turn": [0, -90, 0]}
+    {"bone": "right_arm", "at": [4, 0, -4.5], "turn": [0, -90, 0]}
   ]
 }

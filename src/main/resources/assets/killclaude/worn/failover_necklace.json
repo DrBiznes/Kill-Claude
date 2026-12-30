@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/failover_necklace",
   "places": [
-    {"bone": "body", "at": [0, -1, -2.5]}
+    {"bone": "body", "at": [1, -1, -2]}
   ]
 }

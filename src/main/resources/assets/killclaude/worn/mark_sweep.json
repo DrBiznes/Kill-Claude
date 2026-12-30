@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/mark_sweep",
   "places": [
-    {"bone": "right_leg", "at": [4, -6, -1], "turn": [0, -90, 0]}
+    {"bone": "right_leg", "at": [4, -4, 0.5], "turn": [0, -90, 0]}
   ]
 }
