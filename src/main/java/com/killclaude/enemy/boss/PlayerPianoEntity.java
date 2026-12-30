@@ -29,7 +29,11 @@ import org.joml.Vector3f;
  *   <li>It plays a tune, the tune is the attack, and it plays it again. A phrase is eight notes, each a row along the floor, and
  *       the next rows are shown before they sound. The second time round you know where to stand.</li>
  *   <li>Throw something heavy into its open top and the roll tears: it is silent and open for 7 seconds.</li>
- *   <li>Round 1: one phrase. Round 2: two, in turn. Round 3: the first one backwards, and the second.</li>
+ *   <li>Round 1: two phrases, in turn.</li>
+ *   <li>Round 2: the first one backwards, and the second. It has two rolls in: the first keg only stops the tune and leaves it
+ *       smoking, and a second one within {@value #MEND} ticks tears it.</li>
+ *   <li>Round 3: the same tunes, faster, and its room shuts its top. Only while the room says it is {@link Room#open open} does a
+ *       keg count, and whenever it gets up again it stamps on what holds it open.</li>
  * </ul>
  */
 public class PlayerPianoEntity extends BossEntity implements FloorMarks {
@@ -37,6 +41,9 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
 
     public static final int NOTES = 8;
     private static final int STUN_TICKS = 140, HEAVE = 12;
+    /** Round 2: ticks the first keg's damage lasts before the roll is whole again, and ticks after a keg in which the same one can't count twice. */
+    public static final int MEND = 300;
+    private static final int DEAF = 20;
     /** Ticks of warning before the first note, between two notes, and how long before it sounds a row is shown. */
     private static final int WARNS = 20, FIRST = 6, BETWEEN = 10, SHOWN = 22;
     private static final int PLAYS = FIRST + BETWEEN * (NOTES - 1) + 8;
@@ -56,6 +63,14 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
 
         /** Something heavy was thrown to within {@link #REACH} of this point since it was last asked. */
         boolean struck(Vec3 top);
+
+        /** Round 3: whether its top is open now. A room that has nothing to shut it with leaves it open. */
+        default boolean open() {
+            return true;
+        }
+
+        /** Round 3, as it gets up again: it stamps, and something that held its top open is thrown off. {@code turn} counts from 0. */
+        default void stamp(int turn) {}
     }
 
     private static final EntityDataAccessor<Integer> DATA_PHRASE = SynchedEntityData.defineId(PlayerPianoEntity.class, EntityDataSerializers.INT);
@@ -65,6 +80,8 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
     private @Nullable Room room;
     private boolean begun;
     private int attackIn = 50, restFor, played, torn;
+    /** Ticks its roll stays half torn, ticks it hears no keg, and for tests how often each happened. */
+    private int dented, deaf, dents, bounced, stamps;
 
     public PlayerPianoEntity(EntityType<? extends PlayerPianoEntity> type, Level level) {
         super(type, level);
@@ -115,6 +132,23 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
         return torn;
     }
 
+    /** For tests and the robot: whether one more keg tears its roll now, how often a first keg only dented it, and how often one came to its shut top. */
+    public boolean dented() {
+        return dented > 0;
+    }
+
+    public int dents() {
+        return dents;
+    }
+
+    public int bounced() {
+        return bounced;
+    }
+
+    public int stamps() {
+        return stamps;
+    }
+
     /** For tests and the robot: the row of each note of what it plays now. */
     public int[] phrase() {
         int packed = entityData.get(DATA_PHRASE);
@@ -163,6 +197,7 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
     @Override
     protected void startRound(int round) {
         played = 0;
+        dented = 0;
         attackIn = 40;
         enter(EnemyState.MOVE);
     }
@@ -173,7 +208,34 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
         tear();
     }
 
+    /** A keg came to its top. */
+    private void strike() {
+        deaf = DEAF;
+        if (round() == ROUNDS && !room().open()) {
+            bounced++;
+            playEnemySound(SoundEvents.ANVIL_LAND, 1.2f, 1.6f);
+            return;
+        }
+        if (round() == 2 && dented == 0) dent();
+        else tear();
+    }
+
+    /** The first of two rolls: the tune stops where it is, and it smokes until the second keg comes or the roll is whole again. */
+    private void dent() {
+        dents++;
+        dented = MEND;
+        playEnemySound(SoundEvents.NOTE_BLOCK_BASS.value(), 3f, 0.7f);
+        playEnemySound(SoundEvents.WOOL_BREAK, 2f, 1.1f);
+        if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.WHITE_SMOKE, getX(), getY() + getBbHeight(), getZ(), 14, 0.8, 0.3, 0.8, 0.04);
+        EnemyState state = getEnemyState();
+        if (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK) {
+            restFor = 30;
+            enter(EnemyState.RECOVER);
+        }
+    }
+
     private void tear() {
+        dented = 0;
         torn++;
         playEnemySound(SoundEvents.NOTE_BLOCK_BASS.value(), 3f, 0.5f);
         playEnemySound(SoundEvents.WOOL_BREAK, 2f, 0.6f);
@@ -195,8 +257,13 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
         turnTo(yawOf(f.x, f.z), 10);
         EnemyState state = getEnemyState();
         boolean shut = state == EnemyState.SPAWNING || state == EnemyState.YANKED || state == EnemyState.STUNNED || state == EnemyState.BREAKING;
+        if (deaf > 0) deaf--;
+        if (dented > 0 && !shut) {
+            if (--dented == 0) playEnemySound(SoundEvents.NOTE_BLOCK_HARP.value(), 2f, 0.6f);
+            else if (dented % 6 == 0 && level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + getBbHeight(), getZ(), 1, 0.6, 0.1, 0.6, 0.01);
+        }
         // Asked every tick, so that what was thrown while it lay open is not counted afterwards.
-        if (room().struck(top()) && !shut) tear();
+        if (room().struck(top()) && !shut && deaf == 0) strike();
     }
 
     @Override
@@ -231,6 +298,10 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
             }
             case STUNNED -> {
                 if (ticks < STUN_TICKS) return;
+                if (round() == ROUNDS) {
+                    playEnemySound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 3f, 0.5f);
+                    room().stamp(stamps++);
+                }
                 attackIn = 30;
                 enter(EnemyState.MOVE);
             }
@@ -238,10 +309,10 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
         }
     }
 
-    /** Round 1 plays the first phrase, round 2 both in turn, round 3 the first one backwards and the second. */
+    /** Round 1 plays both phrases in turn, rounds 2 and 3 the first one backwards and the second. */
     private void begin() {
-        int which = round() == 1 ? 0 : played % 2;
-        boolean backwards = round() == ROUNDS && which == 0;
+        int which = played % 2;
+        boolean backwards = round() > 1 && which == 0;
         played++;
         int packed = 0;
         for (int i = 0; i < NOTES; i++) packed |= PHRASES[which][backwards ? NOTES - 1 - i : i] << 3 * i;
@@ -264,11 +335,6 @@ public class PlayerPianoEntity extends BossEntity implements FloorMarks {
             Vec3 at = inRow(row, along);
             server.sendParticles(ParticleTypes.NOTE, at.x, at.y + 0.4, at.z, 1, 0.5, 0.2, 0.5, 1);
         }
-    }
-
-    @Override
-    public String hint() {
-        return torn == 0 ? "hint1" : super.hint();
     }
 
     // ---------------------------------------------------------------- what clients see

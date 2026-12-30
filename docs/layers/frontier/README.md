@@ -252,26 +252,41 @@ The ranch east of town, with a white-fenced oval, a barn and a paddock. A race y
 
 ### 5c. Last Call
 
-Through the saloon's doors, and it is larger inside. **A simple fight** (james): three rooms of enemies and a boss, and the one twist is what you fight with. **The tool is Tool Use** (COMBAT §2.7a), which is built: grab a thing and throw it. Here it grabs chairs, bottles, stools, a spittoon, a wagon wheel, and an enemy that is stunned.
+Through the saloon's doors, and it is larger inside. **A simple fight** (james): three rooms of enemies, a stockroom and a boss, and the one twist is what you fight with. **The tool is Tool Use** (COMBAT §2.7a), which is built: grab a thing and throw it. Here it grabs chairs, bottles, stools, a spittoon, a wagon wheel, and an enemy that is stunned.
 
 | Room | What it asks |
 |---|---|
 | 1. The bar | Twelve Tokens and nothing to shoot with: weapons are checked at the door. Bottles break on one, a chair goes through three, and the long bar can be slid along by anybody who throws a keg at its end |
 | 2. The balcony | A Legacy up on the gallery, throwing things down. The chandelier's rope is tied off by the stairs |
 | 3. The card room | Four tables, four Speculators behind them. A table tipped on its edge is a wall that walks when you push it |
-| 4. The Player Piano | |
+| 4. The stockroom | Nobody to fight. The bar's shutter is down across the way on, and two kegs lift it (below) |
+| 5. The Player Piano | |
 
 - **Things come back:** a barman who is never seen slides new bottles down the bar every few seconds, and chairs are put back between rooms.
 - **Weapons are handed back for the boss's last round.**
+- **Built so far** (0.2.4): the five rooms with kegs and chairs to throw, the stockroom and the piano as below. Bottles, the bar that slides, the chandelier, tables that tip and weapons checked at the door are not.
+
+**The stockroom** (**Decided**, james, 2026-12-30: "the gravity gun should be used in at least one puzzle room during the branch"; the room is **Claude's call**). Last call, so the barman has pulled the shutter down: a copper grille in the doorway, with the porch seen through it.
+
+- **The one idea: a keg's weight on a brass plate holds the shutter up, and only Tool Use gets a keg there.** Two plates lie a block up, where nothing is pushed and they are still seen from the door, with a brass line in the floor from each to its side of the shutter. A plate is lit while a keg rests on it. Both lit, the shutter is up. A keg taken off, it comes down again.
+- **The kegs are on racks** along both walls, out of a hand's reach, and one is on the floor. Tool Use lifts them down, or a thrown chair knocks them off. Chairs and the spittoon are too light for a plate.
+- **Nothing here can be lost.** The room is shut all round, the button by the door puts every keg back on its rack, and once somebody has walked through, the shutter stays up for the run (`Halls.heldDoor`). One player does it alone; a party does a plate each.
+- **It trains what the piano asks in its last round and doesn't show the piano** (PLAYTESTS, the rule for every branch): the same shutter, the same plates, the same brass line.
 
 **The Player Piano.** An upright that plays itself, from a paper roll. Claude built it because he wanted music and couldn't play. The bolted-on part is a gray amplifier, and now every note it plays leaves it as a shot.
 **Its unique thing: it plays a tune, the tune is the attack, and it plays it again.** A phrase is eight notes in rows across the floor, with the paper roll over its head showing the next ones. The second time round you know where to stand. Throw something heavy into its open top and the roll tears: it is silent and open for 7 seconds.
 
-| Round | What is new |
-|---|---|
-| 1 | One phrase, twice |
-| 2 | Two phrases, and the stools round the room slide in time |
-| 3 | It plays the first phrase backwards. Your weapons are back |
+| Round | What is new | Kegs |
+|---|---|---|
+| 1 | Two phrases, in turn | One into its top |
+| 2 | The first phrase backwards, and the second. It has put two rolls in | **Two:** the first stops the tune and leaves it smoking for 15 seconds; a second in that time tears the roll. Left alone, it is whole again |
+| 3 | The same two, with less rest. **The bar's shutter comes down over its top** on chains | **Two on the brass plates** either side of the stage hold the shutter up, as in the stockroom, and a third goes in. Each time it gets up again it stamps one pedal, in turn, and that keg flies off |
+
+- **The order is james's** (2026-12-30): "1st wave is the current 2nd wave", then "you have to hit with two boxes", and the third "incorporates the puzzle from the earlier room". He called the fight before that "really good", so the tunes, their speed, the 7 seconds and the health are as they were.
+- **Tool Use matters in every round:** one throw, two throws close together, then two kegs carried and one thrown while the rows sound. Six kegs stand in the room, and its button puts them back.
+- **The shutter is real blocks** that the level puts there and takes away, so a keg bounces off it, and one left lying on it drops in when the plates go down. It is there only in round 3, only while a plate is bare, and it goes with the piano: a fight that is lost leaves the room as it was.
+- **In the playground:** LAST CALL has the stockroom and the piano from each round. Robots: `runRunSelfTest -Pboss=branch/last_call` plays the branch, `-Pboss=buttons/last_call` presses the four buttons.
+- **Not built:** the paper roll over its head that shows the next notes (the rows on the floor do), stools that slide in time, weapons handed back. `attack_reverse` exists in the model and the backwards phrase still plays `attack_phrase`.
 
 ### 5d. Short Fuse
 

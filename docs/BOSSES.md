@@ -90,6 +90,7 @@ last as long as it deserves?
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
 | **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
 | **The Heist** (The Frontier) | **The Mail Hook** ([its page](layers/frontier/README.md), §5e), a crane arm on a mail van | Hookshot, things that go past | Its claw holds one thing: a mail sack, thrown at it or left where it reaches | It keeps its claw shut between grabs, then there are no more posts and it throws its own mail |
+| **Last Call** (The Frontier) | **The Player Piano** ([its page](layers/frontier/README.md), §5c), an upright that plays itself | Tool Use, kegs | A keg thrown into its open top tears the roll | It takes two kegs, then the bar's shutter is over its top and two more kegs on brass plates hold it up, as its branch's stockroom taught |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
