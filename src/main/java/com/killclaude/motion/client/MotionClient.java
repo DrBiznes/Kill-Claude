@@ -5,6 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.motion.Motions;
 import com.killclaude.motion.client.emf.EmfBody;
 import com.killclaude.motion.client.emf.EmfSitters;
+import com.killclaude.motion.client.emf.EtfSkins;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.MotionPayload;
 import com.killclaude.rooms.zip.ZipTrolleyEntity;
@@ -51,6 +52,7 @@ public final class MotionClient {
         KcNetwork.onMotion = MotionClient::receive;
         EmfBody.register();
         EmfSitters.register();
+        EtfSkins.register(modBus);
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre event) -> {
             if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
             TubePose.face(player, event.getPartialTick());
