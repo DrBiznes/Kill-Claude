@@ -59,6 +59,15 @@ All of it is worked out and tested by robots; nobody has played it. The model is
 | "one of the horizontal struts is being replaced with a chain ... the chain should hang from the strut not replace it" | The crane's chain ends under the beam. A lamp that hung through a glass face hangs under a beam too | **Waiting** |
 | "the windows as a part of the slanted roof is cool but it leaves a gap using panes and half slabs at the bottom" | The glass faces are full blocks, with a beam under each where the sky showed | **Waiting** |
 
+## The Toy Chest, 2026-12-30, for 0.2.3
+
+| james said | What was done | Now |
+|---|---|---|
+| "the toy chest branch is great" | **Keep.** | |
+| It "has some issues with aiming with our third person camera" | Seen from behind the crosshair's line ended on the crate in your hand, so throws left about 17° beside it. Now it looks through what you hold, a throw lands on the crosshair and allows for its drop, and a square hit on a small enemy counts (COMBAT §2.7a) | **Waiting** |
+| "it also needs a custom model and effect for our tool instead of just the placeholder" | A model, shut jaws while it holds, a beam and corner marks on what is held, dust for a grab, throw and shove (COMBAT §2.7a). Made by script: Blockbench could not be reached from the cloud session | **Waiting** |
+| In its fight, an enemy "you can only kill with using the tool by pulling it out of the ground that works for hookshot and this" | The Stub (ENEMIES §4), a new enemy beside the Digger, in the playroom's last wave. Both tools pull it out. On the Digger's model until its own is made (S1) | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.2
 
 The Hourglass.

@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Tool Use, the physics tool (COMBAT §2.7a). Hold RMB to grab the loose body you look at; LMB
- * while holding throws it; LMB with nothing held is a short shove. All of it happens on the
+ * while holding throws it at what you look at; LMB with nothing held is a short shove. All of it happens on the
  * server in {@link GrabController}; the item only maps buttons.
  */
 public final class ToolUseItem extends ActionItem {
@@ -30,8 +30,13 @@ public final class ToolUseItem extends ActionItem {
     @Override
     public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
         if (secondary) {
-            if (GrabController.grab(player)) sound(player, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
-            else sound(player, SoundEvents.DISPENSER_FAIL, 0.5f, 1.4f);
+            if (GrabController.grab(player)) {
+                sound(player, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
+                SableBridge.Body body = SableBridge.info(player.serverLevel(), GrabController.held(player));
+                if (body != null) ToolFx.taken(player.serverLevel(), body.position());
+            } else {
+                sound(player, SoundEvents.DISPENSER_FAIL, 0.5f, 1.4f);
+            }
             return;
         }
         if (!ready(player)) return;
@@ -40,6 +45,7 @@ public final class ToolUseItem extends ActionItem {
             sound(player, SoundEvents.PISTON_EXTEND, 0.8f, 1.5f);
         } else {
             GrabController.shove(player);
+            ToolFx.shoved(player.serverLevel(), player.getEyePosition(), player.getLookAngle());
             rechargeCooldown(player, PhysicsTuning.SHOVE_COOLDOWN_TICKS);
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.8f);
         }

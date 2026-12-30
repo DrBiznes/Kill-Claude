@@ -171,6 +171,19 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 
 In code an enemy names its world with `own("sandbox")`: a world's own are always in its cast. No person has played the three yet.
 
+### A tool's own: the Stub
+
+**Asked for** (james, 2026-12-30, of The Toy Chest's fight): an enemy "you can only kill with using the tool by pulling it out of the ground that works for hookshot and this". **Claude's call:** a new enemy beside the Digger, not a changed Digger, because the Digger is in every fight of The Sandbox, and there most players hold no tool.
+
+| | Tags | Cost | Health | What it does | Your answer | Model |
+|---|---|---|---|---|---|---|
+| **Stub** | `GROUND` `NORMAL` `AMBUSHER` | none | 24 | The Digger's cousin that never rests on top. It swims under any floor, also planks and stone, comes up under you as the Digger does (0.8 s, 3) and is gone again. **In the ground nothing hurts it:** hits clink off | Take its handle with the branch's tool. **Tool Use:** aim at it and grab, the crosshair turns teal on it. **The Hookshot:** it has a gold mark, as everything that comes to you. It flies out towards you and lies there for 4.5 s, open to everything, then digs in again | the Digger's, until S1 is made (§8) |
+
+- **No fight buys it** (no cost): without a tool nobody could end that fight. A room that lends a tool asks for it by name, `Fight.endsWith("stub")`. The Toy Chest's playroom does. The Hookshot branches don't yet: their robots and james come first.
+- **In code:** `StubEntity` extends the Digger. It is a `HookTarget` and a `GrabTarget` (`physics`), the one kind of thing Tool Use takes hold of that is no loose body. It is never carried: a grab only pulls it out.
+- **Checked:** a game test hits it in the ground, pulls it out with Tool Use, hurts it, and waits for it to dig in. The run robot pulls it by code, not with the tool. No test hooks it with the Hookshot, and no person has met it.
+- **Try it:** PHYSICS and HOOKSHOT in the playground have a **Stub** button.
+
 **Layer 3's two worlds** (**Decided**, james, 2026-12-28: a run draws one of them after The Sandbox). A world's list goes before the layer's, so the Ping and the Crawler are at home there although layer 3 has neither. Two of each list are met there for the first time (**Claude's call**). The lists are in `Cast.LISTS`, by the world's id (`cold_storage`, `fine_print`):
 
 | World | From the shared list |
@@ -280,6 +293,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `art/items/melee_models.py` | The Blade and Reply All, and stand-ins for the weapons of arsenal §4c, item models too. The style every later melee weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
 | `townsfolk.py` | The locals: cottager, ninepin, flurry (LOCALS §5). It also makes the bottling, The Cache's, which is not in the game |
 | `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
+| `art/items/tool_use_model.py` | Tool Use in the hand, open and shut. An item model, so it needs no Blockbench, like the Hookshot's (`art/items/hookshot_model.py`) |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `townsfolk.py` | The locals of the four layers ([LOCALS.md](LOCALS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
@@ -471,6 +485,7 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 |---|---|---|---|---|---|
 | D1 | **Kite** | 1.2 × 0.5 | A flat diamond with a long tail of bows | `sail`, `tail_1`–`4` | `dive` 0.8 s: folds and points → a dart (loop). `stuck` 2.0 s (loop): nose in the sand, tail flapping |
 | D2 | **Digger** | 0.8 × 1.4 | A toy spade standing on its blade with a face on it. Only the handle shows while it digs | `blade`, `handle`, `face` | `rise` 0.8 s: only the handle, turning → bursts up at 0.1 s |
+| S1 | **Stub** (waiting; on the Digger's model) | 0.8 × 1.4 | A wooden toy peg with a face, hammered into the floor, and a big ring on its head to pull it out by. Only the ring and a bump show while it is in the ground. It must not be taken for the Digger: a ring, not a spade's grip | `peg`, `ring`, `face` | The Digger's names and times: `rise` 0.8 s. New: `pulled` 0.4 s (flies out, ring first), `stunned` (loop, on its side, ring spinning), `dig` 0.5 s (screws itself back in) |
 | D3 | **Bucket** | 1.1 × 1.0 | An upturned bucket with six crab legs and two eyes in the gap. A real crab underneath when it comes off | `bucket`, `claw_left`, `claw_right`, `leg_1`–`6`, `eyes` | `throw` 0.8 s: bucket lifts, claw back → throws, bucket down again |
 
 **Batch E: Cold Storage. Done.**

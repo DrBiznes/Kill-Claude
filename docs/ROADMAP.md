@@ -9,6 +9,8 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Also in the 0.3.0 plan** (**Proposed**, james, 2026-12-30): a first-time setup, as big games have: brightness, the view (from behind or own eyes), comfort options such as less flashing, language once we have a second, and Claude's key, which can be skipped and done later in the game ([HUD_AND_UI.md](HUD_AND_UI.md) §6e). Nothing of it is built.
 
+**0.2.3, The Toy Chest** (james, 2026-12-30: "great", with three asks). Built, robots only: Tool Use throws land on the crosshair in both views, the tool has a model and a beam, and the playroom has the Stub, an enemy only the branch's tool can pull out of the floor ([PLAYTESTS.md](PLAYTESTS.md), [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.7a, [ENEMIES.md](ENEMIES.md) §4). **Waits for james:** playing it. **Waits for Blockbench:** the Stub's own model (S1), and a look at the tool's, which a script made because a cloud session can't reach Blockbench. The Stub is not in the Hookshot branches yet.
+
 **The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, and a run can cross into a second layer:
 
 | | What | james plays |
@@ -144,7 +146,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    Kept beside it as future plans, so that they aren't forgotten: [Latent Space](layers/latent_space/README.md), designed, for layer 3; two starts, [The High Seas](layers/high_seas/README.md) and [The Outpost](layers/outpost/README.md), which james hasn't read; and [The Benchmark](layers/benchmark/README.md), a page and a picture. [The Frontier](layers/frontier/README.md)'s design page came in with them, and that world is built. Worlds are designed theme first (STORY §4).
 7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
-Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
+Waiting for its moment: the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
 ## 3a. The whole game: what exists, and the order to build it
 

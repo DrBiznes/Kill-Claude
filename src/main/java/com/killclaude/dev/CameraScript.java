@@ -361,6 +361,47 @@ final class CameraScript {
         then(1, player -> closeUp = false);
     }
 
+    /** Tool Use from behind: the crosshair looks through the crate that is held, and a throw goes to what it is on. */
+    static void tool(Map<String, PlacedButton> buttons) {
+        stand(Yards.PROP_DROP.getX() + 5.5, Yards.PROP_DROP.getZ() + 0.5, 90);
+        press(buttons, "physics/clear_bodies", 5);
+        press(buttons, "physics/tool_use", 10);
+        press(buttons, "physics/crate", 40);
+        then(5, player -> closeUp = true);
+        key("v");
+        then(20, player -> look(player, crate(player)));
+        then(10, player -> com.killclaude.combat.arsenal.ActionServer.onInput(new com.killclaude.combat.arsenal.ArsenalInputPayload(true, true), player));
+        java.util.UUID[] held = {null};
+        then(5, player -> {
+            held[0] = com.killclaude.physics.GrabController.held(player);
+            check("Tool Use takes a crate from behind", held[0] != null && viewNow.equals("shoulder"), viewNow);
+        });
+        // Off to one side of where they stand, and with nothing there: only the line counts.
+        Vec3[] mark = {null};
+        then(40, player -> {
+            mark[0] = player.getEyePosition().add(-10, 1, 4);
+            look(player, mark[0]);
+        });
+        then(25, player -> check("the crosshair looks through what is held", aimNow > com.killclaude.physics.PhysicsTuning.HOLD_DISTANCE + 3, aimNow + " from the eyes"));
+        then(5, player -> {
+            com.killclaude.combat.arsenal.ActionServer.onInput(new com.killclaude.combat.arsenal.ArsenalInputPayload(false, true), player);
+            com.killclaude.combat.arsenal.ActionServer.onInput(new com.killclaude.combat.arsenal.ArsenalInputPayload(false, false), player);
+            com.killclaude.combat.arsenal.ActionServer.onInput(new com.killclaude.combat.arsenal.ArsenalInputPayload(true, false), player);
+        });
+        double[] nearest = {99};
+        for (int i = 0; i < 16; i++) {
+            then(1, player -> {
+                Vec3 at = held[0] == null ? null : SableBridge.position(player.serverLevel(), held[0]);
+                if (at != null && mark[0] != null) nearest[0] = Math.min(nearest[0], at.subtract(mark[0]).horizontalDistance());
+            });
+        }
+        then(5, player -> check("a throw goes to what the crosshair is on", nearest[0] < 1.0, String.format("%.2f blocks beside it", nearest[0])));
+        key("v");
+        press(buttons, "physics/clear_bodies", 5);
+        press(buttons, "player/clear_inv", 5);
+        then(1, player -> closeUp = false);
+    }
+
     private static Vec3 crate(ServerPlayer player) {
         return SableBridge.bodies(player.serverLevel()).stream().map(SableBridge.Body::position)
                 .min(Comparator.comparingDouble(at -> at.distanceToSqr(Vec3.atCenterOf(Yards.PROP_DROP)))).orElse(Vec3.ZERO);

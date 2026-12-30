@@ -914,6 +914,36 @@ public final class SmallEnemyGameTests {
         });
     }
 
+    /** In the ground nothing hurts it. Tool Use takes it by the handle, out it comes, and then it can be hurt until it digs in again. */
+    @GameTest(template = "empty", batch = "enemy_stub", timeoutTicks = 600)
+    public static void stubHasToBePulledOut(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        com.killclaude.enemy.StubEntity stub = s.add(EnemyEntities.STUB.get(), 0, 0, 5);
+        s.begin();
+        int[] step = {0};
+        helper.onEachTick(() -> {
+            if (step[0] == 0 && !stub.isOut() && stub.getEnemyState() == EnemyState.MOVE && stub.distanceTo(s.player) > 2.5) {
+                strike(s.player, stub, 5, Vec3.ZERO);
+                check(helper, stub.getHealth() == stub.getMaxHealth(), "hurt in the ground");
+                check(helper, stub.canGrab(s.player) && stub.canHook(s.player), "no tool finds a grip on it");
+                s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, stub.getBoundingBox().getCenter());
+                check(helper, com.killclaude.physics.GrabController.grab(s.player), "Tool Use found no grip on its handle");
+                check(helper, stub.isPulled() && stub.isOut(), "Tool Use did not pull it out");
+                check(helper, com.killclaude.physics.GrabController.held(s.player) == null, "it is carried like a crate");
+                check(helper, !stub.canGrab(s.player) && !stub.canHook(s.player), "it can be pulled again while it lies there");
+                strike(s.player, stub, 5, Vec3.ZERO);
+                check(helper, stub.getHealth() < stub.getMaxHealth(), "pulled out, it isn't hurt");
+                step[0] = 1;
+            } else if (step[0] == 1 && !stub.isPulled() && !stub.isOut()) {
+                float before = stub.getHealth();
+                strike(s.player, stub, 5, Vec3.ZERO);
+                check(helper, stub.getHealth() == before, "hurt after it dug in again");
+                s.done();
+                step[0] = 2;
+            }
+        });
+    }
+
     /** Shut, a sword does nothing. While it throws it does, the sand makes you slow, and a blast takes the bucket for good. */
     @GameTest(template = "empty", batch = "enemy_bucket", timeoutTicks = 500)
     public static void bucketOpensToThrow(GameTestHelper helper) {

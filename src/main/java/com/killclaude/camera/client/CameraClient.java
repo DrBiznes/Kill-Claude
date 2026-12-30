@@ -276,6 +276,14 @@ public final class CameraClient {
         return in == null ? null : in.lerp(box.getCenter(), 0.25);
     }
 
+    /**
+     * Physics bodies the crosshair's line goes through: what Tool Use holds floats between the player and what they aim at, and with the line
+     * ending on it nothing behind it could be thrown at.
+     */
+    public static void through(java.util.function.Predicate<java.util.UUID> body) {
+        ShoulderAim.THROUGH.add(body);
+    }
+
     public static void pull(Pull pull) {
         ShoulderAim.PULLS.add(pull);
     }

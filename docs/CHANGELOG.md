@@ -33,6 +33,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Clock hands that hurt are black and red.** The puzzle's stay oak and brass.
 - **(fix)** Item descriptions say what every number means: "take 15% more damage from you", not "15% more from you".
 - **Chests and shops** show how many of an item you already carry.
+- **Tool Use:** throws land on the crosshair, from behind too, and allow for the drop. Aim at it, not over it.
+- **Tool Use has a model,** a beam to what it holds and marks on its corners.
+- **The Stub:** new enemy in The Toy Chest's fight. Nothing hurts it until you pull it out by its handle with Tool Use.
+- **(fix)** A crate thrown squarely at a small enemy hurts it.
+- **Stub** *(playground: PHYSICS and HOOKSHOT)*: the Hookshot pulls it out too.
 
 ## 0.2.2
 **Money, chests and rarity**
