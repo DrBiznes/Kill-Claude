@@ -712,7 +712,7 @@ public final class PhysicsGameTests {
         helper.runAtTickTime(85, () -> {
             double slid = SableBridge.position(level, crate).x - let[0], speed = SableBridge.velocity(level, crate).horizontalDistance();
             KillClaude.LOGGER.info("[smoke] player push: slid {} after the stop, then {} blocks/s", slid, speed);
-            check(helper, slid < 0.75, "the crate slid on for " + slid + " blocks after the player stopped");
+            check(helper, slid < 0.5, "the crate slid on for " + slid + " blocks after the player stopped");
             check(helper, speed < 0.1, "the crate still moves a second after the player stopped: " + speed);
             check(helper, !com.killclaude.physics.PlayerPush.pushing(player), "the server says the player still pushes");
             // Behind it again, a little to one side, and at it at a slant of 30 degrees.

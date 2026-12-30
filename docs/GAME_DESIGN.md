@@ -86,7 +86,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 - **You have it by the side you walk at.** It goes straight away from that side, never along it, also when you come at a slant. Past a corner you have no side. More than 70 degrees off is walking past.
 - **At your own pace,** a little under it so you stay against it: a walk is 4.1 blocks a second, a sprint 4.5 at most, a sneak a third. Up to mass 1 at full pace (a crate is 0.5), heavier slower by as much as it is heavier, over mass 3 not at all.
-- **It slides.** While pushed it loses its spin and its speed to the side, so it doesn't turn, tip or tumble on a flat floor. Off a ledge it falls as before.
+- **It slides.** While pushed it loses its spin and its speed to the side, so it doesn't turn, tip or tumble on a flat floor. Off a ledge it falls as before. A barrel on a roll keeps its spin and is not braked: it is pushed to roll (ROOM_KIT §4g).
 - **It starts a moment before you reach it** (0.4 blocks, and more the faster you come), so you walk into something already under way, and **it stops with you:** braked hard once you slow down for three ticks running, stand or turn away. It ends about a quarter of a block farther ahead of you than it was while you pushed.
 - **Two on one side** push no faster than one. From opposite sides they hold each other up; at a corner it goes off at a slant.
 - **Hits still win.** Anything that drives it faster than a push could (a shot, a blast, a throw) lets it fly, and Tool Use takes it out of a pusher's hands. The pusher gets the kill for what it lands on.

@@ -198,7 +198,7 @@ public final class PlayerPush {
     static void physicsTick(ServerLevel level, double seconds) {
         if (DRIVES.isEmpty()) return;
         long now = level.getGameTime();
-        double calm = 1 - Math.exp(-PhysicsTuning.PUSH_CALM * seconds), straight = 1 - Math.exp(-PhysicsTuning.PUSH_STRAIGHT * seconds);
+        double calmed = 1 - Math.exp(-PhysicsTuning.PUSH_CALM * seconds), straight = 1 - Math.exp(-PhysicsTuning.PUSH_STRAIGHT * seconds);
         for (Iterator<Map.Entry<UUID, Drive>> it = DRIVES.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Drive> entry = it.next();
             Drive drive = entry.getValue();
@@ -210,9 +210,15 @@ public final class PlayerPush {
                 it.remove();
                 continue;
             }
+            // A barrel is pushed to roll: its spin is its own.
+            double calm = PhysicsDamage.rolls(body.id()) ? 0 : calmed;
             Vec3 has = new Vec3(body.velocity().x, 0, body.velocity().z);
             if (since > 1) {
-                // Let go: to a stop, evenly.
+                // Let go: to a stop, evenly. A barrel rolls on (toys.Barrels).
+                if (calm == 0) {
+                    it.remove();
+                    continue;
+                }
                 double speed = has.length(), less = PhysicsTuning.PUSH_STOP * seconds;
                 if (speed < 1.0e-3) continue;
                 SableBridge.steer(level, body.id(), has.scale(Math.max(0, speed - less) / speed), 1.0, false, calm);
