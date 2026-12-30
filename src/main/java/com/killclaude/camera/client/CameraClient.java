@@ -146,7 +146,8 @@ public final class CameraClient {
             input.up = input.down = input.left = input.right = input.jumping = input.shiftKeyDown = false;
         });
         bus.addListener(EventPriority.LOWEST, (CalculatePlayerTurnEvent event) -> {
-            if (Projector.locked()) event.setMouseSensitivity(NO_TURN);
+            // From the side the mouse moves the pointer, and the look follows that (SideAim).
+            if (Projector.locked() || side() && SideView.INSTANCE.zone() != null) event.setMouseSensitivity(NO_TURN);
         });
         bus.addListener(EventPriority.HIGHEST, (InputEvent.InteractionKeyMappingTriggered event) -> {
             if (!Projector.locked()) return;
@@ -204,6 +205,7 @@ public final class CameraClient {
         // Whatever this tick does goes by where the player looks.
         if (!ShoulderView.INSTANCE.wanted() || SideView.INSTANCE.wanted()) ShoulderAim.release();
         else if (!mc.isPaused()) ShoulderView.INSTANCE.aim(mc.player);
+        if (side() && !mc.isPaused() && Projector.playing() == null) SideView.INSTANCE.aim(mc.player, 1);
         if (!Projector.locked()) return;
         while (mc.options.keyJump.consumeClick()) Projector.skip();
         if (!Projector.locked()) return;
@@ -286,6 +288,29 @@ public final class CameraClient {
 
     public static void pull(Pull pull) {
         ShoulderAim.PULLS.add(pull);
+    }
+
+    /**
+     * Blocks that take a click. Seen from the side a shot at nothing flies along the picture, and a solid block behind the pointer is only
+     * looked at for real, so that the click lands on it, if somebody here says it is one of these. Levers and buttons need no saying.
+     */
+    public static void clicked(java.util.function.BiPredicate<net.minecraft.world.level.Level, net.minecraft.core.BlockPos> block) {
+        SideAim.CLICKED.add(block);
+    }
+
+    /** Seen from the side: what the pointer is on, in the world. Null in any other view. */
+    public static @org.jetbrains.annotations.Nullable Vec3 pointer() {
+        return side() ? SideAim.on() : null;
+    }
+
+    /** For the robots, which have no mouse: as if it had been moved this far, in the window's pixels. */
+    public static void mouse(double dx, double dy) {
+        if (side() && SideAim.placed()) SideAim.moved(Minecraft.getInstance(), dx, dy);
+    }
+
+    /** For the robots: the pointer of the view from the side onto this place of the world. False if it isn't in the picture, or in another view. */
+    public static boolean point(Vec3 world) {
+        return side() && SideAim.point(world);
     }
 
     /** Which way the picture looks: not always quite where the player does ({@link ShoulderAim}). */

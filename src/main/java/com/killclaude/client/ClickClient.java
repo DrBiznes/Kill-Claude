@@ -37,6 +37,8 @@ final class ClickClient {
     static void init() {
         KcNetwork.onClickSpots = p -> spots = p.spots();
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> spots = Set.of());
+        // Seen from the side, these are looked at for real when the pointer is on them (docs/CAMERA.md §3b).
+        com.killclaude.camera.client.CameraClient.clicked((level, pos) -> spots.contains(pos) || level.getBlockState(pos).is(CLICKED) || level.getBlockState(pos).getBlock() instanceof ClickBlock);
         // Before the weapons, which would swing or shoot instead.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ClickClient::onClick);
         KcNetwork.onFirework = p -> {

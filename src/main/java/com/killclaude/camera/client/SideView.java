@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * A stage seen from its stalls (docs/CAMERA.md §3b): the camera stands off to one side of a narrow place and looks straight at it. The
  * server says where such places are ({@link SideZone}). While it is on, the keys move you by the picture: left and right along it, up
- * into it and down towards the camera. The mouse still turns you, and the crosshair sits on what you look at.
+ * into it and down towards the camera. The mouse moves a pointer over the picture, and you look at what it is on ({@link SideAim}).
  */
 final class SideView implements PerspectiveBehavior {
     static final String ID = KcIds.id("side").toString();
@@ -31,9 +31,13 @@ final class SideView implements PerspectiveBehavior {
     private @Nullable SideZone in;
     private double slide;
     private boolean placed;
+    /** Where the camera stands just now. */
+    private @Nullable Vec3 spot;
     private long last;
 
     void zones(List<SideZone> zones) {
+        // Said again now and then for whoever comes late: the same places leave the view as it is.
+        if (this.zones.equals(zones)) return;
         this.zones = List.copyOf(zones);
         in = null;
     }
@@ -41,6 +45,13 @@ final class SideView implements PerspectiveBehavior {
     void reset() {
         zones = List.of();
         in = null;
+        SideAim.leave();
+    }
+
+    /** Before a tick: the look goes onto what the pointer is on. */
+    void aim(LocalPlayer player, float partialTick) {
+        SideZone zone = in;
+        if (zone != null) SideAim.aim(player, zone, spot == null ? zone.eye() : spot, partialTick);
     }
 
     /** The zone the player is in, if nothing needs another view. */
@@ -56,6 +67,7 @@ final class SideView implements PerspectiveBehavior {
         Minecraft mc = Minecraft.getInstance();
         if (zones.isEmpty() || mc.getCameraEntity() != player || player.isSpectator() || player.isSleeping() || player.isScoping() || ArtificeBridge.isScoping(player)) {
             in = null;
+            SideAim.leave();
             return;
         }
         Vec3 at = player.position();
@@ -66,11 +78,14 @@ final class SideView implements PerspectiveBehavior {
             in = zone;
             return;
         }
+        SideAim.leave();
     }
 
     @Override
     public void onActivate() {
         placed = false;
+        spot = null;
+        SideAim.leave();
     }
 
     @Override
@@ -92,7 +107,9 @@ final class SideView implements PerspectiveBehavior {
         last = now;
         slide = placed ? slide + (wants - slide) * (1 - Math.exp(-seconds * 5)) : wants;
         placed = true;
-        new View(zone.eye().add(along.scale(slide)), 0, zone.looks().toYRot(), 0, zone.fov()).write(state);
+        spot = zone.eye().add(along.scale(slide));
+        new View(spot, 0, zone.looks().toYRot(), 0, zone.fov()).write(state);
+        if (context.cameraEntity() instanceof LocalPlayer player && !mc.isPaused()) SideAim.aim(player, zone, spot, context.partialTicks());
     }
 
     /** Turns the keys from the player's own front and left into the picture's right and up. */

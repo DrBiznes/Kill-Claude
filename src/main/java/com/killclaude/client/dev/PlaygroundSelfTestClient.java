@@ -235,9 +235,18 @@ public final class PlaygroundSelfTestClient {
             // A driven machine sets the camera itself.
             boolean driving = com.killclaude.ending.drive.GuardianRideEntity.isDriving(mc.player);
             if (!driving && camera != wanted) CameraClient.vanilla(wanted = camera);
+            var aim = PlaygroundSelfTest.aimAt;
+            if (aim != null) CameraClient.point(aim.get());
+            double[] moved = PlaygroundSelfTest.mouseMove;
+            if (moved != null) {
+                PlaygroundSelfTest.mouseMove = null;
+                CameraClient.mouse(moved[0], moved[1]);
+            }
+            PlaygroundSelfTest.pointerNow = CameraClient.pointer();
+            PlaygroundSelfTest.lookNow = mc.player.getLookAngle();
             PlaygroundSelfTest.aimNow = CameraClient.aim();
             PlaygroundSelfTest.cameraNow = mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition());
-            PlaygroundSelfTest.viewNow = CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
+            PlaygroundSelfTest.viewNow = CameraClient.side() ? "side" : CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
             if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.filming ? 2 : PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});

@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A robot goes through The Magic Lantern: gradlew runRunSelfTest -Pboss=branch/magic_lantern. In the three solved rooms it makes the
  * moves that docs/layers/fine_print/lantern_rooms.py prints, standing where that says, and checks after each that it is where the
- * model puts it. It does not walk between them: that a place is in reach is the model's word. Pictures in build/room-review/boss/.
+ * model puts it. It checks that the plate can be pressed from there. It does not walk between them: that a place is in reach is the model's word. Pictures in build/room-review/boss/.
  */
 final class LanternRobot {
     private LanternRobot() {}
@@ -49,12 +49,18 @@ final class LanternRobot {
         Shadows.Stage hill = MagicLantern.HILL;
         stand(live, hill, 3, 0);
         house(live, hill, "1_hill");
-        stand(live, hill, 14, 0);
-        act(() -> live.use(me(), live.site.world(new BlockPos(hill.x0() + 14, hill.floor(), 0))));
+        // The card shows what it does once, by itself: smaller with its white outline, and back.
+        until("the hill's card to show itself", 200, () -> Shadows.stop(live, hill, "a") == 1);
+        house(live, hill, "1_hill_shown");
+        until("the hill's card to go back", 200, () -> Shadows.stop(live, hill, "a") == 2 && !Shadows.moving(live, hill));
+        waitTicks(10);
+        stand(live, hill, 5, 0);
+        act(() -> live.use(me(), live.site.world(new BlockPos(hill.x0() + 5, hill.floor() + 1, 0))));
         house(live, hill, "1_hill_warned");
         waitTicks(Shadows.WARNING);
         check(on(() -> Shadows.stop(live, hill, "a")) == 1, "a click on the hill's handle did not make its shadow smaller");
-        solve(live, hill, 8, new Move("a", -1, 14, 0), new Move("a", 1, 8, 2), new Move("a", 1, 14, 3));
+        // Then from on top of it, with the same plates: twice up, and no run.
+        solve(live, hill, 8, new Move("a", -1, 5, 0), new Move("a", 1, 7, 2), new Move("a", 1, 7, 4));
         house(live, hill, "1_hill_up");
 
         // 2: shadow boxing. Making the big shadow small drops the crates that stood on it.
@@ -78,7 +84,7 @@ final class LanternRobot {
         Shadows.Stage tower = MagicLantern.TOWER;
         stand(live, tower, 3, 0);
         house(live, tower, "3_tower");
-        solve(live, tower, 6, new Move("a", -1, 7, 0), new Move("a", -1, 7, 0), new Move("b", -1, 6, 0), new Move("b", -1, 6, 0), new Move("a", 1, 10, 3), new Move("a", 1, 10, 3),
+        solve(live, tower, 6, new Move("a", -1, 7, 0), new Move("a", -1, 7, 0), new Move("b", -1, 8, 0), new Move("b", -1, 8, 0), new Move("a", 1, 10, 3), new Move("a", 1, 10, 3),
                 new Move("b", 1, 10, 3));
         house(live, tower, "3_tower_up");
 
@@ -90,8 +96,7 @@ final class LanternRobot {
         Shadows.Stage chimney = MagicLantern.CHIMNEY;
         stand(live, chimney, 3, 0);
         house(live, chimney, "5_chimney");
-        solve(live, chimney, 12, new Move("a", -1, 0, 0), new Move("b", 1, 19, 0), new Move("b", 1, 19, 0), new Move("a", -1, 0, 0), new Move("b", -1, 19, 0), new Move("b", -1, 19, 0),
-                new Move("a", 1, 12, 3), new Move("a", 1, 14, 6));
+        solve(live, chimney, 12, new Move("b", -1, 8, 0), new Move("a", -1, 20, 0), new Move("a", -1, 20, 0), new Move("a", 1, 14, 3), new Move("a", 1, 14, 6));
         house(live, chimney, "5_chimney_up");
 
         // 6: Tall Tale. Wait until it stands at the lit lamp, then light the other one.
@@ -151,6 +156,7 @@ final class LanternRobot {
     private static void solve(LiveSite live, Shadows.Stage st, int ends, Move... moves) {
         for (Move move : moves) {
             stand(live, st, move.x(), move.y());
+            check(on(() -> pressable(live, st, move)), st.id() + ": no plate for " + move + " is in reach and in sight from there");
             boolean moved = on(() -> Shadows.push(live, st, move.card(), move.by()));
             check(moved, st.id() + ": card " + move.card() + " would not move by " + move.by());
             waitTicks(Shadows.WARNING + 8);
@@ -161,6 +167,21 @@ final class LanternRobot {
         double at = on(() -> me().getY() - live.site.origin.getY() - st.floor());
         check(Math.abs(at - ends) < 0.6, st.id() + ": the last move should leave the robot " + ends + " up, it is " + at);
         log("  {}: {} moves, as the solver has them", st.id(), moves.length);
+    }
+
+    /** Whether somebody who stands there can press the plate for this move: within a hand's reach of their eyes, and nothing between. */
+    private static boolean pressable(LiveSite live, Shadows.Stage st, Move move) {
+        Vec3 eye = me().getEyePosition();
+        for (Shadows.Handle handle : st.handles()) {
+            if (!handle.card().equals(move.card())) continue;
+            BlockPos plate = live.site.world(new BlockPos(st.x0() + handle.x(), st.floor() + handle.y() + (move.by() > 0 ? 1 : 0), 0));
+            Vec3 face = Vec3.atCenterOf(plate).add(0, 0, 0.5);
+            if (face.distanceTo(eye) > me().blockInteractionRange()) continue;
+            var seen = live.level.clip(new net.minecraft.world.level.ClipContext(eye, face.add(face.subtract(eye).normalize().scale(0.1)),
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, me()));
+            if (seen.getBlockPos().equals(plate)) return true;
+        }
+        return false;
     }
 
     /** A picture as the player has it: on a stage that is the view from the side. */

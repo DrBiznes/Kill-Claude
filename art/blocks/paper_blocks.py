@@ -286,9 +286,9 @@ def screen_cloth(x, y):
 
 
 def screen_mark(x, y):
-    """Where a shadow is about to be: the cloth with a white outline that is brighter than the lamp."""
+    """Where a shadow is about to be: gray, as a shadow that has not come yet, in a white outline. White alone is not seen on the lit screen."""
     edge = min(x, y, 15 - x, 15 - y)
-    return WHITE if edge <= 1 else mix(SCREEN, rgb("FFE9A8"), 0.55 if (x + y) % 2 == 0 else 0.4)
+    return WHITE if edge <= 1 else mix(SCREEN, INK, 0.62 if (x + y) % 2 == 0 else 0.5)
 
 
 def card_black(x, y):
@@ -296,19 +296,39 @@ def card_black(x, y):
     return shade(c, 0.8) if y % 8 == 7 else c
 
 
-def handle(bigger):
-    """A handle on a brass plate. Its sign is the shadow it makes: a big square, or a small one."""
+# What ties a card's shadow to its handle: the edge of the one and the plate of the other. Far apart for colour-blind eyes too, and
+# neither is the orange or white of an attack.
+CARD_COLOURS = {"blue": rgb("3E9BEF"), "rose": rgb("EE6FA9")}
+
+
+def handle(bigger, plate=BRASS):
+    """A handle on a plate. Its sign is the shadow it makes: a big square, or a small one."""
     def pixel(x, y):
         edge = min(x, y, 15 - x, 15 - y)
         if edge == 0:
-            return shade(BRASS, 0.7)
+            return shade(plate, 0.7)
         lo, hi = (3, 12) if bigger else (6, 9)
         if lo <= x <= hi and lo <= y <= hi:
             return INK
         if bigger and (x in (2, 13) or y in (2, 13)) and 2 <= x <= 13 and 2 <= y <= 13:
             return WHITE
-        return shade(BRASS, grain(x, y, 0.04, 3))
+        return shade(plate, grain(x, y, 0.04, 3))
     return pixel
+
+
+def edged_shadow(name, colour):
+    """A shadow with a coloured edge on the sides where it ends. The top is coloured all over: that is where you stand."""
+    draw(f"{name}_edge", lambda x, y: shade(colour, grain(x, y, 0.05, 11)))
+    e, w = 0.02, 2.5
+    sides = {"up": ([0, 16 - w, 0], [16, 16 + e, 16 + e], ("south", "up")), "down": ([0, -e, 0], [16, w, 16 + e], ("south", "down")),
+             "east": ([16 - w, 0, 0], [16 + e, 16, 16 + e], ("south", "east")), "west": ([-e, 0, 0], [w, 16, 16 + e], ("south", "west"))}
+    parts = [{"apply": {"model": tex("shadow")}}]
+    for side, (low, high, faces) in sides.items():
+        write(f"models/block/{name}_{side}", {"textures": {"edge": tex(f"{name}_edge"), "particle": tex("shadow")},
+                                              "elements": [{"from": low, "to": high, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#edge"} for f in faces}}]})
+        parts.append({"when": {side: "true"}, "apply": {"model": tex(f"{name}_{side}")}})
+    write(f"blockstates/{name}", {"multipart": parts})
+    write(f"models/item/{name}", {"parent": tex("shadow")})
 
 
 def lamp_switch(x, y):
@@ -422,6 +442,12 @@ def main():
                         ("lamp_switch", lamp_switch), ("handle_back", handle_back)):
         draw(name, pixel)
         cube(name)
+
+    for name, colour in CARD_COLOURS.items():
+        edged_shadow(f"shadow_{name}", colour)
+        for size, bigger in (("bigger", True), ("smaller", False)):
+            draw(f"handle_{size}_{name}", handle(bigger, colour))
+            cube(f"handle_{size}_{name}")
 
     draw("card_torn", torn)
     write("models/block/card_torn", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout", "textures": {"all": tex("card_torn")}})

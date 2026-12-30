@@ -61,13 +61,45 @@ Until 0.2.2 the camera looked the same way the player did, from 0.75 blocks besi
 
 ## 3b. From the side
 
-Some places are a picture you walk about in: a strip three blocks deep in front of a wall, where in your own eyes you see nothing of the wall. There the camera stands off to one side and looks straight at it, level, like the stalls at a stage (**Claude's call**; the first is The Magic Lantern, [its page](layers/fine_print/MAGIC_LANTERN.md) §2a).
+Some places are a picture you walk about in: a strip three blocks deep in front of a wall, where in your own eyes you see nothing of the wall. There the camera stands off to one side and looks straight at it, level, like the stalls at a stage (**Claude's call**). The first is The Magic Lantern ([its page](layers/fine_print/MAGIC_LANTERN.md) §2a). It is a mode for any branch and any layer.
 
-- The server says where such places are: `Films.sideViews(player, zones)` with a `SideZone` each (the box you stand in, where the camera is, which way it looks, the angle). `SideView` on the client does the rest, and goes back to your own view when you step out.
+**Asked for** (james, after 0.2.3): "improve our side scroller view and cursor mode when on that view so it properly aims". Until then the mouse still turned the player as in first person, in a picture that can't turn: a move to the right swung the look round and into the wall or the camera, the crosshair wandered with the depth of whatever the look ended on, and a shot at an enemy beside you went where the body happened to face. Now:
+
+- **The mouse moves a pointer over the picture,** and turns nobody (`SideAim`). The crosshair is that pointer: the game's own crosshair for what is in your hand, four white corners round it, and three pips that lead to it from your head.
+- **You look at what the pointer is on,** before every tick and every frame, as from behind (§3). So guns, spells, the Hookshot, Tool Use, a throw, a swing and a click go there with no code of their own, on the client and on the server, and your body and what you hold face it. In this order:
+  1. **Somebody** under the pointer: the look goes onto them, wherever in the depth of the strip they stand.
+  2. **A block that takes a click,** within reach: a lever, a button, a `Site.Interact`, a `ClickBlock`, the tag `clicked_in_a_fight`. The look goes onto it, and the game draws its outline. Something of your own that is solid and clicked: `CameraClient.clicked(...)`.
+  3. **What a `CameraClient.pull` names** (§3): the Hookshot's anchor nearest the pointer, a chest's items.
+  4. **Else the point behind the pointer on the upright plane you stand in.** A shot at nothing flies along the picture, at any angle, to both sides, up and down, and never into the wall behind.
+- **The keys go by the picture:** left and right along it, forward into it, back towards the camera, whichever way you face. Jump, dash and every other move are as always. Running needs you to face the way you go, as everywhere.
+- **Coming and going:** the camera glides there and back in a quarter of a second. The pointer starts ahead of you, the way you looked. A screen (pause, inventory, chat) leaves it where it was. Stepping out of the place, dying, a film, a scope or leaving the world gives the mouse back to turning you, and you go on looking where the pointer was.
+- **Each player has their own pointer.** Nothing of it is sent: the server gets the look, as from every view.
 - Where the place is wider than the picture, the camera slides along with you and stops at the ends.
-- **The keys go by the picture:** left and right along it, forward into it, back towards the camera. **The mouse still turns and tilts you,** so you aim as always. The camera can't turn here, so the crosshair leaves the middle and sits on what your eyes look at.
-- It is above the view from behind and below films. Looking through a scope leaves it.
-- Nothing may stand between the camera and the place. The Magic Lantern keeps its cards and its lamp behind the camera for that.
+- **The minimap is away** meanwhile: the picture is the map, and a way out at its right would be under it.
+- It is above the view from behind and below films.
+- Nothing may stand between the camera and the place. What the pointer is on is looked for from where its line comes into the place's box, so a pane or a wall in front of that is nothing to it. The Magic Lantern keeps its cards and its lamp behind the camera.
+
+**A new place that is seen from the side** says where it is, and that is all:
+
+```java
+// In a level, in its own coordinates. LiveSite tells whoever is there, and takes it back when the run ends.
+AABB strip = Site.box(x0, floor - 1, 1, x1, floor + high, 4);      // where you walk. Its far side is the wall
+site.sides.add(SideZone.stage(strip, floor, Direction.NORTH, 15, 70, 0.22));
+//                            box    feet   camera looks    back fov  how far up the picture the floor lies
+
+// Anywhere else: say it to a player, in the world's coordinates. An empty list ends it.
+Films.sideViews(player, List.of(zone));
+```
+
+`SideZone.stage` puts the camera before the middle of the box. A `SideZone` of your own takes any eye, any of the four ways and any angle. What is solid in it hides what is just outside its edge, on the side away from the middle: keep signs and buttons a block or two off. Keep the strip shallow: 3 to 5 deep reads well, and deeper than that the picture lies about who is in front of whom. Whoever is within 0.75 of the box stays in the view, so a step over its edge doesn't flick it.
+
+**Not built:** a pad's stick as the pointer; a way for a player to switch the view off.
+
+**Try it:** playground, New things, **SIDE VIEW**: a white wall with seven targets to both sides, up and overhead, a lever, a button and two Hookshot anchors. Take any weapon from the menu. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=side` puts the pointer on each target with a gun and a wand that shoots straight and wants every one hit, then a shot at nothing, a swing to each side, the Hookshot at an anchor, the lever, the keys, a pause and the inventory, and out and in again.
+
+## 3c. Where somebody aims
+
+**One place answers it: `camera.Aim`,** on the server and on the client. `Aim.from(player)` and `Aim.way(player)` are the line from their eyes along their look; `Aim.point(player, far)` is what their crosshair is on, the first thing on that line that stops a shot, or somebody. It is right in first person, from behind and from the side, because both of our views turn the look onto the crosshair before every tick (§3, §3b). Whatever does not fly from the player's own eyes and still has to end where they aim, a pet's shot, a mark on the ground, asks there. Don't read the camera, and don't send its line or the pointer to the server.
 
 ## 4. Films
 
@@ -135,6 +167,6 @@ A screen on the first start that asks for the view among other things is planned
 ## 6. Trying it
 
 The playground's **CAMERA** board (Moves) has the view, the camera nearer and farther, and every shake and film on a button, with **To the next layer** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, moves the camera off and back, walks, stands
-at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object, `camera_tool` grabs a crate with Tool Use from behind, looks past it and throws it at a mark. The entrance and the gate as they really are: `runHubSelfTest`.
+at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object, `camera_tool` grabs a crate with Tool Use from behind, looks past it and throws it at a mark. `side` is the view from the side (§3b). The entrance and the gate as they really are: `runHubSelfTest`.
 
 **The playground's robot plays through its own eyes** until its script presses V, and keeps nothing it changes. `KC_SELFTEST_BEHIND=1` plays any part of it from behind instead: that is how to check something in both views. The robots that play the hub and whole runs are seen from behind, as a new player is.
