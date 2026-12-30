@@ -861,10 +861,10 @@ together, and four are a way to play. So every new item has to answer "what does
 
 | Build | Starters | Multipliers | Payoff | Weapons that suit it | Still missing |
 |---|---|---|---|---|---|
-| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | Garbage Collector fills it (§3f) |
+| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | Mark and Sweep fills it (§3f) |
 | **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
 | **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A gun for close up. Load Balancer is its Rare (§3f) |
-| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | Callback is its Rare (§3f) |
+| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | Return Call is its Rare (§3f) |
 | **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
 | **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | First Impression is its Common (§3f) |
 | **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A second weapon. Jump Table, Hang Time and Terminal Velocity fill the rest (§3f) |
@@ -1015,7 +1015,7 @@ Every one answers the question of §3a, "what does it do for something I already
 | Status | What it does | Limits |
 |---|---|---|
 | **Shock** | A shocked enemy passes 25% of every hit it takes to the nearest other enemy within 6 blocks, as lightning. That lightning starts other items at a quarter of their chance, and never passes on from a second shocked enemy | Lasts 4 seconds. Bleeding and fire are not passed on |
-| **Frost** | Each chill slows by 15% for 4 seconds. The fifth freezes the enemy solid for 2 seconds: it neither moves nor attacks | A boss, or anything too heavy to throw, is slowed and never frozen. After a freeze no chill takes for 6 seconds |
+| **Frost** | Each chill slows by 15% for 4 seconds. The fifth freezes the enemy solid for 2 seconds: it neither moves nor attacks | A boss is slowed and never frozen. After a freeze no chill takes for 6 seconds. The Cold Boot Band adds 2 chills |
 
 **The first wave: fourteen that fill the holes of the builds table.**
 
@@ -1024,23 +1024,27 @@ Every one answers the question of §3a, "what does it do for something I already
 | **Overheat** | Common | 10% chance that a hit sets the enemy on fire: 3 damage a second for 3 seconds | Chance, up to 60% | Burnout | On hit, by chance |
 | **First Impression** | Common | +50% damage to an enemy above 90% health | +50% each | Sniper | Modify hit |
 | **Static Charge** | Common | Every 5th hit of your own shocks the enemy | Shock lasts 2 seconds longer each | Chain, Rapid | On hit, counted |
-| **Freeze Frame** | Common | 15% chance that a hit adds a chill | Chance, up to 60% | Frost | On hit, by chance |
-| **Cache Hit** | Common | A kill gives half a golden heart, up to 2 hearts. They fade 10 seconds after the last kill | +1 heart to the limit each | Brawler, melee | On kill |
+| **Frost Byte** | Common | 15% chance that a hit adds a chill | Chance, up to 60% | Frost | On hit, by chance |
+| **Heap Space** | Common | A kill gives half a golden heart, up to 2 hearts. They fade 10 seconds after the last kill | +1 heart to the limit each | Brawler, melee | On kill |
 | **Checkpoint** | Common | Clearing a room heals 2 hearts | +2 hearts each | Everyone | On room clear |
 | **Unit Test** | Uncommon | A crit heals half a heart, once a second | Half a heart more each | Crit, Bleed | On crit |
-| **Garbage Collector** | Uncommon | An enemy that falls while bleeding heals 1 heart | +1 heart each | Bleed | On kill, asks for bleed |
+| **Mark and Sweep** | Uncommon | An enemy that falls while bleeding heals 1 heart | +1 heart each | Bleed | On kill, asks for bleed |
 | **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout, grenades | Asks for the explosion tag |
 | **Jump Table** | Uncommon | A double jump sends out a ring: 6 damage within 3 blocks, and a push | +6 damage each | Sky | On jump |
-| **Callback** | Rare | A bolt that defeats its enemy flies on to the next one | One more enemy each | Missiles | Asks for the bolt tag |
+| **Return Call** | Rare | A bolt that defeats its enemy flies on to the next one | One more enemy each | Missiles | Asks for the bolt tag |
 | **Load Balancer** | Rare | Lightning jumps to 2 more enemies, and each jump hits 15% harder than the one before | +2 jumps each | Chain | Asks for the lightning tag |
 | **Exception Handler** | Rare | Below 30% health: +40% damage and attack speed | +20% each | Brawler | Every tick |
 | **Hang Time** | Rare | In the air: +25% attack speed and fire rate. A kill in the air gives the double jump back | +15% each | Sky | Every tick, on kill |
 
 Notes on the first wave:
-- **Load Balancer is not what was first said.** "Lightning loses nothing as it jumps" meant nothing: Chain of Thought never lost any. So it grows as it goes.
+- **Four names changed on the way in,** because a wand, two guns and a gun modifier had them: Callback became Return Call, Freeze Frame became Frost Byte, Garbage Collector became Mark and Sweep, Cache Hit became Heap Space.
+- **Built** (code: `items/Wave`; tests: `dev/WaveGameTests`). Robots have run it, no person has played it. Give them from BUILDS in the playground, the six buttons that begin with NEW.
+- **Payload does not widen a grenade,** whose reach is Iron's Arms' own: it only hits harder there.
+- **A frozen enemy is switched off the plain way** (Minecraft's no-AI flag). One that was in the middle of an attack may look odd when it thaws; to be seen in play.
+- **Load Balancer is not what was first said.** "Lightning loses nothing as it jumps" meant nothing: Chain of Thought never lost any. So it grows as it goes. Broadcast Storm reaches 2 more enemies with it.
 - **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring, and grenades. A new explosive item gets it without a line of code.
 - **Healing is small and capped by time or by kills** (Unit Test once a second, Checkpoint once a room). The Medic build stays the one that heals a party.
-- **Golden hearts of Cache Hit and the Failover Necklace add up** and are one bar.
+- **Golden hearts of Heap Space and the Failover Necklace add up** and are one bar.
 
 **The second wave: twelve, the big ones and the triggers nothing uses yet.** Not built.
 

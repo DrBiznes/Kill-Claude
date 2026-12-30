@@ -43,6 +43,7 @@ final class Procs {
         DamageEvent hit = ctx.damage();
         if (s == null || hit.kind == DamageEvent.Kind.STATUS || !(hit.procCoefficient > 0)) return;
         LivingEntity target = ctx.other();
+        Wave.landed(player, s, target, hit);
 
         int leak = s.counts[Passive.MEMORY_LEAK.ordinal()];
         if (leak > 0 && Luck.roll(player, ItemTuning.LEAK_CHANCE * Passive.MEMORY_LEAK.strength(leak) * hit.procCoefficient)) {
@@ -50,7 +51,8 @@ final class Procs {
             ProcFeed.show(player, Passive.MEMORY_LEAK);
         }
         if (starts(player, s, Passive.CHAIN_OF_THOUGHT, ItemTuning.THOUGHT_CHANCE, hit)) {
-            chain(player, target, hit.struck * ItemTuning.THOUGHT_SHARE * Passive.CHAIN_OF_THOUGHT.strength(s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()]), hit);
+            lightning(player, s, target, hit.struck * ItemTuning.THOUGHT_SHARE * Passive.CHAIN_OF_THOUGHT.strength(s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()]),
+                    ItemTuning.THOUGHT_JUMPS, hit, 0.5, ItemTuning.THOUGHT_RANGE, (next, damage) -> hit(player, next, Passive.CHAIN_OF_THOUGHT, DamageEvent.Kind.RANGED, damage));
         }
         bands(player, s, target, hit);
         int blast = s.counts[Passive.BLAST_RADIUS.ordinal()];
@@ -84,6 +86,7 @@ final class Procs {
         State s = ItemServer.state(player);
         if (s == null) return;
         ProcFeed.show(player, Passive.CRITICAL_PATH);
+        Wave.crit(player, s);
         int segfault = s.counts[Passive.SEGFAULT.ordinal()];
         if (segfault > 0) {
             ProcFeed.show(player, Passive.SEGFAULT);
@@ -107,6 +110,7 @@ final class Procs {
         if (s == null) return;
         ServerLevel level = player.serverLevel();
         Vec3 at = fallen.getBoundingBox().getCenter();
+        Wave.killed(player, s, fallen, hit);
 
         int segfault = s.counts[Passive.SEGFAULT.ordinal()];
         // The crit that fells them is a wound too, though nobody bleeds who has fallen.
@@ -161,7 +165,7 @@ final class Procs {
 
     /** Whether they carry anything that leaves an effect: without one the Bug Report has nothing to report. */
     static boolean leavesEffects(ServerPlayer player) {
-        for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.BURN_RATE, Passive.STACK_TRACE, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND)) {
+        for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.BURN_RATE, Passive.STACK_TRACE, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND, Passive.OVERHEAT, Passive.STATIC_CHARGE, Passive.FROST_BYTE)) {
             if (ItemServer.count(player, passive) > 0) return true;
         }
         return player.getInventory().contains(stack -> WeaponLoot.tags(stack).contains(BuildTag.EFFECT));
@@ -217,6 +221,8 @@ final class Procs {
                 ItemFx.frost(level, target.position(), target.getBbWidth() / 2 + 0.9);
                 KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 0.8f, 0.7f);
                 Statuses.slow(player, target, ItemTuning.COLD_SLOW, ItemTuning.COLD_TICKS);
+                // Two chills of the five that freeze (docs/COMBAT_AND_ITEMS.md §3f).
+                Statuses.chill(player, target, 2);
                 Combat.api().damage(hit(player, target, Passive.COLD_BOOT_BAND, DamageEvent.Kind.AREA, damage).exact().noCrit().hitStop(0).after(hit, 0.5));
             });
         }
@@ -235,9 +241,9 @@ final class Procs {
             int now = ItemServer.now(player);
             if (s != null && now >= s.blastRingAt) {
                 s.blastRingAt = now + ItemTuning.BLAST_RING_EVERY;
-                ItemFx.shockwave(level, at, ItemTuning.BLAST_RADIUS, damage / 40);
+                ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), damage / 40);
             }
-            for (LivingEntity near : near(player, at, ItemTuning.BLAST_RADIUS, e -> true)) {
+            for (LivingEntity near : near(player, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), e -> true)) {
                 Combat.api().damage(hit(player, near, Passive.BLAST_RADIUS, DamageEvent.Kind.AREA, damage).exact().noCrit().hitStop(0).after(cause, 0));
             }
         });
@@ -274,21 +280,32 @@ final class Procs {
         return near(player, at, radius, fits).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(at))).orElse(null);
     }
 
-    /** Chain of Thought: from one enemy to the next it can see, a moment apart. */
-    private static void chain(ServerPlayer player, LivingEntity first, double damage, DamageEvent cause) {
+    /**
+     * Lightning, Chain of Thought's and a shocked enemy's: from one enemy to the next it can see, a moment apart. The Load
+     * Balancer sends it further, and harder with each jump.
+     *
+     * @param jumps       how many enemies after the first
+     * @param coefficient at what share of their chance its hits start other items
+     * @param make        the hit on one of them, of a given size
+     */
+    static void lightning(ServerPlayer player, State s, LivingEntity first, double share, int jumps, DamageEvent cause, double coefficient, double range,
+            java.util.function.BiFunction<LivingEntity, Double, DamageEvent> make) {
         ServerLevel level = player.serverLevel();
         Set<LivingEntity> been = new HashSet<>(Set.of(first));
         LivingEntity[] last = {first};
-        DelayedHits.repeat(ItemTuning.THOUGHT_DELAY, ItemTuning.THOUGHT_JUMPS, i -> {
+        double growth = Wave.jumpGrowth(s);
+        if (growth > 1) ProcFeed.show(player, Passive.LOAD_BALANCER);
+        DelayedHits.repeat(ItemTuning.THOUGHT_DELAY, jumps + Wave.moreJumps(s), i -> {
             if (!player.isAlive() || player.level() != level) return false;
+            double damage = share * Math.pow(growth, i);
             Vec3 from = last[0].getBoundingBox().getCenter();
-            LivingEntity next = nearest(player, from, ItemTuning.THOUGHT_RANGE, e -> !been.contains(e) && last[0].hasLineOfSight(e));
+            LivingEntity next = nearest(player, from, range, e -> !been.contains(e) && last[0].hasLineOfSight(e));
             if (next == null) return false;
             been.add(next);
             ItemFx.bolt(level, last[0], next);
             last[0] = next;
             KitFx.sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7f, 1.6f + 0.15f * i);
-            Combat.api().damage(hit(player, next, Passive.CHAIN_OF_THOUGHT, DamageEvent.Kind.RANGED, damage).exact().noCrit().hitStop(0).after(cause, 0.5));
+            Combat.api().damage(make.apply(next, damage).exact().noCrit().hitStop(0).after(cause, coefficient));
             return true;
         });
     }
@@ -301,6 +318,11 @@ final class Procs {
      * @param cause  the hit it is a share of, or null for a bolt with a size of its own
      */
     private static void seek(ServerPlayer player, @Nullable LivingEntity wanted, Vec3 from, Vec3 push, Passive passive, double damage, @Nullable DamageEvent cause) {
+        seek(player, wanted, from, push, passive, damage, cause, Wave.callbacks(ItemServer.state(player)));
+    }
+
+    /** @param again how many more enemies it goes on to, each time it defeats the one it hit: Callback */
+    private static void seek(ServerPlayer player, @Nullable LivingEntity wanted, Vec3 from, Vec3 push, Passive passive, double damage, @Nullable DamageEvent cause, int again) {
         ServerLevel level = player.serverLevel();
         LivingEntity[] after = {wanted};
         Vec3[] at = {from}, way = {push};
@@ -317,7 +339,12 @@ final class Procs {
                     ItemFx.missileHit(level, missile, at[0].add(to));
                     KitFx.sound(level, at[0], SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 1.3f);
                     DamageEvent bolt = hit(player, after[0], passive, DamageEvent.Kind.RANGED, damage).knockback(way[0].multiply(1, 0, 1).scale(0.2)).noCrit().hitStop(0);
-                    Combat.api().damage(cause == null ? bolt.proc(0.5, 1) : bolt.exact().after(cause, 0.5));
+                    boolean felled = Combat.api().damage(cause == null ? bolt.proc(0.5, 1) : bolt.exact().after(cause, 0.5)).killed();
+                    if (felled && again > 0) {
+                        ProcFeed.show(player, Passive.RETURN_CALL);
+                        Vec3 on = way[0].normalize().scale(0.3).add(0, 0.35, 0);
+                        seek(player, null, at[0].add(to), on, passive, damage, cause, again - 1);
+                    }
                     return false;
                 }
                 way[0] = way[0].normalize().lerp(to.normalize(), sharp).normalize().scale(speed);

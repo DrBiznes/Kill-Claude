@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/hang_time",
+  "places": [
+    {"bone": "body", "at": [11, 0, 3]}
+  ]
+}

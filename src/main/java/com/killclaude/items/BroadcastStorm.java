@@ -35,7 +35,7 @@ final class BroadcastStorm {
         if (now + ItemTuning.STORM_EVERY >= s.stormUntil) s.stormRestsUntil = s.stormUntil + ItemTuning.STORM_REST;
         if (near.isEmpty()) return;
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.4f, 1.9f);
-        int most = ItemTuning.STORM_TARGETS + s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()];
+        int most = ItemTuning.STORM_TARGETS + s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()] + Wave.moreJumps(s);
         double damage = ItemTuning.STORM_DAMAGE * Passive.BROADCAST_STORM.strength(copies);
         near.stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(most).toList().forEach(enemy -> {
             ItemFx.bolt(player.serverLevel(), player, enemy);

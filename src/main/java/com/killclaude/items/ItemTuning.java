@@ -212,4 +212,45 @@ public final class ItemTuning {
     public static final double FAILOVER_HP = 8;
     public static final int FAILOVER_TICKS = 200;
     public static final int FAILOVER_COOLDOWN = 1200;
+
+    // Items 2.0, the first wave (docs/COMBAT_AND_ITEMS.md §3f)
+    public static final double OVERHEAT_CHANCE = 0.10;
+    public static final double OVERHEAT_PER_SECOND = 3;
+    public static final int OVERHEAT_SECONDS = 3;
+    /** Above this share of their health. */
+    public static final double IMPRESSION_ABOVE = 0.9;
+    public static final double IMPRESSION_DAMAGE = 0.5;
+    public static final int STATIC_EVERY = 5;
+    public static final int SHOCK_TICKS = 80;
+    /** Longer for each copy after the first. */
+    public static final int SHOCK_TICKS_PER_COPY = 40;
+    /** Shock: the share of a hit that goes on to the nearest other enemy, how far, and at what share of their chance it starts items. */
+    public static final double SHOCK_SHARE = 0.25;
+    public static final double SHOCK_RANGE = 6;
+    public static final double SHOCK_PROC = 0.25;
+    public static final double FREEZE_CHANCE = 0.15;
+    /** Cache Hit: health for each kill, the most of it, more for each further copy, and how long after the last kill it stays. */
+    public static final double CACHE_HP = 1;
+    public static final double CACHE_MOST = 4;
+    public static final double CACHE_MOST_PER_COPY = 2;
+    public static final int CACHE_TICKS = 200;
+    public static final double CHECKPOINT_HP = 4;
+    public static final double UNIT_TEST_HP = 1;
+    public static final int UNIT_TEST_EVERY = 20;
+    public static final double COLLECTOR_HP = 2;
+    public static final double PAYLOAD_DAMAGE = 0.20;
+    /** Blocks further for one copy, for each after it, and at most. */
+    public static final double PAYLOAD_REACH = 1;
+    public static final double PAYLOAD_REACH_PER_COPY = 0.5;
+    public static final double PAYLOAD_REACH_MOST = 2.5;
+    public static final double JUMP_TABLE_DAMAGE = 6;
+    public static final double JUMP_TABLE_RADIUS = 3;
+    /** Load Balancer: jumps more for each copy, and how much harder each jump hits than the one before. */
+    public static final int BALANCER_JUMPS = 2;
+    public static final double BALANCER_GROWTH = 0.15;
+    public static final double HANDLER_BELOW = 0.3;
+    public static final double HANDLER_BOOST = 0.40;
+    public static final double HANDLER_BOOST_PER_COPY = 0.20;
+    public static final double HANG_SPEED = 0.25;
+    public static final double HANG_SPEED_PER_COPY = 0.15;
 }

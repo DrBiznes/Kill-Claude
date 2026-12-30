@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -61,8 +62,8 @@ public final class Statuses {
         int own = switch (status) {
             case BLEED -> bleeds(target);
             case BURN -> BURNS.containsKey(target) || target.isOnFire() ? 1 : 0;
-            case COLD -> target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || target.getTicksFrozen() > 0 ? 1 : 0;
-            case MARK -> held(target, status) == null ? 0 : 1;
+            case COLD -> Math.max(chills(target), target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || target.getTicksFrozen() > 0 ? 1 : 0);
+            case MARK, SHOCK -> held(target, status) == null ? 0 : 1;
         };
         if (own > 0) return own;
         for (Predicate<LivingEntity> has : ALSO.getOrDefault(status, List.of())) if (has.test(target)) return 1;
@@ -222,8 +223,71 @@ public final class Statuses {
         applied(by, target, Status.COLD);
     }
 
+    // ---- Frost -------------------------------------------------------------------------------
+
+    /** Chills that freeze, how long one lasts, how long the freeze does, and how long nothing takes after it. */
+    public static final int CHILLS_TO_FREEZE = 5, CHILL_TICKS = 80, FREEZE_TICKS = 40, FREEZE_REST = 120;
+    /** Of their walking speed, for each chill. */
+    public static final double CHILL_SLOW = 0.15;
+
+    private static final class Frost {
+        int chills, until, frozenUntil = Integer.MIN_VALUE, restsUntil = Integer.MIN_VALUE;
+    }
+
+    private static final Map<LivingEntity, Frost> FROSTS = new WeakHashMap<>();
+    /** Who can be frozen solid. Everyone else is only slowed. Set at mod construction by whoever knows the enemies. */
+    private static volatile Predicate<LivingEntity> freezable = target -> true;
+
+    public static void freezable(Predicate<LivingEntity> who) {
+        freezable = who;
+    }
+
+    /** Chills on them now. A frozen enemy has all of them. */
+    public static int chills(LivingEntity target) {
+        Frost frost = FROSTS.get(target);
+        if (frost == null) return 0;
+        if (frozen(target)) return CHILLS_TO_FREEZE;
+        return frost.until >= now(target) ? frost.chills : 0;
+    }
+
+    public static boolean frozen(LivingEntity target) {
+        Frost frost = FROSTS.get(target);
+        return frost != null && frost.frozenUntil >= now(target);
+    }
+
+    /**
+     * Adds chills. Each slows; the fifth freezes them solid for a moment, after which nothing takes for a while.
+     *
+     * @return whether this froze them
+     */
+    public static boolean chill(@Nullable LivingEntity by, LivingEntity target, int times) {
+        if (!target.isAlive() || times <= 0) return false;
+        Frost frost = FROSTS.computeIfAbsent(target, t -> new Frost());
+        int now = now(target);
+        if (now <= frost.restsUntil) return false;
+        if (frost.until < now) frost.chills = 0;
+        boolean can = freezable.test(target);
+        frost.chills = Math.min(frost.chills + times, can ? CHILLS_TO_FREEZE : CHILLS_TO_FREEZE - 1);
+        frost.until = now + CHILL_TICKS;
+        slow(by, target, frost.chills * CHILL_SLOW, CHILL_TICKS);
+        if (frost.chills < CHILLS_TO_FREEZE) return false;
+        frost.chills = 0;
+        frost.frozenUntil = now + FREEZE_TICKS;
+        frost.restsUntil = now + FREEZE_TICKS + FREEZE_REST;
+        // Minecraft's own way to switch a mob off. One that was off already, a test's, stays off.
+        boolean thaw = target instanceof Mob mob && !mob.isNoAi();
+        if (thaw) ((Mob) target).setNoAi(true);
+        target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, FREEZE_TICKS, 9, false, false, true));
+        DelayedHits.later(FREEZE_TICKS, () -> {
+            if (thaw && !target.isRemoved()) ((Mob) target).setNoAi(false);
+        });
+        return true;
+    }
+
     /** On server stop. */
     public static void clear() {
+        FROSTS.clear();
         HELD.clear();
         BURNS.clear();
         BLEEDS.clear();

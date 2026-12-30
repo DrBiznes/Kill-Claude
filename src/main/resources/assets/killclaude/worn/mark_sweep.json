@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/mark_sweep",
+  "places": [
+    {"bone": "body", "at": [11, -9, 2]}
+  ]
+}

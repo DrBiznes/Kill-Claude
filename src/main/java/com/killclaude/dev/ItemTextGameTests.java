@@ -71,6 +71,38 @@ public final class ItemTextGameTests {
             item(w, pull.id + ".desc", com.killclaude.combat.loot.LootTuning.PULL * 100);
             copies(w, pull, com.killclaude.combat.loot.LootTuning.PULL * 100);
         }
+        // The first wave of items 2.0.
+        item(w, "overheat.desc", OVERHEAT_CHANCE * 100);
+        item(w, "overheat.more", OVERHEAT_PER_SECOND, OVERHEAT_SECONDS);
+        copies(w, Passive.OVERHEAT, OVERHEAT_CHANCE * 100);
+        item(w, "first_impression.desc", IMPRESSION_DAMAGE * 100, IMPRESSION_ABOVE * 100);
+        item(w, "first_impression.stack", IMPRESSION_DAMAGE * 100);
+        item(w, "static_charge.desc", STATIC_EVERY, SHOCK_TICKS / 20.0);
+        item(w, "static_charge.more", SHOCK_SHARE * 100, SHOCK_RANGE);
+        item(w, "static_charge.stack", SHOCK_TICKS_PER_COPY / 20.0);
+        item(w, "frost_byte.desc", FREEZE_CHANCE * 100, com.killclaude.combat.status.Statuses.CHILLS_TO_FREEZE);
+        item(w, "frost_byte.more", com.killclaude.combat.status.Statuses.CHILL_SLOW * 100, com.killclaude.combat.status.Statuses.CHILL_TICKS / 20.0,
+                com.killclaude.combat.status.Statuses.FREEZE_TICKS / 20.0);
+        copies(w, Passive.FROST_BYTE, FREEZE_CHANCE * 100);
+        item(w, "heap_space.desc", CACHE_MOST / 2);
+        item(w, "heap_space.more", CACHE_TICKS / 20.0);
+        item(w, "heap_space.stack", CACHE_MOST_PER_COPY / 2);
+        item(w, "checkpoint.desc", CHECKPOINT_HP / 2);
+        item(w, "checkpoint.stack", CHECKPOINT_HP / 2);
+        item(w, "mark_sweep.desc", COLLECTOR_HP / 2);
+        item(w, "mark_sweep.stack", COLLECTOR_HP / 2);
+        item(w, "payload.desc", PAYLOAD_REACH, PAYLOAD_DAMAGE * 100);
+        item(w, "payload.stack", PAYLOAD_DAMAGE * 100, PAYLOAD_REACH_MOST);
+        item(w, "jump_table.desc", JUMP_TABLE_DAMAGE);
+        item(w, "jump_table.more", JUMP_TABLE_RADIUS);
+        item(w, "jump_table.stack", JUMP_TABLE_DAMAGE);
+        item(w, "return_call.stack", 1);
+        item(w, "load_balancer.desc", BALANCER_JUMPS, BALANCER_GROWTH * 100);
+        item(w, "load_balancer.stack", BALANCER_JUMPS);
+        item(w, "exception_handler.desc", HANDLER_BELOW * 100, HANDLER_BOOST * 100);
+        item(w, "exception_handler.stack", HANDLER_BOOST_PER_COPY * 100);
+        item(w, "hang_time.desc", HANG_SPEED * 100);
+        item(w, "hang_time.stack", HANG_SPEED_PER_COPY * 100);
         item(w, "headroom.desc", HEADROOM_HP / 2);
         item(w, "headroom.stack", HEADROOM_HP / 2);
         item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);

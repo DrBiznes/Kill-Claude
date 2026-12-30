@@ -55,6 +55,7 @@ final class PassiveTriggers {
         api.registerTrigger(TriggerType.ON_RELOAD, ctx -> {
             if (ctx.owner() instanceof ServerPlayer player) ProcFeed.show(player, Passive.LAZY_LOADING);
         });
+        Wave.register();
         // A gun's own fire is fire.
         Statuses.also(Status.BURN, Signatures::isBurning);
     }
@@ -72,6 +73,7 @@ final class PassiveTriggers {
         if (s == null) return;
         DamageEvent hit = ctx.damage();
         LivingEntity target = ctx.other();
+        Wave.bigger(player, s, hit, target);
 
         int zeroShot = s.counts[Passive.ZERO_SHOT.ordinal()];
         if (zeroShot > 0 && hit.canCrit && target.getHealth() >= target.getMaxHealth()) {
@@ -149,13 +151,13 @@ final class PassiveTriggers {
         DelayedHits.later(2, () -> {
             if (!player.isAlive() || player.level() != level) return;
             double full = Math.min(1, damage / ItemTuning.BACKPROP_MAX);
-            ItemFx.shockwave(level, at, ItemTuning.BACKPROP_RADIUS, full);
+            ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), full);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * (float) full, 1.5f - 0.5f * (float) full);
-            Push.blast(level, at, ItemTuning.BACKPROP_RADIUS, LooseHits.BACKPROP * full, player);
-            for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.BACKPROP_RADIUS),
+            Push.blast(level, at, Wave.reach(player, ItemTuning.BACKPROP_RADIUS), LooseHits.BACKPROP * full, player);
+            for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(Wave.reach(player, ItemTuning.BACKPROP_RADIUS)),
                     e -> KitTargeting.isValidTarget(player, e))) {
                 Vec3 away = near.getBoundingBox().getCenter().subtract(at);
-                if (away.length() - near.getBbWidth() / 2 > ItemTuning.BACKPROP_RADIUS) continue;
+                if (away.length() - near.getBbWidth() / 2 > Wave.reach(player, ItemTuning.BACKPROP_RADIUS)) continue;
                 Combat.api().damage(Procs.hit(player, near, Passive.BACKPROP, DamageEvent.Kind.AREA, damage)
                         .knockback(near == target ? Vec3.ZERO : KitTargeting.away(target, near).scale(0.5).add(0, 0.2, 0)).proc(0.5, 1));
             }
@@ -174,12 +176,12 @@ final class PassiveTriggers {
             if (!player.isAlive() || player.level() != level) return;
             ProcFeed.show(player, Passive.CASCADING_FAILURE);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.3f + 0.4f * level.random.nextFloat());
-            ItemFx.shockwave(level, at, ItemTuning.CASCADE_RADIUS, damage / ItemTuning.CASCADE_MOST);
-            Push.blast(level, at, ItemTuning.CASCADE_RADIUS, LooseHits.CASCADE, player);
-            for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.CASCADE_RADIUS),
+            ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), damage / ItemTuning.CASCADE_MOST);
+            Push.blast(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), LooseHits.CASCADE, player);
+            for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(Wave.reach(player, ItemTuning.CASCADE_RADIUS)),
                     e -> KitTargeting.isValidTarget(player, e))) {
                 Vec3 away = near.getBoundingBox().getCenter().subtract(at);
-                if (away.length() - near.getBbWidth() / 2 > ItemTuning.CASCADE_RADIUS) continue;
+                if (away.length() - near.getBbWidth() / 2 > Wave.reach(player, ItemTuning.CASCADE_RADIUS)) continue;
                 Vec3 push = new Vec3(away.x, 0, away.z).normalize().scale(0.3).add(0, 0.15, 0);
                 Combat.api().damage(Procs.hit(player, near, Passive.CASCADING_FAILURE, DamageEvent.Kind.AREA, damage).knockback(push).noCrit().hitStop(0).proc(0.5, 1));
             }
@@ -340,18 +342,19 @@ final class PassiveTriggers {
             if (descent > 0) land(player, s.peakY - player.getY(), descent);
         }
         s.airborne = airborne;
+        Wave.tick(player, s);
     }
 
     private static void land(ServerPlayer player, double fall, int copies) {
         if (fall < ItemTuning.DESCENT_MIN_FALL) return;
         ProcFeed.show(player, Passive.GRADIENT_DESCENT);
         double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies);
-        for (LivingEntity target : KitTargeting.cylinder(player, ItemTuning.DESCENT_RADIUS, 1, 1.5)) {
+        for (LivingEntity target : KitTargeting.cylinder(player, Wave.reach(player, ItemTuning.DESCENT_RADIUS), 1, 1.5)) {
             Combat.api().damage(Procs.hit(player, target, Passive.GRADIENT_DESCENT, DamageEvent.Kind.AREA, damage)
                     .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));
         }
-        ItemFx.dust(player.serverLevel(), player.position(), ItemTuning.DESCENT_RADIUS, 1);
-        ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), ItemTuning.DESCENT_RADIUS,
+        ItemFx.dust(player.serverLevel(), player.position(), Wave.reach(player, ItemTuning.DESCENT_RADIUS), 1);
+        ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), Wave.reach(player, ItemTuning.DESCENT_RADIUS),
                 damage / (ItemTuning.DESCENT_MAX_FALL * ItemTuning.DESCENT_DAMAGE_PER_BLOCK));
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.5f, 1.4f);
     }

@@ -100,7 +100,22 @@ public enum Passive {
     FIREWALL_BRACELET("firewall_bracelet", Tier.UNCOMMON, Stacking.upTo(3), BuildTag.of(BuildTag.TANKY)),
     BACKOFF_ANKLET("backoff_anklet", Tier.UNCOMMON, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
     CIRCUIT_BREAKER("circuit_breaker", Tier.RARE, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.AREA)),
-    FAILOVER_NECKLACE("failover_necklace", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY));
+    FAILOVER_NECKLACE("failover_necklace", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY)),
+    // Items 2.0, the first wave (docs/COMBAT_AND_ITEMS.md §3f). Each fills a hole of the builds table; what they do is in Wave.
+    OVERHEAT("overheat", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.CHANCE, BuildTag.EFFECT, BuildTag.RAPID)),
+    FIRST_IMPRESSION("first_impression", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY)),
+    STATIC_CHARGE("static_charge", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.EFFECT, BuildTag.AREA)),
+    FROST_BYTE("frost_byte", Tier.COMMON, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.EFFECT, BuildTag.RAPID)),
+    HEAP_SPACE("heap_space", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
+    CHECKPOINT("checkpoint", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
+    UNIT_TEST("unit_test", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEALING)),
+    MARK_SWEEP("mark_sweep", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.EFFECT, BuildTag.HEALING)),
+    PAYLOAD("payload", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AREA)),
+    JUMP_TABLE("jump_table", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
+    RETURN_CALL("return_call", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.RAPID)),
+    LOAD_BALANCER("load_balancer", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.AREA)),
+    EXCEPTION_HANDLER("exception_handler", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
+    HANG_TIME("hang_time", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.RAPID));
 
     public final String id;
     public final Tier tier;
@@ -123,8 +138,8 @@ public enum Passive {
         return switch (this) {
             case CHAIN_OF_THOUGHT, BROADCAST_STORM -> Set.of(HitTag.LIGHTNING);
             case WEBHOOK, ORPHAN_PROCESS, AUTOCOMPLETE -> Set.of(HitTag.BOLT);
-            case BLAST_RADIUS, CASCADING_FAILURE, BACKPROP, CIRCUIT_BREAKER, GRADIENT_DESCENT -> Set.of(HitTag.EXPLOSION);
-            case WARM_BOOT_BAND, BURN_RATE -> Set.of(HitTag.FIRE);
+            case BLAST_RADIUS, CASCADING_FAILURE, BACKPROP, CIRCUIT_BREAKER, GRADIENT_DESCENT, JUMP_TABLE -> Set.of(HitTag.EXPLOSION);
+            case WARM_BOOT_BAND, BURN_RATE, OVERHEAT -> Set.of(HitTag.FIRE);
             case COLD_BOOT_BAND -> Set.of(HitTag.COLD);
             case MEMORY_LEAK, SEGFAULT -> Set.of(HitTag.BLEED);
             default -> Set.of();
@@ -175,6 +190,9 @@ public enum Passive {
             case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
             case FAN_OUT -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
             case BUG_REPORT -> Procs.leavesEffects(player);
+            case RETURN_CALL -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
+            case LOAD_BALANCER -> ItemServer.count(player, CHAIN_OF_THOUGHT) + ItemServer.count(player, BROADCAST_STORM) + ItemServer.count(player, STATIC_CHARGE) > 0;
+            case MARK_SWEEP -> ItemServer.count(player, MEMORY_LEAK) + ItemServer.count(player, SEGFAULT) > 0;
             // A second one opens nothing.
             case SWAP_SPACE, SITE_MAP -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
@@ -221,6 +239,12 @@ public enum Passive {
             case FAILOVER_NECKLACE -> {
                 if (n == 0) Defences.shield(player, 0);
             }
+            // Applied and removed as they are hurt and healed, leave and touch the ground, kill and wait.
+            // Off for now: the next tick sees whether it is on, and with how many copies (ItemServer.scan).
+            case EXCEPTION_HANDLER, HANG_TIME -> setBoost(player, 0, 0);
+            case HEAP_SPACE -> {
+                if (n == 0) Wave.cache(player, 0);
+            }
             // They look at the rest of the build, so Specials works them out again all the time.
             case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, SWAP_SPACE -> Specials.apply(player, this, n);
             default -> {}
@@ -231,6 +255,18 @@ public enum Passive {
         StatSheet sheet = Combat.api().stats(player);
         sheet.setModifier(source, Stat.DAMAGE, Op.ADD, strength(count) * ItemTuning.AIR_GAP_DAMAGE);
         sheet.setModifier(source, Stat.DAMAGE_REDUCTION, Op.ADD, ItemTuning.AIR_GAP_REDUCTION_STACKING.of(count) * ItemTuning.AIR_GAP_REDUCTION);
+    }
+
+    /** Exception Handler while they are low, Hang Time while they are in the air: so much damage and so much speed of hand, or none. */
+    void setBoost(ServerPlayer player, double damage, double speed) {
+        StatSheet sheet = Combat.api().stats(player);
+        if (damage > 0 || speed > 0) {
+            sheet.setModifier(source, Stat.DAMAGE, Op.ADD, damage);
+            sheet.setModifier(source, Stat.ATTACK_SPEED, Op.ADD, speed);
+        } else {
+            sheet.removeModifiers(source);
+        }
+        gun(player, "fire_rate", speed);
     }
 
     /** Hot Reload, for as long as it lasts. */

@@ -150,6 +150,7 @@ public final class ArtificeBridge {
             hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS).proc(GunTuning.procCoefficient(gun), 0);
         } else {
             hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) hit.tag(com.killclaude.combat.HitTag.EXPLOSION);
         }
         // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
         Combat.api().damage(hit);

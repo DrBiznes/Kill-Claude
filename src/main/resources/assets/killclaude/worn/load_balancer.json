@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/load_balancer",
+  "places": [
+    {"bone": "body", "at": [-10, -9, 2]}
+  ]
+}

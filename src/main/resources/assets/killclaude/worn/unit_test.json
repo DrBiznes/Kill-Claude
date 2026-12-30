@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/unit_test",
+  "places": [
+    {"bone": "right_leg", "at": [0, -2.5, 2.3], "turn": [0, 180, 0]}
+  ]
+}

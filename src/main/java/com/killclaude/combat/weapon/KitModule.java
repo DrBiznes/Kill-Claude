@@ -14,6 +14,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class KitModule {
     private KitModule() {}
 
+    /** Gives the air jumps back in mid-air, and tells their client, which counts its own. */
+    public static void refillAirJumps(ServerPlayer player) {
+        KitServer.refillAirJumps(player);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, com.killclaude.net.AirJumpRefillPayload.INSTANCE);
+    }
+
     public static void init(IEventBus modBus) {
         KitRegistry.init(modBus);
 

@@ -179,12 +179,22 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band a cuff on the outer side of the right shin, Cold Boot Band on the left: a whole ring ran into the other boot and everything on both legs. Positive Feedback on the right shin, Segfault on the left |
 | Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
+The first fourteen new passives of Items 2.0 (`art/items/worn/wave1.js`) take what was left, since the belt and shins are full:
+
+| Where | Item |
+|---|---|
+| Head | Static Charge, a Leyden jar on the left side. First Impression, a rosette, and Freeze Frame, a clapper board, on the right. Cache Hit, a chip on the back |
+| Arms and shoulders | Overheat, a red heat sink, and Payload, a shell, on the right. Exception Handler, a red pull handle, on the left |
+| Back | Checkpoint, a flag standing over the right shoulder. Callback's boomerang and Jump Table's sprung table, floating just behind |
+| Thighs | Unit Test, a test tube, behind the right |
+| Floating | Load Balancer, a balance on the left. Hang Time, a winged stopwatch, and Garbage Collector, a bin, on the right |
+
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.
 
-**The art** is being redone item by item, to read as real objects the way Risk of Rain 2's do. Ten have it so far (Headroom, Critical Path,
-Webhook, both Boot Bands, Chain of Thought, Blast Radius, Checksum Ring, Tail Call, Low Latency); the rest are the flat-colour models of
+**The art** is being redone item by item, to read as real objects the way Risk of Rain 2's do. Ten old ones have it so far (Headroom, Critical Path,
+Webhook, both Boot Bands, Chain of Thought, Blast Radius, Checksum Ring, Tail Call, Low Latency) and every new one; the rest are the flat-colour models of
 `art/items/worn_models.py` until their turn. The style: a silhouette of several cuboids, the object its icon shows, its own texture at 2 texels
 a player pixel with a lit and a shaded side, teal for what glows on the player's own tech, orange for fire, pale blue for cold.
 

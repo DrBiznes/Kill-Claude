@@ -75,7 +75,7 @@ public final class Kegs {
             } else if (KitTargeting.isValidTarget(by, target)) {
                 if (target instanceof KegTarget special) special.onKeg(at, by);
                 double falloff = 1 - (1 - KegTuning.EDGE) * away / r;
-                Combat.api().damage(DamageEvent.of(by, target, BURST, DamageEvent.Kind.AREA, KegTuning.DAMAGE * falloff).noCrit().proc(0, DamageEvent.MAX_PROC_DEPTH)
+                Combat.api().damage(DamageEvent.of(by, target, BURST, DamageEvent.Kind.AREA, KegTuning.DAMAGE * falloff).tag(com.killclaude.combat.HitTag.EXPLOSION).noCrit().proc(0, DamageEvent.MAX_PROC_DEPTH)
                         .knockback(out.scale(0.7).add(0, 0.45, 0)));
             }
         }

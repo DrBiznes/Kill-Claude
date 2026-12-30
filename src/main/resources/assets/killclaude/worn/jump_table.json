@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/jump_table",
+  "places": [
+    {"bone": "body", "at": [0, -7.75, 4], "turn": [0, 180, 0]}
+  ]
+}

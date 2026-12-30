@@ -11,8 +11,10 @@ public enum Status {
     BLEED(HitTag.BLEED),
     /** One fire: lit again it lasts longer and burns as hard as the hardest. */
     BURN(HitTag.FIRE),
-    /** Slowed or frozen. */
+    /** Chilled, and frozen solid at the fifth chill ({@link Statuses#chill}). */
     COLD(HitTag.COLD),
+    /** Passes a share of every hit it takes to the nearest other enemy. Who passes it on is whoever hits: {@code items/Procs}. */
+    SHOCK(HitTag.LIGHTNING),
     /** Marked: takes more from everyone. */
     MARK(null);
 

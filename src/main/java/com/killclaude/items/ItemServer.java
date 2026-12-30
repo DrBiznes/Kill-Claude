@@ -73,6 +73,13 @@ public final class ItemServer {
         int coldReadyAt = Integer.MIN_VALUE;
         int stormUntil = Integer.MIN_VALUE;
         int stormRestsUntil = Integer.MIN_VALUE;
+        // The first wave of items 2.0 (Wave): own hits counted for Static Charge, when Unit Test heals again, how long Cache Hit's
+        // hearts stay, and whether Exception Handler and Hang Time are on.
+        int staticHits;
+        int testReadyAt = Integer.MIN_VALUE;
+        int cacheTicks;
+        boolean low;
+        boolean hanging;
         /** Blast Radius: when its ring may be drawn again. */
         int blastRingAt = Integer.MIN_VALUE;
         final ArrayDeque<Hurt> recentHurt = new ArrayDeque<>();
@@ -171,6 +178,8 @@ public final class ItemServer {
             passive.apply(player, counts[k]);
             // Air Gap sets its own modifiers; make the next tick do it again with the new count.
             if (passive == Passive.AIR_GAP) s.airborne = false;
+            if (passive == Passive.EXCEPTION_HANDLER) s.low = false;
+            if (passive == Passive.HANG_TIME) s.hanging = false;
         }
         // The chance to save a round is an attribute on the player, so luck has to be worked into it again.
         if (force || counts[Passive.LUCKY_SEED.ordinal()] != s.counts[Passive.LUCKY_SEED.ordinal()] || counts[Passive.CHERRY_PICK.ordinal()] != s.counts[Passive.CHERRY_PICK.ordinal()]) Passive.RETRY.apply(player, counts[Passive.RETRY.ordinal()]);

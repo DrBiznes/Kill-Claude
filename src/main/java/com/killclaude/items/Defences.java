@@ -84,7 +84,7 @@ final class Defences {
         if (!player.isAlive() || player.isRemoved()) return;
         ServerLevel level = player.serverLevel();
         Vec3 at = player.position().add(0, 0.9, 0);
-        double r = ItemTuning.BREAKER_RADIUS;
+        double r = Wave.reach(player, ItemTuning.BREAKER_RADIUS);
         ring(player, r);
         KitFx.sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.4f, 1.8f);
         for (Entity shot : level.getEntities((Entity) null, new AABB(at, at).inflate(r), e -> e instanceof KcEnemyProjectile && e.isAlive())) {
@@ -131,7 +131,8 @@ final class Defences {
             most.addOrUpdateTransientModifier(new AttributeModifier(Passive.FAILOVER_NECKLACE.source, hp, AttributeModifier.Operation.ADD_VALUE));
             player.setAbsorptionAmount((float) hp);
         } else if (most.removeModifier(Passive.FAILOVER_NECKLACE.source)) {
-            player.setAbsorptionAmount(0);
+            // What Cache Hit gave stays.
+            player.setAbsorptionAmount((float) Math.min(player.getAbsorptionAmount(), most.getValue()));
         }
     }
 

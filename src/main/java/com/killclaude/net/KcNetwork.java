@@ -23,6 +23,8 @@ public final class KcNetwork {
     // Server-side hooks. OWNER: player-kit agent assigns both.
     public static volatile BiConsumer<ActionInputPayload, ServerPlayer> onActionInput = (payload, player) -> {};
     public static volatile BiConsumer<AirJumpPayload, ServerPlayer> onAirJump = (payload, player) -> {};
+    /** Client-side. OWNER: the player kit. */
+    public static volatile Runnable onAirJumpRefill = () -> {};
     /** OWNER: player-kit agent (movement upgrades). */
     public static volatile BiConsumer<MovePayload, ServerPlayer> onMove = (payload, player) -> {};
 
@@ -123,6 +125,7 @@ public final class KcNetwork {
         registrar.playToServer(AirJumpPayload.TYPE, AirJumpPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onAirJump.accept(payload, player);
         });
+        registrar.playToClient(AirJumpRefillPayload.TYPE, AirJumpRefillPayload.CODEC, (payload, ctx) -> onAirJumpRefill.run());
         registrar.playToServer(MovePayload.TYPE, MovePayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onMove.accept(payload, player);
         });
