@@ -1,7 +1,7 @@
 # The docs: what each one settles
 
 Start here if you are an agent picking up work. Read [ROADMAP.md](ROADMAP.md) for what is happening now, then only
-the docs your task touches.
+the docs your task touches. In a chat of your own, with no other threads: [dev/ONE_CHAT.md](dev/ONE_CHAT.md).
 
 ## Which doc wins
 
@@ -33,12 +33,13 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first, [sets/SAND_WORKS.md](sets/SAND_WORKS.md) for the second (paused) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
+| How one chat works alone: where it starts, where it works, how it hands over | [dev/ONE_CHAT.md](dev/ONE_CHAT.md) |
 | Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 | How an agent who isn't Claude works here, and asks for what it needs | [dev/OTHER_AGENTS.md](dev/OTHER_AGENTS.md) |
 | Combat branches and room sets that can be built as a job of their own | [layers/BRANCH_JOBS.md](layers/BRANCH_JOBS.md) |
 | The prompts james gives to agents from elsewhere | [dev/HANDOFF_PROMPTS.md](dev/HANDOFF_PROMPTS.md) |
-| The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
-| The brief of each thread in that round, ready to send | [dev/BRIEFS.md](dev/BRIEFS.md) |
+| The threads of the big round (chats in one Claude project), what each owned, who merged | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
+| The brief of each thread in that round. Still the fullest description of each job | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |

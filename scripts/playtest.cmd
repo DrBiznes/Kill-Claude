@@ -16,7 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create
 $ErrorActionPreference = 'Stop'
 
 # The branch that finished work is merged into. Change it here when that moves.
-$branch = 'claude/project-thread-d92x34'
+$branch = 'main'
 
 function Stop-Here([string]$why) {
     Write-Host ''

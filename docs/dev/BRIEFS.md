@@ -8,7 +8,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 > You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `AGENTS.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
 
-**The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
+**The trunk** is `main` (PR 16 is in it since 2026-12-29). Working alone, without the round's other threads: [ONE_CHAT.md](ONE_CHAT.md).
 
 **Some of these are paused to save usage:** [ROADMAP.md](../ROADMAP.md) §1 says which. That list wins over this table.
 

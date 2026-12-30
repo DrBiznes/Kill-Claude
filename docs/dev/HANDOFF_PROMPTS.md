@@ -11,7 +11,7 @@ The pages are still drafts where [NEW_WORLD](../layers/NEW_WORLD.md) §3 says so
 
 **Before the first one**
 
-- The pages have to be in the branch the prompt names. Today that is `claude/project-thread-d92x34` (PR 16). Once PR 16 is in `main`, write `main` instead, in all three.
+- The pages have to be in the branch the prompt names. That is `main`.
 - Antigravity needs access to the repository, and its machine has to reach the hosts in [CLOUD.md](CLOUD.md).
 - Give it a folder of its own, never `C:\hackerman\Kill-Claude`. For two worlds at once: a new worktree for each conversation, or the cloud, where each conversation has its own machine.
 - Its helpers use up the same allowance as the main chat. Say "use at most two helpers" if it runs low.
@@ -21,7 +21,7 @@ The pages are still drafts where [NEW_WORLD](../layers/NEW_WORLD.md) §3 says so
 ```
 You are building one part of Kill Claude, a co-op roguelite mod for Minecraft 1.21.1 (NeoForge, Java 21).
 Repository: https://github.com/DrBiznes/Kill-Claude
-Start from the branch claude/project-thread-d92x34. Open pull requests into it.
+Start from the branch main. Open pull requests into it.
 
 1. List the rule files you have loaded. If AGENTS.md is not among them, read it now.
 2. Read docs/dev/OTHER_AGENTS.md, then docs/layers/BRANCH_JOBS.md.
@@ -42,7 +42,7 @@ For another job, change the number and name in step 3 and the branch name.
 ```
 You are the lead agent for Cold Storage, a world in Kill Claude, a co-op roguelite mod for Minecraft 1.21.1
 (NeoForge, Java 21). Repository: https://github.com/DrBiznes/Kill-Claude
-Start from the branch claude/project-thread-d92x34. Open pull requests into it.
+Start from the branch main. Open pull requests into it.
 Another chat builds The Cache at the same time. Never touch its files or branches.
 
 FIRST, YOU ALONE
@@ -78,7 +78,7 @@ Models, enemies and final bosses come from Claude. Ask for them as OTHER_AGENTS 
 ```
 You are the lead agent for The Cache, a world in Kill Claude, a co-op roguelite mod for Minecraft 1.21.1
 (NeoForge, Java 21). Repository: https://github.com/DrBiznes/Kill-Claude
-Start from the branch claude/project-thread-d92x34. Open pull requests into it.
+Start from the branch main. Open pull requests into it.
 Another chat builds Cold Storage at the same time. Never touch its files or branches.
 
 FIRST, YOU ALONE
