@@ -23,7 +23,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
 - **Old Man Mythos and Sonnet 5 sit on the ground,** not in it.
-- **Just Expressions** comes with the game: a resource pack for eyes that blink and look. Nobody of ours has such eyes yet.
+- **The Claudes' eyes blink and look about.** Just Expressions, the resource pack that does it, comes with the game.
 
 ## 0.2.1
 **Weapons and items**

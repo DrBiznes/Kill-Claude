@@ -125,6 +125,25 @@ class Skin:
                 self.px(BODY, "back", x, y, (128, 130, 132))
         return self
 
+    def eyes(self):
+        """Eyes that blink and look, for the Just Expressions pack (docs/MOTION.md §4a). It draws an eye over the face from pixels in a
+        corner of the skin that is never shown: a socket, a pupil, a lid. Only a whole eye in its usual place gets one, so an eye that
+        has slid stays as it is. The face under it loses its ink, or it would show when the lid comes down."""
+        fx, fy, _, _ = HEAD["front"]
+        # Face column, the column beside it for the colour of the skin there, then the columns of socket and pupil up in the corner.
+        for x, beside, socket, pupil in ((2, 1, 28, 29), (5, 6, 31, 30)):
+            if any(self.im.getpixel((fx + x, fy + y))[:3] != INK for y in (3, 4)):
+                continue
+            for y in (3, 4):
+                skin = self.im.getpixel((fx + beside, fy + y))
+                self.im.putpixel((fx + x, fy + y), skin)
+                self.im.putpixel((socket, y + 3), skin), self.im.putpixel((pupil, y + 3), INK + (255,))
+            for u in (socket, pupil):
+                self.im.putpixel((u, 5), tuple(k * 23 // 25 for k in skin[:3]) + (255,))
+        return self
+
     def save(self, folder="claude"):
+        if self.name != "dummy":  # crosses for eyes, which stay still
+            self.eyes()
         os.makedirs(os.path.join(OUT, folder), exist_ok=True)
         self.im.save(os.path.join(OUT, folder, self.name + ".png"))
