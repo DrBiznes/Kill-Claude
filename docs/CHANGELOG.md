@@ -23,7 +23,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Heist is a Hookshot branch:** hook mail sacks off passing posts and throw them.
 - **The mail run:** a new puzzle in The Heist, over two gaps on the moving train.
 - **The Mail Hook is rebuilt:** fill its claw with a sack, a different way each round. Every attack can be seen coming.
-- **Last Call has a stockroom:** set kegs on brass plates with Tool Use to lift the bar's shutter.
+- **Last Call has a stockroom:** two kegs lift the bar's shutter, and one is locked away. Use Tool Use.
 - **The Player Piano** starts with both tunes, then takes two kegs, then hides under the shutter.
 - **Few-Shot** has a new set and new targets each round, a curtain between them, and its own western rag.
 - **The Express:** the striped buffer moves in every round. More enemies, sparks and bullets.
@@ -35,6 +35,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Each world has its own monument:** sand pies, a frozen fountain, paper banners, a water tower. The Terraces keeps the sundial.
 - **Seen from the side, the mouse is a pointer:** shots, swings, spells and the Hookshot go where it is.
 - **The Magic Lantern shows what to do:** each shadow has the colour of its plates, and nothing is a race.
+- **Tool Use:** what you carry goes over a one-block step by itself.
 
 ## 0.2.3
 **Saves and starting**
