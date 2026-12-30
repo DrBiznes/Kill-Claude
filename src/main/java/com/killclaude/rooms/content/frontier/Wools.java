@@ -180,7 +180,7 @@ final class Wools {
 
     /** Two short and one long, with steam. */
     private static void whistle(LiveSite live, int note) {
-        BlockPos stack = new BlockPos(Town.ENGINE_FRONT - 2, Frontier.YARD + 13, 0);
+        BlockPos stack = new BlockPos(Town.ENGINE_FRONT - 2, Town.DECK + 10, 0);
         Vec3 at = live.site.world(Vec3.atCenterOf(stack));
         live.sound(stack, SoundEvents.NOTE_BLOCK_FLUTE.value(), 10, note == 2 ? 1.26f : 1.5f);
         live.level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y, at.z, note == 2 ? 30 : 10, 0.3, 0.4, 0.3, 0.03);

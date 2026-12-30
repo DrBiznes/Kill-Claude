@@ -295,5 +295,9 @@ public final class Frontier {
         site.camera("gallery", 4, 67, 96, 42, 70, 88);
         site.camera("train", -40, 72, 16, -100, 68, 0);
         site.camera("town_from_west", -70, 90, 130, 10, 66, 90);
+        site.camera("train_wheels", -66, 69, 9, -74, 68, 0);
+        site.camera("train_nose", -36, 69, 7, -46, 69, 0);
+        site.camera("cacti", -17, 68, 179, -18, 65, 170);
+        site.camera("grok_cacti", 18, 68, 179, 18, 65, 170);
     }
 }

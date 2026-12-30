@@ -56,6 +56,48 @@ public final class FrontierLandGameTests {
         helper.succeed();
     }
 
+    /**
+     * The train rests on the ground (james, 2026-12-30): no rail lies under it, every wheel stands on the line's bed, the line
+     * has its rails everywhere else, and the cactus garden beside the stage stop stands on the land, not in it.
+     */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void theTrainRestsOnTheGround(GameTestHelper helper) {
+        Site site = Levels.get(Frontier.ID).join();
+        List<String> wrong = new ArrayList<>();
+        int yard = Frontier.YARD, wheels = 0;
+        for (int x = -182; x <= -34; x++) for (int z : new int[] {-1, 1}) {
+            boolean under = x >= Town.TRAIN_BACK && x <= Town.ENGINE_FRONT + 3;
+            BlockState there = site.volume.at(x, yard + 1, z);
+            if (under == there.is(Blocks.RAIL) && wrong.size() < 8) wrong.add((under ? "a rail under the train at " : "no rail at ") + x + ", " + z);
+            if (there.is(Blocks.POLISHED_BLACKSTONE_WALL)) {
+                wheels++;
+                if (!site.volume.at(x, yard, z).isSolid() && wrong.size() < 8) wrong.add("the wheel at " + x + ", " + z + " hangs in the air");
+                if (site.volume.at(x, yard + 2, z).isAir() && wrong.size() < 8) wrong.add("the wheel at " + x + ", " + z + " carries nothing");
+            }
+            if (under && site.volume.at(x, yard + 2, z).is(Blocks.POLISHED_BLACKSTONE_WALL) && wrong.size() < 8) wrong.add("a wheel a block up at " + x + ", " + z);
+        }
+        helper.assertTrue(wheels > 60, "only " + wheels + " wheels stand on the line");
+        // The baggage car's door, which is The Heist's: its sill is the car's floor, and the steps come up to it.
+        int door = Town.carEast(3) - Town.CAR + 1 + 4;
+        helper.assertTrue(site.volume.at(door, Town.DECK, 2).isSolid() && site.volume.at(door, Town.DECK, 3).isSolid(), "no floor and step at the baggage car's door");
+        helper.assertTrue(site.volume.at(door, Town.DECK + 4, 0).isSolid() && site.volume.at(door, Town.DECK + 1, 0).isAir(), "the baggage car is not where its door is");
+        // When the locomotive has gone to the table, the line it stood on is whole.
+        Site.Stage gone = site.stages.get("engine_gone");
+        for (int x = Town.ENGINE_FRONT - Town.ENGINE + 1; x <= Town.ENGINE_FRONT + 3; x++) {
+            BlockState rail = gone.blocks().get(new BlockPos(x, yard + 1, 1));
+            if ((rail == null || !rail.is(Blocks.RAIL)) && wrong.size() < 8) wrong.add("no rail where the locomotive stood at " + x);
+        }
+        for (int x = -24; x <= 24; x++) for (int z = 168; z <= 173; z++) for (int y = Frontier.FLOOR - 2; y <= Frontier.FLOOR + 6; y++) {
+            BlockState there = site.volume.at(x, y, z);
+            if (!there.is(Blocks.CACTUS) && !(there.getBlock() instanceof net.minecraft.world.level.block.SignBlock)) continue;
+            boolean buried = false;
+            for (Direction way : Direction.Plane.HORIZONTAL) buried |= site.volume.at(x + way.getStepX(), y, z + way.getStepZ()).isSolid();
+            if (buried) wrong.add(there.getBlock() + " in the ground at " + x + ", " + y + ", " + z);
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
     /** A horse can stand at every hitching post: a rail is there, and the ground beside it is free. */
     @GameTest(template = "empty", batch = "frontier")
     public static void everyPostHasARail(GameTestHelper helper) {

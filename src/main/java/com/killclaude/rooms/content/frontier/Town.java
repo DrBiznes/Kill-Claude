@@ -42,7 +42,10 @@ final class Town {
         railway(s, land);
         train(s);
         // For the last fight: the locomotive leaves the line, because it is the one on the turntable now. The tender and the cars stay.
-        site.stage("engine_gone", o -> o.clear(ENGINE_FRONT - ENGINE + 1, Y + 2, -3, ENGINE_FRONT + 3, Y + 12, 3));
+        site.stage("engine_gone", o -> {
+            o.clear(ENGINE_FRONT - ENGINE + 1, Y + 1, -3, ENGINE_FRONT + 3, DECK + 9, 3);
+            for (int x = ENGINE_FRONT - ENGINE + 1; x <= ENGINE_FRONT + 3; x++) for (int z : new int[] {-1, 1}) o.set(x, Y + 1, z, RAIL);
+        });
         mast(s);
         mine(s);
         tunnel(s, land);
@@ -147,15 +150,16 @@ final class Town {
 
     /** Two rails on sleepers along the middle of the bank. Only the straight has real rails: the bend is laid in iron and timber. */
     private static void railway(Sculpt s, Land land) {
-        BlockState rail = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST);
         for (int x = -182; x <= 26; x++) {
             boolean yard = x > -34;
             for (int z = -2; z <= 2; z++) {
                 if (!yard) s.set(x, Y, z, Math.floorMod(x, 2) == 0 && Math.abs(z) <= 2 ? Mix.of(Blocks.DARK_OAK_PLANKS) : Mesa.BALLAST);
                 else if (Math.floorMod(x, 2) == 0 && Math.hypot(x, z) > TABLE + 1) s.set(x, Y, z, Blocks.DARK_OAK_PLANKS);
             }
-            s.set(x, Y + 1, -1, rail);
-            s.set(x, Y + 1, 1, rail);
+            // No rails under the train: its wheels stand on the sleepers.
+            if (x >= TRAIN_BACK && x <= ENGINE_FRONT + 3) continue;
+            s.set(x, Y + 1, -1, RAIL);
+            s.set(x, Y + 1, 1, RAIL);
         }
         double[][] line = Frontier.RAILWAY;
         for (int i = 1; i + 1 < line.length; i++) {
@@ -183,6 +187,15 @@ final class Town {
         return ENGINE_FRONT - ENGINE - 1 - car * (CAR + 1);
     }
 
+    /** The last block of the caboose. */
+    static final int TRAIN_BACK = ENGINE_FRONT - ENGINE - 1 - (CARS - 1) * (CAR + 1) - CAR + 1;
+    /**
+     * The floor of every car and of the engine. The train rests on the ground (james, 2026-12-30): its wheels stand on the
+     * sleepers, where the rails would be, and the line has rails only where no train is.
+     */
+    public static final int DECK = Y + 2;
+    private static final BlockState RAIL = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST);
+
     /** A locomotive and eleven cars on the line into the station, with the middle of the train under the Eye. It is a street that is a train. */
     private static void train(Sculpt s) {
         engine(s);
@@ -191,48 +204,48 @@ final class Town {
         for (int car = 0; car < CARS; car++) {
             int x1 = carEast(car), x0 = x1 - CAR + 1;
             char kind = kinds.charAt(car);
-            for (int x = x0 + 1; x <= x1 - 1; x += 1) if ((x - x0) % 7 < 2) for (int z : new int[] {-1, 1}) s.set(x, Y + 2, z, Blocks.POLISHED_BLACKSTONE_WALL);
-            s.box(x0, Y + 3, -2, x1, Y + 3, 2, Blocks.DARK_OAK_PLANKS);
-            s.set(x1 + 1, Y + 3, 0, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X));
+            for (int x = x0 + 1; x <= x1 - 1; x += 1) if ((x - x0) % 7 < 2) for (int z : new int[] {-1, 1}) s.set(x, DECK - 1, z, Blocks.POLISHED_BLACKSTONE_WALL);
+            s.box(x0, DECK, -2, x1, DECK, 2, Blocks.DARK_OAK_PLANKS);
+            s.set(x1 + 1, DECK, 0, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X));
             if (kind == 'F') {
-                for (int x : new int[] {x0, x1}) for (int z : new int[] {-2, 2}) s.box(x, Y + 4, z, x, Y + 4, z, Blocks.SPRUCE_FENCE);
+                for (int x : new int[] {x0, x1}) for (int z : new int[] {-2, 2}) s.box(x, DECK + 1, z, x, DECK + 1, z, Blocks.SPRUCE_FENCE);
                 continue;
             }
             if (kind == 'T') {
-                s.box(x0, Y + 4, -2, x1, Y + 5, 2, Blocks.POLISHED_BLACKSTONE);
-                s.box(x0 + 1, Y + 5, -1, x1 - 1, Y + 5, 1, Blocks.COAL_BLOCK);
+                s.box(x0, DECK + 1, -2, x1, DECK + 2, 2, Blocks.POLISHED_BLACKSTONE);
+                s.box(x0 + 1, DECK + 2, -1, x1 - 1, DECK + 2, 1, Blocks.COAL_BLOCK);
                 continue;
             }
             Block wall = kind == 'K' ? Blocks.MANGROVE_PLANKS : kind == 'C' ? Blocks.SPRUCE_PLANKS : kind == 'M' ? Blocks.DARK_OAK_PLANKS : kind == 'B' ? Blocks.OAK_PLANKS : Blocks.STRIPPED_SPRUCE_WOOD;
-            s.box(x0, Y + 4, -2, x1, Y + 6, 2, wall);
-            s.clear(x0 + 1, Y + 4, -1, x1 - 1, Y + 6, 1);
-            s.box(x0, Y + 7, -2, x1, Y + 7, 2, Blocks.DARK_OAK_PLANKS);
-            for (int z : new int[] {-3, 3}) s.box(x0, Y + 7, z, x1, Y + 7, z, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
-            if (kind == 'C' || kind == 'K') for (int x = x0 + 1; x <= x1 - 1; x += 2) for (int z : new int[] {-2, 2}) s.set(x, Y + 5, z, Blocks.GLASS_PANE);
-            if (kind == 'K') s.box(x0 + 3, Y + 8, -1, x1 - 3, Y + 9, 1, Blocks.MANGROVE_PLANKS);
-            if (kind == 'B' || kind == 'X') s.box(x0 + 3, Y + 4, 2, x0 + 6, Y + 6, 2, kind == 'B' ? Blocks.SPRUCE_TRAPDOOR : Blocks.DARK_OAK_PLANKS);
+            s.box(x0, DECK + 1, -2, x1, DECK + 3, 2, wall);
+            s.clear(x0 + 1, DECK + 1, -1, x1 - 1, DECK + 3, 1);
+            s.box(x0, DECK + 4, -2, x1, DECK + 4, 2, Blocks.DARK_OAK_PLANKS);
+            for (int z : new int[] {-3, 3}) s.box(x0, DECK + 4, z, x1, DECK + 4, z, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
+            if (kind == 'C' || kind == 'K') for (int x = x0 + 1; x <= x1 - 1; x += 2) for (int z : new int[] {-2, 2}) s.set(x, DECK + 2, z, Blocks.GLASS_PANE);
+            if (kind == 'K') s.box(x0 + 3, DECK + 5, -1, x1 - 3, DECK + 6, 1, Blocks.MANGROVE_PLANKS);
+            if (kind == 'B' || kind == 'X') s.box(x0 + 3, DECK + 1, 2, x0 + 6, DECK + 3, 2, kind == 'B' ? Blocks.SPRUCE_TRAPDOOR : Blocks.DARK_OAK_PLANKS);
             // Ends you can walk through, car to car.
-            for (int x : new int[] {x0, x1}) s.clear(x, Y + 4, 0, x, Y + 5, 0);
+            for (int x : new int[] {x0, x1}) s.clear(x, DECK + 1, 0, x, DECK + 2, 0);
         }
     }
 
     private static void engine(Sculpt s) {
         int front = ENGINE_FRONT, back = front - ENGINE + 1;
-        for (int x = back + 1; x <= front - 1; x++) if ((front - x) % 4 < 2) for (int z : new int[] {-1, 1}) s.set(x, Y + 2, z, Blocks.POLISHED_BLACKSTONE_WALL);
-        s.box(back, Y + 3, -2, front, Y + 3, 2, Blocks.POLISHED_BLACKSTONE);
-        s.fill(Sdf.capsule(new Vec3(back + 5, Y + 6, 0.5), new Vec3(front - 0.5, Y + 6, 0.5), 2.3), Mix.of(Blocks.BLACK_CONCRETE));
-        s.box(front - 2, Y + 8, 0, front - 2, Y + 11, 0, Blocks.POLISHED_BLACKSTONE_WALL);
-        s.box(front - 3, Y + 12, -1, front - 1, Y + 12, 1, Blocks.POLISHED_BLACKSTONE);
-        s.set(front - 6, Y + 9, 0, Blocks.GOLD_BLOCK);
+        for (int x = back + 1; x <= front - 1; x++) if ((front - x) % 4 < 2) for (int z : new int[] {-1, 1}) s.set(x, DECK - 1, z, Blocks.POLISHED_BLACKSTONE_WALL);
+        s.box(back, DECK, -2, front, DECK, 2, Blocks.POLISHED_BLACKSTONE);
+        s.fill(Sdf.capsule(new Vec3(back + 5, DECK + 3, 0.5), new Vec3(front - 0.5, DECK + 3, 0.5), 2.3), Mix.of(Blocks.BLACK_CONCRETE));
+        s.box(front - 2, DECK + 5, 0, front - 2, DECK + 8, 0, Blocks.POLISHED_BLACKSTONE_WALL);
+        s.box(front - 3, DECK + 9, -1, front - 1, DECK + 9, 1, Blocks.POLISHED_BLACKSTONE);
+        s.set(front - 6, DECK + 6, 0, Blocks.GOLD_BLOCK);
         // The cab.
-        s.box(back, Y + 4, -2, back + 4, Y + 8, 2, Blocks.MANGROVE_PLANKS);
-        s.clear(back + 1, Y + 4, -1, back + 3, Y + 7, 1);
-        s.clear(back, Y + 4, 0, back, Y + 6, 0);
-        for (int z : new int[] {-2, 2}) s.box(back + 1, Y + 6, z, back + 3, Y + 6, z, Blocks.AIR);
-        s.box(back - 1, Y + 9, -3, back + 5, Y + 9, 3, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
+        s.box(back, DECK + 1, -2, back + 4, DECK + 5, 2, Blocks.MANGROVE_PLANKS);
+        s.clear(back + 1, DECK + 1, -1, back + 3, DECK + 4, 1);
+        s.clear(back, DECK + 1, 0, back, DECK + 3, 0);
+        for (int z : new int[] {-2, 2}) s.box(back + 1, DECK + 3, z, back + 3, DECK + 3, z, Blocks.AIR);
+        s.box(back - 1, DECK + 6, -3, back + 5, DECK + 6, 3, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
         // The plough on its nose, and a lamp.
-        for (int k = 0; k < 3; k++) s.box(front + 1 + k, Y + 2, -2 + k, front + 1 + k, Y + 3 - k / 2, 2 - k, Blocks.IRON_BARS);
-        s.set(front, Y + 6, 0, Blocks.SEA_LANTERN);
+        for (int k = 0; k < 3; k++) s.box(front + 1 + k, DECK - 1, -2 + k, front + 1 + k, DECK - k / 2, 2 - k, Blocks.IRON_BARS);
+        s.set(front, DECK + 3, 0, Blocks.SEA_LANTERN);
     }
 
     // ---- Doors in the Rim ------------------------------------------------------------------------
