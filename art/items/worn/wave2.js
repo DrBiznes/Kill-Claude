@@ -9,14 +9,17 @@
 
     const items = {};
 
-    // The last cartridge of the magazine, gold, hung from a few links.
+    // The last cartridge, ready on the thigh: a strap round the leg with three of them on its outer side.
     items.last_token = [
-        box([-0.25, 2, -0.75], [0.25, 3, -0.25], 'G'),
-        box([-0.75, 2.75, -0.75], [0.75, 3.25, -0.25], 'g'),
-        box([-0.75, -2, -1.5], [0.75, 0.75, 0], 'y', {art: {north: ['...', '.Y.', '.Y.', 'ooo', '.Y.']}}),
-        box([-1, -2.5, -1.75], [1, -2, 0.25], 'o'),
-        box([-0.5, 0.75, -1.25], [0.5, 1.5, -0.25], 'Y', glow),
-        box([-0.25, 1.5, -1], [0.25, 2, -0.5], 'o'),
+        box([-2.5, -0.5, -2.5], [2.5, 0.5, -2.05], 'b'),
+        box([-2.5, -0.5, 2.05], [2.5, 0.5, 2.5], 'b'),
+        box([-2.5, -0.5, -2.05], [-2.05, 0.5, 2.05], 'b'),
+        box([2.05, -0.5, -2.05], [2.5, 0.5, 2.05], 'b'),
+        ...[-1.4, 0, 1.4].flatMap((z, i) => [
+            box([2.5, -1.5, z - 0.6], [3.5, 1.25, z + 0.6], 'y', i === 1 ? glow : {}),
+            box([2.6, 1.25, z - 0.4], [3.4, 2.25, z + 0.4], 'Y', glow),
+            box([2.4, -2, z - 0.65], [3.6, -1.5, z + 0.65], 'o'),
+        ]),
     ];
 
     // A spiral into itself, violet outside and teal at the heart.
@@ -43,6 +46,7 @@
         box([-0.25, -1.9, -1.6], [0.25, 1.9, -1.4], 'm'),
         box([-0.6, -0.6, -2], [0.6, 0.6, -1.2], 'G'),
         box([-0.5, -0.5, -1.25], [0.5, 0.5, 0], 'g'),
+        box([-2.25, -1.5, -0.5], [2.25, 1.5, 0], 's'),
     ];
 
     // The arc a blade leaves: a crescent of steel, thick in the middle and thin at its ends, with a teal edge.
@@ -93,6 +97,7 @@
         box([-0.25, 0, -1.25], [0.25, 0.5, -1], 'k'),
         box([-0.5, -2.75, -0.75], [0.5, -1.75, -0.25], 'g'),
         box([-1, -3.25, -1], [1, -2.75, 0], 's'),
+        box([-2.25, -1, 0], [2.25, 1.5, 0.5], 's'),
     ];
 
     // A parcel, taped up in teal.
@@ -105,19 +110,23 @@
         box([0, 1.6, -1.5], [1, 2.1, -1], 't', {glow: true, ...turned('z', -22.5)}),
     ];
 
-    // Legendary: a great jagged crystal of ice, a crack of light through it.
-    const spike = (from, to, mat, more) => box(from, to, mat, more);
+    // Legendary: a crown of jagged ice all round the head, tallest over the brow, the outer points leaning out.
+    const shard = (x, z, h, mat, w = 1.25, lean = 0) => [
+        box([x - w / 2, 1, z - w / 2], [x + w / 2, 1 + h * 0.6, z + w / 2], mat, {glow: true, ...(lean ? turned('z', lean, [x, 1, z]) : {})}),
+        box([x - w / 4, 1 + h * 0.6, z - w / 4], [x + w / 4, 1 + h, z + w / 4], 'w', {glow: true, ...(lean ? turned('z', lean, [x, 1, z]) : {})}),
+    ];
     items.deep_freeze = [
-        spike([-1.5, -3.5, -1.25], [1.5, 2.5, 1.25], 'C', {glow: true, art: {sides: ['', '..w', '..w', '.w.', '.w.', 'w..', '.w.', '.w.', '..w', '..w', '.w.']}}),
-        spike([-0.9, 2.5, -0.75], [0.9, 4.25, 0.75], 'C', glow),
-        spike([-0.6, 3.75, -0.6], [0.6, 4.95, 0.6], 'w', {glow: true, ...turned('z', 45)}),
-        spike([-0.9, -5, -0.75], [0.9, -3.5, 0.75], 'c', glow),
-        spike([1.1, -2.25, -0.9], [2.6, 2, 0.6], 'c', {glow: true, ...turned('z', -22.5)}),
-        spike([1.9, 1.75, -0.5], [2.9, 2.75, 0.5], 'C', {glow: true, ...turned('z', -45)}),
-        spike([-2.6, -2.75, -0.6], [-1.1, 1, 0.9], 'c', {glow: true, ...turned('z', 22.5)}),
-        spike([-2.9, 0.75, -0.3], [-1.9, 1.75, 0.7], 'w', {glow: true, ...turned('z', 45)}),
-        spike([-0.25, -1.5, -1.5], [0.25, 1.5, -1.25], 'w', {glow: true, ...turned('z', -22.5)}),
-        spike([-0.25, -2.5, -1.5], [0.25, -0.75, -1.25], 'w', {glow: true, ...turned('z', 22.5)}),
+        box([-4.75, 0, -4.75], [4.75, 1.25, -4.1], 'c', glow),
+        box([-4.75, 0, 4.1], [4.75, 1.25, 4.75], 'c', glow),
+        box([-4.75, 0, -4.1], [-4.1, 1.25, 4.1], 'c', glow),
+        box([4.1, 0, -4.1], [4.75, 1.25, 4.1], 'c', glow),
+        ...shard(0, -4.4, 5.5, 'C', 1.75),
+        ...shard(-2.25, -4.4, 2.5, 'c'), ...shard(2.25, -4.4, 2.5, 'c'),
+        ...shard(-4.4, -4.4, 4.5, 'C', 1.5, 22.5), ...shard(4.4, -4.4, 4.5, 'C', 1.5, -22.5),
+        ...shard(-4.4, 0, 3, 'c', 1.25, 22.5), ...shard(4.4, 0, 3, 'c', 1.25, -22.5),
+        ...shard(-4.4, 4.4, 3.5, 'C', 1.25, 22.5), ...shard(4.4, 4.4, 3.5, 'C', 1.25, -22.5),
+        ...shard(0, 4.4, 3, 'c'),
+        box([-0.5, 0.1, -5.25], [0.5, 1.1, -4.75], 't', {glow: true, ...turned('z', 45, [0, 0.6, -5])}),
     ];
 
     // Legendary: a great coil on its foot, a lit ball on top and arcs thrown from it.
@@ -134,18 +143,16 @@
         arc(1.5, 3, 0.75, 1.25, -45),
     ];
 
-    // Legendary: a heavy gold plumb weight falling point first, its tip white hot, with fins and the air streaming off it.
+    // Legendary: a comet weight on the outside of each boot, point down and white hot, finned, the air streaming up off it.
     items.terminal_velocity = [
-        box([-0.5, 3.25, -0.5], [0.5, 4.25, 0.5], 'G'),
-        box([-1.25, 2.25, -1.25], [1.25, 3.25, 1.25], 'o'),
-        box([-2, -1.25, -2], [2, 2.25, 2], 'y', {glow: true, art: {sides: ['.Y......', '.Y......', '.Y......', '........', 'oooooooo', '.Y......', '.Y......']}}),
-        box([-1.5, -2.5, -1.5], [1.5, -1.25, 1.5], 'a', {glow: true}),
-        box([-1, -3.5, -1], [1, -2.5, 1], 'A', {glow: true}),
-        box([-0.5, -4.5, -0.5], [0.5, -3.5, 0.5], 'Y', {glow: true}),
-        box([-0.25, -5.25, -0.25], [0.25, -4.5, 0.25], 'w', glow),
-        ...[-1, 1].map(s => box([s * 2.6 - 0.6, -0.25, -0.25], [s * 2.6 + 0.6, 2.75, 0.25], 'r', {glow: true, ...turned('z', -s * 22.5)})),
-        ...[[-2.75, 2.5, 5.75], [2.25, 3.25, 6.25], [-1.5, 3.75, 5.5]].map(([x, y0, y1]) =>
-            box([x, y0, -0.25], [x + 0.5, y1, 0.25], 'A', {glow: true, flat: true, art: {all: bands('AaA')}})),
+        box([-0.5, 2.25, -1], [0.5, 2.75, -0.25], 'G'),
+        box([-1.25, -0.5, -1.75], [1.25, 2.25, 0], 'y', {glow: true, art: {north: ['.Y...', '.Y...', '.....', 'ooooo', '.Y...']}}),
+        box([-0.85, -1.5, -1.5], [0.85, -0.5, -0.1], 'a', glow),
+        box([-0.5, -2.25, -1.25], [0.5, -1.5, -0.35], 'Y', glow),
+        box([-0.25, -2.75, -1], [0.25, -2.25, -0.5], 'w', glow),
+        ...[-1, 1].map(n => box([n * 1.6 - 0.4, 0.75, -1], [n * 1.6 + 0.4, 3.25, -0.5], 'r', {glow: true, ...turned('z', -n * 22.5)})),
+        box([-1, 3, -0.75], [-0.5, 4.5, -0.25], 'A', {glow: true, flat: true}),
+        box([0.5, 3.25, -0.75], [1, 5, -0.25], 'A', {glow: true, flat: true}),
     ];
 
     // Legendary: one arrow, and beside it its ghost, a frame of the same shape.

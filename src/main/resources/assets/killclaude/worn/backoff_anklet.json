@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/backoff_anklet",
   "places": [
-    {"bone": "left_leg", "at": [0, -6.2, 0]}
+    {"bone": "left_leg", "at": [0, -6, 0], "scale": [1, 0.6, 1]}
   ]
 }

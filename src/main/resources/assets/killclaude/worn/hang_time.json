@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/hang_time",
   "places": [
-    {"bone": "body", "at": [11, 0, 3]}
+    {"bone": "left_arm", "at": [-4, -7, -2], "turn": [0, 90, 0]}
   ]
 }

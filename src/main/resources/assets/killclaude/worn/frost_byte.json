@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/frost_byte",
   "places": [
-    {"bone": "head", "at": [4.8, 6.5, 3.0], "turn": [0, -90, 0], "scale": [0.75, 0.75, 0.75]}
+    {"bone": "head", "at": [1.5, 2.5, 5], "turn": [0, 180, 0]}
   ]
 }

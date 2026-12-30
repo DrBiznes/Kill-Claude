@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/checkpoint",
   "places": [
-    {"bone": "body", "at": [4.5, -0.75, 2.6], "turn": [0, 180, 0]}
+    {"bone": "body", "at": [-3, -7, 3], "turn": [0, 180, 0]}
   ]
 }

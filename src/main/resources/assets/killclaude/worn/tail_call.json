@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/tail_call",
   "places": [
-    {"bone": "body", "at": [0, -10.5, 3.1], "turn": [0, 180, 0]}
+    {"bone": "body", "at": [0, -12, 4.5], "turn": [0, 180, 0]}
   ]
 }

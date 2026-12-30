@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/root_access",
   "places": [
-    {"bone": "right_arm", "at": [5.3, 1.5, 0], "turn": [0, -90, 0]}
+    {"bone": "left_leg", "at": [-2, 0, -3]}
   ]
 }

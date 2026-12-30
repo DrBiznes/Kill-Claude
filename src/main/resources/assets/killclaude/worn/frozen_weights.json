@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/frozen_weights",
   "places": [
-    {"bone": "body", "at": [0, -8.6, 2]}
+    {"bone": "body", "at": [4, -9, 5], "turn": [0, 180, 0]}
   ]
 }

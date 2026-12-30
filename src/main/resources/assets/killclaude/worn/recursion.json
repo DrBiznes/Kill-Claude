@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/recursion",
   "places": [
-    {"bone": "body", "at": [-6, -3, 6], "turn": [0, 180, 0]}
+    {"bone": "head", "at": [5, 4, -1.5], "turn": [0, -90, 0], "scale": [0.75, 0.75, 0.75]}
   ]
 }

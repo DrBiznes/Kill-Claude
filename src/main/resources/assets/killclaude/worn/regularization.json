@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/regularization",
   "places": [
-    {"bone": "body", "at": [3.4, -9.4, -1.6]}
+    {"bone": "body", "at": [-1.5, -6, -3]}
   ]
 }

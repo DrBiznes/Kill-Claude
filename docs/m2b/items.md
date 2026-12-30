@@ -166,36 +166,42 @@ Every passive you carry shows on your player model, as in Risk of Rain 2 (**Deci
 in third person and in the inventory screen, your friends all the time. Weapons, spells, tools and healing don't show. Which spot an item
 gets is Claude's call. Built 2026-12-27, awaiting playtest.
 
-| Where | Item |
-|---|---|
-| Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Critical Path: a red lens over the left. Fan-Out: three rockets spread behind it |
-| Beside the head | Attention Head, floating on the right; Cascading Failure, a warning sign floating on the left. Chain of Thought, three thoughts rising behind. Lucky Seed, a clover behind the right ear; Bug Report, a beetle on the back of the head. Rounding Ring in the left ear, Cherry-Pick over it. Broadcast Storm, a coil floating by the left hip |
-| Shoulders | Air Gap right, Autocomplete left |
-| Arms | Retry right with the Turbo Button on the front under it, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, Blast Radius as a round bomb, High Confidence as a small gauge, Burn Rate as two exhausts on the lower back, Orphan Process as three bolts floating behind, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
-| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
-| Hips | Backport, Rollback |
-| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left. Shortcut on the outside of the left, under Lazy Loading |
-| Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band a cuff on the outer side of the right shin, Cold Boot Band on the left: a whole ring ran into the other boot and everything on both legs. Positive Feedback on the right shin, Segfault on the left |
-| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
+**Spread over the whole body** (james: too many sat on the back and torso). The body is cut into zones, each with a budget, so that
+any dozen items decorate the player from head to foot. A new item goes where there is room under budget, worn if it can be and
+floating only if it can't: no zone holds more than about 8, the floating spots together no more than about 12. An item with two
+places (both boots, both knees) is counted once.
 
-The first fourteen new passives of Items 2.0 (`art/items/worn/wave1.js`) take what was left, since the belt and shins are full:
+| Zone | Budget | Before the pass | Now | What is there now |
+|---|---|---|---|---|
+| Head, top | 4 | 5 | 3 | Attention Head, Deep Freeze, Headroom |
+| Head, face | 5 | 1 | 2 | Critical Path, Zero-Shot |
+| Head, left | 6 | 3 | 4 | Cherry-Pick, Rounding Ring, Static Charge, Thermal Throttle |
+| Head, right | 6 | 1 | 3 | First Impression, Lucky Seed, Recursion |
+| Head, back | 6 | 2 | 4 | Bug Report, Chain of Thought, Frost Byte, Heap Space |
+| Neck and collar | 3 | 1 | 1 | Failover Necklace |
+| Chest | 6 | 3 | 3 | Blast Radius, Grace Period, Heartbeat Pendant |
+| Belly and belt | 8 | 7 | 8 | Fine-Tune, High Confidence, Hot Reload, Overfitting, Regularization, Site Map, Swap Space, Token Limit |
+| Back, upper | 4 | 1 | 2 | Checkpoint, Warm Cache |
+| Back, lower | 6 | 6 | 4 | Burn Rate, Frozen Weights, Return Call, Tail Call |
+| Right shoulder, top | 4 | 4 | 4 | Air Gap, Load Balancer, Package Manager, Pretraining |
+| Right upper arm | 4 | 3 | 4 | Follow-Through, Overheat, Payload, Retry |
+| Right forearm and hand | 6 | 3 | 3 | Firewall Bracelet, Rate Limit Bracelet, Turbo Button |
+| Right thigh | 7 | 6 | 3 | Mark and Sweep, Quick Draw, Stack Trace |
+| Right shin | 7 | 3 | 7 | Bounce Buffer, Bullet Points, Close Reading, Flush, Positive Feedback, Terminal Velocity, Warm Boot Band |
+| Right foot | 4 | 2 | 3 | Gradient Descent, Low Latency, Skip Connection |
+| Floating over the right shoulder | 2 | 5 | 1 | Double Dispatch |
+| Floating beside the right hip | 2 | 2 | 1 | Backport |
+| Left shoulder, top | 4 | 3 | 2 | Autocomplete, Power Surge |
+| Left upper arm | 4 | 2 | 2 | Circuit Breaker, Exception Handler |
+| Left forearm and hand | 6 | 2 | 3 | Backprop, Checksum Ring, Hang Time |
+| Left thigh | 7 | 4 | 7 | Drop Table, Last Token, Lazy Loading, Memory Leak, Root Access, Unit Test, Webhook |
+| Left shin | 7 | 4 | 7 | Backoff Anklet, Cold Boot Band, Jump Table, Segfault, Shortcut, Spell Check, Under Load |
+| Left foot | 4 | 0 | 0 |  |
+| Floating over the left shoulder | 2 | 6 | 0 |  |
+| Floating beside the left hip | 2 | 2 | 2 | Broadcast Storm, Rollback |
+| Floating behind | 4 | 5 | 3 | Cascading Failure, Fan-Out, Orphan Process |
 
-| Where | Item |
-|---|---|
-| Head | Static Charge, a Leyden jar on the left side. First Impression, a rosette, and Freeze Frame, a clapper board, on the right. Cache Hit, a chip on the back |
-| Arms and shoulders | Overheat, a red heat sink, and Payload, a shell, on the right. Exception Handler, a red pull handle, on the left |
-| Back | Checkpoint, a flag standing over the right shoulder. Callback's boomerang and Jump Table's sprung table, floating just behind |
-| Thighs | Unit Test, a test tube, behind the right |
-| Floating | Load Balancer, a balance on the left. Hang Time, a winged stopwatch, and Garbage Collector, a bin, on the right |
-
-The twelve of the second wave (`art/items/worn/wave2.js`) use nothing on the head, which is full:
-
-| Where | Item |
-|---|---|
-| Arms and shoulders | Follow Through, a blade's arc, and Root Access, a gold key with a # for its bit, off the right shoulder. Under Load, a pressure gauge in the red, off the left. Last Token, a gold cartridge, on the front of the right forearm. Flush, a red valve wheel, on the back of the left |
-| Floating behind | Double Dispatch, an arrow over its ghost, straight behind. Recursion, a violet spiral, to the left of it. Thermal Throttle, a dial thermometer, to the right. Package Manager, a taped parcel, low on the right |
-| Floating, Legendary | Deep Freeze, a jagged ice crystal, behind on the right. Power Surge, a coil throwing arcs, behind on the left. Terminal Velocity, a gold plumb weight with a white-hot tip, low behind on the left |
+Behind the back, only old items float. A ring, cap or strap goes round a limb and only slides along it.
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.

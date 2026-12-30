@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/bounce_buffer",
   "places": [
-    {"bone": "right_leg", "at": [0, -6, -2.3], "scale": [0.83, 0.83, 1], "armor": {"slot": "legs", "at": [0, -6, -2.9]}},
-    {"bone": "left_leg", "at": [0, -6, -2.3], "scale": [0.83, 0.83, 1], "armor": {"slot": "legs", "at": [0, -6, -2.9]}}
+    {"bone": "right_leg", "at": [0, -8.5, 0], "scale": [1, 0.75, 1]},
+    {"bone": "left_leg", "at": [0, -8.5, 0], "scale": [1, 0.75, 1]}
   ]
 }

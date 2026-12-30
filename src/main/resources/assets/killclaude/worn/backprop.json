@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/backprop",
   "places": [
-    {"bone": "left_arm", "at": [-1, -2.6, 0], "turn": [0, 90, 0]}
+    {"bone": "left_arm", "at": [-1, -6.5, 0], "turn": [0, 90, 0]}
   ]
 }

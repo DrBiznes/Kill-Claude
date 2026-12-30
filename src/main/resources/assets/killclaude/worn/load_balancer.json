@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/load_balancer",
   "places": [
-    {"bone": "body", "at": [-10, -9, 2]}
+    {"bone": "right_arm", "at": [3, 6, 3], "scale": [0.75, 0.75, 0.75]}
   ]
 }

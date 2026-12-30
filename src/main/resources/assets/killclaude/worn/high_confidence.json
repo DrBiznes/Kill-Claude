@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/high_confidence",
   "places": [
-    {"bone": "body", "at": [2.4, -7.6, -2]}
+    {"bone": "body", "at": [0, -9.5, -3]}
   ]
 }
