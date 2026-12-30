@@ -198,7 +198,7 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 
 - **"Extra Tokens" is now Headroom.** Tokens are the currency, so the old name would read as money.
 - **Backprop goes off on any hit,** not on the next spell, so it suits every weapon.
-- **Items may set each other off** (COMBAT §3a), as in Risk of Rain 2, up to three steps deep and never themselves. Before, nothing an item did could start another.
+- **Items may set each other off** (COMBAT §3a), as in Risk of Rain 2, up to three steps deep and each only once in a chain. How a hit travels through all of them: COMBAT §3e.
 - **What is locked** is in [../UNLOCKS.md](../UNLOCKS.md) §2.
 - **Coins pay the whole party in full**, rather than splitting or going to the first one there.
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for

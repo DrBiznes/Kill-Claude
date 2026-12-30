@@ -38,7 +38,7 @@ final class BroadcastStorm {
         double damage = ItemTuning.STORM_DAMAGE * Passive.BROADCAST_STORM.strength(copies);
         near.stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(most).toList().forEach(enemy -> {
             Procs.lightningFrom(player.serverLevel(), from, enemy.getBoundingBox().getCenter());
-            Combat.api().damage(DamageEvent.of(player, enemy, Passive.BROADCAST_STORM.source, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(ItemTuning.STORM_PROC, 1));
+            Combat.api().damage(Procs.hit(player, enemy, Passive.BROADCAST_STORM, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(ItemTuning.STORM_PROC, 1));
         });
     }
 }

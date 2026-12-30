@@ -147,7 +147,7 @@ public final class ArtificeBridge {
                         bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount() * (bullet ? GunPower.of(gun) : 1))
                 .direct(direct).weapon(gun);
         if (bullet) {
-            hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS);
+            hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS).proc(GunTuning.procCoefficient(gun), 0);
         } else {
             hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
         }

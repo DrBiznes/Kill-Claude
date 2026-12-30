@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The {@link CombatApi} implementation. Server thread only. {@link #damage} is re-entrant: it keeps
  * no state between stages except the event itself, so a trigger handler may submit further hits
- * (with {@code procDepth + 1}); triggers stop firing past {@link DamageEvent#MAX_PROC_DEPTH}.
+ * (with {@link DamageEvent#after}); nothing reacts to a hit past {@link DamageEvent#MAX_PROC_DEPTH}.
  */
 public final class CombatCore implements CombatApi {
     private static final TriggerHandler[] NO_HANDLERS = new TriggerHandler[0];
@@ -67,10 +67,13 @@ public final class CombatCore implements CombatApi {
         }
         LivingEntity attacker = event.attacker;
 
-        // 1. Attacker modifiers.
-        event.amount *= WeaponVersions.power(event);
+        // 1. What the attacker makes of it.
         StatSheet attackerStats = attacker != null ? sheets.get(attacker) : null;
-        if (attackerStats != null) event.amount *= attackerStats.get(Stat.DAMAGE);
+        if (!event.exact) {
+            event.amount *= WeaponVersions.power(event);
+            if (attackerStats != null) event.amount *= attackerStats.get(Stat.DAMAGE);
+        }
+        if (attacker != null) change(TriggerType.MODIFY_HIT, attacker, event, target);
         if (!event.canCrit) {
             event.crit = false;
         } else if (!event.crit && attackerStats != null) {
@@ -83,22 +86,18 @@ public final class CombatCore implements CombatApi {
         }
         if (event.crit) event.amount *= attackerStats != null ? attackerStats.get(Stat.CRIT_MULTIPLIER) : Stat.CRIT_MULTIPLIER.base;
 
-        // 2. Attacker triggers.
-        if (attacker != null) {
-            fire(TriggerType.ON_HIT, attacker, event, target);
-            if (event.crit) fire(TriggerType.ON_CRIT, attacker, event, target);
-        }
+        // 2. What makes the target weaker. From here the size of the hit is known: shares and thresholds go by it.
+        change(TriggerType.ON_WEAKNESS, target, event, attacker);
         if (event.cancelled || !target.isAlive()) return DamageResult.NONE;
+        event.struck = event.amount;
 
-        // 3. Defender modifiers.
+        // 3. What the target takes off it.
         event.amount *= 1.0 - Mth.clamp(sheets.get(target).get(Stat.DAMAGE_REDUCTION), 0.0, MAX_DAMAGE_REDUCTION);
-
-        // 4. Defender triggers.
-        fire(TriggerType.ON_DAMAGE_TAKEN, target, event, attacker);
+        change(TriggerType.ON_DAMAGE_TAKEN, target, event, attacker);
         float dealt = (float) event.amount;
         if (event.cancelled || !(dealt > 0.0F) || !target.isAlive()) return DamageResult.NONE;
 
-        // 5. Apply to vanilla health. No i-frames: every pipeline hit lands.
+        // 4. Apply to vanilla health. No i-frames: every pipeline hit lands.
         target.invulnerableTime = 0;
         Stats.Strike strike = Stats.strike(event, dealt);
         boolean landed = target.hurt(source(target, attacker, event.direct), dealt);
@@ -106,21 +105,25 @@ public final class CombatCore implements CombatApi {
         if (!landed) return DamageResult.NONE;
         boolean killed = target.isDeadOrDying();
 
-        // 6. Knockback.
+        // 5. Knockback.
         double kbScale = attackerStats != null ? attackerStats.get(Stat.KNOCKBACK) : 1.0;
         Vec3 kb = event.knockback;
         if (kb != null && kbScale != 0.0 && (kb.x != 0.0 || kb.y != 0.0 || kb.z != 0.0)) {
             applyImpulse(target, kb.x * kbScale, kb.y * kbScale, kb.z * kbScale);
         }
 
-        // 7. Hit-stop (parks the velocity above until the freeze ends).
+        // 6. Hit-stop (parks the velocity above until the freeze ends).
         int stopTicks = Math.max(0, event.hitStopTicks);
         hitStop.start(target, stopTicks);
 
-        // 8. Kill trigger.
-        if (killed && attacker != null) fire(TriggerType.ON_KILL, attacker, event, target);
+        // 7. What it sets off, now that it has landed.
+        if (attacker != null) {
+            fire(TriggerType.ON_HIT, attacker, event, target);
+            if (event.crit) fire(TriggerType.ON_CRIT, attacker, event, target);
+            if (killed) fire(TriggerType.ON_KILL, attacker, event, target);
+        }
 
-        // 9. Feedback.
+        // 8. Feedback.
         sendFeedback(event, attacker, target, dealt, killed, stopTicks);
         return new DamageResult(true, dealt, event.crit, killed);
     }
@@ -156,8 +159,14 @@ public final class CombatCore implements CombatApi {
         dispatch(handlers[ctx.type().ordinal()], ctx);
     }
 
+    /** What reacts to a hit. Too deep in a chain, nothing does. */
     private void fire(TriggerType type, LivingEntity owner, DamageEvent event, @Nullable LivingEntity other) {
         if (event.procDepth > DamageEvent.MAX_PROC_DEPTH) return;
+        change(type, owner, event, other);
+    }
+
+    /** What changes a hit, however deep in a chain it is: a shield stops the last hit of a chain as it stops the first. */
+    private void change(TriggerType type, LivingEntity owner, DamageEvent event, @Nullable LivingEntity other) {
         TriggerHandler[] list = handlers[type.ordinal()];
         if (list.length == 0) return;
         dispatch(list, new TriggerContext(type, owner, event, other, event.procCoefficient, event.procDepth));
@@ -218,12 +227,14 @@ public final class CombatCore implements CombatApi {
         if (!(target.level() instanceof ServerLevel level)) return;
         RandomSource random = target.getRandom();
         double spread = target.getBbWidth() * 0.5 + 0.2;
+        int tags = 0;
+        for (com.killclaude.combat.HitTag tag : event.tags) tags |= 1 << tag.ordinal();
         HitFeedbackPayload payload = new HitFeedbackPayload(
                 attacker != null ? attacker.getId() : -1, target.getId(),
                 target.getX() + (random.nextDouble() - 0.5) * spread,
                 target.getY() + target.getBbHeight() * (0.7 + random.nextDouble() * 0.25),
                 target.getZ() + (random.nextDouble() - 0.5) * spread,
-                dealt, event.crit, killed, target instanceof ServerPlayer, stopTicks);
+                dealt, event.crit, killed, target instanceof ServerPlayer, stopTicks, tags);
 
         boolean attackerSent = false;
         List<ServerPlayer> watchers = level.getChunkSource().chunkMap.getPlayersWatching(target);

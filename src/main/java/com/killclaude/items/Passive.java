@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
+import com.killclaude.combat.HitTag;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
@@ -115,6 +116,19 @@ public enum Passive {
         this.stacking = stacking;
         this.tags = tags;
         this.source = KcIds.id("item/" + id);
+    }
+
+    /** What the hits this item makes are, besides an item's (docs/COMBAT_AND_ITEMS.md §3e). What shows a hit, and what asks for a sort of hit, goes by these. */
+    public Set<HitTag> hitTags() {
+        return switch (this) {
+            case CHAIN_OF_THOUGHT, BROADCAST_STORM -> Set.of(HitTag.LIGHTNING);
+            case WEBHOOK, ORPHAN_PROCESS, AUTOCOMPLETE -> Set.of(HitTag.BOLT);
+            case BLAST_RADIUS, CASCADING_FAILURE, BACKPROP, CIRCUIT_BREAKER, GRADIENT_DESCENT -> Set.of(HitTag.EXPLOSION);
+            case WARM_BOOT_BAND, BURN_RATE -> Set.of(HitTag.FIRE);
+            case COLD_BOOT_BAND -> Set.of(HitTag.COLD);
+            case MEMORY_LEAK, SEGFAULT -> Set.of(HitTag.BLEED);
+            default -> Set.of();
+        };
     }
 
     /** The move whoever carries it can do, or null for every other item. */

@@ -9,6 +9,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
+import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.director.LootOdds;
@@ -273,5 +274,128 @@ public final class ProcGameTests {
         ProcFeed.lucky(s.player, 0.18, 0.1);
         s.check(ProcFeed.shownForTest(s.player, Passive.CHERRY_PICK), "a roll only the Cherry Pick saved");
         s.done();
+    }
+
+    // ---- The pipeline itself (docs/COMBAT_AND_ITEMS.md §3e) ----------------------------------------
+
+    /** Hits of one test's making, as they landed: the longest chain behind one, and whether anything was set off twice in one. */
+    private static int longest;
+    private static boolean twice;
+    /** Whom nothing can hit, for a test. */
+    private static final java.util.Set<LivingEntity> SHIELDED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private static final List<String> APPLIED = new java.util.ArrayList<>();
+    private static boolean watching;
+
+    private static void watch() {
+        longest = 0;
+        twice = false;
+        APPLIED.clear();
+        if (watching) return;
+        watching = true;
+        Combat.api().registerTrigger(com.killclaude.combat.CombatApi.TriggerType.ON_HIT, ctx -> {
+            List<net.minecraft.resources.ResourceLocation> chain = ctx.damage() == null ? List.of() : ctx.damage().chain;
+            longest = Math.max(longest, chain.size());
+            if (new java.util.HashSet<>(chain).size() < chain.size()) twice = true;
+        });
+        Combat.api().registerTrigger(com.killclaude.combat.CombatApi.TriggerType.ON_DAMAGE_TAKEN, ctx -> {
+            if (ctx.damage() != null && SHIELDED.contains(ctx.owner())) ctx.damage().cancelled = true;
+        });
+        Statuses.listen((by, target, status) -> APPLIED.add(status.name()));
+    }
+
+    /** Two items that start each other: each has its turn once in a chain, and no more. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_chain_list", timeoutTicks = 200)
+    public static void nothingIsHandedBack(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> {
+            watch();
+            s.give(Passive.CHAIN_OF_THOUGHT, 1);
+            s.give(Passive.WEBHOOK, 1);
+            s.tick();
+            s.sheetNoCrit();
+            sure(s);
+            for (int i = 0; i < 4; i++) s.enemy(KcIds.id("spinner"), new Vec3(-4 + 2.5 * i, 1, 6));
+            s.hit(s.enemy(KcIds.id("spinner"), new Vec3(6, 1, 6)), 1);
+        });
+        helper.runAtTickTime(190, () -> {
+            s.check(longest == 2, "the longest chain was " + longest + " steps, and should be both items once");
+            s.check(!twice, "an item was set off twice in one chain");
+            s.done();
+        });
+    }
+
+    /** What makes a hit bigger is in it before anything takes a share of it. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_phases", timeoutTicks = 200)
+    public static void bonusesComeBeforeShares(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity[] e = new LivingEntity[1];
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.QUICK_DRAW, 1);
+            s.give(Passive.WEBHOOK, 1);
+            s.tick();
+            s.sheetNoCrit();
+            sure(s);
+            e[0] = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 5));
+            DamageEvent hit = DamageEvent.of(s.player, e[0], KcIds.id("test"), DamageEvent.Kind.MELEE, 4).hitStop(0);
+            Combat.api().damage(hit);
+            s.near(hit.struck, 4 * (1 + ItemTuning.QUICK_DRAW_DAMAGE), "what struck");
+        });
+        helper.runAtTickTime(100, () -> {
+            s.near(lost(e[0]), 4 * (1 + ItemTuning.QUICK_DRAW_DAMAGE) * (1 + ItemTuning.WEBHOOK_SHARE), "the quick hit and a bolt for its share");
+            s.done();
+        });
+    }
+
+    /** A hit that never lands sets nothing off. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_stopped", timeoutTicks = 60)
+    public static void stoppedHitStartsNothing(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        watch();
+        s.give(Passive.MEMORY_LEAK, 1);
+        s.tick();
+        s.sheetNoCrit();
+        sure(s);
+        LivingEntity e = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 4));
+        SHIELDED.add(e);
+        s.check(!s.hit(e, 3).applied(), "the hit landed");
+        s.near(Statuses.bleeds(e), 0, "bleeds from a hit that was stopped");
+        SHIELDED.remove(e);
+        s.hit(e, 3);
+        s.near(Statuses.bleeds(e), 1, "bleeds from one that landed");
+        s.done();
+    }
+
+    /** Every status is known in one place: what is on whom, how many kinds, and whoever listens hears of each. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_statuses", timeoutTicks = 100)
+    public static void statusesAreCounted(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        watch();
+        LivingEntity e = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 4));
+        s.near(Statuses.kinds(e), 0, "kinds on a clean enemy");
+        Statuses.bleed(s.player, e, KcIds.id("test"), 1, 5, 2);
+        Statuses.slow(s.player, e, 0.3, 100);
+        s.check(Statuses.hold(s.player, e, Status.MARK, 40, 1), "a first mark is new");
+        s.check(!Statuses.hold(s.player, e, Status.MARK, 40, 3), "a second mark is not");
+        s.near(Statuses.strength(e, Status.MARK), 3, "the stronger mark");
+        s.near(Statuses.stacks(e, Status.BLEED), 2, "wounds");
+        s.near(Statuses.kinds(e), 3, "kinds");
+        s.check(APPLIED.equals(List.of("BLEED", "COLD", "MARK", "MARK")), "heard of " + APPLIED);
+        // A weaker fire on a stronger one: it burns as the stronger.
+        Statuses.burn(s.player, e, KcIds.id("test"), 3, 2);
+        Statuses.burn(s.player, e, KcIds.id("test"), 1, 2);
+        s.check(Statuses.has(e, Status.BURN), "no fire");
+        double before = lost(e);
+        helper.runAtTickTime(45, () -> {
+            // Two beats of fire at 3, and four of the two wounds at half a point each: all of it more, as they were marked.
+            s.near(lost(e) - before, (2 * 3 + 4 * 2 * 0.5) * (1 + Passive.STACK_TRACE.strength(3) * ItemTuning.STACK_TRACE_BONUS), "fire and wounds after two seconds");
+            s.near(Statuses.strength(e, Status.MARK), 0, "a mark that ran out");
+            s.done();
+        });
     }
 }

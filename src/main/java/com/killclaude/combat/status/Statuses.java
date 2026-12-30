@@ -3,13 +3,16 @@ package com.killclaude.combat.status;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.HitTag;
 import com.killclaude.combat.arsenal.DelayedHits;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -20,39 +23,143 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * Puts a status on somebody. Another fire or cold makes it last longer and never worse; bleeding is the one that adds up.
- * Server thread only.
+ * Puts a {@link Status} on somebody, and knows what is on whom. Another fire or cold makes it last longer and never worse;
+ * bleeding is the one that adds up. Server thread only.
  */
 public final class Statuses {
     private Statuses() {}
 
-    /** Minecraft's own slowness takes this share of a walk with each level. */
-    private static final double SLOW_PER_LEVEL = 0.15;
+    /** Told of every status as it is put on, a new one or one more of the same. */
+    @FunctionalInterface
+    public interface Listener {
+        /** @param by who put it there, if anyone */
+        void applied(@Nullable LivingEntity by, LivingEntity target, Status status);
+    }
 
-    /** Seconds everyone who burns still has to go. */
-    private static final Map<LivingEntity, Integer> BURNS = new WeakHashMap<>();
+    private static final List<Listener> LISTENERS = new ArrayList<>();
+    /** What else counts as a status: a gun's own fire, for one. */
+    private static final Map<Status, List<Predicate<LivingEntity>>> ALSO = new EnumMap<>(Status.class);
 
-    /** One hit a second. Lit again, it lasts as long as a new one, and the hits keep their beat. */
+    /** At mod construction. */
+    public static synchronized void listen(Listener listener) {
+        LISTENERS.add(listener);
+    }
+
+    /** At mod construction: something kept elsewhere that is this status too. */
+    public static synchronized void also(Status status, Predicate<LivingEntity> has) {
+        ALSO.computeIfAbsent(status, s -> new ArrayList<>()).add(has);
+    }
+
+    private static void applied(@Nullable LivingEntity by, LivingEntity target, Status status) {
+        for (int i = 0; i < LISTENERS.size(); i++) LISTENERS.get(i).applied(by, target, status);
+    }
+
+    // ---- What is on whom ---------------------------------------------------------------------
+
+    /** How much of it is on them: wounds for bleeding, 1 or 0 for the others. */
+    public static int stacks(LivingEntity target, Status status) {
+        int own = switch (status) {
+            case BLEED -> bleeds(target);
+            case BURN -> BURNS.containsKey(target) || target.isOnFire() ? 1 : 0;
+            case COLD -> target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || target.getTicksFrozen() > 0 ? 1 : 0;
+            case MARK -> held(target, status) == null ? 0 : 1;
+        };
+        if (own > 0) return own;
+        for (Predicate<LivingEntity> has : ALSO.getOrDefault(status, List.of())) if (has.test(target)) return 1;
+        return 0;
+    }
+
+    public static boolean has(LivingEntity target, Status status) {
+        return stacks(target, status) > 0;
+    }
+
+    /** How many different statuses are on them. */
+    public static int kinds(LivingEntity target) {
+        int n = 0;
+        for (Status status : Status.values()) if (has(target, status)) n++;
+        return n;
+    }
+
+    // ---- Statuses that are only there for a time ---------------------------------------------
+
+    private record Held(int until, double strength) {}
+
+    private static final Map<LivingEntity, Map<Status, Held>> HELD = new WeakHashMap<>();
+
+    private static int now(LivingEntity target) {
+        return target.getServer() == null ? 0 : target.getServer().getTickCount();
+    }
+
+    private static @Nullable Held held(LivingEntity target, Status status) {
+        Map<Status, Held> all = HELD.get(target);
+        Held held = all == null ? null : all.get(status);
+        return held != null && held.until() >= now(target) ? held : null;
+    }
+
+    /** How strong a status that {@link #hold} put there is; 0 if it isn't there. */
+    public static double strength(LivingEntity target, Status status) {
+        Held held = held(target, status);
+        return held == null ? 0 : held.strength();
+    }
+
+    /**
+     * Puts a status there for a time. Again, it lasts as long as a new one and is as strong as the stronger.
+     *
+     * @return whether it wasn't there before
+     */
+    public static boolean hold(@Nullable LivingEntity by, LivingEntity target, Status status, int ticks, double strength) {
+        Held before = held(target, status);
+        HELD.computeIfAbsent(target, t -> new EnumMap<>(Status.class))
+                .put(status, new Held(now(target) + ticks, before == null ? strength : Math.max(strength, before.strength())));
+        applied(by, target, status);
+        return before == null;
+    }
+
+    // ---- Fire --------------------------------------------------------------------------------
+
+    private static final class Burn {
+        int seconds;
+        double perSecond;
+        @Nullable LivingEntity by;
+        ResourceLocation source;
+    }
+
+    /** Everyone who burns. */
+    private static final Map<LivingEntity, Burn> BURNS = new WeakHashMap<>();
+
+    /** One hit a second. Lit again, it lasts as long as a new one and burns as hard as the harder of the two, and the hits keep their beat. */
     public static void burn(@Nullable LivingEntity by, LivingEntity target, ResourceLocation source, double perSecond, int seconds) {
         target.igniteForTicks(seconds * 20);
-        if (BURNS.put(target, seconds) != null) return;
+        Burn running = BURNS.get(target);
+        Burn burn = running == null ? new Burn() : running;
+        burn.seconds = Math.max(burn.seconds, seconds);
+        if (running == null || perSecond > burn.perSecond) {
+            burn.perSecond = perSecond;
+            burn.by = by;
+            burn.source = source;
+        }
+        applied(by, target, Status.BURN);
+        if (running != null) return;
+        BURNS.put(target, burn);
         DelayedHits.repeat(20, Integer.MAX_VALUE, i -> {
-            int left = BURNS.getOrDefault(target, 0);
-            if (left <= 0 || target.isRemoved() || !target.isAlive() || !CombatZones.isCombatZone(target)) {
-                BURNS.remove(target);
+            if (BURNS.get(target) != burn || burn.seconds <= 0 || target.isRemoved() || !target.isAlive() || !CombatZones.isCombatZone(target)) {
+                BURNS.remove(target, burn);
                 return false;
             }
-            if (left == 1) BURNS.remove(target);
-            else BURNS.put(target, left - 1);
-            Combat.api().damage(DamageEvent.of(by, target, source, DamageEvent.Kind.STATUS, perSecond).noCrit().hitStop(0).proc(0, 1));
-            return left > 1;
+            boolean last = --burn.seconds <= 0;
+            if (last) BURNS.remove(target, burn);
+            Combat.api().damage(DamageEvent.of(burn.by, target, burn.source, DamageEvent.Kind.STATUS, burn.perSecond)
+                    .tag(HitTag.FIRE, HitTag.OVER_TIME).noCrit().hitStop(0).proc(0, 1));
+            return !last;
         });
     }
 
     /** Whether they are on fire, whoever lit them. */
     public static boolean burns(LivingEntity target) {
-        return BURNS.containsKey(target) || target.isOnFire();
+        return has(target, Status.BURN);
     }
+
+    // ---- Bleeding ----------------------------------------------------------------------------
 
     /** What drips while they bleed. */
     public static final DustParticleOptions BLOOD = new DustParticleOptions(new Vector3f(0.75f, 0.10f, 0.12f), 0.9f);
@@ -77,6 +184,7 @@ public final class Statuses {
         List<Bleed> running = BLEEDS.get(target);
         List<Bleed> bleeds = running == null ? new ArrayList<>() : running;
         for (int i = 0; i < times; i++) bleeds.add(new Bleed(by, source, perSecond * BLEED_BEAT / 20, new int[] {seconds * 20 / BLEED_BEAT}));
+        applied(by, target, Status.BLEED);
         if (running != null) return;
         BLEEDS.put(target, bleeds);
         DelayedHits.repeat(BLEED_BEAT, Integer.MAX_VALUE, i -> {
@@ -92,15 +200,32 @@ public final class Statuses {
             for (Bleed bleed : bleeds) beat.merge(Arrays.asList(bleed.by(), bleed.source()), bleed.perBeat(), Double::sum);
             // Still theirs while the hit lands: whoever falls to it falls bleeding.
             beat.forEach((who, damage) -> Combat.api().damage(DamageEvent.of((LivingEntity) who.get(0), target, (ResourceLocation) who.get(1), DamageEvent.Kind.STATUS, damage)
-                    .noCrit().hitStop(0).proc(0, 1)));
+                    .tag(HitTag.BLEED, HitTag.OVER_TIME).noCrit().hitStop(0).proc(0, 1)));
             bleeds.removeIf(bleed -> --bleed.beats()[0] <= 0);
             return true;
         });
     }
 
+    // ---- Cold --------------------------------------------------------------------------------
+
+    /** Minecraft's own slowness takes this share of a walk with each level. */
+    private static final double SLOW_PER_LEVEL = 0.15;
+
     /** @param share of their walking speed, 0 to 1. Goes in steps of {@value #SLOW_PER_LEVEL} */
     public static void slow(LivingEntity target, double share, int ticks) {
+        slow(null, target, share, ticks);
+    }
+
+    public static void slow(@Nullable LivingEntity by, LivingEntity target, double share, int ticks) {
         int level = Math.max(1, (int) Math.round(share / SLOW_PER_LEVEL));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, level - 1, false, false, true));
+        applied(by, target, Status.COLD);
+    }
+
+    /** On server stop. */
+    public static void clear() {
+        HELD.clear();
+        BURNS.clear();
+        BLEEDS.clear();
     }
 }

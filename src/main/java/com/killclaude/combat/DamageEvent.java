@@ -1,5 +1,9 @@
 package com.killclaude.combat;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,9 +12,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One hit travelling through the pipeline. Mutable on purpose: attacker modifiers, triggers and
- * defender modifiers all edit it in order. Create with {@link #of} and submit via
- * {@code Combat.api().damage(event)} on the server thread only.
+ * One hit travelling through the pipeline. Mutable on purpose: the phases that change a hit ({@code MODIFY_HIT},
+ * {@code ON_WEAKNESS}, {@code ON_DAMAGE_TAKEN}) edit it in order; what reacts to it ({@code ON_HIT}, {@code ON_CRIT},
+ * {@code ON_KILL}) only reads it. Create with {@link #of} and submit via {@code Combat.api().damage(event)} on the
+ * server thread only.
  */
 public final class DamageEvent {
     public static final int DEFAULT_HIT_STOP_TICKS = 2;
@@ -25,8 +30,19 @@ public final class DamageEvent {
     public final ResourceLocation sourceId;
     public final Kind kind;
 
-    /** Starts as the base amount (before attacker DAMAGE stat); the pipeline rewrites it. */
+    /** Starts as the base amount (before attacker DAMAGE stat); the pipeline rewrites it. Once it has landed: what the target lost. */
     public double amount;
+    /**
+     * What it was as it reached the target: crit, bonuses and the target's weaknesses in it, the target's defence not yet.
+     * Set by the pipeline. A share of a hit, and a hit that has to be this big, go by this.
+     */
+    public double struck;
+    /** {@link #amount} is what strikes already: the pipeline adds no weapon version and no DAMAGE stat. For a share of another hit. */
+    public boolean exact;
+    /** What it is besides its kind. */
+    public final Set<HitTag> tags = EnumSet.noneOf(HitTag.class);
+    /** Everything that was set off on the way to this hit, itself last. Empty for a hit nothing set off. */
+    public List<ResourceLocation> chain = List.of();
     /** Projectile or other entity that physically delivered the hit, if any. */
     public @Nullable Entity direct;
     /** The weapon it came from, when whoever made the hit knows it. Otherwise {@code combat/loot/WeaponVersions} finds it by {@link #sourceId}. */
@@ -58,4 +74,26 @@ public final class DamageEvent {
     public DamageEvent hitStop(int ticks) { this.hitStopTicks = ticks; return this; }
     public DamageEvent noCrit() { this.canCrit = false; return this; }
     public DamageEvent proc(double coefficient, int depth) { this.procCoefficient = coefficient; this.procDepth = depth; return this; }
+    public DamageEvent exact() { this.exact = true; return this; }
+    public DamageEvent tag(HitTag... more) { tags.addAll(List.of(more)); return this; }
+
+    public boolean is(HitTag tag) {
+        return tags.contains(tag);
+    }
+
+    /**
+     * This hit was set off by {@code cause}: one step deeper, and it remembers everything that led to it. Nothing in
+     * {@link #chain} is set off again further down, so two items can't hand a hit back and forth.
+     */
+    public DamageEvent after(DamageEvent cause, double coefficient) {
+        List<ResourceLocation> all = new ArrayList<>(cause.chain);
+        all.add(sourceId);
+        this.chain = List.copyOf(all);
+        return proc(coefficient, cause.procDepth + 1);
+    }
+
+    /** Whether {@code source} made this hit or had a part in what led to it. */
+    public boolean cameFrom(ResourceLocation source) {
+        return sourceId.equals(source) || chain.contains(source);
+    }
 }

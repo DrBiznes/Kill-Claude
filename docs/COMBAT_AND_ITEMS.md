@@ -878,10 +878,11 @@ together, and four are a way to play. So every new item has to answer "what does
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
 
-**Rules for how they set each other off** (code: `items/Procs`)
-- **A hit an item makes can start other items,** at half their chance, and never the same item again. After three steps a chain ends. So a lucky hit runs on for a moment and never for ever.
+**Rules for how they set each other off** (code: `items/Procs`; how a hit travels: §3e)
+- **A hit an item makes can start other items,** at half their chance. Nothing is started twice in one chain: a Webhook's bolt can start Chain of Thought, and that lightning can't start the Webhook again. After three steps a chain ends anyway.
+- **Only a hit that landed starts anything.** One that a shield or a boss's rule stopped sets nothing off.
 - **Bleeding and fire never start anything,** as they tick too often. What falls to them still counts as your kill.
-- **A share of a hit is a share of the whole hit,** crit and bonuses included, and doesn't get them twice.
+- **A share of a hit is a share of what struck:** crit, bonuses and what the enemy is weak to included, and none of it twice. The enemy's own defence is not taken off first.
 - **Every chance goes through luck,** so the Lucky Seed fits every build with a chance in it, and none without.
 
 **What luck and bleed are worth.** With a gun that hits for 4, one Memory Leak adds 1.2 damage a hit (30%), a Webhook 1.2 (30%), Chain of Thought 0.5 for each of up to three others. A Lucky Seed lifts each of these by nearly half.
@@ -965,6 +966,29 @@ what procs are happening"). Until 0.2.1 every item drew with vanilla's dust, whi
 - **Blast Radius draws its ring at most four times a second** (`BLAST_RING_EVERY`); its small flames still come with every bullet.
 - **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, the cold band, Rollback, Failover's golden hearts).
 - **Not done:** a sign for Retry (the free shot is Iron's Arms'), and sounds are as they were. Judge at playtest whether a full party late in a run is still readable; the knobs are the counts in `ProcFx`.
+
+### 3e. How a hit travels, and what items can ask of it
+
+**Claude's call**, 2026-12-29, built for items 2.0. Robots have run it, no person has played it. Code: `combat/core/CombatCore`, `combat/DamageEvent`, `combat/status`.
+
+**First everything that changes the hit, then it lands, then everything it sets off.** Before, both happened in one step and the order was whatever was written first.
+
+| Step | What happens | Who is asked | Items there today |
+|---|---|---|---|
+| 1 | The weapon's version and the attacker's damage | | Every plain damage item |
+| 2 | `MODIFY_HIT`: what makes this hit bigger | The attacker | Zero-Shot, Quick Draw, Fine-Tune, how hard a run's enemies hit |
+| 3 | The crit, by chance or because step 2 said so | | High Confidence, Critical Path |
+| 4 | `ON_WEAKNESS`: what makes any hit on this target bigger | The target | Stack Trace, Bug Report |
+| | **Now the hit has its size** (`struck`). Shares and "a hit of 25 or more" go by this number | | |
+| 5 | The target's damage reduction, then `ON_DAMAGE_TAKEN`: what makes it smaller or stops it | The target | The rings and bracelets, Backprop storing, enemy shields |
+| 6 | It lands: health, knockback, hit-stop | | |
+| 7 | `ON_HIT`, `ON_CRIT`, `ON_KILL`: what it sets off. They never change it | The attacker | Every proc |
+
+- **An item says what its hit is.** Besides melee, ranged, area and status, a hit carries tags: item, explosion, lightning, bolt, fire, cold, bleed, over time (`combat/HitTag`; which item makes what: `Passive.hitTags`). A new item asks for a tag, "your explosions are a block wider", and never for another item's name. What shows a hit hangs on the same tags.
+- **A hit remembers what led to it** (`DamageEvent.chain`), which is how nothing is set off twice. Kills are the exception on purpose: Cascading Failure and Orphan Process start a new chain with every enemy that falls, or a room would not clear itself.
+- **Statuses are one list** (`combat/status/Status`): bleed, burn, cold, mark. `Statuses` puts them on, counts them, and tells whoever listens. A new one, shock for the Chain build, is one more line there, and Bug Report counts it without being told.
+- **A weaker fire on a stronger one burns as the stronger.** Before, the first fire kept its strength whatever came after.
+- **Every weapon can have its own proc coefficient.** Spells and melee moves had one; guns now do too (`GunTuning.PROC_COEFFICIENTS`, by build). All guns are still at 1, so nothing plays differently yet: which gun gets less is a question for the item design.
 
 ## 4. Enemies
 

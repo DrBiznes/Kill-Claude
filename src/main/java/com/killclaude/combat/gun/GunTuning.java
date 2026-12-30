@@ -57,6 +57,16 @@ public final class GunTuning {
     public static final int SLOW_HIT_STOP_TICKS = 2;
     /** Modifier side effects (explosions, chains): no crit, half proc strength, no hit-stop. */
     public static final double SECONDARY_PROC_COEFFICIENT = 0.5;
+    /**
+     * How readily one bullet of a gun sets items off, by build id; 1 for every gun not named here (docs/COMBAT_AND_ITEMS.md §3e).
+     * Every chance of an item is multiplied by it. For a gun whose many small hits would otherwise set off far more than its damage is worth.
+     */
+    private static final java.util.Map<String, Double> PROC_COEFFICIENTS = java.util.Map.of();
+
+    public static double procCoefficient(net.minecraft.world.item.ItemStack gun) {
+        String id = gun == null || gun.isEmpty() ? null : GunBuilds.buildId(gun);
+        return id == null ? 1.0 : PROC_COEFFICIENTS.getOrDefault(id, 1.0);
+    }
 
     // --- Aim ------------------------------------------------------------------------------------------
 

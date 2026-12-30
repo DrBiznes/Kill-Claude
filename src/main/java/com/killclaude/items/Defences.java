@@ -96,7 +96,7 @@ final class Defences {
         for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r), e -> KitTargeting.isValidTarget(player, e))) {
             if (near.getBoundingBox().getCenter().distanceTo(at) - near.getBbWidth() / 2 > r) continue;
             boolean light = near instanceof KcEnemy enemy && enemy.isLaunchable();
-            Combat.api().damage(DamageEvent.of(player, near, Passive.CIRCUIT_BREAKER.source, DamageEvent.Kind.AREA, ItemTuning.BREAKER_DAMAGE)
+            Combat.api().damage(Procs.hit(player, near, Passive.CIRCUIT_BREAKER, DamageEvent.Kind.AREA, ItemTuning.BREAKER_DAMAGE)
                     .knockback(KitTargeting.away(player, near).scale(light ? ItemTuning.BREAKER_THROW : ItemTuning.BREAKER_NUDGE).add(0, light ? 0.35 : 0, 0)).noCrit().proc(0.5, 1));
         }
     }

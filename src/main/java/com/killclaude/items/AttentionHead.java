@@ -50,7 +50,7 @@ final class AttentionHead {
             ProcFx.strike(player.serverLevel(), from.add(path), 3);
         }
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.35f, 1.1f + 0.9f * focus);
-        Combat.api().damage(DamageEvent.of(player, target, Passive.ATTENTION_HEAD.source, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(0.5, 1));
+        Combat.api().damage(Procs.hit(player, target, Passive.ATTENTION_HEAD, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(0.5, 1));
     }
 
     /** What one copy does after this many shots in a row at the same enemy. */

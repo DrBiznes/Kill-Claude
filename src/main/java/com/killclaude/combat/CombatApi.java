@@ -8,9 +8,10 @@ import org.jetbrains.annotations.Nullable;
  * The only way gameplay code deals damage, heals, or reads stats. Server thread only.
  * Implemented by the combat core and installed into {@link Combat} during mod construction.
  *
- * Pipeline order: attacker modifiers (DAMAGE, crit roll) -> ON_HIT / ON_CRIT triggers ->
- * defender modifiers (DAMAGE_REDUCTION) -> ON_DAMAGE_TAKEN -> apply to vanilla health with the
- * killclaude:combat damage type -> knockback -> hit-stop -> ON_KILL -> HitFeedbackPayload.
+ * Pipeline order (docs/COMBAT_AND_ITEMS.md §3e). First what changes the hit: attacker's DAMAGE -> MODIFY_HIT -> crit ->
+ * ON_WEAKNESS -> defender's DAMAGE_REDUCTION -> ON_DAMAGE_TAKEN. Then it lands on vanilla health with the killclaude:combat
+ * damage type, with knockback and hit-stop. Only a hit that landed is reacted to: ON_HIT -> ON_CRIT -> ON_KILL ->
+ * HitFeedbackPayload.
  */
 public interface CombatApi {
     record DamageResult(boolean applied, double amount, boolean crit, boolean killed) {
@@ -18,15 +19,20 @@ public interface CombatApi {
     }
 
     /**
-     * ON_SHOT / ON_RELOAD / ON_EMPTY come from Iron's Arms guns (combat/gun, TECH §5a): a shot fired, a
+     * MODIFY_HIT, ON_WEAKNESS and ON_DAMAGE_TAKEN come before the hit lands and may change or cancel it. MODIFY_HIT is the
+     * attacker's: what makes this hit bigger, or a crit for sure. ON_WEAKNESS is the target's: what makes any hit on them
+     * bigger, whoever made it. ON_DAMAGE_TAKEN is the target's too: what makes it smaller, and what must happen before it lands.
+     * ON_HIT, ON_CRIT and ON_KILL come after it has landed and never change it; a hit that was stopped starts none of them.
+     *
+     * <p>ON_SHOT / ON_RELOAD / ON_EMPTY come from Iron's Arms guns (combat/gun, TECH §5a): a shot fired, a
      * reload finished, a shot that emptied the magazine. ON_CAST comes from our spell items,
      * ON_SWING from a blow or a throw of our melee and thrown weapons, whether it hits or not.
      */
-    enum TriggerType { ON_HIT, ON_CRIT, ON_KILL, ON_DAMAGE_TAKEN, ON_JUMP, ON_LAND, ON_MOVE, ON_ROOM_CLEAR,
+    enum TriggerType { MODIFY_HIT, ON_WEAKNESS, ON_HIT, ON_CRIT, ON_KILL, ON_DAMAGE_TAKEN, ON_JUMP, ON_LAND, ON_MOVE, ON_ROOM_CLEAR,
         ON_SHOT, ON_RELOAD, ON_EMPTY, ON_CAST, ON_SWING }
 
     /**
-     * @param owner the entity whose trigger this is (attacker for ON_HIT/ON_CRIT/ON_KILL, victim for ON_DAMAGE_TAKEN)
+     * @param owner the entity whose trigger this is (attacker for MODIFY_HIT/ON_HIT/ON_CRIT/ON_KILL, victim for ON_WEAKNESS/ON_DAMAGE_TAKEN)
      * @param damage the hit that caused it, or null for movement/room/gun/cast triggers (ON_MOVE: Slam, Wall Kick, Leap; COMBAT §2.5)
      * @param other the other party to the hit, if any
      */

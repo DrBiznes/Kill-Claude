@@ -6,10 +6,12 @@ import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
-import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.gun.Signatures;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellItems.WandItem;
+import com.killclaude.combat.status.Status;
+import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.items.ItemServer.Hurt;
@@ -17,9 +19,7 @@ import com.killclaude.items.ItemServer.State;
 import com.killclaude.physics.Push;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,17 +32,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** What carried items do when something happens. Damage goes through the pipeline one proc step deeper. */
+/**
+ * What carried items do when something happens. What makes a hit bigger is done before it lands ({@link #modifyHit},
+ * {@link #onWeakness}); what a hit sets off, once it has ({@link #onHit}). Damage goes through the pipeline one proc step deeper.
+ */
 final class PassiveTriggers {
     private PassiveTriggers() {}
 
-    private record Mark(int until, int copies) {}
-
-    /** Stack Trace marks, by enemy. */
-    private static final Map<LivingEntity, Mark> MARKS = new WeakHashMap<>();
-
     static void register() {
         CombatApi api = Combat.api();
+        api.registerTrigger(TriggerType.MODIFY_HIT, PassiveTriggers::modifyHit);
+        api.registerTrigger(TriggerType.ON_WEAKNESS, PassiveTriggers::onWeakness);
         api.registerTrigger(TriggerType.ON_HIT, PassiveTriggers::onHit);
         api.registerTrigger(TriggerType.ON_HIT, Procs::onHit);
         api.registerTrigger(TriggerType.ON_CRIT, Procs::onCrit);
@@ -54,15 +54,18 @@ final class PassiveTriggers {
         api.registerTrigger(TriggerType.ON_RELOAD, ctx -> {
             if (ctx.owner() instanceof ServerPlayer player) ProcFeed.show(player, Passive.LAZY_LOADING);
         });
+        // A gun's own fire is fire.
+        Statuses.also(Status.BURN, Signatures::isBurning);
     }
 
     static void clear() {
-        MARKS.clear();
+        Statuses.clear();
     }
 
     // ---- Attacking ---------------------------------------------------------------------------
 
-    private static void onHit(TriggerContext ctx) {
+    /** What makes this hit bigger. */
+    private static void modifyHit(TriggerContext ctx) {
         if (!(ctx.owner() instanceof ServerPlayer player) || ctx.damage() == null || ctx.other() == null) return;
         State s = ItemServer.state(player);
         if (s == null) return;
@@ -71,18 +74,14 @@ final class PassiveTriggers {
 
         int zeroShot = s.counts[Passive.ZERO_SHOT.ordinal()];
         if (zeroShot > 0 && hit.canCrit && target.getHealth() >= target.getMaxHealth()) {
-            if (!hit.crit) {
-                hit.crit = true;
-                hit.amount *= Combat.api().stats(player).get(Stat.CRIT_MULTIPLIER);
-            }
+            // The pipeline makes it a crit's size.
+            hit.crit = true;
             hit.amount *= 1 + (Passive.ZERO_SHOT.strength(zeroShot) - 1) * ItemTuning.ZERO_SHOT_PER_COPY;
             ProcFeed.show(player, Passive.ZERO_SHOT);
             ProcFx.strike(player.serverLevel(), target.getBoundingBox().getCenter(), 12);
             ProcFx.ring(player.serverLevel(), target.getBoundingBox().getCenter(), 0.9);
             KitFx.sound(player.serverLevel(), target.getBoundingBox().getCenter(), SoundEvents.TRIDENT_HIT, 0.5f, 1.7f);
         }
-
-        if (s.airborne) ProcFeed.show(player, Passive.AIR_GAP);
 
         // The rest counts the player's own hits, not burns, echoes or other items' damage.
         if (hit.procDepth > 0 || hit.kind == DamageEvent.Kind.STATUS) return;
@@ -114,6 +113,20 @@ final class PassiveTriggers {
                 KitFx.sound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 1.8f);
             }
         }
+    }
+
+    /** What a hit that landed sets off. */
+    private static void onHit(TriggerContext ctx) {
+        if (!(ctx.owner() instanceof ServerPlayer player) || ctx.damage() == null || ctx.other() == null) return;
+        State s = ItemServer.state(player);
+        if (s == null) return;
+        DamageEvent hit = ctx.damage();
+        LivingEntity target = ctx.other();
+
+        if (s.airborne) ProcFeed.show(player, Passive.AIR_GAP);
+
+        // The rest counts the player's own hits, not burns, echoes or other items' damage.
+        if (hit.procDepth > 0 || hit.kind == DamageEvent.Kind.STATUS) return;
 
         if (s.stored > 0) backprop(player, target, s);
 
@@ -148,7 +161,7 @@ final class PassiveTriggers {
                     e -> KitTargeting.isValidTarget(player, e))) {
                 Vec3 away = near.getBoundingBox().getCenter().subtract(at);
                 if (away.length() - near.getBbWidth() / 2 > ItemTuning.BACKPROP_RADIUS) continue;
-                Combat.api().damage(DamageEvent.of(player, near, Passive.BACKPROP.source, DamageEvent.Kind.AREA, damage)
+                Combat.api().damage(Procs.hit(player, near, Passive.BACKPROP, DamageEvent.Kind.AREA, damage)
                         .knockback(near == target ? Vec3.ZERO : KitTargeting.away(target, near).scale(0.5).add(0, 0.2, 0)).proc(0.5, 1));
             }
         });
@@ -179,7 +192,7 @@ final class PassiveTriggers {
                 Vec3 away = near.getBoundingBox().getCenter().subtract(at);
                 if (away.length() - near.getBbWidth() / 2 > ItemTuning.CASCADE_RADIUS) continue;
                 Vec3 push = new Vec3(away.x, 0, away.z).normalize().scale(0.3).add(0, 0.15, 0);
-                Combat.api().damage(DamageEvent.of(player, near, Passive.CASCADING_FAILURE.source, DamageEvent.Kind.AREA, damage).knockback(push).noCrit().hitStop(0).proc(0.5, 1));
+                Combat.api().damage(Procs.hit(player, near, Passive.CASCADING_FAILURE, DamageEvent.Kind.AREA, damage).knockback(push).noCrit().hitStop(0).proc(0.5, 1));
             }
         });
     }
@@ -199,7 +212,7 @@ final class PassiveTriggers {
         ProcFx.arcFrom(level, from, from.add(path));
         ProcFx.strike(level, from.add(path), 5);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.5f, 2.0f);
-        Combat.api().damage(DamageEvent.of(player, target, Passive.AUTOCOMPLETE.source, DamageEvent.Kind.RANGED,
+        Combat.api().damage(Procs.hit(player, target, Passive.AUTOCOMPLETE, DamageEvent.Kind.RANGED,
                 ItemTuning.AUTOCOMPLETE_DAMAGE * Passive.AUTOCOMPLETE.strength(copies) * Procs.boltStrength(ItemServer.state(player))).hitStop(0).proc(0.5, 1));
     }
 
@@ -208,7 +221,7 @@ final class PassiveTriggers {
         Tokens.dropFrom(ctx.other());
         int cascade = ItemServer.count(player, Passive.CASCADING_FAILURE);
         if (cascade > 0) burst(player, ctx.other(), cascade);
-        Procs.onKill(player, ctx.other());
+        if (ctx.damage() != null) Procs.onKill(player, ctx.other(), ctx.damage());
         int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
         if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) {
             ProcFeed.show(player, Passive.WARM_CACHE);
@@ -247,24 +260,23 @@ final class PassiveTriggers {
     private static void onDamageTaken(TriggerContext ctx) {
         DamageEvent hit = ctx.damage();
         if (hit == null) return;
-        if (ctx.owner() instanceof ServerPlayer player) {
-            playerHurt(player, hit);
-            return;
-        }
-        // Stack Trace: a marked enemy takes more from everyone. Read the mark before renewing it.
+        if (ctx.owner() instanceof ServerPlayer player) playerHurt(player, hit);
+    }
+
+    /** Stack Trace and Bug Report: what an enemy takes more, from everyone or from whoever carries the report. Read the mark before renewing it. */
+    private static void onWeakness(TriggerContext ctx) {
+        DamageEvent hit = ctx.damage();
+        if (hit == null || ctx.owner() instanceof ServerPlayer) return;
         LivingEntity enemy = ctx.owner();
-        int now = enemy.getServer() == null ? 0 : enemy.getServer().getTickCount();
-        Mark mark = MARKS.get(enemy);
-        boolean live = mark != null && mark.until() >= now;
-        if (live) hit.amount *= 1 + Passive.STACK_TRACE.strength(mark.copies()) * ItemTuning.STACK_TRACE_BONUS;
+        double marked = Statuses.strength(enemy, Status.MARK);
+        if (marked > 0) hit.amount *= 1 + Passive.STACK_TRACE.strength((int) marked) * ItemTuning.STACK_TRACE_BONUS;
         if (!(ctx.other() instanceof ServerPlayer player)) return;
-        Procs.report(player, enemy, hit, live);
+        Procs.report(player, enemy, hit);
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
-        if (copies == 0) return;
-        MARKS.put(enemy, new Mark(now + ItemTuning.STACK_TRACE_TICKS, live ? Math.max(copies, mark.copies()) : copies));
-        if (!live) ProcFeed.show(player, Passive.STACK_TRACE);
-        if (!live) KitFx.particles(player.serverLevel(), ParticleTypes.CRIT, enemy.getBoundingBox().getCenter(), 6, 0.3, 0.1);
-        if (!live) ProcFx.ring(player.serverLevel(), enemy.position().add(0, enemy.getBbHeight() + 0.35, 0), 0.45);
+        if (copies == 0 || !Statuses.hold(player, enemy, Status.MARK, ItemTuning.STACK_TRACE_TICKS, copies)) return;
+        ProcFeed.show(player, Passive.STACK_TRACE);
+        KitFx.particles(player.serverLevel(), ParticleTypes.CRIT, enemy.getBoundingBox().getCenter(), 6, 0.3, 0.1);
+        ProcFx.ring(player.serverLevel(), enemy.position().add(0, enemy.getBbHeight() + 0.35, 0), 0.45);
     }
 
     private static void playerHurt(ServerPlayer player, DamageEvent hit) {
@@ -351,7 +363,7 @@ final class PassiveTriggers {
         ProcFeed.show(player, Passive.GRADIENT_DESCENT);
         double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies);
         for (LivingEntity target : KitTargeting.cylinder(player, ItemTuning.DESCENT_RADIUS, 1, 1.5)) {
-            Combat.api().damage(DamageEvent.of(player, target, Passive.GRADIENT_DESCENT.source, DamageEvent.Kind.AREA, damage)
+            Combat.api().damage(Procs.hit(player, target, Passive.GRADIENT_DESCENT, DamageEvent.Kind.AREA, damage)
                     .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));
         }
         for (int i = 0; i < 16; i++) {
