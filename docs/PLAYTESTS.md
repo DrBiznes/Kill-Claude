@@ -14,6 +14,19 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Items 2.0 in the playground, 2026-12-29
+
+On the branch `worktree-items-pipeline`, not in a build yet. james played the ten remade worn items, the first six effects, and a bleed, a crit and a Fan-Out build with the first wave of new items.
+
+| james said | What came of it |
+|---|---|
+| The ten remade worn models and the six effects "looked good" | **Keep.** It is the style for every item (`docs/m2b/items.md`, "Worn on the body"; COMBAT §3d) |
+| "more variations in placement most of the agents went for back and torso items more stuff on the head and shoulders and legs" | **Open.** A zone plan with a limit for each part of the body, and all 86 items moved to fit it; in work |
+| "I dont think the effects impressiveness scales with the rarity enough like fan out doesnt look that cool" | **Open.** A rarity ladder for effects, Legendaries first (COMBAT §3d); in work |
+| "bleed also looked a bit weak" | **Open.** With the same work: wounds, drips that grow with the bleeds, Segfault's spread |
+| "effects should be tied to items models and placement on the body like missiles should come out of the missile launcher ... when appropriate but not too much we dont want overwhelming the player model" | **Open.** With the same work: some effects start at the worn model, never a constant glow on the body |
+| "the items felt good maybe a bit too strong right now but we will have to do more extensive playtesting"; with a full bleed build "i didnt get kills on first hit but when the bleed kicked in they died quick so thats the goal" | **Keep the feel,** bleed that finishes what a hit started. Nothing retuned yet: it waits for longer play, in runs and not only on playground enemies |
+
 ## Notes of 2026-12-29, on 0.2.0
 
 Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.
