@@ -101,6 +101,6 @@ Everything about a layer's locals is in one class in the layer's own package, ca
 | `LocalStall.build(site, s, x, feet, z, faces, shop, folk, paint, look)` | The hut with its three shelves and its keeper, whose id is `keeper`. Flat ground five blocks round. The four shops are in `LocalShop`, the layer brings the `Look` |
 
 - **Lines** are in `src/main/lang/en_us/locals.json`, as `killclaude.local.<site>.<id>.<worried|glad|buy|poor|had>.<n>`. To add one, add the next number. The shop's sign is `killclaude.sign.local.<shop>.<1 to 4>`.
-- **To call one over for a scene:** `local.call(to)`, `there()`, `attend(at)`, `say(line, ticks)`, and `release()` sends them home. Called, they greet nobody. `Opening.Welcome` is the one use so far.
+- **To call one over for a scene:** `local.call(to)`, `there()`, `attend(at)`, `say(line, ticks)`, and `release()` sends them home. Called, they greet nobody. `Opening.Welcome` is the one use so far: in every world, the local with the id `greeter` (or whoever is nearest) runs up to Claude on a player's first arrival (STORY §2c).
 - **`LevelChecks`** makes sure that everybody stands on ground a player can reach. `LocalGameTests` asks for their lines.
 - **To see them:** the board **LOCALS** in the playground, or `KC_SELFTEST_ONLY=locals` for the robot's pictures.

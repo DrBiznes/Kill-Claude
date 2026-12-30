@@ -59,7 +59,7 @@ import com.killclaude.world.hub.keepsakes.RunLog;
 import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Seen;
 import com.killclaude.world.hub.opening.Stop;
-import com.killclaude.world.hub.opening.client.LetterScreen;
+import com.killclaude.world.hub.opening.client.MessageScreen;
 import com.killclaude.world.hub.study.Study;
 import com.killclaude.world.hub.study.client.StudyClient;
 import java.util.ArrayDeque;
@@ -289,7 +289,7 @@ public final class HubSelfTest {
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
     }
 
-    /** The letter, Claude at the landing, the walk to the gate with him, and what he says in the first world. */
+    /** His message, Claude at the landing, the walk to the gate with him, and what he says in the first world. */
     private static void opening(boolean ahead) {
         Minecraft mc = Minecraft.getInstance();
         HubLayout at = HubLayout.LAND;
@@ -307,10 +307,10 @@ public final class HubSelfTest {
             check(MyProfile.get(Seen.PART).equals(Seen.NONE), "this player has met him before: start with an empty profile");
             press("killclaude.menu.play");
         });
-        step("the letter, being written", () -> mc.screen instanceof LetterScreen, 25, () -> shot("opening_letter_half"));
-        step("the letter", () -> mc.screen instanceof LetterScreen, 120, () -> {
-            shot("opening_letter");
-            press("killclaude.opening.letter.go");
+        step("his message, being written", () -> mc.screen instanceof MessageScreen, 60, () -> shot("opening_message_half"));
+        step("his message", () -> mc.screen instanceof MessageScreen, 160, () -> {
+            shot("opening_message");
+            press("killclaude.opening.message.go");
         });
         throughTheLobby();
         step("he says hello", () -> heard.contains("killclaude.opening.landing.1"), 15, () -> shot("opening_landing"));
@@ -336,16 +336,17 @@ public final class HubSelfTest {
             check(hosts == 1, "he is there " + hosts + " times");
             check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
         });
-        step("he looks round in it", () -> heard.contains("killclaude.opening.terraces.1"), 5, () -> {});
+        // Porch stops him. Without her he says it alone.
+        step("somebody stops him", () -> heard.contains("killclaude.opening.terraces.talk.1.local") || heard.contains("killclaude.opening.terraces.1"), 5, () -> shot("opening_porch"));
         server("he has come along", player -> {
             check(player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, "the practice item came into the run");
             var claude = com.killclaude.follower.WalkingClaude.of(RunManager.current());
-            check(claude != null && claude.body() != null && claude.body().talking(), "he isn't there to say it");
+            check(claude != null && claude.body() != null, "he isn't there to hear it");
             if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
         });
-        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
-        step("in the first world", () -> MyProfile.get(Seen.PART).arrived(), 5, () -> {
-            check(heard.contains("killclaude.opening.terraces.1") && heard.contains("killclaude.opening.terraces.2"), "he said nothing in the first world");
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.talk.7.claude") || heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
+        step("in the first world", () -> MyProfile.get(Seen.PART).arrived("terraces"), 5, () -> {
+            check(heard.stream().anyMatch(key -> key.startsWith("killclaude.opening.terraces.")), "nothing was said in the first world");
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
             shot("opening_terraces");
         });

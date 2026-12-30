@@ -9,6 +9,8 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Also in the 0.3.0 plan** (**Proposed**, james, 2026-12-30): a first-time setup, as big games have: brightness, the view (from behind or own eyes), comfort options such as less flashing, language once we have a second, and Claude's key, which can be skipped and done later in the game ([HUD_AND_UI.md](HUD_AND_UI.md) §6e). Nothing of it is built.
 
+**In 0.2.3: the story is told from the first minute** (**Decided**, james, 2026-12-30; [STORY.md](STORY.md) §2c). Built: Claude asks for help in a chat window over the hub, before the first pick of a class; a local stops him on your first arrival in every world and says what they saw him do; in the hub he asks round the Old Town until he is saved. Game tests hold the lines and his places; **no robot and no person has played it yet.** james plays it: THE HUB, **The opening**; WALKING CLAUDE, **First time here** and **He asks around**.
+
 **The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, and a run can cross into a second layer:
 
 | | What | james plays |

@@ -18,6 +18,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.3
+- **Claude writes to you** for help, in a chat window, the first time you come to the hub. The letter on the main menu is gone.
+- **In every world a local stops Claude** on your first visit: they saw him do it. He says he didn't.
+- **In the hub Claude asks round the Old Town** whether anybody has seen something weird, until he is saved.
+
 ## 0.2.2
 **Money, chests and rarity**
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.

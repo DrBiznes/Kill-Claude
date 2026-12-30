@@ -89,6 +89,7 @@ the game ends for all.
 | `lobby.LobbyStage` | The places in the row and the camera's, at the hub's way in |
 | `lobby.client.LobbyClient` | The camera while you pick, and hiding the HUD. The way into the player's eyes is `camera.client.EntranceFilm` |
 | `lobby.client.LobbyScreen` | Cards, item buttons, Play, the address ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
+| `world.hub.opening.client.MessageScreen` | Claude's message, which a new player gets over the lobby's camera before the cards ([STORY.md](STORY.md) §2c). `LobbyClient` asks `OpeningClient.before` each time it would open the class screen |
 | `lobby.client.InviteLink` | The only class that knows e4mc |
 
 - **e4mc has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that. It reports only

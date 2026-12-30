@@ -161,15 +161,16 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 | `building`, `admiring` | His own site west of the road, plot `claude_site`: a star, a mug, a smile, a birdhouse, block by block. He looks at each when it is done, takes it down the next time and begins another. How far he is stays with the save |
 | `tinkering` | The first worktable, in the workshop |
 | `mending` | Cracks beside the main road, only before the win. They open again when he has gone |
+| `asking` | The Old Town, only before the win (STORY §2c, james, 2026-12-30: "walking through the old town asking the other claudes if theyve seen anything weird"). Three doors a round, along the lane, beginning where the last round ended: the seven early Claudes and Old Man Mythos. At each he asks, they answer, he writes it down |
 | `fishing`, `gardening`, `feeding`, `reading`, `resting`, `training` | Jetty, fields, ranch, the great oak, campfire, training ground |
 | `watching` | Beside a player for up to a minute, with a notebook. At most every four minutes or so |
 | `waiting` | On the landing, when a party comes back from a run that was won or lost |
 | `leading` | Shows somebody the way, for other code (`HubClaude.lead`) |
 
-He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
+He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. **Before the win he is worried:** an event may have more lines under `<event>.before.<n>`, which he only has until he is saved (so far `greet` and `click`). At a door he says `asking.ask.<n>` and `asking.thanks.<n>`, and whoever lives there answers with `killclaude.people.<who>.before.asked.<n>` in `hub_people.json`: somebody gray, who looked like him. Nobody names anybody. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
 
 **In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`, `ring`. Places are in `rooms/content/hub/HubHost`.
-**A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file.
+**A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file. The doors he asks at are not in that table: `HubHost.asking` puts him in front of each of `HubHost.ASKED`, where they look.
 **What he puts into the world** is taken away before it is saved, so the land always matches its plan.
 **Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the bell, the gate, coming back from a run and leading, `host_chat` for typing near him. `HubHostGameTests` holds every place to having ground and a way to it.
 

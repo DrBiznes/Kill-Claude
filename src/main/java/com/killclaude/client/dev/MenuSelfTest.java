@@ -24,7 +24,7 @@ import com.killclaude.sound.Tracks;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.HubStation;
-import com.killclaude.world.hub.opening.client.LetterScreen;
+import com.killclaude.world.hub.opening.client.MessageScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -227,17 +227,9 @@ public final class MenuSelfTest {
         });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
         step("into the little world", MenuSelfTest::atMenu, 9, () -> shot("menu_dive"));
-        step("a letter first", () -> mc.screen instanceof LetterScreen, 10, () -> {
-            playing(MenuMusic.BEFORE);
-            mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
-        });
-        step("not now", MenuSelfTest::atMenu, 5, () -> {
-            check(!mc.getLevelSource().levelExists(Home.SAVE_ID), "a letter that was put away made the save");
-            press("killclaude.menu.play");
-        });
-        step("the letter again", () -> mc.screen instanceof LetterScreen, 140, () -> {
-            shot("letter");
-            press("killclaude.opening.letter.go");
+        step("his message first", () -> inWorld() && LobbyClient.waiting() && mc.screen instanceof MessageScreen, 140, () -> {
+            shot("message");
+            press("killclaude.opening.message.go");
         });
         step("pick a class", () -> inWorld() && LobbyClient.waiting() && mc.screen != null, 80, () -> {
             check(!mc.getSingleplayerServer().isPublished(), "singleplayer opened the world to others");

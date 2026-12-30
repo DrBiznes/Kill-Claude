@@ -3,15 +3,18 @@ package com.killclaude.lobby.client;
 import com.killclaude.camera.client.CameraClient;
 import com.killclaude.camera.client.EntranceFilm;
 import com.killclaude.camera.client.GateFilm;
+import com.killclaude.client.menu.Menus;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
 import com.killclaude.world.Home;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.gate.client.GateClient;
+import com.killclaude.world.hub.opening.client.OpeningClient;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -129,7 +132,11 @@ public final class LobbyClient {
         for (AbstractClientPlayer player : mc.level.players()) {
             if (members.stream().anyMatch(member -> member.id().equals(player.getUUID()))) player.setYBodyRot(player.getYHeadRot());
         }
-        if (mc.screen == null) mc.setScreen(new LobbyScreen());
+        if (mc.screen == null) {
+            // A new player reads what Claude wrote before anything else.
+            Screen first = OpeningClient.before(Menus.saved());
+            mc.setScreen(first != null ? first : new LobbyScreen());
+        }
         if (inviting() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
     }
 
