@@ -179,7 +179,7 @@ public final class ItemGameTests {
             }
         }
         for (ItemStack stack : found.values()) {
-            if (stack.is(ItemModule.item(Passive.SWAP_SPACE)) || stack.is(ItemModule.item(Passive.SITE_MAP))) continue; // suit everyone alike
+            if (stack.is(ItemModule.item(Passive.SWAP_SPACE)) || stack.is(ItemModule.item(Passive.SITE_MAP)) || stack.is(ItemModule.item(Passive.PACKAGE_MANAGER))) continue; // suit everyone alike
             boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
             s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
         }
@@ -544,6 +544,13 @@ public final class ItemGameTests {
                     for (int y = 1; y <= 7; y++) level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
                 }
             }
+            // Whoever an earlier test left standing on this floor: a bolt or a jump of this one would go for them. Not while another
+            // stage is still playing: tests of one batch run side by side, and some share a floor.
+            java.util.List<net.minecraft.world.entity.Entity> left = live++ > 0 ? java.util.List.of() : level.getEntities((net.minecraft.world.entity.Entity) null,
+                    new net.minecraft.world.phys.AABB(base).inflate(7, 0, 0).expandTowards(0, 8, 18).expandTowards(0, 0, -6),
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player));
+            if (!left.isEmpty()) KillClaude.LOGGER.info("[items] cleared the stage of {} left by another test: {}", left.size(), left.get(0));
+            left.forEach(net.minecraft.world.entity.Entity::discard);
             this.player = fakePlayer(helper.getLevel());
             player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
             player.hasChangedDimension();
@@ -614,8 +621,12 @@ public final class ItemGameTests {
             e.moveTo(at.x, at.y, at.z, 180f, 0f);
             if (e instanceof Mob mob) mob.setNoAi(true);
             level.addFreshEntity(e);
+            made.add(e);
             return e;
         }
+
+        /** What this stage put there. Gone with it: a bolt or a jump of the next test would go for whoever is left standing. */
+        private final java.util.List<LivingEntity> made = new java.util.ArrayList<>();
 
         void sheetNoCrit() {
             Combat.api().stats(player).setModifier(KcIds.id("test_no_crit"), Stat.CRIT_CHANCE, com.killclaude.combat.StatSheet.Op.MULTIPLY, 0);
@@ -649,7 +660,14 @@ public final class ItemGameTests {
             helper.fail(message);
         }
 
+        /** Stages that have begun and not ended. A test that fails never ends its stage, and from then on nothing is cleared. */
+        private static int live;
+
         void done() {
+            live--;
+            made.forEach(LivingEntity::discard);
+            // And the coins of whoever fell here, which another test would count as its own.
+            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(base).inflate(24), e -> e.getItem().is(com.killclaude.items.ItemModule.TOKEN_COIN.get())).forEach(net.minecraft.world.entity.Entity::discard);
             player.getServer().getPlayerList().remove(player);
             helper.succeed();
         }

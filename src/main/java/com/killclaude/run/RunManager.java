@@ -156,7 +156,7 @@ public final class RunManager {
         });
         bus.addListener(com.killclaude.run.RunCommands::register);
         // Whatever an enemy or a boss does to a player, in one place: before their guard, so that counts as much as ever.
-        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
+        Combat.api().registerTrigger(TriggerType.MODIFY_HIT, ctx -> {
             if (current != null && ctx.owner() instanceof KcEnemy && ctx.other() instanceof ServerPlayer player && current.has(player) && ctx.damage() != null) {
                 ctx.damage().amount *= current.hits();
             }

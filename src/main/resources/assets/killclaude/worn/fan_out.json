@@ -1,9 +1,6 @@
 {
   "model": "killclaude:worn/fan_out",
   "places": [
-    {
-      "bone": "body",
-      "at": [0, -1.5, 5.4]
-    }
+    {"bone": "left_arm", "at": [-2.5, -3, 5], "turn": [0, 180, 0]}
   ]
 }

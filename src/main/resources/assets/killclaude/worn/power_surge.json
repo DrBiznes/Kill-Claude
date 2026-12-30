@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/power_surge",
+  "places": [
+    {"bone": "left_arm", "at": [-6.5, 1.5, 1], "turn": [0, 90, 0]}
+  ]
+}

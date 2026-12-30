@@ -360,7 +360,7 @@ final class KitServer {
 
         // The jumping player drew and heard its own puff from prediction.
         ServerLevel level = player.serverLevel();
-        KitFx.particlesExcept(level, player, KitFx.TEAL_SMALL, player.position(), 8, 0.25, 0);
+        com.killclaude.items.fx.ItemFx.puff(level, player, player.position());
         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP,
                 SoundSource.PLAYERS, 0.35f, 1.7f);
     }

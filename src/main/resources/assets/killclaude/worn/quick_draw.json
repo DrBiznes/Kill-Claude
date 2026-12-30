@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/quick_draw",
   "places": [
-    {"bone": "body", "at": [-4.4, -11.2, 0]}
+    {"bone": "right_leg", "at": [1, -0.5, 3], "turn": [0, 180, 0]}
   ]
 }

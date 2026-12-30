@@ -19,15 +19,15 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What spell effects draw with: textured quads in world space, unlit, in three layers painted in this
- * order. SOLID writes depth (ice, rock). ALPHA covers what is behind it, so colour survives a bright
+ * order. Item effects draw with it too ({@code items/fx/client}). SOLID writes depth (ice, rock). ALPHA covers what is behind it, so colour survives a bright
  * wall or sky. ADD is light on top. A frame is {@link #begin}, any number of shapes, {@link #end}.
  * Everything has about 16 pixels to a block, like the rest of the game: see {@link Cut}.
  */
-final class FxCanvas {
-    enum Layer { SOLID, ALPHA, ADD }
+public final class FxCanvas {
+    public enum Layer { SOLID, ALPHA, ADD }
 
     /** The cells of textures/fx/spell.png, in the order art/fx/spell_atlas.py draws them. */
-    enum Cell {
+    public enum Cell {
         GLOW, WAVE, RUNE_SHOCK, RUNE_FIRE, RUNE_FROST, RUNE_VOID, FLAME0, FLAME1, FLAME2, FLAME3, STAR, SMOKE, SWIRL, CRACKS, BEAM,
         WHITE, ICE, ROCK, RUNE_LIGHT;
 
@@ -76,7 +76,7 @@ final class FxCanvas {
     }
 
     /** Core, body and edge colour of a school. No enemy orange and no parry purple (COMBAT §1). */
-    record Palette(int core, int body, int edge, Cell rune) {
+    public record Palette(int core, int body, int edge, Cell rune) {
         static Palette of(School school) {
             return switch (school) {
                 case SHOCK -> new Palette(0xEBFFFC, 0x2CF5DE, 0x0787A0, Cell.RUNE_SHOCK);
@@ -119,7 +119,7 @@ final class FxCanvas {
     Vec3 up = Vec3.ZERO;
     Vec3 left = Vec3.ZERO;
 
-    void begin(Camera camera) {
+    public void begin(Camera camera) {
         eye = camera.getPosition();
         look = new Vec3(camera.getLookVector());
         up = new Vec3(camera.getUpVector());
@@ -127,7 +127,7 @@ final class FxCanvas {
         for (int i = 0; i < 3; i++) builders[i] = new BufferBuilder(MEMORY[i], VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
     }
 
-    void end() {
+    public void end() {
         RenderSystem.depthMask(true); // render types assume it is on; the weather pass can leave it off
         for (int i = 0; i < 3; i++) {
             MeshData mesh = builders[i].build();
@@ -143,7 +143,7 @@ final class FxCanvas {
     }
 
     /** a and b along the bottom of the cell, c and d along the top. */
-    void quad(Layer layer, Cell cell, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int bottom, float bottomAlpha, int top, float topAlpha) {
+    public void quad(Layer layer, Cell cell, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int bottom, float bottomAlpha, int top, float topAlpha) {
         quad(layer, cell, Math.max(a.distanceTo(b), c.distanceTo(d)), a, b, c, d, bottom, bottomAlpha, top, topAlpha);
     }
 
@@ -174,17 +174,17 @@ final class FxCanvas {
     }
 
     /** Faces the camera. */
-    void sprite(Layer layer, Cell cell, Vec3 at, double half, double turn, int rgb, float alpha) {
+    public void sprite(Layer layer, Cell cell, Vec3 at, double half, double turn, int rgb, float alpha) {
         plane(layer, cell, at, left.scale(-1), up, half, turn, rgb, alpha);
     }
 
     /** Lies on the floor. */
-    void floor(Layer layer, Cell cell, Vec3 at, double half, double turn, int rgb, float alpha) {
+    public void floor(Layer layer, Cell cell, Vec3 at, double half, double turn, int rgb, float alpha) {
         plane(layer, cell, at, new Vec3(1, 0, 0), new Vec3(0, 0, 1), half, turn, rgb, alpha);
     }
 
     /** A strip from a to b that turns to face the camera. */
-    void strip(Layer layer, Cell cell, Vec3 a, Vec3 b, double halfA, double halfB, int rgbA, float alphaA, int rgbB, float alphaB) {
+    public void strip(Layer layer, Cell cell, Vec3 a, Vec3 b, double halfA, double halfB, int rgbA, float alphaA, int rgbB, float alphaB) {
         Vec3 dir = b.subtract(a);
         Vec3 side = dir.cross(a.add(b).scale(0.5).subtract(eye));
         if (side.lengthSqr() < 1e-8) return;
@@ -209,14 +209,14 @@ final class FxCanvas {
     }
 
     /** A soft light with a coloured body, readable on dark and bright backgrounds. */
-    void light(Vec3 at, double half, Palette p, float alpha) {
+    public void light(Vec3 at, double half, Palette p, float alpha) {
         sprite(Layer.ALPHA, Cell.GLOW, at, half, 0, p.edge, alpha * 0.55f);
         sprite(Layer.ADD, Cell.GLOW, at, half * 0.8, 0, p.body, alpha * 0.8f);
         sprite(Layer.ADD, Cell.GLOW, at, half * 0.4, 0, p.core, alpha * 0.7f);
     }
 
     /** A four-sided crystal from its base to its tip. */
-    void crystal(Cell cell, Vec3 base, Vec3 tip, double half, int low, int high) {
+    public void crystal(Cell cell, Vec3 base, Vec3 tip, double half, int low, int high) {
         Vec3 axis = tip.subtract(base);
         Vec3 dir = axis.normalize();
         Vec3 x = dir.cross(Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
@@ -236,7 +236,7 @@ final class FxCanvas {
     // --- lightning ------------------------------------------------------------------------------
 
     /** A jagged arc. The same seed gives the same arc; change it every tick or two and it crackles. */
-    void lightning(Vec3 a, Vec3 b, double width, long seed, int branches, Palette p, float alpha) {
+    public void lightning(Vec3 a, Vec3 b, double width, long seed, int branches, Palette p, float alpha) {
         RandomSource random = RandomSource.create(seed * 0x9E3779B97F4A7C15L);
         random.nextLong();
         double length = a.distanceTo(b);
@@ -274,7 +274,7 @@ final class FxCanvas {
 
     // --- colour ---------------------------------------------------------------------------------
 
-    static int mix(int a, int b, float t) {
+    public static int mix(int a, int b, float t) {
         t = Mth.clamp(t, 0, 1);
         int r = (int) Mth.lerp(t, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(t, a >> 8 & 255, b >> 8 & 255), l = (int) Mth.lerp(t, a & 255, b & 255);
         return r << 16 | g << 8 | l;

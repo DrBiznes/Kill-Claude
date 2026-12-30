@@ -1,6 +1,7 @@
 {
   "model": "killclaude:worn/chain_of_thought",
+  "name_lift": 1.5,
   "places": [
-    {"bone": "head", "at": [2, 8.4, 4.4]}
+    {"bone": "head", "at": [-2, 4, 10], "turn": [0, 180, 0]}
   ]
 }

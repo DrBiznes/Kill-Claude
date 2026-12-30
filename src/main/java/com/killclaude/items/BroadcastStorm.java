@@ -3,6 +3,7 @@ package com.killclaude.items;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.items.ItemServer.State;
 import java.util.Comparator;
 import java.util.List;
@@ -28,17 +29,19 @@ final class BroadcastStorm {
             if (near.isEmpty()) return;
             s.stormUntil = now + ItemTuning.STORM_TICKS;
             ProcFeed.show(player, Passive.BROADCAST_STORM);
-            KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.35f, 1.8f);
+            KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.9f, 1.5f);
+            ItemFx.spot(player, Passive.BROADCAST_STORM, true);
+            ItemFx.jumpRing(player.serverLevel(), player.position().add(0, 1.3, 0), ItemTuning.STORM_RANGE);
         }
         // The last beat: from here it rests.
         if (now + ItemTuning.STORM_EVERY >= s.stormUntil) s.stormRestsUntil = s.stormUntil + ItemTuning.STORM_REST;
         if (near.isEmpty()) return;
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.4f, 1.9f);
-        int most = ItemTuning.STORM_TARGETS + s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()];
+        int most = ItemTuning.STORM_TARGETS + s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()] + Wave.moreJumps(s);
         double damage = ItemTuning.STORM_DAMAGE * Passive.BROADCAST_STORM.strength(copies);
         near.stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(most).toList().forEach(enemy -> {
-            Procs.lightningFrom(player.serverLevel(), from, enemy.getBoundingBox().getCenter());
-            Combat.api().damage(DamageEvent.of(player, enemy, Passive.BROADCAST_STORM.source, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(ItemTuning.STORM_PROC, 1));
+            ItemFx.boltFrom(player, Passive.BROADCAST_STORM, enemy, true);
+            Combat.api().damage(Procs.hit(player, enemy, Passive.BROADCAST_STORM, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(ItemTuning.STORM_PROC, 1));
         });
     }
 }

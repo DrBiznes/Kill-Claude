@@ -34,6 +34,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
 - **Old Man Mythos and Sonnet 5 sit on the ground,** not in it.
 - **The Claudes' eyes blink and look about.** Just Expressions, the resource pack that does it, comes with the game.
+- **26 new items,** and enemies can be shocked or frozen solid.
+- **Every item has a new worn model,** and effects that grow with its rarity and start at the item.
+- **Fast guns set items off less with each hit,** and a bleed takes 5 seconds, not 4.
+- **Under the items:** a hit is made bigger first and sets things off after it lands, two items no longer hand a hit back and forth, and a hit a shield stopped sets nothing off. A second, weaker fire no longer loses to the first.
 
 ## 0.2.1
 **Weapons and items**

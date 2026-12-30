@@ -1,9 +1,6 @@
 {
   "model": "killclaude:worn/critical_path",
   "places": [
-    {
-      "bone": "head",
-      "at": [-2, 3.5, -4.4]
-    }
+    {"bone": "head", "at": [-2, 3.5, -5]}
   ]
 }

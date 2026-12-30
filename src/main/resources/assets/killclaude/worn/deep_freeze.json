@@ -1,0 +1,7 @@
+{
+  "model": "killclaude:worn/deep_freeze",
+  "name_lift": 3,
+  "places": [
+    {"bone": "head", "at": [0, 7.5, 0], "scale": [0.82, 0.82, 0.82]}
+  ]
+}

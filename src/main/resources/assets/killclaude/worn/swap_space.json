@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/swap_space",
   "places": [
-    {"bone": "body", "at": [3.2, -10.6, -2.3]},
-    {"bone": "body", "at": [-3.2, -10.6, -2.3], "copies": 2}
+    {"bone": "body", "at": [-3, -12, -3], "scale": [0.94, 0.94, 0.94]},
+    {"bone": "body", "at": [3, -12, -3], "scale": [0.94, 0.94, 0.94], "copies": 2}
   ]
 }

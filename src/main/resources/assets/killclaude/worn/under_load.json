@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/under_load",
+  "places": [
+    {"bone": "left_leg", "at": [-2.5, -9, -3.5], "scale": [0.75, 0.75, 0.75]}
+  ]
+}

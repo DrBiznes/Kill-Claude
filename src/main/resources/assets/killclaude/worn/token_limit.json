@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/token_limit",
   "places": [
-    {"bone": "body", "at": [3.4, -9.4, -1.6]}
+    {"bone": "body", "at": [-4, -11, 3.5], "turn": [0, 180, 0], "scale": [1.03, 1.03, 1.03]}
   ]
 }

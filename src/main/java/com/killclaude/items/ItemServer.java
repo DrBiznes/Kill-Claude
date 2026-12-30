@@ -5,11 +5,13 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.items.worn.Worn;
+import com.killclaude.items.fx.ItemFx;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -73,6 +75,29 @@ public final class ItemServer {
         int coldReadyAt = Integer.MIN_VALUE;
         int stormUntil = Integer.MIN_VALUE;
         int stormRestsUntil = Integer.MIN_VALUE;
+        // The first wave of items 2.0 (Wave): own hits counted for Static Charge, when Unit Test heals again, how long Cache Hit's
+        // hearts stay, and whether Exception Handler and Hang Time are on.
+        int staticHits;
+        int testReadyAt = Integer.MIN_VALUE;
+        int cacheTicks;
+        boolean low;
+        boolean hanging;
+        // The second wave (Wave2). Last Token: until when the last shot is still in the air, and the tick it struck in. Recursion:
+        // until when hits are a spell's that casts again. Swings counted for Follow-Through. Under Load: enemies near, as last
+        // applied. Package Manager: the most different items they have had, -1 before the first look.
+        int tokenUntil = Integer.MIN_VALUE;
+        int tokenTick = -1;
+        int recurUntil = Integer.MIN_VALUE;
+        int swings;
+        /** When Critical Path's starburst may show again. */
+        int critFxAt = Integer.MIN_VALUE;
+        int cherryFxAt = Integer.MIN_VALUE;
+        /** For the signs of luck and crits: who the last rolls were about, when, and when each may show again. */
+        LivingEntity rollOn;
+        int rollAt = Integer.MIN_VALUE;
+        final int[] momentAt = new int[Passive.values().length];
+        int load = -1;
+        int kindsMost = -1;
         /** Blast Radius: when its ring may be drawn again. */
         int blastRingAt = Integer.MIN_VALUE;
         final ArrayDeque<Hurt> recentHurt = new ArrayDeque<>();
@@ -171,6 +196,9 @@ public final class ItemServer {
             passive.apply(player, counts[k]);
             // Air Gap sets its own modifiers; make the next tick do it again with the new count.
             if (passive == Passive.AIR_GAP) s.airborne = false;
+            if (passive == Passive.EXCEPTION_HANDLER) s.low = false;
+            if (passive == Passive.HANG_TIME) s.hanging = false;
+            if (passive == Passive.UNDER_LOAD) s.load = -1;
         }
         // The chance to save a round is an attribute on the player, so luck has to be worked into it again.
         if (force || counts[Passive.LUCKY_SEED.ordinal()] != s.counts[Passive.LUCKY_SEED.ordinal()] || counts[Passive.CHERRY_PICK.ordinal()] != s.counts[Passive.CHERRY_PICK.ordinal()]) Passive.RETRY.apply(player, counts[Passive.RETRY.ordinal()]);
@@ -183,6 +211,7 @@ public final class ItemServer {
         if (STATES.remove(player.getUUID()) == null) return;
         for (Passive passive : Passive.values()) passive.apply(player, 0);
         Worn.clear(player);
+        ItemFx.aura(player, false, false);
     }
 
     static void clear() {

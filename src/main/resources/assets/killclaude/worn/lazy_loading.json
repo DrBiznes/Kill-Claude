@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/lazy_loading",
   "places": [
-    {"bone": "left_leg", "at": [-2.3, -3.2, 0], "turn": [0, 90, 0]}
+    {"bone": "left_leg", "at": [-1, -5, -4], "turn": [0, 90, 0]}
   ]
 }

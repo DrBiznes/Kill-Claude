@@ -861,15 +861,15 @@ together, and four are a way to play. So every new item has to answer "what does
 
 | Build | Starters | Multipliers | Payoff | Weapons that suit it | Still missing |
 |---|---|---|---|---|---|
-| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
+| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | Mark and Sweep fills it (§3f) |
 | **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
-| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A Rare, and a gun for close up |
-| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | A Rare |
-| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
-| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | A Common |
-| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A Rare, a Legendary, and a second weapon |
-| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | A blow when you are low |
-| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | A second item that counts them |
+| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A gun for close up. Load Balancer is its Rare (§3f) |
+| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | Return Call is its Rare (§3f) |
+| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
+| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | First Impression is its Common (§3f) |
+| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A second weapon. Jump Table, Hang Time and Terminal Velocity fill the rest (§3f) |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | Exception Handler fills it (§3f) |
+| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | Package Manager (§3f) |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
@@ -878,10 +878,11 @@ together, and four are a way to play. So every new item has to answer "what does
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
 
-**Rules for how they set each other off** (code: `items/Procs`)
-- **A hit an item makes can start other items,** at half their chance, and never the same item again. After three steps a chain ends. So a lucky hit runs on for a moment and never for ever.
+**Rules for how they set each other off** (code: `items/Procs`; how a hit travels: §3e)
+- **A hit an item makes can start other items,** at half their chance. Nothing is started twice in one chain: a Webhook's bolt can start Chain of Thought, and that lightning can't start the Webhook again. After three steps a chain ends anyway.
+- **Only a hit that landed starts anything.** One that a shield or a boss's rule stopped sets nothing off.
 - **Bleeding and fire never start anything,** as they tick too often. What falls to them still counts as your kill.
-- **A share of a hit is a share of the whole hit,** crit and bonuses included, and doesn't get them twice.
+- **A share of a hit is a share of what struck:** crit, bonuses and what the enemy is weak to included, and none of it twice. The enemy's own defence is not taken off first.
 - **Every chance goes through luck,** so the Lucky Seed fits every build with a chance in it, and none without.
 
 **What luck and bleed are worth.** With a gun that hits for 4, one Memory Leak adds 1.2 damage a hit (30%), a Webhook 1.2 (30%), Chain of Thought 0.5 for each of up to three others. A Lucky Seed lifts each of these by nearly half.
@@ -941,30 +942,197 @@ mocha"). Low Latency was the one for attack speed already. New in 0.2.1, awaitin
   secret keeps out of reach stays there (ROOMS §2d). It is vanilla's own attribute, so sprinting, the moves and the Tail Call all build on it. Nothing shows when they work: you feel them.
 - **Low Latency keeps its 10%.** The Turbo Button is a little more than half of each of the other two, as the Mocha is.
 
-**What you see** (james, 2026-12-29: "we should see the missiles firing and the increased explosions ... they dont all need custom cool visuals but just particles ... to see visually
-what procs are happening"). Until 0.2.1 every item drew with vanilla's dust, which takes the light of the place it is in: in a cave or at night it was nearly black.
+**What you see** (james, 2026-12-29: "in ror2 when the bands go off you get a big fire burst around you going out in a ring it shows you your items working like missiles and ukulele
+actually showing lightning chaining between enemies ... also for movement like a small cloud burst for double jump or just a small dust cloud"). He calls the effects the most important part of items 2.0.
+james played bleed, crit and Fan-Out builds on 2026-12-29: the effects did not grow with the item's rarity, and bleeding looked weak. The ladder below, the bleeding and the worn flashes are the answer, and no person has seen them yet.
 
-- **Four particles of our own, teal and drawn at full light** (`items/ProcFx`, `items/client/ProcParticle`, `art/items/proc_particles.py`): a point of light, a link of lightning, a spark, and a flat ring.
-  Teal is the player's colour (§1), so none of it can be taken for an attack.
-- **They fade out close to your own eyes,** from three blocks to one. A missile leaving your back or your own storm's lightning would otherwise fill the screen.
-- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: Blast Radius, Backprop, Cascading Failure, Burn Rate, Segfault, the Warm Boot Band, Gradient Descent,
-  Circuit Breaker. Fire keeps vanilla's flames on top.
-- **What flies has a bright head and a trail.** Webhook's and Orphan Process's bolts are missiles now: you see them leave your back, turn, and strike.
-- **Lightning is a stroke of light** between the two it joins, with a flash on whoever it hits: Chain of Thought, Broadcast Storm, Autocomplete, the Attention Head at full focus.
-- **Who sees what.** What hits an enemy is sent to everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight:
+- **A kit of effects** (`items/fx`, drawn by `items/fx/client`). The server says what happened and where, in one payload. The client draws what has a shape (rings, ice, lightning, missiles) as quads,
+  with the spells' `FxCanvas`, and what is loose (flames, smoke, dust, sparks) as particles of our own (`art/items/fx_particles.py`).
 
-| Item | Sign, for you alone |
+**The ladder** (**Decided**, james, 2026-12-29: the effects scale with rarity; the numbers are Claude's, in `items/fx/Ladder`):
+
+| Tier | What it is | Shape reaches | Stays | Pieces at most | Glow | Own sound |
+|---|---|---|---|---|---|---|
+| Common | Small and local, a few particles, quiet | 0.6 blocks | 0.3 s | 8 | none | 0.4 |
+| Uncommon | One clear shape | 1.2 | 0.6 s | 16 | 0.4 | 0.6 |
+| Rare | A shape with light, or a second beat | 2 | 0.9 s | 32 | 1 | 0.8 |
+| Legendary | Unmistakable across a room: a flash, a shape and an afterglow, with its own sound | 3.2 | 1.6 s | 64 | 2 | 1.1 |
+
+A radius the game itself has (a blast's reach) is drawn as it is, whatever the tier. A Legendary that builds on a small item changes how that item looks.
+
+| Legendary | Looks like |
 |---|---|
-| Anything that made a hit on you smaller (the rings, bracelets, Grace Period, Backoff Anklet) | One piece of shield on the side the hit came from, for all of them together, larger the more they took. From a quarter heart |
-| Positive Feedback | Sparks rise in front of you, more with every step |
-| Warm Cache | A stroke of light from the enemy that fell to your hands |
-| Fine-Tune | Sparks on the enemy once, as it reaches full strength |
-| Bug Report, Heartbeat Pendant | A few sparks |
+| **Fan-Out** | A salvo out of its own pod: each missile has its own launch flash, is half again as big with a thick trail and a long streak, and bursts with a ring and a light that linger |
+| **Orphan Process** | A column of light and a swirl out of the fallen, and the same heavy missiles |
+| **Cascading Failure** | A fireball, spikes of light, a column, a second teal ring and cracked ground that glows on |
+| **Blast Radius** | A small fireball with spikes and a glow on the ground (at most four a second) |
+| **Broadcast Storm** | Thick forked lightning from the unit on your body, a flash where it strikes, a ring out to its range as it starts |
+| **Critical Path** | Every crit: a gold cross-shaped starburst, a ring and a light, and the lens flashes (at most four a second) |
+| **Cherry-Pick** | Two cherries swing up over you and burst in gold, with a bell, when the second try is what paid off (at most once a second) |
+| **Deep Freeze** | The ice flies apart: shards, a cold wave to the real radius, frost left on the ground |
+| **Power Surge** | A storm cloud stands for the three seconds with a stem of lightning and a ring at its range, and strokes come down from it on each enemy |
+| **Terminal Velocity** | A cracked crater with slabs thrown up to the real reach, and a column of rings as you take off again |
+| **Double Dispatch** | Three ghosts close in on the enemy and land as a second starburst |
 
-- **Everyone sees** Zero-Shot's and Quick Draw's hit (a flash and sparks, and for Zero-Shot a small ring and a sound), and a ring over an enemy as Stack Trace marks it.
-- **Blast Radius draws its ring at most four times a second** (`BLAST_RING_EVERY`); its small flames still come with every bullet.
-- **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, the cold band, Rollback, Failover's golden hearts).
-- **Not done:** a sign for Retry (the free shot is Iron's Arms'), and sounds are as they were. Judge at playtest whether a full party late in a run is still readable; the knobs are the counts in `ProcFx`.
+| Effect | Looks like | Tier and who |
+|---|---|---|
+| **Fold back** | Gold streaks are drawn in to the struck enemy, then a gold and a teal wave go out to the reach | Rare: Backprop |
+| **Fence** | A ten-sided fence of current snaps out to the reach, and a second ring follows | Rare: Circuit Breaker |
+| **Beam** | One beam from the eye on you to whom you watch, on for as long as the focus holds: it slides over to a new target, thickens as it focuses (a white core and a star at full) and fades when the focus is lost | Rare: Attention Head |
+| **Crosshair** | A red reticle closes on the enemy, then flashes | Rare: Zero-Shot |
+| **Tracer** | A gold line from the revolver on you, and a gold diamond where it lands | Rare: Quick Draw |
+| **Backwards spiral** | A spiral runs down over you and closes in a ring | Rare: Rollback |
+| **Dome** | Gold hoops shut round you and pulse once more | Rare: Failover Necklace |
+| **Balanced lightning** | Each jump thicker and more golden than the last, with a bigger flash | Rare: Load Balancer |
+| **Lance** | A gold beam from you to what the last shot struck | Rare: Last Token |
+| **Loop** | A violet ghost that closes in and turns in a circle | Rare: Recursion |
+| **Parcel** | A box drops into your arms and pops in gold | Rare: Package Manager |
+| **Segfault's spread** | The fallen bursts, a red ring shows the reach, and a gout arcs to each enemy it infects | Rare |
+| **Turn** | A hook of light and a short stroke the new way, where the bolt's enemy fell | Rare: Return Call |
+| **Running low** | A red ring beats at the feet twice a second with rising embers, and the handle on you glows. Your own ring beats wider, so you see it without looking down | Rare: Exception Handler |
+| **Hanging** | Two thin teal arcs turn under the feet | Rare: Hang Time |
+| **Spiral** | Three arms of water spun out to the radius | Uncommon: Flush |
+| **Crescent** | A wave of light that travels out ahead of the blade, as wide as it hits | Uncommon: Follow-Through |
+| **Chevrons** | Blue ones pointing down over a chilled enemy whose hit was softened; gold ones pointing up over a boss | Uncommon: Thermal Throttle, Root Access |
+| **Pips** | A ring at your feet with one point for each enemy that counts, as the number rises | Uncommon: Under Load |
+| **Jump ring** | Teal rings leave the feet and widen as they drop, to the real radius | Uncommon: Jump Table |
+| **Fire burst**, **Ice shards** | One burst of fire round the one struck, with a thin ring running on to the four blocks it burns; ice out of the ground round them | Uncommon: the two bands |
+| **Clover and tick** | A green clover on the worn seed, and a tick over the enemy whose roll the second try saved (for you alone, twice a second at most) | Uncommon: Lucky Seed |
+| **Gauge** | A flash on the worn gauge and a little needle swinging to full over the enemy, on a crit it gave | Common: High Confidence |
+| **Coins** | Tokens jump out of the jar; six coins drop onto the enemy and a gold ring goes out, on a crit it gave (once a second at most) | Rare: Token Limit |
+| **Missile**, **Chain lightning** | A small rocket with a smoke trail; a jagged bolt that follows both ends | Uncommon: Webhook, Chain of Thought, Autocomplete |
+| **Payload** | White spears to the rim on top of a blast's own | Uncommon: Payload, on any blast |
+| **Heal**, **Gold** | A mote flies to you and breaks into pluses or golden hearts. Only when it gave something | Mark and Sweep, Unit Test, Checkpoint, Heap Space |
+| **Arrows down**, **ring of tongues** | Chevrons driving into a ring at the reach; a thin ring of flame | Uncommon: Gradient Descent, Burn Rate |
+| **Circled cross**, **rising arrows**, **hexagon** | Over the enemy the Bug Report counts against; one arrow by your hands for each step; a hexagon tightening on a fully tuned target | Uncommon: Bug Report, Positive Feedback, Fine-Tune (for you alone) |
+| **Chasing arrows** | Two gold arcs circle you | Uncommon: Hot Reload |
+| **Guard** | A thin arc close to you on the side the hit came from, never inside a block; a pane of hexagons if a bracelet or the anklet helped. In first person, a short teal flash on that edge of the screen | For you alone: the items that make a hit on you smaller |
+| **Stamp**, **error lines**, **mote** | One small mark on the enemy; three red lines over a marked one; an orange mote to your hands | Common: First Impression, Stack Trace, Warm Cache |
+| **Ignition** | A few flames up the body, once as it catches | Common: Overheat |
+| **Crackle**, **passed-on lightning** | Arcs over a shocked body; one thin white strand to the next | Shock |
+| **Frost**, **Frozen** | Ice growing up from the feet; a block of ice for the whole freeze | Frost |
+| **Hit by tag** | Sparks, embers, frost or red drops on the target | Every hit with that tag |
+| **Jump cloud**, **Landing dust** | A white cloud on a double jump; a ring of dust after a fall | Everyone |
+
+- **Bleeding is a build and reads as one.** A wound is a red slash across the enemy. Every half second of bleeding pumps drops out of it, more with more wounds; drops fall off it in between, and it
+  leaves a trail on the ground that lasts five seconds, denser and bigger the more wounds it has.
+- **Effects come out of the worn model** (james, 2026-12-29: "missiles should come out of the missile launcher ... but not too much"). Single missiles and Autocomplete's shots leave the Webhook's launcher, a salvo Fan-Out's pod; Memory Leak's chip flicks red as it opens a wound;
+  Chain of Thought's and Broadcast Storm's lightning start at their units; and a short flash shows on the bands, the bomb, the lens, the heat sink, the jar, the coil, the jump and landing models, the older items' own (the eye, the weight, the flame, the switch, the crosshair, the revolver, the red line, the bullet) and,
+  while you are low, the handle. Never a standing glow otherwise. They start where the model is drawn, in any pose, on every place the item is worn (`items/fx/client/WornSpot` is told by the worn layer;
+  for somebody not drawn just then it works from the `worn/` file with the limbs at rest). Your own in first person come from just off the edge of the screen on the item's side.
+- **Marks over an enemy's head never overlap** (`items/fx/client/HeadMarks`): the error lines, the circled cross and both kinds of chevrons each take a place in a shallow arc over the head, higher tier to the left, a
+  quarter smaller when there are more than three. A new mark over an enemy goes through the same place.
+- **What lasts is told, not guessed** (`items/fx/AuraWatch`): the server watches whoever gets shock, a chill or a wound (and a player who is low or hanging) and tells everyone near their wounds, chills, freeze and shock as one
+  number, when it changes and every half second while it stays. The client forgets it by itself if nothing more comes. Round your own head no crackle or ice is drawn.
+- **A new item gets its hit for free** by having the tag (§3e). One target shows one sort at most every fifth of a second.
+- **Colours:** teal (31, 212, 192) is the player's (§1) and is what neutral effects are; fire is fire-coloured, ice pale blue, so none of it can be taken for an attack.
+- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: those above, Burn Rate and Circuit Breaker among them.
+- **Right in front of your own eyes they fade out,** from three blocks to one. What lies at your feet (cloud, dust) fades later, or you would never see your own.
+- **Who sees what.** What hits an enemy is seen by everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight: the guard,
+  Warm Cache, Fine-Tune, Bug Report, Positive Feedback, the heals and the gold.
+- **Drawn by `items/fx` only.** The four teal particles of `items/ProcFx` are no longer used by any item.
+- **Blast Radius draws its shockwave at most four times a second** (`BLAST_RING_EVERY`).
+- **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, Rollback, Failover's golden hearts).
+- **Try them** in the playground: the page ITEM EFFECTS plays each without a fight.
+- **Not done:** a sign for Retry (the free shot is Iron's Arms'). Judge at playtest whether a full party late in a run is still readable.
+
+### 3e. How a hit travels, and what items can ask of it
+
+**Claude's call**, 2026-12-29, built for items 2.0. Robots have run it, no person has played it. Code: `combat/core/CombatCore`, `combat/DamageEvent`, `combat/status`.
+
+**First everything that changes the hit, then it lands, then everything it sets off.** Before, both happened in one step and the order was whatever was written first.
+
+| Step | What happens | Who is asked | Items there today |
+|---|---|---|---|
+| 1 | The weapon's version and the attacker's damage | | Every plain damage item |
+| 2 | `MODIFY_HIT`: what makes this hit bigger | The attacker | Zero-Shot, Quick Draw, Fine-Tune, how hard a run's enemies hit |
+| 3 | The crit, by chance or because step 2 said so | | High Confidence, Critical Path |
+| 4 | `ON_WEAKNESS`: what makes any hit on this target bigger | The target | Stack Trace, Bug Report |
+| | **Now the hit has its size** (`struck`). Shares and "a hit of 25 or more" go by this number | | |
+| 5 | The target's damage reduction, then `ON_DAMAGE_TAKEN`: what makes it smaller or stops it | The target | The rings and bracelets, Backprop storing, enemy shields |
+| 6 | It lands: health, knockback, hit-stop | | |
+| 7 | `ON_HIT`, `ON_CRIT`, `ON_KILL`: what it sets off. They never change it | The attacker | Every proc |
+
+- **An item says what its hit is.** Besides melee, ranged, area and status, a hit carries tags: item, explosion, lightning, bolt, fire, cold, bleed, over time (`combat/HitTag`; which item makes what: `Passive.hitTags`). A new item asks for a tag, "your explosions are a block wider", and never for another item's name. What shows a hit hangs on the same tags.
+- **A hit remembers what led to it** (`DamageEvent.chain`), which is how nothing is set off twice. Kills are the exception on purpose: Cascading Failure and Orphan Process start a new chain with every enemy that falls, or a room would not clear itself.
+- **Statuses are one list** (`combat/status/Status`): bleed, burn, cold, mark, shock. `Statuses` puts them on, counts them, and tells whoever listens. A new one is one more line there, and Bug Report counts it without being told: shock and frost came that way (§3f).
+- **A weaker fire on a stronger one burns as the stronger.** Before, the first fire kept its strength whatever came after.
+- **Every weapon has its own proc coefficient,** and every chance of an item is multiplied by it. Spells and melee moves have one each. **A gun's comes from how fast it lands hits** (`GunTuning.procCoefficient`; **Decided**, james, 2026-12-29: "we can slow down bleed a bit on these super fast and fast guns", after a bleed build on a machine gun was "too strong and fast"; the numbers are Claude's and no person has played them). Most of what items set off is worth the same whether a small hit or a big one started it, so a gun of many small hits got several times as much from every item.
+  - **The rule:** hits a second over a whole magazine and its reload, pellets counted, modifiers included. At 2 a second or fewer the gun keeps 1. Above, it is (2 ÷ hits a second) to the power 0.75, never below 0.25. A faster gun still sets off more in a second, only no longer in step with its speed.
+  - **What that gives:** Revolver, Flintlock, Musket, Arquebus 1 · Clockwork Rifle 0.77 · Six Shooter 0.71 · Token Stream 0.41 · Blunderbuss about 0.35 a pellet. In procs a second with everything hitting: Musket 0.3, Revolver 1.2, Six Shooter and Clockwork Rifle 2.2, Token Stream 2.7 (it was 6.7).
+  - **A build that should not follow the rule** gets a number by hand in `GunTuning.PROC_COEFFICIENTS`. None does yet.
+- **A bleed is 8 damage over 5 seconds** (it was over 4, same decision): the same wound, a fifth slower.
+
+### 3f. Items 2.0: the new items
+
+**Decided** by james, 2026-12-29: both waves below are what we add, the first wave first. The numbers are **Claude's call**, first guesses for playtest. An item is "built" only where the last column says so; status is in ROADMAP.
+
+Every one answers the question of §3a, "what does it do for something I already carry?", and asks for a sort of hit or a status (§3e), never for another item by name. The pool goes from 60 to 86.
+
+**Two new statuses** (`combat/status/Status`). Bug Report counts both.
+
+| Status | What it does | Limits |
+|---|---|---|
+| **Shock** | A shocked enemy passes 25% of every hit it takes to the nearest other enemy within 6 blocks, as lightning. That lightning starts other items at a quarter of their chance, and never passes on from a second shocked enemy | Lasts 4 seconds. Bleeding and fire are not passed on |
+| **Frost** | Each chill slows by 15% for 4 seconds. The fifth freezes the enemy solid for 2 seconds: it neither moves nor attacks | A boss is slowed and never frozen. After a freeze no chill takes for 6 seconds. The Cold Boot Band adds 2 chills |
+
+**The first wave: fourteen that fill the holes of the builds table.**
+
+| Item | Tier | One copy | More copies | For | Trigger or tag |
+|---|---|---|---|---|---|
+| **Overheat** | Common | 10% chance that a hit sets the enemy on fire: 3 damage a second for 3 seconds | Chance, up to 60% | Burnout | On hit, by chance |
+| **First Impression** | Common | +50% damage to an enemy above 90% health | +50% each | Sniper | Modify hit |
+| **Static Charge** | Common | Every 5th hit of your own shocks the enemy | Shock lasts 2 seconds longer each | Chain, Rapid | On hit, counted |
+| **Frost Byte** | Common | 15% chance that a hit adds a chill | Chance, up to 60% | Frost | On hit, by chance |
+| **Heap Space** | Common | A kill gives half a golden heart, up to 2 hearts. They fade 10 seconds after the last kill | +1 heart to the limit each | Brawler, melee | On kill |
+| **Checkpoint** | Common | Clearing a room heals 2 hearts | +2 hearts each | Everyone | On room clear |
+| **Unit Test** | Uncommon | A crit heals half a heart, once a second | Half a heart more each | Crit, Bleed | On crit |
+| **Mark and Sweep** | Uncommon | An enemy that falls while bleeding heals 1 heart | +1 heart each | Bleed | On kill, asks for bleed |
+| **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout, grenades | Asks for the explosion tag |
+| **Jump Table** | Uncommon | A double jump sends out a ring: 6 damage within 3 blocks, and a push | +6 damage each | Sky | On jump |
+| **Return Call** | Rare | A bolt that defeats its enemy flies on to the next one | One more enemy each | Missiles | Asks for the bolt tag |
+| **Load Balancer** | Rare | Lightning jumps to 2 more enemies, and each jump hits 15% harder than the one before | +2 jumps each | Chain | Asks for the lightning tag |
+| **Exception Handler** | Rare | Below 30% health: +40% damage and attack speed | +20% each | Brawler | Every tick |
+| **Hang Time** | Rare | In the air: +25% attack speed and fire rate. A kill in the air gives the double jump back | +15% each | Sky | Every tick, on kill |
+
+Notes on the first wave:
+- **Four names changed on the way in,** because a wand, two guns and a gun modifier had them: Callback became Return Call, Freeze Frame became Frost Byte, Garbage Collector became Mark and Sweep, Cache Hit became Heap Space.
+- **Built** (code: `items/Wave`; tests: `dev/WaveGameTests`). Robots have run it, no person has played it. Give them from BUILDS in the playground, the six buttons that begin with NEW.
+- **Payload does not widen a grenade,** whose reach is Iron's Arms' own: it only hits harder there.
+- **A frozen enemy is switched off the plain way** (Minecraft's no-AI flag). One that was in the middle of an attack may look odd when it thaws; to be seen in play.
+- **Load Balancer is not what was first said.** "Lightning loses nothing as it jumps" meant nothing: Chain of Thought never lost any. So it grows as it goes. Broadcast Storm reaches 2 more enemies with it.
+- **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring, and grenades. A new explosive item gets it without a line of code.
+- **Healing is small and capped by time or by kills** (Unit Test once a second, Checkpoint once a room). The Medic build stays the one that heals a party.
+- **Golden hearts of Heap Space and the Failover Necklace add up** and are one bar.
+
+**The second wave: twelve, the big ones and the triggers nothing used.** Built (code: `items/Wave2`). Robots have run it, no person has played it. In the playground: BUILDS, the six buttons that begin with NEW2.
+
+| Item | Tier | One copy | More copies | For | Trigger or tag |
+|---|---|---|---|---|---|
+| **Last Token** | Rare | The last shot of a magazine does 3 times its damage | 2 times more each | Guns, Sniper | On empty |
+| **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Wands | On cast |
+| **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks for 8 | +8 each | Guns up close, Payload | On reload, explosion |
+| **Follow-Through** | Uncommon | Every third swing sends a wave 6 blocks ahead of the blade: 6 damage | +6 each | Melee | On swing |
+| **Thermal Throttle** | Uncommon | Chilled enemies hit you 20% softer and take 15% more from you | +15% taken each; softer up to 50% | Frost | On weakness, asks for cold |
+| **Root Access** | Uncommon | +20% damage to bosses | +20% each | Sniper | Modify hit |
+| **Under Load** | Uncommon | +5% damage for each enemy within 6 blocks, up to 6 of them | +5% for each | Brawler | Every tick |
+| **Package Manager** | Rare | Every fifth different item you get brings a free copy of a Common you carry | One more free item each | Collector | Counted as items arrive |
+| **Deep Freeze** | Legendary | A hit of 25 or more shatters a frozen enemy: 20% of its health, at most 60. Everyone within 4 blocks takes half and 2 chills | +20% each | Frost, the bands, Sniper | On hit, asks for frozen |
+| **Power Surge** | Legendary | A shocked enemy that falls leaves a storm for 3 seconds: 3 enemies within 5 blocks, 5 damage, twice a second | +5 each | Chain | On kill, asks for shock |
+| **Terminal Velocity** | Legendary | Landings hit 3 times as hard and twice as far; a kill with one launches you again, with the double jump back | 1 time harder each | Sky | On land |
+| **Double Dispatch** | Legendary | 10% of your hits land twice, and the second sets your items off again | Chance, up to 50% | Every proc build | On hit |
+
+- **Two names changed on the way in:** Race Condition is an enemy, so the item is Double Dispatch; Stress Test is an achievement, so the item is Under Load.
+- **Double Dispatch is the one to watch.** It multiplies every other item. Only a hit of your own hand is doubled, never an item's, and the second is never doubled again.
+- **Recursion does not cast the spell again.** It lands every hit of that cast a second time, which a robot can check and which no spell has to know about. Whether it should be a real second cast, with its own flight, is open.
+- **Terminal Velocity lands for itself.** Without Gradient Descent it does what one Gradient Descent would, three times as hard.
+- **Root Access is for bosses only.** Elites have no mark an item could ask for yet.
+- **Package Manager never pays twice for the same items:** it goes by the most different items you have had at once, and what you carry when you come back counts as had.
+- **Their effects are stand-ins** until the effects agent has been through them: the shatter, the storm and the second landing most of all.
+
+**Left out, on purpose.** Cursed items (Rate Limit, Temperature 2.0, Hallucination) come only from Claude's deals and belong to the director work. No item that is used with a key (vanilla-native controls). New weapons are the weapons list's.
+
+**Looks.** Every new item gets an icon, a worn model and, where it does something in the world, an effect, in the style james approved on 2026-12-29 (`docs/m2b/items.md`, "Worn on the body"). Sonnet agents make them; none may overlap another item by more than a cubic pixel (`art/items/worn_overlaps.py`).
 
 ## 4. Enemies
 

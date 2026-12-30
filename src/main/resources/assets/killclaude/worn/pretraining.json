@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/pretraining",
   "places": [
-    {"bone": "body", "at": [4.6, -0.2, 0]}
+    {"bone": "left_arm", "at": [-5, 1.5, -4], "turn": [0, 90, 0], "scale": [0.95, 0.95, 0.95]}
   ]
 }

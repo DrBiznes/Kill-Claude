@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/backport",
   "places": [
-    {"bone": "body", "at": [4.1, -10.5, 0], "turn": [0, -90, 0]}
+    {"bone": "right_arm", "at": [3.5, -9.5, -3], "scale": [0.89, 0.89, 0.89]}
   ]
 }

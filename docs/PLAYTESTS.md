@@ -33,6 +33,18 @@ The rows of the thread on the hub's Old Town.
 | "a detail pass on the path going through old town there are some ridges blocking enterences to houses [...] its opus 3 and sonnet 3.5 houses and maybe thats intentional" | It was not: the lane is cut lower than the land, and a rim one block high stood between it and both plots. A garden path leads from the lane to every door now, and the ground is graded to it (HUB §6) | **Waiting** |
 | "a detail pass on old town instelf improving it especially the mail tube stations placement and integration with the old town" | The station stood 19 blocks off the lane behind Opus 3.5's sheet, with its back to everybody. It stands on the outside of the lane's bend now, where the lane points at it, with a bench, and each house has a letter box of its owner's making (HUB §6) | **Waiting** |
 | "on the hub world map the mail tube lines shouldnt be white they should be orange like the main tubes themselves" | Orange with a dark copper edge, on the big map and the minimap (HUD_AND_UI §3) | **Waiting** |
+## Items 2.0 in the playground, 2026-12-29
+
+On the branch `worktree-items-pipeline`, not in a build yet. james played the ten remade worn items, the first six effects, and a bleed, a crit and a Fan-Out build with the first wave of new items.
+
+| james said | What came of it |
+|---|---|
+| The ten remade worn models and the six effects "looked good" | **Keep.** It is the style for every item (`docs/m2b/items.md`, "Worn on the body"; COMBAT §3d) |
+| "more variations in placement most of the agents went for back and torso items more stuff on the head and shoulders and legs" | **Confirmed** ("looks right", of the pictures). A plan with a limit for each part of the body; all 86 moved to fit it and all 50 old models remade (`cd7c5ec6`, `607d8f3d`); size follows rarity (`b53ff568`) |
+| "I dont think the effects impressiveness scales with the rarity enough like fan out doesnt look that cool" | **Built** (`08071582`, `b53ff568`): a ladder from Common to Legendary (COMBAT §3d). james played it and gave no note on the ladder itself |
+| "bleed also looked a bit weak" | **Built** (`08071582`): wounds, drips that grow with the bleeds, Segfault's spread. No word from james yet |
+| "effects should be tied to items models and placement on the body like missiles should come out of the missile launcher ... when appropriate but not too much we dont want overwhelming the player model" | **Confirmed** ("looked good", of effects following a moving limb, `c580541e`). Some effects start at the worn model, never a constant glow on the body |
+| "the items felt good maybe a bit too strong right now but we will have to do more extensive playtesting"; with a full bleed build "i didnt get kills on first hit but when the bleed kicked in they died quick so thats the goal" | **Keep the feel,** bleed that finishes what a hit started. james later: "i was wrong in testing it wasnt close to right yet it was too strong and fast i was using a machine gun", and "we can slow down bleed a bit on these super fast and fast guns". **Built,** robots only: a fast gun sets items off less with each hit (COMBAT §3e), and a bleed takes 5 seconds, not 4. The rest waits for whole runs |
 
 ## Notes of 2026-12-29, on 0.2.0
 

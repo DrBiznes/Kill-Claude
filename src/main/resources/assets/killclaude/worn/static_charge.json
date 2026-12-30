@@ -1,0 +1,7 @@
+{
+  "model": "killclaude:worn/static_charge",
+  "name_lift": 2.5,
+  "places": [
+    {"bone": "head", "at": [-5, 9.5, 3], "turn": [0, 90, 0], "scale": [0.67, 0.67, 0.67]}
+  ]
+}

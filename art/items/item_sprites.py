@@ -309,3 +309,109 @@ item("token_limit", [  # a jar of coins, full to the line
 item("regularization", [  # a sheet with one of everything on it, each ticked off, and its corner folded
     "................", "..kkkkkkkkk.....", "..kwwwwwwwWk....", "..kwrwwkwwWWk...", "..kwwwkwwkkkkk..", "..kwwwwwwwwwWk..", "..kwcwwkwwwwWk..", "..kwwwkwwwwwWk..",
     "..kwwwwwwwwwWk..", "..kwlwwkwwwwWk..", "..kwwwkwwwwwWk..", "..kwwwwwwwwwWk..", "..kwywwkwwwwWk..", "..kwwwkwwWWWWk..", "..kkkkkkkkkkkk..", "................"])
+
+# Items 2.0, the first new ones: each the same object as its worn model (art/items/worn/wave1.js).
+item("overheat", [  # a heat sink, red hot
+    "................", "...a....a....a..", "..a....a....a...", "...a....a....a..", "................", ".krk.krk.krk.krk", ".krk.krk.krk.krk",
+    ".krk.krk.krk.krk", ".kak.kak.kak.kak", ".kak.kak.kak.kak", ".kyk.kyk.kyk.kyk", "kkkkkkkkkkkkkkkk", "ksssssssssssssSk", "kSSSSSSSSSSSSSSk",
+    "kkkkkkkkkkkkkkkk", "................"])
+item("first_impression", [  # a first-place rosette
+    "................", ".....kkkkkk.....", "....kyYYYYyk....", "...kyYyyyyyok...", "..kyYyyBByyyok..", "..kyYyBBByyyok..", "..kyYyyBByyyok..",
+    "..kyyyyBByyyok..", "..kyyyBBBByyok..", "...koyyyyyyok...", "....koooooo k...".replace(" ", "o"), ".....kkkkkk.....", "....krrk.krrk...", "...krrk...krrk..",
+    "...kkk.....kkk..", "................"])
+item("static_charge", [  # a Leyden jar, sparking
+    "......kyk.......", "......kyk....T..", "..T....k....T...", "...T.kkkkk..TT..", "..TT.kbbbk...T..", "...T.kkkkk..T...", "....kCwCCck.....",
+    "....kCwCTck.....", "....kCwTCck.....", "....kCCTTck.....", "....kyyyTyk.....", "....kyYyyok.....", "....kyYyyok.....", "....kyYyyok.....",
+    ".....kkkkk......", "................"])
+item("frost_byte", [  # a clapper board gone frosty
+    "................", "..kkk...........", "..kwwkkk........", "..kkwwkkwkkk....", "....kkkwwkkwwk..", ".......kkkwwkkk.", ".kkkkkkkkkkkkkk.",
+    ".kwwkkwwkkwwkkk.", ".kkkkkkkkkkkkkk.", ".knnnnnnnnCnCnk.", ".knCCCCCnnnCCCk.", ".knnnnnnnnCCwCk.", ".knCCCnnnnnCCCk.", ".knnnnnnnnCnCnk.",
+    ".kkkkkkkkkkkkkk.", "................"])
+item("heap_space", [  # a gold memory chip with a heart on it
+    "................", "....g.g..g.g....", "....g.g..g.g....", "...kkkkkkkkkk...", ".ggkYYYYYYYYkgg.", "...kYyrryrrok...", ".ggkYrRrrrrrkgg.",
+    "...kYrrrrrrrk...", "...kYyrrrrrok...", ".ggkYyyrrryokgg.", "...kYyyyryyok...", ".ggkooooooookgg.", "...kkkkkkkkkk...", "....g.g..g.g....",
+    "....g.g..g.g....", "................"])
+item("checkpoint", [  # a save flag
+    "................", "...kyk..........", "...kkktttk......", "...kGkTTtttkk...", "...kGkTttttttkk.", "...kGktttttttttk", "...kGktttttttkk.",
+    "...kGkddtttkk...", "...kGkdddk......", "...kGkkk........", "...kGk..........", "...kGk..........", "...kGk..........", "..kkkkk.........",
+    ".ksssssk........", ".kkkkkkk........"])
+item("unit_test", [  # a test tube that passed
+    "...kkkk.........", "...kbbk.........", "..kwwwwk........", "...kCCk.........", "...kwCk.........", "...kwCk......lk.", "...kwCk.....lLk.",
+    "...kwCk....lLk..", "...kLlk.lklLk...", "...kLlk.lLlLk...", "...kLlk..lLk....", "...kLlk...k.....", "...kLlk.........", "....kk..........",
+    "................", "................"])
+item("mark_sweep", [  # a small bin with a red drop on it
+    "................", "......kkkk......", ".....ks..sk.....", "..kkkkkkkkkkkk..", "..kGGGGGGGGggk..", "..kkkkkkkkkkkk..", "...kGgsgrgsgk...",
+    "...kGgsrrgsgk...", "...kGgrRrrsgk...", "...kGgrrrrsgk...", "...kGgsrrgsgk...", "...kGgsgsgsgk...", "...kggsgsgsgk...", "....kkkkkkkk....",
+    "................", "................"])
+item("payload", [  # a shell marked with a blast
+    ".......kk.......", "......kaak......", ".....kAaaqk.....", "....kAaaaaqk....", "....kkkkkkkk....", "....kAaaaaqk....", "....kAaYaaqk....",
+    "....kaYYYaqk....", "....kYYwYYqk....", "....kaYYYaqk....", "....kAaYaaqk....", "....kkkkkkkk....", "....kyYyyyok....", "...kyYyyyyyok...",
+    "...kkkkkkkkkk...", "................"])
+item("jump_table", [  # a table on a spring
+    "................", "................", ".kkkkkkkkkkkkkk.", ".kyooooooooooBk.", ".kobbbbbbbbbbBk.", ".kkkkkkkkkkkkkk.", "..kBk.kggk.kBk..",
+    "..kBk..kggkkBk..", "..kBk..kggkkBk..", "..kBk.kggk.kBk..", "..kBk..kggkkBk..", "..kBk.kggk.kBk..", "..kBkkssssskBk..", "..kkk.kkkkk.kkk.",
+    "................", "................"])
+item("return_call", [  # a boomerang, and the way back
+    "................", ".kkk........kkk.", ".kTTk......kTTk.", ".kTttk....kttTk.", "..kttk....kttk..", "..kGGk....kGGk..", "...kttk..kttk...", "...kttk..kttk...", "....kttkkttk....", "....kttttttk....", ".....kttttk.....", "......kddk......", "...t...kk...t...", "...tt......tt...", "....dttttttd....", "................"])
+item("load_balancer", [  # a balance with a spark on each pan
+    ".......kk.......", "......kYyk......", ".kkkkkkyykkkkkk.", ".kyyyyyyyyyyyok.", ".kkkkkkyokkkkkk.", "..g.g..yo..g.g..", "..g.g..yo..g.g..",
+    ".g...g.yo.g...g.", ".g.T.g.yo.g.T.g.", "kyTTyykyokyTTyyk", ".koook.yo.koook.", "..kkk..yo..kkk..", ".......yo.......", ".....kkyokk.....",
+    "....kyyyyyok....", "....kkkkkkkk...."])
+item("exception_handler", [  # a red handle to pull when it goes wrong
+    "................", "..kkkkkkkkkkkk..", "..kykkyykkyykk..", "..kkyykkyykkyk..", "..kkkkkkkkkkkk..", "..kGwwwwwwwwgk..", "..kGwkkkkkkwgk..",
+    "..kGrrrrrrrrgk..", ".krRRRRRRrrrrmk.", ".krrrrrrrrrrrmk.", "..kGmmkrrkmmgk..", "..kGwwkrrkwwgk..", "..kGwwkmmkwwgk..", "..kGggkkkkgggk..",
+    "..kkkkkkkkkkkk..", "................"])
+item("hang_time", [  # a stopwatch with wings
+    "................", "......kkkk......", "......kyok......", ".......kk.......", "kk...kkyykk...kk", "kwkkkyywwyykkkwk", "kwwwkywwtwwykwww",
+    "kkwwkywwtwwykwwk", ".kwwkywwtttykwk.", ".kkwkywwwwwykwk.", "..kkkyywwwyykkk.", "....kkkyyyokk...", "......kkkkk.....", "................",
+    "................", "................"])
+
+# Items 2.0, the second wave: each the same object as its worn model (art/items/worn/wave2.js).
+item("last_token", [  # the last cartridge, hung on a chain
+    "......kGk.......", ".....kG.Gk......", "......kGk.......", ".......k........", "......kyk.......", ".....kyYok......", "....kyYyyok.....",
+    "....kyYyyok.....", "....kkkkkkk.....", "....kyYyyok.....", "....kyYkkkk.....", "....kyYyk.......", "....kyYyyok.....", "....koooook.....",
+    "...kooooooook...", "...kkkkkkkkkk..."])
+item("recursion", [  # a spiral that goes on into itself
+    "................", ".kkkkkkkkkkkkkk.", ".kVvvvvvvvvvvuk.", ".kvkkkkkkkkkkkk.", ".kvk............", ".kvk.kkkkkkkkkk.", ".kvk.kVvvvvvvuk.",
+    ".kvk.kvkkkkkkvk.", ".kvk.kvk.kTk.vk.", ".kvk.kvk.ktk.vk.", ".kvk.kvkkkkkkvk.", ".kvk.kvvvvvvvvk.", ".kvk.kkkkkkkkkk.", ".kvkkkkkkkkkkkk.",
+    ".kuvvvvvvvvvvvk.", ".kkkkkkkkkkkkkk."])
+item("flush", [  # a valve wheel on its pipe
+    "................", ".....kkkkkk.....", "...kkRrrrrrkk...", "..krRkkrrkkrmk..", ".krk..krrk..kmk.", ".krk..krrk..kmk.", ".krkkkkGGkkkkmk.",
+    ".krrrrGggGrrrmk.", ".krkkkkGGkkkkmk.", ".krk..krrk..kmk.", "..krkkkrrkkkmk..", "...kkmmmmmmkk...", ".....kkggkk.....", "......kggk......",
+    "....kkkggkkk....", "....kssssssk...."])
+item("follow_through", [  # the arc a blade leaves
+    "................", "......kkkkk.....", "....kkTTTTtk....", "......kkGGGtk...", ".kkk....kkGGtk..", "..........kGGtk.", ".kkkk......kGtk.",
+    "...........kGtk.", ".kkk.......kGtk.", "..........kGGtk.", ".........kGGtk..", "......kkGGGtk...", "....kkGGGttk....", "......kkkkk.....",
+    "................", "................"])
+item("thermal_throttle", [  # a thermometer dial, gone blue
+    "................", ".....kkkkkk.....", "...kkGGGGGGkk...", "..kGwwwwwwwwgk..", ".kGwcwwwwwwrwgk.", ".kGwwcwwwwwwwgk.", ".kGccwcwwwwwrgk.",
+    ".kGwwwwcwwwwwgk.", ".kGwwwwwkkwwwgk.", "..kGwwwwkkwwgk..", "...kkgggggggk...", ".....kkCckk.....", "......kCck......", ".....kCccnk.....",
+    ".....kcccnk.....", "......kkkk......"])
+item("root_access", [  # a gold key whose bit is a hash
+    "................", "..........kkkk..", ".........kyYYyk.", "........kyYkkyok", "........kyk..kok", "........kyyk.kok", ".........kyyyok.",
+    "........kyokkk..", ".......kyok.....", "..k.k.kyok......", ".kykykyok.......", "kyyyyyok........", ".kykykok........", "kyyyyyk.........",
+    ".kokok..........", "..k.k..........."])
+item("under_load", [  # a pressure gauge with the needle in the red
+    "................", ".....kkkkkk.....", "...kkyyyyyykk...", "..kyYwwwwrrrok..", ".kyYwwwwwwrrrok.", ".kywwkwwwwwrrok.", ".kywwwwwwwrkrok.",
+    ".kywkwwwwrkwwok.", ".kywwwwwkkwwwok.", "..kywwwkkwwwok..", "...kkooooookk...", ".....kkkkkk.....", "......kggk......", "....kkkggkkk....",
+    "....kGgggggk....", "....kkkkkkkk...."])
+item("package_manager", [  # a parcel tied with teal tape
+    "................", "................", ".....kkkkkkkkk..", "....kooottooook.", "...kooottooooBk.", "..kkkkkttkkkkbk.", "..koooottoookbk.",
+    "..koooottoookbk.", "..kttttttttttbk.", "..koooottoookbk.", "..kowwottoookbk.", "..koooottoookk..", "..kkkkkkkkkkk...", "................",
+    "................", "................"])
+item("deep_freeze", [  # a jagged crystal with light breaking through it
+    ".......kk.......", "......kwCk......", "......kwCk......", "..kk.kwCCck.....", "..kCkkwCCck.kk..", "..kCckwCwck.kCk.", "...kckCwCck.kck.",
+    "...kkkCCwckkcnk.", ".kk.kCCCwckkcnk.", ".kCkkCCwccckcnk.", "..kCkCwccccknk..", "..kcckcwcccknk..", "...kcccwcccnk...", "....kkccccnkk...",
+    "...kssssssssk...", "...kkkkkkkkkk..."])
+item("power_surge", [  # a coil throwing arcs
+    "..T....kk....T..", "...T..kTTk..T...", "..T..kTwwTk..T..", "TTT..kTwwTk..TTT", "......kTTk......", "....kkkkkkkk....", "...kyyyyyyyok...",
+    "....kkkkkkkk....", "...kyyyyyyyok...", "....kkkkkkkk....", "...kyyyyyyyok...", "....kkkkkkkk....", ".....kgGgsk.....", "....kkkkkkkk....",
+    "...kSsssssssk...", "...kkkkkkkkkk..."])
+item("terminal_velocity", [  # a plumb weight falling, its tip white hot
+    "..a....kk....a..", "..a...kGGk...a..", "..a...kkkk...a..", "..A..kyYyok..A..", ".....kyYyok.....", ".kk.kyYyyyok.kk.", ".kakkyYyyyokkak.",
+    ".kaakyYyyyokaak.", ".kkkkyYyyyokkkk.", "....kyYyyyok....", ".....kyYyok.....", ".....kaAAak.....", "......kAYk......", "......kYwk......",
+    ".......kk.......", "................"])
+item("double_dispatch", [  # one arrow, and its ghost
+    "........kk......", "........ktk.....", ".kkkkkkkkttk....", ".kTttttttttTk...", ".kkkkkkkkttk....", "........ktk.....", "........kk......",
+    "................", "..........dd....", "..........d.d...", "...ddddddddd.d..", "...d...........d", "...ddddddddd.d..", "..........d.d...",
+    "..........dd....", "................"])

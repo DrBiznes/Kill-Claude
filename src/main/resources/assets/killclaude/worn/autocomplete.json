@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/autocomplete",
   "places": [
-    {"bone": "left_arm", "at": [-1.2, 2.4, 0], "turn": [-35, 0, 15]}
+    {"bone": "left_arm", "at": [-1, 4, 0.5]}
   ]
 }

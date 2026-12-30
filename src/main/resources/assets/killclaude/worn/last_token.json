@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/last_token",
+  "places": [
+    {"bone": "left_leg", "at": [0, -2, 0], "turn": [0, 180, 0]}
+  ]
+}

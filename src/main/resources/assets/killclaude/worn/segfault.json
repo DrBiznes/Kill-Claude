@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/segfault",
   "places": [
-    {"bone": "left_leg", "at": [0, -9, -2.2]}
+    {"bone": "right_leg", "at": [-1, -4.5, -5], "turn": [0, -90, 0], "scale": [0.98, 0.98, 0.98]}
   ]
 }

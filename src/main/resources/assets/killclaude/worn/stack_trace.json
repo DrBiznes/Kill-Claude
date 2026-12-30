@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/stack_trace",
   "places": [
-    {"bone": "right_leg", "at": [2.3, -0.8, 0], "turn": [0, -90, 0]}
+    {"bone": "right_leg", "at": [2.5, -3.5, 2], "turn": [0, -90, 0]}
   ]
 }

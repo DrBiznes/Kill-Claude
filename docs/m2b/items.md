@@ -166,29 +166,68 @@ Every passive you carry shows on your player model, as in Risk of Rain 2 (**Deci
 in third person and in the inventory screen, your friends all the time. Weapons, spells, tools and healing don't show. Which spot an item
 gets is Claude's call. Built 2026-12-27, awaiting playtest.
 
-| Where | Item |
-|---|---|
-| Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Critical Path: a red lens over the left. Fan-Out: three rockets spread behind it |
-| Beside the head | Attention Head, floating on the right; Cascading Failure, a warning sign floating on the left. Chain of Thought, three thoughts rising behind. Lucky Seed, a clover behind the right ear; Bug Report, a beetle on the back of the head. Rounding Ring in the left ear, Cherry-Pick over it. Broadcast Storm, a coil floating by the left hip |
-| Shoulders | Air Gap right, Autocomplete left |
-| Arms | Retry right with the Turbo Button on the front under it, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, Blast Radius as a round bomb, High Confidence as a small gauge, Burn Rate as two exhausts on the lower back, Orphan Process as three bolts floating behind, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
-| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
-| Hips | Backport, Rollback |
-| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left. Shortcut on the outside of the left, under Lazy Loading |
-| Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band round the right leg under it, Cold Boot Band round the left. Positive Feedback on the right shin, Segfault on the left |
-| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
+**Spread over the whole body** (james: too many sat on the back and torso). The body is cut into zones, each with a budget, so that
+any dozen items decorate the player from head to foot. A new item goes where there is room under budget, worn if it can be and
+floating only if it can't: no zone holds more than about 8, the floating spots together no more than about 12. An item with two
+places (both boots, both knees) is counted once.
+
+| Zone | Budget | Before the pass | Now | What is there now |
+|---|---|---|---|---|
+| Head, top | 4 | 5 | 3 | Attention Head, Deep Freeze, Headroom |
+| Head, face | 5 | 1 | 2 | Critical Path, Zero-Shot |
+| Head, left | 6 | 3 | 4 | Cherry-Pick, Rounding Ring, Static Charge, Thermal Throttle |
+| Head, right | 6 | 1 | 3 | First Impression, Lucky Seed, Recursion |
+| Head, back | 6 | 2 | 4 | Bug Report, Chain of Thought, Frost Byte, Heap Space |
+| Neck and collar | 3 | 1 | 1 | Failover Necklace |
+| Chest | 6 | 3 | 5 | Blast Radius, Grace Period, Heartbeat Pendant, High Confidence, Hot Reload |
+| Belly and belt | 8 | 7 | 5 | Frozen Weights, Overfitting, Regularization, Site Map, Swap Space |
+| Back, upper | 4 | 1 | 4 | Broadcast Storm, Burn Rate, Cascading Failure, Checkpoint |
+| Back, lower | 6 | 6 | 4 | Fine-Tune, Return Call, Tail Call, Token Limit |
+| Right shoulder, top | 4 | 4 | 3 | Air Gap, Load Balancer, Package Manager |
+| Right upper arm | 4 | 3 | 4 | Follow-Through, Overheat, Payload, Retry |
+| Right forearm and hand | 6 | 3 | 4 | Backport, Firewall Bracelet, Rate Limit Bracelet, Turbo Button |
+| Right thigh | 7 | 6 | 7 | Bounce Buffer, Flush, Mark and Sweep, Memory Leak, Quick Draw, Stack Trace, Warm Cache |
+| Right shin | 7 | 3 | 6 | Bullet Points, Close Reading, Positive Feedback, Segfault, Terminal Velocity, Warm Boot Band |
+| Right foot | 4 | 2 | 3 | Gradient Descent, Low Latency, Skip Connection |
+| Floating over the right shoulder | 2 | 5 | 1 | Double Dispatch |
+| Floating beside the right hip | 2 | 2 | 0 |  |
+| Left shoulder, top | 4 | 3 | 3 | Autocomplete, Power Surge, Pretraining |
+| Left upper arm | 4 | 2 | 4 | Backprop, Circuit Breaker, Exception Handler, Fan-Out |
+| Left forearm and hand | 6 | 2 | 3 | Checksum Ring, Hang Time, Rollback |
+| Left thigh | 7 | 4 | 6 | Drop Table, Last Token, Lazy Loading, Root Access, Unit Test, Webhook |
+| Left shin | 7 | 4 | 6 | Backoff Anklet, Cold Boot Band, Jump Table, Shortcut, Spell Check, Under Load |
+| Left foot | 4 | 0 | 0 |  |
+| Floating over the left shoulder | 2 | 6 | 1 | Orphan Process |
+| Floating beside the left hip | 2 | 2 | 0 |  |
+| Floating behind | 4 | 5 | 0 |  |
+
+Nothing floats behind the back. A ring, cap or strap goes round a limb and only slides along it.
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.
 
-**Adding one for a new passive** takes no code:
-1. Draw its model in `art/items/worn_models.py` and run it. It writes `models/worn/<id>.json`.
+**The art** is a real object for each item, to read the way Risk of Rain 2's do: a silhouette of several cuboids, the object its icon shows, its own
+texture at 2 texels a player pixel with a lit and a shaded side, teal for what glows on the player's own tech, orange for fire, pale blue for cold.
+The size follows the rarity, by the longest side as worn: a Common 3 to 4.5 pixels, an Uncommon 3.5 to 5.5, a Rare 5 to 6.5, a Legendary 8 to 11
+(Chain of Thought, a trail of thoughts, is the one let off). A worn file's `scale` fits a model to it. What goes off visibly
+keeps the thing it goes off from in the middle of its model, which is where its effect starts.
+
+**Adding one, or redoing one,** takes no code in the mod. It is a Blockbench *Java Block/Item* project, one per item, with the point that is pinned to the
+body at (8, 8, 8) and -z forward. Cubes turn about one axis only, by 22.5 or 45 degrees: the game drops the whole model over any other angle.
+1. Describe the cubes and their painted details in a script beside `art/items/worn/pilot.js`, and run `art/items/worn/kit.js` and then the script
+   inside Blockbench, or without it: `node art/items/worn/kit_node.js <script> [<id> ...]`, which comes out the same. `kcWorn.build(id, cubes)` paints
+   and packs the texture and writes `art/items/worn/<id>.bbmodel` (the source), `models/worn/<id>.json` (with full light on glowing cubes, which
+   Blockbench's own export leaves out) and `textures/item/worn/<id>.png`. An item edited by hand afterwards is taken out of its script, or the next run
+   writes over it.
 2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
    `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
    `copies` (shows from that many on). `name_lift` moves the player's name up for something tall on the head.
-3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, and each alone.
+3. Check its place and size: `python art/items/worn_overlaps.py <id>`. It is the size of its rarity, runs into nothing, goes no lower than the floor and sits no more than 1.5 pixels off the
+   body. What is meant to stand off is named in `FLOATERS` there: Attention Head, Chain of Thought, Orphan Process and Double Dispatch.
+4. Look at it: `python art/items/worn/shots.py <id>` draws it alone and on a plain body into `art/items/worn/shots/`, and `--together <id> ...`
+   several at once. Those are not the game: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both
+   player models.
 
 The game test `everyPassiveIsWorn` fails while a passive has no file. In the game a missing one just isn't drawn.
 
@@ -198,7 +237,7 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 
 - **"Extra Tokens" is now Headroom.** Tokens are the currency, so the old name would read as money.
 - **Backprop goes off on any hit,** not on the next spell, so it suits every weapon.
-- **Items may set each other off** (COMBAT §3a), as in Risk of Rain 2, up to three steps deep and never themselves. Before, nothing an item did could start another.
+- **Items may set each other off** (COMBAT §3a), as in Risk of Rain 2, up to three steps deep and each only once in a chain. How a hit travels through all of them: COMBAT §3e.
 - **What is locked** is in [../UNLOCKS.md](../UNLOCKS.md) §2.
 - **Coins pay the whole party in full**, rather than splitting or going to the first one there.
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for

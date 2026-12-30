@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/return_call",
+  "places": [
+    {"bone": "body", "at": [-0.5, -11, 2], "turn": [0, 180, 0]}
+  ]
+}

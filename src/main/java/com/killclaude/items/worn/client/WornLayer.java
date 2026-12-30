@@ -43,13 +43,16 @@ final class WornLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         for (int i = 0, n = Math.min(counts.size(), WornClient.worn.size()); i < n; i++) {
             int copies = counts.get(i);
             if (copies == 0) continue;
-            for (Piece piece : WornClient.worn.get(i).pieces()) {
+            List<Piece> pieces = WornClient.worn.get(i).pieces();
+            for (int n2 = 0; n2 < pieces.size(); n2++) {
+                Piece piece = pieces.get(n2);
                 ModelPart part = part(piece.place().bone());
                 if (copies < piece.place().copies() || !part.visible) continue;
                 if (buffer == null) buffer = buffers.getBuffer(Sheets.cutoutBlockSheet());
                 pose.pushPose();
                 part.translateAndRotate(pose);
                 place(pose, player, piece.place());
+                WornClient.drawn.piece(player, i, n2, pose.last().pose(), partialTick);
                 Minecraft mc = Minecraft.getInstance();
                 mc.getItemRenderer().renderModelLists(mc.getModelManager().getModel(piece.model()), ItemStack.EMPTY, light, overlay, pose, buffer);
                 pose.popPose();

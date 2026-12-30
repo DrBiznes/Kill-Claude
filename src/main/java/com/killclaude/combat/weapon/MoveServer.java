@@ -13,6 +13,7 @@ import com.killclaude.enemy.KcEnemy;
 import com.killclaude.items.ItemServer;
 import com.killclaude.items.Passive;
 import com.killclaude.items.ProcFeed;
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.MovePayload;
 import com.killclaude.net.MovesPayload;
@@ -239,6 +240,7 @@ public final class MoveServer {
                 KitFx.particlesExcept(level, player, KitFx.TEAL_SMALL, player.position(), 8, 0.25, 0);
                 KitFx.sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.2f);
                 ProcFeed.show(player, Passive.SKIP_CONNECTION);
+                ItemFx.spot(player, Passive.SKIP_CONNECTION);
             }
             case WALL_KICK -> {
                 KitServer.refillAirJumps(player);
@@ -247,6 +249,7 @@ public final class MoveServer {
                 KitFx.particlesExcept(level, player, KitFx.TEAL_SMALL, player.position().add(0, 0.8, 0), 6, 0.2, 0);
                 KitFx.sound(player, SoundEvents.STONE_STEP, 0.8f, 1.4f);
                 ProcFeed.show(player, Passive.BOUNCE_BUFFER);
+                ItemFx.spot(player, Passive.BOUNCE_BUFFER);
             }
         }
     }
@@ -305,6 +308,8 @@ public final class MoveServer {
         KitFx.particles(level, ParticleTypes.EXPLOSION, pos.add(0, 0.2, 0), 1, 0, 0);
         KitFx.sound(level, pos, h >= 6 ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, 1.0f, 1.0f);
         ProcFeed.show(player, Passive.DROP_TABLE);
+        ItemFx.spot(player, Passive.DROP_TABLE);
+        ItemFx.dust(level, pos, radius, 1);
         SLAMS.forEach(listener -> listener.accept(player));
     }
 

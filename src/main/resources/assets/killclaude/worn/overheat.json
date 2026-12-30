@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/overheat",
+  "places": [
+    {"bone": "right_arm", "at": [4, -5, -3.5], "turn": [0, -90, 0], "scale": [0.82, 0.82, 0.82]}
+  ]
+}

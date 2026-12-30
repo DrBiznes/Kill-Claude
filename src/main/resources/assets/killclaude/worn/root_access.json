@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/root_access",
+  "places": [
+    {"bone": "left_leg", "at": [-4, 0, -2], "scale": [0.82, 0.82, 0.82]}
+  ]
+}

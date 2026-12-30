@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/heap_space",
+  "places": [
+    {"bone": "head", "at": [-3, 4.5, 5], "turn": [0, 180, 0]}
+  ]
+}

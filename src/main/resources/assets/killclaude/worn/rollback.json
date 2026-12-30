@@ -1,6 +1,6 @@
 {
   "model": "killclaude:worn/rollback",
   "places": [
-    {"bone": "body", "at": [-4.1, -10.5, 0], "turn": [0, 90, 0]}
+    {"bone": "left_arm", "at": [-5, -9.5, -2]}
   ]
 }

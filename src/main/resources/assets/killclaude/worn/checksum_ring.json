@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/checksum_ring",
   "places": [
-    {"bone": "left_arm", "at": [-1, -9, 0], "turn": [0, 90, 0]},
-    {"bone": "right_arm", "at": [1, -9, 0], "turn": [0, -90, 0], "copies": 2}
+    {"bone": "left_arm", "at": [3, -9.5, 5], "turn": [0, 90, 0], "scale": [2.1, 2.1, 2.1]},
+    {"bone": "right_arm", "at": [-3, -9.5, 5], "turn": [0, -90, 0], "scale": [2.1, 2.1, 2.1], "copies": 2}
   ]
 }

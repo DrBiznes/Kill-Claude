@@ -11,6 +11,7 @@ import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.gun.shot.ShotModule;
 import com.killclaude.items.Passive;
 import com.killclaude.items.ProcFeed;
+import com.killclaude.items.fx.ItemFx;
 import io.redspace.irons_artifice.api.AmmoEvent;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
@@ -115,7 +116,14 @@ public final class ArtificeBridge {
         ShotModule.Kind kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
         if (kind == null || !CombatZones.isCombatZone(shooter)) return;
         event.setCanceled(true);
-        kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage() * GunPower.of(profile.itemStack()), bullet.position(), bullet.getDeltaMovement());
+        com.killclaude.combat.gun.shot.OwnShot shot = kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage() * GunPower.of(profile.itemStack()), bullet.position(), bullet.getDeltaMovement());
+        if (shot != null) shot.proc(procCoefficient(profile));
+    }
+
+    /** How readily a hit of this shot sets items off: by the gun as it fired, modifiers included. */
+    static double procCoefficient(ShotProfile profile) {
+        double pellets = profile.components().has(ShotComponents.PROJECTILE_COUNT) ? profile.value(ShotComponents.PROJECTILE_COUNT) : 1;
+        return GunTuning.procCoefficient(profile.itemStack(), profile.fireDelayTicks(), pellets, profile.gun().magazineCapacity(), profile.gun().reloadTimeTicks());
     }
 
     /** Puts rounds back into the gun that shot, if it is still in the hand and not being reloaded. */
@@ -147,9 +155,10 @@ public final class ArtificeBridge {
                         bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount() * (bullet ? GunPower.of(gun) : 1))
                 .direct(direct).weapon(gun);
         if (bullet) {
-            hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS);
+            hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS).proc(direct instanceof Bullet b ? procCoefficient(b.getProfile()) : 1, 0);
         } else {
             hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) hit.tag(com.killclaude.combat.HitTag.EXPLOSION);
         }
         // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
         Combat.api().damage(hit);
@@ -212,7 +221,10 @@ public final class ArtificeBridge {
 
     /** A shot that costs nothing: Iron's Arms rolls that itself, off the player's attribute, and cancels this. */
     private static void onConsume(AmmoEvent.Consume event) {
-        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player) ProcFeed.show(player, Passive.RETRY);
+        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player) {
+            ProcFeed.show(player, Passive.RETRY);
+            ItemFx.spot(player, Passive.RETRY);
+        }
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {

@@ -59,6 +59,20 @@ public final class PlaygroundItems {
                 .then(give("build_chain", () -> stacks(2, Passive.BURN_RATE, Passive.CASCADING_FAILURE, Passive.ORPHAN_PROCESS, Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.LUCKY_SEED)))
                 // The three plain ones for speed (§3d).
                 .then(give("build_speed", () -> stacks(3, Passive.SHORTCUT, Passive.TURBO_BUTTON, Passive.LOW_LATENCY)))
+                // The first wave of items 2.0 (docs/COMBAT_AND_ITEMS.md §3f), each with what it works with.
+                .then(give("new_shock", () -> stacks(2, Passive.STATIC_CHARGE, Passive.LOAD_BALANCER, Passive.CHAIN_OF_THOUGHT, Passive.LOW_LATENCY)))
+                .then(give("new_frost", () -> stacks(3, Passive.FROST_BYTE, Passive.COLD_BOOT_BAND, Passive.FIRST_IMPRESSION)))
+                .then(give("new_blasts", () -> stacks(2, Passive.OVERHEAT, Passive.PAYLOAD, Passive.BLAST_RADIUS, Passive.BURN_RATE, Passive.CASCADING_FAILURE)))
+                .then(give("new_sky", () -> stacks(2, Passive.JUMP_TABLE, Passive.HANG_TIME, Passive.PAYLOAD, Passive.AIR_GAP, Passive.GRADIENT_DESCENT)))
+                .then(give("new_bolts", () -> stacks(2, Passive.RETURN_CALL, Passive.WEBHOOK, Passive.AUTOCOMPLETE, Passive.ORPHAN_PROCESS)))
+                // The second wave.
+                .then(give("new2_guns", () -> stacks(2, Passive.LAST_TOKEN, Passive.FLUSH, Passive.PAYLOAD, Passive.DOUBLE_DISPATCH, Passive.ROOT_ACCESS)))
+                .then(give("new2_wands", () -> stacks(4, Passive.RECURSION, Passive.WARM_CACHE)))
+                .then(give("new2_melee", () -> stacks(2, Passive.FOLLOW_THROUGH, Passive.UNDER_LOAD, Passive.EXCEPTION_HANDLER, Passive.HEAP_SPACE)))
+                .then(give("new2_frost", () -> stacks(3, Passive.FROST_BYTE, Passive.COLD_BOOT_BAND, Passive.DEEP_FREEZE, Passive.THERMAL_THROTTLE)))
+                .then(give("new2_storm", () -> stacks(2, Passive.STATIC_CHARGE, Passive.POWER_SURGE, Passive.LOAD_BALANCER, Passive.LOW_LATENCY)))
+                .then(give("new2_sky", () -> stacks(1, Passive.TERMINAL_VELOCITY, Passive.GRADIENT_DESCENT, Passive.JUMP_TABLE, Passive.HANG_TIME, Passive.PACKAGE_MANAGER)))
+                .then(give("new_healing", () -> stacks(2, Passive.HEAP_SPACE, Passive.CHECKPOINT, Passive.UNIT_TEST, Passive.MARK_SWEEP, Passive.EXCEPTION_HANDLER, Passive.MEMORY_LEAK, Passive.HIGH_CONFIDENCE)))
                 // A smaller item and the Legendary that makes it (§3c).
                 .then(give("pair_missiles", () -> pair(Passive.WEBHOOK, Passive.FAN_OUT, 5)))
                 .then(give("pair_lightning", () -> pair(Passive.CHAIN_OF_THOUGHT, Passive.BROADCAST_STORM, 5)))

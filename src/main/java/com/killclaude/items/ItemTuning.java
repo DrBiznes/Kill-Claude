@@ -123,8 +123,8 @@ public final class ItemTuning {
     // Lucky Seed: what a point of luck does is combat/Luck.
     public static final double SEED_LUCK = 1;
     // Bleeding, from the Memory Leak and the Segfault: 8 damage a bleed, and they add up.
-    public static final double BLEED_PER_SECOND = 2;
-    public static final int BLEED_SECONDS = 4;
+    public static final double BLEED_PER_SECOND = 1.6;
+    public static final int BLEED_SECONDS = 5;
     public static final double LEAK_CHANCE = 0.15;
     public static final double CONFIDENCE_CRIT = 0.10;
     // Positive Feedback: attack speed for each crit in a row, so many times over, for so long after the last.
@@ -212,4 +212,84 @@ public final class ItemTuning {
     public static final double FAILOVER_HP = 8;
     public static final int FAILOVER_TICKS = 200;
     public static final int FAILOVER_COOLDOWN = 1200;
+
+    // Items 2.0, the first wave (docs/COMBAT_AND_ITEMS.md §3f)
+    public static final double OVERHEAT_CHANCE = 0.10;
+    public static final double OVERHEAT_PER_SECOND = 3;
+    public static final int OVERHEAT_SECONDS = 3;
+    /** Above this share of their health. */
+    public static final double IMPRESSION_ABOVE = 0.9;
+    public static final double IMPRESSION_DAMAGE = 0.5;
+    public static final int STATIC_EVERY = 5;
+    public static final int SHOCK_TICKS = 80;
+    /** Longer for each copy after the first. */
+    public static final int SHOCK_TICKS_PER_COPY = 40;
+    /** Shock: the share of a hit that goes on to the nearest other enemy, how far, and at what share of their chance it starts items. */
+    public static final double SHOCK_SHARE = 0.25;
+    public static final double SHOCK_RANGE = 6;
+    public static final double SHOCK_PROC = 0.25;
+    public static final double FREEZE_CHANCE = 0.15;
+    /** Cache Hit: health for each kill, the most of it, more for each further copy, and how long after the last kill it stays. */
+    public static final double CACHE_HP = 1;
+    public static final double CACHE_MOST = 4;
+    public static final double CACHE_MOST_PER_COPY = 2;
+    public static final int CACHE_TICKS = 200;
+    public static final double CHECKPOINT_HP = 4;
+    public static final double UNIT_TEST_HP = 1;
+    public static final int UNIT_TEST_EVERY = 20;
+    public static final double COLLECTOR_HP = 2;
+    public static final double PAYLOAD_DAMAGE = 0.20;
+    /** Blocks further for one copy, for each after it, and at most. */
+    public static final double PAYLOAD_REACH = 1;
+    public static final double PAYLOAD_REACH_PER_COPY = 0.5;
+    public static final double PAYLOAD_REACH_MOST = 2.5;
+    public static final double JUMP_TABLE_DAMAGE = 6;
+    public static final double JUMP_TABLE_RADIUS = 3;
+    /** Load Balancer: jumps more for each copy, and how much harder each jump hits than the one before. */
+    public static final int BALANCER_JUMPS = 2;
+    public static final double BALANCER_GROWTH = 0.15;
+    public static final double HANDLER_BELOW = 0.3;
+    public static final double HANDLER_BOOST = 0.40;
+    public static final double HANDLER_BOOST_PER_COPY = 0.20;
+    public static final double HANG_SPEED = 0.25;
+    public static final double HANG_SPEED_PER_COPY = 0.15;
+
+    // Items 2.0, the second wave (docs/COMBAT_AND_ITEMS.md §3f)
+    /** Last Token: what the last shot does more, and how long it may fly before it no longer counts. */
+    public static final double TOKEN_DAMAGE = 2;
+    public static final int TOKEN_TICKS = 60;
+    /** Recursion: the chance, for how long after the cast its hits count, how much later each lands again, and at what share. */
+    public static final double RECURSION_CHANCE = 0.15;
+    public static final int RECURSION_WINDOW = 40;
+    public static final int RECURSION_DELAY = 8;
+    public static final double FLUSH_DAMAGE = 8;
+    public static final double FLUSH_RADIUS = 3;
+    public static final int FOLLOW_EVERY = 3;
+    public static final double FOLLOW_DAMAGE = 6;
+    public static final double FOLLOW_LENGTH = 6;
+    public static final double FOLLOW_WIDTH = 1.25;
+    public static final double THROTTLE_SOFTER = 0.20;
+    public static final double THROTTLE_DAMAGE = 0.15;
+    public static final double ROOT_DAMAGE = 0.20;
+    public static final double LOAD_DAMAGE = 0.05;
+    public static final int LOAD_MOST = 6;
+    public static final double LOAD_RANGE = 6;
+    public static final int PACKAGE_EVERY = 5;
+    /** Deep Freeze: of the frozen enemy's health, the most that can be, and what share of it reaches everyone how near. */
+    public static final double SHATTER_SHARE = 0.20;
+    public static final double SHATTER_MOST = 60;
+    public static final double SHATTER_AROUND = 0.5;
+    public static final double SHATTER_RADIUS = 4;
+    /** Power Surge: for how long, how often, how many, how far and how hard. */
+    public static final int SURGE_TICKS = 60;
+    public static final int SURGE_EVERY = 10;
+    public static final int SURGE_TARGETS = 3;
+    public static final double SURGE_RANGE = 5;
+    public static final double SURGE_DAMAGE = 5;
+    /** Terminal Velocity: how many times the landing's damage and reach, the landing of one who has no Gradient Descent, and how hard a kill throws them up again. */
+    public static final double TERMINAL_DAMAGE = 3;
+    public static final double TERMINAL_REACH = 2;
+    public static final double TERMINAL_LAUNCH = 1.0;
+    public static final double DISPATCH_CHANCE = 0.10;
+    public static final int DISPATCH_DELAY = 3;
 }

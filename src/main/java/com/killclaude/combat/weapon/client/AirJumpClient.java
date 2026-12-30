@@ -4,9 +4,9 @@ import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.Momentum;
 import com.killclaude.combat.Move;
-import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.items.Passive;
+import com.killclaude.items.fx.client.ItemFxClient;
 import com.killclaude.items.tool.HookMotion;
 import com.killclaude.net.AirJumpPayload;
 import com.killclaude.net.KcNetwork;
@@ -179,7 +179,7 @@ final class AirJumpClient {
             if (hop.length() > player.getDeltaMovement().horizontalDistance()) setFlat(player, hop);
             carry = Momentum.CARRY_TICKS;
             player.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.2f, 1.9f);
-            puff(player, 4);
+            ItemFxClient.puff(player.position(), 0.6f);
         }
         if (blocked(player) || pressTaken || usedByRope) {
             buffered = 0;
@@ -238,18 +238,10 @@ final class AirJumpClient {
         // The faster you go, the higher it sounds.
         float pitch = 1.5f + 0.4f * (float) Math.min(1, flat.length() / Momentum.TAIL_CAP);
         player.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.35f, pitch);
-        puff(player, 8);
+        ItemFxClient.puff(player.position(), 1);
 
         ClientCombatState.airJumpsLeft--;
         PacketDistributor.sendToServer(AirJumpPayload.INSTANCE);
-    }
-
-    private static void puff(LocalPlayer player, int count) {
-        for (int i = 0; i < count; i++) {
-            double angle = i * 2 * Math.PI / count;
-            player.level().addParticle(KitFx.TEAL_SMALL, player.getX() + Math.cos(angle) * 0.35, player.getY() + 0.05,
-                    player.getZ() + Math.sin(angle) * 0.35, 0, 0, 0);
-        }
     }
 
     static void fov(ComputeFovModifierEvent event) {

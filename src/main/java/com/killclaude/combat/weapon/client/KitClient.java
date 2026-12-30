@@ -32,6 +32,7 @@ public final class KitClient {
             // Moves first: a Wall Kick takes the jump press, so it doesn't also spend the air jump.
             AirJumpClient.postTick(MoveClient.postTick());
         });
+        KcNetwork.onAirJumpRefill = AirJumpClient::refill;
         NeoForge.EVENT_BUS.addListener(AirJumpClient::onInput);
         NeoForge.EVENT_BUS.addListener(AirJumpClient::onGroundJump);
         NeoForge.EVENT_BUS.addListener(AirJumpClient::fov);
