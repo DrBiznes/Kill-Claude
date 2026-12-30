@@ -257,7 +257,8 @@ public final class LastBossGameTests {
 
     /**
      * The Player Piano's notes hit whoever stands in their row and nobody who has learned the tune. Only something thrown into its
-     * top opens it. Round 3 plays the first tune backwards.
+     * top opens it. Round 1 plays two tunes in turn, rounds 2 and 3 the first of them backwards and the second, and in round 2 it
+     * takes two kegs.
      */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
     public static void playerPianoPlaysItAgain(GameTestHelper helper) {
@@ -327,12 +328,143 @@ public final class LastBossGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
             helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.torn() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(boss.dents() == 1, "round 2 took " + (boss.dents() + 1) + " kegs");
             helper.assertTrue(caught[0] == 3 && dodged[0] == 0, "caught standing still " + caught[0] + " times, dancing " + dodged[0] + " times");
             String one = played.get(0).substring(2), back = played.stream().filter(p -> p.startsWith("3:")).findFirst().orElse("").substring(2);
+            String two = played.stream().filter(p -> p.startsWith("2:")).findFirst().orElse("").substring(2);
             int[] first = boss.phrase();
-            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).allMatch(p -> p.substring(2).equals(one)), "round 1 played " + played);
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).map(p -> p.substring(2)).distinct().count() == 2, "round 1 played " + played);
             helper.assertTrue(played.stream().filter(p -> p.startsWith("2:")).map(p -> p.substring(2)).distinct().count() == 2, "round 2 played " + played);
-            helper.assertTrue(!back.equals(one) && back.contains(one.substring(1, 2)) && first.length == 8, "round 3 began with " + back);
+            helper.assertTrue(!back.equals(one) && back.equals(two) && back.contains(one.substring(1, 2)) && first.length == 8, "round 2 began with " + two + ", round 3 with " + back);
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Player Piano's later rounds. Round 2: one keg only stops the tune and leaves it smoking, a roll left alone is whole again,
+     * and a second keg in time tears it. Round 3: a keg counts only while its room holds its top open, and when it gets up again
+     * it stamps.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void playerPianoTwoKegsThenAnOpenTop(GameTestHelper helper) {
+        Stage s = stage(helper, -720, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boolean[] thrown = {false}, open = {false};
+        List<Integer> stamped = new ArrayList<>();
+        com.killclaude.enemy.boss.PlayerPianoEntity boss = enter(s, EnemyEntities.PLAYER_PIANO.get().create(s.level), middle.add(0, 0, 12), 2);
+        boss.setRoom(new com.killclaude.enemy.boss.PlayerPianoEntity.Room() {
+            @Override
+            public Vec3 centre() {
+                return middle;
+            }
+
+            @Override
+            public double radius() {
+                return 16;
+            }
+
+            @Override
+            public boolean struck(Vec3 top) {
+                boolean now = thrown[0];
+                thrown[0] = false;
+                return now;
+            }
+
+            @Override
+            public boolean open() {
+                return open[0];
+            }
+
+            @Override
+            public void stamp(int turn) {
+                stamped.add(turn);
+            }
+        });
+        int[] step = {0}, wait = {0};
+        Runnable next = () -> {
+            step[0]++;
+            wait[0] = 0;
+        };
+        helper.onEachTick(() -> {
+            s.tick();
+            stand(s, middle);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int waited = ++wait[0];
+            String now = "step " + step[0] + ", " + state + ", torn " + boss.torn() + ", dents " + boss.dents() + ", shut top " + boss.bounced() + ", stamped " + stamped;
+            switch (step[0]) {
+                // The first keg, in the middle of a tune.
+                case 0 -> {
+                    if (state != EnemyState.ATTACK || boss.into() < 40) return;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 1 -> {
+                    if (waited < 3) return;
+                    s.check(boss.dents() == 1 && boss.torn() == 0 && boss.dented() && !boss.isDown(), "one keg in round 2: " + now);
+                    next.run();
+                }
+                // Left alone, the roll is whole again, and the next keg is a first one.
+                case 2 -> {
+                    s.check(waited < com.killclaude.enemy.boss.PlayerPianoEntity.MEND + 40, "the roll never mended: " + now);
+                    if (boss.dented()) return;
+                    s.check(boss.torn() == 0, "it tore by itself: " + now);
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 3 -> {
+                    if (waited < 3) return;
+                    s.check(boss.dents() == 2 && boss.torn() == 0 && boss.dented(), "a keg after the roll had mended: " + now);
+                    if (waited < 30) return;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 4 -> {
+                    s.check(waited < 40, "the second keg did not tear it: " + now);
+                    if (!boss.isDown()) return;
+                    s.check(boss.torn() == 1, now);
+                    s.hit(boss, 1000);
+                    next.run();
+                }
+                // Round 3, and its top is shut.
+                case 5 -> {
+                    if (boss.round() != 3 || waited < 5) return;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 6 -> {
+                    if (waited < 3) return;
+                    s.check(boss.bounced() == 1 && boss.torn() == 1 && !boss.isDown(), "a keg at its shut top: " + now);
+                    if (waited < 30) return;
+                    open[0] = true;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 7 -> {
+                    s.check(waited < 40, "a keg into its open top did nothing: " + now);
+                    if (!boss.isDown()) return;
+                    s.check(boss.torn() == 2 && stamped.isEmpty(), now);
+                    next.run();
+                }
+                // Nobody hits it: it gets up, and stamps.
+                case 8 -> {
+                    if (boss.isDown()) return;
+                    s.check(stamped.equals(List.of(0)), "it got up in round 3: " + now);
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 9 -> {
+                    s.check(waited < 40, "the next keg did nothing: " + now);
+                    if (!boss.isDown()) return;
+                    s.hit(boss, 1000);
+                    next.run();
+                }
+                default -> {}
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "step " + step[0] + ", round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(boss.torn() == 3 && boss.dents() == 2 && boss.bounced() == 1 && stamped.equals(List.of(0)), "torn " + boss.torn() + ", dents " + boss.dents() + ", stamped " + stamped);
             leave(s, boss);
         });
     }
