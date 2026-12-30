@@ -144,7 +144,6 @@ public final class PlaygroundItems {
         List<ItemStack> offers = List.of(new ItemStack(ItemModule.item(Passive.LOW_LATENCY), 3), new ItemStack(ItemModule.item(Passive.HEADROOM)),
                 new ItemStack(ItemModule.item(Passive.WEBHOOK)), new ItemStack(ItemModule.item(Passive.SWAP_SPACE)), GunKit.gun(GunTuning.MUSKET));
         ItemStack offered = offers.get(Math.floorMod(swapTurn++, offers.size()));
-        RunItems.reset(player);
         player.getInventory().clearContent();
         fill(player, offered.getItem() instanceof PassiveItem item ? item.passive() : Passive.WEBHOOK);
         Swaps.offer(player, offered, 0, () -> true, old -> player.getInventory().add(offered.copy()));

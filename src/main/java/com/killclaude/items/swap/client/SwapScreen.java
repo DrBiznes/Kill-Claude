@@ -109,7 +109,7 @@ public final class SwapScreen extends Screen {
         statsY = wide ? y : y + listHeight + GAP;
         loseX = statsX;
         getX = statsX + cardWidth + GAP;
-        cardsTop = statsY + statsHeight(shownRows(stats(), picked)) + GAP;
+        cardsTop = statsY + statsHeight() + GAP;
         grid = new PackGrid(inventory, groups, x + PAD, y + HEAD, columns);
     }
 
@@ -122,9 +122,12 @@ public final class SwapScreen extends Screen {
         return Math.max(2, Math.min(3, (statsWidth - 2 * PAD) / CELL_WIDE));
     }
 
-    private int statsHeight(List<Row> rows) {
-        int columns = statColumns();
-        return HEAD - 2 + (rows.size() + columns - 1) / columns * LINE + PAD - 2;
+    /** Room for the longest the list gets with any of what can go, so the cards don't jump as the mouse moves. */
+    private int statsHeight() {
+        SwapStatsPayload stats = stats();
+        int rows = ALWAYS, columns = statColumns();
+        if (stats != null) for (int slot : stats.after().keySet()) rows = Math.max(rows, shownRows(stats, slot).size());
+        return HEAD - 2 + (rows + columns - 1) / columns * LINE + PAD - 2;
     }
 
     private List<Row> shownRows(@Nullable SwapStatsPayload stats, int slot) {
@@ -168,7 +171,7 @@ public final class SwapScreen extends Screen {
     private void stats(GuiGraphics g, PackGrid.@Nullable Cell chosen) {
         SwapStatsPayload stats = stats();
         List<Row> rows = shownRows(stats, picked);
-        Ui.panel(g, statsX, statsY, statsWidth, statsHeight(rows), Ui.EDGE);
+        Ui.panel(g, statsX, statsY, statsWidth, statsHeight(), Ui.EDGE);
         if (stats == null) return;
         StatPreview.Numbers now = stats.now(), then = chosen == null ? null : stats.after().get(chosen.slot());
         boolean same = then != null && ROWS.stream().noneMatch(row -> changes(row, now, then));
