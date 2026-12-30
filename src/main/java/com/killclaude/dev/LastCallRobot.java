@@ -89,14 +89,21 @@ final class LastCallRobot {
         PlaygroundSelfTest.aimAt = () -> SableBridge.position(live.level, keg);
         waitTicks(8);
         boolean grabbed = on(() -> GrabController.grab(me()));
-        Vec3 over = live.site.world(new Vec3(-6.5, 3.3, 154.5));
-        PlaygroundSelfTest.aimAt = () -> over;
-        // Up to the step's edge, so that the keg hangs over the plate.
+        // Lifted clear of the step by looking up, over it, then up after it, as a player hops up, and down onto the plate.
+        Vec3 high = live.site.world(new Vec3(-6.5, 5.5, 154.5)), over = live.site.world(new Vec3(-6.5, 2.8, 154.5));
+        PlaygroundSelfTest.aimAt = () -> high;
+        waitTicks(20);
         act(() -> run.teleport(me(), live.site.world(new Vec3(-3.7, 1, 154.5)), 90));
-        waitTicks(40);
+        waitTicks(20);
+        act(() -> run.teleport(me(), live.site.world(new Vec3(-4.5, 2, 154.5)), 90));
+        waitTicks(10);
+        PlaygroundSelfTest.aimAt = () -> over;
+        waitTicks(20);
         if (grabbed) quick("last_call_stock_holds_a_keg");
+        Vec3 held = on(() -> SableBridge.position(live.level, keg).subtract(origin(live)));
         act(() -> GrabController.release(me()));
         waitTicks(30);
+        log("  last call: the keg was held at {} and lies at {}, its plate is at (-6.5, 2, 154.5)", held, on(() -> SableBridge.position(live.level, keg).subtract(origin(live))));
         boolean byHand = on(() -> HeldPlates.down(live, "treadle_0"));
         log("  last call: the stockroom's first keg was {} (grabbed {})", byHand ? "set on its plate by hand with Tool Use" : "NOT set by hand, so it is put there", grabbed);
         if (!byHand) act(() -> live.putBody("stock_0", live.site.world(new net.minecraft.core.BlockPos(-7, 2, 154))));
@@ -206,6 +213,10 @@ final class LastCallRobot {
         check(byHand > 0, "no keg thrown by hand reached its top");
         PlaygroundSelfTest.aimAt = null;
         waitTicks(100);
+    }
+
+    private static Vec3 origin(LiveSite live) {
+        return Vec3.atLowerCornerOf(live.site.origin);
     }
 
     private static boolean shut(LiveSite live, String door) {
