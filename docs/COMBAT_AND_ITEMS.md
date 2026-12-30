@@ -78,7 +78,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Other | The hub's cards | yes | yes |
   | Wool | A branch's wool | **no** | **no** |
 
-  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there. F does
+  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there, and only the monument takes it out: the inventory shows no off hand and no click reaches it (`PackRules.isLocked`). F does
   nothing in a run. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
   the party took it (`Run.handOver`). The monument takes it from either hand. This ends the offhand shield and Mirror Plate as written below until they get another slot.
 

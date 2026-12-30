@@ -27,6 +27,7 @@
     "client.ChatScreenAccess",
     "client.ConnectScreenMixin",
     "client.GuiAccess",
+    "client.HotbarHandMixin",
     "client.HungrySprintMixin",
     "client.ItemDisplayLightMixin",
     "client.KeepMenuMusicMixin",

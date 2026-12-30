@@ -155,12 +155,12 @@ public final class PackGameTests {
             check(helper, inv.getItem(OFFHAND).is(Items.RED_WOOL) && inv.countItem(Items.RED_WOOL) == 1, "a wool did not go to the off hand");
             ItemStack second = new ItemStack(Items.BLUE_WOOL);
             check(helper, !inv.add(second) && second.getCount() == 1 && !PackRules.hasRoom(inv, second), "a second wool found room beside the first");
+            // Nothing takes it out: a click, a shift-click, Q, a double click.
             player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP, player);
-            player.inventoryMenu.clicked(9, 0, ClickType.PICKUP, player);
-            player.inventoryMenu.clicked(MENU_HOTBAR + 2, 0, ClickType.PICKUP, player);
-            check(helper, inv.getItem(9).isEmpty() && inv.getItem(2).isEmpty(), "a click put a wool in the pack or on the hotbar");
-            player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP, player);
-            check(helper, inv.getItem(OFFHAND).is(Items.RED_WOOL), "the wool did not go back to the off hand");
+            player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.QUICK_MOVE, player);
+            player.inventoryMenu.clicked(MENU_OFFHAND, 1, ClickType.THROW, player);
+            player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP_ALL, player);
+            check(helper, player.inventoryMenu.getCarried().isEmpty() && inv.getItem(OFFHAND).is(Items.RED_WOOL) && inv.countItem(Items.RED_WOOL) == 1, "a click took the wool out of the off hand");
             ItemStack wand = new ItemStack(SpellModule.SPARK_WAND.get());
             inv.setItem(4, wand.copy());
             player.inventoryMenu.clicked(MENU_HOTBAR + 4, OFFHAND, ClickType.SWAP, player);

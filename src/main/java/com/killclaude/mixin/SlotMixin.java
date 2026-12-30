@@ -3,6 +3,7 @@ package com.killclaude.mixin;
 import com.killclaude.items.PackRules;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -26,5 +27,11 @@ public abstract class SlotMixin {
     @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
     private void killclaude$kindFits(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         if (container instanceof Inventory inventory && !PackRules.mayGo(inventory.player, slot, stack)) cir.setReturnValue(false);
+    }
+
+    /** The off hand is the game's to fill and empty. */
+    @Inject(method = "mayPickup", at = @At("HEAD"), cancellable = true)
+    private void killclaude$handStays(Player player, CallbackInfoReturnable<Boolean> cir) {
+        if (container instanceof Inventory inventory && PackRules.isLocked(inventory.player, slot)) cir.setReturnValue(false);
     }
 }
