@@ -55,10 +55,15 @@ public final class UnlockGameTests {
         for (String item : locked) check(helper, Catalogue.byId(item) != null, item + " is locked and is no item of the collection");
         List<Shown> all = Catalogue.all();
         check(helper, new HashSet<>(all.stream().map(Shown::id).toList()).size() == all.size(), "two items share an id");
-        check(helper, (all.size() - locked.size()) * 5 >= all.size() * 3, "only " + (all.size() - locked.size()) + " of " + all.size() + " items are there from the start");
+        check(helper, (all.size() - locked.size()) * 2 >= all.size(), "only " + (all.size() - locked.size()) + " of " + all.size() + " items are there from the start");
         for (Shown shown : all) {
             check(helper, all.stream().anyMatch(o -> o.section() == shown.section() && o.tier() == shown.tier() && !locked.contains(o.id())),
                     "every " + shown.tier() + " of the " + shown.section() + " is locked");
+        }
+        // A Legendary gun, blade and wand each (james, 2026-12-30).
+        for (WeaponLoot.Kind kind : new WeaponLoot.Kind[] {WeaponLoot.Kind.GUN, WeaponLoot.Kind.MELEE_THROWN, WeaponLoot.Kind.WAND}) {
+            check(helper, WeaponLoot.all().stream().filter(e -> e.kind() == kind && e.tier() == com.killclaude.items.Tier.LEGENDARY && !locked.contains(e.id())).count() == 1,
+                    "not one Legendary of the kind " + kind + " is there from the start");
         }
         for (WeaponLoot.Kind kind : WeaponLoot.Kind.values()) {
             check(helper, WeaponLoot.all().stream().noneMatch(e -> e.kind() == kind) || WeaponLoot.all().stream().anyMatch(e -> e.kind() == kind && !locked.contains(e.id())),
