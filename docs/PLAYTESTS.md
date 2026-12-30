@@ -48,6 +48,12 @@ All of it is worked out and tested by robots; nobody has played it. The model is
 
 ## Notes of 2026-12-30, on 0.2.2
 
+The Hourglass.
+
+| james said | What was done | Now |
+|---|---|---|
+| "get rid of the second wave combat fight after exiting the bottom layer of the hour glass [...] you should just walk right up to the egg timer fight [...] the branch is good without it" | The flyers' fight on the stair is gone. The rest of the branch is as it was (sandbox/BRANCHES §1) | **Waiting** |
+
 The rows of the thread on the hub's Old Town.
 
 | james said | What was done | Now |
