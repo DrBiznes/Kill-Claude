@@ -61,7 +61,8 @@ public final class SetupClient {
             if (mc.options.guiScale().get() == 0) scale(recommended());
             event.setNewScreen(new SetupScreen(null, true, 0));
         } else if (next instanceof AccessibilityOnboardingScreen) {
-            event.setNewScreen(new TitleScreen(true));
+            // Ours, said here: a screen put in an event's place is not asked about again, so client/menu/Menus would never see a plain one.
+            event.setNewScreen(new com.killclaude.client.menu.MainMenuScreen());
         }
     }
 
