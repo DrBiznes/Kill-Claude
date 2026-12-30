@@ -1,6 +1,7 @@
 package com.killclaude.lobby.client;
 
 import com.killclaude.client.hubscreen.Parts;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.LobbyActionPayload;
@@ -158,10 +159,10 @@ final class LobbyScreen extends Screen {
         int x = left, y = itemsY() + ROW + GAP, w = goX() - GAP - left;
         Ui.panel(graphics, x, y, w, PANEL, Ui.EDGE);
         List<ItemStack> stacks = items(set);
-        Component title = Component.translatable("killclaude.lobby.items");
+        Component title = Fonts.small(Component.translatable("killclaude.lobby.items"));
         int slotsX = x + w - PAD - Math.max(stacks.size() * SLOT, font.width(title)), slotsY = y + 22;
         Parts.text(graphics, font, set.describe(), x + PAD, y + PAD + 1, slotsX - 2 * PAD - x, 4, Ui.IVORY);
-        graphics.drawString(font, title, slotsX, y + PAD + 1, Ui.OAT_DARK, false);
+        graphics.drawString(font, title, slotsX, y + PAD, Ui.OAT_DARK, false);
         ItemStack under = ItemStack.EMPTY;
         for (int i = 0; i < stacks.size(); i++) {
             ItemStack stack = stacks.get(i);
@@ -211,7 +212,7 @@ final class LobbyScreen extends Screen {
         graphics.drawString(font, Ui.fit(font, member.name(), room), x + 25, y + 5, Ui.IVORY, false);
         StartingSet set = StartingSet.byId(member.set());
         if (set != null) {
-            graphics.drawString(font, Ui.fit(font, set.displayName().getString(), CARD_WIDTH - 46), x + 25, y + 15, Ui.OAT_DARK, false);
+            graphics.drawString(font, Fonts.small(font.getSplitter().plainHeadByWidth(set.displayName().getString(), CARD_WIDTH - 46, Fonts.SMALL_STYLE)), x + 25, y + 14, Ui.OAT_DARK, false);
             // What they carry, for whoever can't tell it by the hand it is in.
             graphics.pose().pushPose();
             graphics.pose().translate(x + CARD_WIDTH - 14, y + 13, 0);

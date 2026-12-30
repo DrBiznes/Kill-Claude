@@ -44,6 +44,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
 
 **Screen and camera**
+- **Chat is smaller:** the same box holds twelve lines, and a line takes about a third more words.
+- **Fonts:** headings, small print and what Claude says each have a font of their own.
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
 - **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
 - **What to do next:** inside a branch the line under the minimap names the step you are at.

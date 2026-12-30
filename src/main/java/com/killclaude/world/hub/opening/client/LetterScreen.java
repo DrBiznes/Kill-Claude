@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.opening.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.world.hub.opening.Stop;
 import java.util.ArrayList;
@@ -42,7 +43,7 @@ public final class LetterScreen extends Screen {
         parts.clear();
         tall = EDGE * 2 + ROW;
         for (int i = 1; I18n.exists(KEY + i); i++) {
-            List<FormattedCharSequence> rows = font.split(Component.translatable(KEY + i), WIDE - EDGE * 2);
+            List<FormattedCharSequence> rows = font.split(Fonts.voice(Component.translatable(KEY + i)), WIDE - EDGE * 2);
             parts.add(rows);
             tall += rows.size() * ROW + GAP;
         }
@@ -72,7 +73,7 @@ public final class LetterScreen extends Screen {
             y += GAP;
         }
         if (left <= 0) return;
-        Component signed = Component.translatable(KEY + "signed");
+        Component signed = Fonts.voice(Component.translatable(KEY + "signed"));
         int at = x + WIDE - EDGE - font.width(signed);
         g.drawString(font, signed, at, y, Ui.SLATE, false);
         Ui.star(g, at - 12, y, whole ? 3 : Math.min(3, left / 8), Ui.CLAY);

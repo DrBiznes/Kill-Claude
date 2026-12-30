@@ -2,6 +2,7 @@ package com.killclaude.changelog.client;
 
 import com.killclaude.changelog.Changelog;
 import com.killclaude.changelog.Changelog.Version;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -138,7 +139,7 @@ public final class ChangelogScreen extends Screen {
                     case Changelog.Heading heading -> {
                         if (y > 0) y += 7;
                         headings.add(y);
-                        y = text(Component.literal(heading.text()), 0, y, CLAY_INK);
+                        y = text(Fonts.display(heading.text()), 0, y, CLAY_INK);
                         marks.add(new int[] {0, y, paneW, 1, Ui.OAT});
                         y += 5;
                     }
@@ -292,9 +293,9 @@ public final class ChangelogScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         Ui.page(g, left, top, wide, tall);
         Ui.star(g, left + PAD, top + PAD, 3, Ui.CLAY);
-        g.drawString(font, title, left + PAD + 11, top + PAD, Ui.SLATE, false);
-        Component have = Component.translatable("killclaude.changelog.have", current);
-        g.drawString(font, have, left + wide - PAD - font.width(have), top + PAD, Ui.SLATE_3, false);
+        g.drawString(font, Fonts.display(title), left + PAD + 11, top + PAD, Ui.SLATE, false);
+        Component have = Fonts.small(Component.translatable("killclaude.changelog.have", current));
+        g.drawString(font, have, left + wide - PAD - font.width(have), top + PAD - 1, Ui.SLATE_3, false);
         g.fill(paneX - 7, top + TOP, paneX - 6, top + tall - BOTTOM, Ui.OAT);
     }
 
@@ -310,9 +311,9 @@ public final class ChangelogScreen extends Screen {
             return;
         }
         Version version = notes.versions().get(chosen);
-        g.drawString(font, label(version).copy().withStyle(Style.EMPTY.withBold(true)), paneX, top + TOP + 1, Ui.SLATE, false);
-        Component when = when(version);
-        g.drawString(font, when, paneX + paneW + BAR + 5 - font.width(when), top + TOP + 1, Ui.SLATE_3, false);
+        g.drawString(font, Fonts.display(label(version)), paneX, top + TOP + 1, Ui.SLATE, false);
+        Component when = Fonts.small(when(version));
+        g.drawString(font, when, paneX + paneW + BAR + 5 - font.width(when), top + TOP, Ui.SLATE_3, false);
         g.fill(paneX, paneY - 5, paneX + paneW + BAR + 5, paneY - 4, Ui.OAT_DARK);
 
         int off = (int) Math.round(shown);

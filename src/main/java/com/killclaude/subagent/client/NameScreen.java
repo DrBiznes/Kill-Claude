@@ -1,5 +1,6 @@
 package com.killclaude.subagent.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.net.NamePayload;
 import com.killclaude.subagent.Herd;
@@ -68,7 +69,7 @@ final class NameScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         int x = (width - WIDE) / 2, y = (height - HIGH) / 2;
         Ui.panel(g, x, y, WIDE, HIGH, Ui.EDGE);
-        g.drawString(font, title, x + PAD, y + PAD, Ui.CLAY_LIGHT);
+        Ui.fitted(g, font, Fonts.display(title), x + PAD, y + PAD, WIDE - 2 * PAD, 1, Ui.CLAY_LIGHT, false);
     }
 
     @Override

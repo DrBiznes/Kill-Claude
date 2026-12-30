@@ -1,6 +1,7 @@
 package com.killclaude.items.client;
 
 import com.killclaude.client.hud.HudLayout;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.items.ItemModule;
@@ -10,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -45,14 +47,14 @@ public final class ItemHud {
         if (hidden(mc)) return;
         if (icon.isEmpty()) icon = new ItemStack(ItemModule.TOKEN_COIN.get());
         LocalPlayer player = mc.player;
-        String text = Integer.toString(tokens);
+        Component text = Fonts.small(Integer.toString(tokens));
         int right = g.guiWidth() / 2 - 91 - 4;
         if (player.getMainArm() == HumanoidArm.RIGHT && (!player.getOffhandItem().isEmpty() || mc.screen instanceof InventoryScreen)) right -= OFFHAND_WIDTH;
         // Only the Token and how many: no box (james, b6). An outline keeps the number readable on any ground.
         int y = g.guiHeight() - 14, x = right - mc.font.width(text);
         HudLayout.Part.TOKENS.begin(g);
-        for (int[] off : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.drawString(mc.font, text, x + off[0], y + 3 + off[1], 0xFF000000, false);
-        g.drawString(mc.font, text, x, y + 3, Ui.IVORY, false);
+        for (int[] off : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.drawString(mc.font, text, x + off[0], y + 2 + off[1], 0xFF000000, false);
+        g.drawString(mc.font, text, x, y + 2, Ui.IVORY, false);
         float hop = (Util.getMillis() - changed) / (float) HOP_MS;
         g.pose().pushPose();
         g.pose().translate(x - 14, y - (hop < 1 ? Math.round(Mth.sin(hop * Mth.PI) * 3) : 0), 0);

@@ -1,5 +1,6 @@
 package com.killclaude.client.pack;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.items.ItemText;
 import com.killclaude.items.ItemTiers;
@@ -54,7 +55,7 @@ public final class ItemCard {
         g.pose().popPose();
 
         int left = x + PAD + 28, room = width - 2 * PAD - 28;
-        List<FormattedCharSequence> name = font.split(stack.getHoverName(), room);
+        List<FormattedCharSequence> name = font.split(Fonts.display(stack.getHoverName()), room);
         boolean two = name.size() > 1;
         int row = y + PAD - (two ? 1 : 0);
         for (int i = 0; i < Math.min(2, name.size()); i++, row += ROW) g.drawString(font, name.get(i), left, row, colour, false);
@@ -62,10 +63,10 @@ public final class ItemCard {
         if (two || tier == null) {
             // One line is left for both.
             Component both = tier == null ? have : have == null || count == 1 ? tier.label() : tier.label().append(" x" + count);
-            if (both != null) g.drawString(font, both, left, row, Ui.OAT_DARK, false);
+            if (both != null) g.drawString(font, Fonts.small(both), left, row - 1, Ui.OAT_DARK, false);
         } else {
-            g.drawString(font, tier.label(), left, row, Ui.OAT_DARK, false);
-            if (have != null) g.drawString(font, have, left, row + ROW, Ui.OAT_DARK, false);
+            g.drawString(font, Fonts.small(tier.label()), left, row - 1, Ui.OAT_DARK, false);
+            if (have != null) g.drawString(font, Fonts.small(have), left, row + ROW - 1, Ui.OAT_DARK, false);
         }
         row = y + HEAD + 2;
         for (Row line : text) {
@@ -73,7 +74,7 @@ public final class ItemCard {
             g.drawString(font, line.text(), x + PAD, row, Ui.OAT, false);
             row += ROW;
         }
-        if (hint != null) g.drawString(font, hint, x + PAD, y + height - ROW - 3, Ui.PLATE, false);
+        if (hint != null) g.drawString(font, Fonts.small(hint), x + PAD, y + height - ROW - 4, Ui.PLATE, false);
         return height;
     }
 

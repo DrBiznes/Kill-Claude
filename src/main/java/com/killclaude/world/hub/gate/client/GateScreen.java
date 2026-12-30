@@ -1,6 +1,7 @@
 package com.killclaude.world.hub.gate.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
@@ -218,7 +219,7 @@ public final class GateScreen extends Screen {
     }
 
     private void label(GuiGraphics g, String key, int lx, int ly) {
-        g.drawString(font, Component.translatable("killclaude.gate." + key), lx, ly, Ui.OAT_DARK, false);
+        g.drawString(font, Fonts.small(Component.translatable("killclaude.gate." + key)), lx, ly - 1, Ui.OAT_DARK, false);
     }
 
     /** His face and what he says: the question, "are you sure", or how far it is. */
@@ -226,7 +227,7 @@ public final class GateScreen extends Screen {
         int fx = x + PAD, fy = y + PAD, tx = fx + FACE + 6;
         g.blit(SKIN, fx, fy, FACE, FACE, 8, 8, 8, 8, 64, 64);
         g.blit(SKIN, fx, fy, FACE, FACE, 40, 8, 8, 8, 64, 64);
-        List<FormattedCharSequence> lines = font.split(line(), inner - FACE - 6);
+        List<FormattedCharSequence> lines = font.split(Fonts.voice(line()), inner - FACE - 6);
         int ty = fy + (lines.size() == 1 ? 7 : 2);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, Ui.IVORY, false);
         if (GateClient.now().phase() == Phase.CALLED) Ui.line(g, fx, cardsY() - 4, inner, 2, GateClient.now().built() / 100f, Ui.CLAY, Ui.SLATE_3);
@@ -253,7 +254,7 @@ public final class GateScreen extends Screen {
         g.drawString(font, Ui.fit(font, member.name(), each - 38), cx + 25, cy + 5, Ui.IVORY, false);
         StartingSet set = StartingSet.byId(member.set());
         if (set != null) {
-            g.drawString(font, Ui.fit(font, set.displayName().getString(), each - 30), cx + 25, cy + 15, Ui.OAT_DARK, false);
+            g.drawString(font, Fonts.small(Ui.fit(font, set.displayName().getString(), each - 30)), cx + 25, cy + 14, Ui.OAT_DARK, false);
             List<ItemStack> stacks = items(set);
             int step = Math.min(SLOT, (each - 8) / Math.max(1, stacks.size()));
             for (int i = 0; i < stacks.size(); i++) {

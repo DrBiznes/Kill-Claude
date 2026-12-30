@@ -31,6 +31,11 @@ public final class FollowerClient {
         }
 
         @Override
+        protected boolean himself(FollowerEntity entity) {
+            return true;
+        }
+
+        @Override
         public void render(FollowerEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             if (entityRenderDispatcher.camera.getPosition().distanceToSqr(entity.getPosition(partialTick).add(0, 1.4, 0)) < INSIDE * INSIDE) return;
             super.render(entity, yaw, partialTick, pose, buffers, light);

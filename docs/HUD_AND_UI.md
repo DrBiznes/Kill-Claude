@@ -28,6 +28,28 @@ the rule from the first playtest that everything must look vanilla.
 8. **XP is hidden in combat zones.** Its slot holds the locator bar (§2a).
 9. **Combat zones only.** Elsewhere there is the skin and nothing else.
 
+## 1a. Fonts (`client/hud/Fonts`)
+
+**Decided** (james, 2026-12-30, from a page of candidates): "silkscreen bold, minecraft body, and tiny 5 and whatever you want your own voice font to be you should decide that". Asked for "better typography and hierarchy and readability of our uis and tooltips and custom menus and dialog bubbles". The voice font is **Claude's call**.
+
+| Role | Font | Looks | For |
+|---|---|---|---|
+| **Display** | Silkscreen Bold | Capitals only, 5 pixels high, strokes 2 thick, about 7 wide a letter | Screen titles, headings, names as a headline: a boss, a layer or a branch, an item at the head of its card, a verdict. About five words at most |
+| **Body** | Minecraft's own | 7 pixels high, about 6 wide | Sentences, descriptions, buttons, what you type. Everything not named in another row |
+| **Small** | Tiny5 | 5 pixels high, lowercase 4, about 4.5 wide | The chat, labels, stats and their numbers, counters, timers, key hints, the seed, the gray line under something |
+| **Voice** | Newsreader, a book serif | Smooth, a little taller than the body font | What Claude himself says, and nothing else: his bubble, the line under his clock, his offers, his letters. You know who is talking before you read a name |
+
+- **Why these:** three pixel fonts on one grid, so a heading, a sentence and a label can stand in one row, and one smooth font that only one character speaks in.
+- **How to use one:** `Fonts.display(text)`, `Fonts.small(text)`, `Fonts.voice(text)` give the text in that font; body text needs nothing. Ask the width of the text you draw (`font.width(component)`), never of its bare words: the fonts differ in width.
+- **Display is never bold** as well: Minecraft's bold draws every letter twice and smears it. It keeps the scale the heading had (2 for most), which makes it a quarter wider and a little lower than before, so a heading whose words we don't control goes through `Ui.fitted` (§2w).
+- **Small in place of shrinking.** Text that was Minecraft's font drawn at 50 to 80% is Small at full size: the same height, and whole pixels at every GUI scale. Rows of it stand 7 apart (`Fonts.SMALL_LINE`) where the body font's stand 9.
+- **Voice needs rows 10 apart.** It is the only font that isn't made of pixels, so it is a little soft at GUI scale 2.
+- **A letter a font lacks** (the star, other alphabets) is drawn in Minecraft's font, so every language still shows. Display has only Latin letters; Small has Greek and Cyrillic too.
+- **Not in a font of ours:** Minecraft's own widgets (the words on a button, a typing box, the name line of a tooltip), damage numbers, the loading screens (no font is loaded yet, §6), and the playground's menu.
+- **Left in the body font for now:** an item's stat lines on its card and in its tooltip (they are written with its description in code the server shares, with nothing that marks which line is a stat), the mood's name on the clock (no room for Display), a boss's name where a film is skipped and Minecraft's title shows it, and words in the world: prices, cues, holograms.
+- **The files:** `assets/killclaude/font/` holds `display.json`, `small.json`, `voice.json` and the three `.ttf`. All three are under the SIL Open Font License; the notices are in `META-INF/licenses/` and the table in ASSETS-LICENSE.md. A resource pack can replace any of them.
+- **Checked:** all three were seen drawn in a client in the cloud, at GUI scale 2. **No person has read a screen in them yet.**
+
 ## 2. Screen layout
 
 ```
@@ -347,8 +369,8 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the minecraft chat that works with our ui and game so stuff doesnt overlap all the time with the out of place vanilla chat". How it looks is **Claude's call**.
 
 - **Minecraft still receives, keeps and sends every message.** Only what is drawn is ours. So commands with their suggestions, the history on the arrow keys, links, other mods' lines (e4mc's invite), typing to Claude and his lines all work as before. Enter opens it, slash opens it on a command (§6d).
-- **The lines** stand bottom left, above the hotbar's row and under Claude's offers: 220 wide, at most 90 high (ten lines), less on a small window. Ivory with a shadow, nothing behind them (Minecraft's *text background opacity* still puts a dark bar there for whoever wants one, and *chat opacity* and *chat: hidden* still count). A line stays ten seconds and fades in the last one.
-- **Open,** the lines get one of our dark boxes, which grows upward to twenty lines or the top of the screen, and the typing row sits under it with a clay edge and the star. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
+- **The lines** stand bottom left, above the hotbar's row and under Claude's offers: 220 wide, at most 90 high, less on a small window. **In the small font** (§1a; james, 2026-12-30: "decrease the font size of chat but leave the chat window the same size so you can see more chat"): twelve lines where there were ten, and about a third more words in each before it wraps. Ivory with a shadow, nothing behind them (Minecraft's *text background opacity* still puts a dark bar there for whoever wants one, and *chat opacity* and *chat: hidden* still count). A line stays ten seconds and fades in the last one.
+- **Open,** the lines get one of our dark boxes, which grows upward to twenty-six lines or the top of the screen, and the typing row sits under it with a clay edge and the star. What you type is in the body font, like every typing box. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
 - **Names:** a player's line reads `Name: words` with the name in teal, the way Claude's reads with his in clay (`Says.chat`). Minecraft's `<Name>` is gone.
 - **It is a part of the HUD** (`HudLayout.Part.CHAT`, §2n): moved and sized in the layout screen, and the typing row and the list of commands come along. Minecraft's own chat width, height and scale settings do nothing any more.
 - **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted above the buttons as before (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).

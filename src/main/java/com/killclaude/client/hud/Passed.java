@@ -1,6 +1,5 @@
 package com.killclaude.client.hud;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
@@ -39,11 +38,11 @@ public final class Passed {
 
     /** The server plays the layer's own fanfare. */
     public static void layer(Component heading, @Nullable Component second) {
-        show(heading.copy().withStyle(ChatFormatting.BOLD), second, GOLD, true, LAYER_MS);
+        show(heading, second, GOLD, true, LAYER_MS);
     }
 
     private static void show(Component heading, @Nullable Component second, int edge, boolean big, long ms) {
-        words = heading;
+        words = Fonts.display(heading);
         under = second;
         colour = edge;
         grand = big;
@@ -97,7 +96,7 @@ public final class Passed {
         int step = (int) Math.min(3, age / 90), ink = age < IN_MS + 90 ? Ui.IVORY : grand ? colour : Ui.IVORY;
         Ui.star(g, x + PAD, y + 4, step, faded(colour, out));
         if (grand) Ui.star(g, x + w - PAD - STAR, y + 4, step, faded(colour, out));
-        Ui.fitted(g, font, words, x + PAD + STAR + GAP + (grand ? text / 2 : 0), y + 4, text, 1, faded(ink, out), grand);
+        Ui.fitted(g, font, words, x + PAD + STAR + GAP + (grand ? text / 2 : 0), y + 3, text, 1, faded(ink, out), grand);
         if (grand) {
             // A rule to each side, and the second line hanging under it.
             int reach = Math.round(Math.min(RULE, Math.max(0, x - 8)) * eased);
