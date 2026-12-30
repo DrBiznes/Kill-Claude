@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The post office (docs/HUB.md §2): round, with pigeonholes all the way about, and an envelope as big as a door over the
- * door. The roof is open in the middle, where the mail comes down: the station under it belongs to the mail tubes (§3).
+ * door. A second door in the south wall opens on the port's boardwalk. The roof is open in the middle, where the mail comes down: the station under it belongs to the mail tubes (§3).
  */
 public final class HubPostOffice {
     private static final Plot PLOT = Homestead.plot("post_office");
@@ -57,6 +57,7 @@ public final class HubPostOffice {
             }
         }
         door(s, before);
+        harbourDoor(s);
         // The counter: the postmaster behind it on the west side, parcels on the east.
         for (int z = CZ - 2; z <= CZ + 2; z++) {
             s.set(CX - 4, F, z, slab(Blocks.SPRUCE_SLAB, true));
@@ -72,7 +73,7 @@ public final class HubPostOffice {
         s.set(CX - 4, F + 1, CZ - 9 + 1, facing(Blocks.BARREL, Direction.NORTH));
         Lodge.path(s, CX + 0.5, CZ - 10, CX + 0.5, CZ - 7, G, 2);
         Lodge.lawn(s, PLOT);
-        site.camera("post_out", CX - 14, F + 6, CZ - 17, CX, F + 5, CZ).camera("post_in", CX + 1, F + 2.4, CZ - 5.5, CX - 3, F + 2.2, CZ + 3).camera("post_top", CX + 12, F + 21, CZ - 14, CX, F + 6, CZ);
+        site.camera("post_out", CX - 14, F + 6, CZ - 17, CX, F + 5, CZ).camera("post_in", CX + 1, F + 2.4, CZ - 5.5, CX - 3, F + 2.2, CZ + 3).camera("post_port", CX + 3, F + 4, CZ + 22, CX - 2, F + 1, CZ + 8).camera("post_top", CX + 12, F + 21, CZ - 14, CX, F + 6, CZ);
     }
 
     private static void roof(Sculpt s, int x, int z, double d) {
@@ -83,6 +84,21 @@ public final class HubPostOffice {
         if (h - top >= 0.5) s.set(x, top + 1, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
         if (d < OUT - 1.1) s.set(x, top - 1, z, Lodge.FILL);
         if (d < HOLE + 1.1) s.box(x, top, z, x, EAVE + 6, z, Blocks.WAXED_COPPER_BLOCK);
+    }
+
+    /** The second door, in the south wall: it opens on the boardwalk that comes along the water from the landing's quay (HubLanding). */
+    private static void harbourDoor(Sculpt s) {
+        int z = CZ + 8;
+        s.clear(CX - 1, F, z - 1, CX + 1, F + 2, z + 1);
+        for (int side : new int[] {-1, 1}) {
+            s.box(CX + side * 2, F, z, CX + side * 2, F + 3, z + 1, Lodge.POST);
+            s.set(CX + side * 2, F + 2, z + 2, facing(Blocks.WALL_TORCH, Direction.SOUTH));
+        }
+        s.box(CX - 2, F + 3, z, CX + 2, F + 3, z + 1, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        // A small envelope over it, sealed in orange like the big one.
+        s.box(CX - 1, F + 4, z + 1, CX + 1, F + 4, z + 1, Blocks.WHITE_WOOL);
+        s.set(CX, F + 4, z + 1, Blocks.ORANGE_WOOL);
+        for (int x = CX - 1; x <= CX + 1; x++) for (int dz = 0; dz <= 1; dz++) if (!s.v.isFull(x, G, z + dz)) s.set(x, G, z + dz, Blocks.SPRUCE_PLANKS);
     }
 
     /** The door, and over it an envelope on a board of its own, sealed in orange. */

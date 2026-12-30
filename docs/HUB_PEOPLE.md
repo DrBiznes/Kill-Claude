@@ -46,7 +46,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Who | Is | Wants | You see it | After the win |
 |---|---|---|---|---|
 | Lighthouse keeper | Lonely, faithful, writes everything down | A ship, any ship | A bed made up for her captain, two small ones on the shelf | Logs the greeter's, twice |
-| Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the pier | She sails, as far as her chain |
+| Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the jetty's head | She sails, as far as her chain |
 | Postmaster | Knows everybody's mail | One letter of his own | One pigeonhole kept clean, with a candle in it | It holds a letter |
 | Mailman | Fond of every message, however short | To catch the gray one that goes the wrong way | It flies past in the tubes | Caught it. It wanted directions |
 | Tinkerer | Can't leave anything alone | His helper on the crane to wave | The helper, one arm | It is lit and waves |
@@ -85,6 +85,8 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 **To add a line, edit only that file.** Scenes are `killclaude.people.scene.<scene>.<n>`; which of the three says which line is in code. A scene that starts with `before_` or `after_` belongs to that version.
 
 ## 4. Inviting a friend at the post office
+
+**Two ways to invite, one code** (james, 2026-12-30: the post office "can function as the npc for inviting people if you don't want to do it through the menu"): the party's screen has the code on the next friend's plate ([HUD_AND_UI.md](HUD_AND_UI.md) §2h), and once you have pressed Play the postmaster has it. The post office is part of the port: from where you arrive, the boardwalk along the water leads to its harbour door ([HUB.md](HUB.md) §2e). The pause menu's *Invite friends* stays for everywhere else.
 
 1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope." Nothing has happened yet.
 2. **Taking the envelope from the counter is the yes.** Only then does the world open to friends, which can't be undone until it is closed, and the game no longer pauses in menus. You hold a **letter** while they write the address, a few seconds. If the world is open already, the address is there at once.

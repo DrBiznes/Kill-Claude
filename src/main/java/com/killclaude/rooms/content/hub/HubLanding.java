@@ -4,6 +4,7 @@ import static com.killclaude.rooms.sculpt.Sculpt.facing;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 
+import com.killclaude.lobby.LobbyStage;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
@@ -19,20 +20,29 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The landing (docs/HUB.md §2): a pier into the bay with Claude's first ship beside it, and at its foot the square where
- * you arrive and a party waits in a row (docs/LOBBY.md). An arch of two masts frames the oak and the gate behind them, and
- * the kit stalls ({@link HubKits}) stand along the square's east side.
+ * The landing (docs/HUB.md §2), which is the island's port. From the land to the sea: an arch of two masts, the square, a
+ * timber quay where a party waits in a row (docs/LOBBY.md), and a jetty into the bay with Claude's first boat beside its
+ * head. The kit stalls ({@link HubKits}) stand along the square's east side, and the quay runs on east to the post office's
+ * harbour door.
  *
- * <p>Between the row and its camera, nine blocks south, nothing may stand.
+ * <p>The party's camera stands on the square and looks out to sea over the row. Between the two nothing may stand, and
+ * what stands behind the row is that picture: look at the camera {@code lobby} after any change here.
  */
 public final class HubLanding {
     private static final Plot PLOT = Homestead.plot("landing");
     private static final int G = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z();
-    /** The middle of the row, feet on the ground. */
-    public static final Vec3 ROW = new Vec3(CX + 0.5, G + 1, CZ + 0.5);
+    /** The quay: its first and last row of planks, and how far it reaches to each side of the jetty. */
+    private static final int QUAY = CZ + 6, EDGE = CZ + 9, WING = 13;
+    /** The middle of the row, feet on the quay, a block and a half from its edge. */
+    public static final Vec3 ROW = new Vec3(CX + 0.5, G + 1, EDGE - 0.5);
     /** The playground's way back, out of the camera's sight. */
-    public static final BlockPos DEV_RETURN = new BlockPos(CX + 8, G + 2, CZ + 8);
-    private static final int END = 112;
+    public static final BlockPos DEV_RETURN = new BlockPos(CX - 8, G + 2, CZ - 3);
+    /** Where the jetty ends, and where its head begins. */
+    static final int END = 118, HEAD = END - 5;
+    /** The post office's harbour door, in the middle of its south wall. */
+    private static final Plot POST = Homestead.plot("post_office");
+    /** The bottom of the harbour. */
+    private static final int BED = Homestead.SEA - 4;
 
     private final Site site;
     private final Sculpt s;
@@ -51,38 +61,37 @@ public final class HubLanding {
     private void make() {
         square();
         arch();
-        pier();
-        ship();
+        harbour();
+        quay();
+        jetty();
+        boat();
         Lodge.lawn(s, PLOT);
-        site.camera("landing", CX + 16, G + 12, CZ + 34, CX - 2, G + 3, CZ + 6).camera("landing_meet", ROW.x, ROW.y + 0.9, ROW.z + 9, ROW.x, ROW.y + 0.1, ROW.z).camera("landing_ship", CX + 1, G + 4, CZ + 12, CX - 14, G + 6, CZ + 24)
-                .camera("landing_back", CX + 0.5, G + 7, CZ - 14, CX - 2, G + 4, CZ + 24);
+        site.camera("landing", CX + 16, G + 12, CZ + 34, CX - 2, G + 3, CZ + 6).camera("landing_meet", ROW.x, ROW.y + 0.9, ROW.z - 9, ROW.x, ROW.y + 0.1, ROW.z).camera("landing_ship", CX + 1, G + 4, CZ + 22, CX - 12, G + 4, CZ + 30)
+                .camera("landing_back", CX + 0.5, G + 7, CZ - 14, CX - 2, G + 4, CZ + 24).camera("port", CX - 30, G + 22, CZ + 40, CX + 14, G, CZ + 6).camera("port_quay", CX + 30, G + 9, CZ + 20, CX + 2, G + 1, CZ + 9);
+        // What the party's screen shows in its smallest window (lobby.LobbyStage), without the party.
+        Vec3 eye = ROW.add(0, LobbyStage.CAMERA_UP, -LobbyStage.CAMERA_BACK);
+        double pitch = Math.toRadians(LobbyStage.pitch(LobbyStage.SMALLEST));
+        site.camera("lobby", eye, eye.add(0, -Math.sin(pitch), Math.cos(pitch)), LobbyStage.CAMERA_FOV);
     }
 
-    /** Planks under the row, stones round it. */
+    /** Stones, a bench, two lamps. The camera stands in its middle. */
     private void square() {
         Mix stones = Mix.patches(Blocks.STONE_BRICKS, 3, Blocks.COBBLESTONE, 2, Blocks.ANDESITE, 1, Blocks.STONE_BRICKS, 2, Blocks.MOSSY_COBBLESTONE, 1);
         for (int x = CX - 9; x <= CX + 9; x++) {
-            for (int z = CZ - 9; z <= CZ + 10; z++) {
+            for (int z = CZ - 9; z < QUAY; z++) {
                 double d = Math.hypot(x - CX, z - CZ);
                 if (d < 7.6) s.set(x, G, z, d > 6.6 ? Mix.of(Blocks.STONE_BRICKS) : stones);
             }
         }
-        // Bare all the way to the pier: the camera stands low.
-        for (int x = CX - 5; x <= CX + 5; x++) for (int z = CZ + 4; z <= CZ + 12; z++) if (Wilds.soil(s.v.at(x, G, z)) || s.v.at(x, G, z).is(Blocks.ROOTED_DIRT)) s.set(x, G, z, stones);
         Lodge.path(s, CX + 0.5, CZ - 6, CX + 0.5, CZ - 11, G, 3.4);
         Lodge.path(s, CX - 6, CZ - 2, CX - 10, CZ - 5, G, 2);
-        s.box(CX - 6, G, CZ - 2, CX + 6, G, CZ + 2, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        s.box(CX - 5, G, CZ - 1, CX + 5, G, CZ + 1, Blocks.SPRUCE_PLANKS);
-        // Four squares of copper, one for each guest.
-        for (int i = 0; i < 4; i++) s.set(CX - 4 + i * 2 + (i > 1 ? 2 : 0), G, CZ, before && i == 3 ? Blocks.GRAY_CONCRETE : Blocks.WAXED_CUT_COPPER);
         // The east side belongs to the kit stalls (HubKits).
         Lodge.bench(s, CX - 8, G + 1, CZ - 1, Direction.EAST);
-        for (int side : new int[] {-1, 1}) Wilds.lamp(s, CX + side * 7, G + 1, CZ + 5);
+        for (int side : new int[] {-1, 1}) Wilds.lamp(s, CX + side * 7, G + 1, CZ + 4);
         // For letters that are too early.
         s.set(CX - 7, G + 1, CZ - 5, Blocks.SPRUCE_FENCE);
         s.set(CX - 7, G + 2, CZ - 5, facing(Blocks.BARREL, Direction.SOUTH));
         String key = "killclaude.hub." + (before ? "before" : "after") + ".sign.";
-        // Far enough up the path that it does not stand behind the party in the lobby's picture.
         int z = CZ - 13, x = CX + 5;
         s.sign(x, s.top(x, z, G + 6, G - 2) + 1, z, Direction.SOUTH, key + "welcome", 4);
     }
@@ -108,27 +117,103 @@ public final class HubLanding {
         }
     }
 
-    private void pier() {
-        for (int z = CZ + 8; z <= END; z++) {
-            for (int x = CX - 3; x <= CX + 3; x++) {
-                boolean side = Math.abs(x - CX) == 3;
-                if (z < CZ + 11 && s.v.isFull(x, G, z) && !Wilds.soil(s.v.at(x, G, z)) && !s.v.at(x, G, z).is(Blocks.SAND)) continue;
-                s.set(x, G, z, before && z == 103 && x > CX ? Mix.of(Blocks.GRAY_CONCRETE) : side ? Mix.of(Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z)) : Mix.of(Blocks.SPRUCE_PLANKS));
+    /** Open water right up to the quay, where a spit of sand lay: the sea has to show behind the party. */
+    private void harbour() {
+        for (int x = CX - 24; x <= POST.x() + 6; x++) {
+            for (int z = EDGE + 1; z <= END + 12; z++) {
+                // Round at both ends, so that it meets the beach in a curve.
+                double out = x < CX - 16 ? (CX - 16 - x) / 8.0 : x > POST.x() - 4 ? (x - POST.x() + 4) / 10.0 : 0;
+                if (z - EDGE < out * out * 9 + 1 && out > 0) continue;
+                if (s.top(x, z, G + 6, BED) <= BED) continue;
+                s.clear(x, Homestead.SEA + 1, z, x, G + 6, z);
+                for (int y = BED + 1; y <= Homestead.SEA; y++) s.set(x, y, z, Blocks.WATER);
+                s.set(x, BED, z, s.roll(x, BED, z, 2301) < 0.2 ? Blocks.GRAVEL : Blocks.SAND);
+                if (s.roll(x, BED, z, 2302) < 0.12) s.set(x, BED + 1, z, Blocks.SEAGRASS);
+            }
+        }
+    }
+
+    /**
+     * Planks along the water, with a wall of stone under their edge. The party stands on it: a square of copper for each of
+     * them. East it goes on to the post office.
+     */
+    private void quay() {
+        int east = POST.x() + 3;
+        BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int x = CX - WING; x <= east; x++) {
+            // Past the stalls it is a boardwalk, three planks wide.
+            int from = x > CX + WING ? EDGE - 2 : QUAY;
+            for (int z = from; z <= EDGE; z++) {
+                s.clear(x, G + 1, z, x, G + 5, z);
+                s.set(x, G, z, z == EDGE || z == from && Math.abs(x - CX) > 7 ? beam : Blocks.SPRUCE_PLANKS.defaultBlockState());
+            }
+        }
+        for (int x = CX - 24; x <= east + 3; x++) {
+            if (!s.v.at(x, Homestead.SEA, EDGE + 1).is(Blocks.WATER)) continue;
+            for (int y = BED; y < G; y++) s.set(x, y, EDGE, y > Homestead.SEA ? Mix.of(Blocks.STONE_BRICKS) : Mix.patches(Blocks.STONE_BRICKS, 2, Blocks.MOSSY_STONE_BRICKS, 2, Blocks.COBBLESTONE, 1));
+            // Where there are no planks, a kerb, so that nobody walks off the grass into the sea.
+            if (x < CX - WING || x > east) {
+                s.clear(x, G + 1, EDGE, x, G + 3, EDGE);
+                s.set(x, G, EDGE, Blocks.STONE_BRICKS);
+                s.set(x, G + 1, EDGE, Blocks.STONE_BRICK_WALL);
+            }
+        }
+        // Where each of a party stands (LobbyStage.spot).
+        for (int place = 0; place < LobbyStage.PLACES; place++) {
+            int x = (int) Math.floor(ROW.x + ((LobbyStage.PLACES - 1) / 2.0 - place) * LobbyStage.SPACING);
+            s.set(x, G, (int) Math.floor(ROW.z), before && place == 0 ? Blocks.GRAY_CONCRETE : Blocks.WAXED_CUT_COPPER);
+        }
+        // Bollards at the ends, out of the row's way, and what came off the last boat.
+        for (int x : new int[] {CX - WING, CX - 8, CX + 8, CX + WING}) {
+            s.set(x, G + 1, EDGE, Blocks.SPRUCE_LOG);
+            s.set(x, G + 2, EDGE, x == CX - 8 || x == CX + 8 ? Blocks.LANTERN.defaultBlockState() : slab(Blocks.SPRUCE_SLAB, false));
+        }
+        Lodge.clutter(s, CX - 11, G + 1, EDGE - 1, Direction.NORTH);
+        s.set(CX - 12, G + 1, QUAY + 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        s.set(CX + 11, G + 1, EDGE - 1, Blocks.COMPOSTER);
+        s.set(CX + 12, G + 1, EDGE - 1, facing(Blocks.BARREL, Direction.NORTH));
+        s.set(CX + 12, G + 2, EDGE - 1, Blocks.LANTERN);
+        // The mail goes by sea too: a letterbox where the boardwalk begins, under the post office's colours.
+        int box = CX + WING + 2;
+        s.box(box, G + 1, EDGE, box, G + 4, EDGE, Blocks.SPRUCE_FENCE);
+        s.set(box, G + 1, EDGE - 1, Blocks.SPRUCE_FENCE);
+        s.set(box, G + 2, EDGE - 1, facing(Blocks.BARREL, Direction.NORTH));
+        s.set(box, G + 5, EDGE, Blocks.WHITE_WOOL);
+        s.set(box - 1, G + 5, EDGE, Blocks.ORANGE_WOOL);
+        s.set(box + 1, G + 5, EDGE, Blocks.WHITE_WOOL);
+        s.sign(box + 1, G + 1, EDGE - 1, Direction.NORTH, "killclaude.hub.sign.port_post", 4);
+        for (int x = box + 4; x < east; x += 5) {
+            s.set(x, G + 1, EDGE, Blocks.SPRUCE_LOG);
+            s.set(x, G + 2, EDGE, (x - box) % 10 == 4 ? Blocks.LANTERN.defaultBlockState() : slab(Blocks.SPRUCE_SLAB, false));
+        }
+    }
+
+    /** Three planks wide, so that there is water on both sides of it, and a head wide enough to sit and fish. */
+    private void jetty() {
+        for (int z = EDGE + 1; z <= END; z++) {
+            boolean head = z >= HEAD;
+            int half = head ? 6 : 1;
+            for (int x = CX - half; x <= CX + half; x++) {
+                boolean rim = head && (Math.abs(x - CX) == 6 || z == END);
+                s.set(x, G, z, before && z == 103 && x > CX ? Blocks.GRAY_CONCRETE : rim ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS);
                 s.clear(x, G + 1, z, x, G + 4, z);
             }
         }
-        // A head at the end, wide enough to sit and fish.
-        for (int x = CX - 6; x <= CX + 6; x++) for (int z = END - 5; z <= END; z++) s.set(x, G, z, x == CX - 6 || x == CX + 6 || z == END ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS);
-        for (int z = 95; z <= END; z += 4) {
-            int half = z > END - 6 ? 6 : 3;
+        // Piles beside it. Along the stem they end at the planks, with a lamp on every other one, so that the party's
+        // camera sees the water past them; at the head they stand up as posts.
+        for (int z = EDGE + 3; z < HEAD - 1; z += 4) {
+            int x = CX + ((z - EDGE) % 8 == 3 ? -2 : 2);
+            for (int y = G; y > BED - 3 && !s.v.isFull(x, y, z); y--) s.set(x, y, z, Blocks.SPRUCE_LOG);
+            s.set(x, G + 1, z, Blocks.LANTERN);
+        }
+        for (int z = HEAD; z <= END; z += 4) {
             for (int side : new int[] {-1, 1}) {
-                int x = CX + side * (half + 1);
-                for (int y = G + 1; y > 60 && !s.v.isFull(x, y, z); y--) s.set(x, y, z, Blocks.SPRUCE_LOG);
-                if ((z - 95) % 8 == 0) s.set(x, G + 2, z, Blocks.LANTERN);
-                else s.set(x, G + 2, z, slab(Blocks.SPRUCE_SLAB, false));
+                int x = CX + side * 7;
+                for (int y = G + 1; y > BED - 3 && !s.v.isFull(x, y, z); y--) s.set(x, y, z, Blocks.SPRUCE_LOG);
+                s.set(x, G + 2, z, z == HEAD ? Blocks.LANTERN.defaultBlockState() : slab(Blocks.SPRUCE_SLAB, false));
             }
         }
-        for (int z = END - 5; z <= END; z++) for (int x : new int[] {CX - 6, CX + 6}) if (!(x < CX && z < END - 1)) s.set(x, G + 1, z, Blocks.SPRUCE_FENCE);
+        for (int z = HEAD; z <= END; z++) for (int x : new int[] {CX - 6, CX + 6}) if (!(x < CX && z < END - 1)) s.set(x, G + 1, z, Blocks.SPRUCE_FENCE);
         for (int x = CX - 5; x <= CX + 5; x++) if (Math.abs(x - CX) > 1) s.set(x, G + 1, END, Blocks.SPRUCE_FENCE);
         // A ladder for whoever fell in.
         for (int y = G; y >= Homestead.SEA - 1; y--) s.set(CX, y, END + 1, facing(Blocks.LADDER, Direction.SOUTH));
@@ -137,15 +222,19 @@ public final class HubLanding {
         Lodge.bench(s, CX, G + 1, END - 3, Direction.SOUTH);
     }
 
-    /** The ship he came with: small, round, one sail. The hull is a lathe along its keel, cut off flat at the deck. */
-    private void ship() {
-        double cx = CX - 13, cz = 104;
-        int deck = G, half = 11;
+    /**
+     * The boat he came with, the Context Window: small, round, one sail, and low in the water. The hull is a lathe along its
+     * keel, cut off flat at the deck. It lies off the head's west side, stern to the land, where the party's camera has all
+     * of it, sail and smile, beside whoever stands in the row.
+     */
+    private void boat() {
+        double cx = CX - 11, cz = END + 2;
+        int deck = G - 1, half = 7;
         for (int z = (int) cz - half; z <= cz + half; z++) {
             double t = (z - cz) / half, bow = Math.max(0, t), stern = Math.max(0, -t);
-            double wide = 4.3 * Math.sqrt(Math.max(0, 1 - Math.pow(bow, 2.4))) * (1 - 0.35 * stern * stern);
-            int rail = deck + 1 + (int) Math.round(bow * bow * 3 + stern * stern * 1.6), keel = Homestead.SEA - 3 + (int) Math.round(bow * bow * 4 + stern * stern * 2);
-            for (int x = (int) (cx - 5); x <= cx + 5; x++) {
+            double wide = 3.3 * Math.sqrt(Math.max(0, 1 - Math.pow(bow, 2.4))) * (1 - 0.3 * stern * stern);
+            int rail = deck + 1 + (int) Math.round(bow * bow * 2 + stern * stern), keel = Homestead.SEA - 2 + (int) Math.round(bow * bow * 2 + stern * stern);
+            for (int x = (int) (cx - 4); x <= cx + 4; x++) {
                 for (int y = keel; y <= rail; y++) {
                     double up = Math.min(1, (y - keel + 1.2) / (deck - keel + 0.0)), w = wide * Math.pow(up, 0.45), d = Math.abs(x - cx);
                     if (d > w + 0.2) continue;
@@ -158,35 +247,35 @@ public final class HubLanding {
                 }
             }
         }
-        int mx = (int) cx, mz = (int) cz + 1, foot = deck;
-        s.box(mx, foot - 1, mz, mx, foot + 17, mz, Blocks.SPRUCE_LOG);
-        // A square sail full of wind, on two yards, with the smile he puts on everything he likes.
-        int low = foot + 5, high = foot + 14;
-        for (int y : new int[] {low - 1, high + 1}) s.box(mx - 6, y, mz + 1, mx + 6, y, mz + 1, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        for (int x = mx - 5; x <= mx + 5; x++) {
+        int mx = (int) cx, mz = (int) cz, foot = deck;
+        s.box(mx, foot - 1, mz, mx, foot + 9, mz, Blocks.SPRUCE_LOG);
+        // A square sail full of the wind that brought him, on two yards, with the smile he puts on everything he likes. It
+        // bellies towards the land, so the smile looks at whoever stands on the quay.
+        int low = foot + 3, high = foot + 8;
+        for (int y : new int[] {low - 1, high + 1}) s.box(mx - 4, y, mz - 1, mx + 4, y, mz - 1, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        for (int x = mx - 3; x <= mx + 3; x++) {
             for (int y = low; y <= high; y++) {
-                double u = (x - mx) / 5.6, v = (y - (low + high) / 2.0) / 5.6;
-                int belly = (int) Math.round(3.2 * Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v));
-                boolean eye = Math.abs(x - mx) == 2 && y >= low + 5 && y <= low + 6, mouth = y == low + 2 && Math.abs(x - mx) <= 1 || y == low + 3 && Math.abs(x - mx) == 2;
-                Block wool = eye || mouth ? Blocks.BROWN_WOOL : before && x == mx + 4 && y > low + 6 ? Blocks.LIGHT_GRAY_WOOL : (y - low) % 5 == 4 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL;
-                s.set(x, y, mz + 1 + belly, wool);
+                double u = (x - mx) / 3.6, v = (y - (low + high) / 2.0) / 3.1;
+                int belly = (int) Math.round(1.6 * Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v));
+                boolean eye = Math.abs(x - mx) == 2 && y >= low + 3 && y <= low + 4, mouth = y == low + 1 && Math.abs(x - mx) <= 1 || y == low + 2 && Math.abs(x - mx) == 2;
+                Block wool = eye || mouth ? Blocks.BROWN_WOOL : before && x == mx + 3 && y > low + 3 ? Blocks.LIGHT_GRAY_WOOL : y == low || y == high ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL;
+                s.set(x, y, mz - 1 - belly, wool);
             }
         }
-        for (int k = 1; k <= 4; k++) s.set(mx, foot + 17, mz - k, k < 4 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
-        s.set(mx, foot + 18, mz, Blocks.LANTERN);
-        // On deck: a wheel's worth of stern, a hatch, and what he had with him.
-        for (int z = (int) cz - 9; z <= cz - 7; z++) for (int x = mx - 2; x <= mx + 2; x++) if (s.v.isAir(x, deck, z)) s.set(x, deck, z, slab(Blocks.SPRUCE_SLAB, true));
+        for (int k = 1; k <= 3; k++) s.set(mx, foot + 9, mz - k, k < 3 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
+        // On deck: a hatch, what he had with him, and a lamp at the stern.
         s.set(mx, deck, mz - 3, facing(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH));
-        s.set(mx + 2, deck, mz + 3, facing(Blocks.CHEST, Direction.WEST));
-        s.set(mx - 2, deck, mz + 3, Blocks.CRAFTING_TABLE);
-        s.set(mx - 2, deck, mz - 4, facing(Blocks.ORANGE_BED, Direction.NORTH).setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
-        s.set(mx - 2, deck, mz - 3, facing(Blocks.ORANGE_BED, Direction.NORTH).setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
-        // The way over from the pier.
-        BlockState plank = slab(Blocks.SPRUCE_SLAB, true);
-        for (int x = mx + 4; x < CX - 3; x++) for (int z = mz - 1; z <= mz; z++) {
-            s.set(x, deck, z, plank);
-            s.clear(x, deck + 1, z, x, deck + 2, z);
+        s.set(mx + 1, deck, mz + 3, facing(Blocks.CHEST, Direction.WEST));
+        s.set(mx - 1, deck, mz + 3, Blocks.CRAFTING_TABLE);
+        s.set(mx - 1, deck, mz - 2, facing(Blocks.ORANGE_BED, Direction.NORTH).setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        s.set(mx - 1, deck, mz - 1, facing(Blocks.ORANGE_BED, Direction.NORTH).setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+        s.set(mx, deck + 2, (int) cz - half, Blocks.LANTERN);
+        // The way over from the jetty's head, one step down.
+        int over = END - 2;
+        for (int x = mx + 3; x <= CX - 7; x++) {
+            s.set(x, deck, over, x == CX - 7 ? slab(Blocks.SPRUCE_SLAB, true) : slab(Blocks.SPRUCE_SLAB, false).setValue(BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.DOUBLE));
+            s.clear(x, deck + 1, over, x, deck + 3, over);
         }
-        s.sign(CX - 3, G + 1, mz + 2, Direction.EAST, "killclaude.hub.sign.ship", 4);
+        s.sign(CX - 6, G + 1, over - 1, Direction.EAST, "killclaude.hub.sign.ship", 4);
     }
 }

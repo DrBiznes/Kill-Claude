@@ -57,6 +57,7 @@ public final class LobbyClient {
             camera = null;
             turned = 0;
             InviteLink.reset();
+            LobbyScreen.pretend = null;
         });
         bus.addListener((ViewportEvent.ComputeFov event) -> {
             if (camera != null) event.setFOV(LobbyStage.CAMERA_FOV);
@@ -76,6 +77,30 @@ public final class LobbyClient {
         bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {
             if (waiting() && camera != null) event.setPosY(event.getPosY() - LobbyScreen.chatLift());
         });
+    }
+
+    /** How far down the camera looks: it depends on how high the window is (LobbyStage.pitch). */
+    static float pitch() {
+        return LobbyStage.pitch(Minecraft.getInstance().getWindow().getGuiScaledHeight());
+    }
+
+    /** Where the first starting item is on the lobby's screen, in its own pixels, for a robot to point at; null without that screen. */
+    public static int @Nullable [] firstItem() {
+        return Minecraft.getInstance().screen instanceof LobbyScreen lobby ? new int[] {lobby.slotsX + 8, lobby.slotsY + 8} : null;
+    }
+
+    /**
+     * For pictures (dev): a party and an invite that are made up. The server's next word about the row puts the real one back.
+     *
+     * @param button what the big button does
+     * @param invite how the invite plate looks, or null for how it is
+     */
+    public static void pretend(List<LobbyPayload.Member> party, LobbyPayload.Go button, @Nullable InviteLink.State invite, boolean copied) {
+        if (net.neoforged.fml.loading.FMLEnvironment.production) return;
+        members = party;
+        go = button;
+        LobbyScreen.pretend = invite;
+        LobbyScreen.pretendCopied = copied;
     }
 
     /** What the big button does. */
@@ -117,7 +142,7 @@ public final class LobbyClient {
             // The gate may have taken them straight from here.
             if (goesOn && !CameraClient.plays(GateFilm.class)) {
                 turned = 1;
-                CameraClient.play(new EntranceFilm(LobbyStage.CAMERA, LobbyStage.CAMERA_PITCH, LobbyStage.CAMERA_YAW, (float) LobbyStage.CAMERA_FOV));
+                CameraClient.play(new EntranceFilm(LobbyStage.CAMERA, pitch(), LobbyStage.CAMERA_YAW, (float) LobbyStage.CAMERA_FOV));
             }
             if (turned > 0) turnRound(mc);
             return;
@@ -126,8 +151,25 @@ public final class LobbyClient {
         if (camera == null || camera.level() != mc.level) camera = makeCamera(mc);
         // Arriving in a dimension hands the view back to the player.
         if (mc.getCameraEntity() != camera) mc.setCameraEntity(camera);
+        // The window may have changed its size.
+        camera.setXRot(pitch());
+        camera.xRotO = camera.getXRot();
         for (AbstractClientPlayer player : mc.level.players()) {
             if (members.stream().anyMatch(member -> member.id().equals(player.getUUID()))) player.setYBodyRot(player.getYHeadRot());
+        }
+        // Nothing moves a player who waits, also not the fall through a chunk that has not come yet: the game does not send where
+        // its player is while it looks through another camera, so the server would never put them back.
+        for (LobbyPayload.Member member : members) {
+            if (!member.id().equals(mc.player.getUUID())) continue;
+            Vec3 spot = LobbyStage.spot(member.place());
+            mc.player.setPos(spot);
+            // And nothing turns them: what the game was sent while it joined may come after the server lined them up.
+            mc.player.setXRot(0);
+            mc.player.setYRot(LobbyStage.WAIT_YAW);
+            mc.player.setYHeadRot(LobbyStage.WAIT_YAW);
+            mc.player.setYBodyRot(LobbyStage.WAIT_YAW);
+            mc.player.setOldPosAndRot();
+            mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen == null) mc.setScreen(new LobbyScreen());
         if (inviting() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
@@ -156,7 +198,7 @@ public final class LobbyClient {
 
     private static Entity makeCamera(Minecraft mc) {
         Entity entity = new Marker(EntityType.MARKER, mc.level);
-        entity.moveTo(LobbyStage.CAMERA.x, LobbyStage.CAMERA.y, LobbyStage.CAMERA.z, LobbyStage.CAMERA_YAW, LobbyStage.CAMERA_PITCH);
+        entity.moveTo(LobbyStage.CAMERA.x, LobbyStage.CAMERA.y, LobbyStage.CAMERA.z, LobbyStage.CAMERA_YAW, pitch());
         return entity;
     }
 

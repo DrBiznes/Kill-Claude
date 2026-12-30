@@ -1,6 +1,6 @@
 # The invite lobby
 
-Main menu > Host Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
+Main menu > Host Multiplayer takes you to the hub's port, where your party stands in a row on the quay in front of a fixed camera, with the jetty, the sea and the Context Window behind them ([HUB.md](HUB.md) §2e).
 The host sends friends an invite code, everybody picks their starting items, and each walks into the hub when they like, the host first.
 There is no server of ours in it: the host's own game is the server, and [e4all](https://modrinth.com/mod/e4all)
 connects the friends to it, directly where their networks allow. In a party you can talk: [VOICE.md](VOICE.md).
@@ -8,15 +8,16 @@ connects the friends to it, directly where their networks allow. In a party you 
 ## 1. How it plays
 
 1. **Host:** Host Multiplayer on the main menu. You stand at the hub's way in and e4all starts by itself.
-2. **The invite code copies itself** the moment there is one (asked by james, 2026-12-29). It is short, such as `ABCD-EFGH`. A strip over the classes shows it, says what to do with it,
-   and has the one button, **Copy code** ([HUD_AND_UI.md](HUD_AND_UI.md) §2h). Outside the lobby (pause menu > Invite friends, the playground) the chat and the line over the hotbar say the same.
+2. **The invite code copies itself** the moment there is one (asked by james, 2026-12-29). It is short, such as `ABCD-EFGH`. It stands on the plate of the place the next friend will take,
+   and a click on that plate copies it again ([HUD_AND_UI.md](HUD_AND_UI.md) §2h). Outside the lobby the chat and the line over the hotbar say the same, from the pause menu's *Invite friends*
+   or from the postmaster, whose office is a few steps along the quay ([HUB_PEOPLE.md](HUB_PEOPLE.md) §4).
 3. **Friends:** Join a friend on the main menu ([HUD_AND_UI.md](HUD_AND_UI.md) §6). A code in their clipboard is already filled in; otherwise they paste it.
    The screen says what the connection is doing, and they appear in the row.
-4. Everyone picks one of three starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
+4. Everyone picks one of three kits. It shows in their hand and on their plate. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
 5. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
    presses **Play** for themselves, and nobody waits for anybody (**Decided**, james, 2026-12-28). Being ready is asked at the gate, before a run.
-6. **Play changes nothing but the view:** you turn round to the hub, the camera comes over your shoulder into your own eyes ([CAMERA.md](CAMERA.md) §4), and you walk off.
-   No loading, nobody is moved. Those who still pick move together in the row.
+6. **Play changes nothing but the view:** you face the hub already, so the camera comes half a circle round you, from the sea to the island, and over your shoulder into your own view ([CAMERA.md](CAMERA.md) §4), and you walk off.
+   No loading, nobody is moved, and those who still pick stay where they stand.
 7. **Whoever joins later** gets the same screen and can press Play at once. While a run is on the button reads **Watch the run**:
    they watch it, and play the next one with what they picked ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 8. **Straight into the hub, without the screen,** go those who lost the connection to a run and are taken back to it, and whoever only watches.
@@ -27,7 +28,10 @@ Decisions:
 - **A real place in the hub, not a stage of its own** (**Decided**, user, 2026-12-26), so that the invite runs straight into the game.
 - **Up to four players**, because the levels are. A fifth can come in and watch.
 - **Nobody walks around in the hub before the host does** (**Decided**, james, 2026-12-28).
-- **The row is always centred,** so a host waiting alone is in the middle of the shot.
+- **The row has four places, and you keep yours** (**Claude's call**, 2026-12-30). A party fills them from the middle: the host left of the middle, the first friend right of it, then the two outside.
+  Nobody is moved when somebody comes or goes, and the empty places are where the screen shows that friends can come. It replaces a row that was centred again every time.
+- **Whoever plays alone, in a game closed to others, stands in the middle.** If they open it from the pause menu while they pick, they step to their place.
+- **The camera looks out to sea, and the party faces the hub** (**Claude's call**, 2026-12-30). Before, it looked inland at the square, with the port behind it and out of the picture.
 - **Chat stays usable** (Enter, or slash for a command: [HUD_AND_UI.md](HUD_AND_UI.md) §6d), and Escape opens the pause menu.
 - **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Play, but nothing opens to others and no code shows (`Home.Door.SOLO`).
 - **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends**.
@@ -89,9 +93,9 @@ the game ends for all.
 | Class | Job |
 |---|---|
 | `lobby.Lobby` | Server: the row, starting items, letting each go. Registers behind `Home.Door.LOBBY`, `SOLO` and `LATE`; the hub itself comes from `Hub.enter` |
-| `lobby.LobbyStage` | The places in the row and the camera's, at the hub's way in |
-| `lobby.client.LobbyClient` | The camera while you pick, and hiding the HUD. The way into the player's eyes is `camera.client.EntranceFilm` |
-| `lobby.client.LobbyScreen` | Cards, item buttons, Play, the invite strip ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
+| `lobby.LobbyStage` | The four places in the row, the order they fill in, and the camera: where it stands and how far down it looks in a window of a given height |
+| `lobby.client.LobbyClient` | The camera while you pick, holding your own player in place, and hiding the HUD. The way into the player's eyes is `camera.client.EntranceFilm` |
+| `lobby.client.LobbyScreen` | The plates, the invite on the next empty one, the dock with kits and Play ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
 | `lobby.client.InviteLink` | The only class that knows e4all: hosting, and `InviteLink.Joining` for the friend's side |
 
 - **e4all has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that, then asks its session for the short code every tick.
@@ -104,6 +108,8 @@ the game ends for all.
   No code within 20 seconds shows as "No invite code yet" with **Try again**.
 - **The camera is a client-only entity.** While the game looks through it, vanilla ignores movement keys.
   The server also puts anyone who moves back in place.
+- **The game holds its own player on their place too** (`LobbyClient.tick`). While it looks through another camera it does not tell the server where its player is, so if they fall on their own screen,
+  through a chunk that has not arrived yet, the server never learns of it and never puts them back: the row then showed everybody but you.
 - **Sets** go through `run.kits.Loadouts`, shared with the hub and the start of a run.
 - **Dedicated servers** don't need e4all. Leave it off them: it would put the server on the internet by itself.
   Our Gradle server runs leave it out.
@@ -125,7 +131,11 @@ Two robot clients go through the menus and the lobby together and check it. Star
 ./gradlew runLobbyGuest -Paddress=<code>     # joins through e4all, with the code the host shows
 ```
 
-Where nothing can be reached, `-Dkillclaude.dev.inviteLink=<anything>` (dev builds only; in `JAVA_TOOL_OPTIONS` for a Gradle run) makes the host act as if that code had arrived, to look at its strip.
+Where nothing can be reached, `-Dkillclaude.dev.inviteLink=<anything>` (dev builds only; in `JAVA_TOOL_OPTIONS` for a Gradle run) makes the host act as if that code had arrived, to look at its plate.
+
+**Pictures of the screen, for looking at:** `scripts/cloud-client.sh runMenuSelfTest -Ponly=lobby` hosts a game and photographs the party's screen with a party of one to four and the invite in each state
+(getting a code, the code, just copied, failed, closed, a guest's view), at six window sizes; `-Psizes=854x480@0,1920x1080@3` picks others, and `KC_SCREEN` has to be as large as the largest. The friends and the invite are made up on that client
+(`LobbyClient.pretend`), so it checks nothing. Pictures: `build/selftest/menu/screenshots/lobby_<size>_<state>.png`. The ordinary `runMenuSelfTest` also photographs the camera's way round after Play, as `entrance_1` to `_4`.
 
 The host also shows its body's moves, and the guest checks that they arrive ([MOTION.md](MOTION.md)). Each logs `Lobby self-test: PASS`. Screenshots are in `build/lobbytest/<host|guest>/screenshots`. These runs
 skip Mojang's login check so that they work without accounts; a released build cannot.

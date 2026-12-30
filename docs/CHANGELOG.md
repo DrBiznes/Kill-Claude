@@ -22,7 +22,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **First start:** a setup of our own asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
 - **Voice chat:** talk to friends near you. J opens its menu, K mutes you; party frames show who talks. Needs Simple Voice Chat.
 - **Invites are short codes** like ABCD-EFGH, and friends connect to you directly. Everyone needs this version.
-- **The lobby:** the invite code is a strip over the classes, and the top of the screen is free.
+- **The party screen is new:** your party stands at the port, each empty place is shown, and the next one holds the invite code.
+- **The port:** a quay and a jetty at the landing, and a boardwalk to the post office, where the postmaster invites too.
 - **Menus and HUD start smaller** on big screens: size 3 at 1080p.
 - **Starting the game:** the loading bar's own screen is gone. Our logo waits until the game is ready.
 

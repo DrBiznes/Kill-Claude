@@ -274,7 +274,12 @@ public final class Site {
         }
     }
 
-    public record Camera(String name, Vec3 eye, Vec3 look) {}
+    /** @param fov vertical, in degrees */
+    public record Camera(String name, Vec3 eye, Vec3 look, double fov) {
+        public Camera(String name, Vec3 eye, Vec3 look) {
+            this(name, eye, look, 70);
+        }
+    }
 
     /** A move the reachability check does not model: a platform ride, a push, a dive. Feet positions, one way. */
     public record Route(BlockPos from, BlockPos to) {}
@@ -679,6 +684,12 @@ public final class Site {
 
     public Site camera(String name, double x, double y, double z, double lx, double ly, double lz) {
         cameras.add(new Camera(name, new Vec3(x, y, z), new Vec3(lx, ly, lz)));
+        return this;
+    }
+
+    /** A camera with a lens of its own, such as the lobby's. */
+    public Site camera(String name, Vec3 eye, Vec3 look, double fov) {
+        cameras.add(new Camera(name, eye, look, fov));
         return this;
     }
 

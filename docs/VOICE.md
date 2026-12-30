@@ -30,7 +30,7 @@ that is still where the mod put it (`client/FirstOptions`, set 4):
 
 - **Party frames** ([HUD_AND_UI.md](HUD_AND_UI.md) §2d): a friend who talks has an ivory edge and three moving bars after their name. One who has voice off, or is not connected, has a crossed-out mark.
   Under the frames a small pill is your own: the bars while you are heard, "Muted", "Voice off".
-- **Lobby cards**: the same bars while someone talks.
+- **The party's screen** ([HUD_AND_UI.md](HUD_AND_UI.md) §2h): the same bars on a plate while someone talks, the crossed-out mark for voice off, and with company a **Voice chat** button under Play that opens the menu.
 - **The voice menu** (J, or pause menu > Voice chat): voice on or off, microphone on or muted, open microphone or hold a key, how loud everybody is, which microphone and speakers,
   and a volume for each friend, with their face and the bars when they talk. The line under the title says whether voices pass, and if not, why.
 - **None of the mod's own screens, and none of its icons on the HUD.** Whatever would open one of its screens opens our menu.

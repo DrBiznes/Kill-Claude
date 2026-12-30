@@ -225,20 +225,30 @@ There is no question "are you sure": the red edge is the question. An item can't
 **The lesson** (`world/hub/opening/Lesson`; **Claude's call** after james asked for "a brief tutorial for it in the hub, it should feel natural"). On the first walk Claude gives you an item and a cookie, and the foot of the list shows three steps: point at it, right-click it twice,
 drag the cookie out. Each ticks off when you do it. It comes once, only in the hub, and nothing waits for it. Who ran past him finds it in the inventory anyway. Playground: *The inventory* on the board THE HUB.
 
-## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
+## 2h. The party's screen (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
-Drawn over the live view of the party in the hub, so all of it is dark panels under feet and along the bottom, never over a body. **The top of the screen is empty** (james, 2026-12-30: the invite
-"shouldn't crowd where the other party members would stand").
-- **Card** under each player: face, name, the name of their kit and its weapon. The star is the host. Yours has an ivory edge. Bars before the star while they talk.
-- **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
-  means "you can't press this", and it isn't solid clay, because that is the mouse.
-- **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
-  You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
-- **Play** is the one main action, so it is the tallest button, right of that panel.
-- **Invite strip** (host only): one strip over the classes, as wide as they are. Left, *Invite code* and the code in clay, and under it one line on what to do with it; right, how many are here (`2/4`) and
-  the one button: **Invite friends**, **Copy code**, **Try again**. Its edge turns ivory and the line reads *Copied!* for a moment each time it is copied. The star thinks while the code is on its way.
-  From top to bottom the screen reads: your party, the way to get more of them, what you play, Play. The chat is lifted over the strip.
-  A window too low to fit it between the cards and the classes (854x480) has it along the top, in the middle, over everybody's head.
+Asked by james for 0.2.3 (2026-12-30): "seriously redo that party screen it should be much cooler this is something you see a lot every time you start a game", and before that, that the invite
+"shouldn't crowd where the other party members would stand". The design is **Claude's call**.
+
+**The picture is the port, and the screen stays out of it.** The camera stands on the landing's square and looks out to sea: the party on the quay, the jetty behind them, and the Context Window
+with her smile beside whoever stands there ([HUB.md](HUB.md) §2e). The sky and every body stay free. All of the screen is under the party's feet: a row of plates, and one dock along the bottom.
+
+- **A plate under each place** in the row, joined to the feet above it by a tick: face, name, kit and its weapon. The star is the host, the bars whoever talks, a crossed mark whoever has voice off. Yours has an ivory edge.
+- **Four places, and the empty ones show.** With company, the row has its four places from the start and a party fills them from the middle. A place nobody has yet is a dotted outline, so that it reads as room and not as a button.
+- **The invite is the next friend's place** (host only). The plate of the first empty place is a button, and what it says is the state of the invite:
+  *Getting code* with the star thinking; the **code** in clay over *Copy code*, and a click copies it; an ivory edge and *Copied!* for a moment each time; *No code yet* over **Try again**; and in a game that began as Singleplayer, **+ Invite friends**.
+  Its tooltip is the only sentence about what to do with a code. When all four places are taken there is no invite.
+- **Singleplayer has one plate and nothing else:** no empty places, no invite, and you stand in the middle.
+- **The dock,** from left to right, is what you do, in the order you do it: the **kits** as a column of buttons (icon, name; the one you have gets an ivory edge and a star, not grey, because grey means "you can't press this");
+  **what that kit is,** in a sentence, with every item it starts with beside it, each with its own tooltip; and **Play**, the one main action, the biggest button with the biggest word.
+  Friends read *Waiting for host* on it until the host has gone in, late ones *Watch the run*.
+- **Voice chat** is a small button under Play, only with company and with Simple Voice Chat installed. It opens our voice menu ([VOICE.md](VOICE.md)).
+- **Few words** (james, 2026-12-30: "less writing and recommendation text on our setup screens, more utilitarian"). No title, no captions, no line that explains a button.
+- **The chat** stands over the party's heads on the left, on the sky: under them it would lie on the plates.
+- **It fits every window.** The lowest the game has is 240 of the screen's own pixels: there the feet stand in the middle and plates and dock fill what is under them. A higher window gets more sky,
+  because the camera looks less far down (`LobbyStage.pitch`). In a window too narrow for four plates under four pairs of feet (4:3) the plates narrow and share the width. A narrow dock puts the items under the sentence.
+  Names and codes that are too long are drawn smaller, then cut (§2w).
+- **Pictures of all of it:** `runMenuSelfTest -Ponly=lobby [-Psizes=...]` photographs a party of one to four with made-up friends and the invite in each state, at several windows ([LOBBY.md](LOBBY.md) §5).
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
@@ -356,7 +366,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 - **Open,** the lines get one of our dark boxes, which grows upward to twenty lines or the top of the screen, and the typing row sits under it with a clay edge and the star. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
 - **Names:** a player's line reads `Name: words` with the name in teal, the way Claude's reads with his in clay (`Says.chat`). Minecraft's `<Name>` is gone.
 - **It is a part of the HUD** (`HudLayout.Part.CHAT`, §2n): moved and sized in the layout screen, and the typing row and the list of commands come along. Minecraft's own chat width, height and scale settings do nothing any more.
-- **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted above the buttons as before (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).
+- **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted over the party's heads (§2h) (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).
 - **Not there:** the coloured bar and icon Minecraft puts beside unsigned or changed messages. This game is played with friends.
 - **Playground:** HUD, **Chat** fills it with seven lines. `KC_SELFTEST_ONLY='chat'` does that, opens it, scrolls, moves and sizes it, about a minute.
 
