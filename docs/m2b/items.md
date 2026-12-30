@@ -176,19 +176,33 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
 | Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left. Shortcut on the outside of the left, under Lazy Loading |
-| Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band round the right leg under it, Cold Boot Band round the left. Positive Feedback on the right shin, Segfault on the left |
+| Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band a cuff on the outer side of the right shin, Cold Boot Band on the left: a whole ring ran into the other boot and everything on both legs. Positive Feedback on the right shin, Segfault on the left |
 | Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.
 
-**Adding one for a new passive** takes no code:
-1. Draw its model in `art/items/worn_models.py` and run it. It writes `models/worn/<id>.json`.
+**The art** is being redone item by item, to read as real objects the way Risk of Rain 2's do. Ten have it so far (Headroom, Critical Path,
+Webhook, both Boot Bands, Chain of Thought, Blast Radius, Checksum Ring, Tail Call, Low Latency); the rest are the flat-colour models of
+`art/items/worn_models.py` until their turn. The style: a silhouette of several cuboids, the object its icon shows, its own texture at 2 texels
+a player pixel with a lit and a shaded side, teal for what glows on the player's own tech, orange for fire, pale blue for cold.
+
+**Adding one, or redoing one,** takes no code in the mod. It is a Blockbench *Java Block/Item* project, one per item, with the point that is pinned to the
+body at (8, 8, 8) and -z forward. Cubes turn about one axis only, by 22.5 or 45 degrees: the game drops the whole model over any other angle.
+1. Describe the cubes and their painted details in a script beside `art/items/worn/pilot.js`, and run `art/items/worn/kit.js` and then the script
+   inside Blockbench, or without it: `node art/items/worn/kit_node.js <script> [<id> ...]`, which comes out the same. `kcWorn.build(id, cubes)` paints
+   and packs the texture and writes `art/items/worn/<id>.bbmodel` (the source), `models/worn/<id>.json` (with full light on glowing cubes, which
+   Blockbench's own export leaves out) and `textures/item/worn/<id>.png`. An item edited by hand afterwards is taken out of its script, or the next run
+   writes over it.
 2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
    `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
    `copies` (shows from that many on). `name_lift` moves the player's name up for something tall on the head.
-3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, and each alone.
+3. Take the item out of `MODELS` in `worn_models.py` if it is there.
+4. Check that it runs into nothing: `python art/items/worn_overlaps.py <id>`.
+5. Look at it: `python art/items/worn/shots.py <id>` draws it alone and on a plain body into `art/items/worn/shots/`, and `--together <id> ...`
+   several at once. Those are not the game: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both
+   player models.
 
 The game test `everyPassiveIsWorn` fails while a passive has no file. In the game a missing one just isn't drawn.
 

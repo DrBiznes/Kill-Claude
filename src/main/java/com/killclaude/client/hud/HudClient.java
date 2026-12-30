@@ -157,6 +157,7 @@ public final class HudClient {
         if (mc.player == null || !CombatZones.isCombatZone(mc.player)) return;
         DamageNumbers.spawn(payload);
         ImpactFx.onHit(payload, mc.player.getId());
+        com.killclaude.items.fx.client.ItemFxClient.onHit(payload);
         Crosshair.onHit(payload, mc.player.getId());
     }
 

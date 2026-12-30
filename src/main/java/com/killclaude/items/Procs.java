@@ -11,6 +11,7 @@ import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.items.ItemServer.State;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -70,7 +71,6 @@ final class Procs {
                 Runnable launch = () -> {
                     if (!player.isAlive()) return;
                     KitFx.sound(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.35f, 1.7f);
-                    ProcFx.burst(player.serverLevel(), from, 4, 0.12);
                     seek(player, target, from, push, Passive.WEBHOOK, damage, hit);
                 };
                 if (i == 0) launch.run();
@@ -196,11 +196,7 @@ final class Procs {
             Vec3 at = target.getBoundingBox().getCenter();
             double each = hit.struck * ItemTuning.WARM_SHARE * Passive.WARM_BOOT_BAND.strength(warm) / ItemTuning.WARM_SECONDS;
             KitFx.sound(level, at, SoundEvents.BLAZE_SHOOT, 0.7f, 0.8f);
-            ProcFx.ring(level, at, ItemTuning.WARM_RADIUS);
-            for (int i = 0; i < 28; i++) {
-                double a = i * Math.PI / 14;
-                level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.1, Math.sin(a), 0.32);
-            }
+            ItemFx.fireRing(level, at, ItemTuning.WARM_RADIUS);
             // Its own fire: another one that burns already would keep its own strength (Statuses).
             for (LivingEntity near : near(player, at, ItemTuning.WARM_RADIUS, e -> true)) {
                 near.igniteForTicks(ItemTuning.WARM_SECONDS * 20);
@@ -218,8 +214,7 @@ final class Procs {
             DelayedHits.later(3, () -> {
                 if (!player.isAlive() || !target.isAlive() || target.level() != level) return;
                 Vec3 at = target.getBoundingBox().getCenter();
-                KitFx.particles(level, ParticleTypes.SNOWFLAKE, at, 40, 0.6, 0.15);
-                KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
+                ItemFx.frost(level, target.position(), target.getBbWidth() / 2 + 0.9);
                 KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 0.8f, 0.7f);
                 Statuses.slow(player, target, ItemTuning.COLD_SLOW, ItemTuning.COLD_TICKS);
                 Combat.api().damage(hit(player, target, Passive.COLD_BOOT_BAND, DamageEvent.Kind.AREA, damage).exact().noCrit().hitStop(0).after(hit, 0.5));
@@ -233,19 +228,14 @@ final class Procs {
         Vec3 at = target.getBoundingBox().getCenter();
         DelayedHits.later(1, () -> {
             if (!player.isAlive() || player.level() != level) return;
-            for (int i = 0; i < 8; i++) {
-                double a = i * Math.PI / 4;
-                level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.05, Math.sin(a), 0.24);
-            }
             KitFx.particles(level, ParticleTypes.POOF, at, 3, 0.3, 0.05);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.18f, 1.7f);
-            // The ring shows how far it reached. With a fast gun, a few a second: every bullet's own would be a wall of them.
+            // The shockwave shows how far it reached. With a fast gun, a few a second: every bullet's own would be a wall of them.
             State s = ItemServer.state(player);
             int now = ItemServer.now(player);
             if (s != null && now >= s.blastRingAt) {
                 s.blastRingAt = now + ItemTuning.BLAST_RING_EVERY;
-                ProcFx.ring(level, at, ItemTuning.BLAST_RADIUS);
-                ProcFx.burst(level, at, 6, 0.3);
+                ItemFx.shockwave(level, at, ItemTuning.BLAST_RADIUS, damage / 40);
             }
             for (LivingEntity near : near(player, at, ItemTuning.BLAST_RADIUS, e -> true)) {
                 Combat.api().damage(hit(player, near, Passive.BLAST_RADIUS, DamageEvent.Kind.AREA, damage).exact().noCrit().hitStop(0).after(cause, 0));
@@ -295,31 +285,12 @@ final class Procs {
             LivingEntity next = nearest(player, from, ItemTuning.THOUGHT_RANGE, e -> !been.contains(e) && last[0].hasLineOfSight(e));
             if (next == null) return false;
             been.add(next);
+            ItemFx.bolt(level, last[0], next);
             last[0] = next;
-            lightning(level, from, next.getBoundingBox().getCenter());
             KitFx.sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7f, 1.6f + 0.15f * i);
             Combat.api().damage(hit(player, next, Passive.CHAIN_OF_THOUGHT, DamageEvent.Kind.RANGED, damage).exact().noCrit().hitStop(0).after(cause, 0.5));
             return true;
         });
-    }
-
-    /** Lightning that leaves a player: it begins clear of their eyes. */
-    static void lightningFrom(ServerLevel level, Vec3 body, Vec3 to) {
-        Vec3 path = to.subtract(body);
-        lightning(level, path.length() > ProcFx.CLEAR_OF_EYES + 0.5 ? body.add(path.normalize().scale(ProcFx.CLEAR_OF_EYES)) : to, to);
-    }
-
-    static void lightning(ServerLevel level, Vec3 from, Vec3 to) {
-        Vec3 at = from;
-        int bends = 4;
-        for (int i = 1; i <= bends; i++) {
-            Vec3 next = from.lerp(to, i / (double) bends);
-            if (i < bends) next = next.add(level.random.nextGaussian() * 0.25, level.random.nextGaussian() * 0.25, level.random.nextGaussian() * 0.25);
-            ProcFx.arc(level, at, next);
-            at = next;
-        }
-        KitFx.particles(level, ParticleTypes.ELECTRIC_SPARK, to, 6, 0.25, 0.1);
-        ProcFx.strike(level, to, 4);
     }
 
     /**
@@ -333,6 +304,7 @@ final class Procs {
         ServerLevel level = player.serverLevel();
         LivingEntity[] after = {wanted};
         Vec3[] at = {from}, way = {push};
+        int missile = ItemFx.newMissile();
         DelayedHits.repeat(1, ItemTuning.SEEK_TICKS, i -> {
             if (!player.isAlive() || player.level() != level) return false;
             if (after[0] == null || !after[0].isAlive() || after[0].level() != level) after[0] = nearest(player, at[0], ItemTuning.SEEK_RANGE, e -> true);
@@ -341,9 +313,8 @@ final class Procs {
                 Vec3 to = after[0].getBoundingBox().getCenter().subtract(at[0]);
                 double speed = Math.min(ItemTuning.SEEK_SPEED, way[0].length() + 0.12), sharp = Math.min(1, 0.25 + 0.05 * (i - ItemTuning.SEEK_RISES));
                 if (to.length() <= speed + after[0].getBbWidth() / 2) {
-                    ProcFx.missile(level, at[0], at[0].add(to));
-                    ProcFx.strike(level, at[0].add(to), 10);
-                    ProcFx.ring(level, at[0].add(to), 1.2);
+                    ItemFx.missile(level, missile, at[0], at[0].add(to));
+                    ItemFx.missileHit(level, missile, at[0].add(to));
                     KitFx.sound(level, at[0], SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 1.3f);
                     DamageEvent bolt = hit(player, after[0], passive, DamageEvent.Kind.RANGED, damage).knockback(way[0].multiply(1, 0, 1).scale(0.2)).noCrit().hitStop(0);
                     Combat.api().damage(cause == null ? bolt.proc(0.5, 1) : bolt.exact().after(cause, 0.5));
@@ -354,7 +325,7 @@ final class Procs {
                 way[0] = way[0].scale(0.85);
             }
             Vec3 next = at[0].add(way[0]);
-            ProcFx.missile(level, at[0], next);
+            ItemFx.missile(level, missile, at[0], next);
             at[0] = next;
             return true;
         });

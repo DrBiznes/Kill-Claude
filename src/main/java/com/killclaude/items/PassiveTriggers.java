@@ -14,6 +14,7 @@ import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.items.ItemServer.Hurt;
 import com.killclaude.items.ItemServer.State;
 import com.killclaude.physics.Push;
@@ -148,13 +149,7 @@ final class PassiveTriggers {
         DelayedHits.later(2, () -> {
             if (!player.isAlive() || player.level() != level) return;
             double full = Math.min(1, damage / ItemTuning.BACKPROP_MAX);
-            for (int i = 0; i < 24; i++) {
-                double a = i * Math.PI / 12;
-                level.sendParticles(KitFx.TEAL_BIG, at.x, at.y, at.z, 0, Math.cos(a), 0.1, Math.sin(a), 0.3 + 0.4 * full);
-            }
-            KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1 + (int) (3 * full), 0.6 * full, 0);
-            ProcFx.ring(level, at, ItemTuning.BACKPROP_RADIUS);
-            ProcFx.burst(level, at, 6 + (int) (14 * full), 0.4);
+            ItemFx.shockwave(level, at, ItemTuning.BACKPROP_RADIUS, full);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * (float) full, 1.5f - 0.5f * (float) full);
             Push.blast(level, at, ItemTuning.BACKPROP_RADIUS, LooseHits.BACKPROP * full, player);
             for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.BACKPROP_RADIUS),
@@ -178,14 +173,8 @@ final class PassiveTriggers {
         DelayedHits.later(ItemTuning.CASCADE_DELAY, () -> {
             if (!player.isAlive() || player.level() != level) return;
             ProcFeed.show(player, Passive.CASCADING_FAILURE);
-            for (int i = 0; i < 16; i++) {
-                double a = i * Math.PI / 8;
-                level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.05, Math.sin(a), 0.22);
-            }
-            KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.3f + 0.4f * level.random.nextFloat());
-            ProcFx.ring(level, at, ItemTuning.CASCADE_RADIUS);
-            ProcFx.burst(level, at, 10, 0.4);
+            ItemFx.shockwave(level, at, ItemTuning.CASCADE_RADIUS, damage / ItemTuning.CASCADE_MOST);
             Push.blast(level, at, ItemTuning.CASCADE_RADIUS, LooseHits.CASCADE, player);
             for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.CASCADE_RADIUS),
                     e -> KitTargeting.isValidTarget(player, e))) {
@@ -200,17 +189,12 @@ final class PassiveTriggers {
     private static void autocompleteBolt(ServerPlayer player, int copies) {
         if (!player.isAlive() || player.isRemoved()) return;
         ServerLevel level = player.serverLevel();
-        Vec3 from = player.getEyePosition().subtract(0, 0.3, 0);
         LivingEntity target = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(ItemTuning.AUTOCOMPLETE_RANGE),
                         e -> KitTargeting.isValidTarget(player, e) && player.hasLineOfSight(e)).stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
         if (target == null) return;
         ProcFeed.show(player, Passive.AUTOCOMPLETE);
-        Vec3 path = target.getBoundingBox().getCenter().subtract(from);
-        int points = Math.max(2, (int) (path.length() * 2));
-        for (int i = 1; i <= points; i++) KitFx.particles(level, KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
-        ProcFx.arcFrom(level, from, from.add(path));
-        ProcFx.strike(level, from.add(path), 5);
+        ItemFx.bolt(level, player, target);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.5f, 2.0f);
         Combat.api().damage(Procs.hit(player, target, Passive.AUTOCOMPLETE, DamageEvent.Kind.RANGED,
                 ItemTuning.AUTOCOMPLETE_DAMAGE * Passive.AUTOCOMPLETE.strength(copies) * Procs.boltStrength(ItemServer.state(player))).hitStop(0).proc(0.5, 1));
@@ -366,12 +350,9 @@ final class PassiveTriggers {
             Combat.api().damage(Procs.hit(player, target, Passive.GRADIENT_DESCENT, DamageEvent.Kind.AREA, damage)
                     .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));
         }
-        for (int i = 0; i < 16; i++) {
-            double a = i * Math.PI / 8;
-            KitFx.particles(player.serverLevel(), KitFx.TEAL,
-                    player.position().add(Math.cos(a) * ItemTuning.DESCENT_RADIUS, 0.15, Math.sin(a) * ItemTuning.DESCENT_RADIUS), 1, 0, 0);
-        }
-        ProcFx.ring(player.serverLevel(), player.position().add(0, 0.15, 0), ItemTuning.DESCENT_RADIUS);
+        ItemFx.dust(player.serverLevel(), player.position(), ItemTuning.DESCENT_RADIUS, 1);
+        ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), ItemTuning.DESCENT_RADIUS,
+                damage / (ItemTuning.DESCENT_MAX_FALL * ItemTuning.DESCENT_DAMAGE_PER_BLOCK));
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.5f, 1.4f);
     }
 }

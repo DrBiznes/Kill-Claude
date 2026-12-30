@@ -942,16 +942,29 @@ mocha"). Low Latency was the one for attack speed already. New in 0.2.1, awaitin
   secret keeps out of reach stays there (ROOMS §2d). It is vanilla's own attribute, so sprinting, the moves and the Tail Call all build on it. Nothing shows when they work: you feel them.
 - **Low Latency keeps its 10%.** The Turbo Button is a little more than half of each of the other two, as the Mocha is.
 
-**What you see** (james, 2026-12-29: "we should see the missiles firing and the increased explosions ... they dont all need custom cool visuals but just particles ... to see visually
-what procs are happening"). Until 0.2.1 every item drew with vanilla's dust, which takes the light of the place it is in: in a cave or at night it was nearly black.
+**What you see** (james, 2026-12-29: "in ror2 when the bands go off you get a big fire burst around you going out in a ring it shows you your items working like missiles and ukulele
+actually showing lightning chaining between enemies ... also for movement like a small cloud burst for double jump or just a small dust cloud"). He calls the effects the most important part of items 2.0.
+A pilot of six is built; no person has seen them yet.
 
-- **Four particles of our own, teal and drawn at full light** (`items/ProcFx`, `items/client/ProcParticle`, `art/items/proc_particles.py`): a point of light, a link of lightning, a spark, and a flat ring.
-  Teal is the player's colour (§1), so none of it can be taken for an attack.
-- **They fade out close to your own eyes,** from three blocks to one. A missile leaving your back or your own storm's lightning would otherwise fill the screen.
-- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: Blast Radius, Backprop, Cascading Failure, Burn Rate, Segfault, the Warm Boot Band, Gradient Descent,
-  Circuit Breaker. Fire keeps vanilla's flames on top.
-- **What flies has a bright head and a trail.** Webhook's and Orphan Process's bolts are missiles now: you see them leave your back, turn, and strike.
-- **Lightning is a stroke of light** between the two it joins, with a flash on whoever it hits: Chain of Thought, Broadcast Storm, Autocomplete, the Attention Head at full focus.
+- **A kit of effects** (`items/fx`, drawn by `items/fx/client`). The server says what happened and where, in one payload. The client draws what has a shape (rings, ice, lightning, missiles) as quads,
+  with the spells' `FxCanvas`, and what is loose (flames, smoke, dust, sparks) as particles of our own (`art/items/fx_particles.py`).
+
+| Effect | Looks like | Who sets it off |
+|---|---|---|
+| **Fire ring** | A ring of fire races from the struck enemy along the ground to the band's real radius, flames and embers behind its front | Warm Boot Band |
+| **Ice shards** | Pale blue shards break out of the ground round the struck enemy and sink again. Small, because this band hits one: no wide ring | Cold Boot Band |
+| **Shockwave** | A flash, a teal wave to the real radius, smoke thrown out. Wider rim, higher wall and more smoke the more it does | Blast Radius, Cascading Failure, Backprop, Gradient Descent |
+| **Missile** | A small white rocket with teal nose and fins, a bright head, a smoke trail that lingers, a flash where it strikes | Webhook, Orphan Process |
+| **Chain lightning** | A jagged, branching bolt that joins the two for a few ticks, follows them, and changes shape as it goes | Chain of Thought, Broadcast Storm, Autocomplete |
+| **Hit by tag** | On the target: sparks (lightning), embers (fire), frost (cold), red drops (bleed) | Every hit with that tag, whatever made it |
+| **Jump cloud** | A small white cloud under the feet on a double jump, smaller on a carried hop | Everyone, seen by all near |
+| **Landing dust** | A low ring of dust after a fall of 4 blocks or more; Gradient Descent's slam raises a wider one with a shockwave | Everyone |
+
+- **A new item gets its hit for free** by having the tag (§3e). One target shows one sort at most every fifth of a second.
+- **Colours:** teal (31, 212, 192) is the player's (§1) and is what neutral effects are; fire is fire-coloured, ice pale blue, so none of it can be taken for an attack.
+- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: those above, and Burn Rate, Segfault and Circuit Breaker with the older flat ring.
+- **Older signs** (`items/ProcFx`, four teal particles at full light) still draw everything not in the table: Burn Rate, Segfault, Circuit Breaker, the Attention Head, and the signs below.
+- **Right in front of your own eyes they fade out,** from three blocks to one. What lies at your feet (cloud, dust) fades later, or you would never see your own. Lightning that leaves you begins about two blocks out.
 - **Who sees what.** What hits an enemy is sent to everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight:
 
 | Item | Sign, for you alone |
@@ -963,9 +976,10 @@ what procs are happening"). Until 0.2.1 every item drew with vanilla's dust, whi
 | Bug Report, Heartbeat Pendant | A few sparks |
 
 - **Everyone sees** Zero-Shot's and Quick Draw's hit (a flash and sparks, and for Zero-Shot a small ring and a sound), and a ring over an enemy as Stack Trace marks it.
-- **Blast Radius draws its ring at most four times a second** (`BLAST_RING_EVERY`); its small flames still come with every bullet.
-- **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, the cold band, Rollback, Failover's golden hearts).
-- **Not done:** a sign for Retry (the free shot is Iron's Arms'), and sounds are as they were. Judge at playtest whether a full party late in a run is still readable; the knobs are the counts in `ProcFx`.
+- **Blast Radius draws its shockwave at most four times a second** (`BLAST_RING_EVERY`).
+- **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, Rollback, Failover's golden hearts).
+- **Try them** in the playground: the page ITEM EFFECTS plays each without a fight.
+- **Not done:** a sign for Retry (the free shot is Iron's Arms'), and sounds are as they were. Judge at playtest whether a full party late in a run is still readable.
 
 ### 3e. How a hit travels, and what items can ask of it
 

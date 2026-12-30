@@ -1,7 +1,8 @@
 """Builds the 3D models of passives as worn on the player's body (docs/m2b/items.md, "Worn on the body").
 
 Run from the repo root; needs Pillow. Edit here and re-run, never the output (models/worn/*.json and
-textures/item/worn.png). Where a model sits on the body is not decided here but in assets/killclaude/worn/<item>.json,
+textures/item/worn.png). Only the passives listed in MODELS: one with its own art has a .bbmodel in art/items/worn/ and is not listed here.
+Where a model sits on the body is not decided here but in assets/killclaude/worn/<item>.json,
 which is written by hand.
 
     python art/items/worn_models.py
@@ -87,14 +88,6 @@ def band(half_x, half_z, y0, y1, thick, mat, x=0, z=0):
 
 
 MODELS = {
-    # A monitor standing on the head.
-    "headroom": [
-        box(-2, 0, -1.5, 2, 0.6, 1.5, "s"), box(-0.75, 0.6, -0.5, 0.75, 1.8, 0.5, "g"),
-        box(-3.75, 1.6, -0.75, 3.75, 6.9, 0.75, "k"), box(-2.5, 2.4, 0.75, 2.5, 6, 1.75, "s"),
-        box(-3.5, 1.85, -1, 3.5, 6.65, -0.75, "G"), box(-3, 2.75, -1.1, 3, 6.15, -1, "n"),
-        box(-0.9, 3.7, -1.2, 0.9, 4.7, -1.1, "c"), box(-0.4, 4.1, -1.25, 0.4, 4.6, -1.2, "C")],
-    # A lightning bolt for the outside of each boot.
-    "low_latency": pixels(["...YY", "..Yy.", ".Yyy.", "Yyyyy", "..yy.", ".yy..", ".y...", "o...."], 0.8, -0.9, 0),
     # A shortcut's arrow on the outside of the left thigh.
     "shortcut": pixels(["..ttt", "...tt", "..t.t", ".t...", "t...."], 0.5, -0.35, 0),
     # A lit button on the front of the right arm.
@@ -142,12 +135,6 @@ MODELS = {
     # A crosshair over one eye, on a strap round the head.
     "zero_shot": pixels(["....G....", "..ggGgg..", ".g.....g.", ".g.....g.", "GG..r..GG", ".g.....g.", ".g.....g.", "..ggGgg..", "....G...."], 0.5, -0.7, 0)
         + band(4.55, 4.55, -0.45, 0.45, 0.2, "k", x=-2, z=4.75)[1:] + [box(-6.75, -0.45, 0, -1.1, 0.45, 0.2, "k"), box(1.1, -0.45, 0, 2.75, 0.45, 0.2, "k")],
-    # A tail that curls round into an arrowhead: it calls itself. Down from the belt, out, and back up.
-    "tail_call": [
-        box(-1.1, -1.1, -0.5, 1.1, 1.1, 0, "k"), box(-0.8, -1.6, -1.8, 0.8, 0, -0.5, "e"),
-        box(-0.8, -3.4, -2.8, 0.8, -1.2, -1.4, "l"), box(-0.75, -4.8, -4.4, 0.75, -3.2, -2.2, "l"), box(-0.7, -5, -6.4, 0.7, -3.6, -4.4, "l"),
-        box(-0.65, -4.4, -7.6, 0.65, -2.4, -6.2, "l"), box(-0.6, -2.4, -7.8, 0.6, -0.4, -6.6, "L"),
-        box(-1.8, -0.4, -7.8, 1.8, 0.4, -6.6, "t"), box(-1.2, 0.4, -7.7, 1.2, 1.2, -6.7, "t"), box(-0.6, 1.2, -7.6, 0.6, 2, -6.8, "t")],
     # An orb that floats beside the head, all eye. Its shots leave from here (items/AttentionHead.orb).
     "attention_head": [
         box(-1.9, -1.9, -1.9, 1.9, 1.9, 1.9, "G"), box(-1.3, -1.3, -2.4, 1.3, 1.3, 2.4, "s"), box(-2.4, -1.3, -1.3, 2.4, 1.3, 1.3, "s"),
@@ -191,9 +178,6 @@ MODELS = {
     # A pocket watch on the belt.
     "rollback": pixels(["..ggg..", ".gwwwg.", "gwwkwwg", "gwwkwwg", "gwwkkkg", ".gwwwg.", "..ggg.."], 0.55, -0.8, 0)
         + [box(-0.4, 1.9, -0.6, 0.4, 2.8, 0, "y"), box(-0.2, 2.8, -0.4, 0.2, 4.2, 0, "y")],
-    # Rings are worn round the whole hand: a finger is less than a pixel.
-    "checksum_ring": band(2.3, 2.3, -0.4, 0.4, 0.35, "G") + [
-        box(-0.9, -0.7, -3, 0.9, 0.7, -2.6, "g"), box(-0.65, -0.5, -3.5, 0.65, 0.5, -3, "c"), box(-0.35, 0, -3.6, 0.35, 0.4, -3.5, "C")],
     "rate_limit_bracelet": band(2.3, 2.3, -0.7, 0.7, 0.45, "y") + band(2.3, 2.3, 0.7, 0.9, 0.3, "Y") + [
         box(-1, -0.6, -3.1, 1, 0.6, -2.7, "r"), box(-0.7, 0, -3.2, 0, 0.4, -3.1, "R")],
     # Hangs from the neck: the pinned point is the top of the chest.
@@ -239,11 +223,6 @@ MODELS = {
     # Two exhausts on the lower back. Out behind is +z.
     "burn_rate": [box(-0.8, -0.8, 0, 0.8, 0.8, 1.8, "s"), box(-0.95, -0.95, 1.2, 0.95, 0.95, 1.6, "k"), box(-0.6, -0.6, 1.8, 0.6, 0.6, 2.8, "a"),
         box(-0.4, -0.2, 2.8, 0.4, 0.8, 3.8, "A"), box(-0.2, 0.3, 3.8, 0.2, 0.9, 4.6, "Y")],
-    # Three thoughts behind the head, each bigger than the one before.
-    "chain_of_thought": [box(-0.6, 0, -0.6, 0.6, 1.1, 0.6, "w"), box(0.4, 2, 0.4, 2.2, 3.6, 2.2, "w"), box(1.4, 4.7, 1, 5, 7.2, 3.6, "w"), box(2, 4.3, 1.3, 4.4, 7.6, 3.3, "w"),
-        box(0.1, 1, 0, 0.6, 2.1, 0.5, "t"), box(1.7, 3.5, 1.4, 2.2, 4.8, 1.9, "t"), box(2.4, 5.7, 0.8, 2.8, 6.1, 1, "t"), box(3.1, 5.7, 0.8, 3.5, 6.1, 1, "t"), box(3.8, 5.7, 0.8, 4.2, 6.1, 1, "t")],
-    # A hook on the back of the thigh, hung from a bit of web.
-    "webhook": pixels(["G.G.G", ".GGG.", "..t..", "..t..", "..t.t", "t.t..", "ttt.."], 0.6, -0.7, -0.1),
     # The bug itself, on the back of the head.
     "bug_report": [box(-1.1, -1.6, -0.9, 1.1, 1.2, 0, "r"), box(-0.1, -1.6, -1, 0.1, 1.2, -0.9, "k"), box(-0.7, 1.2, -0.7, 0.7, 2, 0, "k"),
         box(-0.8, -0.6, -1, -0.4, 0, -0.9, "k"), box(0.4, 0.3, -1, 0.8, 0.8, -0.9, "k")]
@@ -266,11 +245,6 @@ MODELS = {
     "token_limit": [box(-1.1, -1.6, -2.2, 1.1, 0.6, 0, "y"), box(-1.2, 0.6, -2.3, 1.2, 0.8, 0.1, "r"), box(-1.1, 0.8, -2.2, 1.1, 1.4, 0, "C"), box(-0.8, 1.4, -1.9, 0.8, 2, -0.3, "b")],
     # Three bolts that wait behind the back.
     "orphan_process": [box(x - w, y - h, z - w, x + w, y + h, z + w, m) for x, y, z in ((-6.5, 1, 0), (6.5, 1, 0), (0, -5, 1.5)) for w, h, m in ((0.4, 1.7, "t"), (0.65, 0.8, "Y"))],
-    # A ring round each boot, one with a fire on it and one with a crystal.
-    "warm_boot_band": band(2.2, 2.2, -0.5, 0.5, 0.35, "y") + [box(2.55, -0.7, -0.8, 3, 0.7, 0.8, "o")]
-        + [box(2.65, 0.7, -0.7, 3, 1.5, 0.1, "a"), box(2.65, 0.7, 0.1, 3, 2.1, 0.6, "a"), box(3, -0.4, -0.4, 3.15, 0.6, 0.4, "Y")],
-    "cold_boot_band": band(2.2, 2.2, -0.5, 0.5, 0.35, "G") + [box(-3, -0.7, -0.8, -2.55, 0.7, 0.8, "g"),
-        box(-3.3, -0.3, -0.6, -2.9, 0.6, 0.6, "c"), box(-3.2, 0.6, -0.4, -2.8, 1.6, 0.4, "C"), box(-3.1, 1.6, -0.2, -2.8, 2.1, 0.2, "w")],
     # Three rockets that spread behind the head.
     "fan_out": [box(-1.6, -0.4, -0.6, 1.6, 1.4, 0.6, "s"), box(-1, 0, -0.7, 1, 0.8, 0.7, "a")]
         + [box(-w, y0, -w, w, y1, w, m, ("z", turn, (0, 0, 0))) for turn in (-45, 0, 45)
@@ -279,11 +253,6 @@ MODELS = {
     "broadcast_storm": [box(-1.6, -3.2, -1.6, 1.6, -2.4, 1.6, "s"), box(-0.7, -2.4, -0.7, 0.7, 2, 0.7, "k")]
         + [box(-1.1, y, -1.1, 1.1, y + 0.5, 1.1, "a") for y in (-2, -1, 0, 1)]
         + [box(-1.5, 2, -1.5, 1.5, 3.6, 1.5, "G"), box(-1.1, 1.7, -1.1, 1.1, 3.9, 1.1, "t"), box(-1.8, 2.5, -0.5, 1.8, 3.1, 0.5, "t"), box(-0.5, 2.5, -1.8, 0.5, 3.1, 1.8, "t")],
-    # A round bomb on the chest, its fuse lit.
-    "blast_radius": [box(-1.2, -1.2, -1.9, 1.2, 1.2, 0, "k"), box(-0.8, -1.5, -1.6, 0.8, 1.5, -0.2, "k"), box(-1.5, -0.8, -1.6, 1.5, 0.8, -0.2, "k"),
-        box(-0.4, 1.5, -1.3, 0.4, 1.8, -0.5, "g"), box(-0.15, 1.8, -1, 0.15, 2.4, -0.7, "b"), box(-0.35, 2.4, -1.2, 0.35, 3, -0.5, "a"), box(0.3, 0.3, -2, 0.8, 0.8, -1.8, "G")],
-    # A red lens over the other eye.
-    "critical_path": pixels([".kkk.", "krrrk", "krRrk", "krrrk", ".kkk."], 0.55, -0.7, 0) + [box(-0.3, -0.3, -1.3, 0.3, 0.3, -0.7, "r")],
     # Two cherries that hang over one ear.
     "cherry_pick": [box(-0.9, 1.6, -0.3, 0.9, 2, 0.6, "l"), box(-0.15, -0.2, -1, 0.15, 1.7, -0.7, "e"), box(-0.15, -0.9, 0.8, 0.15, 1.7, 1.1, "e"),
         box(-0.8, -1.8, -1.7, 0.8, -0.2, -0.1, "r"), box(-0.8, -2.5, 0.2, 0.8, -0.9, 1.8, "r"), box(-0.95, -0.9, -1.4, -0.8, -0.5, -1, "R"), box(-0.95, -1.6, 0.5, -0.8, -1.2, 0.9, "R")],

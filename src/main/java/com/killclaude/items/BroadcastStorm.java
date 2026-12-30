@@ -3,6 +3,7 @@ package com.killclaude.items;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.items.ItemServer.State;
 import java.util.Comparator;
 import java.util.List;
@@ -37,7 +38,7 @@ final class BroadcastStorm {
         int most = ItemTuning.STORM_TARGETS + s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()];
         double damage = ItemTuning.STORM_DAMAGE * Passive.BROADCAST_STORM.strength(copies);
         near.stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(most).toList().forEach(enemy -> {
-            Procs.lightningFrom(player.serverLevel(), from, enemy.getBoundingBox().getCenter());
+            ItemFx.bolt(player.serverLevel(), player, enemy);
             Combat.api().damage(Procs.hit(player, enemy, Passive.BROADCAST_STORM, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(ItemTuning.STORM_PROC, 1));
         });
     }

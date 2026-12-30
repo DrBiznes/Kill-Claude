@@ -1,7 +1,7 @@
 {
   "model": "killclaude:worn/low_latency",
   "places": [
-    {"bone": "right_leg", "at": [2.3, -8, 0.5], "turn": [0, -90, 0]},
-    {"bone": "left_leg", "at": [-2.3, -8, 0.5], "turn": [0, 90, 0]}
+    {"bone": "right_leg", "at": [2.3, -10.25, 0.4], "turn": [0, -90, 0], "scale": [0.7, 0.7, 1]},
+    {"bone": "left_leg", "at": [-2.3, -10.25, 0.4], "turn": [0, 90, 0], "scale": [0.7, 0.7, 1]}
   ]
 }
