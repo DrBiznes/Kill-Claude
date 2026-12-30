@@ -69,8 +69,13 @@ public class WorldStation extends BasicStation {
 
     /** A run that starts at one of the land's own places: an arrival of that name (Run.PLACE). */
     protected final StationButton place(String id, String label, String sub) {
+        return place(id, id, label, sub);
+    }
+
+    /** @param where the arrival, and with "+1" after it the first wool is placed there before their eyes */
+    protected final StationButton place(String id, String where, String label, String sub) {
         return StationButton.action(id, label, sub, player -> {
-            Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), layer.maps().getFirst(), null, null, "place/" + id);
+            Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), layer.maps().getFirst(), null, null, "place/" + where);
             if (problem != null) player.displayClientMessage(problem, true);
         });
     }

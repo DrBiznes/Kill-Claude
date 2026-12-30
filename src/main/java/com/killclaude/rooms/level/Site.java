@@ -404,6 +404,8 @@ public final class Site {
     public final List<BlockPos> monument = new ArrayList<>();
     public @Nullable Dial dial;
     public @Nullable BlockPos bigChest;
+    /** The big chest isn't there from the start, and {@link #bigChest} is only where it will be found: the level brings it with {@link SiteLoot#bigChestAt}. */
+    public boolean bigChestComes;
     /** The box of the weapon shrine, a block that does its own work; named here so it can be checked and pointed at. */
     public @Nullable BlockPos shrine;
     /** Where a floating label can hang, by id: {@code gate_<slot>} names the wing behind a gate. */

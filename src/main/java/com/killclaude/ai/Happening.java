@@ -29,6 +29,8 @@ public record Happening(int tick, Kind kind, String who, String where, String wh
         BOUGHT("bought something", 1),
         WOOL("the wool was taken", 2),
         PLACED("a wool was placed", 1),
+        TURTLE("the dune behind the castle got up: it was a giant sand turtle, and it carries people and the big chest round on its back", 2),
+        RODE("is riding the giant sand turtle", 2),
         MOUNTAIN("they made the finale harder", 2),
         BELL("the finale can be rung", 2),
         BET_WON("won your bet", 3),

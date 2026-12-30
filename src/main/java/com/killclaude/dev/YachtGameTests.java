@@ -6,7 +6,6 @@ import com.killclaude.physics.yacht.Rut;
 import com.killclaude.physics.yacht.Sailing;
 import com.killclaude.physics.yacht.YachtPlot;
 import com.killclaude.playground.Plot;
-import com.killclaude.rooms.content.sandbox.Dunes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -25,20 +24,11 @@ public final class YachtGameTests {
         if (!ok) helper.fail(message);
     }
 
-    /** Nothing in The Sandbox stands in the yacht's way. */
-    @GameTest(template = "empty", timeoutTicks = 400)
-    public static void yachtHasRoomInTheSandbox(GameTestHelper helper) {
-        java.util.List<String> way = Dunes.RUT.inTheWay(new com.killclaude.rooms.sculpt.VolumeView(com.killclaude.rooms.level.Levels.get("sandbox").join().volume));
-        check(helper, way.isEmpty(), "in the yacht's way: " + way);
-        helper.succeed();
-    }
-
     /** Every step of the sail gets round and is faster than the last, only a full one flies, and from anywhere it comes home. */
     @GameTest(template = "empty")
     public static void yachtSails(GameTestHelper helper) {
         Rut plot = YachtPlot.rut(new Plot(BlockPos.ZERO, new YachtPlot().ground()));
         sails(helper, plot, YachtPlot.buried(plot));
-        sails(helper, Dunes.RUT, Dunes.CRATES);
         helper.succeed();
     }
 

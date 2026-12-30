@@ -71,6 +71,16 @@ public final class SableBridge {
     }
 
     /**
+     * The same with exactly these blocks, whatever else stands between them.
+     *
+     * @param anchor one of them
+     */
+    public static @Nullable UUID assemble(ServerLevel level, Collection<BlockPos> blocks, BlockPos anchor, @Nullable String name) {
+        if (blocks.isEmpty()) return null;
+        return assembleBody(level, BoundingBox.encapsulatingPositions(blocks).orElseThrow(), List.copyOf(blocks), anchor, name).getUniqueId();
+    }
+
+    /**
      * Like {@link #assemble}, then pins the body to the world with a hinge through the centre of
      * {@code pivot} (a block of the body), free to turn around {@code axis}.
      */
@@ -110,7 +120,10 @@ public final class SableBridge {
                 // The room bake's invisible lights are not part of anything (ROOM_KIT §5a).
                 .filter(pos -> !level.getBlockState(pos).isAir() && !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LIGHT)).toList();
         blocks = withoutWhatGrowsBelow(level, box, blocks);
-        if (blocks.isEmpty()) return null;
+        return blocks.isEmpty() ? null : assembleBody(level, box, blocks, anchor, name);
+    }
+
+    private static ServerSubLevel assembleBody(ServerLevel level, BoundingBox box, List<BlockPos> blocks, BlockPos anchor, @Nullable String name) {
         // One block of margin, as Sable's own area assembly does: entities resting on the blocks ride along.
         BoundingBox3i bounds = new BoundingBox3i(box);
         bounds.set(bounds.minX - 1, bounds.minY - 1, bounds.minZ - 1, bounds.maxX + 1, bounds.maxY + 1, bounds.maxZ + 1);
@@ -160,9 +173,14 @@ public final class SableBridge {
      * bodies may come from an earlier server run: Sable saves bodies with the world, {@link PhysicsRegistry} does not.
      */
     public static int removeInside(ServerLevel level, AABB box) {
+        return removeInside(level, box, List.of());
+    }
+
+    /** The same, except for these. */
+    public static int removeInside(ServerLevel level, AABB box, Collection<UUID> keep) {
         return remove(level, body -> {
             var pos = body.logicalPose().position();
-            return box.contains(pos.x(), pos.y(), pos.z());
+            return box.contains(pos.x(), pos.y(), pos.z()) && !keep.contains(body.getUniqueId());
         });
     }
 
@@ -305,6 +323,23 @@ public final class SableBridge {
      */
     public static Vec3 toWorld(net.minecraft.world.level.Level level, Vec3 point) {
         return Sable.HELPER.projectOutOfSubLevel(level, point);
+    }
+
+    /**
+     * The other way round: a point of the world as it is seen from a block, in the grid of the body that block belongs to. The same
+     * point for a block of the world. Safe on either side; on the client smooth between ticks.
+     */
+    public static Vec3 seenFrom(net.minecraft.world.level.Level level, BlockPos block, Vec3 point, float partial) {
+        SubLevel body = Sable.HELPER.getContaining(level, block);
+        if (body == null || body.isRemoved()) return point;
+        return (body instanceof ClientSubLevelAccess client ? client.renderPose(partial) : body.logicalPose()).transformPositionInverse(point);
+    }
+
+    /** How the body a block belongs to is turned, as a copy: not at all for a block of the world. Safe on either side; on the client smooth between ticks. */
+    public static Quaterniond turnedAt(net.minecraft.world.level.Level level, BlockPos block, float partial) {
+        SubLevel body = Sable.HELPER.getContaining(level, block);
+        if (body == null || body.isRemoved()) return new Quaterniond();
+        return new Quaterniond((body instanceof ClientSubLevelAccess client ? client.renderPose(partial) : body.logicalPose()).orientation());
     }
 
     /** A direction at a plot point (a hit face's normal), turned with the body into world space. Unit length. */

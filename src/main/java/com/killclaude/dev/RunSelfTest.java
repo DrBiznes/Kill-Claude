@@ -265,7 +265,7 @@ public final class RunSelfTest {
                     else if (GhostwriterRobot.knows(BOSS)) GhostwriterRobot.fight(BOSS);
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
-                    else if (BOSS.equals("place/yacht")) DunesRobot.yacht();
+                    else if (BOSS.startsWith("place/turtle")) TurtleRunRobot.ride();
                     else if (BOSS.equals("place/tube")) TorpedoRobot.round();
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/slippery_slope") || BOSS.equals("branch/gradient_descent")) CourseRobot.branch(server, BOSS.substring(7));
@@ -636,7 +636,7 @@ public final class RunSelfTest {
             if (w == 0) {
                 fights(run, run.hub(), f -> f.id().equals("ambush"));
                 if (GUEST && number == 0) dropOut(run);
-                act(() -> click(run.hub(), run.hub().site.bigChest));
+                openBigChest(run);
                 check(run.bigChestOpen(), "the big chest did not open");
                 Run opened = run;
                 if (number == 0) shot("chest_big");
@@ -3336,6 +3336,15 @@ public final class RunSelfTest {
         }
     }
 
+    /** In The Sandbox it comes up on a turtle's back, and then it is on its way. */
+    static void openBigChest(Run run) {
+        until("the big chest", 900, () -> run.hub().loot().bigChest() != null);
+        act(() -> {
+            var chests = run.hub().loot().chests();
+            chests.use(me(), chests.spot("big_chest"));
+        });
+    }
+
     private static String bigChest(Run run) {
         var chests = run.hub().loot().chests();
         return chests.left(chests.spot("big_chest"), me().getUUID()).toString();
@@ -3980,7 +3989,7 @@ public final class RunSelfTest {
         placeWool(run, 0);
         fights(run, run.hub(), f -> f.id().equals("ambush"));
         Run mid = run;
-        act(() -> click(mid.hub(), mid.hub().site.bigChest));
+        openBigChest(mid);
         check(run.bigChestOpen(), "the big chest did not open");
         waitTicks(40);
         // What is in it stays for after the break.

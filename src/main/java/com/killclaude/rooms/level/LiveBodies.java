@@ -137,9 +137,9 @@ final class LiveBodies {
 
     private void wake() {
         awake = true;
-        // Whatever Sable still has here belongs to an earlier life of this level.
+        // Whatever Sable still has here belongs to an earlier life of this level, but for what a show of this one has made by now.
         int[] b = site.volume.bounds();
-        SableBridge.removeInside(level, site.world(Site.box(b[0], b[1], b[2], b[3], b[4], b[5])));
+        SableBridge.removeInside(level, site.world(Site.box(b[0], b[1], b[2], b[3], b[4], b[5])), Set.copyOf(PhysicsRegistry.bodies(level, owner)));
         bodies.clear();
         nearby();
     }

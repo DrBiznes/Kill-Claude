@@ -101,8 +101,9 @@ public final class Run {
     static final String WON = FINALE + "won";
     /** Before a branch: from its way in, not at its boss. */
     static final String BRANCH = "branch/";
-    /** Before an arrival of the main area: a run that starts there. */
+    /** Before an arrival of the main area: a run that starts there. With "+1" after it the first wool is placed as soon as they have looked round. */
     static final String PLACE = "place/";
+    private static final int PLACE_WAITS = 100;
     /** Of somebody who has not come back since the run was opened again. Nobody waits for them. */
     private static final int NOT_HERE_YET = -1;
     /** How long a party of ghosts waits for someone whose connection dropped. */
@@ -864,13 +865,16 @@ public final class Run {
             return;
         }
         if (wing.startsWith(PLACE)) {
-            Site.Arrival place = hub.site.arrivals.get(wing.substring(PLACE.length()));
+            String[] parts = wing.substring(PLACE.length()).split("\\+");
+            Site.Arrival place = hub.site.arrivals.get(parts[0]);
             if (place == null) return;
             for (ServerPlayer player : party()) {
                 Vec3 spot = hub.site.world(place.pos());
                 hub.forgetGround(player, spot);
                 teleport(player, spot, place.yaw());
             }
+            // Once they have looked round, as if that many wools had just been placed.
+            if (parts.length > 1) hub.after(PLACE_WAITS, () -> woolsIn(dealt.values().stream().limit(Integer.parseInt(parts[1])).toList()));
             return;
         }
         boolean whole = wing.startsWith(BRANCH);
@@ -1070,6 +1074,11 @@ public final class Run {
             site.forgetGround(player, at);
             teleport(player, at, stand.front().getOpposite().toYRot());
         }
+    }
+
+    /** As if this branch's wool had just been won. For tests. */
+    void hold(String wing) {
+        progress.held.add(wing);
     }
 
     /** A wool was won and isn't on the monument yet. */
@@ -1659,8 +1668,10 @@ public final class Run {
                     ? goal(Locator.Kind.GUARDIAN, hub.site.examTrigger.getCenter(), Component.translatable("killclaude.goal.exam"), 0xFFFFFF)
                     : goal(Locator.Kind.BELL, Vec3.atCenterOf(hub.site.examBell), Component.translatable("killclaude.goal.bell"), 0xFFFFFF));
         }
-        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.site.bigChest != null) {
-            out.add(goal(Locator.Kind.CHEST, Vec3.atCenterOf(hub.site.bigChest), Component.translatable("killclaude.goal.chest"), 0xFFFFFF));
+        Vec3 chest = progress.placed.isEmpty() || progress.bigChestOpen ? null : hub.loot().bigChest();
+        if (chest != null) {
+            // It may be on its way somewhere.
+            out.add(Locator.Mark.goal(Locator.Kind.CHEST, level.dimension(), chest, Component.translatable("killclaude.goal.chest"), 0xFFFFFF));
         }
         dealt.forEach((slot, id) -> {
             Vec3 at = hub.site.labels.get("gate_" + slot);
@@ -1702,7 +1713,7 @@ public final class Run {
         Component step = stepGoal(site, player);
         if (step != null) return step;
         // The first wool on the monument opens it, and nothing else says so.
-        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.site.bigChest != null) return Component.translatable(next + "chest");
+        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.loot().bigChest() != null) return Component.translatable(next + "chest");
         if (progress.placed.size() < WOOLS_NEEDED) return Component.translatable(next + (progress.placed.isEmpty() ? "branch" : "another"));
         // Enough for the last fight, and a branch is still to be had.
         return Component.translatable(next + (hub.site.examBell == null ? "exam" : "bell") + (progress.placed.size() < dealt.size() ? ".or_branch" : ""));

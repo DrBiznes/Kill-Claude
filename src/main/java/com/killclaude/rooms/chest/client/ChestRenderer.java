@@ -6,6 +6,7 @@ import com.killclaude.items.ItemText;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.client.ItemHud;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.chest.ChestBlockEntity;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestPayload;
@@ -22,6 +23,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
@@ -31,6 +33,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
@@ -102,11 +106,26 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     // ---- Over it ---------------------------------------------------------------------------------
 
+    /** For the chest being drawn: where our eye is and which way to turn to it, in the grid it stands in. On the sand turtle that moves and turns. */
+    private static Vec3 eye = Vec3.ZERO;
+    private static Quaternionf towardsUs = new Quaternionf();
+
+    private static void placed(Minecraft mc, BlockPos chest, float partial) {
+        eye = SableBridge.seenFrom(mc.level, chest, mc.gameRenderer.getMainCamera().getPosition(), partial);
+        towardsUs = new Quaternionf(SableBridge.turnedAt(mc.level, chest, partial).conjugate()).mul(mc.getEntityRenderDispatcher().cameraOrientation());
+    }
+
+    /** A point of the world, from the middle of the chest's floor. */
+    private static Vec3 fromChest(Minecraft mc, ChestView view, Vec3 point, float partial) {
+        return SableBridge.seenFrom(mc.level, view.pos, point, partial).subtract(Vec3.atBottomCenterOf(view.pos));
+    }
+
     @Override
     public void render(ChestBlockEntity chest, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft mc = Minecraft.getInstance();
         ChestView view = ChestViews.at(chest.getBlockPos());
         double now = ChestViews.now();
+        placed(mc, chest.getBlockPos(), partial);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         if (view != null) strain(pose, view, now);
@@ -114,7 +133,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         super.render(chest, partial, pose, buffers, light, overlay);
         pose.popPose();
         if (mc.player == null || chest.getLevel() == null) return;
-        double far = Math.sqrt(chest.getBlockPos().distToCenterSqr(mc.gameRenderer.getMainCamera().getPosition()));
+        double far = Math.sqrt(chest.getBlockPos().distToCenterSqr(eye));
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         if (view == null || !view.open) {
@@ -139,7 +158,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             if (view.open) for (ChestPayload.Item item : view.items) shown(mc, pose, buffers, view, item, now);
             for (ChestView.Flying f : view.flying) {
                 float p = (float) Mth.clamp((now - f.since()) / FLIGHT, 0, 1);
-                Vec3 from = f.from().subtract(Vec3.atBottomCenterOf(view.pos)), to = mc.player.getPosition(partial).add(0, 0.9, 0).subtract(Vec3.atBottomCenterOf(view.pos));
+                Vec3 from = f.from().subtract(Vec3.atBottomCenterOf(view.pos)), to = fromChest(mc, view, mc.player.getPosition(partial).add(0, 0.9, 0), partial);
                 item(mc, pose, buffers, f.stack(), from.lerp(to, p * p), 0.5f * (1 - 0.6f * p), (float) now * 20, LightTexture.FULL_BRIGHT);
             }
             beam(chest, view, pose, buffers, partial, now);
@@ -188,13 +207,13 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         // Thin ones through the cracks while it shakes, then all at once.
         float out = age < burst ? 0.35f * (float) (age / burst) : (float) Math.min(1, 0.35 + (age - burst) / 5), fades = (float) Mth.clamp((last - age) / 14, 0, 1);
         float most = tier >= Tier.RARE.ordinal() ? 2.9f : tier >= 0 ? 2.1f : 1.5f;
-        ChestLight.rays(pose, buffers, colour, new Vec3(0, kind.from, 0), most * out, (age < burst ? 0.8f : 0.55f) * fades, now);
+        ChestLight.rays(pose, buffers, towardsUs, colour, new Vec3(0, kind.from, 0), most * out, (age < burst ? 0.8f : 0.55f) * fades, now);
     }
 
     /** What we pay flies from us into the lid. */
     private static void coins(Minecraft mc, PoseStack pose, MultiBufferSource buffers, ChestView view, float partial, double now) {
         if (!view.winding(now) || view.price == 0) return;
-        Vec3 from = mc.player.getPosition(partial).add(mc.player.getViewVector(partial).scale(0.8)).add(0, 1, 0).subtract(Vec3.atBottomCenterOf(view.pos)), to = new Vec3(0, view.kind.top() * 0.8, 0);
+        Vec3 from = fromChest(mc, view, mc.player.getPosition(partial).add(mc.player.getViewVector(partial).scale(0.8)).add(0, 1, 0), partial), to = new Vec3(0, view.kind.top() * 0.8, 0);
         for (int i = 0; i < ChestView.COINS; i++) {
             double p = (now - view.openedAt - i) / ChestView.COIN;
             if (p < 0 || p > 1) continue;
@@ -216,7 +235,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             if (age < ChestView.RISE + ChestView.TRAIL) {
                 List<Vec3> way = new ArrayList<>();
                 for (double back = 0; back <= ChestView.TRAIL; back += 0.5) if (age - back > 0) way.add(view.offset(item, Math.min(now - back, view.openedAt + view.starts(item) + ChestView.RISE)));
-                ChestLight.ribbon(pose, buffers, tier.color, way, tier.compareTo(Tier.RARE) >= 0 ? 0.17f : 0.12f, Vec3.atBottomCenterOf(view.pos));
+                ChestLight.ribbon(pose, buffers, tier.color, way, tier.compareTo(Tier.RARE) >= 0 ? 0.17f : 0.12f, eye.subtract(Vec3.atBottomCenterOf(view.pos)));
             }
             shine(pose, buffers, at, size * (tier == Tier.COMMON && !looked ? 1.5f : 1.9f), 0xFF000000 | tier.color);
         }
@@ -242,14 +261,14 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     /** A pixel star behind it, towards us. */
     private static void shine(PoseStack pose, MultiBufferSource buffers, Vec3 at, float size, int colour) {
-        Vec3 away = at.add(new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector()).scale(0.3));
+        Vec3 away = at.add(new Vec3(towardsUs.transform(new Vector3f(0, 0, -0.3f))));
         sprite(pose, buffers, GLOW, away, size, colour);
     }
 
     private static void sprite(PoseStack pose, MultiBufferSource buffers, ResourceLocation picture, Vec3 at, float size, int colour) {
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
-        pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        pose.mulPose(towardsUs);
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(picture));
         float h = size / 2;
         float[][] corners = {{-h, -h, 0, 1}, {h, -h, 1, 1}, {h, h, 1, 0}, {-h, h, 0, 0}};
@@ -261,7 +280,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         Minecraft mc = Minecraft.getInstance();
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
-        pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+        pose.mulPose(towardsUs);
         pose.scale(pixel, -pixel, pixel);
         mc.font.drawInBatch(text, -mc.font.width(text) / 2f, 0, colour, true, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         pose.popPose();

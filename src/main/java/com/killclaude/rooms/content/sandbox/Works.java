@@ -23,12 +23,11 @@ import net.minecraft.world.phys.Vec3;
 final class Works {
     private Works() {}
 
-    private static final int TURTLE_X = 104, TURTLE_Z = 126, PEGS_X = 60, PEGS_Z = 120, HALF_BRIDGE_X = -17, COPIES_X = -19, COPIES_Z = 121, DOOR_X = 64, DOOR_Z = -2, DIGING_X = -78, DIGING_Z = 100,
+    private static final int PEGS_X = 60, PEGS_Z = 120, HALF_BRIDGE_X = -17, COPIES_X = -19, COPIES_Z = 121, DOOR_X = 64, DOOR_Z = -2, DIGING_X = -78, DIGING_Z = 100,
             SHELL_X = 98, SHELL_Z = 98, BOTTLE_X = 40, BOTTLE_Z = 66;
 
     static void build(Site site, Sculpt s) {
-        evenBigger(s);
-        turtle(site, s);
+        evenBigger(s);
         halfBridge(site, s);
         scaffold(s);
         copies(site, s);
@@ -67,31 +66,6 @@ final class Works {
         s.set(wx + 1, cy + 1, tz + 1, Blocks.SMOOTH_SANDSTONE);
         s.set(wx + 1, cy + 2, tz + 1, Blocks.CUT_SANDSTONE);
         s.chat(wx - 1, ground(s, wx - 1, tz - 3) + 1, tz - 3, "killclaude.sign.sandbox.bigger");
-    }
-
-    /** A turtle patted out of sand. Everything but the head. */
-    private static void turtle(Site site, Sculpt s) {
-        int g = Integer.MIN_VALUE;
-        for (int dx = -5; dx <= 5; dx += 5) for (int dz = -5; dz <= 5; dz += 5) g = Math.max(g, ground(s, TURTLE_X + dx, TURTLE_Z + dz));
-        double cx = TURTLE_X + 0.5, cz = TURTLE_Z + 0.5;
-        // Four flippers, a stump of a tail, and a neck that stops.
-        for (int side = -1; side <= 1; side += 2) {
-            s.fill(Sdf.ellipsoid(cx - 6, g + 0.5, cz + side * 7, 3, 1.6, 4.6), Beach.SOIL);
-            s.fill(Sdf.ellipsoid(cx + 6, g + 0.5, cz + side * 6.5, 2.4, 1.5, 3.4), Beach.SOIL);
-        }
-        s.fill(Sdf.capsule(new Vec3(cx + 8, g + 1, cz), new Vec3(cx + 10.5, g + 1, cz), 1), Beach.SOIL);
-        s.fill(Sdf.capsule(new Vec3(cx - 6, g + 2, cz), new Vec3(cx - 10, g + 3, cz), 1.9).cut(Sdf.box(cx - 20, 0, cz - 9, cx - 10.5, 200, cz + 9)), Beach.SOIL);
-        s.fill(Sdf.ellipsoid(cx, g, cz, 9, 6.6, 7.4), (x, y, z, seed, depth) -> {
-            // Plates of a shell: seams between hexagons, seen from above.
-            double u = (x + 0.5 - cx) / 4.4, v = (z + 0.5 - cz) / 3.8, w = u + (Math.floorMod((int) Math.round(v), 2) == 0 ? 0 : 0.5);
-            boolean seam = Math.abs(w - Math.round(w)) > 0.38 || Math.abs(v - Math.round(v)) > 0.38;
-            return (seam ? Blocks.SMOOTH_SANDSTONE : Blocks.CUT_RED_SANDSTONE).defaultBlockState();
-        });
-        int nx = TURTLE_X - 13, ny = ground(s, nx, TURTLE_Z);
-        // The head's sand is already there.
-        s.fill(Sdf.cone(nx + 0.5, TURTLE_Z + 5.5, 2.6, 0.6, ny, ny + 2), Beach.SOIL);
-        s.chat(nx - 1, ground(s, nx - 1, TURTLE_Z) + 1, TURTLE_Z, "killclaude.sign.sandbox.turtle");
-        site.camera("turtle", TURTLE_X - 17, g + 13, TURTLE_Z - 14, TURTLE_X, g + 2, TURTLE_Z);
     }
 
     /** A second bridge, as far as the sticks went. It ends over the middle, where nobody can jump on from. */
