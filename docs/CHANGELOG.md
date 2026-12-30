@@ -19,6 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
 - **Legendary weapons are earned:** only Edge Case, Zero Latency and Stack Overflow drop from the start.
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.

@@ -59,7 +59,14 @@ public final class CameraClient {
     /** A sensitivity that comes to nothing in the game's own formula. */
     private static final double NO_TURN = -1 / 3.0;
 
+    /** Blocks nearer or farther for one notch of the wheel while V is held. */
+    private static final double NOTCH = 0.2;
+
     private static boolean ready, chosen;
+    /** False for a robot, whose key presses should not become what the next person finds. */
+    private static boolean keeps = true;
+    /** V: it is down, a press waits for its release, and the wheel was turned meanwhile. */
+    private static boolean wasDown, pressed, wheeled;
 
     public static void init(IEventBus modBus, ModContainer container) {
         CameraOptions.register(container);
@@ -83,12 +90,25 @@ public final class CameraClient {
             Shake.reset();
             Feel.INSTANCE.reset();
             ShipRoll.INSTANCE.reset();
-            ShoulderView.INSTANCE.set(false);
+            ShoulderAim.release();
             SideView.INSTANCE.reset();
         });
-        bus.addListener((ClientPlayerNetworkEvent.Clone event) -> SideView.INSTANCE.reset());
+        bus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> ShoulderView.INSTANCE.set(keeps && CameraOptions.behind()));
+        bus.addListener((ClientPlayerNetworkEvent.Clone event) -> {
+            SideView.INSTANCE.reset();
+            ShoulderAim.release();
+        });
         bus.addListener(EventPriority.LOW, (MovementInputUpdateEvent event) -> {
-            if (event.getEntity() == Minecraft.getInstance().player && side()) SideView.INSTANCE.steer(event.getInput(), event.getEntity().getYRot());
+            if (event.getEntity() != Minecraft.getInstance().player) return;
+            if (side()) SideView.INSTANCE.steer(event.getInput(), event.getEntity().getYRot());
+            else if (ShoulderAim.held()) ShoulderAim.steer(event.getInput(), event.getEntity().getYRot());
+        });
+        bus.addListener(EventPriority.HIGH, (InputEvent.MouseScrollingEvent event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen != null || !VIEW.isDown() || !shoulder() || event.getScrollDeltaY() == 0) return;
+            CameraOptions.farther(-Math.signum(event.getScrollDeltaY()) * NOTCH);
+            wheeled = true;
+            event.setCanceled(true);
         });
         bus.addListener((PlayLevelSoundEvent.AtPosition event) -> Shake.onSound(event));
         bus.addListener((PlayLevelSoundEvent.AtEntity event) -> Shake.onSound(event));
@@ -167,9 +187,23 @@ public final class CameraClient {
         if (ready && !chosen) choose();
         ShoulderAim.reset();
         if (mc.player == null) return;
-        while (VIEW.consumeClick()) if (Projector.playing() == null) ShoulderView.INSTANCE.set(!ShoulderView.INSTANCE.on());
+        // V changes the view when it is let go, unless the wheel was turned while it was down: that is how far off the camera stands.
+        boolean down = VIEW.isDown();
+        while (VIEW.consumeClick()) {
+            if (down) pressed = true;
+            else change();
+        }
+        if (wasDown && !down) {
+            if (wheeled && keeps) CameraOptions.save();
+            else if (pressed) change();
+            pressed = wheeled = false;
+        }
+        wasDown = down;
         // Out of ours into whatever F5 was on, with one press.
-        if (ShoulderView.INSTANCE.on() && mc.options.keyTogglePerspective.consumeClick()) ShoulderView.INSTANCE.set(false);
+        if (ShoulderView.INSTANCE.on() && mc.options.keyTogglePerspective.consumeClick()) view(false);
+        // Whatever this tick does goes by where the player looks.
+        if (!ShoulderView.INSTANCE.wanted() || SideView.INSTANCE.wanted()) ShoulderAim.release();
+        else if (!mc.isPaused()) ShoulderView.INSTANCE.aim(mc.player);
         if (!Projector.locked()) return;
         while (mc.options.keyJump.consumeClick()) Projector.skip();
         if (!Projector.locked()) return;
@@ -188,9 +222,42 @@ public final class CameraClient {
         Feel.INSTANCE.tick(mc.player);
     }
 
+    private static void change() {
+        if (Projector.playing() == null) view(!ShoulderView.INSTANCE.on());
+    }
+
     // ---- What others ask and say ----------------------------------------------------------------
 
-    /** How far off what the crosshair of the view over the shoulder sits on is, from the eyes. */
+    /** From behind, over the shoulder, or through the player's own eyes. It is what they find next time too. */
+    public static void view(boolean behind) {
+        ShoulderView.INSTANCE.set(behind);
+        if (!keeps || CameraOptions.behind() == behind) return;
+        CameraOptions.BEHIND.set(behind);
+        CameraOptions.save();
+    }
+
+    /** Whether the game is played from behind, whatever has the camera just now. */
+    public static boolean behind() {
+        return ShoulderView.INSTANCE.on();
+    }
+
+    /** A robot plays: through its own eyes until it presses V, and nothing it changes is kept. */
+    public static void robot() {
+        keeps = false;
+        ShoulderView.INSTANCE.set(false);
+    }
+
+    /** The server has turned the player to look somewhere. Seen from behind, the crosshair goes onto that. */
+    public static void told() {
+        ShoulderAim.told();
+    }
+
+    /** Which way the picture looks: not always quite where the player does ({@link ShoulderAim}). */
+    static float lookYaw(LocalPlayer player, float partialTick) {
+        return ShoulderAim.held() ? ShoulderAim.yaw() : player.getViewYRot(partialTick);
+    }
+
+    /** How far off what the crosshair is on is, from the eyes, in the view over the shoulder or from the side. */
     public static double aim() {
         return ShoulderAim.distance();
     }
@@ -257,7 +324,11 @@ public final class CameraClient {
                 else BossFilm.without(payload.entity());
             }
             case SHAKE -> shake(payload.amount() / 100.0);
-            case SHOULDER -> ShoulderView.INSTANCE.set(!ShoulderView.INSTANCE.on());
+            case SHOULDER -> view(!ShoulderView.INSTANCE.on());
+            case DISTANCE -> {
+                CameraOptions.farther(payload.amount() / 10.0);
+                if (keeps) CameraOptions.save();
+            }
             case ENTRANCE -> play(new EntranceFilm(eye.add(look.scale(-9)).add(0, 0.3, 0), 5, player.getYRot(), 35));
             case GATE -> play(new GateFilm(eye.add(look.scale(22)).add(0, 3, 0), look.scale(-1), () -> false));
             case ARRIVAL -> play(new ArrivalFilm());

@@ -1,5 +1,8 @@
 package com.killclaude.dev;
 
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.Blocks;
 import static com.killclaude.dev.PlaygroundSelfTest.aimNow;
 import static com.killclaude.dev.PlaygroundSelfTest.cameraNow;
 import static com.killclaude.dev.PlaygroundSelfTest.check;
@@ -60,6 +63,14 @@ final class CameraScript {
         sees("first_person", "to begin with");
         key("v");
         sees("shoulder", "V turns it on");
+        double[] was = new double[1];
+        then(10, player -> was[0] = cameraNow);
+        press(buttons, "camera/farther", 10);
+        press(buttons, "camera/farther", 30);
+        then(2, player -> check("the camera stands farther off", cameraNow > was[0] + 0.5, was[0] + " then " + cameraNow));
+        press(buttons, "camera/nearer", 10);
+        press(buttons, "camera/nearer", 30);
+        then(2, player -> check("and nearer again", Math.abs(cameraNow - was[0]) < 0.2, was[0] + " then " + cameraNow));
         // Sideways, on and stopping, a jump.
         for (String keys : new String[] {"d", "a", "w", "wj", ""}) then(14, player -> walk = keys);
         key("5");
@@ -87,6 +98,19 @@ final class CameraScript {
         film(Kind.ENTRANCE, 46);
         film(Kind.GATE, 68);
         film(Kind.ARRIVAL, 34);
+        // The same from behind, the view the game starts in: each film ends there too.
+        key("v");
+        for (Kind kind : new Kind[] {Kind.ENTRANCE, Kind.GATE, Kind.ARRIVAL}) {
+            then(8, player -> Films.play(player, kind));
+            sees("film", kind + " runs, from behind");
+            then(kind == Kind.GATE ? 68 : kind == Kind.ENTRANCE ? 46 : 34, player -> {});
+            sees("shoulder", kind + " ends behind them");
+        }
+        press(buttons, "camera/crossing", 20);
+        then(110, player -> {});
+        sees("shoulder", "the crossing comes back behind them");
+        key("v");
+        sees("first_person", "and V goes back to their eyes");
         // To the next layer: out of their eyes, the light, and back into them.
         press(buttons, "camera/crossing", 20);
         sees("film", "the crossing steps out");
@@ -251,6 +275,27 @@ final class CameraScript {
 
         Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("chairlift")).findFirst().orElseThrow();
         BlockPos front = buttons.get("chairlift/ride").buttonPos().relative(board.facing(), 6);
+        // Something to click in the world: what the middle of the picture is on is what a click takes.
+        BlockPos button = front.relative(board.facing().getOpposite(), 3), wall = button.relative(board.facing().getOpposite());
+        Vec3 face = Vec3.atCenterOf(button).relative(board.facing().getOpposite(), 0.42);
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
+        then(10, player -> {
+            player.serverLevel().setBlock(wall, Blocks.STONE.defaultBlockState(), 18);
+            player.serverLevel().setBlock(button, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, board.facing()), 18);
+        });
+        String[] from = {"the crosshair is on a button", "and from a step beside it", "and on one that stands free"};
+        for (int i = 0; i < from.length; i++) {
+            String what = from[i];
+            if (i == 1) {
+                then(6, player -> walk = "d");
+                then(10, player -> walk = "");
+            }
+            // Nothing behind it for two blocks: only the button itself can be what is aimed at.
+            if (i == 2) then(5, player -> player.serverLevel().setBlock(wall, Blocks.AIR.defaultBlockState(), 18));
+            then(10, player -> look(player, face));
+            then(8, player -> check(what, button.equals(PlaygroundSelfTest.crosshair) && viewNow.equals("shoulder"), PlaygroundSelfTest.crosshair + " for " + button + " in " + viewNow));
+        }
+        then(5, player -> player.serverLevel().setBlock(button, Blocks.AIR.defaultBlockState(), 18));
         PlaygroundSelfTest.view(80, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
         press(buttons, "chairlift/ride", 5);
         int[] seats = new int[2];

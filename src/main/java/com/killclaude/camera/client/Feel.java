@@ -41,7 +41,7 @@ final class Feel implements PerspectiveModifier {
         // What it really moved: running into a wall leans nowhere.
         Vec3 moved = player.position().subtract(player.xo, player.yo, player.zo);
         if (moved.lengthSqr() > 16) moved = Vec3.ZERO;
-        double a = Math.toRadians(player.getYRot());
+        double a = Math.toRadians(CameraClient.lookYaw(player, 1));
         side = -moved.x * Math.cos(a) - moved.z * Math.sin(a);
         ahead = -moved.x * Math.sin(a) + moved.z * Math.cos(a);
         up = moved.y;
@@ -74,7 +74,7 @@ final class Feel implements PerspectiveModifier {
     public void apply(PerspectiveState.Mutable state, PerspectiveModifierContext context) {
         Minecraft mc = Minecraft.getInstance();
         long now = System.nanoTime();
-        float yawNow = mc.player.getViewYRot(context.partialTicks());
+        float yawNow = CameraClient.lookYaw(mc.player, context.partialTicks());
         if (last == 0 || now - last > 500_000_000L) {
             last = now;
             yaw = yawNow;

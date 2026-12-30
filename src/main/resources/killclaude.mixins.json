@@ -36,6 +36,7 @@
     "client.LoadingOverlayAccess",
     "client.NeoForgeOverlayAccess",
     "client.ReceivingLevelAccess",
+    "client.ServerTurnMixin",
     "client.SlotAccess",
     "client.SongChannelAccess",
     "client.SoundEngineAccess",

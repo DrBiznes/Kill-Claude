@@ -367,7 +367,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
 - **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
 - **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
-- It is still Minecraft's own layer (`wrapLayer`), so the view over the shoulder moves it like before ([CAMERA.md](CAMERA.md) §3).
+- It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Only the view from the side moves it.
 - F3 still shows Minecraft's axes.
 - **Art:** `art/gui/crosshair.py`; edit the script, not the PNGs. A resource pack can replace each part under `hud/crosshair`.
 - **Test:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=crosshair scripts/cloud-client.sh` holds each kind of thing and takes pictures.
@@ -572,3 +572,21 @@ Six of Minecraft's settings start differently in our game:
 - Nothing of ours reads Shift or Ctrl by themselves: hints say "sneak" or show the key that is set, and the game asks whether the player sneaks. Shift-click in a screen is Minecraft's and stays on Shift.
   The playground's Q doesn't open the menu while Ctrl is held, so not while sneaking.
 - **The file counts the sets it has had** (`sets:2`). A later set of starting options reaches a folder that had the earlier ones without setting those again.
+
+### 6e. First-time setup (planned for 0.3.0)
+
+**Proposed** (james, 2026-12-30: "maybe we will create a first time setup menu where they can setup options like brightness and other stuff like other big aaa games have"). Nothing of it is built. It is part of the 0.3.0 plan ([ROADMAP.md](ROADMAP.md) §1).
+
+One screen after another on the first start of a game folder, before the main menu, each with a way on and a way back:
+
+| Step | What it asks | Where it is kept today |
+|---|---|---|
+| Brightness | A picture with something that should be barely seen, and a slider | Minecraft's own setting |
+| View | From behind or through your own eyes, with a picture of each | Options > Camera ([CAMERA.md](CAMERA.md) §5). From behind unless they choose |
+| Comfort | Less flashing, movement tilt and shake, boss intros, text size if we have it | Camera options; Minecraft's accessibility settings. **Less flashing has no switch of ours yet:** it needs one that our effects obey |
+| Language | Only once the game has a second one | Minecraft's own setting |
+| Claude | The key for the live director, with what it costs and what it is for. **Or skip, and do it later in the game** | The page in the options, and Claude's study ([AI_DIRECTOR.md](AI_DIRECTOR.md), [HUB.md](HUB.md) §10) |
+
+- **Every step can be skipped,** and everything it sets can be changed later where the table says. It never asks twice in one game folder (as §6d remembers its own).
+- §6d still sets its starting options first, with no questions.
+- **Open:** which comfort options there are beyond these, and whether the main menu gets a button to run it again.
