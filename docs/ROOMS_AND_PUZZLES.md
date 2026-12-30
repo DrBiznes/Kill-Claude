@@ -31,7 +31,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Landmark | One huge thing seen from everywhere. You always know where you are |
 | Monument | Three wool slots. The second wool makes it ready, and the finale starts here (GAME_DESIGN §2.3a) |
 | Finale arena | Where the Guardian is fought. Best when it is a place you already know that changes |
-| Branch entrances | One for each branch the world has. Each says from outside what is inside. The ones not open this run are visibly shut |
+| Branch entrances | Two landmark spots for the buildings, and a few doors for the hidden branches (§3b). The doors are the same every run; what is behind each changes. The ones not open this run are visibly shut |
 | Big chest | Free, opens with the first wool. Each player chooses one of three: a movement item, a Rare or Legendary weapon or passive (COMBAT §2.5) |
 | Chests you pay for | More spots than a run uses, from plain sight to well hidden. Mostly low-level, a better one now and then ([CHESTS.md](CHESTS.md)) |
 | Combat shrine | One clearing near the entry, before the first branch |
@@ -79,8 +79,9 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | **Parkour** | The movement moves, moving platforms |
 | **Novelty** (later, rare) | A classic map idea with our twist: a dropper you steer, a glider course, an ice boat race, mini golf with a physics ball |
 
-- Every branch belongs to one world and is built from its materials. Puzzle logic, physics pieces and enemy lessons are shared code.
+- **Every branch belongs to one world** and is built from its materials (**Decided**, james, 2026-12-29: no branch is shared between worlds). Puzzle logic, physics pieces, enemy lessons and the machinery of the sets are shared code.
 - A world has at least four branches. None may need anything from another branch, so any three can open in any order.
+- **A world has more hidden branches than doors** (**Decided**, james, 2026-12-29; §3b). So the same map is another run each time, and a new branch needs no new door.
 
 ### 2c. How much there is
 
@@ -183,14 +184,22 @@ picked per run.
 | On the map | What is random |
 |---|---|
 | **Two landmark spots** | Which of its two buildings stands there. Each is a whole branch with a boss of its own and full detail (ROOM_KIT §3c) |
-| **Entrances to the hidden branches** | Which are open, and in a new world also which branch is behind each |
+| **A few doors to the hidden branches** | Which are open, and which branch is behind each. The doors themselves never move |
+
+**The doors stay, the branches behind them change** (**Decided**, james, 2026-12-29: "the hidden enterences can stay the same on each map", "we can have more than three different hidden variations we just swap them out at the same hidden branch doors"). A hidden branch is a **variation** of a door, as a building is a variation of its spot:
+
+- **A door has a look, and a list of the branches that fit it.** A mine mouth leads to something underground, saloon doors to something indoors. A branch may be on the list of several doors of its world. A plain door of the world fits all of them.
+- **A world has more hidden branches than doors.** To start, two more than it has doors (**Claude's call**).
+- **A new hidden branch is an entry in its world's list and its doors' lists.** The map doesn't change.
+- **A sign at the door shows what is behind it today.**
+- **Some of the variations are themed sets** (§3c), on the list of a door they suit.
 
 How, all **Claude's call**:
 
-- **A run opens three branches,** from what this map holds: its two buildings and its hidden ones. At least one of the three is a building. Where the map has a door for a themed set (§3c), that is one of the three.
+- **A run opens three branches,** from what this map holds: its two buildings and what stands behind its doors. At least one of the three is a building.
 - **One spot, one footprint.** Both buildings fit the same ground, door side and floor height, and nothing outside it may lean on which one it is. But they differ in outline, so you see from the entry that today is different.
 - **They differ in play too.** If one is about movement, the other is a fight.
-- **On The Terraces** the four fronts of the hidden branches keep their own look and their branch. **From The Sandbox on** an entrance is a general one of that world, and a sign shows what is behind it today.
+- **On The Terraces** the five fronts of the hidden branches keep their own look, and each has one branch today. A second branch for a front has to fit that look. **In The Sandbox** the four doors are plain ones of that world, and any of its hidden branches can be behind any of them.
 - **One building per spot is enough to start.** A layer works with that, and the second comes in without changing the map.
 
 | The Terraces | Stands today | The second building (**Proposed**, the builder may find something better) |
@@ -226,7 +235,25 @@ How, **Claude's call:**
 - **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The layout follows from the run's seed, so the save needs nothing more. The director may choose the set and the boss through the same path as the seed.
 - **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
 - **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms. How to make another: [sets/README.md](sets/README.md).
-- **Doors.** On The Terraces the set has a front of its own, and takes turns with the six handmade branches: a run opens three of the seven, and you need two wools of the three (james, 2026-12-27: it was in every run at first). In The Sandbox a general entrance takes it as it is.
+- **Doors.** A set is a hidden branch like any other: one variation of a door it suits (§3b), drawn with the rest and never in every run (james, 2026-12-27: it was in every run at first). On The Terraces The Firework Shed has a front of its own. In The Sandbox a plain door takes The Sand Works as it is.
+- **More sets, one in each of a few worlds** (**Decided**, james, 2026-12-29: "we want more laid out from a set each run combat branches thats one of the most interesting branch types", "one in a few layers as a hidden enterence variation. they should be on theme with the hidden door enterence"). At most one set per world to start, so that a run never opens two of them in one layer. The set's look starts from its door: decide the door first, then the rooms. Which worlds, and when: ROADMAP §3b.
+
+### 3d. Where a branch lives in the files
+
+**Claude's call** (2026-12-29), after james asked that the files follow the layout: world first, then built in or hidden. The move itself is a job on the roadmap (ROADMAP §3b); until it is done, the code is as the last column says.
+
+| What | Code, under `rooms/content/` | Its page, under `docs/layers/` | Today |
+|---|---|---|---|
+| A world: its land, its layer definition, its final boss's floor | `<world>/` | `<world>/README.md` | So already |
+| A building on a landmark spot ("built in") | `<world>/built/<branch>/` | `<world>/<BRANCH>.md` | Some in `<world>/`, some in `branches/<branch>/` |
+| A hidden branch behind a door | `<world>/hidden/<branch>/` | `<world>/<BRANCH>.md` | The same mix |
+| A themed set: its rooms and boss rooms | `<world>/hidden/<set>/` | `<world>/<SET>.md` | `sets/<set>/`, pages in `docs/sets/` |
+| A branch out of the draw | Stays where it is, and its layer class says so | | The Rink, Thaw |
+
+- **`content/branches/` and `content/sets/` go away.** Nothing is shared between worlds (§2c), so no branch needs a place outside its world.
+- **Shared code stays where it is:** the machinery of the sets in `rooms/sets`, the building blocks, the puzzle and physics pieces. [sets/README.md](sets/README.md), how to make a set, stays too.
+- **Ids don't change,** only packages. A saved run and the lang keys know a branch by its id.
+- **The layer class is the one list:** which spot takes which buildings, which door takes which hidden branches, and what is out of the draw.
 
 ## 4. Puzzle design rules
 
