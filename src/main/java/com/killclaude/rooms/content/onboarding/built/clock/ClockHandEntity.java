@@ -38,6 +38,7 @@ public class ClockHandEntity extends Entity {
     private static final EntityDataAccessor<Float> DATA_ANGLE = SynchedEntityData.defineId(ClockHandEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(ClockHandEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_LEAPS = SynchedEntityData.defineId(ClockHandEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HARMS = SynchedEntityData.defineId(ClockHandEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Things that are swept in a way of their own. */
     public interface Swept {
@@ -67,6 +68,7 @@ public class ClockHandEntity extends Entity {
         out.harmless = harmless;
         out.entityData.set(DATA_ANGLE, (float) angle);
         out.entityData.set(DATA_LENGTH, (float) length);
+        out.entityData.set(DATA_HARMS, !harmless);
         level.addFreshEntity(out);
         return out;
     }
@@ -81,6 +83,11 @@ public class ClockHandEntity extends Entity {
 
     public boolean leaps() {
         return entityData.get(DATA_LEAPS);
+    }
+
+    /** A hand of a fight, which sweeps and hurts. A puzzle's only points, and looks different so nobody takes one for the other. */
+    public boolean harms() {
+        return entityData.get(DATA_HARMS);
     }
 
     public float shown(float partialTick) {
@@ -167,6 +174,7 @@ public class ClockHandEntity extends Entity {
         builder.define(DATA_ANGLE, 0f);
         builder.define(DATA_LENGTH, 9f);
         builder.define(DATA_LEAPS, false);
+        builder.define(DATA_HARMS, false);
     }
 
     @Override

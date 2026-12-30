@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on The Clock Tower
+
+| james said | What was done | Now |
+|---|---|---|
+| "the second hand room with the combat in it the hands should be a different color it should be clear its not a puzzle and just a combat room" | Hands that sweep and hurt are black with red heads, on the fight floors and the boss's. The puzzle's stay dark oak and brass (CLOCK_TOWER §1) | **Waiting** |
+| "we also dont need two of the same puzzle in the clocktower i think the top room should be reworked to a bigger combat with the spinning hands room instead" | Floor 3, the second bell puzzle, is the tower's biggest fight: two hands, eight bells, three waves. Read as the upper puzzle room, not The Grandfather's floor | **Waiting** |
+
 ## Notes of 2026-12-30, on money, chests and rarity
 
 All of it is worked out and tested by robots; nobody has played it. The model is in [LOOT.md](LOOT.md), "The sums", and [TIERS.md](TIERS.md) §3b.
