@@ -208,7 +208,7 @@ Each round has a set of its own behind a curtain, and its own targets. What each
 
 | Round | The set | Mark | What it asks |
 |---|---|---|---|
-| **1. The back bar** | A saloon: bottles on shelves, mugs sliding, a golden bottle | **1,200** | Hold a streak. The top shelf is worth it only if you don't miss |
+| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,200** | Hold a streak. The top shelf is worth it only if you don't miss |
 | **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **2,000** | Look before you shoot. Thirty shots is fewer than there are targets |
 | **3. The Barker** | A camp at night: the gallery's own machine rolls out on a rail | **3,000** | Everything from 1 and 2, while it shoots back |
 
@@ -221,7 +221,7 @@ Each round has a set of its own behind a curtain, and its own targets. What each
 | To 2,000 | Two at once, and it rolls along the rail |
 | To 3,000 | The cabinet on its back opens for 3 s after every fourth hit: 300, and it is the only way to the mark in thirty shots |
 
-- **Clear without a word of chat:** the board shows the mark, your score and your shots left, as big as the wall. A target you could have hit glows for a moment after it folds.
+- **Clear without a word of chat:** the board over the arch shows the mark, your score and your shots left. A target you could have hit glows for a moment after it folds.
 - **For a party** everybody shoots at once, each on their own lane's score, at the same targets. A target hit is hit for whoever was first. In round 3 the Barker has a target more for each player after the first.
 - **Alone** it is as described.
 - **Out of shots below the mark?** The round runs again, with the mark 5% lower.

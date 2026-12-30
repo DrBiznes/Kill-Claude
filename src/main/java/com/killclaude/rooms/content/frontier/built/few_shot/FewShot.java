@@ -43,7 +43,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Few-Shot, the shooting gallery (README §5a): three rounds of thirty shots, a mark to beat in each, one small gun for
  * everybody. Each round has a set of its own on the stage ({@link Sets}) and the targets that belong in it: bottles and
- * mugs at the back bar, a train and what hides in the rocks on the rail line, and The Barker in a camp at night. Everybody shoots at once at the same targets, and a target is hit for whoever was first. A round is passed when
+ * cans at the back bar, a train and what hides in the rocks on the rail line, and The Barker in a camp at night. Everybody shoots at once at the same targets, and a target is hit for whoever was first. A round is passed when
  * any one player reaches the mark; a round missed is run again with the mark 5% lower, down to 75%.
  *
  * <p>What is up when is a sheet worked out from the round's number alone, so that a mark means the same every time. A target's
@@ -735,10 +735,18 @@ public final class FewShot {
         prop.moveTo(world.x, world.y, world.z, 90, 0);
         CompoundTag tag = prop.saveWithoutId(new CompoundTag());
         what.accept(tag);
+        shape(tag, floats(corner ? -size / 2 : 0, 0, corner ? -size / 2 : 0), floats(size, size, size));
+        prop.load(tag);
+        level.addFreshEntity(prop);
+        return prop;
+    }
+
+    /** How a display is stretched and shifted, and how it is lit. */
+    private static void shape(CompoundTag tag, ListTag shift, ListTag scale) {
         CompoundTag shape = new CompoundTag();
-        shape.put("translation", floats(corner ? -size / 2 : 0, 0, corner ? -size / 2 : 0));
+        shape.put("translation", shift);
         shape.put("left_rotation", floats(0, 0, 0, 1));
-        shape.put("scale", floats(size, size, size));
+        shape.put("scale", scale);
         shape.put("right_rotation", floats(0, 0, 0, 1));
         tag.put("transformation", shape);
         // It glides from where it was to where it is, and is as bright as tin in a lit hall whatever the set.
@@ -748,9 +756,6 @@ public final class FewShot {
         bright.putInt("block", 15);
         tag.put("brightness", bright);
         tag.putFloat("view_range", 3);
-        prop.load(tag);
-        level.addFreshEntity(prop);
-        return prop;
     }
 
     private static ListTag floats(float... values) {
@@ -800,7 +805,7 @@ public final class FewShot {
     /** Across the stage, between the curtains. */
     private static final double FROM = Gallery.Z0 + 3, SPAN = Gallery.Z1 - Gallery.Z0 - 6;
 
-    // ---- Round 1: the back bar. Bottles that stand still, mugs that slide, and a golden bottle thrown twice -----
+    // ---- Round 1: the back bar. Bottles that stand still, cans that slide, and a golden bottle thrown twice -----
 
     /** Where the bottles stand on each shelf, clear of its posts. */
     private static final double[][] BOTTLES = {{80.2, 84.5, 86.5, 88.5, 90.5, 92.5, 96.8}, {80.8, 85.5, 87.5, 89.5, 91.5, 96.2}, {84.0, 87.0, 90.0, 93.0}};
@@ -814,16 +819,16 @@ public final class FewShot {
             return true;
         });
         for (int shelf = 0; shelf < 3; shelf++) for (double z : BOTTLES[shelf]) {
-            add(level, new Target(Kind.SHELF, SHELF[shelf], 0.6, 0.9, new Vec3(Sets.SHELF + 0.5, F + 3 + shelf * 2, z)), "target_bottle").row = shelf;
+            add(level, new Target(Kind.SHELF, SHELF[shelf], 0.65, 1.3, new Vec3(Sets.SHELF + 0.5, F + 3 + shelf * 2, z)), "target_bottle").row = shelf;
         }
     }
 
     private static void theBackBar(ServerLevel level) {
         if (clock % 300 == 0) bottles(level);
-        // A mug down the bar, from one end and then the other. Hit, it jumps, and in the air it is worth three.
+        // A can down the bar, from one end and then the other. Hit, it jumps, and in the air it is worth three.
         if (clock % 45 == 10) {
             int way = clock / 45 % 2 == 0 ? 1 : -1;
-            add(level, new Target(Kind.CAN, CAN, 0.6, 0.75, new Vec3(Sets.BAR + 0.5, F + 2.5, way > 0 ? FROM : FROM + SPAN)), "target_can").row = way;
+            add(level, new Target(Kind.CAN, CAN, 0.7, 1.05, new Vec3(Sets.BAR + 0.5, F + 2.5, way > 0 ? FROM : FROM + SPAN)), "target_can").row = way;
         }
         // The golden bottle, thrown over the bar, once from each side.
         if (clock == 20 * 14 || clock == 20 * 34) {
@@ -852,15 +857,14 @@ public final class FewShot {
 
     /** One car of the train: what it is, the cutout that is seen, and what can be hit on it. */
     private static final class Car {
-        final net.minecraft.world.item.Item item;
+        /** What it is built of, to look at, and each piece's place before the rail's middle. */
+        final List<Entity> parts = new ArrayList<>();
         /** Null for none, else the tin that rides it; or DYNAMITE and STRONGBOX, which are the car itself. */
         final Kind rides;
-        Entity cart;
         Target target;
         boolean out, gone;
 
-        Car(net.minecraft.world.item.Item item, Kind rides) {
-            this.item = item;
+        Car(Kind rides) {
             this.rides = rides;
         }
     }
@@ -920,10 +924,37 @@ public final class FewShot {
         trains++;
         trainWay = trains % 2 == 1 ? 1 : -1;
         trainHead = trainWay > 0 ? RAIL_FROM : RAIL_TO;
-        TRAIN.add(new Car(Items.FURNACE_MINECART, null));
-        for (int k = 0; k < 4; k++) TRAIN.add(new Car(Items.MINECART, sheet.nextDouble() < 0.3 ? Kind.TOWNSFOLK : Kind.BANDIT));
-        if (trains % 2 == 0) TRAIN.add(new Car(Items.TNT_MINECART, Kind.DYNAMITE));
-        else if (trains == 3) TRAIN.add(new Car(Items.CHEST_MINECART, Kind.STRONGBOX));
+        TRAIN.add(new Car(null));
+        for (int k = 0; k < 4; k++) TRAIN.add(new Car(sheet.nextDouble() < 0.3 ? Kind.TOWNSFOLK : Kind.BANDIT));
+        if (trains % 2 == 0) TRAIN.add(new Car(Kind.DYNAMITE));
+        else if (trains == 3) TRAIN.add(new Car(Kind.STRONGBOX));
+    }
+
+    /** A car of blocks on two pairs of wheels: the engine black with its stack, a passenger car in wood, dynamite, gold. */
+    private static void build(ServerLevel level, Car car, int place) {
+        double z = trainHead - trainWay * place * CAR;
+        for (double wheel : new double[] {-0.6, 0.6}) piece(level, car, z, wheel, 0, 0.7f, 0.35f, 0.45f, Blocks.BLACK_CONCRETE);
+        if (place == 0) {
+            piece(level, car, z, 0, 0.3, 0.7f, 0.8f, 2.1f, Blocks.BLACKSTONE);
+            piece(level, car, z, trainWay * 0.6, 1.1, 0.4f, 0.8f, 0.4f, Blocks.BLACK_CONCRETE);
+            piece(level, car, z, -trainWay * 0.6, 1.1, 0.7f, 0.7f, 0.8f, Blocks.RED_TERRACOTTA);
+        } else if (car.rides == Kind.DYNAMITE) piece(level, car, z, 0, 0.3, 0.7f, 1.05f, 1.8f, Blocks.TNT);
+        else if (car.rides == Kind.STRONGBOX) piece(level, car, z, 0, 0.3, 0.7f, 0.95f, 1.5f, Blocks.GOLD_BLOCK);
+        else piece(level, car, z, 0, 0.3, 0.6f, 0.75f, 2.1f, place % 2 == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.MANGROVE_PLANKS);
+    }
+
+    /** One block of a car, stretched: {@code along} from the car's middle, {@code up} from the rail. */
+    private static void piece(ServerLevel level, Car car, double z, double along, double up, float deep, float high, float wide, net.minecraft.world.level.block.Block block) {
+        Display piece = show ? EntityType.BLOCK_DISPLAY.create(level) : null;
+        if (piece == null) return;
+        Vec3 world = FrontierWalk.world(Sets.TRESTLE + 0.35, RAIL_Y + 0.05 + up, z);
+        piece.moveTo(world.x, world.y, world.z, 0, 0);
+        CompoundTag tag = piece.saveWithoutId(new CompoundTag());
+        tag.put("block_state", NbtUtils.writeBlockState(block.defaultBlockState()));
+        shape(tag, floats(-deep / 2, 0, (float) along - wide / 2), floats(deep, high, wide));
+        piece.load(tag);
+        level.addFreshEntity(piece);
+        car.parts.add(piece);
     }
 
     private static void roll(ServerLevel level) {
@@ -940,26 +971,26 @@ public final class FewShot {
             if (in && !car.out) {
                 car.out = true;
                 boolean itself = car.rides == Kind.DYNAMITE || car.rides == Kind.STRONGBOX;
-                car.cart = cutout(level, new Vec3(Sets.TRESTLE + 0.35, RAIL_Y + 0.6, z), car.item, i == 0 ? 2.4f : 2);
+                build(level, car, i);
                 if (itself) {
                     car.target = new Target(car.rides, car.rides == Kind.STRONGBOX ? STRONGBOX : 0, 1.5, 1.3, new Vec3(Sets.TRESTLE + 0.35, RAIL_Y, z));
                     TARGETS.add(car.target);
                 } else if (car.rides != null) {
                     boolean bandit = car.rides == Kind.BANDIT;
-                    car.target = add(level, new Target(car.rides, bandit ? BANDIT : TOWNSFOLK, bandit ? 1.2 : 1.25, bandit ? 1.9 : 1.8, new Vec3(Sets.TRESTLE + 0.6, RAIL_Y + 0.5, z)), bandit ? "target_bandit" : "target_townsfolk");
+                    car.target = add(level, new Target(car.rides, bandit ? BANDIT : TOWNSFOLK, bandit ? 1.2 : 1.25, bandit ? 1.9 : 1.8, new Vec3(Sets.TRESTLE - 0.05, RAIL_Y + 0.85, z)), bandit ? "target_bandit" : "target_townsfolk");
                     car.target.car = i;
                 }
             }
             if (!in && car.out && !car.gone) {
                 car.gone = true;
-                if (car.cart != null) car.cart.discard();
-                car.cart = null;
+                car.parts.forEach(Entity::discard);
+                car.parts.clear();
                 if (car.target != null && !car.target.down) away(car.target);
             }
             if (!in || car.gone) continue;
-            if (car.cart != null) car.cart.setPos(FrontierWalk.world(Sets.TRESTLE + 0.35, RAIL_Y + 0.6, z));
+            for (Entity part : car.parts) part.setPos(part.getX(), part.getY(), FrontierWalk.world(0, 0, z).z);
             if (i == 0 && show && clock % 3 == 0) {
-                Vec3 stack = FrontierWalk.world(Sets.TRESTLE + 0.35, RAIL_Y + 1.6, z);
+                Vec3 stack = FrontierWalk.world(Sets.TRESTLE + 0.35, RAIL_Y + 2.1, z + trainWay * 0.6);
                 level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, stack.x, stack.y, stack.z, 1, 0.05, 0.1, 0.05, 0.01);
             }
             if (car.target == null || car.target.down) continue;
@@ -1141,7 +1172,7 @@ public final class FewShot {
         if (barker != null) barker.discard();
         barker = null;
         AIMED.clear();
-        for (Car car : TRAIN) if (car.cart != null) car.cart.discard();
+        for (Car car : TRAIN) car.parts.forEach(Entity::discard);
         TRAIN.clear();
         java.util.Arrays.fill(BUSY, 0);
     }

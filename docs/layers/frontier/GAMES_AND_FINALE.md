@@ -29,13 +29,13 @@ You shoot from a counter, over a dark pit with hay and barrels, through a stripe
 
 | Round | The set | Targets, and what each does | Mark |
 |---|---|---|---|
-| **1. The back bar** | A saloon at evening: the back bar with its mirror and longhorn skull, lit windows, wheels of lamps, a piano and casks | **Bottles** stand on three shelves, 20, 30 and 50 by height; the barkeep restocks every 15 s. **Mugs** slide down the bar from either end, 10, and one in the air is 30. A **golden bottle** is thrown over the bar twice, 150 | 1,200 |
+| **1. The back bar** | A saloon at evening: the back bar with its mirror and longhorn skull, lit windows, wheels of lamps, a piano and casks | **Bottles** stand on three shelves, 20, 30 and 50 by height; the barkeep restocks every 15 s. **Tin cans** slide down the bar from either end, 10, and one in the air is 30. A **golden bottle** is thrown over the bar twice, 150 | 1,200 |
 | **2. The rail line** | Noon in the desert: a sun, banded buttes, saguaros, a water tower, a wind pump, a trestle and boulders | A **train** crosses the trestle with riders: bandits 40, townsfolk -100. Every second train pulls **dynamite** that takes everybody aboard with it, the townsfolk too, so count who rides first. The third pulls a **strongbox**, 150. **Bandits and townsfolk** rise behind the boulders for a second or so; a bandit behind a townsperson is 80 if you wait. **Tumbleweed** bounces across, 60 | 2,000 |
 | **3. The camp** | Night: a moon and stars, black hills and pines, two lit tents, a covered wagon and the fire | **The Barker** on his rail, as in README §5a (his parts 60, his cabinet 300), and six **lanterns** swaying on a rope, 20, which keep a streak alive while he thinks | 3,000 |
 
 It gets harder as it goes: round 1 asks only for a steady hand, round 2 for looking before you shoot and leading a moving target, round 3 shoots back. The Pea Shooter fires where you aim with no drop, so every target is fair with it.
 
-- **Targets the game moves** are tin (`TinEntity`), or one of Minecraft's blocks or items shown as it is (lantern, dead bush, minecarts, honey bottle for the golden one). The duck models are not used any more.
+- **Targets the game moves** are tin (`TinEntity`), or one of Minecraft's blocks or items shown as it is (lanterns, dead bush, the train's cars, a honey bottle for the golden one). The flat tin people turn to face the counter, and bottles and cans are drawn a size up (`TinRenderer`). The duck models are not used any more.
 - **Every set writes the whole stage,** so nothing of one is left in the next. A test walks a line from each of four places at the counter to where targets come up and fails a set that hides them.
 - **The music** is a rag of our own, [SOUND.md](../../SOUND.md) §3e. In a run it plays from the count to the bell; on the playground's walk too.
 - **To look at it:** the playground's page for The Frontier has a button for each round (its set, and the rag); the MUSIC plot's *Barker* plays the rag by itself.

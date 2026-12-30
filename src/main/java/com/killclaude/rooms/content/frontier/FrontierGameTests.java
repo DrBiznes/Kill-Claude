@@ -209,7 +209,7 @@ public final class FrontierGameTests {
         helper.succeed();
     }
 
-    /** What each round's own targets do: a mug is worth three in the air, the dynamite takes whoever rides, the camp has its lanterns. */
+    /** What each round's own targets do: a can is worth three in the air, the dynamite takes whoever rides, the camp has its lanterns. */
     @GameTest(template = "empty", batch = "frontier", timeoutTicks = 1200)
     public static void eachRoundHasItsOwnTargets(GameTestHelper helper) {
         ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
@@ -221,10 +221,10 @@ public final class FrontierGameTests {
             helper.assertTrue(FewShot.countForTest("SHELF") == 17, "bottles on the shelves: " + FewShot.countForTest("SHELF"));
             int before = FewShot.score(player);
             hit(level, player, "CAN");
-            helper.assertTrue(FewShot.score(player) - before == 10, "a mug on the bar made " + (FewShot.score(player) - before));
+            helper.assertTrue(FewShot.score(player) - before == 10, "a can on the bar made " + (FewShot.score(player) - before));
             before = FewShot.score(player);
             hit(level, player, "CAN");
-            helper.assertTrue(FewShot.score(player) - before == 30, "a mug in the air made " + (FewShot.score(player) - before));
+            helper.assertTrue(FewShot.score(player) - before == 30, "a can in the air made " + (FewShot.score(player) - before));
             until(level, player, () -> FewShot.whereForTest("GOLD") != null);
 
             FewShot.start(level, 2, List.of(player), false);

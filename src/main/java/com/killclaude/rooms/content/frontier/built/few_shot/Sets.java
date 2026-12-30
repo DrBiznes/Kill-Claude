@@ -29,8 +29,8 @@ public final class Sets {
     /** The stage, inside: from behind the proscenium to the far wall, the width of the hall, floor to ceiling. */
     public static final int X0 = 37, X1 = Gallery.X1 - 1, Z0 = Gallery.Z0 + 1, Z1 = Gallery.Z1 - 1, TOP = F + Gallery.HIGH - 1;
 
-    /** The back bar: its wall, the shelf the bottles stand on, and the bar that mugs slide along. */
-    public static final int BAR_WALL = 48, SHELF = 47, BAR = 41;
+    /** The back bar: its wall, the shelf the bottles stand on, and the bar that cans slide along. */
+    public static final int BAR_WALL = 44, SHELF = 43, BAR = 39;
     /** The rail line: the trestle the train crosses, and the rocks somebody hides behind. */
     public static final int TRESTLE = 52, ROCKS = 42;
     public static final int[] ROCK_Z = {80, 85, 90, 95};
@@ -182,18 +182,20 @@ public final class Sets {
         s.box(SHELF, F + 8, Z0 + 1, SHELF, F + 8, Z1 - 1, Blocks.STRIPPED_SPRUCE_WOOD);
         s.box(SHELF, F + 9, Z0 + 1, SHELF, F + 9, Z1 - 1, Sculpt.stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, true));
         for (int z = Z0 + 2; z < Z1 - 1; z++) if (z != 82 && z != 94 && z % 3 != 0) s.set(SHELF, F + 1, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
-        // Over the crown, a longhorn's skull: horns out and up, two holes for eyes.
-        for (int k = 1; k <= 5; k++) for (int side : new int[] {-1, 1}) s.set(SHELF, F + 10 + (k > 3 ? 1 : 0), 88 + side * k, log(Blocks.BONE_BLOCK, Direction.Axis.Z));
-        for (int side : new int[] {-1, 1}) s.set(SHELF, F + 11, 88 + side * 6, Blocks.BONE_BLOCK);
-        s.box(SHELF, F + 10, 87, SHELF, F + 11, 89, Blocks.SMOOTH_QUARTZ);
-        s.box(SHELF, F + 8, 88, SHELF, F + 9, 88, Blocks.SMOOTH_QUARTZ);
+        // Over the crown, a longhorn's skull: a long face with two holes for eyes, and horns that go out and then up.
+        s.box(SHELF, F + 9, 87, SHELF, F + 10, 89, Blocks.SMOOTH_QUARTZ);
+        s.set(SHELF, F + 8, 88, Blocks.SMOOTH_QUARTZ);
         for (int z : new int[] {87, 89}) s.set(SHELF, F + 10, z, Blocks.COAL_BLOCK);
+        for (int side : new int[] {-1, 1}) {
+            for (int k = 2; k <= 4; k++) s.set(SHELF, F + 10, 88 + side * k, log(Blocks.BONE_BLOCK, Direction.Axis.Z));
+            for (int k = 4; k <= 5; k++) s.set(SHELF, F + 11, 88 + side * k, log(Blocks.BONE_BLOCK, Direction.Axis.Z));
+        }
         // Posters of somebody wanted, either side.
         for (int z : new int[] {Z0 + 2, Z1 - 3}) {
             s.box(BAR_WALL - 1, F + 9, z, BAR_WALL - 1, F + 11, z + 1, Blocks.STRIPPED_BIRCH_WOOD);
             s.set(BAR_WALL - 1, F + 10, z + (z > 88 ? 0 : 1), Blocks.BROWN_WOOL);
         }
-        // The bar: panelled, a pale top that the mugs slide on, stools before it.
+        // The bar: panelled, a pale top that the cans slide on, stools before it.
         for (int z = Z0 + 2; z <= Z1 - 2; z++) {
             s.set(BAR, F + 1, z, z % 4 == 0 ? log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Y) : log(Blocks.STRIPPED_MANGROVE_LOG, Direction.Axis.Y));
             s.set(BAR, F + 2, z, Sculpt.slab(Blocks.OAK_SLAB, false));
@@ -207,15 +209,15 @@ public final class Sets {
         for (int k = 0; k < 2; k++) s.set(X0, F + 1, Z0 + 1 + k, Sculpt.slab(k == 1 ? Blocks.BLACKSTONE_SLAB : Blocks.QUARTZ_SLAB, false));
         s.set(X0 + 1, F + 3, Z0 + 1, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, true));
         for (int z = Z1 - 3; z <= Z1 - 1; z++) {
-            s.set(X0 + 2, F + 1, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
-            if (z > Z1 - 3) s.set(X0 + 2, F + 2, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+            s.set(X0 + 1, F + 1, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+            if (z > Z1 - 3) s.set(X0 + 1, F + 2, z, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         }
         // Two wheels of lamps.
         for (int z : new int[] {80, 96}) {
-            s.set(44, TOP - 1, z, Blocks.CHAIN);
-            s.box(43, F + 10, z, 45, F + 10, z, Blocks.DARK_OAK_FENCE);
-            s.box(44, F + 10, z - 1, 44, F + 10, z + 1, Blocks.DARK_OAK_FENCE);
-            for (int[] tip : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) s.set(44 + tip[0], F + 9, z + tip[1], Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+            s.set(42, TOP - 1, z, Blocks.CHAIN);
+            s.box(41, F + 10, z, 43, F + 10, z, Blocks.DARK_OAK_FENCE);
+            s.box(42, F + 10, z - 1, 42, F + 10, z + 1, Blocks.DARK_OAK_FENCE);
+            for (int[] tip : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) s.set(42 + tip[0], F + 9, z + tip[1], Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
         }
     }
 
@@ -332,7 +334,7 @@ public final class Sets {
 
     private static final int[] HILLS = {3, 4, 5, 6, 6, 5, 4, 3, 3, 3, 4, 5, 7, 8, 7, 6, 4, 3, 4, 5, 5, 4, 3};
     /** Stars on the far wall: {z, above the floor}. */
-    private static final int[][] STARS = {{78, 10}, {80, 8}, {82, 11}, {85, 9}, {86, 11}, {88, 10}, {91, 9}, {93, 11}, {95, 8}, {96, 11}, {98, 10}, {79, 6}, {90, 7}, {97, 7}};
+    private static final int[][] STARS = {{78, 10}, {80, 8}, {82, 11}, {85, 9}, {86, 11}, {88, 10}, {91, 9}, {93, 11}, {95, 8}, {96, 11}, {98, 10}, {79, 6}, {90, 7}, {97, 7}, {81, 6}, {84, 8}, {87, 8}, {92, 7}, {94, 9}, {99, 8}, {77, 9}};
 
     private static void camp(Sculpt s) {
         for (int x = X0; x <= X1; x++) for (int z = Z0; z <= Z1; z++) {
@@ -344,11 +346,6 @@ public final class Sets {
         sky(s, Blocks.BLUE_CONCRETE, Blocks.BLUE_CONCRETE, F + 4);
         // Stars: the tips of end rods, which are small as stars are.
         for (int[] star : STARS) s.set(X1 - 1, F + star[1], star[0], rod(Direction.WEST));
-        for (int x = X0 + 3; x < X1 - 1; x += 3) {
-            s.set(x, F + 7 + Math.floorMod(x * 5, 4), Z0 + 1, rod(Direction.SOUTH));
-            s.set(x, F + 7 + Math.floorMod(x * 3, 4), Z1 - 1, rod(Direction.NORTH));
-            s.set(x, TOP - 1, Z0 + 3 + Math.floorMod(x * 7, 17), rod(Direction.DOWN));
-        }
         // A thick sickle of a moon, warm and bright.
         for (int[] cell : new int[][] {{11, 82}, {11, 83}, {10, 81}, {10, 82}, {9, 80}, {9, 81}, {8, 80}, {8, 81}, {7, 81}, {7, 82}, {6, 82}, {6, 83}}) {
             s.set(X1 - 1, F + cell[0], cell[1], Blocks.OCHRE_FROGLIGHT);
