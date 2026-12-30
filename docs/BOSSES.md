@@ -36,7 +36,7 @@ hell sections". How it is done is **Claude's call:**
 - **It stops and its shots are gone the moment the boss is down.** Whoever opened it gets to hit it.
 - **Six patterns, each with a way through that is seen, not guessed:** a spiral that turns back halfway, two spirals against each other, rings by turns fast and slow with every third one blue along the floor, a wall with one gate that goes round,
   petals, and fans at every player that come by turns with and without a shot in the middle. Orange and blue mean what they always mean.
-- **A boss has three or four of them** (the table in `Barrage`). Round 1 knows the first, round 2 the first two, round 3 all. From round 2 every other one is two at once, always fans with something else, never two that both pin you down.
+- **A boss has three or four of them** (the table in `Barrage`). Round 1 knows the first, round 2 the first two, round 3 all. From round 2 every other one is two at once, always fans with something else, never two that both pin you down. The Mail Hook has only fans: on its narrow roof a ring with one gate has no way through.
 - **Rests between them:** 9 s, 7 s, 5 s by round. A fifth shorter and one step thicker in the run's third layer and later (`BossEntity.setDepth`). The Skipper rests 0.6 of that, final bosses 0.8, The Express 0.75.
 - **3 damage a shot.** Up to 90 shots a player in the air, against 40 anywhere else (COMBAT_AND_ITEMS §1 rule 4).
 - **Layer 4's bosses** get kits of their own when they are built: a line each in the table, and `pace` below 0.6.
@@ -89,6 +89,7 @@ last as long as it deserves?
 | **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
 | **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
+| **The Heist** (The Frontier) | **The Mail Hook** ([its page](layers/frontier/README.md), §5e), a crane arm on a mail van | Hookshot, things that go past | Its claw holds one thing: a mail sack, thrown at it or left where it reaches | It keeps its claw shut between grabs, then there are no more posts and it throws its own mail |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,

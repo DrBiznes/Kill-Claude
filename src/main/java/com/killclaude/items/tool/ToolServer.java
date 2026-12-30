@@ -137,6 +137,7 @@ public final class ToolServer {
     public static void clear() {
         OWNED.clear();
         HookEntity.clearAll();
+        HookshotItem.clearCargo();
         HookLoose.clear();
     }
 }

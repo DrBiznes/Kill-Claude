@@ -47,6 +47,8 @@ public final class FrontierClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(FrontierModule.HORSE.get(), HorseRenderer::new);
             event.registerEntityRenderer(FrontierModule.FUSE_STICK.get(), StickRenderer::new);
+            event.registerEntityRenderer(FrontierModule.MAIL_SACK.get(), SackRenderer::new);
+            event.registerEntityRenderer(FrontierModule.PASSER.get(), PasserRenderer::new);
             event.registerEntityRenderer(FrontierModule.TIN.get(), context -> new TinRenderer(context, false));
             event.registerEntityRenderer(FrontierModule.TIN_MACHINE.get(), context -> new TinRenderer(context, true));
         });

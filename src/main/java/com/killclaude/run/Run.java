@@ -101,6 +101,8 @@ public final class Run {
     static final String WON = FINALE + "won";
     /** Before a branch: from its way in, not at its boss. */
     static final String BRANCH = "branch/";
+    /** After a branch: one of its arrivals, or with its boss the round that starts with. */
+    private static final String PART = "@";
     /** Before an arrival of the main area: a run that starts there. With "+1" after it the first wool is placed as soon as they have looked round. */
     static final String PLACE = "place/";
     private static final int PLACE_WAITS = 100;
@@ -851,6 +853,12 @@ public final class Run {
         return true;
     }
 
+    /** The branch that practice asks for, without the place in it. */
+    static String branchOf(String wanted) {
+        String wing = wanted.startsWith(BRANCH) ? wanted.substring(BRANCH.length()) : wanted;
+        return wing.contains(PART) ? wing.substring(0, wing.indexOf(PART)) : wing;
+    }
+
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
         if (wing.equals(WON)) {
@@ -878,13 +886,16 @@ public final class Run {
             return;
         }
         boolean whole = wing.startsWith(BRANCH);
-        if (whole) wing = wing.substring(BRANCH.length());
+        // A place inside a branch, or one round of its boss.
+        String part = wing.contains(PART) ? wing.substring(wing.indexOf(PART) + 1) : "";
+        wing = branchOf(wing);
         LiveSite site = sites.getOrDefault(wing, hub);
         // The buildings share the hub, so each has a spot of its own there.
-        Site.Arrival at = site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
+        Site.Arrival at = whole && !part.isEmpty() ? site.site.arrivals.get(part) : site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
         if (at == null) return;
         progress.wingsEntered = true;
-        if (!whole) {
+        if (!whole && !part.isEmpty()) site.memory().put("practise_round", Integer.parseInt(part));
+        if (!whole || !part.isEmpty()) {
             site.memory().put("practise", wing);
             Site.Loan loan = site.site.tools.get(wing);
             if (loan != null) site.facts().mark("progress", loan.fact());
@@ -896,7 +907,7 @@ public final class Run {
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
-        if (whole) for (ServerPlayer player : audience()) announce(player, Wings.get(wing));
+        if (whole && part.isEmpty()) for (ServerPlayer player : audience()) announce(player, Wings.get(wing));
     }
 
     /** The way down to the last fight, and then nobody is there. */

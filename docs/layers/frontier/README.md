@@ -157,7 +157,7 @@ As built, with the numbers and what was checked: [GAMES_AND_FINALE.md](GAMES_AND
 
 ## 5. The branches
 
-Two on the map and three behind doors, and james chose what all five are: the two games, two simple fights and one puzzle. A run opens three, at least one of them on the map.
+Two on the map and three behind doors, and james chose what all five are: the two games, a simple fight, a puzzle and a fight with the Hookshot. A run opens three, at least one of them on the map.
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
@@ -165,7 +165,7 @@ Two on the map and three behind doors, and james chose what all five are: the tw
 | **The Derby** (james) | The ranch | A game with a clock | **A horse race you have to win,** three heats against a rider who cheats |
 | **Last Call** (james) | Door, the saloon | A simple fight | **A bar-room brawl:** everything in the room can be thrown |
 | **Short Fuse** (james) | Door, the mine | The puzzle | **You choose when it goes off,** by how long you cut the fuse |
-| **The Heist** (james) | Door, the baggage car | A simple fight | **A fight along a train,** car by car. In here it moves |
+| **The Heist** (james) | Door, the baggage car | A fight with the Hookshot | **A train that moves,** and you hook what goes past it. This layer's Hookshot branch |
 
 - **The three behind doors follow the frame:** ROOMS §2b and §4a for the order of rooms, PLAYING_TOGETHER for doors and gathering, about five minutes, supplies before the boss, no chests, no items.
 - **No first room explains** (NEW_WORLD §3).
@@ -297,32 +297,44 @@ The mine in the foot of the Rim, and **the world's puzzle branch** (james). **Th
 
 ### 5e. The Heist
 
-Through the baggage car's door, and inside is the same train on the day it ran: longer, and going fast through a canyon. **A simple fight** (james): you work forward, car by car, to the mail van behind the engine. **No tool,** and nothing to learn but where to stand.
+Through the baggage car's door, and inside is the same train on the day it ran: longer, and going fast through a canyon. You work forward, car by car, to the mail van behind the engine. **The layer's Hookshot branch** (james, after the 0.2.3 playtest: "add the hookshot [...] so it becomes a hookshot combat branch"). It lends the Hookshot at a stand by the way in. No other branch here lends it, so a run never opens two.
 
-**What is new: the world goes past and it can hit you.** On a roof, a signal gantry comes every 20 seconds (1.5 s, a white bar across the roof; duck or drop between cars; 4). In a tunnel the roof is no place to be. On a bend everything loose slides to the outside, and so does a jumping player.
+**What is new: the Hookshot takes what goes past the train.** Mail sacks hang on posts with a yellow lamp. A hooked sack flies to you and floats in front of you, where everybody sees it. Either button throws it, and a ring shows where it will land. **A line holds one thing,** and so does the boss's claw: that is the branch in one sentence.
 
 | Room | What it asks |
 |---|---|
-| 1. The passenger cars | The inside is full of Tokens and the roof has the gantries. You change between them at each coupling, and neither is safe for long |
-| 2. The flat cars | Crates that slide on the bends, and Pings that keep pace beside the train. A crate that slides off takes whoever is behind it |
-| 3. The dining car | A long room with the tables laid, a Legacy at the far end, and Kites at the windows on both sides |
+| The way in | Take the Hookshot, hook the sack on the high rack, throw it into the hopper in the floor. That opens the door. Nothing here can hurt you |
+| 1. The passenger cars | A fight inside and on the roofs. A bell, and a red **signal arm** comes down the line over one half of the roof, then over the other: stand on the free half, duck, or jump high over it (4). Sacks on racks inside can be thrown at enemies (14) |
+| 2. The mail run | The puzzle, below. No fight |
+| 3. The dining car | A long room with the tables laid, a Legacy at the far end, and Kites at the windows on both sides. More sacks to throw |
 | 4. The Mail Hook | |
 
+**The mail run.** A flat car, half a car and a ledge, with two gaps too wide to jump. A **mail scale** lies in the flat car's floor, and it works the signal:
+
+- **Empty: yellow.** Posts with sacks go by, one every 3 seconds.
+- **Weighed down: green.** Bridges go by with a hook over the middle of the line, one every 2.5 seconds. Hook one that comes, and it takes you over the gap. Hold on too long and it takes you back.
+
+A sack has to get into the hopper on the ledge. So a weight stays behind on the scale, and the other sack is thrown over each gap ahead of whoever swings after it: two sacks, two throws, two swings. A sack, a crate or a player weighs enough, so a party can leave somebody on the scale, until that one wants to come too. When somebody steps off, the green lamps go out and the hooks hold nobody. The sack in the hopper opens the door and lays planks over both gaps for everybody.
+
+- **It can't be lost:** the weight can be hooked out of the scale again, also from the half car, the hooks go both ways, and more mail always comes. A fall costs 3 and puts you back.
+
 **The Mail Hook.** The arm on the mail van that snatched bags from posts as the train went by. The bolted-on part is a gray claw, and now it snatches whatever is on the roof.
-**Its unique thing: it grabs what is nearest and hangs it out over the side, and it can only hold one thing.** Give it a mail sack instead: three hang on posts that the train passes, in reach from the roof's edge. With its claw full it is open for 7 seconds.
+**Its unique thing: it can only hold one thing.** Its claw comes down in a white circle, a full second after the circle shows. Whoever still stands there hangs out over the side for 2 seconds (3). Is a sack in the circle, lying there or in somebody's hands, it takes that, and with its claw full it is open for 7 seconds.
 
-| Round | What is new |
-|---|---|
-| 1 | A post every 10 s |
-| 2 | Posts on both sides, and gantries between them |
-| 3 | A tunnel: the posts are inside it, lit only by the sparks |
+| Round | What is new | How it gets its sack |
+|---|---|---|
+| 1 | Posts go by on one side, one every 4.5 s | It snatches any sack thrown at it, or one in the circle |
+| 2 | Posts on both sides. Its claw stays shut between grabs. It starts with a signal arm, which sweeps the half of the roof somebody stands on: go to the other half | A sack thrown at a shut claw comes back. Leave it in the circle, or throw it while it reaches |
+| 3 | A tunnel, and no posts. It throws its own mail: a sack in its claw and a white circle where it lands (3) | The sack that missed you lies there for you. Or hook it out of the claw before it is thrown |
 
-- **A player it holds** is put back on the roof after 3 s, for 3.
-- **Nobody is left behind:** fall off and you are on the last car again, for a heart and a half.
+- **Nothing asks you to read:** every attack shows on the floor and comes as a thing you see, the tunnel is lit, and there is no Darkness. The old gantry was a line of floor with nothing coming, which only ducking avoided (james: "he just attacks forward and idk how to dodge that one").
+- **Its bullets are only fans,** aimed at somebody: one step aside. A ring with one gate had no way through on a roof seven wide.
+- **Nobody is left behind:** fall off and you are on the last car again.
+- **Built as entities, not Sable bodies:** the sacks and what stands beside the line, so that both sides see them in the same place at 16 blocks a second. The crates are Sable, and on a bend they slide to the outside. No player is ever pushed.
 
 ### 5f. Later, not in the first order
 
-- **Roundup: the Hookshot as a lasso** (ROOMS §2c). Rope a post and swing, rope a steer and be pulled. A brief of its own.
+- **Roundup: the Hookshot as a lasso** (ROOMS §2c). The Heist now has what goes past and what is thrown. Left for this one is the living end of the line: rope a steer and be pulled, or lead it. It would be a second Hookshot branch here, so a run may then open only one of the two.
 - **Tall spot: The Clock Tower Job.** Up the inside of a bank's clock, on its wheels.
 - **Draw.** A street where nobody may fire before the bell. *High Noon* is taken by The Sandbox.
 

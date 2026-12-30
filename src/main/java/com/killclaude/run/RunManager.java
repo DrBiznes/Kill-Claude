@@ -492,7 +492,7 @@ public final class RunManager {
             // The hub says which slots there are; now the wings behind them are known.
             Site main = sites.get(p.choices.map());
             if (p.choices.dealt().isEmpty()) p.choices = p.choices.deal(p.choices.world().deal(main.slots, p.choices.seed()));
-            String wanted = p.boss == null || p.boss.startsWith(Run.FINALE) || p.boss.startsWith(Run.PLACE) ? null : p.boss.startsWith(Run.BRANCH) ? p.boss.substring(Run.BRANCH.length()) : p.boss;
+            String wanted = p.boss == null || p.boss.startsWith(Run.FINALE) || p.boss.startsWith(Run.PLACE) ? null : Run.branchOf(p.boss);
             if (wanted != null && !p.choices.dealt().containsValue(wanted)) {
                 // In place of another, and behind its own door where it has one.
                 Map<String, String> dealt = new LinkedHashMap<>(p.choices.dealt());

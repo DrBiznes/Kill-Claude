@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The Hookshot (COMBAT §2.7). Hold RMB: fire, reel in and hang on. Let go, or jump, to fly off. A press
  * that has caught nothing yet stays live: it fires as soon as something to hold comes under the crosshair.
+ * What it brought and still holds ({@link HookCargo}) is thrown by the next press of either button.
  */
 public final class HookshotItem extends ActionItem {
     /** Blocks a hook bites into. The block itself is {@code killclaude:grapple_anchor}. */
@@ -25,6 +26,7 @@ public final class HookshotItem extends ActionItem {
 
     /** Players whose current press has had its catch. The next one needs a new press. */
     private final Set<UUID> spent = new HashSet<>();
+    private static final java.util.Map<UUID, HookCargo> CARGO = new java.util.HashMap<>();
 
     public HookshotItem(Properties properties) {
         super(properties);
@@ -42,6 +44,12 @@ public final class HookshotItem extends ActionItem {
 
     @Override
     public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
+        HookCargo cargo = CARGO.get(player.getUUID());
+        if (cargo != null) {
+            this.spent.add(player.getUUID());
+            cargo.toss(player);
+            return;
+        }
         if (!secondary) return;
         this.spent.remove(player.getUUID());
         // A hook on its way back is no reason to wait: that is how you go from anchor to anchor.
@@ -72,8 +80,23 @@ public final class HookshotItem extends ActionItem {
 
     @Override
     public void deselected(ServerPlayer player) {
+        HookCargo cargo = CARGO.get(player.getUUID());
+        if (cargo != null) cargo.setDown(player);
         HookEntity.letGo(player);
         this.spent.remove(player.getUUID());
+    }
+
+    /** From now on this player's line holds that, until {@link #unload}. */
+    public static void load(ServerPlayer player, HookCargo cargo) {
+        CARGO.put(player.getUUID(), cargo);
+    }
+
+    public static void unload(ServerPlayer player, HookCargo cargo) {
+        CARGO.remove(player.getUUID(), cargo);
+    }
+
+    static void clearCargo() {
+        CARGO.clear();
     }
 
     /** The hook took hold of something. */
