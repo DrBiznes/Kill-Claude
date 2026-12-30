@@ -41,6 +41,11 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The threads of the big round (chats in one Claude project), what each owned, who merged | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
 | The brief of each thread in that round. Still the fullest description of each job | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
+| **Future plans.** The permanent layer 4, and the run's other ending, which unlocks a modifier. james has read it and his changes are in it; the world may change after playtests, the structure and the other ending are meant to stay (ROADMAP §3, point 6) | [layers/new_world/](layers/new_world/README.md) |
+| **Future plans.** A world for layer 3 that goes out with layer 4, and an idea kept for later | [layers/latent_space/](layers/latent_space/README.md), [layers/benchmark/](layers/benchmark/README.md) |
+| The Frontier's design, a world that is built | [layers/frontier/](layers/frontier/README.md), with LAND.md and GAMES_AND_FINALE.md beside it |
+| What a world's theme has to give it | [STORY.md](STORY.md) §4, *Theme first* |
+| **Future plans.** Worlds that are only a start: a pirate sea, science fiction with the speeder | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | Which items a run can give, how the rest are unlocked, the collection | [UNLOCKS.md](UNLOCKS.md) |

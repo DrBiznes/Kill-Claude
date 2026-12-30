@@ -225,9 +225,33 @@ still playing in.
 
 ## 4. The worlds
 
+### Theme first
+
+**Decided** (james, 2026-12-28): worlds should have "more of a focus on theming like our new western layer or storybook layer or the Mario galaxy layer."
+
+**A world is a genre you can say in two words:** a western, a bedtime storybook, small planets in space, a pirate sea. Claude took the request literally, and what he built is his idea of that genre, got from films and books and a little wrong. The theme is chosen first, and it then answers every other question about the world:
+
+| The theme gives | In The Frontier, a western | In The Fine Print, a storybook |
+|---|---|---|
+| **The land** | A cowboy town under a canyon wall and stone arches | An open pop-up book on a desk |
+| **Getting around** (ROOM_KIT §4f) | A horse | Its own page |
+| **The thing that stands out** | The same horse, and a great arch with a train standing through it | Its own page |
+| **What its branches are:** the genre's set pieces, as games | A horse race, a shooting gallery, a bar-room brawl, a train heist, a mine with dynamite | A dragon you fight inside, and the rest on its page |
+| **Its locals and their shop** | Tumbleweeds in hats | Its own page |
+| **Its bosses** | The town's own machines: a locomotive, a player piano | Its own page |
+| **One fond nod** to something the players love in that genre | A gang at a campfire who are always one job from Tahiti | |
+
+**A test for a new world:** say the theme to somebody and ask what they expect to do there. If the world doesn't let them do the first three things they name, it isn't that theme yet.
+
+**A nod is fond, small and ours:** our own characters and lines, nothing copied, no name or face taken (GAME_DESIGN §2.9 in spirit).
+
+**Themes we have,** and the worlds that carry them: a first-day garden (The Terraces), a beach and its sandcastle (The Sandbox), a snowed-in harbor town (Cold Storage), sunken treasure (The Cache), a storybook (The Fine Print), small planets (Latent Space), a western (The Frontier), and Minecraft itself (New World). **Themes james has named for later:** a pirate sea with a ship for the party ([The High Seas](layers/high_seas/README.md)), and science fiction with the speeder ([The Outpost](layers/outpost/README.md)).
+
+**The worlds in the pool that are still only a row** (The Workshop, The Cookie Jar, The Server Farm, The Gallery) each get this table before anything else is designed for them.
+
 ### Rules for all of them
 
-1. **One request, one sentence, taken literally.** If a detail doesn't answer the request, cut it.
+1. **One request, one sentence, taken literally,** and the request names the theme. If a detail doesn't answer the request, cut it.
 2. **One silhouette** you could recognise from its outline alone.
 3. **No two worlds share** a ground block, a sky and time of day, a "water", or a terrain shape.
 4. **Three main blocks, one accent, one plant, one light.** Everything else is seasoning.
@@ -238,7 +262,7 @@ still playing in.
 
 ### The pool
 
-Nine worlds. Layer 1 is designed below; the others are starting points. **Layer 2 is The Sandbox, and layer 3 is Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
+Thirteen worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is one world that is always the same. The plan for it is [New World](layers/new_world/README.md), and that plan may change after playtests (ROADMAP §3, point 6). **Layer 2 is The Sandbox, and layer 3 is Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|
@@ -251,6 +275,10 @@ Nine worlds. Layer 1 is designed below; the others are starting points. **Layer 
 | **The Fine Print** | *"my bedtime story, but real"* | An open pop-up book on a desk, early evening by lamplight. Built: [layers/fine_print](layers/fine_print/README.md) | Smooth sandstone, birch, brown terracotta | Ink | A leaf of the land you can turn |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
+| **Latent Space** | None. His own note: *"ideas. sort later."* | Small round worlds on the arms of an orrery, each with its own pull, in a violet sky with no time of day. Designed, a future plan: [layers/latent_space](layers/latent_space/README.md). For layer 3, with the layer 4 update | End stone, purpur, obsidian | Air | The orrery's dial, which turns the worlds |
+| **The Frontier** | *"cowboy town. somewhere with a view"* | A sheer wall of rock with a canyon cut into it, stone arches and fins, one street of false fronts, the hour before sundown, with dust storms. Built, for layer 2: [layers/frontier](layers/frontier/README.md) | Red sand, banded terracotta, spruce | Dust | A horse for each player |
+| **The High Seas** | *"pirates. real ones. with a ship"* | Five small islands in a warm shallow sea, noon with tall clouds. A start: [layers/high_seas](layers/high_seas/README.md). **Proposed** | Sand, dark oak, mossy cobblestone | The sea, bright and open (The Cache has the dark one: open) | A sloop the whole party sails |
+| **The Outpost** | *"space adventure. the kind with the bikes"* | A forest of tower-high trees on a moon, a ringed planet in the sky, just after rain. A start: [layers/outpost](layers/outpost/README.md). **Proposed** | Podzol, dark oak, moss | Glowing bog water | A walking machine as tall as the trees |
 
 ## 5. Layer 1: Onboarding
 
