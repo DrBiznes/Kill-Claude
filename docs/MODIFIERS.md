@@ -68,7 +68,7 @@ Checked with the thread that balanced the prices (2026-12-28, arithmetic, not pl
 
 **To watch in a playtest**
 1. One fast player can empty the three starter chests by the combat shrine before the others have a Token. Is that fun, or does the party need a moment to agree first?
-2. The first chest each player pays for promises a good weapon. Somebody who never gets a chest never gets that promise, and has only the shop and the box.
+2. The first weapon chest each player pays for promises a good weapon. Somebody who never gets a chest never gets that promise, and has only the shop and the box.
 3. Does a party of four find enough to stay alive on a later layer?
 
 ## 4. In code

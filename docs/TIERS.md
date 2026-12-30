@@ -88,16 +88,16 @@ You use them up, or everybody gets them. Their names are white and they are draw
 | | Passive | 36 | 50 | 12.5 | 1.5 | 2 |
 | **3** | Weapon | 0 | 0 | 82 | 18 | 33 |
 | | Passive | 0 | 64 | 30 | 6 | 8 |
-| **First chest of a run** | Weapon | 0 | 0 | 95 | 5 | 15 |
+| **First weapon chest of a run** | Weapon | 0 | 0 | 95 | 5 | 15 |
 
 **These are the odds of layer 3. Earlier layers give fewer Rares and far fewer Legendaries: §3b.**
 
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
-  one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor, on every layer.
+  one two Rare or better passives. **Weapons are only in weapon chests since 2026-12-30** ([CHESTS.md](CHESTS.md) §2); what this page says of a small, large or golden chest's weapon is how it was. What the roll had below the floor comes up at the floor, on every layer.
 - **More of what you began with** (james, same day: "not guarenteed but more significantly more often"; after b6: a weapon of another sort "should be the exception"). Three in four weapons are of your starting set's sort outright (`LootTuning.KIT_WEAPON`), if their tier has one you don't carry; the rest
   roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, wands 34% to 82% with the wand.
   **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
-  Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
+  Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop has other things for each player, but rolls them for nobody in particular.
 - **Three Commons pull a sort the same way** (james, b6: "like the default chance that's applied when picking a kit but you can stack it with items to really just go for melee or magic or guns").
   **Close Reading** for melee, **Bullet Points** for guns, **Spell Check** for wands (not books). One makes 25% of your weapons its sort outright (`LootTuning.PULL`), more add less (§5), never past 90%.
   **The items roll first, and the starting set takes its three quarters of what they leave.** So an item of your own sort adds little (75% outright, 81% with one, 85% with two, never past 97.5%),
@@ -113,11 +113,10 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
-- **Healing** from a chest is an Update for your Hotfix (4 in 10) or three Patches (6 in 10), and always Patches once it is version 5 (COMBAT §2.9).
+- **Healing** from a small chest is an Update for your Hotfix, one chest in four, and a passive once it is version 5 (COMBAT §2.9). Patches are in supply chests, not in the chests for Tokens ([CHESTS.md](CHESTS.md) §2).
 
-**Fewer weapons once you have some.** At a steady 45% a small chest, someone who opens every chest of layer 1 would find 8 weapons (simulated). COMBAT §2.8 aims for 3 a layer, and a second
-layer would run dry. So from 4 carried weapons on, a small chest rolls one 15% of the time instead of 45%, and a large chest gives a
-second passive half the time. That comes to about 6. Weapon chests and golden chests always give one.
+**Weapons a layer.** A weapon chest gives two, and a layer has one or two of them; with the shop's one, the big chest and the last boss that is 5 to 7 on offer, for COMBAT §2.8's aim of 3 taken.
+Until 2026-12-30 small, large and golden chests held weapons too, less often from 4 carried weapons on.
 
 ## 3a. Luck
 
@@ -191,9 +190,9 @@ Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **
 | Source | Grade | The promise |
 |---|---|---|
 | Small chest | 1 | Something useful, mostly Common |
-| Weapon chest | 2 | A weapon, whatever you carry, never a Common one |
+| Weapon chest | 2 | Two weapons, whatever you carry, never a Common one |
 | Large chest | 2 | Nothing Common |
-| **Golden chest** | 3 | **A Rare or Legendary weapon and passive, and nothing Common** |
+| **Golden chest** | 3 | **Two Rare or Legendary passives, and nothing Common** |
 | Big chest | 3 | One of three to choose: a movement item, or a Rare or Legendary weapon or passive |
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |

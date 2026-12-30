@@ -13,6 +13,7 @@
     "JumpKeyAccess",
     "MenuSwapMixin",
     "OpenModifierMenuMixin",
+    "OnlyForMixin",
     "PassingMixin",
     "SableSectionsAccess",
     "SameBuildMixin",

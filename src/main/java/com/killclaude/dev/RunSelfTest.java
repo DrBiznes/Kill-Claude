@@ -1304,13 +1304,16 @@ public final class RunSelfTest {
                 run.hub().use(p, at);
                 swap(p);
                 run.hub().use(p, at);
-                check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : offer.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
+                // The shop's own stands hold something else for each player.
+                var theirs = run.hub().loot().mine(p, offer);
+                check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : theirs.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + theirs.stack());
             }));
             waitTicks(60);
             if (refused) return;
             for (ServerPlayer p : on(RunSelfTest::party)) {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
-                BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
+                ItemStack theirs = on(() -> run.hub().loot().mine(p, offer).stack());
+                BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(theirs)) || p.getInventory().contains(i -> i.is(theirs.getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
                 check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + " at " + on(() -> p.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))) + " from it, and lies at "
                         + on(() -> run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(i -> i.getItem() + " " + i.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))).toList()));

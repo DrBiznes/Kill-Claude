@@ -33,10 +33,11 @@ final class ItemLoot {
         LootRolls.register(new Entry("move/tail_call", Kind.MOVE, 1, 3, 1, EnumSet.of(Source.BIG_CHEST), (player, random) -> new ItemStack(ItemModule.item(Passive.TAIL_CALL)),
                 false, null, player -> player.getInventory().countItem(ItemModule.item(Passive.TAIL_CALL)) == 0, java.util.Set.of()));
 
-        // Chests can make the Hotfix better for good. Enemies, supply crates and deliveries only fill it up.
+        // Chests can make the Hotfix better for good. Enemies, supply crates and deliveries only fill it up, and the chests
+        // for Tokens hold no Patches (james, 2026-12-30): those are a branch's supplies. The medical chest asks for them as a crate does.
         EnumSet<Source> chests = EnumSet.of(Source.HIDDEN_CHEST, Source.BIG_CHEST, Source.SMALL_CHEST, Source.LARGE_CHEST, Source.GOLDEN_CHEST);
         healing("item/update", 4, chests, () -> new ItemStack(ItemModule.UPDATE.get()), player -> Hotfix.version(player) < ItemTuning.HOTFIX_VERSIONS);
-        healing("item/patches", 6, chests, () -> new ItemStack(ItemModule.PATCH.get(), 3), player -> true);
+        healing("item/patches", 6, EnumSet.of(Source.HIDDEN_CHEST, Source.BIG_CHEST), () -> new ItemStack(ItemModule.PATCH.get(), 3), player -> true);
         healing("item/patch", 1, EnumSet.complementOf(chests), () -> new ItemStack(ItemModule.PATCH.get(), 2), player -> true);
 
         // Exploring finds pieces; only the exam, which stands in for the Guardian, gives a whole container.
