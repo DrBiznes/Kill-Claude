@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.frontier;
 
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.frontier.built.derby.Course;
+import com.killclaude.rooms.content.frontier.built.derby.Hoops;
 import com.killclaude.rooms.content.frontier.built.derby.Derby;
 import com.killclaude.rooms.content.frontier.built.derby.Ranch;
 import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
@@ -55,6 +56,60 @@ public final class FrontierGameTests {
             // Two in the infield each lap. The two across the track go up with the heat (Course.TRACK_FENCES).
             int want = heat == 2 ? 4 : 0;
             if (fences != want) wrong.add("heat " + heat + " has " + fences + " fences on its line, not " + want);
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /**
+     * Every hoop stands across the line where it is. In the last heat one stands in the ranch's gate each time through, and a rider
+     * near the gate sees no ring of the other pass: none of the way home while going out, none of the first time round while
+     * coming home.
+     */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void hoopsPointTheWayAtTheGate(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        for (int heat = 1; heat <= 3; heat++) {
+            Course course = Course.heat(heat);
+            List<Hoops.Hoop> hoops = Hoops.plan(course);
+            for (Hoops.Hoop hoop : hoops) {
+                double[] before = course.at(hoop.along() - 1.5), after = course.at(hoop.along() + 1.5);
+                double len = Math.hypot(after[0] - before[0], after[1] - before[1]);
+                double turned = Math.toDegrees(Math.acos(Math.min(1, (hoop.hx() * (after[0] - before[0]) + hoop.hz() * (after[1] - before[1])) / len)));
+                // Out in the country a hoop may stand at a corner of the line, as it always has. Round the gate none does.
+                if (turned > (hoop.comes() ? 12 : 45)) wrong.add("heat " + heat + ": the hoop " + Math.round(hoop.along()) + " along is turned " + Math.round(turned) + " degrees from the line");
+            }
+            if (heat < 3) {
+                if (course.crossing() != null || hoops.stream().anyMatch(Hoops.Hoop::comes)) wrong.add("heat " + heat + " has hoops that come and go");
+                continue;
+            }
+            double[] gate = course.crossing();
+            double out = gate[2], back = gate[3];
+            for (double pass : new double[] {out, back}) {
+                if (hoops.stream().noneMatch(hoop -> Math.abs(hoop.along() - pass) < 0.01 && Math.hypot(hoop.middle().x - gate[0], hoop.middle().z - gate[1]) < 1 && Math.abs(hoop.hx()) > 0.99)) {
+                    wrong.add("no hoop stands across the gate " + Math.round(pass) + " along");
+                }
+            }
+            for (double s = 0; s <= course.length(); s += 0.5) {
+                double rider = s;
+                double[] at = course.at(s);
+                Hoops.Hoop next = hoops.stream().filter(hoop -> hoop.along() > rider).findFirst().orElse(null);
+                if (next != null && !next.standsFor(rider) && wrong.size() < 12) wrong.add("the next hoop is down for a rider " + rider + " along");
+                boolean goingOut = s > out - 60 && s < out + 25, comingHome = s > back - 25 && s < back + 30;
+                if (!goingOut && !comingHome) continue;
+                for (Hoops.Hoop hoop : hoops) {
+                    boolean stands = hoops.stream().anyMatch(same -> same.ring() == hoop.ring() && same.standsFor(rider));
+                    if (!stands || Math.hypot(hoop.middle().x - at[0], hoop.middle().z - at[1]) > 45) continue;
+                    boolean ofThisPass = hoops.stream().anyMatch(same -> same.ring() == hoop.ring() && Math.abs(same.along() - rider) < 150);
+                    if (!ofThisPass && wrong.size() < 12) {
+                        wrong.add("a rider " + rider + " along sees the hoop that is " + Math.round(hoop.along()) + " along, at " + Math.round(hoop.middle().x) + ", " + Math.round(hoop.middle().z));
+                    }
+                }
+            }
+            for (Hoops.Hoop hoop : hoops) {
+                KillClaude.LOGGER.info("[frontier] heat 3 hoop {} along at {}, {} facing {}, {}{}", Math.round(hoop.along()), Math.round(hoop.middle().x), Math.round(hoop.middle().z),
+                        Math.round(hoop.hx() * 100) / 100.0, Math.round(hoop.hz() * 100) / 100.0, hoop.comes() ? " (stands while somebody comes up to it)" : "");
+            }
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();

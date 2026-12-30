@@ -402,6 +402,7 @@ public final class Derby {
             }
             if (clock % 4 == 0) player.displayClientMessage(hud(rider), true);
         }
+        Hoops.stand(level, RIDERS.values().stream().filter(rider -> rider.home < 0).mapToDouble(rider -> rider.along).toArray());
         if (clock % 10 == 0) board(level);
         boolean beaten = RIDERS.values().stream().anyMatch(rider -> rider.home >= 0 && (rivalHome < 0 || rider.home <= rivalHome));
         // Over when everybody is home, or a while after he is, or when somebody beat him and he is home too.

@@ -214,15 +214,15 @@ public final class FrontierRun {
         site.portals.add(new Site.Portal("gate_" + ShortFuse.ID, box(x - 2, f, -127, x + 2, f + 2, -124), true, "wing:" + ShortFuse.ID));
     }
 
-    /** The Heist is through the baggage car's side door, up three steps from the yard. */
+    /** The Heist is through the baggage car's side door, up two steps from the yard. */
     private static void baggage(Site site, Sculpt s) {
-        int y = Frontier.YARD, x1 = Town.carEast(3), x0 = x1 - Town.CAR + 1;
-        for (int k = 0; k < 3; k++) s.box(x0 + 3, y + 1, 3 + k, x0 + 6, y + 3 - k, 3 + k, Blocks.SPRUCE_PLANKS);
-        s.clear(x0 + 3, y + 4, 3, x0 + 6, y + 7, 7);
-        way(site, Heist.ID, new Vec3(x0 + 5, y + 1, 8.5), 0, new Vec3(x0 + 5, y + 9.5, 3.5));
-        s.clear(x0 + 3, y + 4, 2, x0 + 6, y + 6, 2);
-        site.door("gate_" + Heist.ID, x0 + 3, y + 4, 2, x0 + 6, y + 6, 2, Blocks.OAK_PLANKS.defaultBlockState(), true);
-        site.portals.add(new Site.Portal("gate_" + Heist.ID, box(x0 + 2, y + 4, -1, x1 - 2, y + 6, 1), true, "wing:" + Heist.ID));
+        int yard = Frontier.YARD, deck = Town.DECK, x1 = Town.carEast(3), x0 = x1 - Town.CAR + 1;
+        for (int y = yard + 1; y <= deck; y++) s.box(x0 + 3, y, 3, x0 + 6, y, 3 + deck - y, Blocks.SPRUCE_PLANKS);
+        s.clear(x0 + 3, deck + 1, 3, x0 + 6, deck + 4, 7);
+        way(site, Heist.ID, new Vec3(x0 + 5, yard + 1, 8.5), 0, new Vec3(x0 + 5, deck + 6.5, 3.5));
+        s.clear(x0 + 3, deck + 1, 2, x0 + 6, deck + 3, 2);
+        site.door("gate_" + Heist.ID, x0 + 3, deck + 1, 2, x0 + 6, deck + 3, 2, Blocks.OAK_PLANKS.defaultBlockState(), true);
+        site.portals.add(new Site.Portal("gate_" + Heist.ID, box(x0 + 2, deck + 1, -1, x1 - 2, deck + 3, 1), true, "wing:" + Heist.ID));
     }
 
     // ---- The wools won on the land ----------------------------------------------------------------

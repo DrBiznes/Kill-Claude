@@ -111,7 +111,7 @@ It is a place people go to in order to win something: from the stage stop you ca
 
 ### The train, which stands still
 
-**Decided** (james): it is built and it doesn't move. A locomotive and eleven cars stand on the line into the station, with the middle of the train under the Eye. Claude laid the track before he had worked out where it should go, and the train has been about to leave ever since.
+**Decided** (james): it is built and it doesn't move. A locomotive and eleven cars stand on the line into the station, with the middle of the train under the Eye. Claude laid the track before he had worked out where it should go, and the train has been about to leave ever since. **It rests on the ground** (james, 2026-12-30): its wheels stand on the sleepers, and the line has rails only where no train is.
 
 - **It is a street that is a train:** you can walk its roofs from end to end. The caboose is a second shop window (the same shop, the same prices). A flat car carries two chest spots. The baggage car is a branch's door (§5e).
 - **The line is a place too.** West of the Eye it turns north into a tunnel in the Rim, runs behind the cliff past windows cut in the rock, and comes out over the Long Hall on **the trestle,** 40 up. All of it can be walked, and the trestle is the view of the layer.

@@ -90,6 +90,9 @@ final class FrontierRobot {
     private static boolean ride(int heat) {
         check(on(() -> me().getVehicle() instanceof FrontierHorse), "heat " + heat + ": not on a horse at the line");
         double was = 99;
+        // The last heat goes out of the ranch's gate and comes home through it: a picture each time, and which hoops stand then.
+        double[] gate = on(() -> Derby.course().crossing());
+        int gates = 0;
         for (int now = 0; on(() -> Derby.phase() == Derby.Phase.COUNT || Derby.phase() == Derby.Phase.RUN); now += 2) {
             if (now > 20 * 260) throw new RunSelfTest.Failed("heat " + heat + " never ended");
             double before = was;
@@ -115,6 +118,14 @@ final class FrontierRobot {
                 return nearest;
             });
             if (now == 200) quick("derby_heat_" + heat);
+            if (gate != null && gates < 2 && on(() -> Derby.along(me())) > gate[2 + gates] - 16) {
+                boolean out = gates++ == 0;
+                java.util.List<Long> stand = on(com.killclaude.rooms.content.frontier.built.derby.Hoops::standing);
+                log("  derby heat 3, {} the gate: the hoops that stand are {} along", out ? "going out of" : "coming home to", stand);
+                check(stand.contains(Math.round(gate[out ? 2 : 3])), "no hoop stands in the gate");
+                check(stand.stream().noneMatch(along -> out ? along > gate[3] : along < gate[2] - 1), "a hoop of the other pass stands at the gate: " + stand);
+                quick(out ? "derby_gate_out" : "derby_gate_home");
+            }
             waitTicks(2);
         }
         PlaygroundSelfTest.holdForward = false;

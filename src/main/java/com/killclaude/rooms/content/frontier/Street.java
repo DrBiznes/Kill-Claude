@@ -320,18 +320,28 @@ final class Street {
         s.box(9, F + 1, 166, 9, F + 3, 166, Blocks.LIGHT_GRAY_CONCRETE);
         s.box(9, F + 3, 165, 9, F + 4, 167, Blocks.LIGHT_GRAY_CONCRETE);
         s.wallSign(8, F + 4, 166, Direction.WEST, "killclaude.sign.frontier.welcom", 3);
+        // The ground rises a block on either side of the stage stop, so each stands on what is there, not on the street's level.
         for (int i = 0; i < 5; i++) {
-            int x = 12 + i * 3, z = 170;
-            s.set(x, F, z, Blocks.RED_SAND);
-            s.box(x, F + 1, z, x, F + 3, z, Blocks.CACTUS);
+            int x = 12 + i * 3, z = 170, g = ground(s, x, z);
+            s.set(x, g, z, Blocks.RED_SAND);
+            s.box(x, g + 1, z, x, g + 3, z, Blocks.CACTUS);
         }
         int[] tall = {1, 2, 3, 2};
         for (int i = 0; i < 4; i++) {
-            int x = -14 - i * 3, z = 170;
-            s.set(x, F, z, Blocks.RED_SAND);
-            s.box(x, F + 1, z, x, F + tall[i], z, Blocks.CACTUS);
+            int x = -14 - i * 3, z = 170, g = ground(s, x, z);
+            s.set(x, g, z, Blocks.RED_SAND);
+            s.box(x, g + 1, z, x, g + tall[i], z, Blocks.CACTUS);
         }
-        s.sign(-12, F + 1, 172, Direction.SOUTH, "killclaude.sign.frontier.cactus", 3);
+        int post = ground(s, -12, 172);
+        s.set(-12, post, 172, Blocks.RED_SAND);
+        s.sign(-12, post + 1, 172, Direction.SOUTH, "killclaude.sign.frontier.cactus", 3);
+    }
+
+    /** The top of the land here and right beside it, whatever the street's level is: nothing planted on it has earth against its side. */
+    private static int ground(Sculpt s, int x, int z) {
+        int top = F;
+        for (int[] by : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) top = Math.max(top, s.top(x + by[0], z + by[1], F + 4, F - 3));
+        return top;
     }
 
     /**
