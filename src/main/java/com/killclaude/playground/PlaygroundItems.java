@@ -10,6 +10,7 @@ import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.RunItems;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.items.Tokens;
 import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
@@ -118,6 +119,10 @@ public final class PlaygroundItems {
                     say(player, Component.translatable("killclaude.playground.items.full"));
                     return 1;
                 }))
+                .then(button("swap", player -> {
+                    offerSwap(player);
+                    return 1;
+                }))
                 .then(button("reset", player -> {
                     RunItems.reset(player);
                     Inventory inv = player.getInventory();
@@ -129,6 +134,19 @@ public final class PlaygroundItems {
                     say(player, Component.translatable("killclaude.playground.items.reset"));
                     return 1;
                 }));
+    }
+
+    /** What the Swap screen button offers, one after the other: numbers up, hearts, a proc alone, one that looks at the rest, a weapon. */
+    private static int swapTurn;
+
+    /** A full pack and hotbar, and the swap window for one more. */
+    private static void offerSwap(ServerPlayer player) {
+        List<ItemStack> offers = List.of(new ItemStack(ItemModule.item(Passive.LOW_LATENCY), 3), new ItemStack(ItemModule.item(Passive.HEADROOM)),
+                new ItemStack(ItemModule.item(Passive.WEBHOOK)), new ItemStack(ItemModule.item(Passive.SWAP_SPACE)), GunKit.gun(GunTuning.MUSKET));
+        ItemStack offered = offers.get(Math.floorMod(swapTurn++, offers.size()));
+        player.getInventory().clearContent();
+        fill(player, offered.getItem() instanceof PassiveItem item ? item.passive() : Passive.WEBHOOK);
+        Swaps.offer(player, offered, 0, () -> true, old -> player.getInventory().add(offered.copy()));
     }
 
     /** The pack full of items, all but this one and two or three copies of some, and the hotbar full of weapons. */

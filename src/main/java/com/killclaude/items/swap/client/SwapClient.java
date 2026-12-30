@@ -7,7 +7,9 @@ import com.killclaude.items.PackRules;
 import com.killclaude.items.swap.SwapChoicePayload;
 import com.killclaude.items.swap.SwapGroundPayload;
 import com.killclaude.items.swap.SwapPayload;
+import com.killclaude.items.swap.SwapStatsPayload;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.playground.menu.client.MenuClient;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -36,8 +38,16 @@ public final class SwapClient {
     /** The item on the ground we look at, if the pack has no room for it. */
     private static @Nullable ItemEntity pointed;
 
+    /** The last numbers the server sent: the window takes them if they are about its offer. */
+    private static @Nullable SwapStatsPayload stats;
+
+    static @Nullable SwapStatsPayload stats() {
+        return stats;
+    }
+
     public static void init(IEventBus modBus) {
         SwapPayload.onReceive = SwapClient::hear;
+        SwapStatsPayload.onReceive = payload -> stats = payload;
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("swap_line"), SwapClient::line));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> pointed = look());
         // Before the weapons, as for chests.
@@ -49,7 +59,7 @@ public final class SwapClient {
         Minecraft mc = Minecraft.getInstance();
         if (payload.id() == SwapPayload.CLOSE) {
             if (mc.screen instanceof SwapScreen) mc.setScreen(null);
-        } else if (mc.screen == null || mc.screen instanceof SwapScreen) {
+        } else if (mc.screen == null || mc.screen instanceof SwapScreen || MenuClient.isMenu(mc.screen)) {
             mc.setScreen(new SwapScreen(payload));
         } else {
             // They are in the middle of something else.

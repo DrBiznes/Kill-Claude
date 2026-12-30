@@ -9,6 +9,7 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemServer;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
+import com.killclaude.items.StatPreview;
 import com.killclaude.items.Tokens;
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
@@ -19,11 +20,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -41,7 +39,6 @@ public final class HudFeed {
 
     private static final int INTERVAL = 5, BUILDS_INTERVAL = 20;
     private static final int MAX_GEAR = 5;
-    private static final ResourceLocation RELOAD = ResourceLocation.fromNamespaceAndPath("irons_artifice", "reload_speed_multiplier");
 
     private record Reported(HudPayload.Fight fight, int tick) {}
 
@@ -115,10 +112,7 @@ public final class HudFeed {
 
     private static HudPayload.Stats stats(ServerPlayer player) {
         StatSheet sheet = Combat.api().stats(player);
-        // Iron's Arms starts this one from the gun, so on the player only the modifiers say anything.
-        float reload = 1 + BuiltInRegistries.ATTRIBUTE.getHolder(RELOAD).map(player::getAttribute)
-                .map(a -> (float) a.getModifiers().stream().mapToDouble(AttributeModifier::amount).sum()).orElse(0f);
-        return new HudPayload.Stats((float) sheet.get(Stat.DAMAGE), (float) sheet.get(Stat.ATTACK_SPEED), (float) Luck.chance(sheet.get(Stat.CRIT_CHANCE), sheet.get(Stat.LUCK)), reload,
+        return new HudPayload.Stats((float) sheet.get(Stat.DAMAGE), (float) sheet.get(Stat.ATTACK_SPEED), (float) Luck.chance(sheet.get(Stat.CRIT_CHANCE), sheet.get(Stat.LUCK)), StatPreview.reload(player),
                 (float) sheet.get(Stat.DAMAGE_REDUCTION), (float) sheet.get(Stat.MOVE_SPEED));
     }
 

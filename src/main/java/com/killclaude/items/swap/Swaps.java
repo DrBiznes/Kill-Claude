@@ -6,6 +6,7 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.items.RefillItem;
+import com.killclaude.items.StatPreview;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.stats.StatsRecorder;
 import java.util.HashMap;
@@ -52,12 +53,15 @@ public final class Swaps {
     }
 
     private static final Map<UUID, Offer> OFFERS = new HashMap<>();
+    /** What they were last told their numbers would be. */
+    private static final Map<UUID, SwapStatsPayload> STATS = new HashMap<>();
     private static int lastId;
 
     public static void init(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
             var registrar = event.registrar("1");
             registrar.playToClient(SwapPayload.TYPE, SwapPayload.CODEC, (payload, ctx) -> SwapPayload.onReceive.accept(payload));
+            registrar.playToClient(SwapStatsPayload.TYPE, SwapStatsPayload.CODEC, (payload, ctx) -> SwapStatsPayload.onReceive.accept(payload));
             registrar.playToServer(SwapChoicePayload.TYPE, SwapChoicePayload.CODEC, (payload, ctx) -> {
                 if (ctx.player() instanceof ServerPlayer player) choose(player, payload.id(), payload.slot(), payload.item());
             });
@@ -70,10 +74,24 @@ public final class Swaps {
         });
         gameBus.addListener((ServerTickEvent.Post event) -> {
             if (OFFERS.isEmpty() || event.getServer().getTickCount() % LOOK != 0) return;
-            for (Offer offer : List.copyOf(OFFERS.values())) if (!offer.stands()) close(offer.player);
+            for (Offer offer : List.copyOf(OFFERS.values())) {
+                if (!offer.stands()) {
+                    close(offer.player);
+                    continue;
+                }
+                // The fight goes on round the window, and with it what their numbers are.
+                SwapStatsPayload stats = stats(offer);
+                if (!stats.equals(STATS.put(offer.player.getUUID(), stats))) KcNetwork.sendToPlayer(offer.player, stats);
+            }
         });
-        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> OFFERS.remove(event.getEntity().getUUID()));
-        gameBus.addListener((ServerStoppedEvent event) -> OFFERS.clear());
+        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            OFFERS.remove(event.getEntity().getUUID());
+            STATS.remove(event.getEntity().getUUID());
+        });
+        gameBus.addListener((ServerStoppedEvent event) -> {
+            OFFERS.clear();
+            STATS.clear();
+        });
     }
 
     // ---- What may go ----------------------------------------------------------------------------
@@ -132,6 +150,20 @@ public final class Swaps {
 
     private static void tell(Offer offer) {
         KcNetwork.sendToPlayer(offer.player, new SwapPayload(offer.id, offer.stack, offer.price));
+        SwapStatsPayload stats = stats(offer);
+        STATS.put(offer.player.getUUID(), stats);
+        KcNetwork.sendToPlayer(offer.player, stats);
+    }
+
+    /** What their numbers would be after each swap they can make. */
+    private static SwapStatsPayload stats(Offer offer) {
+        ServerPlayer player = offer.player;
+        StatPreview preview = new StatPreview(player);
+        Map<Integer, StatPreview.Numbers> after = new HashMap<>();
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (replaces(player, offer.stack, slot)) after.put(slot, preview.after(slot, offer.stack, offer.price));
+        }
+        return new SwapStatsPayload(offer.id, preview.now(), after);
     }
 
     /** The offer this player is thinking about, or 0. */

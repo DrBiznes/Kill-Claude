@@ -226,25 +226,23 @@ public enum Passive {
         StatSheet sheet = Combat.api().stats(player);
         double n = strength(count);
         switch (this) {
-            case HEADROOM -> stat(sheet, Stat.MAX_HEALTH, Op.ADD, n * ItemTuning.HEADROOM_HP, n);
+            case HEADROOM, LUCKY_SEED, CHERRY_PICK, CRITICAL_PATH, HIGH_CONFIDENCE, CHECKSUM_RING -> numbers(sheet, n);
             case LOW_LATENCY -> {
-                stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.LOW_LATENCY_SPEED, n);
+                numbers(sheet, n);
                 gun(player, "fire_rate", n * ItemTuning.LOW_LATENCY_SPEED);
             }
-            case SHORTCUT -> legs(player, sheet, n * ItemTuning.SHORTCUT_SPEED);
+            case SHORTCUT -> {
+                numbers(sheet, n);
+                legs(player, n * ItemTuning.SHORTCUT_SPEED);
+            }
             case TURBO_BUTTON -> {
-                stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.TURBO_SPEED, n);
+                numbers(sheet, n);
                 gun(player, "fire_rate", n * ItemTuning.TURBO_SPEED);
-                legs(player, sheet, n * ItemTuning.TURBO_SPEED);
+                legs(player, n * ItemTuning.TURBO_SPEED);
             }
             case LAZY_LOADING -> gun(player, "reload_speed_multiplier", n * ItemTuning.LAZY_LOADING_SPEED);
             // Luck helps here too, but ammo never gets freer than the item's own limit.
             case RETRY -> gun(player, "ammo_consume_chance", -Math.min(stacking.limit() * ItemTuning.RETRY_CHANCE, Luck.chance(n * ItemTuning.RETRY_CHANCE, Luck.of(player))));
-            case LUCKY_SEED -> stat(sheet, Stat.LUCK, Op.ADD, n * ItemTuning.SEED_LUCK, n);
-            case CHERRY_PICK -> stat(sheet, Stat.LUCK, Op.ADD, n * ItemTuning.CHERRY_LUCK, n);
-            case CRITICAL_PATH -> stat(sheet, Stat.CRIT_MULTIPLIER, Op.ADD, n * ItemTuning.CRITICAL_DAMAGE, n);
-            case HIGH_CONFIDENCE -> stat(sheet, Stat.CRIT_CHANCE, Op.ADD, n * ItemTuning.CONFIDENCE_CRIT, n);
-            case CHECKSUM_RING -> stat(sheet, Stat.DAMAGE_REDUCTION, Op.ADD, n * ItemTuning.CHECKSUM_REDUCTION, n);
             // Applied and removed as the player leaves and touches the ground.
             case AIR_GAP -> sheet.removeModifiers(source);
             case HOT_RELOAD -> {
@@ -266,6 +264,31 @@ public enum Passive {
             case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, SWAP_SPACE -> Specials.apply(player, this, n);
             default -> {}
         }
+    }
+
+    /** The numbers on the sheet that carrying it alone changes. {@link #apply} puts them on the player's, {@link StatPreview} on a copy. */
+    private void numbers(StatSheet sheet, double n) {
+        switch (this) {
+            case HEADROOM -> stat(sheet, Stat.MAX_HEALTH, Op.ADD, n * ItemTuning.HEADROOM_HP, n);
+            case LOW_LATENCY -> stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.LOW_LATENCY_SPEED, n);
+            case SHORTCUT -> stat(sheet, Stat.MOVE_SPEED, Op.ADD, n * ItemTuning.SHORTCUT_SPEED, n);
+            case TURBO_BUTTON -> {
+                stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.TURBO_SPEED, n);
+                stat(sheet, Stat.MOVE_SPEED, Op.ADD, n * ItemTuning.TURBO_SPEED, n);
+            }
+            case LUCKY_SEED -> stat(sheet, Stat.LUCK, Op.ADD, n * ItemTuning.SEED_LUCK, n);
+            case CHERRY_PICK -> stat(sheet, Stat.LUCK, Op.ADD, n * ItemTuning.CHERRY_LUCK, n);
+            case CRITICAL_PATH -> stat(sheet, Stat.CRIT_MULTIPLIER, Op.ADD, n * ItemTuning.CRITICAL_DAMAGE, n);
+            case HIGH_CONFIDENCE -> stat(sheet, Stat.CRIT_CHANCE, Op.ADD, n * ItemTuning.CONFIDENCE_CRIT, n);
+            case CHECKSUM_RING -> stat(sheet, Stat.DAMAGE_REDUCTION, Op.ADD, n * ItemTuning.CHECKSUM_REDUCTION, n);
+            default -> {}
+        }
+    }
+
+    /** What {@code count} copies would leave on this sheet. What only holds in some moment stays as it is while a copy is left. */
+    void preview(StatSheet sheet, int count) {
+        if (count <= 0) sheet.removeModifiers(source);
+        else numbers(sheet, strength(count));
     }
 
     void setAirborne(ServerPlayer player, int count) {
@@ -306,12 +329,10 @@ public enum Passive {
     }
 
     /**
-     * Movement speed, as a share of what they have. The sheet has it for the inventory's numbers; what moves the player is
-     * vanilla's attribute, which their own client reads. Sprinting multiplies what this leaves.
+     * Movement speed, as a share of what they have. The sheet has it for the inventory's numbers ({@link #numbers}); what moves
+     * the player is vanilla's attribute, which their own client reads. Sprinting multiplies what this leaves.
      */
-    private void legs(ServerPlayer player, StatSheet sheet, double amount) {
-        if (amount > 0) sheet.setModifier(source, Stat.MOVE_SPEED, Op.ADD, amount);
-        else sheet.removeModifiers(source);
+    private void legs(ServerPlayer player, double amount) {
         AttributeInstance instance = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (instance == null) return;
         if (amount > 0) instance.addOrUpdateTransientModifier(new AttributeModifier(source, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
