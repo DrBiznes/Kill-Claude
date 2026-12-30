@@ -229,7 +229,7 @@ public final class LevelGameTests {
             Set<net.minecraft.core.BlockPos> beds = new HashSet<>();
             int soil = 0;
             for (Site.Socket socket : site.dial.sockets()) {
-                check(problems, socket.cells().size() == 8 && socket.bed().size() > 10, id + ": a socket is missing cells or flowers");
+                check(problems, socket.cells().size() == 8 && socket.bed().size() > 4, id + ": a socket is missing cells or a bed");
                 for (var cell : socket.cells()) {
                     check(problems, site.authored(cell).is(com.killclaude.rooms.block.RoomBlocks.WOOL_SOCKET.get()), id + ": something covers the socket at " + cell.toShortString());
                 }

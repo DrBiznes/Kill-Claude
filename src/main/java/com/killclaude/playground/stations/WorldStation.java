@@ -50,7 +50,8 @@ public class WorldStation extends BasicStation {
                 StationButton.command("loot", "Play it", "with 400 Tokens", "killclaude run trial loot " + map),
                 StationButton.command("moves", "Play it", "with every move", "killclaude run trial moves " + map),
                 StationButton.command("shop", "Play it", "in the shop", "killclaude run trial shop " + map),
-                StationButton.command("locals", "Play it", "at the locals", "killclaude run trial locals " + map)));
+                StationButton.command("locals", "Play it", "at the locals", "killclaude run trial locals " + map),
+                StationButton.command("monument", "Its monument", "with three wools", "killclaude run trial monument " + map)));
         for (FinalBoss boss : layer.finals()) out.add(lastBoss(boss));
         for (String next : Layers.after(layer.id())) {
             // The ending's stages have no name of their own for a sign.

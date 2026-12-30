@@ -655,7 +655,7 @@ public final class Run {
     }
 
     /** Playtest shortcuts, from the playground's Loot run console. */
-    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, LOCALS, MOVES }
+    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, LOCALS, MOVES, MONUMENT }
 
     void trial(Trial trial) {
         if (trial == Trial.MOVES) {
@@ -680,6 +680,8 @@ public final class Run {
             toBell();
         } else if (trial == Trial.WOOL) {
             skipToWool();
+        } else if (trial == Trial.MONUMENT) {
+            toMonument();
         } else if (trial == Trial.SHOP) {
             party().forEach(p -> Tokens.add(p, 100));
             hub.site.clerks.stream().filter(c -> c.trade() == Site.Trade.SHOP).findFirst().ifPresent(clerk -> {
@@ -731,6 +733,22 @@ public final class Run {
     }
 
     /** Everyone to the bell of the last fight, where the level has one. */
+    /** Before the monument with every wool of this map won, to place them by hand. Nothing answers the first one. */
+    private void toMonument() {
+        if (hub.site.monument.size() < 2) return;
+        hub.skip("ambush");
+        ServerPlayer first = party().get(0);
+        for (String wing : dealt.values()) {
+            progress.held.add(wing);
+            handOver(wing, first);
+        }
+        Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.monument.get(1).offset(0, -1, 9)));
+        for (ServerPlayer player : party()) {
+            hub.forgetGround(player, at);
+            teleport(player, at, 180);
+        }
+    }
+
     private void toBell() {
         if (hub.site.examBell == null) return;
         Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.examBell).with(net.minecraft.core.Direction.Axis.Y, hub.site.examTrigger.minY).add(0, 0, 4));

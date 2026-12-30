@@ -123,7 +123,7 @@ public final class FrontierRun {
     // ---- The turntable ----------------------------------------------------------------------------
 
     private static void court(Site site, Sculpt s) {
-        Monument.build(site, s, 0, FEET, 0);
+        Monument.build(site, s, 0, FEET, 0, new com.killclaude.rooms.style.monument.WaterTower());
         for (int x : new int[] {BELL_X - 1, BELL_X + 1}) s.box(x, FEET, BELL_Z, x, FEET + 3, BELL_Z, Blocks.STRIPPED_SPRUCE_LOG);
         BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         for (int x = BELL_X - 1; x <= BELL_X + 1; x++) s.set(x, FEET + 3, BELL_Z, beam);

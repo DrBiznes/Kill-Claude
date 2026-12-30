@@ -311,10 +311,18 @@ public final class Site {
     /**
      * What the monument does besides taking wool, by {@code style/Monument}.
      *
-     * @param marks the twelve hours: a third of them light up with every wool
-     * @param sun   what the sundial turns into with the second wool, in the order it happens
+     * @param marks  the twelve hours: a third of them light up with every wool
+     * @param sun    what the middle of it turns into with the second wool, in the order it happens
+     * @param design which of {@code style/monument} this is
+     * @param lit    an hour that is lit
+     * @param tint   what a socket's bed and band turn into; null for the sundial's flower beds
      */
-    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun) {}
+    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun, String design, BlockState lit, @Nullable Tint tint) {}
+
+    /** What one block of a monument's bed or band becomes in the colour of the wool beside it. */
+    public interface Tint {
+        BlockState of(BlockPos cell, net.minecraft.world.item.DyeColor dye);
+    }
 
     /**
      * A hidden smile, found by looking at it (docs/STORY.md §5a, the motif).
