@@ -46,9 +46,7 @@ final class StudyOfferScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         int x = (width - WIDE) / 2;
         Ui.panel(g, x, top, WIDE, tall, Ui.EDGE);
-        // His face, with the hat layer over it.
-        g.blit(SKIN, x + PAD, top + PAD + 2, FACE, FACE, 8, 8, 8, 8, 64, 64);
-        g.blit(SKIN, x + PAD, top + PAD + 2, FACE, FACE, 40, 8, 8, 8, 64, 64);
+        Ui.claudeFace(g, SKIN, x + PAD, top + PAD + 2, FACE);
         int tx = x + PAD * 2 + FACE;
         g.drawString(font, title, tx, top + PAD, Ui.CLAY_LIGHT);
         for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), tx, top + PAD + 14 + i * 11, Ui.IVORY);

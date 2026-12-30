@@ -183,8 +183,7 @@ public final class RanchBookScreen extends Screen {
     /** His face and one line: about what the mouse is on, or what to do next. */
     private void says(GuiGraphics g, Herd.@Nullable One one) {
         int fx = x + PAD, fy = y + PAD, tx = fx + FACE + 6;
-        g.blit(SKIN, fx, fy, FACE, FACE, 8, 8, 8, 8, 64, 64);
-        g.blit(SKIN, fx, fy, FACE, FACE, 40, 8, 8, 8, 64, 64);
+        Ui.claudeFace(g, SKIN, fx, fy, FACE);
         List<FormattedCharSequence> lines = font.split(about != null ? about : line(one), WIDE - 2 * PAD - FACE - 6);
         int ty = fy + (lines.size() == 1 ? 7 : 2);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, Ui.IVORY, false);
