@@ -146,17 +146,20 @@ round it (`faceFilm`), and one that is only seen from one side stays as it was p
 
 ## 4d. From one layer to the next
 
-**Decided** (james, 2026-12-29: "a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done"). How it looks is Claude's call.
+**Decided** (james, 2026-12-31): the beam copied Risk of Rain 2 too closely. The Keeper shows the next world as a little model, the party comes apart **into cubes** and streams into it, the screen goes black while loading, and they are put together again on the other side. The workshop and the Keeper share one model of each world (HUB §4a). Numbers and staging are **Claude's call**. Being built; until it lands the game still has the beam.
 
-Once the Keeper was asked and the next layer stands, nobody is cut from one place to the other:
+1. **The Keeper is asked twice,** as before. Once the next layer is ready they `unpack` (2 s): a pedestal appears beside them and the next world's model grows on it, 1.5 times its workshop size, with its weather. Nothing hurts the party from the moment the second answer is given until 3 s after they land.
+2. **One after the other they come apart,** 0.2 s apart, top down, into small cubes in the colours of their own skin. The cubes fly in an arc into the model's `intake` point. `LeaveFilm` keeps both the party and the model in view. Everybody sees everybody go, in both views.
+3. **Black closes over your screen** once your last cube is in, shut 0.7 s after the last of the party. Then the server moves the party (`RunManager.cross`).
+4. **On the other side** the black waits until the land is drawn, 1.5 s at most, and opens in 0.9 s with `ArrivalFilm`. Cubes gather and stack feet first, one player after the other. No model or Keeper is needed there. You can walk at once.
+5. **The layer's name** waits for the screen to open, as before (`CameraClient.crossing()`).
 
-1. **Sparks gather** round each of the party for 1.5 s while the camera steps out of you (`LeaveFilm`). Nobody can move, and nothing hurts them from here until 3 s after they land (`Films.crossing`).
-2. **One after the other they go,** 0.2 s apart: drawn thin and tall for a moment, then a flash and a beam upwards, and they are not there any more. Everybody sees everybody go.
-3. **Light closes over your screen** from the moment you are gone, shut 0.7 s after the last of the party. Then the server moves the party (`RunManager.cross`).
-4. **On the other side** the light waits until the land around is drawn, 1.5 s at most, and opens in 0.9 s while `ArrivalFilm` comes back into your eyes. One after the other the party comes down the way it went: beam, flash, thin and tall, there. You can walk at once.
-5. **The layer's name** is sent when the party is moved, as before. It isn't drawn while the light covers the screen, and its time starts when the light opens. Whatever else writes over the whole screen should ask `CameraClient.crossing()` and wait too.
+- **The model is as the player has earned it:** a world never beaten shows `unfinished`, a beaten one `idle`, so two players may see different ones. A world with no model shows the workshop's sheet.
+- **A stuck load** still opens after 8 s, and a change of dimension forgets all of it.
+- **Sounds** are vanilla: small stone clicks as cubes leave and land, rising and falling in pitch.
+- **Later, Proposed:** on layers 2 and 3 one gray cube goes wrong and corrects itself.
 
-The server only says who goes and when (`Films.leave`, which returns the ticks to wait, and `Films.land`; `FilmPayload` `LEAVE` and `LAND`). Everything seen and heard is made on each client in `camera/client/Crossing`: the particles, the sounds, the players not being drawn, the light. A party of one waits 2.2 s before it is moved, a party of four 2.8 s. If the next layer never takes them, the light opens again after 8 s, and a change of dimension forgets all of it.
+**Who owns what, for the build.** The server says who and when (`camera.Films`, `FilmPayload`). The pedestal and model are an entity, `world/miniature/ShownWorld` (`killclaude:shown_world`, synced world id, `Site.RUN_TAG`, not saved), with `public Vec3 intake()`. The cubes, the black and the films are client code in `camera/client`.
 
 ## 5. Options
 

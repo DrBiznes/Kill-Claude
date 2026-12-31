@@ -41,6 +41,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **`main` is the trunk:** every branch starts from it and every pull request goes into it.
 
+**Being built:** the new way between layers (james, 2026-12-31): the Keeper's little world and the cubes ([CAMERA.md](CAMERA.md) §4d), and polished miniatures ([HUB.md](HUB.md) §4a). On `claude/pensive-ptolemy-4nubha`.
+
 **Built, and waiting for a person.** Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
 | What | Where |
