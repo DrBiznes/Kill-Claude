@@ -24,6 +24,8 @@ import org.joml.Vector3f;
  */
 final class SearchQuest implements Quest {
     static final int PAGES = 3, FAST = 2400;
+    /** How near is near enough to read a note, and to pick a page up. */
+    private static final double READS = 2.5, PICKS = 1.3;
     private static final DustParticleOptions PENCIL = new DustParticleOptions(new Vector3f(0.28f, 0.28f, 0.3f), 1.1f);
     private static final String SHOWN = "search_page";
 
@@ -121,8 +123,13 @@ final class SearchQuest implements Quest {
         public void tick(List<ServerPlayer> here) {
             if (closed) return;
             if (ran > 0 || at > 0) ran++;
-            if (++age % 10 != 0) return;
             LiveSite live = context.live();
+            // Walking up to it does as well as a click: with a weapon in hand, a click far from the lost one goes to the weapon.
+            int waiting = at;
+            Vec3 there = live.site.world(Vec3.atBottomCenterOf(mark(waiting)));
+            double near = waiting % 2 == 0 ? READS : PICKS;
+            here.stream().filter(player -> player.position().distanceTo(there) <= near).findFirst().ifPresent(player -> clicked(player, waiting));
+            if (closed || ++age % 10 != 0) return;
             Vec3 here0 = live.site.world(Vec3.atBottomCenterOf(mark(at)));
             live.level.sendParticles(ParticleTypes.END_ROD, here0.x, here0.y + 1.6, here0.z, 3, 0.2, 0.4, 0.2, 0.01);
             // A few pencil dots from each searcher towards what they are looking for, once the note says there is something.

@@ -196,14 +196,17 @@ public final class QuestFinePrintGameTests {
         helper.succeed();
     }
 
-    /** Slow is won too, without the flourish. */
+    /** Slow is won too, without the flourish. Walking up does as well as a click. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 400)
     public static void searchSlowHasNoFlourish(GameTestHelper helper) {
         Stage s = new Stage(helper, SubagentKind.SEARCH);
         LiveSite live = s.live();
         live.use(s.player, live.site.world(s.spot.marks().get(0)));
         for (int i = 0; i < 2500; i++) s.quest.tick(List.of());
-        for (int i = 1; i < 6; i++) check(helper, live.use(s.player, live.site.world(s.spot.marks().get(i))), "a click on mark " + i + " does nothing");
+        for (int i = 1; i < 6 && s.wins == 0; i++) {
+            s.stand(s.feet(i));
+            s.quest.tick(List.of(s.player));
+        }
         check(helper, s.wins == 1 && !s.flourish, s.wins + " wins, flourish " + s.flourish);
         s.end();
         helper.succeed();

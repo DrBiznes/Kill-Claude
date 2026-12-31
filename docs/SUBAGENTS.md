@@ -127,7 +127,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 **Parry** (`ParryQuest`, `rooms/content/fine_print/QuestPlaces`). A card mat and a paper catapult on the sheets east of the inkwell. Standing on the mat is all it takes: the arm creaks and spits black ink for 0.8 s, then a blot flies at where you stand, 7 blocks a second. Any weapon or a bare hand sends it back. A blot that hits you or gets past is a miss: the row starts again and the flourish is gone. Leaving the mat starts the row again without a miss. The blot is black, a stand-in (`InkBlotEntity`) until it has a model.
 
-**Search** (`SearchQuest`). A pencil note is a lectern, a torn page a white scrap with a sheet of paper floating over it. A note says where the next page blew, and pencil dots lead the way to it. Each page leaves the next note beside it: east past the chess board, north-east behind the castle, then north-west. The two minutes of the flourish count from the first note.
+**Search** (`SearchQuest`). A pencil note is a lectern, a torn page a white scrap with a sheet of paper floating over it. A note says where the next page blew, and pencil dots lead the way to it. Walking up to a note reads it and onto a page picks it up; a click does too. Each page leaves the next note beside it: east past the chess board, north-east behind the castle, then north-west. The two minutes of the flourish count from the first note.
 
 
 ## 5. Skins, clothes and errands
