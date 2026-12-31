@@ -100,6 +100,8 @@ public final class PlaygroundSelfTest {
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
             // Frame time with three other players and twelve enemies on screen.
             Map.entry("crowd", CrowdScript::crowd),
+            // The UTILITIES page, and each of the ten used once, with a picture.
+            Map.entry("utilities", UtilityScript::utilities),
             // Items going off on six enemies that stand still: missiles, lightning, blasts, kills, and a hit taken.
             Map.entry("procs", ProcScript::procs),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
@@ -524,6 +526,8 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
+    /** A script wants one picture now, under this name. */
+    public static volatile String shotName;
     /** A picture every second tick, for a clip. */
     public static volatile boolean filming;
 
