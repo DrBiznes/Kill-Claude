@@ -254,6 +254,8 @@ public final class PlaygroundSelfTest {
             Map.entry("play_stage", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.SPARRING_STAGE))),
             Map.entry("play_pool", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.SWIMMING_POOL))),
             Map.entry("play_railway", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.RAILWAY))),
+            // What a person does with them, with real clicks and a gun in hand: fetch, a toss, the seesaw, the swing and the crates.
+            Map.entry("life_hands", LifeHandsScript::hands),
             // What a won branch and boss pay for the ranch, and the book's page about it.
             Map.entry("materials", RanchScript::materials),
             // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
