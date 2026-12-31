@@ -65,7 +65,7 @@ final class RanchToys extends EntityRenderer<Toy> {
             case BALL -> ball(toy, part, pose, buffers, light);
             case SEESAW -> seesaw(toy, part, pose, buffers, light);
             case BARREL -> barrel(toy, part, pose, buffers, light);
-            case HAND, SEAT -> {}
+            case HAND, SEAT, RIDE -> {}
         }
         pose.popPose();
     }

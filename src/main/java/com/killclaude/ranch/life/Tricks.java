@@ -5,6 +5,6 @@ final class Tricks {
     private Tricks() {}
 
     static void init() {
-        Ideas.group("talents", "their abilities, at play");
+        Ideas.group("talents", "their abilities, at play", new Firewood(), new Serves(), new HideAndSeek(), new PondMachine(), new FlowerNap());
     }
 }

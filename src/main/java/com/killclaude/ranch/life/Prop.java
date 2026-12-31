@@ -97,6 +97,11 @@ public final class Prop extends Entity {
         return this;
     }
 
+    /** As what a Subagent turns into or brings, painted like that one: {@code saw}, {@code shield}, {@code vending}, {@code can}, {@code flower}. */
+    public Prop shape(String shape, HomePet like) {
+        return model("subagent_" + shape + "/" + like.skin().id());
+    }
+
     /** Which of its bones {@code load_1} and so on is seen: the crate's apples, its carrots, or nothing in it. */
     public Prop load(int which) {
         entityData.set(LOAD, "load_" + which);

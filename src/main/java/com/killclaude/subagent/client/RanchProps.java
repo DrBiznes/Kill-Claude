@@ -68,7 +68,9 @@ final class RanchProps extends EntityRenderer<Prop> {
 
         private Drawn(String name) {
             this.name = name;
-            model = new RanchModel(name);
+            // What a Subagent turns into or brings has a picture for each skin: subagent_saw/clay.
+            int skin = name.indexOf('/');
+            model = skin < 0 ? new RanchModel(name) : new RanchModel(name.substring(0, skin), "subagent/" + name.substring("subagent_".length()), 0);
         }
     }
 
