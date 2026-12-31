@@ -10,6 +10,10 @@ import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.subagent.quest.Quest;
+import com.killclaude.subagent.quest.QuestContext;
+import com.killclaude.subagent.quest.QuestRun;
+import com.killclaude.subagent.quest.Quests;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -111,6 +115,13 @@ public final class Lost {
     /** From the playground: the next run has one with this task, and begins beside it. */
     private static @Nullable Task ordered;
 
+    /** From the playground: the next run has the quest for this kind, and begins beside it. */
+    private static @Nullable SubagentKind orderedQuest;
+
+    static void orderQuest(@Nullable SubagentKind kind) {
+        orderedQuest = kind;
+    }
+
     static void init(IEventBus bus) {
         RunEvents.listen(Lost::told);
         bus.addListener((ServerTickEvent.Post event) -> {
@@ -120,6 +131,7 @@ public final class Lost {
         bus.addListener((ServerStoppedEvent event) -> {
             now = null;
             ordered = null;
+            orderedQuest = null;
         });
     }
 
@@ -132,8 +144,10 @@ public final class Lost {
             now = null;
             Task task = ordered;
             ordered = null;
-            if (!run.counts() && task == null) return;
-            now = new Here(run, task);
+            SubagentKind quest = orderedQuest;
+            orderedQuest = null;
+            if (!run.counts() && task == null && quest == null) return;
+            now = new Here(run, task, quest);
             run.keep(now);
             if (now.decided) now.put();
             return;
@@ -143,6 +157,7 @@ public final class Lost {
             case RunEvent.FightOver fight when fight.won() && fight.fight().equals(Run.EXAM) -> now.won();
             case RunEvent.FinaleBegan finale -> now.away();
             case RunEvent.Over over -> {
+                now.closeQuest();
                 now.over(over.outcome());
                 now.giveBack();
                 now.away();
@@ -161,6 +176,8 @@ public final class Lost {
     public static boolean isThing(Level level, BlockPos at) {
         if (level.dimension() != KcIds.RUN) return false;
         BlockState state = level.getBlockState(at);
+        if (Quests.ALL.stream().anyMatch(quest -> quest.clicks().contains(state.getBlock()))
+                && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(48), body -> !body.helpedAlready()).isEmpty()) return true;
         boolean round = state.is(Blocks.POTTED_CORNFLOWER) || state.is(Blocks.FLOWER_POT) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.NOTE_BLOCK);
         // Only while it still sits there: one that walks with the party makes nothing of what it passes.
         return round && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(6), body -> !body.helpedAlready()).isEmpty()
@@ -196,7 +213,7 @@ public final class Lost {
 
     // ---- The one of this layer -------------------------------------------------------------------------
 
-    private static final class Here implements SavePart {
+    private static final class Here implements SavePart, QuestContext {
         final Run run;
         private final @Nullable Task wanted;
         private boolean decided;
@@ -218,13 +235,80 @@ public final class Lost {
         private boolean began, settled, atEnd;
         private int waited, leaving, talkAt;
 
-        Here(Run run, @Nullable Task wanted) {
+        /** The quest of this layer, or null if it has one of the old tasks or nothing. */
+        private @Nullable Quest quest;
+        private @Nullable QuestRun played;
+        private @Nullable Site.Quest place;
+        private final @Nullable SubagentKind wantedQuest;
+        private boolean flourish;
+
+        Here(Run run, @Nullable Task wanted, @Nullable SubagentKind wantedQuest) {
             this.run = run;
             this.wanted = wanted;
+            this.wantedQuest = wantedQuest;
         }
 
-        private LiveSite live() {
+        @Override
+        public Run run() {
+            return run;
+        }
+
+        @Override
+        public LiveSite live() {
             return run.hub();
+        }
+
+        @Override
+        public Site.Quest spot() {
+            return java.util.Objects.requireNonNull(place);
+        }
+
+        @Override
+        public @Nullable Vec3 pet() {
+            return body == null ? null : body.position();
+        }
+
+        @Override
+        public void say(Component line) {
+            if (body != null) body.say(line);
+        }
+
+        @Override
+        public void done(ServerPlayer who, boolean flourish) {
+            if (spot == null || helped()) return;
+            this.flourish = flourish;
+            done(who);
+            closeQuest();
+        }
+
+        void closeQuest() {
+            if (played != null) played.close();
+            played = null;
+        }
+
+        /** Takes the quest of this world if one is built. There is always one: whoever earns on purpose needs to find it. */
+        private boolean chooseQuest(Random random) {
+            List<Quest> built = Quests.ALL.stream().filter(one -> one.ready() && one.world().equals(run.world().id())
+                    && (wantedQuest == null || one.kind() == wantedQuest) && live().site.quests.stream().anyMatch(at -> at.id().equals(one.kind().id()))).toList();
+            if (built.isEmpty() || wanted != null) return false;
+            List<ServerPlayer> party = run.party();
+            // What somebody is after, the first in the party first; else what most of them lack.
+            Quest chosen = party.stream().map(player -> SubagentKind.byId(Profiles.get(player, Wanted.PART).kind()))
+                    .flatMap(kind -> built.stream().filter(one -> one.kind() == kind)).findFirst().orElse(null);
+            if (chosen == null) {
+                SubagentKind lacked = missing(party, random, built.stream().map(Quest::kind).toList());
+                chosen = built.stream().filter(one -> one.kind() == lacked).findFirst().orElseThrow();
+            }
+            start(chosen);
+            return true;
+        }
+
+        private void start(Quest chosen) {
+            quest = chosen;
+            kind = chosen.kind();
+            place = live().site.quests.stream().filter(at -> at.id().equals(chosen.kind().id())).findFirst().orElseThrow();
+            spot = new Site.Lost(place.id(), place.home(), place.home());
+            played = chosen.start(this);
         }
 
         boolean helped() {
@@ -238,20 +322,29 @@ public final class Lost {
             // Their profiles say whether one is owed. They come a moment after the player, and nobody waits for one for ever.
             if (party.isEmpty() || !party.stream().allMatch(Profiles::ready) && run.ticks() < 200) return;
             decided = true;
-            List<Site.Lost> spots = live().site.lost;
-            if (spots.isEmpty()) return;
             Random random = new Random(HashCommon.mix(run.seed() ^ 0x105DL));
+            if (chooseQuest(random)) {
+                put();
+                if (wantedQuest != null) beside(party, spot.feet().offset(0, 0, 4), spot.feet());
+                return;
+            }
+            List<Site.Lost> spots = live().site.lost;
+            if (spots.isEmpty() || wantedQuest != null) return;
             boolean here = random.nextInt(party.stream().anyMatch(player -> !Profiles.get(player, Herd.PART).everyKind()) ? ONE_IN_NEW : ONE_IN) == 0 || wanted != null || party.stream().anyMatch(player -> Profiles.get(player, Herd.PART).without() >= Herd.CERTAIN);
             Site.Lost at = spots.get(random.nextInt(spots.size()));
             Task any = Task.of(run.world().id(), random);
             if (!here) return;
             spot = at;
             task = wanted != null ? wanted : any;
-            kind = missing(party, random);
+            kind = missing(party, random, List.of(SubagentKind.values()));
             put();
             if (wanted == null) return;
-            Vec3 start = Vec3.atBottomCenterOf(live().site.world(spot.letterbox()));
-            float yaw = com.killclaude.enemy.KcEnemyEntity.yawOf(spot.feet().getX() - spot.letterbox().getX(), spot.feet().getZ() - spot.letterbox().getZ());
+            beside(party, spot.letterbox(), spot.feet());
+        }
+
+        private void beside(List<ServerPlayer> party, BlockPos at, BlockPos facing) {
+            Vec3 start = Vec3.atBottomCenterOf(live().site.world(at));
+            float yaw = com.killclaude.enemy.KcEnemyEntity.yawOf(facing.getX() - at.getX(), facing.getZ() - at.getZ());
             // Two steps from the letterbox, on the side of the lost one.
             Vec3 from = start.add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(yaw).scale(2));
             for (ServerPlayer player : party) {
@@ -261,10 +354,10 @@ public final class Lost {
         }
 
         /** A kind most of the party lacks, or any if nobody lacks one. */
-        private static SubagentKind missing(List<ServerPlayer> party, Random random) {
+        private static SubagentKind missing(List<ServerPlayer> party, Random random, List<SubagentKind> of) {
             int most = -1;
             List<SubagentKind> out = new java.util.ArrayList<>();
-            for (SubagentKind one : SubagentKind.values()) {
+            for (SubagentKind one : of) {
                 int lack = (int) party.stream().filter(player -> Profiles.get(player, Herd.PART).all().stream().noneMatch(own -> own.isA() == one)).count();
                 if (lack > most) {
                     most = lack;
@@ -278,6 +371,10 @@ public final class Lost {
         /** Its things. They stay when it has gone, and clicking them then does nothing. */
         private void put() {
             if (spot == null) return;
+            if (quest != null) {
+                if (played != null) played.put();
+                return;
+            }
             mow(spot.feet(), 4);
             BlockState thing = task.thing();
             if (thing != null) {
@@ -329,6 +426,9 @@ public final class Lost {
                 follow(here);
                 return;
             }
+            // A quest goes on wherever in the main area its people are, also far from the lost one.
+            if (played != null) played.tick(here);
+            if (helped()) return;
             Vec3 home = live().site.world(Vec3.atBottomCenterOf(spot.feet()));
             double near = here.stream().mapToDouble(player -> player.position().distanceTo(home)).min().orElse(Double.MAX_VALUE);
             if (body == null) {
@@ -351,6 +451,11 @@ public final class Lost {
             }
             if (run.ticks() < talkAt || body.talking() || near > HEARD) return;
             talkAt = run.ticks() + 200;
+            if (quest != null) {
+                if (near < TALKS) body.say(Component.translatable("killclaude.quest." + kind.id() + ".mumble"));
+                else KitFx.sound(body, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1.6f, 1.3f);
+                return;
+            }
             if (near < TALKS) body.say(line("mumble." + task.id(), 1 + body.getRandom().nextInt(3)));
             // Heard before it is seen.
             else KitFx.sound(body, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1.6f, 1.3f);
@@ -414,6 +519,11 @@ public final class Lost {
             if (leaving > 0 || atEnd) return;
             if (helped()) {
                 lend(player);
+                return;
+            }
+            if (quest != null) {
+                body.say(Component.translatable("killclaude.quest." + kind.id() + ".ask"));
+                if (played != null) played.asked(player);
                 return;
             }
             boolean first = !began;
@@ -586,7 +696,7 @@ public final class Lost {
             run.tell(new RunEvent.Helped(player.getUUID(), spot.id()));
             leaving = LEAVES;
             if (body != null) {
-                body.say(Component.translatable("killclaude.lost.done." + task.id()));
+                body.say(Component.translatable(quest != null ? "killclaude.quest." + kind.id() + ".done" : "killclaude.lost.done." + task.id()));
                 body.hearts();
             }
             live().level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.4f);
@@ -608,7 +718,7 @@ public final class Lost {
             atEnd = true;
             if (helped()) {
                 String layer = run.world().id();
-                for (UUID player : everybody()) Herd.find(player, run.seed() ^ player.getLeastSignificantBits(), layer, kind);
+                for (UUID player : everybody()) Herd.find(player, run.seed() ^ player.getLeastSignificantBits(), layer, kind, flourish);
                 run.say(Component.translatable("killclaude.lost.yours"));
                 run.party().stream().filter(player -> !player.isSpectator()).findFirst().ifPresent(player -> {
                     if (body == null || body.isRemoved()) arrive(SubagentEntity.beside(player));
@@ -643,6 +753,8 @@ public final class Lost {
             tag.putString("Spot", spot == null ? "" : spot.id());
             tag.putString("Task", task.id());
             tag.putString("Kind", kind.id());
+            tag.putBoolean("Quest", quest != null);
+            tag.putBoolean("Flourish", flourish);
             if (borrower != null) tag.putUUID("Borrower", borrower);
             return tag;
         }
@@ -658,6 +770,12 @@ public final class Lost {
             SubagentKind saved = SubagentKind.byId(tag.getString("Kind"));
             if (saved != null) kind = saved;
             if (tag.hasUUID("Borrower")) borrower = tag.getUUID("Borrower");
+            flourish = tag.getBoolean("Flourish");
+            if (tag.getBoolean("Quest")) {
+                Quest built = Quests.of(kind);
+                if (built != null && built.ready() && live().site.quests.stream().anyMatch(one -> one.id().equals(kind.id()))) start(built);
+                else spot = null;
+            }
             decided = true;
         }
     }

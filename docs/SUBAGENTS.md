@@ -89,37 +89,41 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **A few short lines**, over the hotbar. They can be hushed.
 - **Animations:** all have `fly`, `ready` and `no`, and each ability has its own (§2b), in `art/scripts/subagents.py`. So does its effect: particles, a sound in `KcSounds`, and its models.
 
-## 4. Finding one
+## 4. Earning one
 
-- It sits in a quiet corner of the main area, mumbling over a task nobody remembers giving it: counting flowers, delivering a letter, waiting because it was told to wait. Helping takes less than a minute and needs no movement item. Then it walks with the party, bundle on its back, until the last boss.
-- **Beat the layer's final boss and it is yours,** even if the run is lost later. It unpacks its bundle at the ranch.
-- Everybody in the party gets one, also who lost the connection. If the run is lost before the final boss, the next one has one for certain.
+**Decided** (james, 2026-12-31): you go after the kind you want, each kind has a quest at its own place in a world, and doing a quest again is how you get more skins. The quests themselves, their places and every rule below are **Claude's call** until played. Several kinds share a world until there are more layers.
 
-**Since 2.0** (**Claude's call**):
+**Everybody starts with a Fork** (`Ranch#handOut`). The other nine are earned:
 
-- **Everybody starts with one.** Whoever owns none gets a Fork in Clay in the first run that counts, as soon as it begins, so that nobody plays without the key (`Ranch#handOut`).
-- **Its kind shows at once,** by the gear it wears while it walks with you. The skin stays in the bundle until the ranch.
-- **You can try it.** Click the helped one and it is yours for the rest of the run, in place of the one you brought, which goes home. One player at a time; click it again to give it back. The wait goes over with you, and a borrowed one writes nothing into a record.
-- **How often:** one layer in two while anybody in the party lacks a kind, then one in three, and never more than three in a row without.
-- **Missing kinds come first.** Everybody in the party gets the kind that was found, each in a skin of their own. Whoever has that kind in that skin already gets another kind.
-- **No super rare ones.** A Legendary skin is announced to all instead.
+| Kind | World and place | Quest | Flourish |
+|---|---|---|---|
+| **Sprout** | The Terraces, up the garden steps | Its flower bed is dry. Open three sluices, and the water finds its way down | All three open within 45 s |
+| **Rocket** | The Sandbox, the dune by the combat shrine | A launcher: shove a heavy block onto the raised end of a seesaw, and it flies | It lands on the marked target |
+| **Black Hole** | The Sandbox, the north dunes | It wants everything in one place: roll six marbles into its pit | No marble leaves the dunes' floor or is reset |
+| **Delivery** | The Frontier, the general store to the gang's camp | A parcel, on horseback, through two marked rock arches, before it goes cold | With a third of the time left |
+| **Sawblade** | The Frontier, the foot of the rock spires | Knock out the wedges under a log pile in the right order, and the logs roll into its cart | No wrong wedge |
+| **Dragon** | Cold Storage, the cocoa hut to the high street | Carry a flame and light the beacons. The wind has it in the open, walls keep it | The flame never goes out |
+| **Storm** | Cold Storage, the whaler | Climb the rigging and raise a rod on each of the three masts | Nobody falls from the rigging |
+| **Parry** | The Fine Print, by the inkwell | A paper catapult flings ink at it. Hit five blots back in a row | Five without one miss at all |
+| **Search** | The Fine Print, both pages | Follow Claude's pencil notes in the margins to three torn pages | Within two minutes |
 
-**Built** (`subagent/Lost`, one for each layer of a run):
+**Rules for every quest**
 
-- **Each world has a task of its own** (`Lost.Task#of`), so the second find is not the first again. All use the corner as it is authored: its feet, five places round it and the letterbox. None is in a branch.
-  - *The Terraces, flowers:* click each of five pots, and it counts along.
-  - *The Sandbox, a sandcastle:* click each of five buckets, and each is one more block on its tower.
-  - *The Frontier, a letter:* it gives you the letter, and its letterbox glitters within sight.
-  - *Cold Storage, five fires:* light all five. The wind has each again after twelve seconds, so they have to burn at once.
-  - *The Cache, a tune:* it sings four notes on five note blocks, and you play them back. A wrong one, and it sings again. Click it to hear it once more.
-  - *Fine Print, waiting:* stay beside it for eight seconds.
-  - A world nobody wrote down there gets flowers, a letter or waiting by seed. A new world should get a task of its own.
-- **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.
-- **Corners are authored:** `site.lost(id, feet, letterbox)`. The run fills one or none and mows the grass round it. A new layer needs three or more, away from fights, paths and the monument. `LevelChecks` tests that everything about them can be reached. A layer without any counts for nobody.
-- **Helped, it comes along** (`Lost.Here#follow`). It keeps within a few blocks of whoever in the main area is nearest and pops to their side from further than 20. It goes into no branch: it is gone while nobody is in the main area and back beside the first who returns. Nothing can hurt it. It can be clicked only while no enemy is near, so that in a fight no crosshair or blade stops at it.
-- **Who decides:** one corner for the whole party. If anybody in it is owed one (`Herd.without`), there is one, otherwise the seed says. A layer that had one nobody helped doesn't count as one without.
-- **At the ranch** a new one carries a bundle, first in line on the meadow. Click it, and it unpacks: only then its name and its skin show, and the album has it.
-- **The director** hears that it was helped (`Happening.HELPED`). With 2.0 he also hears every use (§8a).
+- About 2 to 4 minutes. One player can do it. It needs no movement item, no branch tool and no Subagent.
+- It can't be lost for good: what goes wrong can be tried again at once.
+- **One quest in a layer,** and it is always there: the kind somebody in the party wants (the first in the party goes first), else one most of them lack, else any.
+- **The wanted board** is in the rancher's book: every kind, where it lives and a line of how. Click **Wanted** on one.
+- **Won, it walks with the party** in its bundle, and can be borrowed for the rest of the run by a click.
+- **Beat the layer's last boss and it is yours,** for everybody in the party, each in a skin of their own. A skin you don't have of it yet, so doing it again collects them. The flourish rolls the skin twice and keeps the rarer.
+- A run lost before that boss keeps nothing (open question for james: should a won quest be kept?).
+- It stays in the main area, apart from paths, chests and the monument. A physics thing in it has a reset.
+
+**Built** (`subagent/Lost`, `subagent/quest`): a quest is one class, `<Kind>Quest`, and its place is `site.quest("<kind>", home, marks...)` in its level. What is true of each one is written under "As built". A world whose quests are not built keeps the older corner tasks: five flowers, a sandcastle, a letter, five fires or waiting, found by chance in one layer in two or three. When all nine are built, those go.
+
+- **The director** hears that it was helped (`Happening.HELPED`).
+- **Playground:** board *A LOST ONE*, a button for each quest.
+
+### As built
 
 ## 5. Skins, clothes and errands
 
@@ -213,7 +217,7 @@ Each step is a pull request that works alone and has a button on the playground'
 4. **The ten** (§2, §2b). **Built, awaiting playtest** (0.2.4): one class for each (`ForkSwarm`, `RocketBarrage`, `StormBolt`, `DragonRide`, `BlackHole`, `DeliveryDrop`, `SawbladeThrow`, `ParryGuard`, `SproutBloom`, `SearchPing`), gear, animations and prop models from `art/scripts/subagents.py`. Playground, board SUBAGENTS: a **Call** button for each, **Small fight**, then F. Tests: `SubagentTestsA`, `SubagentTestsB`. **Not covered by a test:** Search finding something, lifting a ghost, picking up a can, a Storm on a boss. **No person has seen any of it.**
    Short of §2b: sounds and particles are Minecraft's own; the room doesn't dim or fill out every beat; the Fork's four each wear the whole headset.
    As built: the Dragon bursts early when stopped dead, also against a plain wall. A Parry also stops further hits in the same window, but not burn ticks. A Black Hole or Sprout with nothing to do costs nothing.
-5. **Finding** (§4). **Built, awaiting playtest** (0.2.4).
+5. **Finding**, the older corner tasks. **Built** (0.2.4), being replaced by the quests of §4.
 6. **The ranch** (§5b, §6, §6a). **Built, awaiting playtest** (0.2.4): the dummy, the book's tabs, the fourth step of the first visit, calls in the record, and the outfits in place of super rare kinds.
 7. **Items for it** (§2a), if james says yes to them.
 8. **The director** (§8a).

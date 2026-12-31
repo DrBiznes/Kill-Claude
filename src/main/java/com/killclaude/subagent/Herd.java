@@ -288,14 +288,28 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
      * @param wanted the kind the lost one wore, or null for any
      */
     public Herd found(long seed, String layer, @Nullable SubagentKind wanted) {
+        return found(seed, layer, wanted, false);
+    }
+
+    /** @param flourish the skin is rolled twice, and the rarer of the two is it */
+    public Herd found(long seed, String layer, @Nullable SubagentKind wanted, boolean flourish) {
         Random random = new Random(HashCommon.mix(seed));
         List<SubagentKind> kinds = Stream.of(SubagentKind.values()).filter(kind -> !left(kind, layer).isEmpty()).toList();
         if (kinds.isEmpty()) return luck(0);
         SubagentKind kind = wanted != null && kinds.contains(wanted) ? wanted : pick(random, kinds);
         List<SubagentSkin> skins = left(kind, layer);
+        SubagentSkin skin = roll(random, skins);
+        if (flourish) {
+            SubagentSkin again = roll(random, skins);
+            if (again.often() < skin.often()) skin = again;
+        }
+        return plus(new One(kind.id(), skin.id(), "", true, "", "", "")).luck(0);
+    }
+
+    private static SubagentSkin roll(Random random, List<SubagentSkin> skins) {
         int at = random.nextInt(skins.stream().mapToInt(SubagentSkin::often).sum()), n = 0;
         while (at >= skins.get(n).often()) at -= skins.get(n++).often();
-        return plus(new One(kind.id(), skins.get(n).id(), "", true, "", "", "")).luck(0);
+        return skins.get(n);
     }
 
     private SubagentKind pick(Random random, List<SubagentKind> kinds) {
@@ -349,7 +363,11 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
 
     /** The layer was won with a lost one helped: each player gets one of their own, of the kind that was helped. */
     static void find(UUID player, long seed, String layer, @Nullable SubagentKind kind) {
-        Profiles.change(player, PART, herd -> herd.found(seed, layer, kind));
+        find(player, seed, layer, kind, false);
+    }
+
+    static void find(UUID player, long seed, String layer, @Nullable SubagentKind kind, boolean flourish) {
+        Profiles.change(player, PART, herd -> herd.found(seed, layer, kind, flourish));
     }
 
     /** This layer had no lost one. */
