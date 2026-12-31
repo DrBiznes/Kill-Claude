@@ -41,6 +41,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Microphone:** first-time setup lets you pick it and shows it hearing you.
 - **Garden Shed:** Memory Leak and Autocomplete are sold one at a time.
 - **(fix)** No muted or voice-off badge while you play alone.
+- **(fix)** The Skater: the key over the pond works at once and says when to turn it.
+- **(fix)** The Snow Globe: the camera shakes with each shake, and the key shows its cooldown.
+- **(fix)** The Snow Globe: the way upstairs opens only after both waves.
 
 ## 0.2.3
 **Saves and starting**

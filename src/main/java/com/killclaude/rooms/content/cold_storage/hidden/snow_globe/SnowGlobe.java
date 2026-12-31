@@ -40,29 +40,21 @@ import net.minecraft.world.phys.Vec3;
  * The Snow Globe, a branch of Cold Storage behind a door: it stands on the table of a shop ({@link CurioShop}), and the party walks in
  * at its foot (docs/layers/cold_storage/README.md §4a).
  *
- * <p>The music box in the foot ({@link MusicBox}), a fight in the garden, the house, and a second fight that begins when a shake brings
- * the shelf down which leads to the attic. From the lookout over the pond the party jumps down to The Skater.
+ * <p>The music box in the foot ({@link MusicBox}), a fight in the garden, the house, and a second fight that a shake begins. Winning it
+ * brings the shelf down which leads to the attic. From the lookout over the pond the party jumps down to The Skater.
  *
- * <p>A 50-block glass ball on a wooden music-box foot. Turning the brass shake key rumbles for 1.5 s,
- * tosses loose enemies 6 blocks up, cycles the snow drifts through three ground plans (lifting players
- * safely onto rising drifts), and knocks The Skater upside down when shaken mid-jump.
+ * <p>A 50-block glass ball on a wooden music-box foot. The brass shake key ({@link ShakeKey}) tosses loose enemies 6 blocks up,
+ * cycles the snow drifts through three ground plans (lifting players safely onto rising drifts), and knocks The Skater upside down
+ * when shaken mid-jump.
  */
 public final class SnowGlobe {
     private SnowGlobe() {}
 
     public static final String ID = "snow_globe";
     public static final BlockPos ORIGIN = new BlockPos(-1024, 112, -1600);
-    private static final int COOLDOWN_TICKS = 400; // 20 s
-    private static final int RUMBLE_TICKS = 30;    // 1.5 s
-
-    private static final class GlobeState {
-        int plan;
-        long readyAt;
-        boolean shaking;
-        SkaterEntity boss;
-    }
-
-    private static final WeakHashMap<LiveSite, GlobeState> STATES = new WeakHashMap<>();
+    /** The middle of the globe and the feet of whoever stands on its floor, level coordinates. */
+    private static final int CX = 0, FLOOR_FEET = 10, CZ = 0;
+    private static final WeakHashMap<LiveSite, ShakeKey> KEYS = new WeakHashMap<>();
 
     public static Site build() {
         Site site = new Site(ID, ORIGIN, 0x610BEL);
@@ -194,7 +186,7 @@ public final class SnowGlobe {
                 .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         site.interacts.add(new Site.Interact("globe_shake_key", new BlockPos(kx, floorFeet + 1, kz),
-                (live, player) -> triggerShake(live, cx, floorFeet, cz)));
+                (live, player) -> key(live).turn(player)));
 
         // 6. The house on the north side: a warm room, an attic, and a lookout over the pond.
         int hx = cx, hz = cz - 14;
@@ -228,9 +220,9 @@ public final class SnowGlobe {
                 ground(cx + 6, floorFeet, cz + 12), ground(cx + 9, floorFeet, cz + 5), ground(cx + 3, floorFeet, cz + 17));
         site.fights.add(new Site.Fight("globe_garden", box(cx - 4, floorFeet, cz - 3, cx + 14, floorFeet + 5, cz + 14),
                 List.of("globe_hatch"), List.of("globe_house"), all, 8, 1, false, null, null));
-        // Whoever brings the shelf down starts it.
+        // A shake with the house visited starts it, and winning it brings the shelf down.
         site.fights.add(new Site.Fight("globe_whiteout", box(-999, floorFeet, -999, -998, floorFeet, -998),
-                List.of("globe_hatch"), List.of("globe_attic"), all, 14, 2, false, null, null)
+                List.of("globe_hatch"), List.of("globe_attic"), all, 14, 2, false, null, SnowGlobe::whiteoutWon)
                 .wave(many(Tag.FODDER, Tag.GROUND)).wave(many(Tag.FODDER, Tag.GROUND), one(Tag.SHOOTER, Tag.GROUND)));
         // It waits until the party stands in the lookout.
         site.fights.add(new Site.Fight("globe_boss",
@@ -242,9 +234,9 @@ public final class SnowGlobe {
                 new Vec3(cx + 0.5, floorFeet, cz + 4.5),
                 (live, boss) -> {
                     SkaterEntity skater = (SkaterEntity) boss;
-                    GlobeState st = state(live);
-                    st.boss = skater;
                     live.openDoor("globe_lookout");
+                    ShakeKey key = key(live);
+                    key.boss(skater);
                     skater.setArena(new SkaterEntity.Arena() {
                         @Override
                         public Vec3 centre() {
@@ -257,8 +249,8 @@ public final class SnowGlobe {
                         }
 
                         @Override
-                        public void readyKey() {
-                            st.readyAt = 0;
+                        public void cue(SkaterEntity.Cue cue) {
+                            key.cue(cue);
                         }
                     });
                 },
@@ -267,7 +259,8 @@ public final class SnowGlobe {
 
         site.arrival("boss", hx + 0.5, floorFeet + 4, hz + 5.5, 0);
         site.hints(ID).step("foot", live -> !live.facts().has(ID, "foot")).step("garden", live -> !live.isCleared("globe_garden"))
-                .step("shelf", live -> !live.facts().has(ID, "shelf")).step("whiteout", live -> !live.isCleared("globe_whiteout"))
+                .step("shelf", live -> !live.isCleared("globe_whiteout") && !live.fighting("globe_whiteout"))
+                .step("whiteout", live -> !live.isCleared("globe_whiteout"))
                 .step("boss", live -> !live.isCleared("globe_boss")).step("wool", live -> true);
     }
 
@@ -287,52 +280,36 @@ public final class SnowGlobe {
         }
     }
 
-    private static GlobeState state(LiveSite live) {
-        return STATES.computeIfAbsent(live, k -> new GlobeState());
+    private static ShakeKey key(LiveSite live) {
+        return KEYS.computeIfAbsent(live, k -> new ShakeKey(live, CX, FLOOR_FEET, CZ));
     }
 
-    private static void triggerShake(LiveSite live, int cx, int floorFeet, int cz) {
-        GlobeState st = state(live);
-        long now = live.level.getGameTime();
-        if (st.shaking || now < st.readyAt) return;
-        st.shaking = true;
-        st.readyAt = now + COOLDOWN_TICKS;
-
-        Vec3 mid = live.site.world(new Vec3(cx + 0.5, floorFeet + 2, cz + 0.5));
-        live.level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.RAVAGER_ROAR, SoundSource.BLOCKS, 1.4f, 0.55f);
-        live.level.sendParticles(ParticleTypes.SNOWFLAKE, mid.x, mid.y, mid.z, 90, 14.0, 2.0, 14.0, 0.08);
-
-        live.after(RUMBLE_TICKS, () -> {
-            st.shaking = false;
-            // 1. Cycle through the 3 snow-drift ground plans.
-            if (st.plan > 0) live.unstage("globe_plan_" + st.plan);
-            st.plan = (st.plan % 3) + 1;
-            live.stage("globe_plan_" + st.plan);
-
-            // 2. Toss non-boss enemies 6 blocks up, lift any player inside a rising drift onto top, and check Skater!
-            AABB globeBox = live.site.world(box(cx - 21, floorFeet - 1, cz - 21, cx + 21, floorFeet + 16, cz + 21));
-            for (LivingEntity entity : live.level.getEntitiesOfClass(LivingEntity.class, globeBox, LivingEntity::isAlive)) {
-                if (entity instanceof ServerPlayer player) {
-                    // Lift safely out of any rising snow drift.
-                    BlockPos feetPos = player.blockPosition();
-                    if (!live.level.getBlockState(feetPos).isAir()) {
-                        player.teleportTo(player.getX(), feetPos.getY() + 3.0, player.getZ());
-                    }
-                } else if (entity instanceof KcEnemy && !(entity instanceof BossEntity)) {
-                    entity.setDeltaMovement(entity.getDeltaMovement().x, 1.05, entity.getDeltaMovement().z);
-                    entity.hurtMarked = true;
+    /** Cycles the drifts through the three ground plans and throws what is loose. */
+    static void shaken(LiveSite live, int plan, int cx, int floorFeet, int cz) {
+        for (int i = 1; i <= 3; i++) if (i != plan) live.unstage("globe_plan_" + i);
+        live.stage("globe_plan_" + plan);
+        AABB globeBox = live.site.world(box(cx - 21, floorFeet - 1, cz - 21, cx + 21, floorFeet + 16, cz + 21));
+        for (LivingEntity entity : live.level.getEntitiesOfClass(LivingEntity.class, globeBox, LivingEntity::isAlive)) {
+            if (entity instanceof ServerPlayer player) {
+                // Lift safely out of any rising snow drift.
+                BlockPos feetPos = player.blockPosition();
+                if (!live.level.getBlockState(feetPos).isAir()) {
+                    player.teleportTo(player.getX(), feetPos.getY() + 3.0, player.getZ());
                 }
+            } else if (entity instanceof KcEnemy && !(entity instanceof BossEntity)) {
+                entity.setDeltaMovement(entity.getDeltaMovement().x, 1.05, entity.getDeltaMovement().z);
+                entity.hurtMarked = true;
             }
-            if (live.isCleared("globe_garden") && live.facts().has(ID, "house") && live.facts().mark(ID, "shelf")) {
-                shelf(live, cx, floorFeet, cz - 14, true);
-                live.start("globe_whiteout");
-            }
-            if (st.boss != null && st.boss.isAlive()) {
-                st.boss.onGlobeShaken();
-            }
-            live.level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.1f, 0.7f);
-            live.level.sendParticles(ParticleTypes.SNOWFLAKE, mid.x, mid.y + 4, mid.z, 140, 15.0, 4.0, 15.0, 0.12);
-        });
+        }
+    }
+
+    /** Both waves are won: down comes the shelf, and only now is there a way upstairs. */
+    private static void whiteoutWon(LiveSite live) {
+        if (!live.facts().mark(ID, "shelf")) return;
+        shelf(live, CX, FLOOR_FEET, CZ - 14, true);
+        for (ServerPlayer player : live.playersHere()) {
+            live.run.title(player, Component.translatable("killclaude.snow_globe.shelf_down"), Component.translatable("killclaude.snow_globe.shelf_down.sub"));
+        }
     }
 
     /** Eleven by nine, two floors. The way up is a shelf that has yet to come down, and the lookout's front is glass until the boss is there. */

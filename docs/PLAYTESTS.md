@@ -31,6 +31,13 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "the monument in the frontier looks so out of place", "redesign all the other monuments to fit the other layers" | One design a layer; The Terraces' is as it was ([MONUMENT](layers/onboarding/MONUMENT.md)) | **Waiting** |
 | "improve our side scroller view and cursor mode [...] so it properly aims", reusable in other branches | The mouse is a pointer and the look goes onto it; any room can turn the view on ([CAMERA](CAMERA.md) §3b) | **Waiting** |
 | "not quite clear whats going on with the shadows [...] i wasnt really sure what to do" | Each room has its own goal line, shadows have the colour of their plates, the first one shows itself once, and no move is a race ([MAGIC_LANTERN](layers/fine_print/MAGIC_LANTERN.md)) | **Waiting** |
+## Notes of 2026-12-30, on The Snow Globe
+
+| james said | What was done | Now |
+|---|---|---|
+| "its not clear what the timing window is on the snowglobe shake [...] idk if theres a cooldown [...] i can rarely get her while shes in the air", add camera shake when the shake works | The key went off 1.5 s after the pull, longer than she was in the air. With her it now answers at once, one turn a jump, and says so over itself. She glows while catchable, a catch shakes the camera, and the cooldown in the garden is counted down (cold_storage/README §4e) | **Waiting** |
+| "the bullet hell is intense in there that is good" | Untouched | **Open**: keep it |
+| "you go back outside for wave two and then back inside for the boss or you just shouldnt be able to go upstairs and start the fight until the waves are done" | The shelf comes down only when both waves are won | **Waiting** |
 
 ## Notes of 2026-12-30, on The Clock Tower
 
