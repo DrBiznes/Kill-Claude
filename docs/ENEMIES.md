@@ -327,6 +327,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
 | `ranch_kit.py` | Nothing by itself: what the ranch's models are built from. Materials, round shapes, moves, and with `--look` pictures of a model without Blockbench |
 | `ranch_play.py` | The ranch's play things (batch R): `ranch_engine`, `ranch_cart`, `ranch_car` |
+| `ranch_kitchen.py` | The ranch's kitchen and garden (batch R3): `ranch_stove`, `ranch_pot`, `ranch_dishes` |
 | `ranch_blockbench.py` | Nothing by itself: takes the ranch's models through Blockbench, one after the other. Validates, draws and exports them, and touches no other tab |
 
 **What code has to know**
@@ -355,6 +356,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The engine** (`ranch_engine`, 1.0 × 1.6 × 1.7): the origin is on the rails. Smoke leaves 25.7 px up and 7.5 px before the middle. `wheel_1` and `wheel_2` turn by minus for forward. The bone `rods` goes round once in `move`, which is one turn of the wheels and 1.57 blocks: set the wheels to −360° × time ÷ 0.8 there, or the rods leave their pins. `whistle` is steam from 0.05 to 0.5 s, out of the cab's roof and not the funnel. It blinks, and has a mouth for the whistle.
 - **The car** (`ranch_car`, 1.0 × 0.9, 1.3 long, 1.57 with its couplings, which go into those of the next car): textures `ranch_car` (red), `ranch_car_cream`, `ranch_car_teal`. A lantern swings behind.
 - **The cart** (`ranch_cart`, 1.05 × 0.8, as long as the car): lever and flag stick out over the 0.8, the flag to 1.7. In `move` the handle behind the lever is down at 0.2 s and the one before it at 0.6 s.
+- **The stove** (`ranch_stove`, glow mask; level 1 is 1.4 × 1.7, level 2 is 2.06 × 1.8, level 3 is 2.06 × 2.6): the top is 20 px up on all three, so the pot stands 1.25 blocks up, over the hobs at 9 px to each side on levels 2 and 3 and 4.5 px on level 1. The eyes are round plates on the front (`hobs`), a second pair is painted on the top. `cook`: the door rattles harder until each puff, the ring is a small bell on the front rail. Hide two of the three `level_` bones.
+- **The pot** (`ranch_pot`, glow mask: specks in the broth): 0.8 without its handles and the spoon, which sticks out to 1.1. In `stir` the lid stands open on the back rim and the spoon goes round once a second. `done`: the lid leaves at 0.05 s, turns over once and is back at 0.45 s.
+- **The dishes** (`ranch_dishes`): show one food, `plate` or `tin`, and `steam` or not; the foods are under a bone `food`. The feast lies on its own board on the plate. The stew's tail and the carrot sticks reach 0.6, not 0.5. `eaten` bites at 0.1, 0.35 and 0.6 s, the food is gone at 0.7 and stays gone while the animation holds.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).

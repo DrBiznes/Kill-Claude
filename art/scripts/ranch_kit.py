@@ -149,8 +149,11 @@ def card(face,o,r,key):
     c=Cube(tuple(o),sz,'ranch',{f:draw(i>0) for i,f in enumerate(fs)},fs); return c
 def turn(cubes,rot,piv):
     """These boxes, turned together. For boxes that aren't turned yet."""
-    for c in cubes: c.rot,c.cpiv=tuple(rot),tuple(piv)
+    for c in cubes: assert not getattr(c,"rot",None); c.rot,c.cpiv=tuple(rot),tuple(piv)
     return cubes
+def leaning(bone,*r):
+    """A bone that rests turned. Its animations go on top of that."""
+    bone.rot=tuple(r); return bone
 def mirror(cubes):
     """The same on the other side (x to -x)."""
     out=[]; swap={'east':'west','west':'east'}
@@ -273,8 +276,8 @@ def geometry(name,bones,box,size):
     return g
 def bounds(bones):
     P=[p for b in bones for c in b.c for p in corners(c)]; return [min(p[i] for p in P) for i in range(3)],[max(p[i] for p in P) for i in range(3)]
-def deliver(name,build,table,box,paints=None,glows=False,hands_off=(),rest=None):
-    """build(paint) -> bones. paints: {file ending: paint}, the first is the plain name. Writes .bbmodel, geometry, animations and textures.
+def deliver(name,build,table,box,paints=None,glows=False,hands_off=(),rest=None,looks=None):
+    """looks: for a model of which code shows one part at a time, {name: the bones hidden in that picture}. build(paint) -> bones. paints: {file ending: paint}, the first is the plain name. Writes .bbmodel, geometry, animations and textures.
     What Blockbench exports afterwards (ranch_blockbench.py) goes over the geometry and the animations."""
     paints=paints or {'':None}; table=finish(table,hands_off,rest); first=None; size=None
     for end,p in paints.items():
@@ -289,7 +292,8 @@ def deliver(name,build,table,box,paints=None,glows=False,hands_off=(),rest=None)
     (ASSETS/f'geo/entity/{name}.geo.json').write_text(json.dumps(geometry(name,bones,box,size),indent='\t')+'\n',newline='\n')
     (ASSETS/f'animations/entity/{name}.animation.json').write_text(json.dumps(animations(table),indent='\t')+'\n',newline='\n')
     lo,hi=bounds(bones); print(f"{name}: {size[0]}x{size[1]}, {sum(len(b.c) for b in bones)} boxes, {' x '.join(f'{(b-a)/16:.2f}' for a,b in zip(lo,hi))} blocks, from {[round(v,1) for v in lo]} to {[round(v,1) for v in hi]}")
-    if '--look' in sys.argv: look(name,bones,tex,table)
+    LOOKS.mkdir(parents=True,exist_ok=True); (LOOKS/f'{name}.json').write_text(json.dumps(looks or {}))
+    if '--look' in sys.argv: look(name,bones,tex,table,looks)
 def main(models):
     """python3 <script> [--look] [name ...]"""
     only=[a for a in sys.argv[1:] if not a.startswith('--')]
@@ -344,13 +348,22 @@ def shot(bones,tex,tracks=None,t=0,yaw=30,pitch=20,size=300,frame=None):
             if w and hh and not (c.faces and f not in c.faces): a,b,d=QUAD[f]; quad([P[a],P[b],P[d]],u,v,w,hh)
     return Image.fromarray(img.astype('uint8'))
 LOOKS=ROOT/'build/room-review/ranch-models'
-def look(name,bones,tex,table):
-    """A sheet: six sides at rest, then each animation at five moments."""
-    LOOKS.mkdir(parents=True,exist_ok=True); s=380; small=250; W=max(s*3,small*5); sheet=Image.new('RGB',(W,s*2+len(table)*(small+14)),(40,40,40)); d=ImageDraw.Draw(sheet)
+def without(bones,hidden):
+    gone=set(hidden); out=[]
+    for b in bones:
+        if b.n in gone or b.p in gone: gone.add(b.n)
+        else: out.append(b)
+    return out
+def look(name,bones,tex,table,looks=None):
+    """A sheet: six sides at rest, each of its looks, then each animation at five moments."""
+    every=bones; looks=looks or {}; bones=without(every,next(iter(looks.values()),())); s=380; small=250; W=max(s*3,small*5); more=(len(looks)+4)//5*(small+14)
+    sheet=Image.new('RGB',(W,s*2+more+len(table)*(small+14)),(40,40,40)); d=ImageDraw.Draw(sheet)
     tr0=(table.get('idle') or next(iter(table.values())))[2]
     for i,(y,p) in enumerate([(30,15),(-35,30),(90,8),(180,12),(0,5),(215,35)]): sheet.paste(shot(bones,tex,tr0,0,y,p,s),(i%3*s,i//3*s))
     for j,(n,(L,loop,tr)) in enumerate(table.items()):
-        y=s*2+j*(small+14)
+        y=s*2+more+j*(small+14)
         for i in range(5):
             t=L*(i+.5)/5 if loop=='loop' else L*[.06,.2,.4,.65,.95][i]; sheet.paste(shot(bones,tex,tr,t,30,15,small),(i*small,y+14)); d.text((i*small+4,y+1),f'{n} {t:.2f}',fill=(255,255,255))
+    for i,(n,gone) in enumerate(looks.items()):
+        x,y=i%5*small,s*2+i//5*(small+14); one=without(every,gone); sheet.paste(shot(one,tex,tr0,0,30,30,small,bounds([b for b in one if b.c])),(x,y+14)); d.text((x+4,y+1),n,fill=(255,255,255))
     sheet.save(LOOKS/f'{name}_sheet.png')

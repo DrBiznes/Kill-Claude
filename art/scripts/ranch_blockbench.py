@@ -39,6 +39,9 @@ def one(name):
         call('set_mode',{'mode_id':'animate'})
         at_time(moves[0]['name'],0)
         for n,y,p in(('front left',30,18),('front',0,5),('left',90,5),('behind',205,30),('right',-60,20),('above',20,65),('below',30,-40)): shots.append((n,picture(camera(y,p,mid,dist),mid)))
+        looks=json.loads((ROOT/f'build/room-review/ranch-models/{name}.json').read_text())
+        def hide(names): js(f"(()=>{{const gone={json.dumps(list(names))}; Outliner.elements.forEach(e=>{{let p=e.parent, v=true; while(p && p!=='root'){{if(gone.includes(p.name)) v=false; p=p.parent}} e.visibility=v}}); Canvas.updateVisibility(); return 1}})()")
+        for n,gone in reversed(looks.items()): hide(gone); shots.append((n,picture(camera(30,30,mid,dist*.8),mid)))
         for a in moves:
             for k in(.25,.5): at_time(a['name'],a['length']*k); shots.append((f"{a['name']} {a['length']*k:.2f}",picture(camera(30,18,mid,dist),mid)))
         W=4; sheet=Image.new('RGB',(W*SIZE,(len(shots)+W-1)//W*SIZE),(70,78,84)); d=ImageDraw.Draw(sheet)
