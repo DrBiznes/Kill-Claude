@@ -7,8 +7,10 @@ import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.Wilds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -20,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The lighthouse (docs/HUB.md §2): stats. The keeper lives in the cottage at its foot and writes a log of every run; the
+ * The lighthouse (docs/HUB.md §2): stats. The keeper has his hall at its foot, where the big numbers stand on plinths; the
  * stair inside the tower leads up to a gallery from which you see the whole island.
  *
  * <p>In the wrong version one stripe is a block thicker than the others.
@@ -29,20 +31,36 @@ public final class HubLighthouse {
     private static final Plot PLOT = Homestead.plot("lighthouse");
     private static final int F = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z();
     private static final int TX = CX + 3, TZ = CZ, TOP = F + 28;
-    private static final int X0 = CX - 8, X1 = CX - 1, Z0 = CZ - 3, Z1 = CZ + 3;
+    private static final int X0 = CX - 13, X1 = CX - 1, Z0 = CZ - 4, Z1 = CZ + 4, EAVE = F + 6;
 
     /** The middle of the lamp. At night its beam goes round from here ({@code client/sky/HubNight}). */
     public static final Vec3 LAMP = new Vec3(TX + 0.5, TOP + 8, TZ + 0.5);
-    /** The open book. Whoever uses it reads the log of their own runs ({@code world/hub/keepsakes/client/LogBook}). */
+    /** The keeper's open book. The log itself is read by asking him ({@code world/hub/keepsakes/client/LogScreen}). */
     public static final BlockPos LOG = new BlockPos(X0 + 2, F + 1, Z1 - 2);
     /** The shelves, one row over the other. Each player sees a book in them for every run they finished. */
     public static final List<BlockPos> BOOKS = books();
 
     private static List<BlockPos> books() {
         List<BlockPos> out = new ArrayList<>();
-        for (int y = F + 1; y <= F + 3; y++) for (int z = Z0 + 1; z <= Z0 + 3; z++) out.add(new BlockPos(X0 + 1, y, z));
+        for (int y = F + 1; y <= F + 3; y++) for (int z = CZ - 1; z <= CZ + 1; z++) out.add(new BlockPos(X0 + 1, y, z));
         return List.copyOf(out);
     }
+
+    /**
+     * A big number on a plinth.
+     *
+     * @param id    which one it is ({@code world/hub/keepsakes/client/LogBook})
+     * @param faces the way into the room
+     */
+    public record Exhibit(String id, BlockPos plinth, Direction faces) {}
+
+    public static final List<Exhibit> EXHIBITS = List.of(
+            new Exhibit("wins", new BlockPos(CX - 10, F + 1, Z0 + 1), Direction.SOUTH),
+            new Exhibit("time", new BlockPos(CX - 8, F + 1, Z0 + 1), Direction.SOUTH),
+            new Exhibit("kills", new BlockPos(CX - 10, F + 1, Z1 - 1), Direction.NORTH),
+            new Exhibit("fastest", new BlockPos(CX - 7, F + 1, Z1 - 1), Direction.NORTH));
+    /** Under the beam, from the books on: a lamp is lit here for each run that was won, as far as they go. */
+    public static final List<BlockPos> WIN_LAMPS = java.util.stream.IntStream.range(0, 9).mapToObj(i -> new BlockPos(X0 + 2 + i, F + 4, CZ)).toList();
 
     private HubLighthouse() {}
 
@@ -50,9 +68,9 @@ public final class HubLighthouse {
         return 5.3 - 1.5 * (y - F) / (TOP - F);
     }
 
-    static void build(Site site, boolean before) {
+    static void build(Site site, Land land, boolean before) {
         Sculpt s = site.sculpt;
-        Lodge.house(s, F, List.of(Lodge.wing(X0, Z0, X1, Z1, F + 5, true)), Mix.of(Blocks.WHITE_TERRACOTTA), Lodge.BOARDS, Lodge.SPRUCE);
+        Lodge.house(s, F, List.of(Lodge.wing(X0, Z0, X1, Z1, EAVE, true)), Mix.of(Blocks.WHITE_TERRACOTTA), Lodge.BOARDS, Lodge.SPRUCE);
         tower(s, before);
         lamp(s);
         Lodge.doorway(s, CX - 5, F, Z0, Direction.NORTH, 0, 3);
@@ -64,10 +82,93 @@ public final class HubLighthouse {
         s.wallSign(CX - 7, F + 3, Z0 - 1, Direction.NORTH, "killclaude.hub.lighthouse.sign", 4);
         Lodge.path(s, CX - 4.5, Z0 - 1.5, CX - 1.5, CZ - PLOT.radius() - 1, F, 1.6);
         Lodge.lawn(s, PLOT, (x, z) -> z < Z0 && Math.abs(x - CX + 3) < 4);
-        site.labels.put("lighthouse_keeper", Site.mid(X0 + 4, F + 1, Z1 - 2));
+        corbels(s);
+        for (int[] at : new int[][] {{CX - 7, CZ - 6}, {CX - 2, CZ - 9}}) lantern(s, land, at[0], at[1]);
+        headland(s, land);
+        landing(site, land);
+        site.labels.put("lighthouse_keeper", Site.mid(X0 + 5, F + 1, CZ));
         site.arrival("lighthouse", CX - 4.5, F + 1, Z0 - 2.5, 0).arrival("lighthouse_top", TX + 0.5, TOP + 1, TZ - 4.5, 135);
-        site.camera("lh_out", CX - 30, F + 12, CZ - 14, CX + 2, F + 15, CZ).camera("lh_near", CX - 12, F + 4, CZ - 14, CX, F + 7, CZ).camera("lh_far", 30, 118, 96, TX, F + 14, TZ)
-                .camera("lh_in", CX - 2.5, F + 3, CZ - 1.5, X0 + 1, F + 2, CZ + 1).camera("lh_stairs", TX - 2.5, F + 2.7, TZ + 0.5, TX + 2, F + 5, TZ - 2).camera("lh_gallery", TX - 4.5, TOP + 2.7, TZ - 1, -10, 125, -30).camera("lh_top", TX - 10, TOP + 8, TZ - 9, TX, TOP + 2, TZ);
+        site.camera("lh_above", CX, F + 58, CZ + 0.5, CX, F, CZ).camera("lh_sea", CX + 10, F + 12, CZ + 34, CX, F + 6, CZ).camera("lh_out", CX - 30, F + 12, CZ - 14, CX + 2, F + 15, CZ).camera("lh_near", CX - 12, F + 4, CZ - 14, CX, F + 7, CZ).camera("lh_far", 30, 118, 96, TX, F + 14, TZ)
+                .camera("lh_in", CX - 2.5, F + 3, CZ - 1.5, X0 + 1, F + 2, CZ + 1).camera("lh_hall", CX - 3, F + 3.4, CZ, X0 + 1, F + 2, CZ).camera("lh_stairs", TX - 2.5, F + 2.7, TZ + 0.5, TX + 2, F + 5, TZ - 2).camera("lh_gallery", TX - 4.5, TOP + 2.7, TZ - 1, -10, 125, -30).camera("lh_top", TX - 10, TOP + 8, TZ - 9, TX, TOP + 2, TZ).camera("lh_landing", CX + 14, Homestead.SEA + 10, PIER_END + 10, CX - 2, Homestead.SEA + 4, PIER_END - 10)
+                .camera("lh_walk", CX + 2, F + 3, CZ + 9, CX, Homestead.SEA + 1, PIER_END);
+    }
+
+    /** The captain's landing: the x of its middle, where its boards begin and where they end. */
+    private static final int PIER = CX, PIER_START = CZ + 23, PIER_END = CZ + 36;
+
+    /** A ring of upside-down stairs, so that the gallery sits on the tower and does not just stick out of it. */
+    private static void corbels(Sculpt s) {
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            double d = Math.hypot(dx, dz);
+            if (d <= radius(TOP - 1) || d > radius(TOP - 1) + 1.1) continue;
+            Direction out = Math.abs(dx) > Math.abs(dz) ? dx > 0 ? Direction.EAST : Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
+            s.set(TX + dx, TOP - 1, TZ + dz, stairs(Blocks.STONE_BRICK_STAIRS, out.getOpposite(), true));
+        }
+    }
+
+    private static void lantern(Sculpt s, Land land, int x, int z) {
+        int y = land.top(x, z) + 1;
+        s.set(x, y, z, Blocks.SPRUCE_FENCE);
+        s.set(x, y + 1, z, Blocks.SPRUCE_FENCE);
+        s.set(x, y + 2, z, Blocks.LANTERN);
+    }
+
+    /** Rocks where the sea meets the island, on the sides that face out. */
+    private static void headland(Sculpt s, Land land) {
+        for (int i = 0; i < 34; i++) {
+            // From the east round to the south-west, a ray at a time, out to the first water.
+            double a = -0.5 + i * 0.09 + s.roll(i, 0, 0, 961) * 0.05;
+            for (int r = 8; r < 34; r++) {
+                int x = (int) Math.round(CX + r * Math.cos(a)), z = (int) Math.round(CZ + r * Math.sin(a));
+                int y = land.top(x, z);
+                if (y != Land.NONE && land.water(x, z) == Land.NONE && y > Homestead.SEA) continue;
+                if (Math.abs(x - PIER) > 5) Wilds.boulder(s, x, Homestead.SEA, z, 1.3 + s.roll(i, 1, 0, 962) * 1.6);
+                break;
+            }
+        }
+    }
+
+    /**
+     * Where the keeper's ship is to put in: a path down from the back of the tower, boards out over the water, two lamps at the
+     * end and a berth that nothing has ever lain in. A bench half way, facing the sea.
+     */
+    private static void landing(Site site, Land land) {
+        Sculpt s = site.sculpt;
+        for (int z = CZ + 7; z < PIER_START; z++) {
+            for (int x = PIER - 1; x <= PIER + 1; x++) {
+                int y = land.top(x, z);
+                if (y == Land.NONE || y <= Homestead.SEA) continue;
+                s.clear(x, y + 1, z, x, y + 3, z);
+                s.set(x, y, z, s.roll(x, y, z, 963) < 0.7 ? Wilds.PATH : Wilds.PATH_EDGE);
+            }
+        }
+        for (int z : new int[] {CZ + 11, CZ + 19}) lantern(s, land, PIER + 2, z);
+        int seat = land.top(PIER - 4, CZ + 13) + 1;
+        for (int x = PIER - 6; x <= PIER - 2; x++) {
+            s.set(x, seat - 1, CZ + 13, Blocks.SPRUCE_PLANKS);
+            s.clear(x, seat, CZ + 13, x, seat + 2, CZ + 13);
+        }
+        Lodge.bench(s, PIER - 4, seat, CZ + 13, Direction.SOUTH);
+        int deck = Homestead.SEA + 1;
+        for (int z = PIER_START; z <= PIER_END; z++) {
+            for (int x = PIER - 1; x <= PIER + 1; x++) {
+                s.clear(x, deck + 1, z, x, deck + 3, z);
+                s.set(x, deck, z, Blocks.SPRUCE_PLANKS);
+            }
+            if ((z - PIER_START) % 4 != 1) continue;
+            for (int x : new int[] {PIER - 2, PIER + 2}) {
+                for (int y = deck; y > Homestead.SEA - 12 && (y == deck || s.v.isOpen(x, y, z)); y--) s.set(x, y, z, Lodge.POST);
+                s.set(x, deck + 1, z, Blocks.SPRUCE_FENCE);
+            }
+        }
+        for (int x : new int[] {PIER - 2, PIER + 2}) {
+            for (int y = deck; y > Homestead.SEA - 12 && (y == deck || s.v.isOpen(x, y, PIER_END)); y--) s.set(x, y, PIER_END, Lodge.POST);
+            s.box(x, deck + 1, PIER_END, x, deck + 2, PIER_END, Blocks.SPRUCE_FENCE);
+            s.set(x, deck + 3, PIER_END, Blocks.LANTERN);
+        }
+        s.set(PIER + 1, deck + 1, PIER_END - 3, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        s.sign(PIER - 1, deck + 1, PIER_END - 1, Direction.NORTH, "killclaude.hub.lighthouse.berth", 4);
+        site.camera("lh_berth", PIER + 0.5, deck + 2.6, PIER_START - 3, PIER + 0.5, deck + 1, PIER_END);
     }
 
     private static void tower(Sculpt s, boolean before) {
@@ -140,7 +241,11 @@ public final class HubLighthouse {
         s.set(X1 - 1, F + 1, Z1 - 1, facing(Blocks.WHITE_BED, Direction.WEST).setValue(BlockStateProperties.BED_PART, BedPart.FOOT));
         s.set(X1 - 1, F + 1, Z0 + 1, facing(Blocks.SMOKER, Direction.WEST));
         s.set(X1 - 1, F + 2, Z0 + 1, Blocks.SEA_PICKLE.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false).setValue(BlockStateProperties.PICKLES, 3));
-        Lodge.hang(s, CX - 5, F + 6, CZ, 1);
-        for (int x = X0 + 3; x <= X0 + 5; x++) for (int z = CZ - 1; z <= CZ; z++) s.set(x, F + 1, z, (x + z) % 2 == 0 ? Blocks.LIGHT_BLUE_CARPET : Blocks.WHITE_CARPET);
+        for (Exhibit e : EXHIBITS) s.set(e.plinth().getX(), e.plinth().getY(), e.plinth().getZ(), Blocks.CHISELED_STONE_BRICKS);
+        // The beam the winners' lamps hang from.
+        s.box(X0 + 1, F + 5, CZ, X1 - 1, F + 5, CZ, Lodge.POST.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        s.set(X1 - 2, F + 4, CZ, Lodge.HANGING);
+        for (int z : new int[] {Z0 + 2, Z1 - 2}) for (int x : new int[] {X0 + 2, X1 - 4}) Lodge.hang(s, x, F + 6, z, 1);
+        for (int x = X0 + 7; x <= X0 + 10; x++) for (int z = CZ - 1; z <= CZ + 1; z++) s.set(x, F + 1, z, (x + z) % 2 == 0 ? Blocks.LIGHT_BLUE_CARPET : Blocks.WHITE_CARPET);
     }
 }

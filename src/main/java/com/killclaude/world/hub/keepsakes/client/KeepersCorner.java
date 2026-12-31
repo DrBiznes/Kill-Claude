@@ -189,7 +189,8 @@ final class KeepersCorner {
         }
         Vec3 middle = Vec3.atBottomCenterOf(HubLayout.LAND.world(HubKeepers.MIDDLE));
         for (Home each : home) {
-            Vec3 at = each.at(), in = middle.subtract(at).multiply(each.bay() == null ? 1 : 0, 0, 1).normalize();
+            // Out of their bay, or towards the middle for one by the hearth.
+            Vec3 at = each.at(), in = each.bay() != null ? Vec3.atLowerCornerOf(each.bay().faces().getNormal()) : middle.subtract(at).multiply(1, 0, 1).normalize();
             int light = KeepsakesClient.light(each.block());
             if (each.bay() != null) guardian(each, in, h, buffers, camera, partial);
             Mob figure = KeepsakesClient.FIGURES.of("keeper_" + each.world(), EnemyEntities.KEEPER);

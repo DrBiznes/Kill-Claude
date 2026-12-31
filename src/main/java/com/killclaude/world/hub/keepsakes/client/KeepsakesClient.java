@@ -1,8 +1,8 @@
 package com.killclaude.world.hub.keepsakes.client;
 
 import com.killclaude.rooms.content.hub.HubLayout;
-import com.killclaude.rooms.content.hub.HubLighthouse;
 import com.killclaude.world.hub.keepsakes.Curator;
+import com.killclaude.world.hub.keepsakes.KeeperLog;
 import com.killclaude.world.hub.study.client.Holo;
 import com.mojang.blaze3d.platform.Lighting;
 import net.minecraft.client.Minecraft;
@@ -10,14 +10,9 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -36,8 +31,7 @@ public final class KeepsakesClient {
             KeepersCorner.tick();
         });
         Curator.onOpen = () -> Minecraft.getInstance().setScreen(new BestiaryScreen());
-        // Before the weapons, which take a click for themselves.
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, KeepsakesClient::onClick);
+        KeeperLog.onOpen = () -> Minecraft.getInstance().setScreen(new LogScreen());
     }
 
     private static void render(RenderLevelStageEvent event) {
@@ -51,19 +45,9 @@ public final class KeepsakesClient {
         MuseumCases.render(h, buffers, camera, look, partial);
         BossGallery.render(h, buffers, camera, look, partial);
         LogBook.renderShelves(h, buffers, camera);
+        LogBook.renderTotals(h, buffers, camera, partial);
         KeepersCorner.render(h, buffers, camera, partial);
         Lighting.setupLevel();
-    }
-
-    /** The keeper's log is each player's own, so the server never hears of it. */
-    private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!event.isUseItem() || mc.player == null || mc.player.isSpectator() || HubLayout.of(mc.level) != HubLayout.LAND) return;
-        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(HubLayout.LAND.world(HubLighthouse.LOG))) return;
-        event.setCanceled(true);
-        if (event.getHand() != InteractionHand.MAIN_HAND) return;
-        event.getKeyMapping().setDown(false);
-        LogBook.open();
     }
 
     // ---- Shared by the places -------------------------------------------------------------------

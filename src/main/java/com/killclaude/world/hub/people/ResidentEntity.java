@@ -96,6 +96,7 @@ public class ResidentEntity extends TalkingClaude {
             Quiet.hushRound(this);
             face(player.getEyePosition(), 80);
             java.util.function.Predicate<ServerPlayer> desk = People.DESKS.get(who.id());
+            if (desk != null && People.TALK_FIRST.contains(who.id()) && talksFirst(server)) return InteractionResult.sidedSuccess(level().isClientSide);
             if (desk != null && desk.test(server)) {
                 hush();
             } else if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) {
@@ -125,17 +126,27 @@ public class ResidentEntity extends TalkingClaude {
         return who != null && !(after && who.before()) && Profiles.ready(player) && !Profiles.get(player, Known.PART).people().contains(who.id()) && !Lines.first(who.id()).isEmpty();
     }
 
+    /** Whether they said something instead of opening their desk: they haven't met, there is news, or the player sneaked to chat. */
+    private boolean talksFirst(ServerPlayer player) {
+        if (introduce(player) || tellNews(player)) return true;
+        if (!player.isSecondaryUseActive()) return false;
+        chat(player);
+        return true;
+    }
+
+    /** A freed Keeper is news: it comes before everything else, once. */
+    private boolean tellNews(ServerPlayer player) {
+        if (after || !Profiles.ready(player) || Layers.ALL.stream().noneMatch(layer -> Profiles.get(player, Worlds.PART).hasBeaten(layer.id()))) return false;
+        List<String> news = Lines.freed(who.id(), "chat");
+        int told = toldFreed.getOrDefault(player.getUUID(), 0);
+        if (told >= news.size()) return false;
+        toldFreed.put(player.getUUID(), told + 1);
+        speak(Component.translatable(news.get(told)));
+        return true;
+    }
+
     private void chat(ServerPlayer player) {
-        // A freed Keeper is news: it comes before everything else, once.
-        if (!after && Layers.ALL.stream().anyMatch(layer -> Profiles.get(player, Worlds.PART).hasBeaten(layer.id()))) {
-            List<String> news = Lines.freed(who.id(), "chat");
-            int told = toldFreed.getOrDefault(player.getUUID(), 0);
-            if (told < news.size()) {
-                toldFreed.put(player.getUUID(), told + 1);
-                speak(Component.translatable(news.get(told)));
-                return;
-            }
-        }
+        if (tellNews(player)) return;
         if (!who.gossips() || getRandom().nextInt(5) < 3) {
             say("chat");
             return;

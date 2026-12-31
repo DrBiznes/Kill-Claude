@@ -370,7 +370,7 @@ It is one place in two states, so each room is designed once. How it is built: [
   wall at the gate. Free a world's Keeper and its card shows that world put right.
 - **The early builds** (§1a) stand in a lane of their own, the Old Town, oldest first, the same in both versions. The Claudes who made them live there and talk.
 - **The two versions are alike** (**Decided**, james, 2026-12-27: "minor changes and griefing from grok like cracks showing but not obvious"). The same buildings and the same people. §3 at a tenth of its strength.
-- **Before.** Late afternoon that never ends, a little gray. Thin cracks run along the chunk borders, one chunk sits too high, one small thing is off in every building. People have a letter wrong in their
+- **Before.** Thin cracks run along the chunk borders, one chunk sits too high, one small thing is off in every building. People have a letter wrong in their
   name, or repeat a line, or freeze for a moment.
 - **After.** Morning, layer 1's warm palette. The mistakes are mended in ways that show they were there: moss and flowers grow in the cracks, the path is patched with copper. Something is always still being built.
 - **Keepers.** Each one you free moves in, even before the win, and brings a corner of its world: a sandpit, a cake stand, a snow globe.

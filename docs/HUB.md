@@ -39,17 +39,17 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with Claude's inbox beside it (§3a) | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
-| `world_workshop` | **The workshop.** Built (§2b, §4a) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches. The monument stood here | Claude, now and then | 17, 120, 31 | 11 |
-| `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 50, 120, 14 | 16 |
+| `world_workshop` | **The workshop** (§2f) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches | Claude, now and then | 16, 120, 31 | 12 |
+| `class_hall` | **The great hall** (§2f) | **Unlocks:** Claude's storage ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 49, 120, 12 | 18 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
-| `storage` | **A small pond.** Built (§2b). It keeps the plot for whatever needs one next | | | 44, 120, -24 | 11 |
-| `trophies` | *Nothing.* The trophy house stood here (§2b). Kept flat for the modifiers' place (ACHIEVEMENTS §1) | | | 38, 119, 50 | 10 |
-| `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 66, 118, 59 | 12 |
+| `stones` | **The stones** (§2f) | Where the modifiers of a run will be ([MODIFIERS.md](MODIFIERS.md)). Nothing to click yet | A Claude in a hood | 44, 117, -27 | 11 |
+| `square` | **The town square** (§2f) | Joins the workshop, the great hall and the museum. A well, benches, lamps | | 43, 120, 32 | 9 |
+| `museum` | **The museum** (§2f) | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 56, 120, 54, and the ground 26 to each side | 14 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The tinkerer's shed** | **Options,** as levers and dials you turn. The big one in the middle opens the **HUD's layout,** the last lever puts everything back | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
-| `spare_yard` | **The Keepers' corner.** Rebuilt (§4d) | Every Keeper you free moves in here, into a bay with a piece of its world (STORY §6) | The Keepers and their Guardians | -20, 120, -24 | 10 |
+| `spare_yard` | **The Keepers' corner** (§2f, §4d) | Every Keeper you free moves in here, into a house with a piece of its world (STORY §6) | The Keepers and their Guardians | -20, 120, -25 | 13 |
 | `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | **The PvP arena.** Built (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
@@ -59,7 +59,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 **Easter eggs with a plot of their own,** built (H2c):
 
-- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse has a big red suspension bridge, and room in a bay beside its middle for a Claude who believes that he is the bridge. The tube to the lighthouse crosses over its south end, so the towers can't be higher.
+- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse has a big red suspension bridge, straight north and south, with lamps along it (its south cables end at the deck, clear of the way to the tube station), and room in a bay beside its middle for a Claude who believes that he is the bridge. The tube to the lighthouse crosses over its south end, so the towers can't be higher.
 - `vend`: a stall by the shore. Claudius sells tungsten cubes, at a loss. One was put down on the sand and is still on its way.
 - `mine_yard`: the way into an old mine. It leads past a cave with a pool and a geode it broke into, and out of the north cliff, high over the sea. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`). He has walked a path into the floor, in a circle.
 - `fishing_spot`: a small jetty at the mountain lake. Fish caught: 0.
@@ -78,32 +78,28 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 ### 2b. The buildings overhaul
 
 **Decided** (james, 2026-12-28): the storage hall is "much more important that people will actually use" and takes the class hall's larger place; the class hall shrinks to three kits or goes; the monument can become "the workshop with our worktables since we dont really need the traiditonal monument"; a PvP arena behind the range with the starting kits and "a small scoreboard"; the range's Claude gets a screen "for picking guns out and stuff for testing and to take over to the pvp arena", and all of it is "reset to just the kit inventory" when a run starts; the Keepers' corner "needs a big update"; fewer floating texts; screens "where it makes sense"; the Old Town stays. **No code for old saves:** the mod is not released, so a playtest world is deleted instead.
-Which building goes where and how each works is **Claude's call**. **Decided** by james (2026-12-29): the kits and their teachers go to the landing, by the port and the boat, and the old storage plot holds a pond until a feature needs the plot; the arena may allow what you took at the range, by a lever beside it; the range hands out your own unlocks; the milestones are gone; the trophy plot waits for the place of the modifiers, in 0.3.0.
+Which building goes where and how each works is **Claude's call**. **Decided** by james (2026-12-29): the kits and their teachers go to the landing, by the port and the boat; the arena may allow what you took at the range, by a lever beside it; the range hands out your own unlocks; the milestones are gone.
 
 | Plot | After the overhaul | Its thread |
 |---|---|---|
 | `class_hall` | **The great hall.** Built, see below | A |
-| `storage` | **A small pond** (`HubPond`), see below. The kit stalls stand at the landing. The music corner stands behind a log at the campfire | A |
-| `world_workshop` (was `hub_monument`) | **The workshop. Built:** a hall open to the road with seven places along three walls, under a skylight. A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136; its roof ends at 129 | D |
+| `world_workshop` (was `hub_monument`) | **The workshop. Built:** a round room with 17 places on two floors (§4a, §2f). A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. The tube from the post office to the yard runs through its rings at 137: nothing solid within four blocks of that line, and the building checks it itself (`HubWorlds.clear`) | D |
 | `table_1` to `table_7` | **Gone.** The climb to the gate is the land's again | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
-| `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did. **Built:** §4d | E |
+| `spare_yard` | **The Keepers' corner:** a house for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did. **Built:** §4d | E |
 | `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
-| `trophies` | **Taken down.** Its sixteen milestones are gone (**Decided**, james, 2026-12-29), its beaten bosses stand in the museum's gallery, its dead bush and cushion in the great hall. The plot is grass, held flat and reachable by the level check, for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it is **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
-**The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`; the finale wears the great hall, the workshop and Claude's house (`LastTown.HOUSES`).
+**The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). One longhouse under a steep roof, with a porch to the main road in the west and a gabled door to the town square in the south, a long hearth down its middle and two rows of posts. The plot ids stay `class_hall` and `storage`; the finale wears the great hall, the workshop and Claude's house (`LastTown.HOUSES`).
 
-- **Three aisles,** one at each end: weapons on your left as you come in, Common and Uncommon items on your right, Rare and Legendary items at the head, under a round window of yellow glass. Each has barrels five high on three walls. Everything hangs at full size today, and each aisle has room for at least twice what it holds before a game test fails (`HubStorage.Aisle`).
+- **Three aisles:** weapons on your left as you come in, Common and Uncommon items on your right, Rare and Legendary items at the head, under a round window of yellow glass. Barrels stand six high. Everything hangs at full size today, and each aisle has room for at least twice what it holds before a game test fails (`HubStorage.Aisle`).
 - **The storekeeper** stands behind his lectern inside the door. Click him for the **ledger** (`meta/unlock/client/LedgerScreen`): a page for each aisle. Left, everything on the page, with *all*, *to do*, *done*. Middle, the one you picked, gray and nameless if it is not yours. Right, the achievement's name, what the item does, what it asks for and how far you are.
 - **In the nave:** the dead bush that is first prize for coming, with the one chat that floats in this building, and under the tower the cushion that waits for the last win.
 - **A cat sits on every third chest** (§6a). There are six chests and two cats.
 - **Text** (ROOM_KIT §4c): the count over the door is gone, for a vanilla sign. An aisle's name and count hang over its end wall only for whoever stands in or before that aisle. Cards appear when you look at a thing, as before.
 
 **The kit stalls** (`HubKits`, built; a robot has photographed them and taken a kit, no person has walked them). **Decided** (james, 2026-12-29): the kits belong at the spawn area "by the port and boat", and the old plot "can stay empty", with "a small pond or something like that we can replace easily". Three stalls under one spruce roof along the east side of the landing's square, between the row and the post office, looking west at where you arrive: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. A paved strip joins them to the square. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it. The map's *Starting kits* is here. They stand north-east of the party's row, behind the lobby's camera, so they are not in its picture.
-
-**The pond** (`HubPond`, built; the same robot). Water two blocks deep with lily pads and reeds, a bench, and a sign that says the plot is kept for something. **To build here,** take its line out of `Homestead.build`, delete the class and the sign's four lines in `hub.json`. Nothing else knows it. The finale no longer uses this plot (FINALE §2: he wears the workshop instead).
 
 **The test loadout** is in §2c.
 
@@ -115,6 +111,34 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 - A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the workshop and the beacon are a class each (`HubCampfire`, `HubWorlds`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_keepers.json` and `hub_lighthouse.json`.
 - Each applies the text rule of ROOM_KIT §4c to its own place: one thing at most floats there by itself.
 - Nobody here touches the ranch, the rancher's book or the Old Town.
+
+### 2f. The town: everyone builds their own
+
+**Decided** (james, 2026-12-31): the workshop, the Keepers' corner, the great hall and the museum looked alike, all copper roofs on spruce, and are redesigned "more distinct like an actual spawn town on a cool minecraft smp would be". The direction is "everyone builds own", **"but not too varied":** no building may be the one "sooo wrong for town" that everybody is silently mad about. The museum gets bigger, the workshop gets room for many more tables, and the mail tube over it becomes part of its design. The empty plot becomes "a sort of archaic ancient stone hendge sort of monument" for the modifiers, with a stand-in Claude and no menus yet.
+The rest is **Claude's call.**
+
+**The idea:** whoever runs a place built it. One shape, one wall and one roof each, on the same stone and under the same lamps.
+
+**What keeps it one town.** Every building here follows all of these:
+
+1. **The same foot and trim** (`Town`): stone foot two or three courses high, dark oak for doors, frames and posts, warm lanterns, `Town.lamp`, `Town.PAVING` on forecourts and steps.
+2. **Muted, natural blocks.** Stone, deepslate, timber, plaster, brick, terracotta. **One accent each,** used sparingly. No concrete, no neon glass, no glowing blocks as walls, no big flat field of one color.
+3. **One big idea,** told by the silhouette. The rest is quiet and well made: walls with depth, a base, a middle and a top, eaves that stand out, windows with sills.
+4. **Scale:** ordinary walls 6 to 9 high. A roof or tower ends below 23 over the square (y 143), except the workshop's rings.
+5. **No copper.** Here it is the mail's color: tube stations, posts, the post office. **One exception** (**Decided**, james, 2026-12-31): the workshop's rings are copper "to match the mail tubes", since the tube goes through them.
+6. **It belongs to its ground:** steps, a path to the door, a few plants at the foot. Nothing floats, no blank back wall.
+
+| Place | Its one idea | Walls | Roof | Accent |
+|---|---|---|---|---|
+| **The workshop** | A round observatory with three rings on pivots over its dome, copper, dark and copper, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Copper, on the rings only |
+| **The great hall** | A longhouse whose steep roof comes down almost to the ground | White plaster between dark oak timbers | Dark shingles | Red banners |
+| **The museum** | A museum of natural history: a long front with two towers and a grand door on the square | Cream sandstone with bands of slate blue-gray | Slate, with a glass ridge over the main hall | Moss green, at doors and windows |
+| **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |
+| **The stones** | A ring of leaning giants in a hollow. **Nobody built it:** it was here before Claude came | Tuff, andesite, mossy cobble | None | One vein of gold, on Greed's stone |
+
+**The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
+
+**Built** (2026-12-31), all five. Robots have checked and photographed them; no person has walked them. **Not done:** the houses Mecha Grok wears in the last fight (`house_left`, `house_right`) don't look like the new ones yet; that is for the Blockbench thread. `LastTown` fills the workshop's lower floor while the house is gone.
 
 ### 2e. The port
 
@@ -237,19 +261,19 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 
 **Decided** (james, 2026-12-27): custom 3D models of the worlds, which "unlock as you visit each layer", with "your world name and time played [...] like the minecraft singleplayer select screen has and icon". The rest is Claude's call.
 
-- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable in the workshop, where the monument stood: a hall beside the road through the yard, open to it, so the models show from the path. Its card is like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
+- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable in the workshop, a round observatory between the main road and the town square: eight places on the ground floor, nine round the shaft on the floor below. Its card is like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
   played it, and when you were last there. **The card shows only when you stand within four blocks or look at the table** (ROOM_KIT §4c). What floats there by itself is one chat by the way in.
 - **Behind each table hangs that world's branch wool,** on the wall: a small cube of wool for each branch you have finished, a peg for each you haven't. It is what the monument showed, by world. A new branch gets its peg by itself (`Layer.branches`).
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
-- **Nobody can count them.** A place is a world's table only when that world is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. Every other place is a bench with things piled on it, the same bench a place has that no world needs yet. The hall has seven places and six worlds. When there are more worlds than places, the hall grows.
+- **Nobody can count them.** A place is a world's table only when that world is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. Every other place is a bench with things piled on it, the same bench a place has that no world needs yet. There are 17 places and five worlds, all on the ground floor; new ones go there first, then below. When those are full he digs again: the shut hatch and the hoist on the lower floor are where.
 - **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Fine Print "story draft 12 (ending TBD)".
 - **In the first version** the tables stand a little crooked.
 - **Built:** the four worlds of 0.1.0 and The Fine Print. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 
-- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the place it takes (`HubWorlds.PLACES`, round the room from the north-west; a game test holds that no two share one), the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, and a name in `miniatures.json`.
+- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the place it takes (`HubWorlds.PLACES`, the ground floor first; a game test holds that no two share one), the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, and a name in `miniatures.json`.
 - **One block for each place,** the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`: the world, the sheet, the card and the wool (`client/WorldTableRenderer`), or the bench. The bench is in everybody's way; what stands on a table only in the way of whoever sees it.
 - **The building** is `rooms/content/hub/HubWorlds`. The wall is two blocks behind a table's block, and three blocks of it are boards for the wool.
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
@@ -264,9 +288,9 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 | Place | What it is | What fills it | In the first version |
 |---|---|---|---|
 | **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
-| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside. **Upstairs, every boss you have beaten,** back to its happy self, along the gallery's walls: 42 places, and while fewer than half are taken they keep a place free between them. Nothing hints at the others. **Click the curator** for the bestiary as a screen | The chicken has three legs, one column is upside down |
-| **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
-| **Keepers' corner** | A court with a long table down its middle, a hearth at its head and one roof round three sides, with six bays under it (§4d) | **Every Keeper you have freed,** by beating their world, in a bay with a piece of that world and the Guardian that held them. A bay whose Keeper is away holds boxes under a sheet | One seat is a block too high |
+| **Museum** | Claude has seen a picture of one: cream stone in slate bands, two towers, a glass ridge, about twice as long as the first one. In the middle is a giant chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them, 50 cases in two wings, all inside, the east wing first. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. **Upstairs, every boss you have beaten,** back to its happy self: 63 places round the hall and over the wings, and while fewer than half are taken they keep a place free between them. Nothing hints at the others. **Click the curator** for the bestiary as a screen | The chicken has a leg too many, one column is upside down |
+| **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island. Behind it a path goes down past a bench to the captain's landing: a berth kept for a ship that has not come (nothing to do there yet) | **The log.** Click the keeper for his screen: the last 40 runs, the one you picked, and the sums (sneak and click to chat). In his hall: Wins, Time out there, Beaten and Fastest win on plinths, a book on the shelves for every run, a lamp for each of up to 9 wins | One stripe is thicker |
+| **Keepers' corner** | A hamlet: a small house for every Keeper round a cherry tree and a long table (§4d) | **Every Keeper you have freed,** by beating their world, in a bay with a piece of that world and the Guardian that held them. A bay whose Keeper is away holds boxes under a sheet | One seat is a block too high |
 
 **Rules** (Claude's call)
 
@@ -275,7 +299,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 - **An achievement is a number of deeds** (`meta/unlock/Deed`), so whoever has done enough has it at once, also for what they did before it existed. Items it could unlock stay in UNLOCKS.
 - **A run is in the log once it is over:** won, lost or given up. One that was left and can go on is not.
 
-**In code,** `world/hub/keepsakes`: `Bestiary` and `RunLog` are parts of the profile ([dev/PROFILE.md](dev/PROFILE.md)), `KeepsakeWatch` notes them during a run, `client` draws. The curator's click is `Curator` and opens `client/BestiaryScreen`. The places are `HubMuseum.CASES` and `GALLERY`, `HubLighthouse.LOG` and `BOOKS`, `HubKeepers.BAYS`.
+**In code,** `world/hub/keepsakes`: `Bestiary` and `RunLog` are parts of the profile ([dev/PROFILE.md](dev/PROFILE.md)), `KeepsakeWatch` notes them during a run, `client` draws. The curator's click is `Curator` and opens `client/BestiaryScreen`. The places are `HubMuseum.CASES` and `GALLERY`, `HubLighthouse.EXHIBITS`, `BOOKS` and `WIN_LAMPS`, the keeper's click is `KeeperLog` and opens `client/LogScreen`, `HubKeepers.BAYS`.
 
 | To add | Do |
 |---|---|
@@ -284,19 +308,19 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 
 **Trying it:** playground, board HUB BUILDINGS: *Half full*, *Fill them* and *Empty them*, all on the copy. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepsakes`, about three minutes; the Keepers alone are `-Pland=keepers` (§4d). `runRunSelfTest -Psave` checks that real runs are noted.
 
-**The museum's gallery** (Claude's call, 2026-12-29). A floor two blocks wide runs round the hall four blocks up, as round the big skeleton in a museum of natural history: the bosses stand at the wall with the windows behind them, and over the door with their backs to the stairs. A stair goes up to each side of the door, and two cases stand under each. The rail is an iron trapdoor on the edge, which takes no room and can't be folded down by hand. From the door the gallery hides the chicken's head for three steps; no person has judged yet whether that is a good reveal or a loss.
+**The museum's gallery** (Claude's call). A grand stair at the end of the hall parts to both sides and leads to a floor round the hall and over both wings. The main door is on the town square; a second one in the south has steps down to the harbor road. The flat ground is used up: a bricked arch at the end of each wing marks where another would go.
 
 **The curator's screen** is the first built from `client/hubscreen`. Two pages: *Met* has a face for everybody you met in the order of meeting and a cloth for every case still free; *Bosses* has only the beaten ones, and so says nothing of the rest. In the middle the one you picked, turning its head to the mouse; on the right Claude's note, where it stands and which number it was. Nothing on it can be changed, so the server only says "open". The cards you get by looking at a case stay.
 
 **Text in the museum** (ROOM_KIT §4c): the sign at the door, and one chat, the chicken's. It moved a step so that it stands in the open middle.
 
-**Still to come:** something for the cushion under the great hall's tower, which waits for the last win of all.
+**Still to come:** something for the cushion at the head of the great hall's hearth, which waits for the last win of all.
 
 ## 4d. The Keepers' corner
 
-**Claude's call,** from james's "needs a big update to reflect all the work we have done on the actual keepers and layers" (2026-12-28). Built. A robot has photographed it empty, with one Keeper and with all six, and stood with three of them while they talked. No person has been in it.
+**Claude's call,** from james's "needs a big update to reflect all the work we have done on the actual keepers and layers" (2026-12-28). Built. A robot has photographed it empty, with one Keeper and with all of them, and stood with three of them while they talked. No person has been in it.
 
-**The place.** A court, 17 by 13, open to the east. A long table runs down the middle with a seat for every bay and two cakes. At its head is the hearth with the kettle, the chimney that shows where the corner is from the road, and the boxes of whoever comes next. One roof of copper runs round the other three sides. Under it, on the north and the south side, are **six bays, each four wide.** The plan said about five: six of five do not fit a plot of radius 10 beside a table.
+**The place.** A ring of tiny houses, open to the main road in the east by a small gate. In the middle a cherry tree and a long table with two cakes; the hearth with the kettle at the side. **Five houses** share one frame, plaster, dark oak and a steep roof, and each has the trim and roof tint of its Keeper's world. The open front of a house is its **bay, four wide.** From outside a house looks the same whether its Keeper is home or not. **Three more sites** wait: a first timber frame, a stack of planks, a garden bed.
 
 | Bay | Its piece of home | Its Keeper wears | Beside them |
 |---|---|---|---|
@@ -325,11 +349,11 @@ Whoever is freed first sits nearest the way in. The order is the game's, and a b
 | That you have beaten their world more than once | `Worlds` | `killclaude.keeper.any.again` |
 | Who else lives here | Which Keepers are home | `killclaude.keeper.talk.<world>.<other>.1`, and the other answers with `.2` in a bubble of their own |
 
-**A new world's Keeper** needs: a bay in `HubKeepers.BAYS`, and there is no room for a seventh, so the court grows first or the hearth moves; its piece in `KeeperBays.SCENES`; its lines `killclaude.keeper.<world>.<n>` and `.lost`, a line for each of its branches, and a `talk` with a neighbour or two, each 60 characters at most; and a brief for `keeper_<world>` to the Blockbench queue. A game test asks for the texts. Until then its Keeper stands by the hearth, plain, and says the `any` lines.
+**A new world's Keeper** needs: a house on one of the three free sites and its `Bay` in `HubKeepers.BAYS` (a bay may face any of the four ways); its piece in `KeeperBays.SCENES`; its lines `killclaude.keeper.<world>.<n>` and `.lost`, a line for each of its branches, and a `talk` with a neighbour or two, each 60 characters at most; and a brief for `keeper_<world>` to the Blockbench queue. A game test asks for the texts. Until then its Keeper stands by the hearth, plain, and says the `any` lines.
 
 **In code:** `rooms/content/hub/HubKeepers` (the place and where the bays are), `world/hub/keepsakes/client/KeepersCorner` (who is home, what they say) and `KeeperBays` (the pieces of home), `hub_keepers.json`.
 
-**Trying it:** playground, board HUB BUILDINGS: *Half full* frees the first Keeper, *Fill them* all six, with half their branches finished and a Guardian that won twice. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepers`, about two minutes.
+**Trying it:** playground, board HUB BUILDINGS: *Half full* frees the first Keeper, *Fill them* all, with half their branches finished and a Guardian that won twice. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepers`, about two minutes.
 
 **Not done:** the Keepers stand. They could sit at the table once the plain Keeper's `sit` is tried on a stair. Nobody has heard whether three bubbles in a row from two Keepers is too much talk.
 
@@ -366,7 +390,7 @@ Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing
 
 | | Before the first win | After it |
 |---|---|---|
-| Light | Late afternoon that stands still, a touch gray | Days and nights (§5b) |
+| Light | Days and nights (§5b) | Days and nights (§5b) |
 | The land | Thin cracks along chunk borders. One chunk sits three blocks too high. Some of the path is patched with gray concrete. One tree, five times | The cracks are filled with moss and petals, the path is mended with copper |
 | Buildings | One small thing off in each: a window that doesn't line up, a sign with a letter too many. **Nothing in ruins, and never in the way** | Put right, so that you can see it was mended |
 | People | The same people. Misspelled names, a line repeated, a short freeze | Themselves |
@@ -376,12 +400,11 @@ Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing
 
 ## 5b. Day and night
 
-**Only the hub has days** (james, 2026-12-29): seven minutes of day, three of night, over and over. Every world of a run keeps its own hour. By night the lighthouse's beam goes round over the island; it comes on
-as the sun sets and fades with the morning.
+**Only the hub has days** (james, 2026-12-29; the lengths 2026-12-31): five minutes of day, five of night, over and over, before the first win and after it. Every world of a run keeps its own hour. By night the lighthouse's beam goes
+round over the island; it comes on as the sun sets and fades with the morning. **Design the hub to be seen in both.**
 
 - `world/hub/HubDay` turns the world's clock into where the sun is, so everybody on the island sees the same. Only what is seen changes: to the server it is always day, and nothing spawns or sleeps by it.
 - The beam is light only (`client/sky/HubNight`, from `HubLighthouse.LAMP`). It is no block and touches no building.
-- **The version before the first win has no days.** Its late afternoon stands still, which is one of the things wrong with it.
 - Not done: lamps and windows that come on at night, and people who go home.
 
 ## 5a. The sea, and why nobody leaves

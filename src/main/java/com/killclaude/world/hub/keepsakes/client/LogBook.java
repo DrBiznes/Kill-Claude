@@ -1,6 +1,6 @@
 package com.killclaude.world.hub.keepsakes.client;
 
-import com.killclaude.layout.Layers;
+import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.Worlds;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -10,94 +10,76 @@ import com.killclaude.world.hub.keepsakes.RunLog;
 import com.killclaude.world.hub.keepsakes.RunLog.End;
 import com.killclaude.world.hub.keepsakes.RunLog.Entry;
 import com.killclaude.world.hub.study.client.Holo;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
-import java.util.ArrayList;
-import java.util.List;
+import com.mojang.math.Axis;
 import java.util.Locale;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The log in the lighthouse: a page of sums, then one for each run, the last one first. On the shelves stands a book for every run. */
-public final class LogBook {
+/**
+ * What of the log stands in the lighthouse (docs/HUB.md §4c), each player's own: a book on the shelves for every run, a lamp for every
+ * win, and the big numbers over their plinths. The pages are {@link LogScreen}, which the keeper opens.
+ */
+final class LogBook {
     private LogBook() {}
 
-    private static final String KEY = "killclaude.log.";
     private static final double SEEN_FROM = 20;
 
-    static void open() {
-        Minecraft.getInstance().setScreen(new BookViewScreen(new BookViewScreen.BookAccess(pages(MyProfile.get(RunLog.PART), MyProfile.get(Worlds.PART), MyProfile.get(Bestiary.PART)))));
+    /**
+     * The sums over everything a player has done.
+     *
+     * @param wins    won runs among those still in the book
+     * @param fastest the shortest of them in seconds, or 0 with none
+     */
+    record Totals(int runs, int wins, long seconds, int kills, int fastest) {
+        static Totals mine() {
+            RunLog log = MyProfile.get(RunLog.PART);
+            long seconds = MyProfile.get(Worlds.PART).visited().values().stream().mapToLong(Worlds.World::seconds).sum();
+            int kills = MyProfile.get(Bestiary.PART).kinds().values().stream().mapToInt(Bestiary.Seen::beaten).sum();
+            int wins = (int) log.entries().stream().filter(e -> e.end() == End.WON).count();
+            int fastest = log.entries().stream().filter(e -> e.end() == End.WON).mapToInt(Entry::seconds).min().orElse(0);
+            return new Totals(log.total(), wins, seconds, kills, fastest);
+        }
+
+        /** One of them as it is shown, by the exhibit's id. */
+        String shown(String id) {
+            return switch (id) {
+                case "runs" -> Integer.toString(runs);
+                case "wins" -> Integer.toString(wins);
+                case "time" -> time(seconds);
+                case "kills" -> Integer.toString(kills);
+                default -> fastest == 0 ? "-" : time(fastest);
+            };
+        }
     }
 
-    static List<Component> pages(RunLog log, Worlds worlds, Bestiary met) {
-        List<Component> out = new ArrayList<>();
-        long seconds = worlds.visited().values().stream().mapToLong(Worlds.World::seconds).sum();
-        int beaten = met.kinds().values().stream().mapToInt(Bestiary.Seen::beaten).sum();
-        MutableComponent first = Component.translatable(KEY + "title").withStyle(ChatFormatting.BOLD);
-        if (log.total() == 0) return List.of(first.append(plain("\n\n")).append(Component.translatable(KEY + "empty").withStyle(s -> s.withBold(false))));
-        first.append(plain("\n\n"));
-        line(first, "runs", log.total());
-        line(first, "time", time(seconds));
-        line(first, "kills", beaten);
-        // The rest is only known of the runs that are still in the book.
-        log.entries().stream().filter(e -> e.end() == End.WON).mapToInt(Entry::seconds).min().ifPresent(best -> line(first, "fastest", time(best)));
-        first.append(plain("\n")).append(Component.translatable(KEY + "note").withStyle(s -> s.withBold(false).withItalic(true)));
-        out.add(first);
-        for (int i = 0; i < log.entries().size(); i++) out.add(page(log.entries().get(i), log.total() - i));
-        return out;
+    static Component label(String id) {
+        return Component.translatable("killclaude.log.big." + id);
     }
 
-    private static Component page(Entry run, int number) {
-        MutableComponent page = Component.translatable(KEY + "run", number).withStyle(ChatFormatting.BOLD);
-        page.append(plain("\n" + DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(run.finished()).atZone(ZoneId.systemDefault())) + "\n"));
-        // What is no world of its own is where the last of it happens.
-        // A world that has left the game since (The Cache) keeps its name in the lang files, so an old page still says where.
-        String gone = "killclaude.map." + run.world();
-        Component where = Layers.find(run.world()) != null ? Layers.find(run.world()).title() : Component.translatable(net.minecraft.client.resources.language.I18n.exists(gone) ? gone : KEY + "home");
-        page.append(Component.translatable(KEY + "end." + run.end().name().toLowerCase(Locale.ROOT), where).withStyle(s -> s.withBold(false).withColor(run.end() == End.WON ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED)));
-        page.append(plain("\n\n"));
-        line(page, "layer", run.layer());
-        line(page, "took", time(run.seconds()));
-        line(page, "kills", run.kills());
-        line(page, "downs", run.downs());
-        if (run.party() > 1) line(page, "party", run.party());
-        return page.append(plain("\n")).append(words(run, number));
+    static ItemStack icon(String id) {
+        return new ItemStack(switch (id) {
+            case "runs" -> Items.WRITABLE_BOOK;
+            case "wins" -> Items.LANTERN;
+            case "time" -> Items.CLOCK;
+            case "kills" -> Items.IRON_SWORD;
+            default -> Items.FEATHER;
+        });
     }
 
-    /** What the keeper has to say. The same every time for the same run. */
-    private static Component words(Entry run, int number) {
-        String by = "entity.killclaude." + run.by();
-        boolean known = run.end() == End.LOST && I18n.exists(by) && number % 3 != 0;
-        String kind = KEY + "words." + (known ? "by" : run.end().name().toLowerCase(Locale.ROOT)) + ".";
-        int many = 0;
-        while (I18n.exists(kind + (many + 1))) many++;
-        String key = kind + (1 + Math.floorMod(number * 5 + run.kills(), Math.max(1, many)));
-        return (known ? Component.translatable(key, Component.translatable(by)) : Component.translatable(key)).withStyle(s -> s.withBold(false).withItalic(true));
-    }
-
-    private static void line(MutableComponent page, String what, Object value) {
-        page.append(Component.translatable(KEY + what, value).withStyle(s -> s.withBold(false))).append(plain("\n"));
-    }
-
-    private static Component plain(String text) {
-        return Component.literal(text).withStyle(s -> s.withBold(false));
-    }
-
-    private static String time(long seconds) {
+    static String time(long seconds) {
         return seconds >= 3600 ? String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60) : String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
@@ -113,6 +95,41 @@ public final class LogBook {
             if (!Minecraft.getInstance().level.getBlockState(at).is(Blocks.CHISELED_BOOKSHELF)) return;
             // Lit from in front of it: inside a block it is dark.
             KeepsakesClient.block(h, buffers, shelf, Vec3.atBottomCenterOf(at).add(0, -0.001, 0), 1.004f, 1.002f, KeepsakesClient.light(at.east()));
+        }
+        buffers.endBatch();
+    }
+
+    /** Over each plinth its thing, turning, and over that the number. */
+    static void renderTotals(Holo h, MultiBufferSource.BufferSource buffers, Vec3 camera, float partial) {
+        if (!KeepsakesClient.near(HubLighthouse.LOG, camera, SEEN_FROM)) return;
+        Minecraft mc = Minecraft.getInstance();
+        Totals mine = Totals.mine();
+        float turn = (mc.level.getGameTime() % 360 + partial) * 2;
+        for (HubLighthouse.Exhibit exhibit : HubLighthouse.EXHIBITS) {
+            BlockPos at = HubLayout.LAND.world(exhibit.plinth());
+            if (!mc.level.getBlockState(at).is(Blocks.CHISELED_STONE_BRICKS)) return;
+            Vec3 over = Vec3.atBottomCenterOf(at).add(0, 1.35, 0);
+            h.still(over);
+            h.pose.mulPose(Axis.YP.rotationDegrees(turn));
+            h.pose.scale(0.7f, 0.7f, 0.7f);
+            mc.getItemRenderer().renderStatic(icon(exhibit.id()), ItemDisplayContext.FIXED, KeepsakesClient.light(at.above()), OverlayTexture.NO_OVERLAY, h.pose, buffers, mc.level, 0);
+            h.end();
+            h.facing(over.add(0, 0.55, 0));
+            h.text(Component.literal(mine.shown(exhibit.id())), 0, 0.25, 0, 0.34, Ui.IVORY);
+            h.text(label(exhibit.id()), 0, 0, 0, 0.13, Ui.CLAY_LIGHT);
+            h.end();
+        }
+        // The books' number, beside the shelves: over them the lamps would hide it.
+        Vec3 shelves = Vec3.atCenterOf(HubLayout.LAND.world(HubLighthouse.BOOKS.get(5))).add(0.65, -0.1, 1.5);
+        h.facing(shelves);
+        h.text(Component.literal(mine.shown("runs")), 0, 0.25, 0, 0.34, Ui.IVORY);
+        h.text(label("runs"), 0, 0, 0, 0.13, Ui.CLAY_LIGHT);
+        h.end();
+        h.flush();
+        BlockState lamp = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+        for (int i = 0; i < Math.min(mine.wins(), HubLighthouse.WIN_LAMPS.size()); i++) {
+            BlockPos at = HubLayout.LAND.world(HubLighthouse.WIN_LAMPS.get(i));
+            KeepsakesClient.block(h, buffers, lamp, Vec3.atBottomCenterOf(at), 1, 1, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         }
         buffers.endBatch();
     }

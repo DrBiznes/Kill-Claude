@@ -41,7 +41,7 @@ final class KeeperBays {
             this.ground = ground == null ? null : ground.defaultBlockState();
         }
 
-        /** A stack at {@code u} from the left, from the floor up, as somebody in the court sees a bay on the north side. Null leaves a gap. */
+        /** A stack at {@code u} from the left, from the floor up, as somebody in the court sees it. Blocks that face a way are given for a bay that is open to the south. Null leaves a gap. */
         private Scene stack(int u, Object... up) {
             for (int y = 0; y < up.length && y < HubKeepers.HIGH; y++) {
                 if (up[y] instanceof Block block) pieces.add(new Piece(u, y, block.defaultBlockState()));

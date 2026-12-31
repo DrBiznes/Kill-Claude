@@ -11,14 +11,14 @@ import net.minecraft.resources.ResourceLocation;
  * animations {@code idle} (finished) and {@code unfinished}, a picture and a name.
  *
  * @param id   the map's id, as in {@link Worlds}
- * @param place which of the workshop's places its table stands on ({@code HubWorlds.PLACES}). The first world has the middle of the back wall
+ * @param place which of the workshop's places its table stands on ({@code HubWorlds.PLACES}). The first world has one that faces the way in
  * @param layer which layer of a run it can be, from 1. Several worlds can be the same one
  */
 public record MiniWorld(String id, int place, int layer) {
     /** In the order they are played. The hub's tables remember a world by its place in here, so a new one goes at the end. */
-    public static final List<MiniWorld> ALL = List.of(new MiniWorld("terraces", 3, 1), new MiniWorld("sandbox", 2, 2),
-            new MiniWorld("cold_storage", 1, 3),
-            new MiniWorld("fine_print", 6, 3), new MiniWorld("frontier", 4, 2));
+    public static final List<MiniWorld> ALL = List.of(new MiniWorld("terraces", 0, 1), new MiniWorld("sandbox", 1, 2),
+            new MiniWorld("cold_storage", 2, 3),
+            new MiniWorld("fine_print", 3, 3), new MiniWorld("frontier", 4, 2));
 
     /** What a player gets to see on a table: something under a sheet, the model with a part missing, all of it. */
     public static final int COVERED = 0, UNFINISHED = 1, FINISHED = 2;
