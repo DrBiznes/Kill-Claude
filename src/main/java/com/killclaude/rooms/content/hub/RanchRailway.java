@@ -40,7 +40,7 @@ public final class RanchRailway {
     public static final List<AABB> OUTLINE = List.of(
             new AABB(CX - 9, F, CZ + 15, CX + 10, F + 0.3, CZ + 16), new AABB(CX - 9, F, CZ + 19, CX + 10, F + 0.3, CZ + 20),
             new AABB(CX - 9, F, CZ + 16, CX - 8, F + 0.3, CZ + 19), new AABB(CX + 9, F, CZ + 16, CX + 10, F + 0.3, CZ + 19),
-            new AABB(CX - 8, F, CZ + 17, CX - 6, F + 5, CZ + 19), new AABB(CX + 4, F, CZ + 16, CX + 8, F + 2, CZ + 19));
+            new AABB(CX - 7, F, CZ + 17, CX - 5, F + 5, CZ + 18), new AABB(CX + 4, F, CZ + 16, CX + 8, F + 2, CZ + 19));
 
     private static final BlockState CLAY = Blocks.RED_TERRACOTTA.defaultBlockState(), CREAM = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
     private static final Block ROOF = Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS, ROOF_SLAB = Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB;
@@ -169,11 +169,11 @@ public final class RanchRailway {
         }
         hill(b);
         pond(b, 1, 17);
-        waterTower(b, -8, 17);
+        waterTower(b, -7, 17);
         signal(b, 0, 16, Direction.WEST);
         // Where one waits for the cart.
-        b.set(-7, F, 16, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false));
-        b.set(-6, F, 16, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false));
+        b.set(-3, F, 16, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false));
+        b.set(-2, F, 16, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false));
         stopBoard(b, -5, 16);
         b.set(-2, G, 18, Blocks.HAY_BLOCK);
         b.set(-2, F, 18, Blocks.BARREL);
@@ -182,9 +182,10 @@ public final class RanchRailway {
 
     private static void hill(Brush b) {
         for (int x = 4; x <= 7; x++) for (int z = 16; z <= 18; z++) {
-            int high = z == 16 ? x == 5 || x == 6 ? 1 : 0 : x == 5 || x == 6 ? 2 : 1;
+            // Its foot keeps back from the corner, which the cart swings round.
+            if (x == 7 && z == 16) continue;
+            int high = z == 16 ? 1 : x == 5 || x == 6 ? 2 : 1;
             for (int y = 0; y < high; y++) b.set(x, F + y, z, y == high - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT);
-            if (high == 0) b.set(x, F, z, x == 4 ? Blocks.ANDESITE : Blocks.MOSSY_COBBLESTONE);
         }
         bush(b, 5, F + 2, 18, Blocks.FLOWERING_AZALEA_LEAVES);
         bush(b, 6, F + 2, 17, Blocks.AZALEA_LEAVES);
@@ -193,6 +194,7 @@ public final class RanchRailway {
         b.set(4, F + 1, 17, Blocks.DANDELION);
         b.set(7, F + 1, 17, Blocks.AZURE_BLUET);
         b.set(5, F + 1, 16, Blocks.POPPY);
+        b.set(4, F + 1, 16, Blocks.OXEYE_DAISY);
         // A little tunnel mouth painted into its side, for the look of the thing.
         b.set(4, F, 17, Blocks.DARK_OAK_PLANKS);
         b.set(4, F, 18, Blocks.DARK_OAK_PLANKS);
@@ -205,7 +207,7 @@ public final class RanchRailway {
         b.set(x, F, z, Blocks.LILY_PAD);
     }
 
-    /** A tank on stilts under a copper hat, with its spout folded up. */
+    /** A tank on stilts under a copper hat. */
     private static void waterTower(Brush b, int x, int z) {
         for (int dx = 0; dx <= 1; dx++) {
             b.set(x + dx, G, z, Blocks.STONE_BRICKS);
@@ -214,8 +216,6 @@ public final class RanchRailway {
             b.set(x + dx, F + 2, z, Blocks.STRIPPED_MANGROVE_WOOD);
             b.set(x + dx, F + 3, z, stairs(ROOF, dx == 0 ? Direction.EAST : Direction.WEST, false));
         }
-        b.set(x, F + 2, z - 1, trapdoor(Blocks.MANGROVE_TRAPDOOR, Direction.NORTH));
-        b.set(x, F + 2, z + 1, trapdoor(Blocks.MANGROVE_TRAPDOOR, Direction.SOUTH));
         b.set(x + 1, F + 4, z, Blocks.LIGHTNING_ROD);
     }
 
@@ -338,7 +338,7 @@ public final class RanchRailway {
         b.set(-8, F, 17, Blocks.BARREL);
         b.set(7, F, 18, Blocks.HAY_BLOCK);
         b.set(7, F, 17, Blocks.COMPOSTER);
-        for (int x : new int[] {-9, 9}) lampPost(b, x, 18);
+        for (int x : new int[] {-8, 8}) lampPost(b, x, 16);
         for (int x = -9; x <= 9; x++) {
             if (Math.abs(x) < 7) continue;
             flower(b, x, 15, x);
@@ -369,14 +369,15 @@ public final class RanchRailway {
             b.set(x, G, 18, Blocks.STONE_BRICKS);
             b.set(x, G, 19, Blocks.STONE_BRICKS);
             // Half a block up, where one gets on.
-            if (Math.abs(x) <= 7) for (int z = 18; z <= 19; z++) b.set(x, F, z, slab(z == 19 ? Blocks.SMOOTH_SANDSTONE_SLAB : Blocks.BRICK_SLAB, false));
+            if (Math.abs(x) <= 7) b.set(x, F, 18, slab(Blocks.BRICK_SLAB, false));
+            // Short of the ends, where the train is already swinging into the bend.
+            if (Math.abs(x) <= 5) b.set(x, F, 19, slab(Blocks.SMOOTH_SANDSTONE_SLAB, false));
         }
         frontWall(b);
         sideWalls(b);
         // Columns and the beam over the platform's back.
-        for (int x : new int[] {-8, -4, 4, 8}) {
-            b.set(x, F, 18, Blocks.STRIPPED_SPRUCE_LOG);
-            for (int y = F + 1; y <= F + 2; y++) b.set(x, y, 18, Blocks.STRIPPED_SPRUCE_LOG);
+        for (int x : new int[] {-7, -3, 3, 7}) {
+            for (int y = F; y <= F + 2; y++) b.set(x, y, 18, Blocks.STRIPPED_SPRUCE_LOG);
         }
         for (int x = -8; x <= 8; x++) b.set(x, F + 3, 18, Blocks.STRIPPED_MANGROVE_WOOD);
         roof(b);
@@ -410,10 +411,8 @@ public final class RanchRailway {
             for (int z = 16; z <= 17; z++) b.set(x, F + 3, z, Blocks.STRIPPED_MANGROVE_WOOD);
             b.set(x, F + 3, 15, Blocks.STRIPPED_MANGROVE_WOOD);
             // Boxes of flowers outside, at the corners.
-            for (int z = 15; z <= 18; z += 3) {
-                b.set(side * 9, F, z, Blocks.COMPOSTER);
-                b.set(side * 9, F + 1, z, z == 15 ? Blocks.POTTED_POPPY : Blocks.POTTED_OXEYE_DAISY);
-            }
+            b.set(side * 9, F, 15, Blocks.COMPOSTER);
+            b.set(side * 9, F + 1, 15, side < 0 ? Blocks.POTTED_POPPY : Blocks.POTTED_OXEYE_DAISY);
         }
     }
 
