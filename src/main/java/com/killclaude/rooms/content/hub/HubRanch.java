@@ -122,7 +122,7 @@ public final class HubRanch {
                 .camera("ranch_sewing_pot", RanchHouse.X0 + 5.5, RanchHouse.UP + 3, RanchHouse.RIDGE + 3.5, RanchHouse.X0 + 1.5, RanchHouse.UP + 1.5, RanchHouse.RIDGE - 3.5)
                 .camera("ranch_desk", CX - 7, F + 2.4, CZ + 2, CX - 12, F + 1.4, CZ - 5)
                 .camera("ranch_fire", CX - 9, F + 3, CZ + 1, CX - 2.5, F, CZ + 6.5).camera("ranch_north", CX - 4, F + 5, CZ + 5, CX - 4, F + 1, CZ - 16)
-                .camera("ranch_south", CX, F + 6, CZ - 4, CX, F, CZ + 17).camera("ranch_meadow", CX - 0.5, F + 46, CZ + 22, CX, F, CZ + 1);
+                .camera("ranch_south", CX, F + 6, CZ - 4, CX, F, CZ + 17).camera("ranch_tunnel", CX - 16, F + 2, CZ - 3, CX - 14.5, F + 2, CZ - 14).camera("ranch_meadow", CX - 0.5, F + 46, CZ + 22, CX, F, CZ + 1);
         // One before each spot, for whoever builds on it.
         List<RanchSites.Spot> spots = new ArrayList<>(List.of(RanchSites.FLOWER_BED));
         for (Building one : new Building[] {Building.TRAMPOLINE, Building.SPARRING_STAGE, Building.SWIMMING_POOL}) spots.add(RanchSites.of(one));
