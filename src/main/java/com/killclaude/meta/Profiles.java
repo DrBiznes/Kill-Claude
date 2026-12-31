@@ -20,7 +20,7 @@ public final class Profiles {
     private static UUID session = UUID.randomUUID();
     private static final Map<UUID, HostedProfile> PROFILES = new HashMap<>();
 
-    private static HostedProfile of(UUID player) {
+    static HostedProfile of(UUID player) {
         return PROFILES.computeIfAbsent(player, id -> new HostedProfile(session));
     }
 
@@ -60,7 +60,12 @@ public final class Profiles {
     }
 
     static void left(ServerPlayer player) {
-        if (!of(player.getUUID()).left()) PROFILES.remove(player.getUUID());
+        left(player.getUUID());
+    }
+
+    /** Their record stays, also with nothing owed: a change made while they are away must be numbered after those their game has. */
+    static void left(UUID player) {
+        of(player).left();
     }
 
     static void offered(ServerPlayer player, ProfileOfferPayload offer) {
