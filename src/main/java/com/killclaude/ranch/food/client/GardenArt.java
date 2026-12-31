@@ -3,6 +3,7 @@ package com.killclaude.ranch.food.client;
 import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.ranch.client.Holo;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -56,7 +57,16 @@ final class GardenArt {
 
     private static final BlockState[] FLOWERS = {Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(),
             Blocks.ALLIUM.defaultBlockState(), Blocks.ORANGE_TULIP.defaultBlockState(), Blocks.PINK_TULIP.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState()};
-    private static final ItemStack APPLE = new ItemStack(Items.APPLE), CARROT = new ItemStack(Items.CARROT), COD = new ItemStack(Items.COD);
+    private static final ItemStack APPLE = new ItemStack(Items.APPLE), CARROT = new ItemStack(Items.CARROT);
+
+    /** One for each patch that leaps, and two that swim by the end of the dock. */
+    private static final RanchModel[] LEAPS = fish(RanchGarden.patches(Ingredient.FISH).size(), "flap"), SWIMS = fish(2, "swim");
+
+    private static RanchModel[] fish(int n, String doing) {
+        RanchModel[] out = new RanchModel[n];
+        for (int i = 0; i < n; i++) out[i] = new RanchModel("ranch_fish", "ranch_fish", i * 7).loop(doing);
+        return out;
+    }
 
     static void init(IEventBus bus) {
         bus.addListener(GardenArt::onRender);
@@ -133,7 +143,10 @@ final class GardenArt {
         }
         for (BlockPos p : grown(Ingredient.APPLE)) apple(pose, buffers, level, p, time);
         for (BlockPos p : grown(Ingredient.DYE_FLOWER)) flowers(pose, buffers, level, p, time);
-        for (BlockPos p : grown(Ingredient.FISH)) leap(pose, buffers, level, p, time);
+        float part = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        List<BlockPos> shoals = grown(Ingredient.FISH);
+        for (int i = 0; i < shoals.size(); i++) leap(pose, buffers, level, LEAPS[i], shoals.get(i), time, part);
+        if (!shoals.isEmpty()) swim(pose, buffers, level, time, part);
         buffers.endBatch();
         for (BlockPos p : grown(Ingredient.FISH)) shoal(pose, buffers, p, time);
         buffers.endBatch(RenderType.debugQuads());
@@ -180,15 +193,16 @@ final class GardenArt {
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, 0);
     }
 
-    /** Two carrots heaved half out of the earth, which is what tells a ripe bed from far off. */
+    /** Three carrots heaved half out of the earth, which is what tells a ripe bed from far off. */
     private static void pulled(PoseStack pose, MultiBufferSource buffers, ClientLevel level, BlockPos p) {
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 3; i++) {
             pose.pushPose();
-            pose.translate(p.getX() + 0.15 + 0.4 * i + 0.3 * chance(p, 1 + i), p.getY() + 0.25, p.getZ() + 0.2 + 0.6 * chance(p, 3 + i));
+            // High enough that the orange stands clear of the leaves.
+            pose.translate(p.getX() + 0.15 + 0.25 * i + 0.2 * chance(p, 1 + i), p.getY() + 0.48, p.getZ() + 0.2 + 0.6 * chance(p, 3 + i));
             pose.mulPose(Axis.YP.rotationDegrees(360 * chance(p, 5 + i)));
             // The picture lies corner to corner: this stands it with the leaves up.
             pose.mulPose(Axis.ZP.rotationDegrees(45));
-            pose.scale(0.72f, 0.72f, 0.72f);
+            pose.scale(0.85f, 0.85f, 0.85f);
             item(pose, buffers, level, CARROT, LevelRenderer.getLightColor(level, p));
             pose.popPose();
         }
@@ -266,16 +280,34 @@ final class GardenArt {
     }
 
     /** Now and then one jumps clear of the water, which is seen from the meadow. */
-    private static void leap(PoseStack pose, MultiBufferSource buffers, ClientLevel level, BlockPos p, float time) {
+    private static void leap(PoseStack pose, MultiBufferSource buffers, ClientLevel level, RanchModel fish, BlockPos p, float time, float part) {
         float every = 4 + 3 * chance(p, 5), t = (time + every * chance(p, 6)) % every;
         if (t > 0.8f) return;
         float share = t / 0.8f;
         pose.pushPose();
         pose.translate(p.getX() + 0.5 + share - 0.5, surface(p) - 0.15 + 1.1 * Mth.sin(share * Mth.PI), p.getZ() + 0.5);
-        pose.mulPose(Axis.ZP.rotationDegrees(50 - 100 * share));
-        pose.scale(0.6f, 0.6f, 0.6f);
-        item(pose, buffers, level, COD, LevelRenderer.getLightColor(level, p.above()));
+        // Heading east, its nose up on the way out and down on the way in.
+        pose.mulPose(Axis.YP.rotationDegrees(-90));
+        pose.mulPose(Axis.XP.rotationDegrees(50 - 100 * share));
+        pose.translate(0, -0.2, 0);
+        pose.scale(0.85f, 0.85f, 0.85f);
+        fish.draw(pose, buffers, LevelRenderer.getLightColor(level, p.above()), part);
         pose.popPose();
+    }
+
+    /** Two of them nosing round the end of the dock, under the water. */
+    private static void swim(PoseStack pose, MultiBufferSource buffers, ClientLevel level, float time, float part) {
+        Vec3 middle = world(RanchGarden.ROD.add(1, -1.55, 1.4));
+        for (int i = 0; i < SWIMS.length; i++) {
+            float way = i == 0 ? 1 : -1, a = way * time * (0.5f + 0.15f * i) + Mth.PI * i, round = 0.7f + 0.5f * i;
+            Vec3 at = middle.add(round * Mth.cos(a), -0.25 * i, 0.6 * round * Mth.sin(a));
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            pose.mulPose(Axis.YP.rotation((float) Math.atan2(way * Mth.sin(a), -way * 0.6f * Mth.cos(a))));
+            pose.scale(0.75f, 0.75f, 0.75f);
+            SWIMS[i].draw(pose, buffers, LevelRenderer.getLightColor(level, BlockPos.containing(at)), part);
+            pose.popPose();
+        }
     }
 
     // ---- The holograms ---------------------------------------------------------------------------

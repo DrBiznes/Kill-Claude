@@ -648,7 +648,7 @@ public final class Run {
     /** Tokens for everyone in the party, ghosts and those who dropped out too. */
     public void pay(RunEvent.Pay reason, int tokens, Component why) {
         tell(new RunEvent.Paid(reason, tokens));
-        away.replaceAll((id, gone) -> gone.paid(tokens));
+        away.replaceAll((id, gone) -> gone.paid(tokens + com.killclaude.ranch.food.Meals.moreAway(id, id(), tokens)));
         for (ServerPlayer player : party()) {
             Tokens.add(player, tokens);
             player.sendSystemMessage(Component.translatable("killclaude.loot.pay", tokens, why).withStyle(ChatFormatting.GOLD));

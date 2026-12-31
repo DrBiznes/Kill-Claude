@@ -22,6 +22,7 @@ import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.instance.InstancedAnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
@@ -112,6 +113,12 @@ public final class RanchModel implements GeoAnimatable {
 
     public void play(String animation, int times) {
         plays = RawAnimation.begin().thenPlayXTimes(animation, times).thenLoop(loop);
+        again = true;
+    }
+
+    /** Does this once, also if the animation by itself would hold its last frame, and then goes on with its loop. */
+    public void once(String animation) {
+        plays = RawAnimation.begin().then(animation, Animation.LoopType.PLAY_ONCE).thenLoop(loop);
         again = true;
     }
 

@@ -1,9 +1,11 @@
 package com.killclaude.ranch.food.client;
 
 import com.killclaude.meta.client.MyProfile;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.food.Garden;
 import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
+import com.killclaude.rooms.content.hub.RanchGarden;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -13,42 +15,56 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 /**
- * A cast from the dock, all of it in the player's own game: the bobber flies out, dips, and the fish comes flying back. The server hears of it
- * when something bites. The rod and the bobber are stand-ins until there are models.
+ * The rod in its stand in the corner of the dock, and a cast from it, all of it in the player's own game: the rod swings round to where one
+ * looked, the bobber flies out and dips, and the fish come flying back. The server hears of it when something bites.
  */
 final class GardenCast {
     private GardenCast() {}
 
-    /** In ticks: the bobber lands, something pulls it under, the catch comes out, and it is in the hand. */
-    private static final int LANDS = 9, BITES = 16, OUT = 19, OVER = 28;
-    private static final ItemStack ROD = new ItemStack(Items.FISHING_ROD), COD = new ItemStack(Items.COD);
+    /** In ticks: the line leaves the rod, the bobber lands, something pulls it under, the catch comes out, and it is in the hand. */
+    private static final int LEAVES = 6, LANDS = 12, BITES = 22, OUT = 28, OVER = 44;
+
+    private static final RanchModel ROD = new RanchModel("dock_rod").blend(2).hide(bone -> bone.equals("line")).bones(GardenCast::bend);
+    private static final RanchModel[] CATCH = {fish(), fish(), fish()};
+    /** Where the rod's line leaves it, in the model's pixels, as the rod is bent just now. */
+    private static Vec3 tip = new Vec3(0, 23.5, -8);
+    /** How far round from the dock's front the rod is turned, in radians. */
+    private static float swing;
 
     /** The level the line is out in, or null while there is none. */
     private static ClientLevel where;
     private static Vec3 to;
     private static int age, caught;
 
+    private static RanchModel fish() {
+        return new RanchModel("ranch_fish").loop("flap");
+    }
+
     static void init(IEventBus bus) {
         bus.addListener((ClientTickEvent.Post event) -> tick());
-        bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> where = null);
+        bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> stop());
+    }
+
+    private static void stop() {
+        if (where == null) return;
+        where = null;
+        swing = 0;
+        ROD.loop("idle").restart();
     }
 
     static boolean out() {
@@ -61,6 +77,9 @@ final class GardenCast {
         to = at;
         age = 0;
         caught = 0;
+        Vec3 way = to.subtract(GardenArt.world(RanchGarden.ROD));
+        swing = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, -way.z)) - 180) * Mth.DEG_TO_RAD;
+        ROD.loop("wait").once("cast");
         sound(game.player.position(), SoundEvents.FISHING_BOBBER_THROW, 0.7f);
     }
 
@@ -80,7 +99,7 @@ final class GardenCast {
         if (where == null || game.isPaused()) return;
         // Walking off before anything bites takes the line in.
         if (player == null || game.level != where || age < BITES && !Garden.near(player, Ingredient.FISH)) {
-            where = null;
+            stop();
             return;
         }
         age++;
@@ -89,15 +108,20 @@ final class GardenCast {
             sound(to, SoundEvents.FISHING_BOBBER_SPLASH, 0.4f);
         }
         if (age == BITES) {
+            ROD.play("bite");
             splash(30);
             sound(to, SoundEvents.FISHING_BOBBER_SPLASH, 0.9f);
         }
         if (age == OUT) {
             caught = Math.min(3, MyProfile.get(Pantry.PART).ripe(Ingredient.FISH));
+            ROD.loop("idle").play("pull");
             sound(to, SoundEvents.FISHING_BOBBER_RETRIEVE, 0.8f);
             PacketDistributor.sendToServer(new Garden.Pick(Ingredient.FISH));
         }
-        if (age >= OVER) where = null;
+        if (age >= OVER) {
+            where = null;
+            swing = 0;
+        }
     }
 
     /** From one place to another, higher in the middle. */
@@ -105,45 +129,70 @@ final class GardenCast {
         return from.lerp(end, share).add(0, high * Mth.sin(share * Mth.PI), 0);
     }
 
+    /** The rod's bend is its animation's. Which way it points is set here, and where its tip has got to is read. */
+    private static void bend(RanchModel.Bones bones) {
+        GeoBone rod = bones.get("rod_1");
+        if (rod == null) return;
+        double y = 25.4, z = 1;
+        // Each part turns about its own foot, the outermost first: y and z of the foot.
+        String[] parts = {"rod_3", "rod_2", "rod_1"};
+        double[][] feet = {{19, 1}, {13, 1}, {5, 1}};
+        for (int i = 0; i < parts.length; i++) {
+            GeoBone bone = bones.get(parts[i]);
+            if (bone == null) return;
+            double turn = bone.getRotX(), dy = y - feet[i][0], dz = z - feet[i][1];
+            y = feet[i][0] + dy * Math.cos(turn) - dz * Math.sin(turn);
+            z = feet[i][1] + dy * Math.sin(turn) + dz * Math.cos(turn);
+        }
+        rod.updateRotation(rod.getRotX(), swing, 0);
+        tip = new Vec3((z - 1) * Math.sin(swing), y, 1 + (z - 1) * Math.cos(swing));
+    }
+
     static void draw(RenderLevelStageEvent event) {
         Minecraft game = Minecraft.getInstance();
         LocalPlayer player = game.player;
+        float part = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        Vec3 stand = GardenArt.world(RanchGarden.ROD);
+        // Its front is to the south, over the water.
+        ROD.draw(event, stand, 180, stand.add(0, 0.5, 0));
         if (where == null || game.level != where) return;
-        float part = event.getPartialTick().getGameTimeDeltaPartialTick(false), t = age + part;
-        Vec3 eye = player.getEyePosition(part), ahead = to.subtract(eye).multiply(1, 0, 1).normalize(), side = new Vec3(-ahead.z, 0, ahead.x);
-        Vec3 hand = eye.add(ahead.scale(0.6)).add(side.scale(0.42)).add(0, -0.4, 0), tip = hand.add(ahead.scale(0.23)).add(0, 0.23, 0);
-        Vec3 bobber = arc(tip, to, Math.min(1, t / LANDS), 1.2);
+        float t = age + part;
+        // Turned half round with the stand.
+        Vec3 end = stand.add(-tip.x / 16, tip.y / 16, -tip.z / 16);
+        Vec3 bobber = arc(end, to, Mth.clamp((t - LEAVES) / (LANDS - LEAVES), 0, 1), 0.7);
         if (t > LANDS) bobber = to.add(0, t < BITES ? 0.03 * Mth.sin(t) : t < OUT ? -0.18 : 0.02, 0);
+        Vec3 feet = player.getPosition(part), ahead = to.subtract(feet).multiply(1, 0, 1).normalize(), side = new Vec3(-ahead.z, 0, ahead.x);
         Vec3 camera = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = game.renderBuffers().bufferSource();
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
-        pose.pushPose();
-        pose.translate(hand.x, hand.y, hand.z);
-        pose.mulPose(Axis.YP.rotation((float) Math.atan2(-ahead.z, ahead.x) + Mth.PI));
-        pose.scale(0.55f, 0.55f, 0.55f);
-        item(pose, buffers, ROD, BlockPos.containing(hand));
-        pose.popPose();
         for (int i = 0; i < caught; i++) {
-            float share = Mth.clamp((t - OUT - i * 1.5f) / (OVER - OUT - 3), 0, 1);
+            float share = Mth.clamp((t - OUT - 2 - i * 2) / (OVER - OUT - 6), 0, 1);
             if (share <= 0 || share >= 1) continue;
-            Vec3 fish = arc(to, eye.add(ahead.scale(1.2)).add(side.scale(-0.3 + 0.3 * i)).add(0, -0.9, 0), share, 1.6 + 0.3 * i);
+            Vec3 hand = feet.add(ahead.scale(0.9)).add(side.scale(-0.45 + 0.45 * i)).add(0, 0.9, 0);
+            Vec3 fish = arc(to, hand, share, 1.6 + 0.3 * i), way = hand.subtract(to);
             pose.pushPose();
             pose.translate(fish.x, fish.y, fish.z);
-            pose.mulPose(Axis.YP.rotationDegrees(i * 60));
-            pose.mulPose(Axis.ZP.rotationDegrees(share * 540));
-            pose.scale(0.45f, 0.45f, 0.45f);
-            item(pose, buffers, COD, BlockPos.containing(fish));
+            pose.mulPose(Axis.YP.rotation((float) Math.atan2(-way.x, -way.z)));
+            // Head first up out of the water, and down into the hand.
+            pose.mulPose(Axis.XP.rotationDegrees(60 - 110 * share));
+            pose.mulPose(Axis.ZP.rotationDegrees(20 * Mth.sin(t * 1.3f + i * 2)));
+            pose.translate(0, -0.2, 0);
+            CATCH[i].draw(pose, buffers, LevelRenderer.getLightColor(where, BlockPos.containing(fish)), part);
             pose.popPose();
         }
         buffers.endBatch();
+        if (t < LEAVES) {
+            pose.popPose();
+            return;
+        }
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         int parts = 16;
         double sag = t < LANDS ? 0 : t < BITES ? 0.3 : 0.05;
-        Vec3 last = tip;
+        Vec3 last = end;
         for (int i = 1; i <= parts; i++) {
-            Vec3 next = arc(tip, bobber, i / (float) parts, -sag), n = next.subtract(last).normalize();
+            Vec3 next = arc(end, bobber, i / (float) parts, -sag), n = next.subtract(last).normalize();
             for (Vec3 v : new Vec3[] {last, next}) {
                 lines.addVertex(pose.last(), (float) v.x, (float) v.y, (float) v.z).setColor(0xFFE8E4DA).setNormal(pose.last(), (float) n.x, (float) n.y, (float) n.z);
             }
@@ -162,9 +211,5 @@ final class GardenCast {
             buffers.endBatch(RenderType.debugQuads());
         }
         pose.popPose();
-    }
-
-    private static void item(PoseStack pose, MultiBufferSource buffers, ItemStack stack, BlockPos p) {
-        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, LevelRenderer.getLightColor(where, p), OverlayTexture.NO_OVERLAY, pose, buffers, where, 0);
     }
 }
