@@ -33,7 +33,7 @@ final class RocketRide implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(new Vec3(-7, 2.6, 4.5), new Vec3(1.5, 3.4, -0.5));
+        return Stunt.look(new Vec3(-5, 2.4, 3.6), new Vec3(1.3, 3.4, -0.5));
     }
 
     @Override
@@ -43,7 +43,8 @@ final class RocketRide implements Idea {
         List<HomePet> others = new ArrayList<>(free);
         others.remove(rocket);
         if (others.size() < 2) return null;
-        return new Running(meadow, rocket, others.get(0), others.get(1));
+        Running made = new Running(meadow, rocket, others.get(0), others.get(1));
+        return made.hold("middle") ? made : null;
     }
 
     private static final class Running extends Stunt {

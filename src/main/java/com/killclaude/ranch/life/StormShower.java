@@ -35,7 +35,8 @@ final class StormShower implements Idea {
         HomePet storm = Stunt.one(free, SubagentKind.STORM);
         if (storm == null || free.size() < 2) return null;
         HomePet friend = free.getFirst() == storm ? free.get(1) : free.getFirst();
-        return new Running(meadow, storm, friend);
+        Running made = new Running(meadow, storm, friend);
+        return made.hold("east") ? made : null;
     }
 
     private static final class Running extends Stunt {

@@ -34,7 +34,7 @@ final class Singalong implements Idea {
     /** From the north, where the ring is open. */
     @Override
     public View view() {
-        return new View(RanchSpots.FIRE.add(0.4, 3.4, -6), RanchSpots.FIRE.add(0, 0.4, 0.3));
+        return new View(RanchSpots.FIRE.add(0.3, 2.9, -4.8), RanchSpots.FIRE.add(0, 0.4, 0.3));
     }
 
     @Override
@@ -61,7 +61,7 @@ final class Singalong implements Idea {
 
         private final List<Seat> ring = new ArrayList<>();
         private final Vec3 fire;
-        private @Nullable Prop body, neck, stick;
+        private @Nullable Prop guitar, stick;
         private int song = -1;
 
         Song(Meadow meadow, List<HomePet> with) {
@@ -143,12 +143,8 @@ final class Singalong implements Idea {
             }
             one.pet.hold(to.add(0, -0.08, 0), yaw);
             one.pet.loop(sings ? one.job == CONDUCTOR ? "cheer" : "sing" : "");
-            if (one.job == GUITAR && body != null) {
-                Vec3 front = Vec3.directionFromRotation(0, yaw), side = new Vec3(-front.z, 0, front.x);
-                Vec3 hands = one.pet.position().add(front.scale(0.42)).add(0, 0.34, 0);
-                body.to(hands.add(side.scale(-0.1))).turn(yaw, 0, 0);
-                neck.to(hands.add(side.scale(0.3)).add(0, 0.2, 0)).turn(yaw, 0, 50);
-            }
+            // Across the player's front, its strings out.
+            if (one.job == GUITAR && guitar != null) guitar.held(one.pet, 0.42, 0.36, -76, 0, 38).loop(sings ? "strum" : "idle");
             if (one.job == CONDUCTOR && stick != null) {
                 Vec3 front = Vec3.directionFromRotation(0, yaw);
                 double beat = sings ? Math.sin(t * Math.PI / BEAT) : 0;
@@ -157,8 +153,7 @@ final class Singalong implements Idea {
         }
 
         private void instruments() {
-            body = prop(fire.add(0, 2, 0)).block(Blocks.STRIPPED_ACACIA_WOOD).size(0.4, 0.34, 0.14);
-            neck = prop(fire.add(0, 2, 0)).block(Blocks.DARK_OAK_PLANKS).size(0.09, 0.55, 0.08);
+            guitar = prop(fire.add(0, 2, 0)).model("ranch_guitar");
             stick = prop(fire.add(0, 2, 0)).block(Blocks.END_ROD).size(0.5, 0.75, 0.5);
         }
 
@@ -190,10 +185,9 @@ final class Singalong implements Idea {
         protected boolean without(HomePet gone) {
             ring.removeIf(one -> {
                 if (one.pet != gone) return false;
-                if (one.job == GUITAR && body != null) {
-                    body.discard();
-                    neck.discard();
-                    body = null;
+                if (one.job == GUITAR && guitar != null) {
+                    guitar.discard();
+                    guitar = null;
                 }
                 if (one.job == CONDUCTOR && stick != null) {
                     stick.discard();

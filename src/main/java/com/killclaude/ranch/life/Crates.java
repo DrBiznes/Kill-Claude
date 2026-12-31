@@ -5,11 +5,8 @@ import com.killclaude.subagent.SubagentKind;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * The harvest goes from the orchard to the cart, on their heads in one line, one of them with far too much. The last trips, and its crate flies on:
@@ -36,7 +33,7 @@ final class Crates implements Idea {
 
     @Override
     public View view() {
-        return new View(LINE.add(0.6, 3.3, -4.6), LINE.add(-2.0, 0.9, 0));
+        return new View(LINE.add(0.7, 2.6, -2.9), LINE.add(-0.2, 0.9, 0.4));
     }
 
     @Override
@@ -47,22 +44,20 @@ final class Crates implements Idea {
     }
 
     private static final class Running extends Chore {
-        private static final double SPACE = 1.35, PACE = 0.05, HIGH = 0.46, HEAD = 0.95;
+        private static final double SPACE = 1.35, PACE = 0.05, HIGH = 0.38, HEAD = 0.73;
         private static final int TALL = 4, FLIGHT = 22;
-        private static final Item[] GOODS = {Items.APPLE, Items.CARROT, Items.GOLDEN_CARROT, Items.APPLE};
-
-        /** One crate with what lies in it. */
+        /** One crate with what lies in it: apples, carrots, or nothing to be seen for those with another on top. */
         private final class Crate {
-            final Prop box, goods;
+            final Prop box;
 
             Crate(Vec3 at, int what) {
-                box = prop(at).block(Blocks.COMPOSTER).size(0.56);
-                goods = what < 0 ? null : prop(at).item(new ItemStack(GOODS[what % GOODS.length])).size(1.05);
+                box = prop(at).model("ranch_crate").load(what < 0 ? 0 : 1 + what % 2);
             }
 
-            void at(Vec3 to, float yaw, double roll) {
-                box.to(to).turn(yaw, 0, roll);
-                if (goods != null) goods.to(to.add(0, 0.42, 0)).turn(yaw, 0, roll);
+            /** Its foot is there. It tumbles about its middle. */
+            void at(Vec3 foot, float yaw, double roll) {
+                Vector3f up = new Vector3f(0, (float) HIGH / 2, 0).rotateZ((float) Math.toRadians(roll)).rotateY((float) Math.toRadians(-yaw));
+                box.to(foot.add(-up.x, HIGH / 2 - up.y, -up.z)).turn(yaw, 0, roll);
             }
         }
 
@@ -199,7 +194,7 @@ final class Crates implements Idea {
 
         /** Where the crate so far up the cart's stacks goes: two stacks beside each other. */
         private Vec3 slot(int n) {
-            return cart.add(n % 2 * 0.62, 0.26 + n / 2 * HIGH, 0);
+            return cart.add(n % 2 * 0.72, n / 2 * HIGH, 0);
         }
 
         private void fly() {

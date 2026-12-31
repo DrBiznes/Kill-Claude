@@ -43,7 +43,8 @@ final class SideBySide implements Idea {
         List<HomePet> pair = meadow.pets().stream().filter(pet -> !pet.nap && !pet.wrapped())
                 .sorted(Comparator.comparingInt(SideBySide::mark).thenComparing(pet -> pet.who().key())).limit(2).toList();
         if (pair.size() < 2 || !free.containsAll(pair)) return null;
-        return new Nap(meadow, pair.get(0), pair.get(1));
+        Nap made = new Nap(meadow, pair.get(0), pair.get(1));
+        return made.hold("west") ? made : null;
     }
 
     private static final class Nap extends Activity {

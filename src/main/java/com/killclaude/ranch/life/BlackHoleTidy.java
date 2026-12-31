@@ -33,14 +33,15 @@ final class BlackHoleTidy implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(new Vec3(1.6, 3.4, -0.5), new Vec3(8, 0.9, -0.5));
+        return Stunt.look(new Vec3(3, 3.2, -0.5), new Vec3(8, 0.8, -0.5));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
         HomePet hole = Stunt.one(free, SubagentKind.BLACK_HOLE);
         if (hole == null || free.size() < 2) return null;
-        return new Running(meadow, hole, free.getFirst() == hole ? free.get(1) : free.getFirst());
+        Running made = new Running(meadow, hole, free.getFirst() == hole ? free.get(1) : free.getFirst());
+        return made.hold("east") ? made : null;
     }
 
     private static final class Running extends Stunt {

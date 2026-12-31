@@ -41,7 +41,9 @@ final class Copycat implements Idea {
             }
         }
         if (free.size() < (person == null ? 2 : 1)) return null;
-        return new Following(meadow, person, free);
+        Following made = new Following(meadow, person, free);
+        // A pet that leads walks the western half; a person goes where they like.
+        return person != null || made.hold("west", "middle") ? made : null;
     }
 
     /** Where the leader was in one tick: at what length of its way, which way it looked, how high it was off the ground, and whether it crouched. */

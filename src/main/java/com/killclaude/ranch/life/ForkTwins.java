@@ -34,7 +34,7 @@ final class ForkTwins implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(new Vec3(-7, 2, -3.9), new Vec3(-7, 0.45, 0.3));
+        return Stunt.look(new Vec3(-7, 1.7, -2.8), new Vec3(-7, 0.5, 0.3));
     }
 
     @Override
@@ -48,7 +48,8 @@ final class ForkTwins implements Idea {
         others.sort(Comparator.comparingInt((HomePet pet) -> pet.kind() == SubagentKind.FORK ? 0 : 1));
         HomePet left = others.get(0);
         HomePet right = others.stream().filter(pet -> pet != left && pet.kind() == left.kind()).findFirst().orElse(others.get(1));
-        return new Running(meadow, fork, left, right);
+        Running made = new Running(meadow, fork, left, right);
+        return made.hold("west") ? made : null;
     }
 
     private static final class Running extends Stunt {

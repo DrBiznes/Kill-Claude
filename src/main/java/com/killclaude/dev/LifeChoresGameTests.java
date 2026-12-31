@@ -62,6 +62,10 @@ public final class LifeChoresGameTests {
         Meadow meadow = LifeGameTests.meadow(level, 0);
         List<ServerPlayer> here = List.of(player);
         LifeGameTests.until(helper, meadow, here, 10, () -> meadow.ticks() > 3, "", () -> {
+            AABB all = AABB.ofSize(meadow.world(HubRanch.MIDDLE), 200, 100, 200);
+            // The ranch's own things, the swing's ropes for one, are not the chore's.
+            Set<Integer> before = new HashSet<>();
+            level.getEntitiesOfClass(Prop.class, all).forEach(one -> before.add(one.getId()));
             check(helper, meadow.force(id), id + " doesn't begin");
             int began = meadow.ticks();
             boolean[] came = {false};
@@ -87,9 +91,9 @@ public final class LifeChoresGameTests {
                 // Whatever else they thought of in the meantime goes now.
                 meadow.stopAll();
                 for (HomePet pet : meadow.pets()) check(helper, !pet.propped() && !pet.leaping() && !pet.isInvisible() || pet.seen() == HomePet.Seen.NAP, id + " left one as it was");
-                AABB all = AABB.ofSize(meadow.world(HubRanch.MIDDLE), 200, 100, 200);
-                check(helper, level.getEntitiesOfClass(Prop.class, all).isEmpty(), id + " left things lying");
+                check(helper, level.getEntitiesOfClass(Prop.class, all).stream().allMatch(one -> before.contains(one.getId())), id + " left things lying");
                 meadow.close();
+                check(helper, level.getEntitiesOfClass(Prop.class, all).isEmpty(), "the ranch left things lying after " + id);
                 TestKit.leave(player);
                 helper.succeed();
             });

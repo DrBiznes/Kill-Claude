@@ -46,7 +46,7 @@ final class ThroughTheRoof implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(8, 11, 17), HubRanch.MIDDLE.add(16.5, 6, 4.5));
+        return new View(HubRanch.MIDDLE.add(12, 12, 15), HubRanch.MIDDLE.add(18, 8.5, 5));
     }
 
     @Override
@@ -268,10 +268,8 @@ final class ThroughTheRoof implements Idea {
                     }
                 } else if (time == UP + NEW + 16 + i * 5) pet.leap(below(i), 1.5, 22, null);
             }
-            // Three boards over it. The last is not straight.
-            if (time == UP + BOARD) board(0, -0.45, 82, 0, 3.3);
-            if (time == UP + BOARD * 2) board(-0.1, 0.35, 97, 0, 3.4);
-            if (time == UP + BOARD * 3) board(0.1, 0, 48, 14, 3.5);
+            // Three boards over it, one after the other, lying on the slope. The last says nothing.
+            if (time == UP + BOARD * 2) patch();
             if (time == UP + NEW) {
                 // As good as new.
                 for (Prop one : hole) one.discard();
@@ -283,11 +281,11 @@ final class ThroughTheRoof implements Idea {
             if (time == UP + NEW + 6 && !menders.isEmpty()) menders.getFirst().say("life.roof_done");
         }
 
-        private void board(double east, double south, float yaw, float roll, double length) {
-            double high = TILES + 0.85 + hole.size() * 0.004;
-            hole.add(prop(roof(east, south, high)).block(Blocks.STRIPPED_OAK_WOOD).size(0.42, 0.14, length).turn(yaw, 0, roll));
-            Together.sound(meadow, roof(east, south, high), SoundEvents.WOOD_PLACE, 0.7f, 0.8f);
-            Together.particles(meadow, ParticleTypes.CLOUD, roof(east, south, high), 6, 0.6);
+        private void patch() {
+            Vec3 at = roof(0, 0, TILES + 0.5);
+            prop(at).model("ranch_roof_patch").size(1.35).turn(0, 35, 0).play("nailed");
+            Together.sound(meadow, at, SoundEvents.WOOD_PLACE, 0.7f, 0.8f);
+            Together.particles(meadow, ParticleTypes.CLOUD, at, 6, 0.6);
         }
 
         /** One goes in by the door to see, and comes out with a can. */

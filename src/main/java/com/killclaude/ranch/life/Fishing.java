@@ -29,7 +29,7 @@ final class Fishing implements Idea {
 
     @Override
     public View view() {
-        return new View(RanchSpots.DOCK.add(5.4, 2.8, 0.6), RanchSpots.DOCK.add(-0.3, 0.3, -0.5));
+        return new View(RanchSpots.DOCK.add(-2.8, 1.9, 2.6), RanchSpots.DOCK.add(0, 0.4, -0.3));
     }
 
     @Override
@@ -53,17 +53,23 @@ final class Fishing implements Idea {
         private int n;
 
         private final class Rod {
-            final Prop stick = prop(seat).block(Blocks.STRIPPED_OAK_LOG), line = prop(seat).block(Blocks.WHITE_CONCRETE), cork = prop(seat).block(Blocks.RED_CONCRETE),
-                    cap = prop(seat).block(Blocks.WHITE_CONCRETE);
+            final Prop stick = prop(seat).model("ranch_rod"), cork = prop(seat).block(Blocks.RED_CONCRETE), cap = prop(seat).block(Blocks.WHITE_CONCRETE);
 
             /** @param sunk how deep the cork is under, @param bend how far the tip is pulled down */
             void at(Vec3 feet, float yaw, double sunk, double bend) {
-                Vec3 hand = ahead(feet, yaw, 0.3, 0.34, 0), tip = ahead(feet, yaw, 1.75, 1.2 - bend, 0);
-                Vec3 float_ = new Vec3(tip.x, pond.y + Math.sin(age * 0.13 + yaw) * 0.035 - sunk, tip.z);
-                beam(stick, hand, tip, 0.07);
-                beam(line, tip, float_.add(0.001, 0.07, 0), 0.022);
+                Vec3 out = ahead(feet, yaw, 1.75, 0, 0), float_ = new Vec3(out.x, pond.y + Math.sin(age * 0.13 + yaw) * 0.035 - sunk, out.z);
+                // Upright in its file, and tipped forward out over the water; the line hangs from its tip.
+                stick.to(ahead(feet, yaw, 0.42, 0.2, 0)).turn(yaw, 35 + bend * 40, 0);
+                stick.loop(sunk > 0.1 ? "bite" : "idle").line(float_.add(0, 0.07, 0));
                 cork.to(float_).size(0.18, 0.14, 0.18);
                 cap.to(float_.add(0, 0.11, 0)).size(0.11, 0.09, 0.11);
+            }
+
+            /** Laid down on the planks, the line wound up. */
+            void lay(Vec3 where) {
+                stick.to(where.add(0, 0.08, 0)).turn(-90, 90, 0).loop("idle").line(null);
+                cork.discard();
+                cap.discard();
             }
         }
 
@@ -278,7 +284,7 @@ final class Fishing implements Idea {
             if (since <= 16) rod.at(fisher.position(), 180, 0.3, 0.3);
             if (since > 16) {
                 fisher.hold(up, -90);
-                rod.at(up.add(0, -0.3, -0.6), 0, 0.3, 0.9);
+                rod.lay(up.add(0.7, 0, -0.4));
             }
             if (since > 18 && since < 44 && since % 2 == 0) puff(ParticleTypes.SPLASH, up.add(0, 0.7, 0), 8, 0.3, 0);
             if (since == 20) fisher.act("shake");

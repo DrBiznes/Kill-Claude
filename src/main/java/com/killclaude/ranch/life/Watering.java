@@ -28,7 +28,7 @@ final class Watering implements Idea {
 
     @Override
     public View view() {
-        return new View(ROW.add(0.9, 1.9, 4.0), ROW.add(0.3, 0.5, 0));
+        return new View(ROW.add(0.6, 1.5, 2.7), ROW.add(0.1, 0.45, 0));
     }
 
     @Override
@@ -84,21 +84,21 @@ final class Watering implements Idea {
         }
 
         private Tool can() {
-            return new Tool().part(Blocks.LIGHT_BLUE_CONCRETE, 0, 0, 0, 0.42, 0.4, 0.42, 0)
-                    .part(Blocks.LIGHT_BLUE_CONCRETE, 0, 0.03, 0.37, 0.11, 0.11, 0.44, -28)
-                    .part(Blocks.IRON_BLOCK, 0, 0.16, 0.59, 0.24, 0.24, 0.08, -28)
-                    .part(Blocks.IRON_BLOCK, 0, 0.36, -0.04, 0.08, 0.08, 0.42, 0)
-                    .part(Blocks.IRON_BLOCK, 0, 0.27, 0.13, 0.08, 0.14, 0.08, 0)
-                    .part(Blocks.IRON_BLOCK, 0, 0.27, -0.21, 0.08, 0.14, 0.08, 0);
+            return new Tool().part(Blocks.LIGHT_BLUE_CONCRETE, 0, 0, 0, 0.3, 0.29, 0.3, 0)
+                    .part(Blocks.LIGHT_BLUE_CONCRETE, 0, 0.02, 0.27, 0.08, 0.08, 0.32, -28)
+                    .part(Blocks.IRON_BLOCK, 0, 0.12, 0.43, 0.18, 0.18, 0.06, -28)
+                    .part(Blocks.IRON_BLOCK, 0, 0.26, -0.03, 0.06, 0.06, 0.3, 0)
+                    .part(Blocks.IRON_BLOCK, 0, 0.2, 0.09, 0.06, 0.1, 0.06, 0)
+                    .part(Blocks.IRON_BLOCK, 0, 0.2, -0.15, 0.06, 0.1, 0.06, 0);
         }
 
         private void hang(Vec3 feet, float yaw, float tip) {
-            if (can != null) can.at(ahead(feet, yaw, 0.52, 0.45, 0), yaw, tip);
+            if (can != null) can.at(ahead(feet, yaw, 0.42, 0.38, -0.3), yaw, tip);
         }
 
         /** The rose of the can, where the water comes out. */
         private Vec3 rose() {
-            return can.point(0, 0.15, 0.66);
+            return can.point(0, 0.11, 0.48);
         }
 
         private void water(Vec3 feet) {

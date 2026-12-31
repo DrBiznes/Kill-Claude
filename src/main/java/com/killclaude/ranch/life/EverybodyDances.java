@@ -38,12 +38,14 @@ final class EverybodyDances implements Idea {
     @Override
     public View view() {
         Vec3 at = HubRanch.MIDDLE.add(EAST, 0, SOUTH);
-        return new View(at.add(-6.8, 4, 1.4), at.add(-0.3, 0.2, 0));
+        return new View(at.add(-5.6, 3.4, 1.2), at.add(-0.3, 0.3, 0));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
-        return free.size() < 5 ? null : new Dance(meadow, free);
+        if (free.size() < 5) return null;
+        Dance made = new Dance(meadow, free);
+        return made.hold("west") ? made : null;
     }
 
     /** A dancer and its place: row 0 is at the front. */
@@ -81,12 +83,13 @@ final class EverybodyDances implements Idea {
 
         /** How many are dancing by now. */
         private int called() {
-            return age < SECOND ? 1 : age < THREE ? 2 : age < ALL ? 5 : dancers.size();
+            return Math.min(dancers.size(), age < SECOND ? 1 : age < THREE ? 2 : age < ALL ? 5 : dancers.size());
         }
 
         @Override
         protected boolean tick() {
-            if (age == ALL) for (HomePet pet : meadow.idle(pet -> !pet.wrapped())) if (dancers.size() < 16) add(pet);
+            // Whoever gets free while there is still time to run over joins in too.
+            if (age >= ALL && age < TOGETHER - 40 && age % BEAT == 0) for (HomePet pet : meadow.idle(pet -> !pet.wrapped())) if (dancers.size() < 16) add(pet);
             if (off) return walkOff();
             int beat = (age - TOGETHER) / BEAT;
             boolean step = age % BEAT == 0;

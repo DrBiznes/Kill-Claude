@@ -58,7 +58,10 @@ final class LifeScript {
             Minecraft.getInstance().options.hideGui = true;
         });
         for (Idea idea : ideas) {
-            then(30, p -> look(p, idea.view()));
+            then(30, p -> {
+                p.server.overworld().setDayTime(6000);
+                look(p, idea.view());
+            });
             then(ticks, p -> {
                 Meadow meadow = meadow(p);
                 PlaygroundSelfTest.closeUp = true;
