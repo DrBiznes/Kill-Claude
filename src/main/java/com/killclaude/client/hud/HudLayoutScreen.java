@@ -224,6 +224,7 @@ public final class HudLayoutScreen extends Screen {
             PartyHud.voice(g, minecraft, HudLayout.VOICE_TOP);
             HudLayout.Part.VOICE.end(g);
         }
+        com.killclaude.subagent.client.AbilityHud.sample(g);
         if (!live || ProcHud.empty()) {
             HudLayout.Part.ITEMS.begin(g);
             ProcHud.sample(g, HudLayout.ITEMS_TOP);

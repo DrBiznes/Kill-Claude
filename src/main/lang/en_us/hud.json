@@ -37,6 +37,7 @@
   "killclaude.hud.layout.reset.one": "Reset",
   "killclaude.hud.layout.friend": "Friend %s",
   "killclaude.hud.layout.part.moves": "Moves",
+  "killclaude.hud.layout.part.ability": "Subagent",
   "killclaude.hud.layout.part.locator": "Locator bar",
   "killclaude.hud.layout.part.tokens": "Tokens",
   "killclaude.hud.layout.part.offer": "Claude's offers",

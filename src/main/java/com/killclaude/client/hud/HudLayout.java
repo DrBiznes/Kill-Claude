@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.neoforged.fml.loading.FMLPaths;
@@ -40,6 +41,8 @@ public final class HudLayout {
         /** The tiles of items that went off ({@link ProcHud}). Under the voice until they are moved. */
         ITEMS,
         MOVES,
+        /** The face of your Subagent, between the hotbar and the moves ({@code subagent.client.AbilityHud}). */
+        ABILITY,
         LOCATOR,
         TOKENS,
         /** What Claude offers, with the keys for yes and no. */
@@ -98,7 +101,8 @@ public final class HudLayout {
                 case PARTY -> new int[] {6, 6, 104, 69, 6, 6};
                 case VOICE -> new int[] {6, VOICE_TOP, 72, 13, 6, VOICE_TOP};
                 case ITEMS -> new int[] {6, ITEMS_TOP, 90, 34, 6, ITEMS_TOP};
-                case MOVES -> new int[] {w / 2 + 95, h - 20, 76, 20, w / 2 + 95, h};
+                case MOVES -> new int[] {w / 2 + 95 + abilityRoom(), h - 20, 76, 20, w / 2 + 95 + abilityRoom(), h};
+                case ABILITY -> new int[] {w / 2 + 99, h - 26, 25, 26, w / 2 + 99, h};
                 case LOCATOR -> new int[] {w / 2 - 91, h - 36, 182, 14, w / 2, h - 27};
                 case TOKENS -> new int[] {w / 2 - 95 - 34, h - 16, 34, 14, w / 2 - 95, h};
                 case OFFER -> new int[] {6, h / 2 - OfferHud.HEIGHT / 2, Math.min(OfferHud.WIDTH, w / 2 - 12), OfferHud.HEIGHT, 6, h / 2};
@@ -176,6 +180,20 @@ public final class HudLayout {
             layer = 0;
             packLayers();
         }
+    }
+
+    /** Whether a Subagent's face stands beside the hotbar just now. */
+    private static boolean abilityShown;
+    /** How far the face pushes what would else stand in its place. */
+    private static final int ABILITY_ROOM = 32;
+
+    public static void abilityShown(boolean shown) {
+        abilityShown = shown;
+    }
+
+    /** The room it takes: none without one, and none once it was moved elsewhere. The layout screen always keeps it. */
+    public static int abilityRoom() {
+        return !Part.ABILITY.changed() && (abilityShown || Minecraft.getInstance().screen instanceof HudLayoutScreen) ? ABILITY_ROOM : 0;
     }
 
     /** Where the voice and the item tiles stand once they are their own: under three friends' frames. */
