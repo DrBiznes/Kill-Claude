@@ -3,10 +3,12 @@ package com.killclaude.combat.gun.own.tokenstream;
 import static com.killclaude.combat.gun.own.ShotMath.*;
 import static com.killclaude.combat.gun.own.tokenstream.TokenStreamTuning.*;
 
+import com.killclaude.combat.gun.own.GunFx;
+import com.killclaude.combat.gun.own.GunSprite;
 import com.killclaude.combat.gun.own.OwnGun;
-import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.Tier;
+import com.killclaude.physics.SableBridge;
 import io.redspace.irons_artifice.client.sounds.GunShotSoundSettings;
 import io.redspace.irons_artifice.data.FireMode;
 import io.redspace.irons_artifice.data.PlayableSound;
@@ -33,6 +35,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -120,7 +123,10 @@ public final class TokenStream extends OwnGun {
                 player.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.35f, 0.8f + 1.1f * full);
                 if (hits == STREAM_MAX_HITS && before < hits) player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.6f);
             }
-            KitFx.particles(level, hits == STREAM_MAX_HITS ? KitFx.TEAL_BIG : KitFx.TEAL_SMALL, hitResult.getLocation(), 1 + (int) (4 * full), 0.12, 0.02);
+            // Tokens knocked out of them: one now and then at first, a jingle of them once the row is long.
+            Vec3 at = SableBridge.toWorld(level, hitResult.getLocation()).subtract(bullet.getDeltaMovement().normalize().scale(0.2));
+            if (level.random.nextFloat() < 0.2f + 0.8f * full)
+                GunFx.show(level, GunSprite.of(GUN, "coin", 7, 0.13f + 0.07f * full), at, hits == STREAM_MAX_HITS ? 2 : 1, 0.12, 0.09);
         }
     }
 }
