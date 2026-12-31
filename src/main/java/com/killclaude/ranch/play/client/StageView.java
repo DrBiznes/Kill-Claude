@@ -6,6 +6,7 @@ import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.play.Stage;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.subagent.Ranch;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -19,12 +20,20 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Vector3f;
@@ -65,8 +74,33 @@ public final class StageView {
             if (cheer.bell()) BELL.play("ring");
             cheer(cheer.ticks());
         };
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, StageView::onClick);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> render(event));
+    }
+
+    /**
+     * Our weapons take both buttons for themselves, so with one in the hand the bell would not ring and nobody could be shoved: here the two
+     * clicks go to the game as they are.
+     */
+    private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft game = Minecraft.getInstance();
+        if (event.isCanceled() || game.player == null || game.player.isSpectator() || !Ranch.at(game.player)) return;
+        int stands = stands(game.level);
+        BlockHitResult bell = event.isUseItem() && stands >= 2 && game.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && hit.getBlockPos().equals(HubLayout.LAND.world(Stage.BELL)) ? hit : null;
+        AABB ring = HubLayout.LAND.world(Stage.RING);
+        Player other = event.isAttack() && stands >= 1 && game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Player one
+                && ring.contains(game.player.position()) && ring.contains(one.position()) ? one : null;
+        if (bell == null && other == null) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        // The weapons read the button itself, so for them this press is over.
+        event.getKeyMapping().setDown(false);
+        game.player.swing(InteractionHand.MAIN_HAND);
+        if (bell != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, bell);
+        else game.gameMode.attack(game.player, other);
     }
 
     /**

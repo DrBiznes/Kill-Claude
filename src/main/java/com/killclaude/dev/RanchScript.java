@@ -126,6 +126,7 @@ final class RanchScript {
         BlockPos front = buttons.get("ranch/none_built").buttonPos();
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/none_built", 440);
+        arrive(p -> true, 1200);
         then(100, p -> {});
         for (Building one : things) {
             RanchSites.Spot spot = RanchSites.of(one);
@@ -137,7 +138,7 @@ final class RanchScript {
             for (int level = 1; level <= Building.TOP; level++) {
                 int to = level;
                 then(5, p -> Profiles.change(p, Built.PART, built -> built.at(one, to)));
-                then(70, p -> check(one.id() + " " + to + " stands there", RanchLook.level(p.serverLevel(), one) == to && RanchLife.stands(one) == to, RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
+                after(70, p -> check(one.id() + " " + to + " stands there", RanchLook.level(p.serverLevel(), one) == to && RanchLife.stands(one) == to, RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
                 // A person's eyes before it, close up, from both sides, and from above.
                 see(edge.add(out.scale(6)).add(0, 1.6, 0), middle.add(0, level, 0), 60);
                 see(edge.add(out.scale(1.5)).add(side.scale(2)).add(0, 2.2, 0), middle.add(0, 0.3, 0), 60);
@@ -169,33 +170,35 @@ final class RanchScript {
         BlockPos front = buttons.get("ranch/all_built").buttonPos();
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/all_built", 440);
-        then(200, p -> check("all four stand", com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP), ""));
+        arrive(p -> com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP && RanchLife.stands(one) == Building.TOP), 1200);
+        then(100, p -> {});
+        then(0, p -> check("all four stand", com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP), ""));
         // The big mat, with the jump key held.
         stand(new Vec3(-5.5, 1.1, -10.5), 180, 35);
         then(0, p -> PlaygroundSelfTest.walk = "j");
         highest(200);
         then(0, p -> check("a held jump goes nine blocks up from the big mat", most > 9 && most < 12, "it went " + most));
         then(0, p -> PlaygroundSelfTest.walk = "");
-        then(160, p -> check("and it dies down without it", p.getY() - world(Vec3.ZERO).y < 3 && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
+        after(300, p -> check("and it dies down without it", p.getY() - world(Vec3.ZERO).y < 3 && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
         // Up the tower's ladder by walking against it.
         stand(new Vec3(-10.5, 0.1, -7.4), 180, 0);
         then(0, p -> PlaygroundSelfTest.walk = "w");
         highest(140);
         then(0, p -> PlaygroundSelfTest.walk = "");
-        then(10, p -> check("up the ladder to the high springboard", most > 9.9, "it went " + most));
+        after(10, p -> check("up the ladder to the high springboard", most > 9.9, "it went " + most));
         // Onto the slide.
         stand(new Vec3(-12.5, 5.1, 11.4), 180, 25);
-        then(5, p -> check("sits on the slide", p.isPassenger(), p.position() + ""));
-        then(100, p -> check("and is let go in the pool", !p.isPassenger() && p.isInWater(), p.position() + ", on " + p.getVehicle()));
+        after(8, p -> check("sits on the slide", p.isPassenger(), p.position() + ""));
+        after(100, p -> check("and is let go in the pool", !p.isPassenger() && p.isInWater(), p.position() + ", on " + p.getVehicle()));
         // Off the high board: a step to the north.
         stand(new Vec3(-7.5, 11.1, 9.6), 180, 40);
         then(0, p -> PlaygroundSelfTest.walk = "w");
         then(14, p -> PlaygroundSelfTest.walk = "");
-        then(50, p -> check("a dive ends in the water, unhurt", p.isInWater() && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
+        after(50, p -> check("a dive ends in the water, unhurt", p.isInWater() && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
         // The bell.
         stand(new Vec3(8, 0, -3.4), -145, 20);
         click(p -> HubLayout.LAND.world(Vec3.atCenterOf(com.killclaude.ranch.play.Stage.BELL)));
-        then(10, p -> check("a click rings the bell and the crowd cheers", com.killclaude.ranch.play.client.StageView.cheering(), ""));
+        after(10, p -> check("a click rings the bell and the crowd cheers", com.killclaude.ranch.play.client.StageView.cheering(), ""));
         see(new Vec3(5.5, 2.6, -1), new Vec3(5.5, 2, -10), 60);
         // The train: wait on the platform till a car comes by, and click it.
         for (int i = 0; i < 3; i++) {
@@ -213,16 +216,38 @@ final class RanchScript {
                 PlaygroundSelfTest.holdUse = aim(p, q -> car(q).add(0, 0.5, 0));
             });
         }
-        then(5, p -> check("rides in a car", p.getVehicle() instanceof com.killclaude.ranch.play.RailCarEntity, p.getVehicle() + ""));
+        after(5, p -> check("rides in a car", p.getVehicle() instanceof com.killclaude.ranch.play.RailCarEntity, p.getVehicle() + ""));
         then(0, p -> far = p.position());
-        then(100, p -> check("and is taken along", p.isPassenger() && p.position().distanceTo(far) > 5, far + " to " + p.position()));
+        // It may be standing at its halt, for six seconds.
+        after(220, p -> check("and is taken along", p.isPassenger() && p.position().distanceTo(far) > 5, far + " to " + p.position()));
         then(0, p -> PlaygroundSelfTest.holdSneak = true);
         then(10, p -> PlaygroundSelfTest.holdSneak = false);
-        then(20, p -> check("sneaking gets off", !p.isPassenger(), p.position() + ""));
+        after(20, p -> check("sneaking gets off", !p.isPassenger(), p.position() + ""));
         leave();
     }
 
     private static Vec3 far = Vec3.ZERO;
+
+    /** That many ticks first, then this. {@code then} alone runs its step at once and waits afterwards. */
+    private static void after(int ticks, java.util.function.Consumer<ServerPlayer> action) {
+        then(ticks, p -> {});
+        then(0, action);
+    }
+
+    /**
+     * Waits until the player is at the ranch and their client shows it, with that there. The first one to the hub waits for it to be made,
+     * which takes as long as the machine takes. It gives up after so many ticks, and the check that follows fails.
+     */
+    private static void arrive(java.util.function.Predicate<ServerPlayer> there, int most) {
+        then(0, p -> waits(there, most));
+    }
+
+    private static void waits(java.util.function.Predicate<ServerPlayer> there, int left) {
+        PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(10, p -> {
+            if (com.killclaude.subagent.Ranch.at(p) && Minecraft.getInstance().screen == null && there.test(p)) return;
+            if (left > 0) waits(there, left - 10);
+        }));
+    }
 
     /** The middle of the train's last car but one, in the world. */
     private static Vec3 car(ServerPlayer p) {
@@ -240,7 +265,8 @@ final class RanchScript {
             PlaygroundSelfTest.closeUp = true;
             p.stopRiding();
             p.setGameMode(GameType.ADVENTURE);
-            Vec3 at = world(feet);
+            // The same places the play things are built from (PlaySpots): from the corner of the meadow's middle block, not its middle.
+            Vec3 at = world(feet).add(-0.5, 0, -0.5);
             p.teleportTo(p.serverLevel(), at.x, at.y, at.z, Set.of(), yaw, pitch);
         });
     }
