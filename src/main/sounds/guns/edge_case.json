@@ -5,8 +5,63 @@
       {
         "name": "irons_artifice:item.blackpowder_revolver.shoot",
         "type": "event",
-        "volume": 1,
-        "pitch": 1
+        "volume": 0.9,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "gun.edge_case.roll": {
+    "subtitle": "killclaude.subtitle.gun.edge_case.roll",
+    "sounds": [
+      {
+        "name": "minecraft:block.bone_block.break",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.edge_case.bounce": {
+    "subtitle": "killclaude.subtitle.gun.edge_case.bounce",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.xylophone",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gun.edge_case.tight": {
+    "subtitle": "killclaude.subtitle.gun.edge_case.tight",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "gun.edge_case.snap": {
+    "subtitle": "killclaude.subtitle.gun.edge_case.snap",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.thunder",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.edge_case.closed": {
+    "subtitle": "killclaude.subtitle.gun.edge_case.closed",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.9
       }
     ]
   }

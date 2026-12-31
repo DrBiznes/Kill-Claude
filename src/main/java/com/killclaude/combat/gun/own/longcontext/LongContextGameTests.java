@@ -6,12 +6,14 @@ import static com.killclaude.dev.TestKit.check;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.own.Charge;
 import com.killclaude.combat.gun.own.GunTests;
 import com.killclaude.dev.GunRange;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -44,9 +46,37 @@ public final class LongContextGameTests {
         });
     }
 
+    /** The fourth lance brings the scroll: over all in the lane, not over the one beside it, and once each. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void scrollRollsDownTheLane(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(32, 110, -10), 4);
+        BlockPos.betweenClosed(range.base().offset(-4, 1, 1), range.base().offset(4, 4, 14)).forEach(at -> range.level().removeBlock(at, false));
+        IronGolem far = GunRange.golem(range, 1, 9), beside = GunRange.golem(range, 3, 6);
+        ItemStack gun = hold(range, LongContext.GUN);
+        Charge.set(gun, SCROLL_EVERY - 1);
+        helper.runAtTickTime(5, () -> {
+            range.reset();
+            check(helper, ArtificeBridge.fireForTest(range.player(), new Vec3(0, 0, 1)), "did not fire");
+            check(helper, Charge.get(range.player().getMainHandItem()) == 0, "the count did not start again");
+        });
+        float[] lance = new float[1];
+        helper.runAtTickTime(8, () -> lance[0] = range.dealt());
+        helper.runAtTickTime(45, () -> {
+            float near = range.dealt() - lance[0], there = GunTests.hurt(far), aside = GunTests.hurt(beside);
+            KillClaude.LOGGER.info("[weapons] long_context scroll: lance {}, then {} {} {}", lance[0], near, there, aside);
+            check(helper, lance[0] > 0 && GunRange.near(near, lance[0], SCROLL_PART), "lance " + lance[0] + ", scroll " + near);
+            check(helper, there >= near * 0.95f, "the far one lost " + there);
+            check(helper, aside == 0, "the one beside the lane lost " + aside);
+            far.discard();
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void longContextSays(GameTestHelper helper) {
-        GunTests.says(helper, LongContext.GUN, LINE_PER_ENEMY * 100);
+        GunTests.says(helper, LongContext.GUN, LINE_PER_ENEMY * 100, SCROLL_EVERY);
     }
 }
