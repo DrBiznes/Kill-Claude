@@ -41,7 +41,7 @@ You borrow Tool Use from a stand. Every room asks for a crate somewhere and neve
 | **Pull it down** | A crate on a shelf, a plate on the floor |
 | **The holes** | A crate into each of three holes in the wall, the highest nine up |
 | **The scales** | Every crate in the bin lifts your platform a third of the way to the door. Four crates, three needed (`rooms/toys/Scales`). Once won, the platform rides up and down for ever |
-| **The umbrella** | Marbles pour down on three stretches of floor. Hold a crate over your head, then put it on the plate (`rooms/toys/Marbles`). **The floor has holes** (below) |
+| **The umbrella** | Marbles pour down on three stretches of floor. Hold a crate over your head, then put it on the plate (`rooms/toys/Marbles`). **The floor has holes** (below), and there is no map in the room |
 | **The playroom** | A fight with ten crates to throw. Its last wave ends with a **Stub** (ENEMIES §4): under the floor, and only hurt once Tool Use has pulled it out by the handle |
 | **The last room** | Six crates, `chest_0` to `chest_5`. **Its boss is Jack** ([BOSSES](../../BOSSES.md) §38) |
 

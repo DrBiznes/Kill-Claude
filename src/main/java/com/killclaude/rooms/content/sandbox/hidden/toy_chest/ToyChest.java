@@ -204,6 +204,8 @@ public final class ToyChest {
     /** It rains marbles. A crate over your head is a roof, and the door at the end wants one anyway. With your eyes up there, you have to know where the floor has holes. */
     private static void umbrella(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-5, HIGH, 126, 5, HIGH + 9, 170, 2), null, HIGH, Space.Bays.STRAIGHT);
+        // The map would draw the holes from above, and then nobody has to remember them.
+        site.mapHidden.add(box(-5, HIGH - 6, 126, 5, HIGH + 9, 170));
         for (int[] z : RAIN) {
             s.box(-5, HIGH - 1, z[0], 5, HIGH - 1, z[1], s.look.dark);
             // The holes they come out of.

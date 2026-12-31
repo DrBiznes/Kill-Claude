@@ -58,6 +58,7 @@ public final class ToyChestGameTests {
             for (int x = -5; x <= 5; x++) map.append(free(site, x, z) ? '.' : hole(site, x, z) ? 'O' : '#');
         }
         KillClaude.LOGGER.info("[toy chest] the marble room's floor{}", map);
+        helper.assertTrue(site.mapHidden(new net.minecraft.world.phys.Vec3(0.5, 10, 135.5)) && !site.mapHidden(new net.minecraft.world.phys.Vec3(0.5, 10, 183.5)), "the map shows the marble room's holes, or is gone outside it");
         for (int x = -5; x <= 5; x++) {
             int column = x;
             helper.assertTrue(java.util.stream.IntStream.rangeClosed(FROM, TO).anyMatch(z -> !free(site, column, z)), "straight through at x " + x);
