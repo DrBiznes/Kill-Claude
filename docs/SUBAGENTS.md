@@ -101,7 +101,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **In a run it flies round you like a drone in Risk of Rain 2** (**Decided**, james, 2026-12-30). Not at your shoulder: "too many things around the player model already our effects and item models". It keeps 3 to 5 blocks from you and above head height, drifts, and never sits between you and your crosshair. It flies through nothing solid, and pops to you when it is further than 16 blocks or has lost you. It needs no walking and no pathfinding in a run.
 - **An aimed ability comes from where the pet is,** at what your crosshair is on (**Decided**, james). If the pet can't see that from its place, it first flies to where it can, for half a second at most.
 - **An ability that is not aimed** goes off where it makes sense (**Decided**, james: "can just go off on there own or the pet repositions to be near you"). Round you: it darts to you first, and that is its wind-up. Anywhere else: where the pet is. The table in §2 says which.
-- **At the ranch they walk and play** ([RANCH](RANCH.md) §9).
+- **At the ranch they walk and play,** and everybody sees everybody's: they live on the server ([RANCH](RANCH.md) §9, §13).
 - **It is in nobody's way:** no shot, sword, door or pressure plate notices it, it pushes nothing, and nothing hurts it.
 - **A few short lines**, over the hotbar. They can be hushed.
 - **Animations:** all have `fly`, `ready` and `no`, and each ability has its own (§2b), in `art/scripts/subagents.py`. So does its effect: particles, a sound in `KcSounds`, and its models.
