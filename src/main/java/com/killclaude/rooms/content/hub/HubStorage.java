@@ -546,11 +546,11 @@ public final class HubStorage {
 
     /** Rugs, the storekeeper's place, the first prize, the cushion, and two banners at the head. */
     private static void furnish(Sculpt s) {
-        for (int dx = -12; dx <= 12; dx++) for (int dz : new int[] {-2, 2}) rug(s, CX + dx, CZ + dz, Math.floorMod(dx, 4) == 0 ? Blocks.LIGHT_GRAY_CARPET : Blocks.BROWN_CARPET);
+        for (int dx = -12; dx <= 12; dx++) for (int dz : new int[] {-2, 2}) rug(s, CX + dx, CZ + dz, Math.floorMod(dx, 4) == 0 ? Blocks.ORANGE_CARPET : Blocks.RED_CARPET);
         // Bare boards where the storekeeper stands.
         s.set(CX - LONG + 6, F + 1, CZ + 2, Sculpt.AIR);
-        for (int dx = -14; dx <= -7; dx++) for (int dz = -1; dz <= 1; dz++) rug(s, CX + dx, CZ + dz, dz == 0 ? Blocks.LIGHT_GRAY_CARPET : Blocks.BROWN_CARPET);
-        for (int dx = -1; dx <= 1; dx++) for (int dz = 3; dz <= WIDE; dz++) rug(s, CX + dx, CZ + dz, dx == 0 ? Blocks.LIGHT_GRAY_CARPET : Blocks.BROWN_CARPET);
+        for (int dx = -14; dx <= -7; dx++) for (int dz = -1; dz <= 1; dz++) rug(s, CX + dx, CZ + dz, dz == 0 ? Blocks.ORANGE_CARPET : Blocks.RED_CARPET);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = 3; dz <= WIDE; dz++) rug(s, CX + dx, CZ + dz, dx == 0 ? Blocks.ORANGE_CARPET : Blocks.RED_CARPET);
         // At the head of the fire, a cushion for the best one there will ever be.
         int cx = CX + 9;
         s.set(cx, F + 1, CZ, Blocks.CHISELED_STONE_BRICKS);
