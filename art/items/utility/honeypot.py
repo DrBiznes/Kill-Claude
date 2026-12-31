@@ -1,21 +1,21 @@
-"""The icon of honeypot, a placeholder: a chip with a mark."""
+"""The icon of honeypot: a full pot with a teal aerial, because it calls."""
 from sprite import item
 
 item("honeypot", [
-    "................",
-    "................",
-    "...kkkkkkkkkk...",
-    "..kkyyyyyyyykk..",
+    ".......TT.......",
+    "......TwwT......",
+    ".......tt.......",
+    "....kkktdkkk....",
+    "...kYYYYYYYYk...",
+    "...kkYkkkYkkk...",
+    "...kyYyyyYyyk...",
+    "..kyyYyyyyyyyk..",
+    ".kyywyykkkyyyyk.",
+    ".kyywyktTtkyyyk.",
+    ".kyyyyktttkyyyk.",
+    ".kyyyyykkkyyyyk.",
     "..kyyyyyyyyyyk..",
-    "..kyyyyyyyyyyk..",
-    "..kyyykkkkyyyk..",
-    "..kyyyykkyyyyk..",
-    "..kyyykYYkyyyk..",
-    "..kyykYYYYkyyk..",
-    "..kyyyyyyyyyyk..",
-    "..kyyyyyyyyyyk..",
-    "..kkyyyyyyyykk..",
-    "...kkkkkkkkkk...",
-    "................",
+    "...kyyyyyyyyk...",
+    "....kkkkkkkk....",
     "................",
 ])

@@ -1,4 +1,5 @@
 {
   "item.killclaude.logic_bomb": "Logic Bomb",
-  "item.killclaude.logic_bomb.desc": "LMB throws a charge that sticks. RMB sets off all of yours at once."
+  "item.killclaude.logic_bomb.desc": "LMB throws a charge that sticks. RMB sets off all of yours at once. A charge left alone fizzles after a minute.",
+  "item.killclaude.logic_bomb.detonator": "Detonator"
 }
