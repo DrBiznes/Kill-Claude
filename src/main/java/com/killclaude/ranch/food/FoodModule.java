@@ -3,6 +3,7 @@ package com.killclaude.ranch.food;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.ranch.Building;
 import com.killclaude.subagent.RanchBook;
+import com.killclaude.subagent.RanchStation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -25,5 +26,6 @@ public final class FoodModule {
         Building.KITCHEN.openUp();
         RanchBook.teach(RanchBook.Step.HARVEST);
         RanchBook.teach(RanchBook.Step.COOK);
+        RanchStation.more(FoodStation::buttons);
     }
 }
