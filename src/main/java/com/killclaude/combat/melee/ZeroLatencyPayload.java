@@ -38,7 +38,11 @@ public record ZeroLatencyPayload(Kind kind, int owner, Vec3 a, Vec3 b, float siz
         /** Called off: all of it is gone, and nothing goes off. */
         GONE,
         /** The ghost blade does a cut again, from a along b, in so many ticks. n is the {@link Hit.Way}. */
-        GHOST
+        GHOST,
+        /** The sword is in its sheath: it glints after so many ticks, n ticks after that are right on it, and size ticks is as long as it stays. */
+        SHEATHE,
+        /** Out of the sheath again, or whatever else took it out. */
+        PUT_AWAY
     }
 
     public static final Type<ZeroLatencyPayload> TYPE = new Type<>(KcIds.id("zero_latency"));
