@@ -180,6 +180,11 @@ final class WaterFight implements Idea {
 
         @Override
         protected boolean without(HomePet gone) {
+            // Whoever is next to get out keeps its turn.
+            for (int i = 0; i < out && i < all.size(); i++) if (all.get(i).pet == gone) {
+                out--;
+                break;
+            }
             all.removeIf(one -> one.pet == gone);
             flying.removeIf(one -> {
                 if (one.from.pet != gone && one.at.pet != gone) return false;
@@ -187,7 +192,6 @@ final class WaterFight implements Idea {
                 return true;
             });
             last = null;
-            out = Math.min(out, all.size());
             return all.size() > 1;
         }
 

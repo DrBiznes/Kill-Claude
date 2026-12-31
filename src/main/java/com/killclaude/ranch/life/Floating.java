@@ -119,10 +119,14 @@ final class Floating implements Idea {
 
         @Override
         protected boolean without(HomePet gone) {
+            // Whoever is next to get out keeps its turn.
+            for (int i = 0; i < out && i < all.size(); i++) if (all.get(i).pet == gone) {
+                out--;
+                break;
+            }
             all.removeIf(one -> one.pet == gone);
             if (gone == ringed) dropRing();
             if (gone == drinks) dropDrink();
-            out = Math.min(out, all.size());
             return !all.isEmpty();
         }
 

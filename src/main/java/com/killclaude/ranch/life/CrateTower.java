@@ -375,7 +375,8 @@ final class CrateTower implements Idea {
 
         @Override
         protected void end() {
-            if (meadow.ball.holder() instanceof HomePet) meadow.ball.drop();
+            // A game of fetch may have it by now.
+            if (meadow.ball.holder() instanceof HomePet pet && cast.contains(pet)) meadow.ball.drop();
             for (UUID id : crates) {
                 Vec3 at = SableBridge.position(meadow.level, id);
                 if (at != null) meadow.level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, at.x, at.y, at.z, 10, 0.4, 0.4, 0.4, 0.02);

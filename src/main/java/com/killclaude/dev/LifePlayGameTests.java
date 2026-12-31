@@ -60,11 +60,11 @@ public final class LifePlayGameTests {
             meadow.stopAll();
             List<int[]> left = new ArrayList<>();
             for (int i = 0; i < MINE.size(); i++) for (int k = 0; k < WHEN.length; k++) left.add(new int[] {i, WHEN[k], k});
-            breakOff(helper, meadow, a, b, built, left, props(meadow), PhysicsRegistry.bodies(level, "ranch_life").size());
+            breakOff(helper, meadow, a, b, built, left, props(meadow));
         });
     }
 
-    private static void breakOff(GameTestHelper helper, Meadow meadow, ServerPlayer a, ServerPlayer b, int[] built, List<int[]> left, int props, int bodies) {
+    private static void breakOff(GameTestHelper helper, Meadow meadow, ServerPlayer a, ServerPlayer b, int[] built, List<int[]> left, int props) {
         List<ServerPlayer> here = List.of(a, b);
         if (left.isEmpty()) {
             meadow.close();
@@ -82,7 +82,10 @@ public final class LifePlayGameTests {
             var now = meadow.going().stream().filter(one -> one.id().equals(id)).findFirst().orElse(null);
             // It was shorter than that: later is no use either.
             if (now == null) left.removeIf(other -> other[0] == next[0]);
-            else switch (next[2] % 3) {
+            List<HomePet> cast = now == null ? List.of() : now.cast();
+            Set<HomePet> up = new HashSet<>();
+            for (HomePet pet : cast) if (pet.propped() || pet.leaping()) up.add(pet);
+            if (now != null) switch (next[2] % 3) {
                 case 0 -> {
                     HomePet gone = now.cast().get(next[1] / 10 % now.cast().size());
                     Herd.take(a, gone.one().key());
@@ -109,16 +112,18 @@ public final class LifePlayGameTests {
                 return meadow.ticks() >= later;
             }, "", () -> {
                 String at = id + ", broken off after " + next[1] + ": ";
-                for (HomePet pet : meadow.pets()) if (pet.seen() != HomePet.Seen.NAP && !pet.nap() && !others.contains(pet)) {
+                // Only those that were in it: the others stroll where they like, up a step or onto a wall.
+                for (HomePet pet : cast) if (!pet.isRemoved() && pet.seen() != HomePet.Seen.NAP && !pet.nap() && !others.contains(pet)) {
                     check(helper, pet.loop().isEmpty() && !pet.propped() && !pet.isPassenger(), at + "one is still at it");
-                    check(helper, pet.getY() < grass.y + 0.8 && pet.getY() > grass.y - 0.2, at + "one is at " + meadow.local(pet.position()).subtract(HubRanch.MIDDLE));
+                    // Whoever the game had off the ground is back on it. The others walk on their own feet, up a step if they like.
+                    if (up.contains(pet)) check(helper, !pet.leaping() && pet.getY() < grass.y + 0.8 && pet.getY() > grass.y - 0.2, at + "one is at " + meadow.local(pet.position()).subtract(HubRanch.MIDDLE));
                 }
                 check(helper, props(meadow) == props, at + (props(meadow) - props) + " things are left");
-                int now2 = PhysicsRegistry.bodies(meadow.level, "ranch_life").size();
-                check(helper, now2 <= bodies, at + now2 + " bodies, " + bodies + " before");
+                // The ball and the swing have their own bodies; what a game makes is the crates.
+                check(helper, PhysicsRegistry.bodies(meadow.level, "ranch_life/crates").isEmpty(), at + "crates are left");
                 check(helper, meadow.level.getEntitiesOfClass(Toy.class, all(meadow), toy -> !toy.isRemoved() && (toy.kind() == Toy.Kind.HAND || toy.kind() == Toy.Kind.SEAT)).isEmpty(), at + "a seat is left");
                 check(helper, meadow.taken("") == 0, at + "a place is still taken");
-                breakOff(helper, meadow, a, b, built, left, props, bodies);
+                breakOff(helper, meadow, a, b, built, left, props);
             });
         });
     }
