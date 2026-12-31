@@ -26,6 +26,8 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
+**After 0.2.4, built, its version number not chosen: the melee pool went from 16 to 40 weapons** ([m1b/melee-kit.md](m1b/melee-kit.md)), in seven families, with Ban Hammer, Daisy Chain, Legacy Code and Cron Job reworked as Rares, three new earned Legendaries, and the melee magic redrawn in Minecraft pixels. Game tests and a robot's screenshots. **No person has played it,** but for Zero Latency's time stop, which james tried before the redraw.
+
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
 [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3a. The director himself is in [AI_DIRECTOR.md](AI_DIRECTOR.md), how he is built in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
@@ -51,6 +53,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
 | The new harbour: gatehouse, breakwaters, party screen, the Harbour Star | [HUB.md](HUB.md) §2e |
 | The view from behind, in whole runs and films | [CAMERA.md](CAMERA.md) |
+| **The forty melee weapons:** feel, sound, balance, two players, how much of the view their magic covers. BLADES pages, WEAPON TRIALS → What I hold | [m1b/melee-kit.md](m1b/melee-kit.md) |
 | Items 2.0: both waves, the worn models, the effects ladder. Open rows in PLAYTESTS | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §3e, §3f |
 | The director's overhaul for 0.1.0: **the real Claude hasn't said a word in it yet** | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | The money of 0.2.2 and the loot of 0.2.3 | [LOOT.md](LOOT.md), "The sums" |
@@ -59,7 +62,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 **Next, in this order** (**Claude's call**, after james's order of 2026-12-27 and 2026-12-29):
 
 1. **What the playtest of 0.2.3 says.**
-2. **An item is one definition** (**Decided**, james, 2026-12-29: "before any more items or weapons are added to the game"). Its tier, stacking, numbers, the numbers its text shows, its hit tags, what it hooks into, its worn place and its effect sit in one entry, where today they are spread over `Passive`, `ItemTuning`, `Procs`, `Wave`, `Wave2`, the lang file and the worn files. All 86 items move over with no change in play; the game tests must pass unchanged. Weapons get the same where it is cheap. **No new item or weapon before it.**
+2. **An item is one definition** (**Decided**, james, 2026-12-29: "before any more items or weapons are added to the game"). Its tier, stacking, numbers, the numbers its text shows, its hit tags, what it hooks into, its worn place and its effect sit in one entry, where today they are spread over `Passive`, `ItemTuning`, `Procs`, `Wave`, `Wave2`, the lang file and the worn files. All 86 items move over with no change in play; the game tests must pass unchanged. Weapons get the same where it is cheap. **No new item or weapon before it.** The melee weapons in files of their own are close to this already; the Blade, Reply All, the twelve in `MeleeModule` and the guns and wands are not.
 3. **Cold Storage:** its branches' revisions after james's playtest of 2026-12-29 ([its README](layers/cold_storage/README.md) §13), then its move to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)). The Fine Print then has layer 3 to itself until another world joins it; next there: the Loose Leaf and a fourth branch.
 4. **0.3.0:** more branches behind the same doors (§3b), then layer 4 (§3).
 

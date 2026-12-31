@@ -1,8 +1,9 @@
 # A melee weapon of its own files, and how its effects look
 
-Melee weapons made since 2026-12-31 each live in files of their own. Nothing else is edited to add one: it is found by
+Twenty-six of the forty melee weapons, all those made or made anew since the kit (2026-12-31), live in files of their own. Nothing else is edited to add one: it is found by
 itself and gets its item, its place in the loot, its line for the director, its playground button, its unlock and its
 tests. The rules of the chain and the skill are those of [arsenal.md](arsenal.md) §4c.
+The other fourteen are the Blade, Reply All and the twelve in `MeleeModule` (arsenal §4c).
 
 ## The files
 
@@ -21,12 +22,17 @@ order the text says them.
 - `Fx` (server): slashes, thrusts, rings, bursts of pixels, pillars, spikes, cracks, lightning, beams, chains, circling
   blades, flying things, drawings (on the floor, facing the camera, or standing as tall as a tower and falling), a
   storm over a circle and a darkening of the screen's edges. All of it is drawn in hard pixels and flat colours.
-  Also a great tree of blocks, roots that crawl and break out as spikes, and falling leaves (`kit/client/TreeFx`).
+  Also a great tree of blocks, roots that crawl and break out as spikes, and falling leaves (`kit/client/TreeFx`), jointed phantom hands
+  (`Fx.hand`, `PhantomHand`), whip lashes (`Fx.lash`, `LashFx`) and tumbling chunks of the floor's own blocks (`Fx.rubble`, `RubbleFx`).
 - `Palette`: three flat colours, light to dark. Never enemy orange, never parry purple.
 - `Kit` (server): who is around or in a line, where the player aims, a blow of the skill, pull, launch, stun. A boss is
   never held, thrown or dragged, and nobody can be stunned again at once.
 - `Lingering`: what stays after the swing. It ends by itself when the player dies, leaves, changes level or leaves the
   fight. Every tick checks `body`; `end` always runs.
+- `drawsSwing`: a weapon draws a hit of its chain itself, in place of the crescent or thrust, as the whips do.
+- `pair` (worn on both fists) and `twin` (a second model, `<id>_off`): a second one in the other hand while that is empty.
+- `Guard`: held up, it takes blows from the front first (Bit Shift). Lower it in `Special.end`.
+- `skillDealsDamage`: false for a skill that only guards or helps, so the tests don't ask damage of it.
 - `Move`: what hands and body do. `CAST` holds the weapon up, `PLANT` drives it into the floor, `WHIRL` turns once round.
 
 ## Rules

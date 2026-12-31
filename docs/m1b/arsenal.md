@@ -230,9 +230,9 @@ The server re-reads the held item on every input and ticks held items. Everythin
 - **The shape says which weapon it is,** in the slot too: a broad clipped blade, the reply-all icon on a pole.
 - **Size:** 15 to 45 pixels long. In your own hand it stays in the right third of the screen.
 
-**To make a new one:** a function in `art/items/melee_models.py` with its drawings and its poses, then `python art/items/melee_models.py <name>`, which writes the finished model and texture (64 x 64).
+**To make a new one:** a file `art/items/melee/<id>.py` with its drawings and poses ([melee-kit.md](melee-kit.md)). The older weapons are functions in `art/items/melee_models.py`; `python art/items/melee_models.py <name>` writes the finished model and texture (64 x 64).
 Handles stand upright and the edge faces north (-z). Keep two drawings from sharing a plane, or they flicker: move one by 0.03.
-Then add its id to `dev/HeldScript` and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
+For pictures of it held, add its id to `dev/HeldScript` (it lists the older weapons only) and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon on that list beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
 
 **In your own hand** (2026-12-28, after james: the first-person view of the new models was "off" and looked "weird"; awaiting playtest). Rules for the next one too:
 
@@ -294,9 +294,13 @@ Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_model
 
 ## 4c. Melee weapons with chains (2026-12-28, Claude's call, awaiting playtest)
 
-**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. The ones below and their numbers are Claude's call.
+**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. Which weapons, and their numbers, are Claude's call.
 
-Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
+**There are forty melee weapons.** Their families and tiers are in one table, [melee-kit.md](melee-kit.md), "The forty". Fourteen are written up in this doc: the Blade (§6), Reply All (§4b) and the twelve below.
+The other twenty-six live in files of their own (`combat/melee/weapons`) and are written up in `melee/`: [swords](melee/swords.md), [heavy](melee/heavy.md), [spears](melee/spears.md), [polearms](melee/polearms.md) (Main Branch too),
+[daggers](melee/daggers.md), [fists](melee/fists.md), [whips](melee/whips.md), [Cron Job](melee/rework_cron_job.md), [Daisy Chain](melee/rework_daisy_chain.md). How the older ones look now: [restyle](melee/restyle.md), [Zero Latency](melee/zero_latency.md).
+
+The twelve: code `combat/melee`, numbers in `MeleeTuning`. For every chain weapon, these and the kit's: LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
 
 | | LMB | On one enemy | RMB |
 |---|---|---|---|
@@ -310,34 +314,32 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 | **Hard Fork,** a great trident (Legendary) | Two thrusts of 5.5 blocks for 27, then one of 6.5 for 45, at everyone on the line | 64 | Thrown at the sky. 0.8 s later it lands where you look, up to 28 blocks away, as big as a tower: 110 within 5.5 blocks. From there two cracks run out for 10 blocks and each splits in two for 10 more. 55 to whoever a crack runs under, once. 12 s |
 | **Backslash,** a sabre (Common) | Two cuts of 3.4 blocks for 14 and a third for 20 | 40 | A cut of 180° and 4 blocks for 26, and a leap back of about 6 blocks. 4 s |
 | **Brute Force,** a club (Common) | A swing for 36, 0.3 s after it begins, and one straight down for 54 | 40 | Held: you walk slower, and after 1.5 s it chimes. Let go: 40 at a tap, up to 100 at the chime, and then the floor jumps and light ones fly. 6 s |
-| **Cron Job,** a scythe (Rare) | Right, left: 4.6 blocks and 170° for 31 each. Then all the way round for 40. Cuts bleed 1 a second for 3 s | 54 | A job on the spot under a great clock: ghost scythes reap within 5 blocks for 35, four times 1.5 s apart, then once for 60. 14 s ([melee/rework_cron_job.md](melee/rework_cron_job.md)) |
 | **Ping,** a rapier (Uncommon) | Three thrusts of 4.5 blocks for 13, 0.3 s each, then one of 5.2 for 22 | 46 | To the nearest enemy on the line you look along, up to 14 blocks: 40, and back to where you stood. 5 s, 1 s after a miss |
 | **Force Quit,** a great axe (Uncommon) | Two swings for 39 and one from above for 60 | 46 | From above, 0.4 s after the press: 68 in a narrow arc, or three times that to whoever has 35% of their health or less. If it ends someone, 1.5 s instead of 10 s |
-| **Daisy Chain,** a blade on a chain (Rare) | Two sweeps of 6.5 blocks and only 70° for 36, then one of 100° for 52. Cuts shock | 54 | Strings up to six enemies for 40 each, cuts on one reach the rest, then yanks them into a heap for 30. 10 s, 1.5 s after a miss ([melee/rework_daisy_chain.md](melee/rework_daisy_chain.md)) |
 
-- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it). Until 2026-12-29 it was 40, 44, 50 and 56.
-- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath, Singularity while its blade is up (anything that shoots has 1.7 s), Hard Fork at whoever has walked on by the time it lands. The sabre is short and its leap can end in a pit, the club is slow, the scythe's job stays where it was booked, the rapier hits one at a time, the axe is plain against the healthy, the chain's arc is narrow.
-- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded, Singularity crowds of light ones spread over a room, Hard Fork groups far off and rows; the sabre whatever hits back, the club single heavy ones, the scythe a doorway that enemies keep coming through, the rapier shooters that stand far apart, the axe a crowd already hurt, the chain loose groups at a distance.
+- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it, and `KitWeaponGameTests` the files of their own). Until 2026-12-29 it was 40, 44, 50 and 56.
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath, Singularity while its blade is up (anything that shoots has 1.7 s), Hard Fork at whoever has walked on by the time it lands. The sabre is short and its leap can end in a pit, the club is slow, the rapier hits one at a time, the axe is plain against the healthy.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded, Singularity crowds of light ones spread over a room, Hard Fork groups far off and rows; the sabre whatever hits back, the club single heavy ones, the rapier shooters that stand far apart, the axe a crowd already hurt.
 - **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
 - **Who counts as light:** whatever `isLaunchable` says, the same as for the slab.
 - **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
 
-**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, its swings in `MeleeHandClient` (your own hand) and in `art/motion/player_motions.py` (what others see, [../MOTION.md](../MOTION.md)). The playground, chests, shrine and statistics find it by themselves.
+**To make a new one:** a file of its own, `combat/melee/weapons/<Name>.java`, with its model, texts and tests beside it. Nothing else is edited ([melee-kit.md](melee-kit.md)).
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
-**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d were job 18. The six of 2026-12-29 (james: "many more melee") have stand-ins; they are job 20.
+**The models** of the twelve, the Blade and Reply All come from `art/items/melee_models.py`, those of the files of their own from `art/items/melee/<id>.py`. The second sword of Tab and Shift is a model of its own, `shift`. The briefs for the older ones: [../ENEMIES.md](../ENEMIES.md) §8, jobs 16 and 18 to 20, all delivered.
 
 ## 4e. The great moves of the Legendaries (2026-12-29, Claude's call, awaiting playtest)
 
 **Decided** (james, 2026-12-29): the Legendary melee weapons had weak abilities. They should have the coolness of Elden Ring's great weapons, "like rahdans thing where he pulls everyone in and giant magic stuff tied to the weapon and proper huge models".
 We take the feeling and nothing else: the moves, names and models are ours.
 
-- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency stops time and lets you cut inside it, Reply All keeps a storm and lets it go.
+- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the first four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency stops time and lets you cut inside it, Reply All keeps a storm and lets it go. The three since: God Object's hands, Main Branch's tree, Split Brain's two giants ([melee/fists.md](melee/fists.md), [polearms](melee/polearms.md), [daggers](melee/daggers.md)).
 - **The weapon itself appears, as big as a tower,** for Singularity and Hard Fork: the item's own model, nine and eight times its size, lit from within, falling from the sky. So a better model makes the move better by itself.
 - **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s, and the katana's ghost does a part of each cut, never more.
 - **Players stay teal,** with black for Singularity (COMBAT §1). Lightning is only seen.
-- **The effects are shared** with the wands: `combat/weapon/BigFx` has rings that run out, whirls, pillars, crescents, lightning that hurts nobody, and `giant` for an item of any size in the air. They are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
-- **Models:** both new weapons have stand-ins from `melee_models.py`. The real ones, and bigger ones for the other two, are job 19 of the Blockbench queue ([../ENEMIES.md](../ENEMIES.md) §8).
+- **The effects** of the first four come from `combat/weapon/BigFx` (shared with the wands: `giant` draws an item of any size in the air) and, since the pixel restyle, from the melee kit's `Fx` ([melee-kit.md](melee-kit.md)). Both are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
+- **Models:** Singularity, Hard Fork and the two older ones got their huge models on 2026-12-29 (job 19, [../ENEMIES.md](../ENEMIES.md) §8).
 - **Zero Latency stops time** (rework of 2026-12-31, the pilot of §4f; **Claude's call, awaiting playtest**; numbers in `ZeroLatencyTuning`):
   - **It says what to do by itself.** A clock face of teal marks stands round the field and goes out mark by mark, dust hangs still, the edge of your screen darkens, shots wear a halo, and one short line shows the two buttons.
   - **LMB is the dash** because it is the attack: it goes at whoever is nearest your look, so nobody has to aim at a place. Whoever your body passes is cut, once for each dash.
@@ -349,23 +351,20 @@ We take the feeling and nothing else: the moves, names and models are ours.
 
 ## 4f. Families, and what a tier gets (2026-12-31)
 
-**Decided** (james, 2026-12-31): the higher tiers need abilities and magic that show their rarity, as in Elden Ring, and they are grander versions of the common weapon types. About as many weapons as before. The lower tiers keep their models.
+**Decided** (james, 2026-12-31): the higher tiers need abilities and magic that show their rarity, as in Elden Ring, and they are grander versions of the common weapon types. The lower tiers keep their models.
+The pool was sixteen then and is **forty** now.
 
-| Family | Common | Uncommon | Rare | Legendary |
-|---|---|---|---|---|
-| Swords | Blade, Backslash | Tab and Shift | Daisy Chain | Zero Latency |
-| Heavy | Brute Force | Force Quit | Ban Hammer, Legacy Code | Singularity |
-| Spears | Pointer | Ping | none yet | Hard Fork |
-| Polearms | Git Pull | none yet | Cron Job | Reply All |
+**Seven families:** swords, heavy, spears, polearms, daggers, fists, whips. Which weapon is which, by tier: [melee-kit.md](melee-kit.md), "The forty". 12 are Common, 11 Uncommon, 10 Rare, 7 Legendary.
 
 **What a tier gets** (**Claude's call**):
 
 - **Common:** clean technique, no magic.
-- **Uncommon:** one trick and a small glow.
-- **Rare:** an element or status (`combat/status`) that item builds can feed on, a glow on the blade, and a magic skill that is seen.
+- **Uncommon:** one trick and a small effect.
+- **Rare:** an element or status (`combat/status`) that item builds can feed on, magic on the blade, and a magic skill that is seen.
 - **Legendary:** its skill changes the whole arena, and the ordinary swings carry magic too.
 
-**The rework,** in this order: Zero Latency first, as the pilot that james plays and that sets how big the magic looks. Then Ban Hammer, Daisy Chain, Legacy Code and Cron Job (james called Zero Latency the lamest).
+**The rework of the older ones is built, awaiting playtest:** Zero Latency first, as the pilot that set how big the magic looks (james played its time stop and called it a pretty good pilot), then Ban Hammer, Daisy Chain, Legacy Code and Cron Job
+([melee/](melee/rework_ban_hammer.md), `rework_*.md`). Every older skill is redrawn in the kit's pixels ([melee/restyle.md](melee/restyle.md)).
 
 ## 4d. Weapons one throws (2026-12-28, Claude's call, awaiting playtest)
 
@@ -450,7 +449,7 @@ weapons and tiers per class come later.
 
 ## 11. Not done yet
 
-- Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
+- A melee parry (COMBAT §2.3 planned it for Gauntlets; the four fist weapons have none), Content Filter shield.
 - More of our own guns (COMBAT §2.2 lists them).
 - The weapon shrine has placeholder block models.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
