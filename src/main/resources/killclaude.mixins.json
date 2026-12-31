@@ -8,6 +8,7 @@
     "CalmWeatherMixin",
     "DisplayAccess",
     "GameTestServerAccess",
+    "HungerMixin",
     "InventoryMenuMixin",
     "InventoryMixin",
     "JumpKeyAccess",

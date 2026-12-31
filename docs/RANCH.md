@@ -208,6 +208,8 @@ Each step is a pull request that works alone and has a playground button (board 
 1. **The ground rules:** materials paid in runs, the profile parts, the book's Ranch page. Errands and the old boards go. **Built, awaiting playtest** (§12).
 2. **Play things:** build and upgrade, the four boosts, in the run and at the dummy. **Built, awaiting playtest** (§13).
 3. **Garden and kitchen:** growing, cooking, meals and treats.
+2. **Play things:** build and upgrade, the four boosts, in the run and at the dummy.
+3. **Garden and kitchen:** growing, cooking, meals and treats. **Built, awaiting playtest** (§12b).
 4. **Sewing room:** tiers, dyes, plain clothes, the Grand set's look.
 5. **Multiplayer:** §7, with two real games.
 6. **Life** (§9), beside all of the above.
@@ -228,6 +230,10 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 - **The tailor's page** has no tab. The bench upstairs in the house opens it, until step 4.
 - **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
 - **The first visit** began with two steps, book and take. The name tag and the dummy left it. Step 2 added build. The others come with their systems.
+- **The book** has the pages Pets, Ranch, Wanted and Skins. On Pets, each pet has Ability, Clothes and Skin. Clothes shows only what you own. The Ranch page shows everything of §4 and §5 as *Soon*.
+- **The tailor's page** has no tab. The bench upstairs in the house opens it, until step 4.
+- **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
+- **The first visit** began with two steps, book and take. The name tag and the dummy left it. The others come with their systems.
 - **Holograms** (`ranch/client/Holo`): a panel and an outline. Over a pet you look at: name, kind and skin, and what it wears.
 
 **What stands on the ranch** (`RanchLook`) are real blocks at the host's levels. The hub is built with the empty meadow and both rooms at level 1. What is more than that, a painter puts on its spot.
@@ -272,3 +278,43 @@ In `ranch/life`, on the server, seen by everybody. A **meadow** (`Meadow`) exist
 
 **Who may do what:** anybody pats a pet. Only its owner takes it along, dresses it, or opens its bundle.
 
+## 12b. Step 3, as built
+
+The code is `ranch/food`. **Checked by tests and robots, seen by no person.** Everything here is **Claude's call** where §3 and §7 don't already say it.
+
+**All food is one profile part** (`Pantry`, `ranch_pantry`): what is picked, what is ripe, the dishes on the table, and a note for each of the last six runs. So picking, cooking and eating are one change each, and a crash can't fall in between.
+
+**Growing** (`Garden`)
+- Each finished branch is noted in everybody's profile when its wool is taken, with its world, so the same branch won again after a crash counts once. Whoever joins late has what was finished since.
+- The garden grows when the run is over: won, lost or given up. The next layer and leaving are not the end.
+- A run that was left and never went on is settled when its player begins another.
+- **The sums.** Each growth brings two foods and a dye flower, in turns: wheat and apple, then carrot and fish.
+
+| Branches | Brings | Feeds |
+|---|---|---|
+| 1 | 2 foods, 1 flower | One meal, or two treats |
+| 2, the usual run | one of each food, 2 flowers | One meal and one treat, with one food to spare |
+| 3 | 6 foods, 3 flowers | The feast and two treats, or two meals and two treats |
+
+  A treat costs one food: Apple Slices an apple, Fish Bites a fish, Carrot Sticks a carrot, Honey Oats wheat. The Farmhouse Loaf wants two wheat, so it takes two usual runs.
+- **A new garden has one of everything ripe,** so that the first visit can pick and cook at once.
+
+**Picking**
+- One click on a bed takes everything ripe on it. For fish you look at the water from the dock and cast.
+- The blocks are the same for all: young plants. What is ripe, each player's own game draws on them (`client/GardenArt`).
+
+**Cooking** (`Kitchen`, `Dish`, `Perk`, `Plate`)
+- Your own kitchen's level counts, also in a friend's hub.
+- **A dish that is replaced or taken away becomes its ingredients again,** and they can go straight into the next one. That holds for a gift too: they are then yours.
+- **Giving:** it costs the giver, never the friend. If the friend's place is free they have it at once. If not, they get an offer in chat and in their kitchen, and nothing is paid until they take it. Offers go when either of the two leaves.
+
+**What it looks like**
+- **The kitchen** (`RanchKitchen`): level 1 is a farmhouse corner with barrels and drying herbs, level 2 a brick range with a dresser, level 3 a copper kitchen with banners and a chandelier. The host's level stands there for everybody.
+- The stove, its pot and the dishes are models (`client/KitchenArt`, `TableArt`). Unseen blocks under the stove take the click. Everybody near sees it cook. Your own dishes stand on the long table, and only you see them.
+
+**In a run** (`Meals`)
+- What waits is used up when a run that counts begins for that player, and goes into their boost sheet (§12). Practice only ever looks.
+- The run's id is noted with it, so the same run asked again gives the same dishes. **A run that broke down before its first save gives them back** with the next one.
+- A treat stays on the table when no pet comes along.
+- **The heart** comes full. **The Hotfix** starts with its extra charge, and refills to it. **The Tokens** are a tenth more of all you get, but nothing on what is only given back. **Hunger:** a fifth less of everything that makes one hungry (`mixin/HungerMixin`).
+- The live director reads what each player ate, when he plans and when he is spoken to.

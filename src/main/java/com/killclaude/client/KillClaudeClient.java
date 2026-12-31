@@ -78,6 +78,7 @@ public final class KillClaudeClient {
         com.killclaude.world.locals.client.LocalClient.init(modBus);
         com.killclaude.subagent.client.SubagentClient.init(modBus);
         com.killclaude.ranch.play.client.PlayClient.init(modBus);
+        com.killclaude.ranch.food.client.FoodClient.init();
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);

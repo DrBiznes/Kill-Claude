@@ -1327,7 +1327,7 @@ public final class Run {
     }
 
     /** Whether there is a save to come back to. */
-    boolean kept() {
+    public boolean kept() {
         return saving.exists();
     }
 

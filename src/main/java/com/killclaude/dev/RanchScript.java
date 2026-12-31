@@ -11,6 +11,12 @@ import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
 import com.killclaude.ranch.RanchLook;
 import com.killclaude.ranch.client.Holo;
+import com.killclaude.ranch.food.Dish;
+import com.killclaude.ranch.food.Garden;
+import com.killclaude.ranch.food.Ingredient;
+import com.killclaude.ranch.food.Kitchen;
+import com.killclaude.ranch.food.Pantry;
+import com.killclaude.ranch.food.Plate;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.rooms.content.hub.RanchSites;
@@ -279,6 +285,13 @@ final class RanchScript {
         then(5, p -> Profiles.change(p, Built.PART, built -> built.plus(3)));
         then(10, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), 1))));
         then(20, p -> check("the trampoline is bought", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 1, Profiles.get(p, Built.PART) + ""));
+        // Out of what a new garden has ripe.
+        then(5, p -> {
+            Profiles.change(p, Pantry.PART, old -> Pantry.NONE);
+            Garden.pick(p, Ingredient.WHEAT);
+            Garden.pick(p, Ingredient.APPLE);
+            Kitchen.cook(p, Plate.of(Dish.TURNOVER, List.of()));
+        });
         then(20, p -> check("and the first visit is over", RanchBook.shown().stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), Profiles.get(p, RanchBook.LESSON) + ""));
         // Every page as somebody new sees it.
         then(5, p -> RanchBook.open(p));

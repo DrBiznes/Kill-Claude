@@ -22,6 +22,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The ranch:** wools and bosses pay timber. Build trampolines, a sparring stage, a pool and a railway, which make your pets stronger. No more errands.
 - **The ranch:** wools and bosses pay timber and cloth. Errands are gone, and the rancher's book does everything.
 - **Ranch life:** everybody sees everybody's pets at home, and they have far more to do there.
+- **Garden and kitchen:** branches make your garden grow. Cook one meal and one treat for each run.
 
 ## 0.2.4
 **Subagents 2.0**

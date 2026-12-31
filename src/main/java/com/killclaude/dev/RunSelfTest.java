@@ -488,6 +488,7 @@ public final class RunSelfTest {
         Vec3 home = on(() -> me().position());
         // The friend drops out on the way, and in the playground that forgets their copy of the profile (docs/dev/PROFILE.md).
         List<WholeRunCheck> kept = on(() -> (GUEST ? List.of(me()) : party()).stream().map(WholeRunCheck::of).toList());
+        MealCheck meal = on(() -> MealCheck.serve(me()));
         List<Run> won = new ArrayList<>();
         Component refused = on(() -> RunManager.start(server, party(), null, seed, StartingSet.BLADE));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
@@ -510,6 +511,8 @@ public final class RunSelfTest {
                 return;
             }
             won.add(now);
+            Run layerNow = now;
+            on(() -> meal.during(server, layerNow)).forEach(RunSelfTest::problem);
             if (layer < worlds.size() || !Layers.ENDING.isEmpty()) now = cross(now, leaving);
         }
         for (int i = 0; i < Layers.ENDING.size(); i++) {
@@ -527,6 +530,7 @@ public final class RunSelfTest {
         waitTicks(60);
         check(end.outcome() == Run.Outcome.WON, "the run ended " + now(end));
         for (WholeRunCheck player : kept) on(() -> player.after(server, won, end)).forEach(RunSelfTest::problem);
+        on(() -> meal.after(server, won.size() * 2)).forEach(RunSelfTest::problem);
         home(end, marker, home);
         log("whole run with seed {} is won after {} s", seed, end.ticks() / 20);
     }
@@ -4057,6 +4061,9 @@ public final class RunSelfTest {
         return back;
     }
 
+    /** What was eaten before the run that is left and gone on with. */
+    private static MealCheck meal;
+
     private static Run back(Run run, String when) {
         act(RunManager::leave);
         check(run.outcome() == Run.Outcome.LEFT, "leaving " + when + " ended the run: " + run.outcome());
@@ -4074,6 +4081,7 @@ public final class RunSelfTest {
         waitTicks(60);
         check(back.id().equals(run.id()), "another run came back");
         until("a moment to save after coming back " + when, 600, back::saveNow);
+        if (meal != null) on(() -> meal.during(server, back)).forEach(RunSelfTest::problem);
         toolsStay(back, "after coming back " + when);
         return back;
     }
@@ -4101,6 +4109,7 @@ public final class RunSelfTest {
     /** One run, left and opened again at every stage up to the win, and two whose save has to be gone. */
     private static void leaveAndReturn() {
         List<ProgressCheck> progress = progressNow();
+        meal = on(() -> MealCheck.serve(me()));
         Run run = startToLeave(SEED);
         // The next run would be another one. This one must not care.
         act(() -> Temperature.choose(server, Temperature.values()[(TEMPERATURE.ordinal() + 1) % Temperature.values().length]));
@@ -4171,6 +4180,8 @@ public final class RunSelfTest {
         waitTicks(20);
         remembered(progress, run, List.of(run.dealt().get(slots.get(0)), wing));
         StatsCheck.problems(run, 8, 2).forEach(RunSelfTest::problem);
+        on(() -> meal.after(server, 2)).forEach(RunSelfTest::problem);
+        meal = null;
         log("left at every stage and won");
 
         for (boolean dies : new boolean[] {true, false}) {

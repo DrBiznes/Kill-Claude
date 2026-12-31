@@ -149,6 +149,7 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 | The Sandbox's big chest | On the sand turtle's back, from the first wool on ([layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md)). The sand yacht's crates and their pay are gone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
+| A Carrot Cake eaten at the ranch | A tenth more of everything above and of what branches pay, for its player alone ([RANCH.md](RANCH.md) §3) |
 
 - **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins. A payday and a rival pay on top.
   In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.

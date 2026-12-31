@@ -210,9 +210,9 @@ public final class RanchBuildGameTests {
 
         Gear gear = read(Gear.PART, "{scraps:{terraces:4,sandbox:1},crests:{terraces:1},made:[\"vine_scarf\"]}");
         check(helper, gear.scraps(GearSet.GARDENER) == 4 && gear.scraps(GearSet.of("sandbox")) == 1 && gear.crests(GearSet.GARDENER) == 1 && gear.has(Clothes.VINE_SCARF), "cloth: " + gear);
-        // All four steps of 0.2.4: he has been here, so he isn't welcomed again. There was nothing to build then.
+        // All four steps of 0.2.4: he has been here, so he isn't welcomed again. What came since is new to him.
         int lesson = RanchBook.LESSON.codec().parse(NbtOps.INSTANCE, IntTag.valueOf(63)).getOrThrow();
-        check(helper, RanchBook.has(lesson, RanchBook.Step.WELCOMED) && RanchBook.shown().stream().allMatch(step -> step == RanchBook.Step.BUILD || RanchBook.has(lesson, step)), "the first visit: " + lesson);
+        check(helper, RanchBook.has(lesson, RanchBook.Step.WELCOMED) && RanchBook.has(lesson, RanchBook.Step.BOOK) && RanchBook.has(lesson, RanchBook.Step.TAKE), "the first visit: " + lesson);
         // Levels, buildings and food of a later build stay in.
         Built built = read(Built.PART, "{timber:12,levels:{railway:7,ferris_wheel:2}}");
         check(helper, built.level(Building.RAILWAY) == 3 && again(Built.PART, built).levels().equals(Map.of("railway", 7, "ferris_wheel", 2)), "a later build's: " + built);

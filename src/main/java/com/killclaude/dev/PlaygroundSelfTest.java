@@ -258,8 +258,12 @@ public final class PlaygroundSelfTest {
             Map.entry("life", LifeScript::life),
             // What a won branch and boss pay for the ranch, and the book's page about it.
             Map.entry("materials", RanchScript::materials),
+            // The garden at the ranch: nothing, one, three and six ripe on every bed, picked with real clicks, and a cast from the dock.
+            Map.entry("garden", GardenScript::garden),
             // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
             Map.entry("book", RanchScript::book),
+            // The kitchen in the ranch house: a click on its stove, every state of its screen, and dishes cooked in it.
+            Map.entry("kitchen", KitchenScript::kitchen),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.
