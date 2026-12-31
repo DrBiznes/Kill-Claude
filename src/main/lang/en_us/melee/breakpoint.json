@@ -1,0 +1,5 @@
+{
+  "item.killclaude.breakpoint": "Breakpoint",
+  "item.killclaude.breakpoint.desc": "A winged spear. LMB: 2 stabs for 14, then one for 27. RMB plants a row of stakes.",
+  "item.killclaude.breakpoint.more": "The stakes stand 5 seconds, halting and throwing back who runs into them: 24, up to 3 times each. Every 11 s."
+}

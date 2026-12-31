@@ -124,6 +124,9 @@ public final class MeleeFxClient {
                 if (drawing != null) facing(drawing, p.palette(), a, p.size(), 1);
             }
             case RUBBLE -> RubbleFx.draw(p, t);
+            case TREE -> TreeFx.tree(V, p, t);
+            case ROOT -> TreeFx.root(V, p, t, alpha);
+            case LEAVES -> TreeFx.leaves(V, p, level.getGameTime() % 24000 + partial, t);
         }
     }
 

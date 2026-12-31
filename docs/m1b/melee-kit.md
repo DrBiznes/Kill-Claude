@@ -21,6 +21,7 @@ order the text says them.
 - `Fx` (server): slashes, thrusts, rings, bursts of pixels, pillars, spikes, cracks, lightning, beams, chains, circling
   blades, flying things, drawings (on the floor, facing the camera, or standing as tall as a tower and falling), a
   storm over a circle and a darkening of the screen's edges. All of it is drawn in hard pixels and flat colours.
+  Also a great tree of blocks, roots that crawl and break out as spikes, and falling leaves (`kit/client/TreeFx`).
 - `Palette`: three flat colours, light to dark. Never enemy orange, never parry purple.
 - `Kit` (server): who is around or in a line, where the player aims, a blow of the skill, pull, launch, stun. A boss is
   never held, thrown or dragged, and nobody can be stunned again at once.
