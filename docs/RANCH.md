@@ -285,6 +285,10 @@ The code is `ranch/food`. **Checked by tests and robots, seen by no person.** Ev
 - **A dish that is replaced or taken away becomes its ingredients again,** and they can go straight into the next one. That holds for a gift too: they are then yours.
 - **Giving:** it costs the giver, never the friend. If the friend's place is free they have it at once. If not, they get an offer in chat and in their kitchen, and nothing is paid until they take it. Offers go when either of the two leaves.
 
+**What it looks like**
+- **The kitchen** (`RanchKitchen`): level 1 is a farmhouse corner with barrels and drying herbs, level 2 a brick range with a dresser, level 3 a copper kitchen with banners and a chandelier. The host's level stands there for everybody.
+- The stove, its pot and the dishes are models (`client/KitchenArt`, `TableArt`). Unseen blocks under the stove take the click. Everybody near sees it cook. Your own dishes stand on the long table, and only you see them.
+
 **In a run** (`Meals`)
 - What waits is used up when a run that counts begins for that player, and goes into their boost sheet (§12). Practice only ever looks.
 - The run's id is noted with it, so the same run asked again gives the same dishes. **A run that broke down before its first save gives them back** with the next one.
