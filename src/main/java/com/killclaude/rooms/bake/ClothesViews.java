@@ -40,7 +40,7 @@ import org.joml.Vector3f;
 final class ClothesViews implements DataProvider {
     static final String WHICH = System.getProperty("killclaude.views.clothes", "");
     private static final Path OUT = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "clothes");
-    private static final int CELL = 400, ACROSS = 24;
+    private static final int CELL = 400, ACROSS = 32;
     private static final Vector3f SUN = new Vector3f(-0.45f, 0.8f, -0.4f).normalize();
 
     private final Map<String, int[]> textures = new HashMap<>();

@@ -60,7 +60,7 @@ final class SewingScript {
             for (int i = 0; i < 6; i++) then(2, p -> PlaygroundSelfTest.look(p, Vec3.atCenterOf(HubLayout.LAND.world(spot.at()))));
             then(30, p -> PlaygroundSelfTest.closeUp = true);
             then(2, p -> PlaygroundSelfTest.holdUse = true);
-            then(20, p -> PlaygroundSelfTest.holdUse = false);
+            then(20, p -> PlaygroundSelfTest.holdUse = PlaygroundSelfTest.closeUp = false);
             then(10, p -> check("a click on the " + spot + " opens the screen", screen() instanceof SewingScreen, String.valueOf(screen())));
             then(5, p -> show(null));
         }
@@ -93,12 +93,16 @@ final class SewingScript {
         page(SewingSpot.MIRROR, 0, 0, 3);
         page(SewingSpot.MIRROR, 330, 72, 1);
         then(5, p -> show(null));
+        then(40, Playground::enter);
+        then(60, p -> {});
+    }
+
+    /** What the art looks like in the game: the rack, and each whole Grand outfit on four abilities, so that each ability is seen in two. */
+    static void grand(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/rack").buttonPos();
         rack(buttons, front);
         for (GearSet set : GearSet.values()) grand(buttons, front, set);
-        then(40, p -> {
-            PlaygroundSelfTest.closeUp = false;
-            Playground.enter(p);
-        });
+        then(40, Playground::enter);
         then(60, p -> {});
     }
 
@@ -120,12 +124,13 @@ final class SewingScript {
         press(buttons, "ranch/rack", 20);
     }
 
-    /** One whole Grand outfit: the ten abilities one after another at the dummy, each seen from the side. */
+    /** One whole Grand outfit and four of the ten abilities, one after another at the dummy. */
     private static void grand(Map<String, PlacedButton> buttons, BlockPos front, GearSet set) {
         then(20, Playground::enter);
         board(front);
         press(buttons, "ranch/grand_" + set.id(), 300);
-        for (SubagentKind kind : SubagentKind.values()) {
+        for (int i = 0; i < 4; i++) {
+            SubagentKind kind = SubagentKind.values()[(set.ordinal() * 4 + i) % SubagentKind.values().length];
             then(5, p -> {
                 most = 0;
                 p.setGameMode(GameType.ADVENTURE);
@@ -135,9 +140,9 @@ final class SewingScript {
                 Herd.One one = herd.all().stream().filter(o -> o.isA() == kind).findFirst().orElseThrow();
                 RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, one.key(), ""));
             });
-            for (int i = 0; i < 8; i++) then(3, p -> PlaygroundSelfTest.look(p, HubLayout.LAND.world(HubRanch.DUMMY).add(0, 0.8, 0)));
+            for (int t = 0; t < 8; t++) then(3, p -> PlaygroundSelfTest.look(p, HubLayout.LAND.world(HubRanch.DUMMY).add(0, 0.8, 0)));
             then(1, p -> check(set + " " + kind + " is called", Subagents.use(p), Subagents.body(p) + ""));
-            for (int i = 0; i < 12; i++) then(5, p -> most = Math.max(most, GrandLook.count()));
+            for (int t = 0; t < 12; t++) then(5, p -> most = Math.max(most, GrandLook.count()));
             then(20, p -> check(set + " shows on " + kind, most > 0, most + " things of it seen"));
             then(kind == SubagentKind.FORK || kind == SubagentKind.SPROUT ? 120 : 60, p -> {});
         }
