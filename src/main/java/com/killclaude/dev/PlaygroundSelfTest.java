@@ -244,6 +244,8 @@ public final class PlaygroundSelfTest {
             Map.entry("ropes", RopeScript::ropes),
             // The Subagents: each at its work, on the shoulder, knocked out and back.
             Map.entry("subagents", SubagentScript::subagents),
+            // The ranch's sewing room: a piece made, raised, dyed and worn by real clicks, every page, the rack, and each Grand outfit's look on abilities.
+            Map.entry("sewing", SewingScript::sewing),
             // The ranch: a full one, taking one along with a real click, what floats over it, and home again.
             Map.entry("ranch", RanchScript::ranch),
             // What a won branch and boss pay for the ranch, and the book's page about it.

@@ -1,6 +1,7 @@
 package com.killclaude.subagent;
 
 import java.util.List;
+import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.Nullable;
 
 /** What one of them wears, what is on its name tag (empty without one), and how what it wears is sewn and dyed. */
@@ -26,6 +27,12 @@ public record Outfit(@Nullable Clothes hat, @Nullable Clothes scarf, @Nullable C
             case SCARF -> scarf;
             case BACK -> back;
         };
+    }
+
+    /** With this on instead, or with nothing there. For a look at it before it is anybody's. */
+    public Outfit with(Clothes.Slot slot, @Nullable Clothes piece, ClothesTier tier, @Nullable DyeColor dye) {
+        return new Outfit(slot == Clothes.Slot.HAT ? piece : hat, slot == Clothes.Slot.SCARF ? piece : scarf, slot == Clothes.Slot.BACK ? piece : back, name,
+                cut.with(slot, tier).with(slot, dye));
     }
 
     /** The set all three pieces belong to, or null. */

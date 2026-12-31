@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.ranch.sewing.client.GrandLook;
 import com.killclaude.subagent.StormCloudEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.util.Color;
 
 /** The Storm's thundercloud: it puffs up, squeezes before the bolt and springs back. The room darkens for a beat when the bolt falls. */
 final class StormCloudRenderer extends GeoEntityRenderer<StormCloudEntity> {
@@ -28,6 +30,11 @@ final class StormCloudRenderer extends GeoEntityRenderer<StormCloudEntity> {
     StormCloudRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_cloud")));
         addRenderLayer(new ClothesLayer<>(this, cloud -> FIT));
+    }
+
+    @Override
+    public Color getRenderColor(StormCloudEntity cloud, float partialTick, int light) {
+        return Color.ofOpaque(GrandLook.tint(cloud));
     }
 
     @Override

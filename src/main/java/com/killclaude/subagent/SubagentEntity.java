@@ -107,7 +107,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
                 .add(Attributes.STEP_HEIGHT, 1.0).add(Attributes.FOLLOW_RANGE, 32);
     }
 
-    protected void look(SubagentKind kind, SubagentSkin skin) {
+    public void look(SubagentKind kind, SubagentSkin skin) {
         entityData.set(KIND, (byte) kind.ordinal());
         entityData.set(SKIN, (byte) skin.ordinal());
     }

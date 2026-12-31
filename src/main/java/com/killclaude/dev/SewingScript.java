@@ -1,0 +1,188 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.PlaygroundSelfTest.check;
+import static com.killclaude.dev.PlaygroundSelfTest.press;
+import static com.killclaude.dev.PlaygroundSelfTest.then;
+
+import com.killclaude.meta.Profiles;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.ranch.Building;
+import com.killclaude.ranch.Built;
+import com.killclaude.ranch.food.Ingredient;
+import com.killclaude.ranch.food.Pantry;
+import com.killclaude.ranch.sewing.Sewing;
+import com.killclaude.ranch.sewing.SewingSpot;
+import com.killclaude.ranch.sewing.client.GrandLook;
+import com.killclaude.ranch.sewing.client.SewingScreen;
+import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.subagent.Clothes;
+import com.killclaude.subagent.ClothesTier;
+import com.killclaude.subagent.Gear;
+import com.killclaude.subagent.GearSet;
+import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.RanchBook;
+import com.killclaude.subagent.SubagentKind;
+import com.killclaude.subagent.Subagents;
+import com.killclaude.world.Playground;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+
+/** The sewing room with a real client, for {@link PlaygroundSelfTest}. Its pictures are the check of the art. */
+final class SewingScript {
+    private SewingScript() {}
+
+    private static int most;
+
+    static void sewing(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/sew").buttonPos();
+        board(front);
+        press(buttons, "ranch/sew", 440);
+        then(200, p -> check("the button opens the sewing room", screen() instanceof SewingScreen, String.valueOf(screen())));
+        then(5, p -> show(null));
+        // Each of the four things opens the screen, by a real right click.
+        for (SewingSpot spot : SewingSpot.values()) {
+            then(20, p -> {
+                p.setGameMode(GameType.ADVENTURE);
+                Vec3 at = Vec3.atBottomCenterOf(HubLayout.LAND.world(spot.at()));
+                boolean mirror = spot == SewingSpot.MIRROR;
+                p.teleportTo(p.serverLevel(), at.x + (mirror ? 0 : 1.6), at.y, at.z - (mirror ? 1.6 : 0), Set.of(), mirror ? 0 : 90, 25);
+            });
+            for (int i = 0; i < 6; i++) then(2, p -> PlaygroundSelfTest.look(p, Vec3.atCenterOf(HubLayout.LAND.world(spot.at()))));
+            then(30, p -> PlaygroundSelfTest.closeUp = true);
+            then(2, p -> PlaygroundSelfTest.holdUse = true);
+            then(20, p -> PlaygroundSelfTest.holdUse = false);
+            then(10, p -> check("a click on the " + spot + " opens the screen", screen() instanceof SewingScreen, String.valueOf(screen())));
+            then(5, p -> show(null));
+        }
+        // From the client, as a click on the screen sends it.
+        then(5, p -> Sewing.open(p, SewingSpot.MACHINE));
+        then(20, p -> send(Sewing.Do.sew(first(p), Clothes.FLOWER_CROWN, ClothesTier.PLAIN, null), Sewing.Do.sew(first(p), Clothes.FLOWER_CROWN, ClothesTier.PLAIN, null),
+                Sewing.Do.sew(first(p), Clothes.LEAF_CAPE, ClothesTier.PLAIN, null), Sewing.Do.sew(first(p), Clothes.VINE_SCARF, ClothesTier.PLAIN, null)));
+        then(30, p -> check("a hat and a scarf are sewn and on, once, and no cape at level 1", gear(p).tier(Clothes.FLOWER_CROWN) == ClothesTier.PLAIN && !gear(p).has(Clothes.LEAF_CAPE) && gear(p).scraps(GearSet.GARDENER) == 33
+                && one(p).outfit().hat() == Clothes.FLOWER_CROWN && one(p).outfit().scarf() == Clothes.VINE_SCARF, gear(p) + ", " + one(p)));
+        page(SewingSpot.MACHINE, 0, 0, 1);
+        then(5, p -> Profiles.change(p, Built.PART, built -> built.at(Building.SEWING_ROOM, 3)));
+        then(20, p -> {
+            for (ClothesTier tier : ClothesTier.values()) for (Clothes piece : GearSet.GARDENER.pieces()) send(Sewing.Do.sew(first(p), piece, tier, null));
+            send(Sewing.Do.dye(first(p), Clothes.Slot.HAT, DyeColor.CYAN), Sewing.Do.dye(first(p), Clothes.Slot.HAT, DyeColor.CYAN), Sewing.Do.sew(first(p), Clothes.STRAW, ClothesTier.PLAIN, GearSet.SCRIBE));
+        });
+        then(30, p -> check("raised to Grand for 28 cloth and 6 crests, a straw hat from the Fine Print's", GearSet.GARDENER.pieces().stream().allMatch(piece -> gear(p).tier(piece) == ClothesTier.GRAND)
+                && gear(p).scraps(GearSet.GARDENER) == 12 && gear(p).crests(GearSet.GARDENER) == 3 && gear(p).scraps(GearSet.SCRIBE) == 38, gear(p) + ""));
+        then(5, p -> check("dyed for one flower", gear(p).dye(first(p), Clothes.Slot.HAT) == DyeColor.CYAN && Profiles.get(p, Pantry.PART).count(Ingredient.DYE_FLOWER) == 19, Profiles.get(p, Pantry.PART) + ""));
+        // It has on the straw hat now. Back to the crown.
+        then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.WEAR, first(p), Clothes.FLOWER_CROWN.id())));
+        // Everything there is to see: nothing under the mouse, then pieces, tiers, dyes and paints.
+        page(SewingSpot.MACHINE, 0, 0, 1);
+        page(SewingSpot.MACHINE, 340, 90, 1);
+        page(SewingSpot.MACHINE, 260, 110, 1);
+        page(SewingSpot.LOOM, 0, 0, 1);
+        page(SewingSpot.LOOM, 220, 105, 1);
+        page(SewingSpot.POT, 0, 0, 1);
+        page(SewingSpot.POT, 200, 118, 1);
+        page(SewingSpot.POT, 135, 180, 1);
+        page(SewingSpot.MIRROR, 0, 0, 3);
+        page(SewingSpot.MIRROR, 330, 72, 1);
+        then(5, p -> show(null));
+        rack(buttons, front);
+        for (GearSet set : GearSet.values()) grand(buttons, front, set);
+        then(40, p -> {
+            PlaygroundSelfTest.closeUp = false;
+            Playground.enter(p);
+        });
+        then(60, p -> {});
+    }
+
+    private static void board(BlockPos front) {
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+    }
+
+    /** All the pieces side by side, from the front, near by, and from behind. */
+    private static void rack(Map<String, PlacedButton> buttons, BlockPos front) {
+        then(40, Playground::enter);
+        board(front);
+        press(buttons, "ranch/rack", 300);
+        then(20, p -> p.setGameMode(GameType.SPECTATOR));
+        Vec3 middle = HubRanch.MIDDLE;
+        for (double x : new double[] {-3, 0, 3}) see(middle.add(x, 2.6, 2.2), middle.add(x, 0.2, -1.8), 40);
+        for (double x : new double[] {-3, 0, 3}) see(middle.add(x, 2.6, -5.8), middle.add(x, 0.2, -1.8), 40);
+        then(20, Playground::enter);
+        board(front);
+        press(buttons, "ranch/rack", 20);
+    }
+
+    /** One whole Grand outfit: the ten abilities one after another at the dummy, each seen from the side. */
+    private static void grand(Map<String, PlacedButton> buttons, BlockPos front, GearSet set) {
+        then(20, Playground::enter);
+        board(front);
+        press(buttons, "ranch/grand_" + set.id(), 300);
+        for (SubagentKind kind : SubagentKind.values()) {
+            then(5, p -> {
+                most = 0;
+                p.setGameMode(GameType.ADVENTURE);
+                Vec3 dummy = HubLayout.LAND.world(HubRanch.DUMMY);
+                p.teleportTo(p.serverLevel(), dummy.x + 6, dummy.y, dummy.z, Set.of(), 90, 5);
+                Herd herd = Profiles.get(p, Herd.PART);
+                Herd.One one = herd.all().stream().filter(o -> o.isA() == kind).findFirst().orElseThrow();
+                RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, one.key(), ""));
+            });
+            for (int i = 0; i < 8; i++) then(3, p -> PlaygroundSelfTest.look(p, HubLayout.LAND.world(HubRanch.DUMMY).add(0, 0.8, 0)));
+            then(1, p -> check(set + " " + kind + " is called", Subagents.use(p), Subagents.body(p) + ""));
+            for (int i = 0; i < 12; i++) then(5, p -> most = Math.max(most, GrandLook.count()));
+            then(20, p -> check(set + " shows on " + kind, most > 0, most + " things of it seen"));
+            then(kind == SubagentKind.FORK || kind == SubagentKind.SPROUT ? 120 : 60, p -> {});
+        }
+        then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.HOME, "", "")));
+    }
+
+    private static void see(Vec3 eye, Vec3 at, int ticks) {
+        then(2, p -> {
+            Vec3 from = HubLayout.LAND.world(eye), d = HubLayout.LAND.world(at).subtract(from);
+            p.teleportTo(p.serverLevel(), from.x, from.y - p.getEyeHeight(), from.z, Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        then(ticks, p -> {});
+    }
+
+    /** That page with the mouse there, long enough for so many pictures. */
+    private static void page(SewingSpot page, int mouseX, int mouseY, int pictures) {
+        then(5, p -> Minecraft.getInstance().execute(() -> {
+            if (screen() instanceof SewingScreen open) open.turn(page, mouseX, mouseY);
+        }));
+        for (int i = 0; i < pictures; i++) then(50, p -> check("the page " + page + " is open", screen() instanceof SewingScreen, String.valueOf(screen())));
+    }
+
+    private static void send(Sewing.Do... what) {
+        Minecraft.getInstance().execute(() -> {
+            for (Sewing.Do one : what) PacketDistributor.sendToServer(one);
+        });
+    }
+
+    private static @Nullable Screen screen() {
+        return Minecraft.getInstance().screen;
+    }
+
+    private static void show(@Nullable Screen screen) {
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(screen));
+    }
+
+    private static Gear gear(ServerPlayer p) {
+        return Profiles.get(p, Gear.PART);
+    }
+
+    private static Herd.One one(ServerPlayer p) {
+        return Profiles.get(p, Herd.PART).all().getFirst();
+    }
+
+    private static String first(ServerPlayer p) {
+        return one(p).key();
+    }
+}
