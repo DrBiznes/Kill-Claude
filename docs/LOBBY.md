@@ -75,15 +75,15 @@ it can carry Simple Voice Chat.
 | | |
 |---|---|
 | License | LGPL 3.0 or later: we require it and the pack downloads it. It is not inside our jar |
-| Version | 3.0.0-beta.2, pinned exactly in `gradle.properties`. **A beta that changes fast** |
+| Version | 3.0.0-beta.3, pinned exactly in `gradle.properties`. **A beta that changes fast** |
 | Needed on | Everyone. A friend joins through e4all's own connection, not through an address Minecraft could open |
-| Invite codes | A short one (`ABCD-EFGH`) from e4all's invite service, and a long one (`v1_...`) that needs no service at all. We show the short one and fall back to the long one after six seconds |
-| Route | Direct between the players. Where a network allows none, e4all says in chat that it goes through its relay instead |
+| Invite codes | A short one (`ABCD-EFGH`) from e4all's invite service, which e4all makes only when asked (we ask), and a long one (`v1_...`) that needs no service at all. We show the short one and fall back to the long one after six seconds |
+| Route | Direct between the players. There is no relay: where their networks allow no direct route, the two can't play together |
 | Voice | Only over a direct route ([VOICE.md](VOICE.md)) |
 | Downloads | None: its network library for Windows, macOS and Linux is in its jar |
 
 **The risks.** It is a beta by one author, without an API: we read its session and its chat lines and drive its join screen (§3), so any update can break invites.
-If its invite service is down, hosts get the long code, which is long to paste but works. If two networks allow no direct route and its relay is down, those two can't play together.
+If its invite service is down, hosts get the long code, which is long to paste but works. If two networks allow no direct route, those two can't play together.
 
 Other limits: the code changes every time; friends need a real Minecraft account (e4all can let others in with its "offline mode", which we leave off); when the host quits,
 the game ends for all.
@@ -99,7 +99,7 @@ the game ends for all.
 | `world.hub.opening.client.MessageScreen` | Claude's message, which a new player gets over the lobby's camera before the cards ([STORY.md](STORY.md) §2c). `LobbyClient` asks `OpeningClient.before` each time it would open the class screen |
 | `lobby.client.InviteLink` | The only class that knows e4all: hosting, and `InviteLink.Joining` for the friend's side |
 
-- **e4all has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that, then asks its session for the short code every tick.
+- **e4all has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that, asks its session to make a short code (by default e4all waits for a click on a chat line), then reads it every tick.
   The long code is only in its chat message, as what a click would copy, so `ChatComponentMixin` lets us read that; we match its translation keys, never its English text.
 - **Its chat lines that our screens say already are not shown** (that the world is hosted, the code, its welcome). Every other line of its stays: it may be the reason something fails.
 - **Joining** goes through its join screen, which we never show: `InviteLink.Joining` makes one, puts the code in, presses its button and reads its status line, all by reflection,
@@ -117,7 +117,7 @@ the game ends for all.
 
 ## 4. Not done
 
-- **Nobody has been invited through e4all yet.** The robots join over this machine, and the cloud can't reach another player: getting a code, sending it and joining by it are untried by a person.
+- **Nobody has been invited through e4all yet.** A host gets both kinds of code (checked on james's PC, 2026-12-30). The robots join over this machine, and the cloud can't reach another player: sending a code and joining by it are untried.
   **This is the first thing to try in 0.2.3**, with a friend on another network.
 - No kick button. The host has Minecraft's `/ban` and `/whitelist`.
 
