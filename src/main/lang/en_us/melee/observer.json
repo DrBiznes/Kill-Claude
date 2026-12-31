@@ -1,0 +1,5 @@
+{
+  "item.killclaude.observer": "Observer",
+  "item.killclaude.observer.desc": "An eye in a lantern, on a chain. LMB: 2 sweeps for 28, then a slam for 45. Hits mark.",
+  "item.killclaude.observer.more": "The marked take 10% more from all, for 4 seconds. RMB opens a great eye for 8 seconds: it marks all within 14 blocks and strikes them for 30, again as it shuts. Your swings on one of them reach all, at half. Every 18 seconds."
+}

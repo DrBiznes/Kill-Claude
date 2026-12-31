@@ -217,4 +217,30 @@ public final class Fx {
         send((ServerLevel) round.level(), Shape.CIRCLE, c, round.getId(), round.position(), new Vec3(0, height, 0), radius, ticks,
                 count | (int) Math.round(tall * 16) << 8, art);
     }
+
+    // --- whips --------------------------------------------------------------------------------------
+
+    /** What a whip is made of: a jacketed cable with a plug, a cord with a hook, or a chain with a lantern. */
+    public enum Lash { CABLE, CORD, LANTERN }
+
+    /** How it goes: across from the right or from the left, over the head and down, or straight out. */
+    public enum Stroke { FROM_RIGHT, FROM_LEFT, OVERHEAD, STRAIGHT }
+
+    /**
+     * A whip of blocks that snaps out of the player's hand, {@code reach} long, and cracks at its tip. {@code toward} is where they look,
+     * along the floor, or for STRAIGHT the direction it flies in. {@code arc} is degrees, for the two sweeps.
+     */
+    public static void lash(ServerPlayer player, Palette c, Lash lash, Stroke stroke, Vec3 toward, double reach, double arc, boolean big, int ticks) {
+        double height = player.getBbHeight() * 0.6 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
+        send(player.serverLevel(), Shape.LASH, c, player.getId(), player.position().add(0, height, 0), toward, reach, ticks,
+                lash.ordinal() | stroke.ordinal() << 2 | (big ? 16 : 0) | (int) Math.round(arc) << 5, "");
+    }
+
+    /**
+     * A drawing that faces whoever looks and stays as it is, to be sent again and again for as long as it should be seen.
+     * With {@code owner}, an entity, it goes where they go.
+     */
+    public static void hover(ServerLevel level, Palette c, String art, Vec3 at, double half, int ticks, int owner) {
+        send(level, Shape.HOVER, c, owner, at, Vec3.ZERO, half, ticks, 0, art);
+    }
 }

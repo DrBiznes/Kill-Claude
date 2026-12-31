@@ -1,12 +1,14 @@
 package com.killclaude.combat.melee.kit;
 
 import com.killclaude.combat.melee.Chain;
+import com.killclaude.combat.melee.Hit;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.Tier;
 import com.killclaude.meta.unlock.Deed;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -80,6 +82,11 @@ public abstract class MeleeWeapon {
 
     /** True for a weapon worn on both fists: a second one is drawn in the other hand as long as that is empty. */
     public boolean pair() {
+        return false;
+    }
+
+    /** Draws a hit of the chain itself, in place of the usual crescent or thrust: a whip does. @return whether it did */
+    public boolean drawsSwing(ServerPlayer player, Hit hit) {
         return false;
     }
 

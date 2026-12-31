@@ -117,6 +117,11 @@ public final class MeleeFxClient {
             // There one tick before its time is up, and stays: sent in pieces, the next one takes over without a gap.
             case SPIN -> spin(p, Math.min(1, t / Math.max(1, p.ticks() - 1)), partial, 1);
             case CIRCLE -> circle(p, owner == null ? p.a() : owner.getPosition(partial), partial, alpha);
+            case LASH -> LashFx.draw(V, p, a, t, alpha);
+            case HOVER -> {
+                PixelArt drawing = art(p.art());
+                if (drawing != null) facing(drawing, p.palette(), a, p.size(), 1);
+            }
         }
     }
 
