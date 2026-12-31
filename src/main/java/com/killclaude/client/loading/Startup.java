@@ -139,7 +139,8 @@ public final class Startup extends LoadingOverlay {
             } catch (Throwable problem) {
                 onFinish.accept(Optional.of(problem));
             }
-            if (mc.screen != null) mc.screen.init(mc, w, h);
+            // Asked again: what opened may have set the gui scale (the first-time setup does), and then w and h are the old one's.
+            if (mc.screen != null) mc.screen.init(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
         }
     }
 

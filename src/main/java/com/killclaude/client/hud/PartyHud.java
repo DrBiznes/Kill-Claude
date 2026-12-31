@@ -70,8 +70,10 @@ final class PartyHud {
         return mine(g, mc, y);
     }
 
-    /** Your own voice, under the frames, only when there is something to know: it is going out, it is muted, or voice chat is off. */
+    /** Your own voice, under the frames, only with somebody else in the game and something to know: it is going out, it is muted, or voice chat is off. */
     private static int mine(GuiGraphics g, Minecraft mc, int y) {
+        // Alone in the game, nobody is there to hear it, muted or not.
+        if (mc.getConnection() == null || mc.getConnection().getOnlinePlayers().size() < 2) return y;
         if (!Voice.connected() && !(Voice.off() && HudState.hud().party().size() > 1)) return y;
         boolean talks = Voice.talking(mc.player.getUUID());
         Component says = Voice.off() ? Component.translatable("killclaude.voice.hud.off") : Voice.muted() ? Component.translatable("killclaude.voice.hud.muted") : null;

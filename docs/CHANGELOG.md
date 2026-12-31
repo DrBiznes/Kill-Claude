@@ -37,6 +37,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Magic Lantern shows what to do:** each shadow has the colour of its plates, and nothing is a race.
 - **Tool Use:** what you carry goes over a one-block step by itself.
 
+- **(fix)** The first-time setup fills the screen at every resolution.
+- **Microphone:** first-time setup lets you pick it and shows it hearing you.
+- **Garden Shed:** Memory Leak and Autocomplete are sold one at a time.
+- **(fix)** No muted or voice-off badge while you play alone.
+
 ## 0.2.3
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.
