@@ -149,10 +149,111 @@ def cart_moves():
      'move':(L,'loop',{'body':rattle(L,1.6),'lever':rot(*pump(26)),'pump':pos(*[(t,(0,round(v[1],3),0)) for t,v in osc(L,(0,1.2,0),1,.5)]),
         'flag':rot(*osc(L,(3,0,2),2,0,(6,0,0))),'flag_cloth':rot(*osc(L,(0,16,0),2)),'flag_tip':rot(*osc(L,(0,30,0),2,-.2))})}
 
+# ---- R4, the springboard: the free end is in front, the fixed end behind -----------------------------------------------------------------
+
+def springboard(_=None):
+    P=timber(BIRCH,8); K=iron(BRASS); T=iron(TIN,0,True)
+    def edge(im):      # red ends, so that one sees where it stops
+        W,H=im.size; im.paste(RED[2],(0,0,2,H)); im.paste(RED[2],(W-2,0,W,H)); im.paste(RED[3],(0,0,1,H)); im.paste(RED[3],(W-2,0,W-1,H))
+    def mat(im):
+        W,H=im.size; woven(LINEN)((1,1,1))['up'](im); ImageDraw.Draw(im).rectangle((0,0,W-1,H-1),outline=LINEN[1]); rows(*BURST,key={'c':CLAY[2]})(im)
+    def coil(x): return [c for i,y in enumerate((1.2,2.3,3.3)) for c in turn([B((x-2,y,11),(4,1,1),T),B((x-2,y,14),(4,1,1),T),B((x-2,y,12),(1,1,2),T),B((x+1,y,12),(1,1,2),T)],(4 if i%2 else -4,0,0),(x,y,13))]
+    return [Bone('root',None,Z),
+     Bone('base','root',Z,[*pair([B((5,0,1),(3,1,23),timber(SPRUCE)),B((6,1,5),(2,4,3),timber(SPRUCE),east=rows("b",key={'b':BRASS[3]}))]),B((-8,0,20.5),(16,4,3),timber(SPRUCE)),B((-5,0,11),(10,1,4),timber(SPRUCE)),*tube('x',(-6.5,2.9,6.5),3,13,K,'none'),*tube('x',(-8.4,2.9,6.5),2,17,iron(CAST),'both')]),
+     Bone('springs','root',(0,1,13),[*coil(-4),*coil(4)]),
+     Bone('board','root',(0,5.4,22),[B((-7,4.4,6),(14,2,18),P,up=edge),B((-8,6.2,20.6),(16,1,2),iron(CAST,3)),*pair([B((4.5,6.9,21.1),(1,1,1),K)])]),
+     Bone('board_2','board',(0,5.4,6),[B((-7,4.38,-8),(14,2,14),P,up=edge)]),
+     Bone('board_3','board_2',(0,5.4,-8),[B((-7,4.36,-24),(14,2,16),P,up=edge),B((-5,5.6,-23),(10,1,12),woven(LINEN),up=mat),B((-7.02,4.2,-24.2),(14,2,1),smooth(RED))])]
+def springboard_moves():
+    def bend(k): return (-1.2*k,0,0),(-6*k,0,0),(-8*k,0,0)
+    row=[(0,0,None),(.1,1,Q),(.25,-.75,S),(.35,.42,S),(.45,-.24,S),(.55,.12,S),(.65,-.04,S),(.7,0,S)]
+    k=lambda i:[(t,bend(v)[i],*([e] if e else [])) for t,v,e in row]
+    return {'idle':(1,'loop',{}),'spring':(.7,'once',{'board':rot(*k(0)),'board_2':rot(*k(1)),'board_3':rot(*k(2)),'springs':sca(*[(t,(1+.12*v,1-.16*v,1+.12*v),*([e] if e else [])) for t,v,e in row])})}
+
+# ---- R5, the mats ---------------------------------------------------------------------------------------------------------------------
+
+def burst_at(x,z,R):
+    """Claude's burst, seen from above: twelve rays of uneven length."""
+    r=math.hypot(x,z); n=12; a=(math.degrees(math.atan2(x,-z))+360)%360; i=round(a/30)%n; off=math.radians((a-i*30+180)%360-180); far=R*(1,.72,.92,.66,1,.75,.88,.68,.96,.62,.9,.74)[i]
+    return r<R*.2 or (r<far and abs(math.sin(off))*r<max(1,R*.115*(1-.45*r/far)) and math.cos(off)>0)
+def mat(wx,wz,k):
+    """Cloth in k rings that lie in each other, each a bone that carries those inside it."""
+    F=iron(STEEL,0,True); X,Zz=wx*8,wz*8; R=min(X,Zz)-7; edge=4
+    def top(o,sz):
+        def f(im):
+            W,H=im.size
+            for i in range(W):
+                for j in range(H):
+                    x,z=o[0]+W-1-i+.5,o[2]+H-1-j+.5; dx,dz=X-edge-abs(x),Zz-edge-abs(z); d=min(dx,dz)
+                    c=NAVY[2] if hash_(int(x+99)//2,int(z+99)//3,7)%6 else NAVY[3]
+                    if d<1: c=NAVY[1]
+                    elif 2<=d<3: c=CREAM[2] if (int(x+z+200)//3)%4 else NAVY[2]      # a seam
+                    elif burst_at(x,z,R): c=CLAY[3] if burst_at(x,z-1,R) and not burst_at(x-1,z,R) else CLAY[2]
+                    im.putpixel((i,j),c)
+        return f
+    def strip(o,sz): return B(o,sz,smooth(NAVY,False),['up','north','south','east','west'],up=top(o,sz))
+    out=[Bone('root',None,Z),Bone('frame','root',Z,[*[B((-X,2.8,z),(2*X,2,2),F) for z in(-Zz,Zz-2)],*[B((x,2.8,-Zz+2),(2,2,2*Zz-4),F) for x in(-X,X-2)],
+        *[B((x,0,z),(3,3,3),timber(SPRUCE)) for x in(-X,X-3) for z in(-Zz,Zz-3)]]),
+      Bone('springs','root',Z,[*[B((x+1,3.6,z),(1,1,3),iron(TIN)) for x in range(-X+edge,X-edge,4) for z in(-Zz+1.5,Zz-4.5)],*[B((x,3.6,z+1),(3,1,1),iron(TIN)) for z in range(-Zz+edge,Zz-edge,4) for x in(-X+1.5,X-4.5)]]),
+      Bone('mat','root',(0,4.8,0))]
+    a,b=X-edge,Zz-edge; w=min(a,b)//k; prev='mat'
+    for i in range(k):
+        x,z=a-i*w,b-i*w; n=f'mat_{i+1}'; o=(-x,1.8,-z)
+        if i==k-1: c=[strip(o,(2*x,3,2*z))]
+        else: c=[strip(o,(2*x,3,w)),strip((-x,1.8,z-w),(2*x,3,w)),strip((-x,1.8,-z+w),(w,3,2*z-2*w)),strip((x-w,1.8,-z+w),(w,3,2*z-2*w))]
+        out.append(Bone(n,prev,(0,4.8,0),c)); prev=n
+    return out
+def mat_moves(k):
+    share=[1.6-1.2*i/(k-1) for i in range(k)]; share=[v/sum(share) for v in share]
+    row=[(0,0),(.1,-9.6,Q),(.25,3.2,S),(.35,-1.6,S),(.45,.8,S),(.55,-.2,S),(.6,0,S)]
+    return {'idle':(1,'loop',{}),'bounce':(.6,'once',{f'mat_{i+1}':pos(*[(t,(0,round(v*share[i],3),0),*e) for t,v,*e in row]) for i in range(k)})}
+
+# ---- R6, the ring lamp: it hangs, its hook is 0.9 up ------------------------------------------------------------------------------------
+
+def ring_lamp(_=None):
+    T,K,I=iron(TIN,4),iron(BRASS),iron(CAST,0,True); c0,c1,c2=glow('FFF6D2'),glow('FFE59A'),glow('FFFFF2')
+    glass=[''.join('w' if math.hypot(x-2.5,y-2.5)<1.6 else 'l' if (x+y)%3 else 'm' for x in range(6)) for y in range(6)]; glass=['.'+glass[0][1:5]+'.',*glass[1:5],'.'+glass[5][1:5]+'.']
+    blade=lambda o,sz,face:B(o,sz,iron(CAST,0,True),**{face:lambda im:im.paste(BRASS[2],(0,0,*im.size))})
+    return [Bone('root',None,Z),
+     Bone('hook','root',(0,14.4,0),[B((-1.5,13.4,-.5),(3,1,1),I),B((-1.5,12.4,-.5),(1,1,1),I),B((.5,11.4,-.5),(1,2,1),I),B((-1,10.8,-1),(2,1,2),K)]),
+     Bone('yoke','hook',(0,11,0),[B((-6,10,-1),(12,1,2),I),*pair([B((5,4,-1),(1,6,2),I),B((5.8,4.6,-.5),(1,1,1),K,grow=.3)])]),
+     Bone('head','yoke',(0,5.2,0)),
+     Bone('can','head',(0,5.2,0),[*tube('z',(0,5.2,-4),8,7,T,'high'),*tube('z',(0,5.2,-4.6),9,1,K,'both'),*tube('z',(0,5.2,3),6,2,iron(TIN,0,True),'high'),*[B((x,9,-1+z),(1,1,1),I) for x in(-2,1) for z in(0,2,4)],
+        card('north',(-4,1.2,-4.7),['.'+'b'*6+'.',*['b'*8]*6,'.'+'b'*6+'.'],{'b':BRASS[1]}),B((-.5,4.7,4.6),(1,1,2),timber(SPRUCE)),B((-1,8.8,-3),(2,1,1),smooth(RED))]),
+     Bone('light','can',(0,5.2,-4.7),[card('north',(-3,2.2,-4.76),glass,{'w':c2,'l':c0,'m':c1})]),
+     leaning(Bone('shutter_up','can',(0,9.4,-4.6),[blade((-3.5,9,-8.6),(7,1,4),'down')]),30,0,0),leaning(Bone('shutter_down','can',(0,1,-4.6),[blade((-3.5,.4,-8.6),(7,1,4),'up')]),-22,0,0),
+     leaning(Bone('shutter_left','can',(-4.2,5.2,-4.6),[blade((-4.8,2.2,-8.6),(1,6,4),'east')]),0,26,0),leaning(Bone('shutter_right','can',(4.2,5.2,-4.6),[blade((3.8,2.2,-8.6),(1,6,4),'west')]),0,-26,0)]
+def ring_lamp_moves():
+    snap=lambda x,y:rot((0,Z),(.05,(x,y,0),Q),(.2,(-.2*x,-.2*y,0),S),(.4,Z,S))
+    return {'idle':(1,'loop',{}),
+     'sweep':(4,'loop',{'yoke':rot(*osc(4,(0,38,0),1)),'can':rot(*osc(4,(9,0,0),2,.25,(-12,0,0))),'hook':rot(*osc(4,(0,0,2.5),1,.25))}),
+     'flash':(.4,'once',{'light':sca((0,ON),(.05,(1.35,1.35,1),Q),(.15,(.6,.6,1),S),(.2,(1.25,1.25,1),Q),(.4,ON,S)),'can':{'rotation':[(0,Z),(.05,(7,0,0),Q),(.2,(-2,0,0),S),(.4,Z,S)],'position':[(0,Z),(.05,(0,0,.8),Q),(.4,Z,S)]},'shutter_up':snap(26,0),'shutter_down':snap(-26,0),'shutter_left':snap(0,24),'shutter_right':snap(0,-24)})}
+
+# ---- R7, the bell --------------------------------------------------------------------------------------------------------------------------
+
+def ring_bell(_=None):
+    K=iron(BRASS); W=smooth(RED); x=-1.6
+    star=rows(".c.","ccc",".c.",key={'c':GOLD[3]})
+    return [Bone('root',None,Z),
+     Bone('post','root',Z,[B((-1,0,-3),(6,1,6),timber(SPRUCE)),B((-.2,.9,-2),(5,1,4),timber(SPRUCE)),B((1,1.6,-1),(2,12,2),timber(OAK)),B((.7,3,-1.3),(3,2,3),W,north=lambda im:im.putpixel((1,0),GOLD[3])),B((.7,9,-1.3),(3,1,3),W),
+        B((-4,12.4,-1),(8,1,2),timber(OAK)),B((-4.6,12.2,-1.2),(1,1,2),W,grow=.15),B((.5,13.4,-1.5),(3,1,3),K),*turn([B((-1.4,9.4,-.5),(1,4,1),timber(OAK))],(0,0,-45),(1,10,0))]),
+     Bone('bell','root',(x,12.4,0),[B((x-.5,11,-.5),(1,2,1),iron(CAST,0,True)),*tube('y',(x,10,0),3,1,K,'high'),*tube('y',(x,7,0),5,3,K,'high'),*tube('y',(x,5.9,0),6,1,iron(BRASS),'both')]),
+     Bone('clapper','bell',(x,9,0),[B((x-.5,5,-.5),(1,2,1),iron(CAST,0,True))]),
+     Bone('rope','clapper',(x,5,0),[B((x-.5,2,-.5),(1,3,1),woven(LINEN)),B((x-1,1.2,-1),(2,1,2),W),B((x-.5,.3,-.5),(1,1,1),woven(LINEN),grow=.2)])]
+def ring_bell_moves():
+    return {'idle':(1,'loop',{}),
+     # The clapper meets the bell at 0.05 and at 0.35.
+     'ring':(.8,'once',{'bell':rot((0,Z),(.05,(0,0,8),Q),(.2,(0,0,-26),S),(.35,(0,0,20),S),(.5,(0,0,-12),S),(.65,(0,0,6),S),(.8,Z,S)),'clapper':rot((0,Z),(.05,(0,0,-22),IN),(.2,(0,0,14),S),(.35,(0,0,-30),IN),(.5,(0,0,14),S),(.65,(0,0,-7),S),(.8,Z,S)),
+        'rope':{'position':[(0,Z),(.05,(0,-1.2,0),Q),(.2,(0,.4,0),S),(.35,(0,-.8,0),Q),(.8,Z,S)],'rotation':[(0,Z),(.05,(0,0,14)),(.2,(0,0,-20),S),(.35,(0,0,24),S),(.5,(0,0,-14),S),(.65,(0,0,7),S),(.8,Z,S)]}})}
+
 W=('wheel_1','wheel_2')
 MODELS={
  'ranch_engine':lambda:deliver('ranch_engine',engine,engine_moves(),[3,2.5,1],hands_off=W,rest={'eyes_shut':{'scale':OFF},'mouth_open':{'scale':OFF},**{f'steam_{i}':{'scale':OFF} for i in(1,2,3)}}),
  'ranch_cart':lambda:deliver('ranch_cart',cart,cart_moves(),[2.5,2.5,.75],hands_off=W),
  'ranch_car':lambda:deliver('ranch_car',car,car_moves(),[2.5,2,.75],PAINTS,hands_off=W),
+ 'ranch_springboard':lambda:deliver('ranch_springboard',springboard,springboard_moves(),[4,2,.5]),
+ **{f'ranch_mat_{a}x{b}':(lambda a=a,b=b,k=k:deliver(f'ranch_mat_{a}x{b}',lambda _:mat(a,b,k),mat_moves(k),[a+1,2.5,.25],hands_off=('mat',))) for a,b,k in((4,3,5),(2,3,4),(5,5,8))},
+ 'ranch_ring_lamp':lambda:deliver('ranch_ring_lamp',ring_lamp,ring_lamp_moves(),[2.5,2,.5],glows=True,hands_off=('head',)),
+ 'ranch_ring_bell':lambda:deliver('ranch_ring_bell',ring_bell,ring_bell_moves(),[2,2,.5]),
 }
 if __name__=='__main__': main(MODELS)
