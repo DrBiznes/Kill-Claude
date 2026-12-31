@@ -16,4 +16,7 @@ public final class PacketStormTuning {
     /** Ticks between two shots. */
     public static final int FIRE_DELAY = 1;
     public static final int PELLETS = 8;
+    /** Every so many blasts one goes express and does so many times the damage. The rest pays for it ({@code power()}). */
+    public static final int EXPRESS_EVERY = 4;
+    public static final double EXPRESS_DAMAGE = 1.5;
 }
