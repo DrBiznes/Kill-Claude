@@ -255,7 +255,7 @@ final class RanchScript {
     /** What only a moving picture shows: a springboard swinging, and the engine leaving its halt with its whistle and its rods. */
     private static void moving() {
         // The low springboard from the side, somebody having just landed on its end.
-        see(new Vec3(-8, 5.2, -5.5), new Vec3(-8, 4, -9.5), 40);
+        see(new Vec3(-4.4, 5.8, -9), new Vec3(-8.6, 4.4, -10), 40);
         then(0, p -> PlaygroundSelfTest.filming = true);
         then(0, p -> Minecraft.getInstance().execute(() -> com.killclaude.ranch.play.client.Bouncing.pushed(new com.killclaude.ranch.play.Pads.Bounce(-1, Building.TRAMPOLINE, 1,
                 world(new Vec3(-8, 5, -9.5)), 1))));
@@ -276,7 +276,7 @@ final class RanchScript {
     private static void beside(ServerPlayer p, int number) {
         var car = com.killclaude.ranch.play.RailLine.of(Building.TOP).car(number, p.level().getGameTime() + 3);
         Vec3 at = HubLayout.LAND.world(car.feet()), in = world(Vec3.ZERO).subtract(at).multiply(1, 0, 1).normalize();
-        Vec3 eye = at.add(in.scale(2.4)).add(0, 0.9, 0), d = at.add(0, 0.6, 0).subtract(eye);
+        Vec3 eye = at.add(in.scale(2.6)).add(0, 2.3, 0), d = at.add(0, 1, 0).subtract(eye);
         p.setGameMode(GameType.SPECTATOR);
         p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
     }
