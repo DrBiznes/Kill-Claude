@@ -1,10 +1,14 @@
 package com.killclaude.camera;
 
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.net.FilmPayload;
 import com.killclaude.net.FilmPayload.Kind;
 import com.killclaude.net.FilmSeenPayload;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.world.miniature.MiniWorld;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -15,12 +19,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /** The server's side of the camera: it only says what happens, each client films it (docs/CAMERA.md §4). */
 public final class Films {
@@ -38,13 +47,23 @@ public final class Films {
      * screen is shut {@link #CLOSE_TICKS} after the last cube of the last of them is in, and then the party is moved.
      */
     public static final int START_TICKS = 18, APART_TICKS = 4, DISSOLVE_TICKS = 16, FLIGHT_TICKS = 14, CLOSE_TICKS = 14;
-    /** Nothing hurts them from the first spark until they have looked around on the other side. */
-    private static final int LANDING_TICKS = 60;
+    /** Nothing hurts them until they have looked around on the other side. */
+    public static final int LANDING_TICKS = 60;
 
     /** Who is between two layers, and until which tick of the server. */
     private static final Map<UUID, Integer> CROSSING = new ConcurrentHashMap<>();
-    /** The playground's crossings that have not landed yet, and when they do. */
-    private static final Map<UUID, Integer> TRYOUTS = new ConcurrentHashMap<>();
+    /** The playground's crossings that have not landed yet. */
+    private static final Map<UUID, Tryout> TRYOUTS = new ConcurrentHashMap<>();
+    /** Which world the playground shows next: each in turn, and then one that has no model. */
+    private static int nextShown;
+
+    /** @param keeper brought for it, or null where there was no room for them */
+    private record Tryout(Ceremony ceremony, @Nullable KeeperEntity keeper, ServerLevel level) {
+        void end() {
+            ceremony.end();
+            if (keeper != null) keeper.discard();
+        }
+    }
 
     public static void init() {
         KcNetwork.onFilmSeen = (payload, player) -> seen(player, payload);
@@ -54,43 +73,75 @@ public final class Films {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             WATCHING.remove(event.getEntity().getUUID());
             CROSSING.remove(event.getEntity().getUUID());
-            TRYOUTS.remove(event.getEntity().getUUID());
+            Tryout tryout = TRYOUTS.remove(event.getEntity().getUUID());
+            if (tryout != null) tryout.end();
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> {
+            TRYOUTS.values().forEach(Tryout::end);
+            TRYOUTS.clear();
+        });
+        // The next server of this game counts its ticks from the start.
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            WATCHING.clear();
+            CROSSING.clear();
         });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             if (TRYOUTS.isEmpty()) return;
             for (UUID id : List.copyOf(TRYOUTS.keySet())) {
-                if (TRYOUTS.get(id) > event.getServer().getTickCount()) continue;
-                TRYOUTS.remove(id);
+                Tryout tryout = TRYOUTS.get(id);
                 ServerPlayer player = event.getServer().getPlayerList().getPlayer(id);
-                if (player != null) land(List.of(player));
+                boolean here = player != null && player.isAlive() && player.level() == tryout.level;
+                if (here && !tryout.ceremony.tick(List.of(player), List.of())) continue;
+                TRYOUTS.remove(id);
+                tryout.end();
+                if (here) land(List.of(player), List.of());
             }
         });
     }
 
     /**
-     * The party leaves a layer for the next (docs/CAMERA.md §4d): one after the other they are drawn thin into a beam and are gone, and their
-     * screens close with light. Take them away when the ticks this returns are over, and call {@link #land} once they stand somewhere else.
+     * The party leaves a layer for the next (docs/CAMERA.md §4d): one after the other they come apart and stream into the world that is shown,
+     * and their screens close. Take them away when the ticks this returns are over, and call {@link #land} once they stand somewhere else.
+     * {@link Ceremony} is what calls this, and keeps them from harm.
+     *
+     * @param watchers see the party go, and stay as they are
      */
-    public static int leave(Collection<ServerPlayer> party) {
+    static int leave(Collection<ServerPlayer> party, Collection<ServerPlayer> watchers) {
         List<ServerPlayer> players = List.copyOf(party);
-        int all = START_TICKS + APART_TICKS * Math.max(0, players.size() - 1) + DISSOLVE_TICKS + FLIGHT_TICKS + CLOSE_TICKS;
+        int all = leaveTicks(players.size());
         for (int i = 0; i < players.size(); i++) {
             ServerPlayer goes = players.get(i);
-            CROSSING.put(goes.getUUID(), goes.server.getTickCount() + all + LANDING_TICKS);
-            FilmPayload payload = new FilmPayload(Kind.LEAVE, goes.getId(), (START_TICKS + APART_TICKS * i) * 1000 + all);
-            for (ServerPlayer sees : players) if (sees.connection != null && sees.connection.hasChannel(payload)) KcNetwork.sendToPlayer(sees, payload);
+            toAll(players, watchers, new FilmPayload(Kind.LEAVE, goes.getId(), (START_TICKS + APART_TICKS * i) * 1000 + all));
         }
         return all;
     }
 
-    /** They stand in the next layer: the screens open, and one after the other they come down the way they went. */
-    public static void land(Collection<ServerPlayer> party) {
+    /** From the film's first tick until a party of so many can be taken away. */
+    public static int leaveTicks(int players) {
+        return START_TICKS + APART_TICKS * Math.max(0, players - 1) + DISSOLVE_TICKS + FLIGHT_TICKS + CLOSE_TICKS;
+    }
+
+    private static void toAll(Collection<ServerPlayer> party, Collection<ServerPlayer> watchers, FilmPayload payload) {
+        for (Collection<ServerPlayer> some : List.of(party, watchers)) {
+            for (ServerPlayer sees : some) if (sees.connection != null && sees.connection.hasChannel(payload)) KcNetwork.sendToPlayer(sees, payload);
+        }
+    }
+
+    /**
+     * Nothing hurts these players in this tick and the next ones. Called every tick from the second answer to the Keeper on, so that it ends
+     * by itself whichever way the crossing is called off.
+     */
+    public static void guard(Collection<ServerPlayer> party) {
+        for (ServerPlayer player : party) CROSSING.merge(player.getUUID(), player.server.getTickCount() + 2, Math::max);
+    }
+
+    /** They stand in the next layer: the screens open, and one after the other they are put together again. */
+    public static void land(Collection<ServerPlayer> party, Collection<ServerPlayer> watchers) {
         List<ServerPlayer> players = List.copyOf(party);
         for (int i = 0; i < players.size(); i++) {
             ServerPlayer comes = players.get(i);
             CROSSING.put(comes.getUUID(), comes.server.getTickCount() + LANDING_TICKS);
-            FilmPayload payload = new FilmPayload(Kind.LAND, comes.getId(), i);
-            for (ServerPlayer sees : players) if (sees.connection != null && sees.connection.hasChannel(payload)) KcNetwork.sendToPlayer(sees, payload);
+            toAll(players, watchers, new FilmPayload(Kind.LAND, comes.getId(), i));
         }
     }
 
@@ -103,9 +154,34 @@ public final class Films {
         return false;
     }
 
-    /** For the playground: away and back where they stand. */
+    /** For the playground: the whole of it where they stand, away and back. Each time the Keeper shows another world. */
     public static void cross(ServerPlayer player) {
-        TRYOUTS.put(player.getUUID(), player.server.getTickCount() + leave(List.of(player)));
+        if (TRYOUTS.containsKey(player.getUUID())) return;
+        int worlds = MiniWorld.ALL.size(), now = (nextShown++ + 1) % (worlds + 1);
+        cross(player, now == worlds ? "" : MiniWorld.ALL.get(now).id());
+    }
+
+    /** @param world as in {@link MiniWorld}. One without a model is shown under its sheet */
+    public static void cross(ServerPlayer player, String world) {
+        if (TRYOUTS.containsKey(player.getUUID())) return;
+        ServerLevel level = player.serverLevel();
+        Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot()), right = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        KeeperEntity keeper = null;
+        for (double far = 4.5; far >= 2.5 && keeper == null; far--) {
+            Vec3 at = Ceremony.keeperStands(level, player.position().add(ahead.scale(far)).add(right.scale(1.1)));
+            if (at == null) continue;
+            keeper = EnemyEntities.KEEPER.get().create(level);
+            if (keeper == null) break;
+            keeper.world(MiniWorld.ALL.getFirst().id());
+            keeper.moveTo(at.x, at.y, at.z, player.getYRot() + 180, 0);
+            keeper.setYHeadRot(keeper.getYRot());
+            keeper.setYBodyRot(keeper.getYRot());
+            keeper.addTag(Site.RUN_TAG);
+            // From the first tick, so that they are never saved.
+            keeper.show(player.position());
+            level.addFreshEntity(keeper);
+        }
+        TRYOUTS.put(player.getUUID(), new Tryout(new Ceremony(level, world, keeper), keeper, level));
     }
 
     /**
