@@ -6,6 +6,7 @@ import com.killclaude.net.RanchPayload;
 import com.killclaude.ranch.life.HomePet;
 import com.killclaude.ranch.life.LifeModule;
 import com.killclaude.ranch.life.Prop;
+import com.killclaude.ranch.life.Toy;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
 import com.killclaude.subagent.LostEntity;
@@ -65,14 +66,18 @@ public final class SubagentClient {
         // The rancher too: whoever holds a weapon would otherwise never get his book.
         ResidentEntity rancher = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof ResidentEntity one && one.skin().startsWith(RanchBook.RANCHER) ? one : null;
         Prop prop = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Prop one ? one : null;
-        if (pet == null && thing == null && book == null && rancher == null && prop == null) return;
+        // What they hold up is thrown, wherever they look.
+        Toy toy = Toy.heldBy(game.player);
+        if (toy == null && game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Toy one) toy = one;
+        if (pet == null && thing == null && book == null && rancher == null && prop == null && toy == null) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         // The weapons read the button itself, so for them this press is over.
         event.getKeyMapping().setDown(false);
         game.player.swing(InteractionHand.MAIN_HAND);
-        if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
+        if (toy != null) game.gameMode.interact(game.player, toy, InteractionHand.MAIN_HAND);
+        else if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
         else if (book != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, book);
         else if (prop != null) game.gameMode.interact(game.player, prop, InteractionHand.MAIN_HAND);
         else if (rancher != null) game.gameMode.interact(game.player, rancher, InteractionHand.MAIN_HAND);

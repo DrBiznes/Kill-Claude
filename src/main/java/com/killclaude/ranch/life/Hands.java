@@ -1,6 +1,9 @@
 package com.killclaude.ranch.life;
 
 import com.killclaude.subagent.Ranch;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -20,7 +23,22 @@ public final class Hands {
                 if (!player.isShiftKeyDown()) Ranch.clicked(player, pet.one().key(), pet.position());
             } else pet.say("life.not_yours");
         } else if (mine && !player.isShiftKeyDown()) Ranch.clicked(player, pet.one().key(), pet.position());
-        else pat(pet, player);
+        else if (!mine || !again(pet, player) || !Toss.pick(pet, player)) pat(pet, player);
+    }
+
+    /** How soon after a pat another one picks it up, in ticks. */
+    private static final int AGAIN = 40;
+
+    private record Pat(int pet, long at) {}
+
+    /** The last one each player patted of their own. */
+    private static final Map<UUID, Pat> PATS = new HashMap<>();
+
+    /** Whether they have just patted this one. */
+    private static boolean again(HomePet pet, ServerPlayer player) {
+        long now = pet.level().getGameTime();
+        Pat last = PATS.put(player.getUUID(), new Pat(pet.getId(), now));
+        return last != null && last.pet == pet.getId() && now - last.at <= AGAIN && now >= last.at;
     }
 
     /** Somebody is nice to it, anybody. It does nothing else. */

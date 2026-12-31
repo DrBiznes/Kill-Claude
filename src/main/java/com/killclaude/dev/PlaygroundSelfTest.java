@@ -248,6 +248,8 @@ public final class PlaygroundSelfTest {
             Map.entry("ranch", RanchScript::ranch),
             // What the pets do at home, one after the other. KC_LIFE picks some.
             Map.entry("life", LifeScript::life),
+            // What a person does with them, with real clicks and a gun in hand: fetch, a toss, the seesaw, the swing and the crates.
+            Map.entry("life_hands", LifeHandsScript::hands),
             // What a won branch and boss pay for the ranch, and the book's page about it.
             Map.entry("materials", RanchScript::materials),
             // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
