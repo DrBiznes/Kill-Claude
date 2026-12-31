@@ -253,6 +253,8 @@ public final class ZeroLatencyClient {
             case SPLIT -> LIVE.add(new Split(p.owner(), p.a(), p.b(), p.size(), p.ticks()));
             case GONE -> {
                 FIELDS.remove(p.owner());
+                // The great sword too, if it was on its way down.
+                LIVE.removeIf(fx -> fx instanceof Split split && split.owner == p.owner());
                 WeaponAura.flare(p.owner(), 0);
                 if (own) quiet();
             }

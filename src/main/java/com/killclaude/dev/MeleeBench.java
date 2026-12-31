@@ -5,8 +5,6 @@ import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -18,16 +16,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A floor, a player with one melee weapon in hand who never crits and cannot die, and enemies that stand, for the tests of one weapon
- * ({@code dev/melee}). The player looks along +z. Call {@link #tick} every tick and {@link #done} at the end.
+ * ({@code dev/melee}). The player looks along +z. Call {@link #tick} every tick and {@link #done} at the end. A test that fails is cleared
+ * away as well ({@code Stage.release}).
  */
 public final class MeleeBench {
-    private final GameTestHelper helper;
     private final Stage stage;
-    private final List<LivingEntity> made = new ArrayList<>();
 
     /** @param spot which floor: tests of one batch each take another number */
     public MeleeBench(GameTestHelper helper, String weapon, int spot) {
-        this.helper = helper;
         this.stage = new Stage(helper, new BlockPos(16 + spot * 64, 160, -10));
         stage.cannotDie();
         stage.sheetNoCrit();
@@ -46,7 +42,6 @@ public final class MeleeBench {
         LivingEntity e = stage.enemy(BuiltInRegistries.ENTITY_TYPE.getKey(EnemyEntities.TOKEN.get()), new Vec3(x, 1, z));
         e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
         e.setHealth(1000);
-        made.add(e);
         return e;
     }
 
@@ -80,7 +75,6 @@ public final class MeleeBench {
     }
 
     public void done() {
-        made.forEach(LivingEntity::discard);
-        helper.succeed();
+        stage.done();
     }
 }

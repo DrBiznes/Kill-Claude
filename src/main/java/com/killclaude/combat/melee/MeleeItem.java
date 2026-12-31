@@ -165,8 +165,12 @@ public class MeleeItem extends ActionItem {
         if (!targets.isEmpty()) KitFx.sound(player, hit.hitStop > 3 ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, chain.pitch());
     }
 
-    /** One blow of this weapon, away from the player. */
+    /** One blow of this weapon, away from the player. A boss is not moved by it: the pipeline's push knows nothing of weight. */
     public void strike(ServerPlayer player, LivingEntity target, DamageEvent.Kind kind, double damage, double push, double lift, int hitStop) {
+        if (Stasis.onlySlows(target)) {
+            push = 0;
+            lift = 0;
+        }
         Combat.api().damage(DamageEvent.of(player, target, id(), kind, damage).hitStop(hitStop).knockback(KitTargeting.away(player, target).scale(push).add(0, lift, 0)));
         boolean plain = ItemTiers.byRarity(new ItemStack(this).getRarity()) == Tier.COMMON;
         KitFx.particles(player.serverLevel(), plain ? ParticleTypes.CRIT : ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 3 + hitStop, 0.15, 0.3);

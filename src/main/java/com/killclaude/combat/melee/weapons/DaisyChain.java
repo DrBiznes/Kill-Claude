@@ -219,7 +219,6 @@ public final class DaisyChain extends MeleeWeapon {
                 if (next == null) break;
                 chain.add(next);
             }
-            strung.put(player.getUUID(), chain);
             Lingering.start(player, KEY, HELD + PULL_TICKS, age -> {
                 if (!player.getMainHandItem().is(weapon)) return false;
                 // Each link of it lands a tick after the one before.
@@ -232,6 +231,8 @@ public final class DaisyChain extends MeleeWeapon {
                 }
                 return true;
             }, () -> strung.remove(player.getUUID()));
+            // After the start: it ends a chain that still holds, and that end forgets who was on it.
+            strung.put(player.getUUID(), chain);
             return false;
         }
 

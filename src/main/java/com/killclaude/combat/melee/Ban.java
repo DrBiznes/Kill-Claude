@@ -4,7 +4,6 @@ import static com.killclaude.combat.melee.MeleeTuning.*;
 
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
-import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.melee.kit.Fx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.Lingering;
@@ -130,10 +129,11 @@ final class Ban implements Special {
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.6f);
     }
 
+    /** Watches somebody who was thrown. It ends with the weapon, and when its owner falls or leaves. */
     private static void fly(ServerPlayer player, MeleeItem weapon, LivingEntity target) {
         double[] fast = {0};
-        DelayedHits.repeat(1, BAN_FLIES, i -> {
-            if (!target.isAlive() || !player.isAlive() || target.level() != player.level()) return false;
+        Lingering.start(player, "ban_hammer_fly_" + target.getId(), BAN_FLIES, age -> {
+            if (!player.getMainHandItem().is(weapon) || !target.isAlive() || target.level() != player.level()) return false;
             double speed = target.getDeltaMovement().horizontalDistance();
             if (target.horizontalCollision && fast[0] > BAN_WALL_SPEED) {
                 weapon.strike(player, target, DamageEvent.Kind.AREA, BAN_WALL_DAMAGE, 0, 0, 6);
@@ -141,7 +141,7 @@ final class Ban implements Special {
                 return false;
             }
             fast[0] = Math.max(speed, fast[0] * 0.8);
-            if (i % 2 == 0 && speed > 0.2) Fx.burst(player.serverLevel(), RED, target.getBoundingBox().getCenter(), 3, 0.5, 8);
+            if (age % 2 == 0 && speed > 0.2) Fx.burst(player.serverLevel(), RED, target.getBoundingBox().getCenter(), 3, 0.5, 8);
             return true;
         });
     }

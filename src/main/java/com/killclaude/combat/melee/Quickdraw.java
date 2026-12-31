@@ -109,7 +109,7 @@ final class Quickdraw implements Special {
         if (targets.isEmpty()) return;
         List<LivingEntity> again = new ArrayList<>(targets);
         DelayedHits.later(GHOST_LATE, () -> {
-            if (!player.isAlive() || player.level() != level || player.getMainHandItem().getItem() != weapon) return;
+            if (!player.isAlive() || player.isRemoved() || player.isSpectator() || player.level() != level || player.getMainHandItem().getItem() != weapon) return;
             for (LivingEntity target : again) {
                 if (!KitTargeting.isValidTarget(player, target) || target.position().distanceTo(at) - target.getBbWidth() > hit.reach + GHOST_SLACK) continue;
                 // The same cut once more, so what items do on a hit isn't done twice.

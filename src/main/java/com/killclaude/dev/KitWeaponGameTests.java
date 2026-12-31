@@ -11,6 +11,7 @@ import com.killclaude.combat.loot.TierPower;
 import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.melee.Stasis;
+import com.killclaude.combat.melee.weapons.DaisyChain;
 import com.killclaude.combat.melee.weapons.TwoFactor;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapons;
@@ -254,8 +255,7 @@ public final class KitWeaponGameTests {
             // A spectator is unhurtable and unseen by being one.
             if (exit != Exit.DOWNED) s.check(!s.player.isNoGravity() && !s.player.isInvulnerable() && !s.player.isInvisible(), what + "the player is changed");
             s.check(s.player.getInventory().items.stream().noneMatch(stack -> stack.has(DataComponents.CUSTOM_MODEL_DATA)), what + "a weapon keeps its other model");
-            crowd.forEach(LivingEntity::discard);
-            helper.succeed();
+            s.done();
         });
     }
 
@@ -267,7 +267,7 @@ public final class KitWeaponGameTests {
         for (int x = -7; x <= 7; x++) for (int y = 1; y <= 7; y++) s.level.setBlock(s.base.offset(x, y, 2), Blocks.STONE.defaultBlockState(), 3);
         helper.onEachTick(s::tick);
         helper.runAtTickTime(5, () -> input(s, true, true));
-        helper.runAtTickTime(20, helper::succeed);
+        helper.runAtTickTime(20, s::done);
     }
 
     /** Semicolon does not hop to the far side of a wall. */
@@ -275,9 +275,9 @@ public final class KitWeaponGameTests {
     @GameTest(template = "empty", batch = "kit_review_hop", timeoutTicks = 200)
     public static void semicolonDoesNotHopThroughAWall(GameTestHelper helper) {
         Stage s = stage(helper, MeleeWeapons.get("semicolon"), new BlockPos(16, 130, -10));
-        LivingEntity one = enemy(s, 0, 4);
-        // One block behind them, so that the place behind their back is past it.
-        BlockPos behind = BlockPos.containing(one.getX(), one.getY(), one.getZ() + 0.75);
+        LivingEntity one = enemy(s, 0, 4.5);
+        // A pane half a block behind them, and room to stand in past it.
+        BlockPos behind = BlockPos.containing(one.getX(), one.getY(), one.getZ() + 0.5);
         for (int x = -2; x <= 2; x++) for (int y = 0; y < 3; y++) s.level.setBlock(behind.offset(x, y, 0), Blocks.GLASS_PANE.defaultBlockState(), 3);
         double z = s.player.getZ();
         helper.onEachTick(s::tick);
@@ -285,8 +285,7 @@ public final class KitWeaponGameTests {
         helper.runAtTickTime(10, () -> {
             s.check(Math.abs(s.player.getZ() - z) < 0.5, "hopped to " + s.player.getZ() + " past a wall at " + behind.getZ());
             s.check(one.getHealth() < one.getMaxHealth(), "no stab from where one stands");
-            one.discard();
-            helper.succeed();
+            s.done();
         });
     }
 
@@ -314,9 +313,7 @@ public final class KitWeaponGameTests {
         helper.runAtTickTime(101, () -> input(s, false, false));
         helper.runAtTickTime(108, () -> {
             s.check(far.getHealth() < health[0], "the swing did not reach the other one the eye watches");
-            near.discard();
-            far.discard();
-            helper.succeed();
+            s.done();
         });
     }
 
@@ -333,9 +330,7 @@ public final class KitWeaponGameTests {
             double lost = ahead.getMaxHealth() - ahead.getHealth();
             s.check(back.getHealth() == back.getMaxHealth(), "the second wave went behind");
             s.check(lost >= 1.9 * TwoFactor.CLAP, "the one ahead was not hit by both waves: " + lost);
-            ahead.discard();
-            back.discard();
-            helper.succeed();
+            s.done();
         });
     }
 
@@ -346,16 +341,68 @@ public final class KitWeaponGameTests {
         Stage s = stage(helper, MeleeWeapons.get("tether"), new BlockPos(16, 130, -10));
         LivingEntity boss = enemy(s, 0, 4);
         boss.addTag(Stasis.AS_BOSS);
-        double z = boss.getZ();
+        double[] towards = {0};
         helper.onEachTick(() -> {
             if (MeleeItem.swings(s.player) < 3) input(s, false, true);
             else input(s, false, false);
             s.tick();
+            towards[0] = Math.max(towards[0], -boss.getDeltaMovement().z);
         });
         helper.runAtTickTime(70, () -> {
-            s.check(boss.getZ() > z - 0.3, "the boss was dragged " + (z - boss.getZ()) + " blocks");
-            boss.discard();
-            helper.succeed();
+            s.check(MeleeItem.swings(s.player) >= 3 && boss.getHealth() < boss.getMaxHealth(), "the third blow never came");
+            s.check(towards[0] < 0.01, "the boss was dragged: " + towards[0]);
+            s.done();
+        });
+    }
+
+    /** A swing does not move a boss. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "kit_review_push", timeoutTicks = 100)
+    public static void aSwingDoesNotPushABoss(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeWeapons.get("kill_switch"), new BlockPos(16, 130, -10));
+        LivingEntity boss = enemy(s, 0, 2.5);
+        boss.addTag(Stasis.AS_BOSS);
+        double[] pushed = {0};
+        helper.onEachTick(() -> {
+            s.tick();
+            // What it was given to move by: a test's enemy does not move itself.
+            pushed[0] = Math.max(pushed[0], Math.max(boss.getDeltaMovement().horizontalDistance(), boss.getDeltaMovement().y));
+        });
+        helper.runAtTickTime(5, () -> input(s, false, true));
+        helper.runAtTickTime(6, () -> input(s, false, false));
+        helper.runAtTickTime(30, () -> {
+            s.check(boss.getHealth() < boss.getMaxHealth(), "not hit");
+            s.check(pushed[0] < 0.01, "pushed: " + pushed[0]);
+            s.done();
+        });
+    }
+
+    /** A chain thrown while one still holds shares the cuts as the first did. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "kit_review_chain", timeoutTicks = 200)
+    public static void daisyChainThrownAgainStillShares(GameTestHelper helper) {
+        MeleeWeapon weapon = MeleeWeapons.get("daisy_chain");
+        Stage s = stage(helper, weapon, new BlockPos(16, 130, -10));
+        LivingEntity near = enemy(s, 0, 3), beside = enemy(s, 4, 5);
+        var item = MeleeModule.byId(weapon.id()).get();
+        double[] health = {0};
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> input(s, true, true));
+        helper.runAtTickTime(7, () -> input(s, true, false));
+        helper.runAtTickTime(20, () -> {
+            s.player.getCooldowns().removeCooldown(item);
+            input(s, true, true);
+        });
+        helper.runAtTickTime(22, () -> input(s, true, false));
+        helper.runAtTickTime(32, () -> {
+            health[0] = beside.getHealth();
+            input(s, false, true);
+        });
+        helper.runAtTickTime(33, () -> input(s, false, false));
+        helper.runAtTickTime(42, () -> {
+            double lost = health[0] - beside.getHealth();
+            s.check(lost >= DaisyChain.CUT * DaisyChain.SHARE - 0.01, "the cut did not run down the second chain: " + lost);
+            s.done();
         });
     }
 
