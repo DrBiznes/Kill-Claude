@@ -5,7 +5,7 @@ The pets of the ranch: small helpers you find in runs, keep, and take along one 
 **This page is the plan for 2.0.** Its ten kinds, finding and the ranch are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. Its first step is built, the rest is planned. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. The play things are built, food and clothes are planned. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 

@@ -26,7 +26,7 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
-**The ranch is being redesigned** (**Decided**, james, 2026-12-31): food, play things that raise all pets, outfits for looks. The plan and its build order: [RANCH.md](RANCH.md). Step 1 of 6 is built and awaits a playtest.
+**The ranch is being redesigned** (**Decided**, james, 2026-12-31): food, play things that raise all pets, outfits for looks. The plan and its build order: [RANCH.md](RANCH.md). Steps 1 and 2 of 6 are built and await a playtest.
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
