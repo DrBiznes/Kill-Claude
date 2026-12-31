@@ -198,6 +198,10 @@ public final class PlaygroundSelfTest {
             Map.entry("held", HeldScript::held),
             // The great moves of the four Legendary melee weapons, each once among enemies, from behind.
             Map.entry("great_moves", GreatMovesScript::greatMoves),
+            // Zero Latency alone, filmed: the ghost of the chain, a perfect draw and a later one.
+            Map.entry("zero_latency", GreatMovesScript::zeroLatency),
+            Map.entry("weapon_trials", GreatMovesScript::weaponTrials),
+            Map.entry("zero_latency_eyes", GreatMovesScript::zeroLatencyEyes),
             Map.entry("more_melee", GreatMovesScript::moreMelee),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),

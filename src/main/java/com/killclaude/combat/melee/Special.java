@@ -21,6 +21,8 @@ interface Special {
         Vec3 before = Vec3.ZERO;
         /** Whom it holds on to. */
         @Nullable LivingEntity caught;
+        /** Whether LMB is down as well. */
+        boolean primary;
         /** Whether it did what it is for. */
         boolean done;
     }
@@ -36,9 +38,25 @@ interface Special {
     /** Every tick from the press on. @return whether it goes on */
     boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held);
 
+    /** LMB is pressed while it goes on. @return whether that was for this, and not for the chain */
+    default boolean pressed(ServerPlayer player, Use use) {
+        return false;
+    }
+
+    /** What part of a hit's damage the blade itself does. The rest has to come from this, in {@link #landed}. */
+    default double bladeShare() {
+        return 1;
+    }
+
     /** A hit of the chain has landed on these. For a special that leaves something behind in the blade. */
     default void landed(ServerPlayer player, MeleeItem weapon, Hit hit, java.util.List<LivingEntity> targets) {}
 
     /** It is over, or the weapon has left the hand: whatever it did to the player goes. */
     default void end(ServerPlayer player) {}
+
+    /** The player has left: whatever it remembers of them goes. */
+    default void forget(ServerPlayer player) {}
+
+    /** The server has stopped. */
+    default void clear() {}
 }

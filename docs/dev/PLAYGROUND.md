@@ -79,7 +79,7 @@ Everyone has the menu, and anyone may press anything. Items, moves and going som
 |---|---|---|
 | **Start** | the plaza, spawn `(0, 65, -46)`, facing south | Pages: PLAY A RUN, PLAYER, FRIENDS |
 | **Worlds and bosses** | | BOSS FIGHTS with every boss of the game, then for each world its own page, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS. THE DEEP and THE COLLECTOR, a scene and a boss parked for a later world. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
-| **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS |
+| **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, WEAPON TRIALS, TARGETS |
 | **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, ITEMS BY KIND, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS, and all that is registered: SUPPLIES, TOOLS + BENCHED, GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS |
 | **Enemy lab** | south of the plaza | The M1 arena at the same coordinates as `killclaude:arena`, with **no walls**. ENEMIES, FIGHT |
 | **Moves** | east of the arena | The moves course and the jump course. MOVES, CAMERA, PLAYER MOVES |
@@ -96,6 +96,7 @@ What has ground of its own stands in rows south of the platforms, each behind a 
 ### Testing weapons
 
 Stand at the yellow line. Take a weapon from the menu and shoot east.
+- **WEAPON TRIALS** puts a reworked great weapon in your hand and somebody before you with one press: **a crowd** of 15 of which some shoot, or **a boss**, one Legacy with 3000 health that is treated as a boss. Zero Latency so far.
 - **GUNS** (Common and Uncommon), **RARE GUNS, MAGIC, BLADES + THROWN** hold every weapon a chest can drop, one button each. They read the loot list (`WeaponLoot`), so a new weapon
   shows up by itself. **START SETS**, with the items and loot, replace your inventory; the others add to it.
 - **TARGETS** puts up targets that can't die: **Row** (one each at 5, 10, 20, 30 and 40 blocks), **Crowd** (nine together at 10) or **Moving** (three speeds).

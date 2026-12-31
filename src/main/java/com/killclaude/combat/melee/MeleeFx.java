@@ -132,43 +132,6 @@ final class MeleeFx {
         KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.3f);
     }
 
-    /** A thin ring of light at once, and a line through everybody whom it will turn out to have cut. */
-    static void drawn(ServerPlayer player, double reach, List<LivingEntity> targets, boolean sharp) {
-        ServerLevel level = player.serverLevel();
-        Vec3 middle = player.position().add(0, 1.1, 0);
-        for (int i = 0; i < 72; i++) {
-            Vec3 way = new Vec3(Math.cos(i * Math.PI / 36), 0, Math.sin(i * Math.PI / 36));
-            KitFx.particles(level, KitFx.TEAL, middle.add(way.scale(reach)), 1, 0, 0);
-            if (sharp) KitFx.particles(level, KitFx.TEAL_BIG, middle.add(way.scale(reach * 0.6)), 1, 0, 0);
-        }
-        for (LivingEntity target : targets) {
-            Vec3 at = target.getBoundingBox().getCenter(), from = KitTargeting.away(player, target), across = new Vec3(-from.z, 0.5, from.x).normalize();
-            double half = target.getBbWidth() * 0.5 + 0.9;
-            for (double d = -half; d <= half; d += 0.15) KitFx.particles(level, KitFx.TEAL_SMALL, at.add(across.scale(d)), 1, 0, 0);
-            KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, at, 1, 0, 0);
-        }
-        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 2);
-        KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 1.9f);
-    }
-
-    /** Cuts as long as the whole ring, one after another until the hits show: nobody saw the sword move. */
-    static void storm(ServerPlayer player, double reach, int ticks, boolean sharp) {
-        ServerLevel level = player.serverLevel();
-        Vec3 middle = player.position();
-        int cuts = sharp ? 3 : 2;
-        DelayedHits.repeat(1, ticks, t -> {
-            for (int c = 0; c < cuts; c++) {
-                double a = player.getRandom().nextDouble() * Math.PI * 2, b = a + Math.PI + player.getRandom().nextGaussian() * 0.5;
-                Vec3 from = middle.add(Math.cos(a) * reach, 0.4 + player.getRandom().nextDouble() * 2.6, Math.sin(a) * reach);
-                Vec3 to = middle.add(Math.cos(b) * reach, 0.4 + player.getRandom().nextDouble() * 2.6, Math.sin(b) * reach);
-                BigFx.line(level, from, to, sharp ? KitFx.TEAL_BIG : KitFx.TEAL, 0.35);
-            }
-            KitFx.sound(level, middle, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 1.6f + t * 0.05f);
-            return true;
-        });
-        if (sharp) BigFx.shockwave(level, middle.add(0, 0.15, 0), 1, reach, ticks, KitFx.TEAL_BIG);
-    }
-
     /** The star over the blade: dark, with a rim of light, and everything winds in on it. */
     static void star(ServerPlayer player, Vec3 star, double reach, double part) {
         ServerLevel level = player.serverLevel();

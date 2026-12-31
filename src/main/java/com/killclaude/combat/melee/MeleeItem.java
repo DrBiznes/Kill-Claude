@@ -67,7 +67,7 @@ public class MeleeItem extends ActionItem {
         State s = STATES.computeIfAbsent(player.getUUID(), id -> new State());
         if (secondary) {
             special(player, s);
-        } else {
+        } else if (s.use == null || !special.pressed(player, s.use)) {
             s.wantedUntil = now(player) + EARLY;
             act(player, s, true);
         }
@@ -79,6 +79,7 @@ public class MeleeItem extends ActionItem {
         if (s == null) return;
         if (s.use != null) {
             s.use.age++;
+            s.use.primary = primaryTicks > 0;
             if (!special.tick(player, this, s.use, secondaryTicks > 0)) finish(player, s);
             return;
         }
@@ -99,12 +100,12 @@ public class MeleeItem extends ActionItem {
 
     static void forget(ServerPlayer player) {
         STATES.remove(player.getUUID());
-        Quickdraw.forget(player);
+        for (var weapon : MeleeModule.ALL) weapon.get().special.forget(player);
     }
 
     static void clear() {
         STATES.clear();
-        Quickdraw.clear();
+        for (var weapon : MeleeModule.ALL) weapon.get().special.clear();
     }
 
     // --- the chain ------------------------------------------------------------------------------
@@ -145,7 +146,7 @@ public class MeleeItem extends ActionItem {
         List<LivingEntity> targets = thrust ? KitTargeting.lane(player, hit.reach, hit.width) : KitTargeting.cone(player, hit.reach, hit.width);
         LooseHits.swing(player, hit.reach, thrust ? 24 : hit.width, chain.loose());
         MeleeFx.hit(player, hit, chain.pitch(), full);
-        for (LivingEntity target : targets) strike(player, target, DamageEvent.Kind.MELEE, damage, hit.push, hit.lift, hit.hitStop);
+        for (LivingEntity target : targets) strike(player, target, DamageEvent.Kind.MELEE, damage * special.bladeShare(), hit.push, hit.lift, hit.hitStop);
         special.landed(player, this, hit, targets);
         if (!targets.isEmpty()) KitFx.sound(player, hit.hitStop > 3 ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, chain.pitch());
     }
@@ -196,7 +197,7 @@ public class MeleeItem extends ActionItem {
     }
 
     /** Its hits go by its own name, so that the shrine, the statistics and the director know them. */
-    private ResourceLocation id() {
+    ResourceLocation id() {
         return BuiltInRegistries.ITEM.getKey(this);
     }
 }

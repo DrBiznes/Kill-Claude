@@ -1,6 +1,7 @@
 package com.killclaude.combat.melee;
 
 import static com.killclaude.combat.melee.MeleeTuning.*;
+import static com.killclaude.combat.melee.ZeroLatencyTuning.*;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.LooseHits;
@@ -35,7 +36,7 @@ public final class MeleeModule {
             Hit.sweep(SMASH_REACH, SMASH_ARC, SMASH_DAMAGE, SMASH_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(SMASH_LANDS).push(0.7, 0.35).step(0.2).hitStop(6)
                     .hold(SMASH_HOLD, SMASH_HELD_DAMAGE, Move.SLAB_DOWN)), new Plunge());
 
-    public static final DeferredItem<MeleeItem> GIT_PULL = weapon("git_pull", Tier.UNCOMMON, Chain.of(LooseHits.POLE, 0.95,
+    public static final DeferredItem<MeleeItem> GIT_PULL = weapon("git_pull", Tier.COMMON, Chain.of(LooseHits.POLE, 0.95,
             Hit.sweep(POLE_REACH, POLE_ARC, POLE_DAMAGE, POLE_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.35, 0.1).hitStop(3),
             Hit.sweep(POLE_REACH, POLE_ARC, POLE_DAMAGE, POLE_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.35, 0.1).hitStop(3),
             Hit.sweep(POLE_REACH, ROUND_ARC, ROUND_DAMAGE, ROUND_TICKS, Move.POLE_ROUND).push(0.7, 0.2).hitStop(3)), new Hook());
@@ -67,7 +68,7 @@ public final class MeleeModule {
             Hit.sweep(CLUB_REACH, CLUB_ARC, CLUB_DAMAGE, CLUB_TICKS, Move.SLAB_RIGHT).lands(CLUB_LANDS).push(0.9, 0.2).hitStop(4),
             Hit.sweep(CLUB_REACH, CLUB_DOWN_ARC, CLUB_DOWN_DAMAGE, CLUB_DOWN_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(CLUB_DOWN_LANDS).push(0.5, 0.5).hitStop(5).landing(Move.SLAB_DOWN)), new Charge());
 
-    public static final DeferredItem<MeleeItem> CRON_JOB = weapon("cron_job", Tier.UNCOMMON, Chain.of(LooseHits.POLE, 0.9,
+    public static final DeferredItem<MeleeItem> CRON_JOB = weapon("cron_job", Tier.RARE, Chain.of(LooseHits.POLE, 0.9,
             Hit.sweep(SCYTHE_REACH, SCYTHE_ARC, SCYTHE_DAMAGE, SCYTHE_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.35, 0.1).hitStop(3),
             Hit.sweep(SCYTHE_REACH, SCYTHE_ARC, SCYTHE_DAMAGE, SCYTHE_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.35, 0.1).hitStop(3),
             Hit.sweep(SCYTHE_REACH, ROUND_ARC, SCYTHE_ROUND_DAMAGE, SCYTHE_ROUND_TICKS, Move.POLE_ROUND).push(0.7, 0.2).hitStop(3)), new Schedule());
@@ -76,7 +77,7 @@ public final class MeleeModule {
             rapier(), rapier(), rapier(),
             Hit.thrust(RAPIER_LONG_REACH, RAPIER_WIDTH, RAPIER_LONG_DAMAGE, RAPIER_LONG_TICKS, Move.LONG_THRUST).push(0.6, 0.1).step(0.3).hitStop(3)), new Echo());
 
-    public static final DeferredItem<MeleeItem> FORCE_QUIT = weapon("force_quit", Tier.RARE, Chain.of(LooseHits.HAMMER, 0.7,
+    public static final DeferredItem<MeleeItem> FORCE_QUIT = weapon("force_quit", Tier.UNCOMMON, Chain.of(LooseHits.HAMMER, 0.7,
             Hit.sweep(AXE_REACH, AXE_ARC, AXE_DAMAGE, AXE_TICKS, Move.SLAB_RIGHT).way(Hit.Way.FROM_RIGHT).lands(AXE_LANDS).push(0.9, 0.2).hitStop(5),
             Hit.sweep(AXE_REACH, AXE_ARC, AXE_DAMAGE, AXE_TICKS, Move.SLAB_LEFT).way(Hit.Way.FROM_LEFT).lands(AXE_LANDS).push(0.9, 0.2).hitStop(5),
             Hit.sweep(AXE_REACH, AXE_DOWN_ARC, AXE_DOWN_DAMAGE, AXE_DOWN_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(AXE_DOWN_LANDS).push(0.5, 0.5).hitStop(6).landing(Move.SLAB_DOWN)), new Quit());
@@ -115,6 +116,8 @@ public final class MeleeModule {
 
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
+        Stasis.init(modBus);
+        ZeroLatencyPayload.init(modBus);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").playToClient(MeleePayload.TYPE, MeleePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> MeleePayload.onClient.accept(payload))));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {

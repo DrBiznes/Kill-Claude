@@ -311,7 +311,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
 | Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start | **Breaking Change**, **Full Stop**, **Kernel Panic**, **Beam Search**, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404**, **Ship It**, **Uplink** |
-| Melee | **Blade**, **Pointer**, **Backslash**, **Brute Force**, Gauntlets | **Tab and Shift**, **Git Pull**, **Cron Job**, **Ping** | **Legacy Code**, **Ban Hammer**, **Force Quit**, **Daisy Chain** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
+| Melee | **Blade**, **Pointer**, **Backslash**, **Brute Force**, **Git Pull**, Gauntlets | **Tab and Shift**, **Force Quit**, **Ping** | **Legacy Code**, **Ban Hammer**, **Cron Job**, **Daisy Chain** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
 | Wands | **Spark Wand**, **Prompt Wand**, **Callback** | **Ember Wand**, **Frost Wand**, **Heavy Load**, **Bubble Sort**, **Extended Thinking**, *Echo Wand* | **Dark Mode**, **Floating Point**, **Overclock**, **Spin Lock**, *Static Wand* | **Stack Overflow**, **Cutting Edge** |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |

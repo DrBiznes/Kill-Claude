@@ -283,6 +283,11 @@ public final class MeleeHandClient {
         pose.popPose();
     }
 
+    /** Where the weapon in your main hand is now, for what is drawn on it. */
+    static void mainHand(PoseStack pose, LocalPlayer player, ItemStack stack, float partial, float equip) {
+        transform(pose, player, player.getMainArm(), MAIN, stack, player.tickCount + partial, equip);
+    }
+
     /** Shift. The item's own model is Tab. */
     static void drawSecond(ItemStack stack, ItemDisplayContext where, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();

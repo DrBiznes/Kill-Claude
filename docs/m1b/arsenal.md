@@ -303,16 +303,16 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 | **Pointer,** a spear (Common) | 4 thrusts at whoever stands on the line you look along: 5 blocks, 17 each, the last 6 blocks and 28 | 40 a second | A charge of about 8 blocks. Everyone in line once, 34. 5 s |
 | **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 12 each, 19 for both. Each carries you a little ahead | 46 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 10 every 4 ticks to all within 3.2. 5 s |
 | **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 48, 0.3 s after they begin. The third comes down in front, 5 blocks, 76. Held back for up to a second it does up to 120 | 54, held back 51 | A leap. Where you land the ground breaks, 66 within 4.5 blocks, light enemies fly up. 8 s |
-| **Git Pull,** a halberd with a hook (Uncommon) | Right, left: 4.2 blocks and 150° for 28 each. Then all the way round for 38 | 46 | The hook flies 16 blocks, 26. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
+| **Git Pull,** a halberd with a hook (Common) | Right, left: 4.2 blocks and 150° for 24 each. Then all the way round for 33 | 40 | The hook flies 16 blocks, 23. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
 | **Ban Hammer** (Rare) | A wide blow for 49, 0.3 s after it begins, and one straight down for 75 | 54 | From below, 0.35 s after the press: 76, and light ones fly. Whoever meets a wall on the way takes 40 more. 8 s |
-| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40 | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and everyone within 10 blocks is cut 0.35 s later for 70, or 110 within 0.3 s of the glint. Then the blade is live for 8 s: every cut throws a crescent of light 16 blocks, 22 to whoever the cut didn't reach. 8 s, 0.5 s if you let go too soon |
+| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40. The blade does 60% of each, and 0.3 s later its ghost does the other 40% | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and time stops within 10 blocks for 3 s: enemies and their shots hang where they are, a boss is at half speed. LMB dashes 5 to 9.5 blocks through whoever you look at and leaves a cut in the air, one about every 0.35 s. RMB again, or time running out, is the sheath: 0.5 s later everyone inside takes 40, and 25 more for each cut through them, up to three. Let go within 0.3 s of the glint it lasts 4.5 s, and 0.7 s after the cuts one last slash does 45 to all within 16 blocks. 12 s, 0.5 s if you let go too soon |
 | **Singularity,** a sword as long as two people (Legendary) | Two swings of 160° and 5.2 blocks for 58, 0.3 s after they begin. The third comes down in front for 90 | 64 | The blade goes up and a dark star lights over it. For 1.7 s everyone within 14 blocks is dragged to your feet, light ones off theirs, heavy ones a step at a time, and you walk slowly. Then it falls: 120 within 6.5 blocks. 12 s |
 | **Hard Fork,** a great trident (Legendary) | Two thrusts of 5.5 blocks for 27, then one of 6.5 for 45, at everyone on the line | 64 | Thrown at the sky. 0.8 s later it lands where you look, up to 28 blocks away, as big as a tower: 110 within 5.5 blocks. From there two cracks run out for 10 blocks and each splits in two for 10 more. 55 to whoever a crack runs under, once. 12 s |
 | **Backslash,** a sabre (Common) | Two cuts of 3.4 blocks for 14 and a third for 20 | 40 | A cut of 180° and 4 blocks for 26, and a leap back of about 6 blocks. 4 s |
 | **Brute Force,** a club (Common) | A swing for 36, 0.3 s after it begins, and one straight down for 54 | 40 | Held: you walk slower, and after 1.5 s it chimes. Let go: 40 at a tap, up to 100 at the chime, and then the floor jumps and light ones fly. 6 s |
-| **Cron Job,** a scythe (Uncommon) | Right, left: 4.6 blocks and 170° for 28 each. Then all the way round for 38 | 46 | All the way round for 30 within 5 blocks, and the same place is swept four more times, every 1.5 s, wherever you are by then. A hand on the floor shows when. 14 s |
+| **Cron Job,** a scythe (Rare) | Right, left: 4.6 blocks and 170° for 33 each. Then all the way round for 45 | 54 | All the way round for 35 within 5 blocks, and the same place is swept four more times, every 1.5 s, wherever you are by then. A hand on the floor shows when. 14 s |
 | **Ping,** a rapier (Uncommon) | Three thrusts of 4.5 blocks for 13, 0.3 s each, then one of 5.2 for 22 | 46 | To the nearest enemy on the line you look along, up to 14 blocks: 40, and back to where you stood. 5 s, 1 s after a miss |
-| **Force Quit,** a great axe (Rare) | Two swings for 46 and one from above for 70 | 54 | From above, 0.4 s after the press: 80 in a narrow arc, or three times that to whoever has 35% of their health or less. If it ends someone, 1.5 s instead of 10 s |
+| **Force Quit,** a great axe (Uncommon) | Two swings for 39 and one from above for 60 | 46 | From above, 0.4 s after the press: 68 in a narrow arc, or three times that to whoever has 35% of their health or less. If it ends someone, 1.5 s instead of 10 s |
 | **Daisy Chain,** a blade on a chain (Rare) | Two sweeps of 6.5 blocks and only 70° for 36, then one of 100° for 52 | 54 | The lash: 50 to the first on the line, up to 12 blocks, and on to the nearest within 6 blocks of them, five times. 8 s, 1.5 s after a miss |
 
 - **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it). Until 2026-12-29 it was 40, 44, 50 and 56.
@@ -332,13 +332,40 @@ An id must not contain `_and_` or `_for_`: the director's trades are written wit
 **Decided** (james, 2026-12-29): the Legendary melee weapons had weak abilities. They should have the coolness of Elden Ring's great weapons, "like rahdans thing where he pulls everyone in and giant magic stuff tied to the weapon and proper huge models".
 We take the feeling and nothing else: the moves, names and models are ours.
 
-- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency's blade stays live, Reply All keeps a storm and lets it go.
+- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency stops time and lets you cut inside it, Reply All keeps a storm and lets it go.
 - **The weapon itself appears, as big as a tower,** for Singularity and Hard Fork: the item's own model, nine and eight times its size, lit from within, falling from the sky. So a better model makes the move better by itself.
-- **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s (the katana's every 8), and the katana's waves never reach the one the cut already hit.
+- **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s, and the katana's ghost does a part of each cut, never more.
 - **Players stay teal,** with black for Singularity (COMBAT §1). Lightning is only seen.
 - **The effects are shared** with the wands: `combat/weapon/BigFx` has rings that run out, whirls, pillars, crescents, lightning that hurts nobody, and `giant` for an item of any size in the air. They are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
 - **Models:** both new weapons have stand-ins from `melee_models.py`. The real ones, and bigger ones for the other two, are job 19 of the Blockbench queue ([../ENEMIES.md](../ENEMIES.md) §8).
+- **Zero Latency stops time** (rework of 2026-12-31, the pilot of §4f; **Claude's call, awaiting playtest**; numbers in `ZeroLatencyTuning`):
+  - **It says what to do by itself.** A clock face of teal marks stands round the field and goes out mark by mark, dust hangs still, the edge of your screen darkens, shots wear a halo, and one short line shows the two buttons.
+  - **LMB is the dash** because it is the attack: it goes at whoever is nearest your look, so nobody has to aim at a place. Whoever your body passes is cut, once for each dash.
+  - **The end has a breath before it.** The sword clicks in, everything trembles for 0.5 s, then all cuts go off together. After a perfect draw the sword itself, 16 blocks long, stands up in the sky ahead and comes down across the arena.
+  - **Shots that hung there shatter** at the end. Called off, they fly on.
+  - **Nobody can be left frozen** (`Stasis`): no enemy is changed, its next tick is only skipped, and that is asked for again every tick. Another weapon in the hand, death, leaving, a new level or more than 26 blocks from the middle calls it all off, and no cut goes off. Two who hold the same enemy each hold it for themselves. Players are never held. `Stasis` is there for other weapons too.
+- **Magic you see while it is held** (`arsenal/client/WeaponAura`): a glow, tongues of light and motes along the blade, for everybody who sees you, thinner in your own hand. A Rare or Legendary gets one by a line in `ArsenalClient.auras`: three colours, a width, where its blade is and how its motes move. Only Zero Latency has one so far.
 - **Not checked by a person.** Tests cover who is hit, for how much and when. How it looks was seen once, in pictures a robot took.
+
+## 4f. Families, and what a tier gets (2026-12-31)
+
+**Decided** (james, 2026-12-31): the higher tiers need abilities and magic that show their rarity, as in Elden Ring, and they are grander versions of the common weapon types. About as many weapons as before. The lower tiers keep their models.
+
+| Family | Common | Uncommon | Rare | Legendary |
+|---|---|---|---|---|
+| Swords | Blade, Backslash | Tab and Shift | Daisy Chain | Zero Latency |
+| Heavy | Brute Force | Force Quit | Ban Hammer, Legacy Code | Singularity |
+| Spears | Pointer | Ping | none yet | Hard Fork |
+| Polearms | Git Pull | none yet | Cron Job | Reply All |
+
+**What a tier gets** (**Claude's call**):
+
+- **Common:** clean technique, no magic.
+- **Uncommon:** one trick and a small glow.
+- **Rare:** an element or status (`combat/status`) that item builds can feed on, a glow on the blade, and a magic skill that is seen.
+- **Legendary:** its skill changes the whole arena, and the ordinary swings carry magic too.
+
+**The rework,** in this order: Zero Latency first, as the pilot that james plays and that sets how big the magic looks. Then Ban Hammer, Daisy Chain, Legacy Code and Cron Job (james called Zero Latency the lamest).
 
 ## 4d. Weapons one throws (2026-12-28, Claude's call, awaiting playtest)
 

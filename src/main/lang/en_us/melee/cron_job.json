@@ -1,0 +1,5 @@
+{
+  "item.killclaude.cron_job": "Cron Job",
+  "item.killclaude.cron_job.desc": "A scythe. LMB: 2 wide sweeps for 33, then all the way round for 45 damage.",
+  "item.killclaude.cron_job.more": "RMB sweeps round for 35 damage, and the same spot is swept 4 more times, every 1.5 seconds. Every 14 seconds."
+}

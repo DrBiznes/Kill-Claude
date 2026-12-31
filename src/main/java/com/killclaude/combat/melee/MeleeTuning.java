@@ -39,11 +39,11 @@ public final class MeleeTuning {
     public static final int PLUNGE_FROM = 11, PLUNGE_GIVE_UP = 80, PLUNGE_RECHARGE = 160;
 
     // Git Pull, a halberd with a hook: wide, and nobody stays away.
-    public static final double POLE_DAMAGE = 28, ROUND_DAMAGE = 38;
+    public static final double POLE_DAMAGE = 24, ROUND_DAMAGE = 33;
     public static final double POLE_REACH = 4.2, POLE_ARC = 150, ROUND_ARC = 360;
     public static final int POLE_TICKS = 12, ROUND_TICKS = 17;
 
-    public static final double HOOK_DAMAGE = 26, HOOK_REACH = 16, HOOK_WIDTH = 1;
+    public static final double HOOK_DAMAGE = 23, HOOK_REACH = 16, HOOK_WIDTH = 1;
     /** Blocks a tick, and how much room is left between the two. */
     public static final double HOOK_SPEED = 1.3, HOOK_STOPS = 1.4;
     public static final int HOOK_TICKS = 16, HOOK_STUN = 12, HOOK_RECHARGE = 120, HOOK_MISSED = 30;
@@ -57,21 +57,6 @@ public final class MeleeTuning {
     /** For whoever flies into a wall at more than so many blocks a tick. */
     public static final double BAN_WALL_DAMAGE = 40, BAN_WALL_SPEED = 0.35;
     public static final int BAN_LANDS = 7, BAN_FLIES = 24, BAN_RECHARGE = 160;
-
-    // Zero Latency, a katana: three clean cuts, and patience.
-    public static final double KATANA_DAMAGE = 25, KATANA_LAST_DAMAGE = 40;
-    public static final double KATANA_REACH = 3.6, KATANA_ARC = 120, KATANA_LAST_ARC = 90, KATANA_STEP = 0.25;
-    public static final int KATANA_TICKS = 8, KATANA_LAST_TICKS = 12;
-
-    public static final double DRAW_DAMAGE = 70, DRAW_SHARP_DAMAGE = 110, DRAW_REACH = 10, DRAW_DOWN = 3, DRAW_UP = 5;
-    /** After a draw right at the glint the blade stays live: every cut throws a crescent of light this far, for whoever the cut itself didn't reach. */
-    public static final double WAVE_DAMAGE = 22, WAVE_REACH = 16, WAVE_WIDTH = 3, WAVE_SPEED = 2;
-    public static final int WAVE_TICKS = 160;
-    /** How much slower you walk with the sword sheathed. */
-    public static final double DRAW_SLOW = -0.45;
-    /** Until the glint, how long after it still counts as right on it, how long one can hold it, and how late the cuts show. */
-    public static final int DRAW_READY = 16, DRAW_SHARP = 6, DRAW_HOLD = 70, DRAW_LATE = 7;
-    public static final int DRAW_RECHARGE = 160, DRAW_CALLED_OFF = 10;
 
     // Singularity, a sword as long as two people: slow, and nothing gets away from it.
     public static final double HEAVY_DAMAGE = 58, CRUSH_DAMAGE = 90;
@@ -109,9 +94,9 @@ public final class MeleeTuning {
     public static final int BRUTE_FULL = 30, BRUTE_HOLD = 60, BRUTE_RECHARGE = 120;
 
     // Cron Job, a scythe: wide sweeps, and what it did once it does again on time.
-    public static final double SCYTHE_DAMAGE = 28, SCYTHE_ROUND_DAMAGE = 38, SCYTHE_REACH = 4.6, SCYTHE_ARC = 170;
+    public static final double SCYTHE_DAMAGE = 33, SCYTHE_ROUND_DAMAGE = 45, SCYTHE_REACH = 4.6, SCYTHE_ARC = 170;
     public static final int SCYTHE_TICKS = 12, SCYTHE_ROUND_TICKS = 17;
-    public static final double CRON_DAMAGE = 30, CRON_RADIUS = 5;
+    public static final double CRON_DAMAGE = 35, CRON_RADIUS = 5;
     /** After the first, so many more, one every so many ticks. */
     public static final int CRON_RUNS = 4, CRON_EVERY = 30, CRON_RECHARGE = 280;
 
@@ -122,10 +107,10 @@ public final class MeleeTuning {
     public static final int PING_TICKS = 12, PING_RECHARGE = 100, PING_MISSED = 20;
 
     // Force Quit, an axe for both hands: three slow blows, and an end for whoever is nearly done.
-    public static final double AXE_DAMAGE = 46, AXE_DOWN_DAMAGE = 70, AXE_REACH = 4, AXE_ARC = 140, AXE_DOWN_ARC = 80;
+    public static final double AXE_DAMAGE = 39, AXE_DOWN_DAMAGE = 60, AXE_REACH = 4, AXE_ARC = 140, AXE_DOWN_ARC = 80;
     public static final int AXE_TICKS = 17, AXE_LANDS = 6, AXE_DOWN_TICKS = 26, AXE_DOWN_LANDS = 8;
     /** Whoever has this part of their health or less takes it so many times over. */
-    public static final double QUIT_DAMAGE = 80, QUIT_BELOW = 0.35, QUIT_TIMES = 3, QUIT_REACH = 4.5, QUIT_ARC = 70;
+    public static final double QUIT_DAMAGE = 68, QUIT_BELOW = 0.35, QUIT_TIMES = 3, QUIT_REACH = 4.5, QUIT_ARC = 70;
     public static final int QUIT_LANDS = 8, QUIT_RECHARGE = 200, QUIT_AGAIN = 30;
 
     // Daisy Chain, a sword of links on a chain: far and narrow, and from one to the next.
