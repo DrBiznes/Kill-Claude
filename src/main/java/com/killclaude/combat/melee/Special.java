@@ -8,23 +8,23 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** What RMB does. One object for everybody: what belongs to one use is in its {@link Use}. */
-interface Special {
+public interface Special {
     /** One use of it, from the press until it ends. */
     final class Use {
         /** 0 at the press. */
-        int age;
+        public int age;
         /** Along the floor, where the player looked when it began. */
-        Vec3 way = Vec3.ZERO;
+        public Vec3 way = Vec3.ZERO;
         /** Ids of whom it has hit, for one that hits everybody once. */
-        final Set<Integer> hit = new HashSet<>();
+        public final Set<Integer> hit = new HashSet<>();
         /** Where the player was a tick ago. */
-        Vec3 before = Vec3.ZERO;
+        public Vec3 before = Vec3.ZERO;
         /** Whom it holds on to. */
-        @Nullable LivingEntity caught;
+        public @Nullable LivingEntity caught;
         /** Whether LMB is down as well. */
-        boolean primary;
+        public boolean primary;
         /** Whether it did what it is for. */
-        boolean done;
+        public boolean done;
     }
 
     /** In ticks, from its end. */

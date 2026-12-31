@@ -46,7 +46,7 @@ public final class ItemTextGameTests {
     }
 
     /** Every number in the text, in order, against what the code says. Texts round, so a little off is fine. */
-    private static void says(List<String> wrong, String key, double... real) {
+    static void says(List<String> wrong, String key, double... real) {
         List<Double> said = new ArrayList<>();
         Matcher number = NUMBER.matcher(text(key));
         while (number.find()) said.add(Double.parseDouble(number.group()));

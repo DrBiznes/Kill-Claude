@@ -26,6 +26,7 @@ public final class ArsenalClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(ArsenalClient::registerRenderers);
         com.killclaude.combat.spell.client.SpellFx.init();
+        com.killclaude.combat.melee.kit.client.MeleeFxClient.init();
         modBus.addListener(MeleeHandClient::register);
         modBus.addListener((ModelEvent.RegisterAdditional event) -> event.register(MeleeHandClient.SHIFT));
         modBus.addListener((EntityRenderersEvent.AddLayers event) -> {
@@ -58,6 +59,13 @@ public final class ArsenalClient {
     private static void auras() {
         WeaponAura.add(MeleeModule.ZERO_LATENCY, new WeaponAura.Look(0x075E68, 0x2CF5DE, 0xDFFFFA, 3.6f, WeaponAura.Motes.RISE, 9,
                 new Vector3f(8, 0, 8.1f), new Vector3f(8, 10, 9), new Vector3f(8, 20, 11), new Vector3f(8, 33, 13.8f)));
+        for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) {
+            var aura = weapon.aura();
+            if (aura == null) continue;
+            var c = aura.palette();
+            Vector3f[] blade = java.util.Arrays.stream(aura.blade()).map(p -> new Vector3f(p[0], p[1], p[2])).toArray(Vector3f[]::new);
+            WeaponAura.add(MeleeModule.byId(weapon.id()), new WeaponAura.Look(c.edge, c.body, c.core, aura.width(), WeaponAura.Motes.valueOf(aura.motes().name()), aura.count(), blade));
+        }
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

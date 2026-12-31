@@ -196,6 +196,8 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
             Map.entry("held", HeldScript::held),
+            // Every melee weapon swinging and using its skill, in named pictures. KC_HELD=ids for some.
+            Map.entry("melee_fx", MeleeFxScript::shots),
             // The great moves of the four Legendary melee weapons, each once among enemies, from behind.
             Map.entry("great_moves", GreatMovesScript::greatMoves),
             // Zero Latency alone, filmed: the ghost of the chain, a perfect draw and a later one.
@@ -341,7 +343,7 @@ public final class PlaygroundSelfTest {
 
         for (String id : new String[] {"blade", "revolver", "wand"}) press(buttons, "sets/" + id, 10);
         for (PlacedButton b : PlaygroundBuilder.placedButtons()) {
-            if (Set.of("guns", "magic", "melee").contains(b.board())) press(buttons, b.key(), 6);
+            if (Set.of("guns", "magic", "melee", "melee_uncommon", "melee_rare", "melee_legendary").contains(b.board())) press(buttons, b.key(), 6);
         }
         press(buttons, "targets/refill", 10);
         press(buttons, "player/clear_inv", 5);
@@ -528,6 +530,12 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
+    /** A picture by this name, now. */
+    public static volatile String shot;
+    /** Behind or through the player's eyes, with the game's own camera. Null: as the client was started. */
+    public static volatile Boolean ourView;
+    /** Only the pictures that are asked for by name. */
+    public static volatile boolean namedOnly;
     /** A picture every second tick, for a clip. */
     public static volatile boolean filming;
 

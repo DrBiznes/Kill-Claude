@@ -4,6 +4,13 @@ import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.MeleeWeapons;
+import com.killclaude.combat.melee.kit.Palette;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
+import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -21,57 +28,63 @@ import net.minecraft.world.phys.Vec3;
 final class MeleeFx {
     private MeleeFx() {}
 
-    static void hit(ServerPlayer player, Hit hit, float pitch, boolean full) {
+    /**
+     * The trail of a hit of the chain, in the weapon's colours ({@link #palette}). A higher tier's is grander by itself: a Rare one flings
+     * pixels off its end, a Legendary one has a second, wider blade of light behind it.
+     */
+    static void hit(ServerPlayer player, MeleeItem weapon, Hit hit, float pitch, boolean full) {
+        Palette c = palette(weapon);
+        Tier tier = ItemTiers.byRarity(new ItemStack(weapon).getRarity());
+        boolean rare = tier.ordinal() >= Tier.RARE.ordinal(), legendary = tier == Tier.LEGENDARY;
+        ServerLevel level = player.serverLevel();
+        Vec3 ahead = KitTargeting.horizontalLook(player);
         if (hit.shape == Hit.Shape.THRUST) {
-            thrust(player, hit.reach);
+            Fx.thrust(player, c, hit.reach);
+            Vec3 tip = player.getEyePosition().add(0, -0.45, 0).add(player.getLookAngle().scale(hit.reach));
+            if (rare) Fx.burst(level, c, tip, legendary ? 14 : 7, legendary ? 1.4 : 0.8, 9);
+            if (legendary) Fx.ring(level, c, player.position().add(ahead.scale(hit.reach * 0.8)), 1.4, 9);
             KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, pitch + (hit.reach > MeleeTuning.THRUST_REACH ? -0.15f : 0));
             return;
         }
         boolean heavy = hit.hitStop > 3;
-        switch (hit.way) {
-            case FROM_RIGHT -> arc(player, hit.reach, -hit.width / 2, hit.width / 2, 0.4, heavy);
-            case FROM_LEFT -> arc(player, hit.reach, hit.width / 2, -hit.width / 2, 0.4, heavy);
-            case BOTH -> {
-                arc(player, hit.reach, -hit.width / 2, hit.width / 2, 0.5, heavy);
-                arc(player, hit.reach, hit.width / 2, -hit.width / 2, 0.5, heavy);
-            }
-            case DOWN -> down(player, hit.reach, full);
+        Fx.Way way = Fx.way(hit.way);
+        Fx.slash(player, c, hit.reach, hit.way == Hit.Way.DOWN ? 0 : hit.width, way, heavy);
+        if (legendary) {
+            double height = player.getBbHeight() * 0.55 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
+            Fx.slash(level, c, player.getId(), player.position().add(0, height - 0.3, 0), ahead, hit.reach * 1.2,
+                    hit.way == Hit.Way.DOWN ? 0 : hit.width, way, false, 12);
+        }
+        Vec3 end = player.position().add(ahead.scale(hit.reach * 0.85)).add(0, 0.9, 0);
+        if (rare) Fx.burst(level, c, end, legendary ? 14 : 6, legendary ? 1.6 : 0.9, 10);
+        if (hit.way == Hit.Way.DOWN) {
+            Fx.crack(level, c, player.position().add(ahead.scale(1.2)), player.position().add(ahead.scale(hit.reach)), full ? 22 : 14);
+            for (double d = 1.5; d <= hit.reach; d += 1.4) dig(level, player.position().add(ahead.scale(d)), full ? 14 : 6);
+            if (full) Fx.ring(level, c, player.position().add(ahead.scale(hit.reach * 0.7)), 2.2, 10);
+            KitFx.sound(player, full ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, full ? 0.9f : 0.6f, full ? 0.8f : 1);
         }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, pitch);
     }
 
-    /** A line of light that shoots out ahead. */
+    /** The colours of a weapon's swings. Those in files of their own say ({@code MeleeWeapon.palette}). */
+    static Palette palette(MeleeItem weapon) {
+        String id = weapon.id().getPath();
+        MeleeWeapon spec = MeleeWeapons.get(id);
+        if (spec != null) return spec.palette();
+        return switch (id) {
+            case "pointer", "git_pull", "backslash", "brute_force" -> Palette.STEEL;
+            case "legacy_code" -> Palette.EARTH;
+            case "force_quit" -> Palette.EMBER;
+            case "ban_hammer" -> Palette.BLOOD;
+            case "cron_job" -> Palette.GOLD;
+            case "daisy_chain" -> Palette.STORM;
+            case "singularity" -> Palette.NIGHT;
+            default -> Palette.TEAL;
+        };
+    }
+
+    /** A line of pixels that shoots out ahead. */
     static void thrust(ServerPlayer player, double reach) {
-        Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.45, 0);
-        for (double d = 1.2; d <= reach; d += 0.3) KitFx.particles(player.serverLevel(), d > reach - 0.7 ? KitFx.TEAL_BIG : KitFx.TEAL_SMALL, from.add(look.scale(d)), 1, 0.01, 0);
-    }
-
-    /** From one side to the other in three ticks, falling by twice {@code slope}. */
-    private static void arc(ServerPlayer player, double reach, double fromDeg, double toDeg, double slope, boolean heavy) {
-        ServerLevel level = player.serverLevel();
-        Vec3 ahead = KitTargeting.horizontalLook(player);
-        double height = player.getBbHeight() * 0.55 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
-        int points = (int) Math.abs(toDeg - fromDeg) / (heavy ? 5 : 8);
-        DustParticleOptions dust = heavy ? KitFx.TEAL_BIG : KitFx.TEAL;
-        steps(player, 3, points, i -> {
-            double f = i / (points - 1.0);
-            Vec3 way = ahead.yRot((float) Math.toRadians(fromDeg + (toDeg - fromDeg) * f));
-            Vec3 at = player.position().add(way.scale(reach * 0.88)).add(0, height + slope * (1 - 2 * f), 0);
-            KitFx.particles(level, dust, at, 1, 0.01, 0);
-            if (heavy) KitFx.particles(level, KitFx.TEAL, at.subtract(way.scale(reach * 0.25)), 1, 0.05, 0);
-            if (i == points / 2) KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, player.position().add(0, height, 0).add(way.scale(reach * 0.55)), 1, 0, 0);
-        });
-    }
-
-    /** Down in front, and the floor jumps. */
-    private static void down(ServerPlayer player, double reach, boolean full) {
-        Vec3 ahead = KitTargeting.horizontalLook(player);
-        for (int i = 0; i < 12; i++) {
-            double a = Math.toRadians(80 - i * 8);
-            KitFx.particles(player.serverLevel(), KitFx.TEAL_BIG, player.position().add(ahead.scale(Math.cos(a) * reach * 0.8)).add(0, 0.2 + Math.sin(a) * 2.8, 0), 1, 0.02, 0);
-        }
-        for (double d = 1.5; d <= reach; d += 0.8) dig(player.serverLevel(), player.position().add(ahead.scale(d)), full ? 14 : 6);
-        KitFx.sound(player, full ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, full ? 0.9f : 0.6f, full ? 0.8f : 1);
+        Fx.thrust(player, Palette.TEAL, reach);
     }
 
     /** Once round, in as many ticks as until the next. */

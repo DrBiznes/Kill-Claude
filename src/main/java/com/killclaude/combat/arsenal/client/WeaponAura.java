@@ -30,7 +30,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The magic you can see on a weapon while it is held: a glow along the blade, tongues of light that run up it, and motes that leave it. For Rare and
+ * The magic you can see on a weapon while it is held: hard pixels that flicker along the blade in waves, and motes that leave it. For Rare and
  * Legendary weapons. A weapon gets one by a line in {@link #init}: its colours, where its blade is in its model, and how its motes move. It is drawn
  * in the model's own space, so it goes with every swing, for everybody who sees the player; in your own hand it is thinner and fainter.
  */
@@ -44,7 +44,7 @@ public final class WeaponAura {
      * @param edge  the dark colour of the rim, which shows on a bright wall
      * @param body  the colour one remembers
      * @param core  nearly white
-     * @param width how far the glow reaches from the middle of the blade, in the model's pixels
+     * @param width how far the pixels reach from the middle of the blade, in the model's pixels
      * @param motes how they move, {@code count} of them at once
      * @param blade the middle of the blade from its foot to its tip, in the model's pixels
      */
@@ -53,7 +53,7 @@ public final class WeaponAura {
     private static final Map<Item, Look> LOOKS = new HashMap<>();
     /** Whose blade burns brighter, until which of their ticks. */
     private static final Map<Integer, Integer> FLARED = new HashMap<>();
-    private static final RenderType ALPHA = type("alpha", RenderStateShard.TRANSLUCENT_TRANSPARENCY), ADD = type("add", RenderStateShard.LIGHTNING_TRANSPARENCY);
+    private static final RenderType SOLID = type("solid", RenderStateShard.NO_TRANSPARENCY);
 
     private static RenderType type(String name, RenderStateShard.TransparencyStateShard blend) {
         return RenderType.create("killclaude_aura_" + name, DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
@@ -61,7 +61,7 @@ public final class WeaponAura {
                         .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader))
                         .setTransparencyState(blend)
                         .setCullState(RenderStateShard.NO_CULL)
-                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
                         .createCompositeState(false));
     }
 
@@ -132,60 +132,48 @@ public final class WeaponAura {
         new Drawing(look, pose.last().pose(), player.tickCount + partial, width, bright ? Math.min(1, strength * 1.4f) : strength).all(buffers, bright);
     }
 
-    /** One blade, one frame. Everything turns to face the eye, which is where this space has its zero before the pose. */
+    /**
+     * One blade, one frame: whole pixels of the model's own size, hard and flat, hugging the blade on both sides and flickering in
+     * steps, and single pixels that leave it (docs/MAGIC.md §4). Nothing see-through and no glow. In your own hand there are fewer.
+     */
     private static final class Drawing {
         final Look look;
         final Matrix4f pose;
-        final Vector3f eye;
         final float now, width, strength;
         VertexConsumer into;
 
         Drawing(Look look, Matrix4f pose, float now, float width, float strength) {
             this.look = look;
             this.pose = pose;
-            this.eye = new Matrix4f(pose).invert().transformPosition(new Vector3f());
             this.now = now;
             this.width = width;
             this.strength = strength;
         }
 
         void all(MultiBufferSource buffers, boolean bright) {
-            into = buffers.getBuffer(ALPHA);
-            glow(look.edge, width, 0.55f * strength, false);
-            motes(look.body, 0.62f, 0.9f * strength);
-            into = buffers.getBuffer(ADD);
-            glow(look.body, width * 0.8f, 0.5f * strength, true);
-            glow(look.core, width * 0.35f, (bright ? 0.75f : 0.4f) * strength, false);
-            motes(look.core, 0.36f, strength);
-        }
-
-        /** @param tongues whether its outline runs up the blade in waves */
-        void glow(int rgb, float wide, float alpha, boolean tongues) {
-            int n = 18;
-            for (int i = 0; i < n; i++) {
-                float t0 = i / (float) n, t1 = (i + 1) / (float) n;
-                Vector3f a = at(t0), b = at(t1), side = side(a, b);
-                float w0 = wide * taper(t0) * (tongues ? tongue(t0) : 1), w1 = wide * taper(t1) * (tongues ? tongue(t1) : 1);
+            into = buffers.getBuffer(SOLID);
+            float length = 0;
+            for (int i = 1; i < look.blade.length; i++) length += look.blade[i].distance(look.blade[i - 1]);
+            int steps = Math.max(4, Math.round(length / 1.5f));
+            int beat = Mth.floor(now / 2.5f);
+            for (int i = 0; i <= steps; i++) {
+                float t = i / (float) steps;
+                Vector3f a = at(t), ahead = at(Math.min(1, t + 0.05f)).sub(at(Math.max(0, t - 0.05f)));
+                Vector3f side = new Vector3f(0, -ahead.z, ahead.y);
+                if (side.lengthSquared() < 1e-6f) side.set(0, 0, 1);
+                side.normalize();
                 for (int s = -1; s <= 1; s += 2) {
-                    vertex(a, rgb, alpha);
-                    vertex(b, rgb, alpha);
-                    vertex(new Vector3f(side).mul(s * w1).add(b), rgb, 0);
-                    vertex(new Vector3f(side).mul(s * w0).add(a), rgb, 0);
+                    // Waves run up the blade: how far out this pixel of its outline stands just now.
+                    float wave = Mth.sin(i * 0.9f - beat * 1.3f + s) * 0.5f + 0.5f, chance = hash(i * 7 + s * 3 + beat * 31);
+                    if (chance > (bright ? 0.95f : 0.35f + 0.45f * strength)) continue;
+                    float out = 1.5f + Math.round(width * 0.6f * wave);
+                    int rgb = out <= 2 ? look.core : chance < 0.3f ? look.body : look.edge;
+                    pixel(new Vector3f(side).mul(s * out).add(a), 0.5f, rgb);
+                    if (bright && wave > 0.6f) pixel(new Vector3f(side).mul(s * (out + 1.5f)).add(a), 0.5f, look.edge);
                 }
             }
-        }
-
-        private float tongue(float t) {
-            return 1 + 0.45f * Mth.sin(t * 17 - now * 0.42f) * Mth.sin(t * 7 - now * 0.19f + 1);
-        }
-
-        /** Thin where the guard is, full, and gone a little beyond the tip. */
-        private static float taper(float t) {
-            return Math.min(1, 0.35f + t * 5) * Math.min(1, 0.25f + (1 - t) * 4);
-        }
-
-        void motes(int rgb, float half, float alpha) {
-            for (int i = 0; i < look.count; i++) {
+            int count = Math.max(2, Math.round(look.count * strength * (bright ? 1.8f : 1)));
+            for (int i = 0; i < count; i++) {
                 float life = 26 + i * 7 % 13, clock = now / life + i * 0.37f, t = clock - Mth.floor(clock);
                 int round = Mth.floor(clock);
                 float up = hash(i * 31 + round * 17), sway = hash(i * 13 + round * 7) * 2 - 1;
@@ -195,16 +183,7 @@ public final class WeaponAura {
                     case GATHER -> new Vector3f(sway * 7, 3 * sway, (hash(i + round * 3) * 2 - 1) * 7);
                 };
                 Vector3f p = from.add(out.mul(look.motes == Motes.GATHER ? 1 - t : t));
-                Vector3f away = new Vector3f(p).sub(eye);
-                if (away.lengthSquared() < 1) continue;
-                Vector3f x = away.cross(new Vector3f(0, 1, 0), new Vector3f()).normalize(), y = x.cross(away, new Vector3f()).normalize();
-                float size = half * (1 - t * 0.5f), shown = alpha * Math.min(1, Math.min(t, 1 - t) * 5);
-                x.mul(size);
-                y.mul(size);
-                vertex(new Vector3f(p).sub(x), rgb, shown);
-                vertex(new Vector3f(p).sub(y), rgb, shown);
-                vertex(new Vector3f(p).add(x), rgb, shown);
-                vertex(new Vector3f(p).add(y), rgb, shown);
+                pixel(p, t < 0.5f ? 0.6f : 0.4f, t < 0.35f ? look.core : look.body);
             }
         }
 
@@ -214,18 +193,27 @@ public final class WeaponAura {
             return new Vector3f(look.blade[i]).lerp(look.blade[i + 1], along - i);
         }
 
-        private Vector3f side(Vector3f a, Vector3f b) {
-            Vector3f side = new Vector3f(b).sub(a).cross(new Vector3f(a).sub(eye));
-            return side.lengthSquared() < 1e-6 ? side.set(0, 0, 1) : side.normalize();
-        }
-
         private static float hash(int n) {
             float s = Mth.sin(n * 12.9898f) * 43758.547f;
             return s - Mth.floor(s);
         }
 
-        private void vertex(Vector3f p, int rgb, float alpha) {
-            into.addVertex(pose, p.x, p.y, p.z).setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, Math.round(Mth.clamp(alpha, 0, 1) * 255));
+        /** A cube on the model's pixel grid. */
+        private void pixel(Vector3f p, float half, int rgb) {
+            float x = Math.round(p.x * 2) / 2f, y = Math.round(p.y), z = Math.round(p.z);
+            float x0 = x - half, x1 = x + half, y0 = y - half, y1 = y + half, z0 = z - half, z1 = z + half;
+            face(rgb, 1, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+            face(rgb, 0.6f, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
+            face(rgb, 0.85f, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0);
+            face(rgb, 0.85f, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
+            face(rgb, 0.72f, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
+            face(rgb, 0.72f, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1);
+        }
+
+        private void face(int rgb, float shade, float... v) {
+            for (int i = 0; i < 12; i += 3) {
+                into.addVertex(pose, v[i], v[i + 1], v[i + 2]).setColor((int) ((rgb >> 16 & 255) * shade), (int) ((rgb >> 8 & 255) * shade), (int) ((rgb & 255) * shade), 255);
+            }
         }
     }
 }

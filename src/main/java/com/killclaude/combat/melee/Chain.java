@@ -12,7 +12,7 @@ public record Chain(double loose, float pitch, List<Hit> hits) {
     /** After the recovery of a hit, so much longer until the chain begins anew. */
     static final int PATIENCE = 8;
 
-    static Chain of(double loose, double pitch, Hit... hits) {
+    public static Chain of(double loose, double pitch, Hit... hits) {
         return new Chain(loose, (float) pitch, List.of(hits));
     }
 

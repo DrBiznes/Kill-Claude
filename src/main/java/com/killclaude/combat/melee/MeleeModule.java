@@ -5,6 +5,10 @@ import static com.killclaude.combat.melee.ZeroLatencyTuning.*;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.melee.kit.Lingering;
+import com.killclaude.combat.melee.kit.MeleeFxPayload;
+import com.killclaude.combat.melee.kit.MeleeWeapons;
+import org.jetbrains.annotations.Nullable;
 import com.killclaude.items.Tier;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,8 +91,17 @@ public final class MeleeModule {
             Hit.sweep(LINK_REACH, LINK_ARC, LINK_DAMAGE, LINK_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
             Hit.sweep(LINK_REACH, LINK_LAST_ARC, LINK_LAST_DAMAGE, LINK_LAST_TICKS, Move.POLE_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4)), new Lash());
 
-    public static final List<DeferredItem<MeleeItem>> ALL = List.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY, SINGULARITY, HARD_FORK,
-            BACKSLASH, BRUTE_FORCE, CRON_JOB, PING, FORCE_QUIT, DAISY_CHAIN);
+    /** Those above, then those with files of their own ({@code weapons}, {@link com.killclaude.combat.melee.kit.MeleeWeapon}). */
+    public static final List<DeferredItem<MeleeItem>> ALL = java.util.stream.Stream.concat(
+            java.util.stream.Stream.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY, SINGULARITY, HARD_FORK,
+                    BACKSLASH, BRUTE_FORCE, CRON_JOB, PING, FORCE_QUIT, DAISY_CHAIN),
+            MeleeWeapons.all().stream().map(w -> weapon(w.id(), w.tier(), w.chain(), w.special()))).toList();
+
+    /** The one of this id, or null. */
+    public static @Nullable DeferredItem<MeleeItem> byId(String id) {
+        for (DeferredItem<MeleeItem> item : ALL) if (item.getId().getPath().equals(id)) return item;
+        return null;
+    }
 
     private static Hit rapier() {
         return Hit.thrust(RAPIER_REACH, RAPIER_WIDTH, RAPIER_DAMAGE, RAPIER_TICKS, Move.THRUST).push(0.2, 0.05);
@@ -116,6 +129,9 @@ public final class MeleeModule {
 
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
+        Lingering.init();
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").optional().playToClient(MeleeFxPayload.TYPE, MeleeFxPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> MeleeFxPayload.onClient.accept(payload))));
         Stasis.init(modBus);
         ZeroLatencyPayload.init(modBus);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").playToClient(MeleePayload.TYPE, MeleePayload.STREAM_CODEC,

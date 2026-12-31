@@ -36,22 +36,36 @@ public final class WeaponTrialsStation extends BasicStation {
         return List.of(
                 crowd("zero_latency", "Zero Latency", MeleeModule.ZERO_LATENCY),
                 boss("zero_latency", "Zero Latency", MeleeModule.ZERO_LATENCY),
+                // Whatever one has in hand: any weapon from the BLADES pages can be tried this way.
+                StationButton.action("held_crowd", "What I hold: a crowd", "15, some shoot", player -> trial(player, held(player), CROWD, enemy -> {})),
+                StationButton.action("held_boss", "What I hold: a boss", "one big, 3000 health", player -> trial(player, held(player), BOSS, WeaponTrialsStation::boss)),
                 StationButton.action("clear", "Clear", "all enemies", EnemyLab::clear));
     }
 
+    private static final List<ArenaSpawner.Group> CROWD = List.of(new ArenaSpawner.Group(EnemyEntities.TOKEN.id(), 8),
+            new ArenaSpawner.Group(EnemyEntities.CURSOR.id(), 3), new ArenaSpawner.Group(EnemyEntities.SPINNER.id(), 4));
+    private static final List<ArenaSpawner.Group> BOSS = List.of(new ArenaSpawner.Group(EnemyEntities.LEGACY.id(), 1));
+
+    private static Supplier<Item> held(ServerPlayer player) {
+        Item item = player.getMainHandItem().isEmpty() ? MeleeModule.ZERO_LATENCY.get() : player.getMainHandItem().getItem();
+        return () -> item;
+    }
+
+    private static void boss(Entity enemy) {
+        enemy.addTag(Stasis.AS_BOSS);
+        if (!(enemy instanceof LivingEntity living)) return;
+        living.getAttribute(Attributes.MAX_HEALTH).setBaseValue(BOSS_HEALTH);
+        living.setHealth(BOSS_HEALTH);
+    }
+
     private static StationButton crowd(String id, String name, Supplier<? extends Item> weapon) {
-        return StationButton.action(id + "_crowd", name + ": a crowd", "15, some shoot", player -> trial(player, weapon,
-                List.of(new ArenaSpawner.Group(EnemyEntities.TOKEN.id(), 8), new ArenaSpawner.Group(EnemyEntities.CURSOR.id(), 3), new ArenaSpawner.Group(EnemyEntities.SPINNER.id(), 4)), enemy -> {}))
+        return StationButton.action(id + "_crowd", name + ": a crowd", "15, some shoot", player -> trial(player, weapon, CROWD, enemy -> {}))
                 .with(() -> new ItemStack(weapon.get()));
     }
 
     private static StationButton boss(String id, String name, Supplier<? extends Item> weapon) {
-        return StationButton.action(id + "_boss", name + ": a boss", "one big, 3000 health", player -> trial(player, weapon, List.of(new ArenaSpawner.Group(EnemyEntities.LEGACY.id(), 1)), enemy -> {
-            enemy.addTag(Stasis.AS_BOSS);
-            if (!(enemy instanceof LivingEntity living)) return;
-            living.getAttribute(Attributes.MAX_HEALTH).setBaseValue(BOSS_HEALTH);
-            living.setHealth(BOSS_HEALTH);
-        })).with(() -> new ItemStack(weapon.get()));
+        return StationButton.action(id + "_boss", name + ": a boss", "one big, 3000 health", player -> trial(player, weapon, BOSS, WeaponTrialsStation::boss))
+                .with(() -> new ItemStack(weapon.get()));
     }
 
     private static void trial(ServerPlayer player, Supplier<? extends Item> weapon, List<ArenaSpawner.Group> enemies, Consumer<Entity> each) {

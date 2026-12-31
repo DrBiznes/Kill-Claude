@@ -18,6 +18,10 @@ public enum Move {
     DRAW_RIGHT(10), DRAW_LEFT(10), DRAW_DOWN(13), SHEATHE(96), QUICKDRAW(16),
     /** What is thrown ({@code combat/thrown}). AIM lasts until the player lets go. */
     PICK(7), PICK_BACK(12), AIM(200), JAVELIN(12), VAULT(18),
+    /** A punch with one fist or the other. */
+    JAB_RIGHT(7), JAB_LEFT(7),
+    /** For skills: held up to call the magic, driven down into the floor, and once round with the arms out. */
+    CAST(16), PLANT(18), WHIRL(17),
     /** The slab hits the ground: nothing for the hands, but the view shakes. */
     LANDED(0);
 

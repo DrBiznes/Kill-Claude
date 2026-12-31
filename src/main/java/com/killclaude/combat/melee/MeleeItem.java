@@ -10,6 +10,8 @@ import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import com.killclaude.motion.Motions;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +37,7 @@ public class MeleeItem extends ActionItem {
     private static final class State {
         /** The hit that comes next. */
         int step;
+        int swings;
         /** Fractions carry, so that attack speed scales smoothly. */
         double readyAt;
         double chainEndsAt;
@@ -50,6 +53,12 @@ public class MeleeItem extends ActionItem {
 
     public final Chain chain;
     private final Special special;
+
+    /** How many hits of the chain this player has begun, for tests. */
+    public static int swings(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        return s == null ? 0 : s.swings;
+    }
 
     public MeleeItem(Properties properties, Chain chain, Special special) {
         super(properties);
@@ -128,6 +137,7 @@ public class MeleeItem extends ActionItem {
         s.wantedUntil = -1;
         Hit hit = chain.hits().get(s.step);
         s.step = (s.step + 1) % chain.hits().size();
+        s.swings++;
 
         double speed = speed(player), from = s.readyAt > now - 1 ? s.readyAt : now;
         s.readyAt = from + KitTuning.scaled(hit.ticks, speed);
@@ -145,16 +155,17 @@ public class MeleeItem extends ActionItem {
         boolean thrust = hit.shape == Hit.Shape.THRUST;
         List<LivingEntity> targets = thrust ? KitTargeting.lane(player, hit.reach, hit.width) : KitTargeting.cone(player, hit.reach, hit.width);
         LooseHits.swing(player, hit.reach, thrust ? 24 : hit.width, chain.loose());
-        MeleeFx.hit(player, hit, chain.pitch(), full);
+        MeleeFx.hit(player, this, hit, chain.pitch(), full);
         for (LivingEntity target : targets) strike(player, target, DamageEvent.Kind.MELEE, damage * special.bladeShare(), hit.push, hit.lift, hit.hitStop);
         special.landed(player, this, hit, targets);
         if (!targets.isEmpty()) KitFx.sound(player, hit.hitStop > 3 ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, chain.pitch());
     }
 
     /** One blow of this weapon, away from the player. */
-    void strike(ServerPlayer player, LivingEntity target, DamageEvent.Kind kind, double damage, double push, double lift, int hitStop) {
+    public void strike(ServerPlayer player, LivingEntity target, DamageEvent.Kind kind, double damage, double push, double lift, int hitStop) {
         Combat.api().damage(DamageEvent.of(player, target, id(), kind, damage).hitStop(hitStop).knockback(KitTargeting.away(player, target).scale(push).add(0, lift, 0)));
-        KitFx.particles(player.serverLevel(), ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 3 + hitStop, 0.15, 0.3);
+        boolean plain = ItemTiers.byRarity(new ItemStack(this).getRarity()) == Tier.COMMON;
+        KitFx.particles(player.serverLevel(), plain ? ParticleTypes.CRIT : ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 3 + hitStop, 0.15, 0.3);
     }
 
     // --- the special ----------------------------------------------------------------------------
@@ -197,7 +208,7 @@ public class MeleeItem extends ActionItem {
     }
 
     /** Its hits go by its own name, so that the shrine, the statistics and the director know them. */
-    ResourceLocation id() {
+    public ResourceLocation id() {
         return BuiltInRegistries.ITEM.getKey(this);
     }
 }

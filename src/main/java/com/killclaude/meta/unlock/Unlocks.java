@@ -79,6 +79,11 @@ public final class Unlocks {
         lock("fan_out", Passive.WEBHOOK, 2);
         lock("broadcast_storm", Passive.CHAIN_OF_THOUGHT, 2);
         lock("critical_path", Passive.HIGH_CONFIDENCE, 4);
+        // Melee weapons in files of their own say for themselves what earns them.
+        for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) {
+            var earn = weapon.earn();
+            if (earn != null) lock(weapon.id(), earn.deed(), earn.times());
+        }
     }
 
     private static void lock(String item, Deed deed, int times) {
