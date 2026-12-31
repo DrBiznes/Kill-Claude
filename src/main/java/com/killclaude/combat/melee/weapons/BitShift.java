@@ -69,7 +69,8 @@ public final class BitShift extends MeleeWeapon {
         if (hit.way != Hit.Way.DOWN) return false;
         var level = player.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(player);
-        Fx.slash(level, Palette.STEEL, -1, player.position().add(0, 0.4, 0), ahead, CHOP_REACH * 0.8, CHOP_ARC, Fx.Way.FROM_RIGHT, true, 9);
+        Fx.slash(level, Palette.STEEL, -1, player.position().add(0, 0.5, 0), ahead, CHOP_REACH, CHOP_ARC + 20, Fx.Way.FROM_RIGHT, true, 11);
+        Fx.slash(level, Palette.STEEL, -1, player.position().add(0, 0.25, 0), ahead, CHOP_REACH * 0.7, CHOP_ARC + 20, Fx.Way.FROM_LEFT, true, 11);
         for (int i = -1; i <= 1; i++) {
             Vec3 to = ahead.yRot(i * 0.45f);
             Fx.crack(level, Palette.STEEL, player.position().add(to), player.position().add(to.scale(CHOP_REACH - 0.5 * Math.abs(i))), 16);
@@ -77,6 +78,7 @@ public final class BitShift extends MeleeWeapon {
         Vec3 at = player.position().add(ahead.scale(CHOP_REACH - 0.8));
         Fx.burst(level, Palette.STEEL, at.add(0, 0.3, 0), 14, 1.4, 10);
         BigFx.crumbs(level, at, 14);
+        Fx.rubble(level, at, ahead, 2.2, 140, 12, Fx.floor(level, at), 22);
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.7f, 1.1f);
         return true;
     }
@@ -105,6 +107,7 @@ public final class BitShift extends MeleeWeapon {
     @Override
     public Map<String, PixelArt> art() {
         return Map.of("chevrons", outlined("bb..bb..", ".bb..bb.", "..bb..bb", ".bb..bb.", "bb..bb.."),
+                "guard_left", outlined("..bb..bb", ".bb..bb.", "bb..bb..", ".bb..bb.", "..bb..bb"),
                 "x2", outlined("...........", "bb.bb.bbbbb", ".bbb.....bb", "..b...bbbbb", ".bbb..bb...", "bb.bb.bbbbb"),
                 "x4", outlined("...........", "bb.bb.bb.bb", ".bbb..bb.bb", "..b...bbbbb", ".bbb.....bb", "bb.bb....bb"));
     }
@@ -160,7 +163,15 @@ public final class BitShift extends MeleeWeapon {
             }
             int[] count = caught.get(player.getUUID());
             // Little steel chevrons go round while the guard is up, more of them the further it has shifted.
-            if (use.age % 5 == 0) Fx.orbit(player, Palette.STEEL, Fx.art(me, "chevrons"), 0.95, 0.75, 2 + count[0] * 2, 6);
+            if (use.age % 5 == 0) Fx.orbit(player, Palette.STEEL, Fx.art(me, "chevrons"), 1.35, 1.15, 2 + count[0] * 2, 6);
+            // Two great brackets of steel stand ahead to either side, greater with each blow caught: seen from behind and from within.
+            if (use.age % 2 == 0) {
+                Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
+                for (int side = -1; side <= 1; side += 2) {
+                    Fx.hover(player.serverLevel(), Palette.STEEL, Fx.art(me, side < 0 ? "guard_left" : "chevrons"),
+                            player.position().add(ahead.scale(2.3)).add(right.scale(side * 1.55)).add(0, 0.95, 0), 0.22 + 0.05 * count[0], 3, player.getId());
+                }
+            }
             if (held && use.age < GUARD_TICKS) return true;
             use.done = true;
             counter(player, weapon, count[0]);

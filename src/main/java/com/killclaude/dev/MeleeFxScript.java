@@ -77,7 +77,7 @@ final class MeleeFxScript {
                 if (id.equals("force_quit")) player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4), e -> e instanceof KcEnemy).forEach(e -> e.setHealth(200));
                 input(player, true, true);
             });
-            int[] at = {4, 6, 8, 12, 20, 30, 40, 50};
+            int[] at = id.equals("main_branch") ? new int[] {4, 6, 8, 12, 20, 30, 40, 50, 100, 106, 112, 118, 124} : new int[] {4, 6, 8, 12, 20, 30, 40, 50};
             // Brute Force has to be held to its fullest.
             int release = id.equals("brute_force") ? 34 : 20;
             if (id.equals("reply_all")) {

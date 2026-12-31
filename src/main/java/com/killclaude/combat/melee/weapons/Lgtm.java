@@ -97,20 +97,20 @@ public final class Lgtm extends MeleeWeapon {
     private void print(ServerPlayer player, Vec3 at, double half, int ticks) {
         Vec3 ahead = KitTargeting.horizontalLook(player);
         int way = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-ahead.x, ahead.z)) / 90.0), 4);
-        Fx.floorArt(player.serverLevel(), Palette.STEEL, Fx.art(this, "stamp" + way), at, half, 0, ticks);
+        Fx.floorArt(player.serverLevel(), Palette.VENOM, Fx.art(this, "stamp" + way), at, half, 0, ticks);
     }
 
-    /** L G T M in a frame, as a rubber stamp leaves it: here and there the ink did not take. */
+    /** L G T M as an approval stamp leaves it, in green ink: corner marks only, never a closed box, which would read as a warning. */
     private static final String[] MARK = {
-            "kkkkkkkkkkkkkkkkk.kkk",
-            "k...................k",
-            "k.k....kkk.kkk.k...kk",
-            "k.k...k.....k..kk.kk.",
-            "..k...k.kk..k..k.k.kk",
-            "k.k...k..k..k..k...kk",
-            "k.kkk..kkk..k..k...kk",
-            "k...................k",
-            "kkk.kkkkkkkkkkkkkkkkk"};
+            "eeee.............eeee",
+            "e...................e",
+            "..e....eee.eee.e...e.",
+            "..e...e.....e..ee.ee.",
+            "..e...e.ee..e..e.e.e.",
+            "..e...e..e..e..e...e.",
+            "..eee..eee..e..e...e.",
+            "e...................e",
+            "eeee.............eeee"};
 
     @Override
     public Map<String, PixelArt> art() {
@@ -123,23 +123,23 @@ public final class Lgtm extends MeleeWeapon {
         }
         out.put("words", new PixelArt(
                 "kkk....kkkkk.kkkkkkk.kkkkkkk",
-                "kck....kccck.kccccck.kccccck",
-                "kck....kckkk.kkkckkk.kckckck",
-                "kck....kck.....kck...kckckck",
-                "kck....kckkkk..kck...kck.kck",
-                "kck....kckcck..kck...kck.kck",
-                "kck....kckkck..kck...kck.kck",
-                "kckkkk.kckkck..kck...kck.kck",
-                "kcccck.kcccck..kck...kck.kck",
+                "kbk....kbbbk.kbbbbbk.kbbbbbk",
+                "kbk....kbkkk.kkkbkkk.kbkbkbk",
+                "kbk....kbk.....kbk...kbkbkbk",
+                "kbk....kbkkkk..kbk...kbk.kbk",
+                "kbk....kbkbbk..kbk...kbk.kbk",
+                "kbk....kbkkbk..kbk...kbk.kbk",
+                "kbkkkk.kbkkbk..kbk...kbk.kbk",
+                "kbbbbk.kbbbbk..kbk...kbk.kbk",
                 "kkkkkk.kkkkkk..kkk...kkk.kkk"));
         out.put("tick", new PixelArt(
-                ".......kk",
-                "......kkk",
-                ".....kkk.",
-                "kk..kkk..",
-                "kkkkkk...",
-                ".kkkk....",
-                "..kk....."));
+                ".......ee",
+                "......eee",
+                ".....eee.",
+                "ee..eee..",
+                "eeeeee...",
+                ".eeee....",
+                "..ee....."));
         return out;
     }
 
@@ -189,7 +189,7 @@ public final class Lgtm extends MeleeWeapon {
             Vec3 at = Kit.ground(player, player.position().add(KitTargeting.horizontalLook(player).scale(JUMP_AHEAD)));
             me.print(player, at, JUMP_RADIUS, 46);
             // And the words over it, small and high, so that they can be read from anywhere without standing in the way.
-            Fx.sprite(player.serverLevel(), Palette.STEEL, Fx.art(me, "words"), at.add(0, 3.1, 0), 1.1, 0.4, 20);
+            Fx.sprite(player.serverLevel(), Palette.VENOM, Fx.art(me, "words"), at.add(0, 3.1, 0), 1.1, 0.4, 20);
             Fx.ring(player.serverLevel(), Palette.STEEL, at, JUMP_RADIUS + 0.4, 9);
             Fx.burst(player.serverLevel(), Palette.STEEL, at.add(0, 0.4, 0), 26, 2.6, 14);
             for (int i = 0; i < 4; i++) {
@@ -204,7 +204,7 @@ public final class Lgtm extends MeleeWeapon {
                 Kit.hurt(player, weapon, target, JUMP_DAMAGE, 0.1, 0, 6);
                 if (!target.isAlive()) continue;
                 Kit.stun(player, target, PIN);
-                Fx.sprite(player.serverLevel(), Palette.STEEL, Fx.art(me, "tick"), target.position().add(0, target.getBbHeight() + 0.45, 0), 0.22, 0.25, 22);
+                Fx.sprite(player.serverLevel(), Palette.VENOM, Fx.art(me, "tick"), target.position().add(0, target.getBbHeight() + 0.45, 0), 0.22, 0.25, 22);
             }
             KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.1f, 0.8f);
             KitFx.sound(player, SoundEvents.WOOD_PLACE, 1.6f, 0.5f);

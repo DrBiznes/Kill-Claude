@@ -214,9 +214,9 @@ public final class ReturnStatement extends MeleeWeapon {
                 next = f.turn.lerp(player.getEyePosition().add(0, -0.5, 0), Math.min(1, part));
             }
             boolean hanging = f.hangs >= 0 && f.returns < 0;
-            if (!hanging) Fx.spin(player.serverLevel(), me.palette(), Fx.art(me, "axe0"), f.at, next, SIZE, 2);
+            if (!hanging) Fx.spin(player.serverLevel(), me.palette(), Fx.art(me, "axe0"), seen(player, f.at), seen(player, next), size(player, next), 2);
             // Where it hangs it is drawn whole and sharp, a quarter turned every other tick.
-            else if (use.age % 2 == 0) Fx.hover(player.serverLevel(), me.palette(), Fx.art(me, "axe" + use.age / 2 % 4), next, SIZE, 3, -1);
+            else if (use.age % 2 == 0) Fx.hover(player.serverLevel(), me.palette(), Fx.art(me, "axe" + use.age / 2 % 4), seen(player, next), size(player, next), 3, -1);
             if (use.age % 3 == 0) KitFx.sound(player.serverLevel(), next, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.6f);
             boolean back = f.returns >= 0;
             if (chews) {
@@ -242,6 +242,22 @@ public final class ReturnStatement extends MeleeWeapon {
                 return false;
             }
             return true;
+        }
+
+        /** How near the axe is to its thrower, 1 in their hand and 0 from seven blocks on. */
+        private static double near(ServerPlayer player, Vec3 at) {
+            return Math.max(0, Math.min(1, 1 - at.distanceTo(player.getEyePosition()) / 7));
+        }
+
+        /** Only where it is drawn: under the line of sight, and out to the throwing hand when close, so the crosshair stays clear. */
+        private static Vec3 seen(ServerPlayer player, Vec3 at) {
+            double near = near(player, at);
+            Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
+            return at.add(right.scale(1.2 * near)).add(0, -0.55 - 0.25 * near, 0);
+        }
+
+        private static double size(ServerPlayer player, Vec3 at) {
+            return SIZE * (1 - 0.6 * near(player, at));
         }
 
         /** What it cut on the way back comes along, to just in front of its owner. */

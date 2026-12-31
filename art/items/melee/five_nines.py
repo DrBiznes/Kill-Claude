@@ -57,7 +57,7 @@ uu.........uu
     w.draw("gGGg\nbggb\n.kk.\n.gg.", {"g": 3.4, "G": 3.4, "b": 3.4, "*": 3}, (8, 18.06, 6))
     pole = ["km", "mk"] * 4 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"] + ["kH", "kh", "Hk"]
     w.draw("\n".join(pole), {"g": 2.6, "G": 2.6, "b": 2.6, "*": 1.8}, (8, 14.03, 7.04))
-    pose(w, -5, third_scale=0.8, gui_scale=0.5, lift=6.0, first=(-36, 16, 18), first_scale=0.3, gui_shift=(-1.6, -0.8))
+    pose(w, -5, third_scale=0.8, gui_scale=0.5, lift=6.0, first=(-36, 16, 18), first_scale=0.215, gui_shift=(-1.6, -0.8))
 
 
 five_nines()

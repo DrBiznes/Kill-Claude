@@ -161,7 +161,7 @@ public final class MechanicalKeyboard extends MeleeWeapon {
             use.done = true;
             MeleeItem.show(player, Move.LANDED, 1, Vec3.ZERO, 0);
             Vec3 ahead = KitTargeting.horizontalLook(player);
-            Vec3 from = player.position().add(ahead.scale(1.4)).add(0, 0.9, 0);
+            Vec3 from = player.position().add(ahead.scale(1.4)).add(0, 0.5, 0);
             Fx.burst(player.serverLevel(), Palette.STEEL, from.add(0, -0.5, 0), 8, 1.6, 8);
             Vec3 floor = player.position().add(ahead.scale(1.2));
             for (int i = -1; i <= 1; i++) Fx.crack(player.serverLevel(), Palette.STEEL, floor, floor.add(ahead.yRot(i * 0.7f).scale(2)), 18);
@@ -182,7 +182,10 @@ public final class MechanicalKeyboard extends MeleeWeapon {
                 var wall = player.level().clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
                 far[i] = wall.getType() == HitResult.Type.MISS ? FAR - 1.4 : Math.max(0, wall.getLocation().distanceTo(from) - 0.2);
                 Vec3 lands = from.add(ways[i].scale(far[i]));
-                Fx.toss(player.serverLevel(), Palette.STEEL, from, new Vec3(lands.x, player.getY() + 0.25 + (i % 3) * 0.35, lands.z), 0.24, FLIGHT, Fx.art(me, LETTERS[i % LETTERS.length]));
+                // Only the look: each leaves from its own place along the keyboard, and the middle ones stay low, under the crosshair.
+                double aside = i - (KEYS - 1) / 2.0;
+                Vec3 leaves = from.add(new Vec3(-ahead.z, 0, ahead.x).scale(aside * 0.24));
+                Fx.toss(player.serverLevel(), Palette.STEEL, leaves, new Vec3(lands.x, player.getY() + 0.15 + Math.abs(aside) * 0.2, lands.z), 0.2, FLIGHT, Fx.art(me, LETTERS[i % LETTERS.length]));
             }
             Set<Integer> struck = new HashSet<>();
             Lingering.start(player, "key_smash", FLIGHT + 1, age -> {
