@@ -378,7 +378,8 @@ public final class Hub {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!isHub(event.getLevel()) || event.getEntity().isCreative()) return;
         Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
-        if (!(block instanceof DoorBlock || block instanceof NoteBlock || block instanceof BellBlock)) event.setUseBlock(TriState.FALSE);
+        if (!(block instanceof DoorBlock || block instanceof NoteBlock || block instanceof BellBlock
+                || block instanceof com.killclaude.harbour.HarbourStar.Lamp)) event.setUseBlock(TriState.FALSE);
     }
 
     // ---- For the playground ---------------------------------------------------------------------

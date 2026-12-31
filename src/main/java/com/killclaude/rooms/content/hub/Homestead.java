@@ -63,8 +63,8 @@ public final class Homestead {
     /** Every reserved place. The list in docs/HUB.md §4 says what each is for. */
     public static final List<Plot> PLOTS = List.of(
             plot("landing", Kind.ENTRY, 0, LANDING, 84, 10, Direction.NORTH),
-            plot("post_office", Kind.LANDMARK, 28, LANDING, 84, 9, Direction.NORTH),
-            plot("vend", Kind.EASTER_EGG, -20, LANDING, 88, 4, Direction.NORTH),
+            plot("post_office", Kind.LANDMARK, 15, LANDING, 72, 9, Direction.SOUTH),
+            plot("vend", Kind.EASTER_EGG, -33, LANDING, 80, 4, Direction.NORTH),
             plot("gate", Kind.LANDMARK, 0, GATE, -98, 16, Direction.SOUTH),
             plot("claude_house", Kind.LANDMARK, -66, YARD + 1, -2, 16, Direction.EAST),
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
@@ -115,11 +115,11 @@ public final class Homestead {
      * them: trees keep away, and {@code levelViews} marks nothing, so look here before you build something high.
      */
     public static final List<List<Vec3>> TUBES = List.of(
-            List.of(new Vec3(28, 130, 84), new Vec3(16, 136, 52), new Vec3(16, 138, 16), new Vec3(16, 130, -17)),
+            List.of(new Vec3(15, 138, 72), new Vec3(16, 136, 52), new Vec3(16, 138, 16), new Vec3(16, 130, -17)),
             List.of(new Vec3(16, 130, -17), new Vec3(20, 146, -40), new Vec3(21, 148, -80)),
             List.of(new Vec3(16, 130, -17), new Vec3(44, 142, -8), new Vec3(77, 132, 7)),
-            List.of(new Vec3(28, 130, 84), new Vec3(-10, 134, 68), new Vec3(-50, 134, 50), new Vec3(-86, 133, 41), new Vec3(-117, 127, 47)),
-            List.of(new Vec3(28, 130, 84), new Vec3(60, 134, 92), new Vec3(110, 128, 105)),
+            List.of(new Vec3(15, 138, 72), new Vec3(-10, 134, 68), new Vec3(-50, 134, 50), new Vec3(-86, 133, 41), new Vec3(-117, 127, 47)),
+            List.of(new Vec3(15, 138, 72), new Vec3(60, 134, 92), new Vec3(110, 128, 105)),
             List.of(new Vec3(21, 148, -80), new Vec3(-10, 164, -72), new Vec3(-50, 180, -78), new Vec3(-74, 186, -91)));
 
     public static Site build(boolean before) {
@@ -131,6 +131,7 @@ public final class Homestead {
         rim(s);
         beaches(s, land);
         Underground.mine(site, s);
+        HarbourLand.build(site, land);
         plots(s);
         lamps(s, land);
         Plot oak = new Plot("great_oak", Kind.LANDMARK, -20, YARD, 17, 7, Direction.EAST, BlockPos.ZERO, Reach.PLAIN);
@@ -141,7 +142,7 @@ public final class Homestead {
         Wilds.undergrowth(s, land);
         Cracks.draw(s, land, before);
         HubLanding.build(site, before);
-        HubKits.build(site, before);
+        HubGatehouse.build(site, before);
         HubGate.build(site, before);
         HubStorage.build(site, before);
         HubStones.build(site, before);
@@ -149,7 +150,6 @@ public final class Homestead {
         HubArena.build(site, before);
         HubClaudeHouse.build(site, before);
         HubStudy.build(site, before);
-        HubPostOffice.build(site, before);
         HubCampfire.build(site, before);
         HubSquare.build(site, before);
         HubWorlds.build(site, before);
@@ -194,6 +194,7 @@ public final class Homestead {
         place(site, "range", Items.TARGET);
         place(site, "stones", Items.CHISELED_TUFF);
         place(site, "spare_east", Items.SHIELD);
+        site.arrival("kits", HubKits.MIDDLE.x, HubKits.MIDDLE.y, HubKits.MIDDLE.z + 3, 180);
         site.place("kits", HubKits.MIDDLE.x, HubKits.MIDDLE.y, HubKits.MIDDLE.z, Items.IRON_SWORD);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);
@@ -217,11 +218,11 @@ public final class Homestead {
 
     /** Every road, in the order they are laid: a later one lies over an earlier one. Claude walks along them too (world/hub/host). */
     public static final List<Road> ROADS = List.of(
-            // From the landing up through the yard to the gate.
-            new Road(BROAD, 6, new double[][] {{0, 76, LANDING}, {0, 66, LANDING + 1}, {1, 44, YARD - 1}, {0, 28, YARD}, {0, -16, YARD}, {0, -31, YARD + 2}, {0, -54, UPLAND}, {0, -70, UPLAND + 2}, {0, -84, GATE}}),
+            // From the arrival square through the gatehouse's passage, up through the yard to the gate.
+            new Road(BROAD, 6, new double[][] {{0, 80, LANDING}, {0, 62, LANDING}, {1, 44, YARD - 1}, {0, 28, YARD}, {0, -16, YARD}, {0, -31, YARD + 2}, {0, -54, UPLAND}, {0, -70, UPLAND + 2}, {0, -84, GATE}}),
             // West along the shore through the old town, up to the workshop, and home round the fields.
-            // It leaves the main road north of the landing's arch: a mast of it stood on this one.
-            new Road(PATH, 5, new double[][] {{-2, 70, LANDING + 1}, {-14, 73, LANDING + 1}, {-28, 77, LANDING + 1}, {-52, 74, LANDING + 1}, {-68, 71, LANDING + 1}, {-86, 63, LANDING + 2}, {-108, 50, LANDING + 3}, {-116, 32, LANDING + 4}, {-112, 12, YARD + 1}, {-101, 0, YARD + 2}}),
+            // It leaves the main road just north of the gatehouse.
+            new Road(PATH, 5, new double[][] {{-1, 60, LANDING}, {-18, 60, LANDING}, {-30, 63, LANDING}, {-41, 69, LANDING + 1}, {-52, 74, LANDING + 1}, {-68, 71, LANDING + 1}, {-86, 63, LANDING + 2}, {-108, 50, LANDING + 3}, {-116, 32, LANDING + 4}, {-112, 12, YARD + 1}, {-101, 0, YARD + 2}}),
             new Road(PATH, 5, new double[][] {{-101, 0, YARD + 2}, {-88, 17, YARD + 1}, {-66, 19, YARD + 1}, {-50, 14, YARD + 1}, {-46, -1, YARD + 1}}),
             new Road(PATH, 5, new double[][] {{0, -4, YARD}, {-24, -3, YARD}, {-46, -1, YARD + 1}}),
             // East: classes, storage, the range and the ranch.
@@ -237,7 +238,7 @@ public final class Homestead {
             new Road(TRAIL, 4, new double[][] {{44, -8, YARD}, {44, -18, YARD - 3}}),
             // South-east: under the museum's south stair, the strait and the light.
             new Road(PATH, 4, new double[][] {{56, 67, YARD}, {56, 73, YARD - 3}}),
-            new Road(PATH, 5, new double[][] {{0, 64, LANDING + 1}, {30, 68, LANDING + 2}, {52, 73, YARD - 3}, {68, 75, YARD - 2}, {82, 75, YARD}, {85, 80, YARD}, {93, 104, SEA + 6}, {98, 110, SEA + 7}}),
+            new Road(PATH, 5, new double[][] {{0, 60, LANDING}, {18, 59, LANDING + 1}, {32, 64, LANDING + 2}, {52, 73, YARD - 3}, {68, 75, YARD - 2}, {82, 75, YARD}, {85, 80, YARD}, {93, 104, SEA + 6}, {98, 110, SEA + 7}}),
             new Road(TRAIL, 4, new double[][] {{93, 106, SEA + 6}, {107, 105, SEA + 5}}),
             // The high ground: over the top of the fall to the lake, round the hill to the beacon, up to the ledge, across to the mine.
             new Road(PATH, 5, new double[][] {{0, -53, UPLAND}, {-22, -50, UPLAND}, {-39, -51, UPLAND}, {-54, -55, UPLAND}, {-59, -68, UPLAND}}),
@@ -293,6 +294,7 @@ public final class Homestead {
         land.plot(68, 54, 14, YARD, 5);
         land.plot(36, 32, 8, YARD, 4);
         land.plot(51, 32, 8, YARD, 4);
+        HarbourLand.level(land);
         // A small pond beside the stones.
         land.lake(60, -31, 5, 1.4, YARD - 1, 3, 3);
 
@@ -306,6 +308,7 @@ public final class Homestead {
         List<Lobe> dry = new java.util.ArrayList<>(List.of(new Lobe(-74, -92, 84, -92, 84), new Lobe(-80, 20, 92, 20, 76), Lobe.of(-88, 74, 62), Lobe.of(4, 53, 43), Lobe.of(103, 122, 27)));
         for (double[] rock : ROCKS) dry.add(Lobe.of(rock[0], rock[1], rock[2]));
         land.sea(SEA, DEEP, (x, z) -> z < -60 ? 3.4 : z > 20 ? 0.6 : Noise.lerp((z + 60) / 80, 3.4, 0.6), 17, dry.toArray(Lobe[]::new));
+        HarbourLand.basin(land);
         return land.settle();
     }
 
@@ -339,7 +342,7 @@ public final class Homestead {
                 int y = land.top(x, z);
                 // Where the floor meets the dimension's own, it is the same sand.
                 if (y == DEEP) s.set(x, y, z, Blocks.SAND);
-                if (y == Land.NONE || y > SEA + 2 || y < SEA || land.water(x, z) != Land.NONE || land.paved(x, z) || land.onPlot(x, z)) continue;
+                if (y == Land.NONE || y > SEA + 2 || y < SEA || land.water(x, z) != Land.NONE || land.paved(x, z) || land.onPlot(x, z) || HarbourLand.keepClear(x, z)) continue;
                 int reach = 3 + (int) (Noise.at(s.seed + 71, x / 14.0, 0, z / 14.0) * 8);
                 if (land.nearWater(x, z, reach) && Wilds.soil(s.v.at(x, y, z))) {
                     s.set(x, y, z, Blocks.SAND);
@@ -363,8 +366,8 @@ public final class Homestead {
     }
 
     private static void lamps(Sculpt s, Land land) {
-        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -34}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
-                {-54, 20}, {-28, -7}, {24, 18}, {24, -12}, {54, -11}, {67, 6}, {67, 26}, {30, 63}, {50, 77}, {77, 79}, {101, 109}, {-20, -54}, {-50, -58}, {24, -62}, {42, -72}, {66, -97}, {94, -76}, {102, 9}, {112, -26},
+        for (int[] l : new int[][] {{5, 57}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -34}, {6, -56}, {-6, -72}, {-24, 56}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
+                {-54, 20}, {-28, -7}, {24, 18}, {24, -12}, {54, -11}, {67, 6}, {67, 26}, {30, 57}, {50, 77}, {77, 79}, {101, 109}, {-20, -54}, {-50, -58}, {24, -62}, {42, -72}, {66, -97}, {94, -76}, {102, 9}, {112, -26},
                 {-40, -99}, {-70, -108}, {24, -95}}) {
             int[] at = beside(s, land, l[0], l[1]);
             if (at != null) Wilds.lamp(s, at[0], at[1] + 1, at[2]);
@@ -407,7 +410,7 @@ public final class Homestead {
             double k = s.roll(i, 0, 0, 912), woods = woods(x, y, z), road = land.toRoad(x, z);
             int relief = land.relief(x, z, 1);
             // The view from the landing to the gate stays open, and out to sea.
-            if (Math.abs(x) < 9 && z > -90 || Math.abs(x) < 24 && z > 90 || !clear(x, y, z)) continue;
+            if (HarbourLand.keepClear(x, z) || Math.abs(x) < 9 && z > -90 || Math.abs(x) < 24 && z > 90 || !clear(x, y, z)) continue;
             boolean soil = Wilds.soil(s.v.at(x, y, z));
             if (soil && relief <= 3 && woods > 0.55 && road > 4.5 && y < 186) {
                 boolean spruce = y > UPLAND - 4 || x > 118 && Noise.at(923, x / 22.0, 0, z / 22.0) > 0.45;

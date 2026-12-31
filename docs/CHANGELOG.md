@@ -31,6 +31,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 **The hub**
 - **The fountain:** the town square's well is now a fountain.
+- **A new harbour:** one gatehouse for kits and mail, breakwaters with beacons, a clearer party screen.
+- **The Harbour Star:** press one and the harbour answers.
 - **The town is rebuilt:** a new workshop, great hall, museum and Keepers' corner, with day and night.
 - **The lighthouse** keeps a log of your runs.
 - **The workshop's roof rings** are round and smooth, on two new frames, and turn slowly.

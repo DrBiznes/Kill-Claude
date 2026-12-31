@@ -419,16 +419,15 @@ public final class HubSelfTest {
     }
 
     private static void toKits(HubLayout at) {
-        // The stalls stand at the landing and look west. Up to the counter of the last one, the wand's: a teacher is clicked from three blocks.
-        // Round the lamp that stands before it.
+        // The bays are in the gatehouse's west wing and look south. Up to the counter of the last one, the wand's: a teacher is clicked from three blocks.
         Vec3 wand = HubKits.teacher(2);
-        along(at, wand.x - 8.5, wand.z + 2.5, wand.x - 5.3, wand.z + 1.5, wand.x - 5.3, wand.z, wand.x - 2.5, wand.z);
+        along(at, wand.x + 4.5, wand.z + 11, wand.x, wand.z + 6, wand.x, wand.z + 3);
     }
 
-    /** From the stalls down the path to the crossing before the yard. */
+    /** From the bays through the gatehouse's passage and down the path to the crossing before the yard. */
     private static void fromKits(HubLayout at) {
         Vec3 wand = HubKits.teacher(2);
-        along(at, wand.x - 5.3, wand.z, wand.x - 5.3, wand.z + 1.5, wand.x - 8.5, wand.z + 2.5, 0.5, 80, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
+        along(at, wand.x, wand.z + 7, 0.5, wand.z + 7, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
     }
 
     /** Clicks the kit's teacher, and takes the kit from the screen that comes up. */
@@ -519,6 +518,7 @@ public final class HubSelfTest {
         step("the workshop knows", () -> inWorld() && MyProfile.get(Branches.PART).has(branches.getFirst()), 5, () -> {});
         Site.Camera monument = site.cameras.stream().filter(c -> c.name().equals("shop_in")).findFirst().orElseThrow();
         picture("land_wool", site, monument.eye(), monument.look());
+        harbourStars(at, site);
         server("count the dummies", player -> {
             Vec3 middle = at.world(HubRange.MIDDLE);
             player.teleportTo(middle.x, middle.y, middle.z);
@@ -592,6 +592,31 @@ public final class HubSelfTest {
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
         server("and nothing from the range", player -> check(!TestLoadout.holds(player), "the test loadout came into the run"));
+    }
+
+    /** The star on the quay, pressed with the mouse as a player does, and the bay's answer. */
+    private static void harbourStars(HubLayout at, Site site) {
+        Minecraft mc = Minecraft.getInstance();
+        // Level coordinates, as HubLanding puts it.
+        Vec3 lamp = at.world(new Vec3(10.5, 116.5, 92.5));
+        server("by the harbour star", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            Vec3 feet = at.world(new Vec3(10.5, 115, 89.5));
+            player.teleportTo(player.serverLevel(), feet.x, feet.y, feet.z, Set.of(), 0, 20);
+        });
+        step("beside it", () -> inWorld() && mc.player.position().distanceTo(lamp) < 4, 40, () -> {
+            Vec3 d = lamp.add(0, -0.25, 0).subtract(mc.player.getEyePosition());
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+        });
+        step("at it", HubSelfTest::inWorld, 20, () -> {
+            shot("star_quiet");
+            click();
+        });
+        step("it calls", HubSelfTest::inWorld, 12, () -> shot("star_flare"));
+        server("the server heard it", player -> check(com.killclaude.harbour.HarbourStar.pressed(player.getUUID()), "pressing the harbour star did nothing"));
+        server("watching", player -> player.setGameMode(GameType.SPECTATOR));
+        step("quiet again", HubSelfTest::inWorld, 100, () -> {});
     }
 
     /** The interface at another size; 0 is the size the window picks. */

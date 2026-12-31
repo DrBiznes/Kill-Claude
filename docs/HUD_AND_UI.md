@@ -276,7 +276,7 @@ Asked by james for 0.2.3 (2026-12-30): "seriously redo that party screen it shou
 "shouldn't crowd where the other party members would stand". The design is **Claude's call**.
 
 **The picture is the port, and the screen stays out of it.** The camera stands on the landing's square and looks out to sea: the party on the quay, the jetty behind them, and the Context Window
-with her smile beside whoever stands there ([HUB.md](HUB.md) §2e). The sky and every body stay free. All of the screen is under the party's feet: a row of plates, and one dock along the bottom.
+with her smile beside whoever stands there, between two breakwaters and their beacons ([HUB.md](HUB.md) §2e). The sky and every body stay free. All of the screen is under the party's feet: a row of plates, and one dock along the bottom.
 
 - **A plate under each place** in the row, joined to the feet above it by a tick: face, name, kit and its weapon. The star is the host, the bars whoever talks, a crossed mark whoever has voice off. Yours has an ivory edge.
 - **Four places, and the empty ones show.** With company, the row has its four places from the start and a party fills them from the middle. A place nobody has yet is a dotted outline, so that it reads as room and not as a button.
