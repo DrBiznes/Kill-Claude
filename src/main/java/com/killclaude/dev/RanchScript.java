@@ -144,7 +144,8 @@ final class RanchScript {
         then(0, p -> PlaygroundSelfTest.closeUp = true);
         toRancher();
         then(60, p -> check("he says hello", RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.WELCOMED) && rancher(p) != null, Profiles.get(p, RanchBook.LESSON) + ""));
-        click(p -> rancher(p) == null || RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.BOOK) ? null : rancher(p).position().add(0, 1.2, 0));
+        // A pet can walk into the way of a click. Then it is made again, as anybody would.
+        for (int go = 0; go < 3; go++) click(p -> rancher(p) == null || RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.BOOK) ? null : rancher(p).position().add(0, 1.2, 0));
         then(40, p -> check("a click opens his book", RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.BOOK), Profiles.get(p, RanchBook.LESSON) + ""));
         then(20, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, herd(p).all().get(1).key(), "")));
         then(30, p -> check("taken along from the book", body(p) != null && herd(p).with().equals(herd(p).all().get(1).key()), herd(p).with()));
