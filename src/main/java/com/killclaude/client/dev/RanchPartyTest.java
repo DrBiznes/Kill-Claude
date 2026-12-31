@@ -221,7 +221,7 @@ public final class RanchPartyTest {
                 check(mc, allStand(mc), "the meadow no longer shows the host's");
                 shot(mc, "alone");
             });
-            case 18 -> when(mc, "sees the guest come back", () -> mc.level.players().size() == 2 && server(mc, guest) != null && Profiles.ready(server(mc, guest)), () -> say(mc, "host:back " + looks(mc)));
+            case 18 -> when(mc, "sees the guest come back", () -> mc.getSingleplayerServer().getPlayerList().getPlayerCount() == 2 && server(mc, guest) != null && Profiles.ready(server(mc, guest)), () -> say(mc, "host:back " + looks(mc)));
             case 19 -> when(mc, "shares the places again", () -> HEARD.contains("guest:again") && shared(mc) && pets(mc).size() == 16, () -> {
                 // ---- A run together
                 var server = mc.getSingleplayerServer();
@@ -356,7 +356,8 @@ public final class RanchPartyTest {
                 if (mc.player != null && away > 20 * 12) next("joined again");
                 else if (++away > 20 * 12 && away % 100 == 0 && !(mc.screen instanceof ConnectScreen)) connect(mc);
             }
-            case 21 -> when(mc, "is back, with their own profile and the host's ranch", () -> heard("host:back") != null && mc.player != null && mc.level.players().size() == 2, () -> {
+            case 21 -> when(mc, "is back, with their own profile and the host's ranch", () -> heard("host:back") != null && mc.player != null && mc.getConnection().getOnlinePlayers().size() == 2, () -> {
+                KillClaude.LOGGER.info("[ranchparty] guest lands in {}", mc.level.dimension().location());
                 // The playground keeps nothing: what they have now is what their own file holds.
                 Built mine = MyProfile.get(Built.PART);
                 check(mc, mine.level(Building.TRAMPOLINE) == 0 && MyProfile.get(Pantry.PART).meal().isEmpty(), "the playground's copy came back: " + mine);
