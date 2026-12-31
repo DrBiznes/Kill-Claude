@@ -24,6 +24,11 @@ public enum Perk {
         return Component.translatable("killclaude.ranch.perk." + id());
     }
 
+    /** "Heart", for a narrow place. */
+    public Component word() {
+        return Component.translatable("killclaude.ranch.perk." + id() + ".short");
+    }
+
     /** Null for one of another build. */
     public static @Nullable Perk byId(String id) {
         for (Perk one : values()) if (one.id().equals(id)) return one;

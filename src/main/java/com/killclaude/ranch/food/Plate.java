@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
@@ -61,10 +62,18 @@ public record Plate(String dish, List<String> picks) {
     public Component gives() {
         Dish is = isA();
         if (is == null) return Component.empty();
-        List<Perk> perks = perks();
-        if (is.picks() == 0 || perks.isEmpty()) return is.gives();
+        return is.picks() == 0 || perks().isEmpty() ? is.gives() : listed(Perk::title);
+    }
+
+    /** The same for a narrow place: a feast's two in a word each. */
+    public Component brief() {
+        Dish is = isA();
+        return is == null || is.picks() == 0 || perks().isEmpty() ? gives() : listed(Perk::word);
+    }
+
+    private Component listed(Function<Perk, Component> as) {
         MutableComponent all = Component.empty();
-        for (int i = 0; i < perks.size(); i++) all.append(i == 0 ? Component.empty() : Component.literal(", ")).append(perks.get(i).title());
+        for (Perk perk : perks()) all.append(all.getSiblings().isEmpty() ? Component.empty() : Component.literal(" + ")).append(as.apply(perk));
         return all;
     }
 }

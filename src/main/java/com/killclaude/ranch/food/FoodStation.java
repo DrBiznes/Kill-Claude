@@ -59,7 +59,7 @@ final class FoodStation {
         all.add(StationButton.action("treats", "A run with a treat", "the next of the four", player -> {
             Dish dish = Dish.treats().get(Math.floorMod(treat++, Dish.treats().size()));
             Boosts.test(player, Plate.of(dish, List.of()).onto(Sheet.NONE));
-            tell(player, "Your pet has " + dish.title().getString() + ": " + dish.gives().getString() + ". No ability reads this yet.");
+            tell(player, "Your pet has " + dish.title().getString() + ": " + dish.gives().getString() + ". Abilities use it once the play things (step 2) are in.");
         }));
         all.add(StationButton.action("eaten", "Eaten up", "no meal and no treat", player -> {
             Boosts.test(player, null);
@@ -136,7 +136,7 @@ final class FoodStation {
         UUID run = UUID.randomUUID();
         for (int i = 0; i < branches; i++) Garden.finished(me, run, "playground." + i);
         Garden.over(player.server, me, run);
-        tell(player, "A run with " + branches + " finished is over. Ripe now: " + ripe(player) + ".");
+        tell(player, "A run with " + branches + (branches == 1 ? " branch" : " branches") + " is over. Ripe now: " + ripe(player) + ".");
     }
 
     private static String ripe(ServerPlayer player) {

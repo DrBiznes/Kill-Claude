@@ -207,7 +207,7 @@ public final class KitchenScreen extends HubScreen {
         int mx = middleX(), my = bodyY();
         Parts.stage(g, font, mx, my, MIDDLE, STAGE, false);
         Parts.item(g, mx, my, MIDDLE, STAGE, new ItemStack(picked.icon()), level() < picked.kitchen());
-        Parts.captions(g, font, mx, my, MIDDLE, STAGE, picked.title(), Ui.IVORY, plate() == null ? picked.gives() : plate().gives());
+        Parts.captions(g, font, mx, my, MIDDLE, STAGE, picked.title(), Ui.IVORY, picked.treat() ? Component.translatable("killclaude.ranch.kitchen.for.pet") : picked.gives());
         int ny = my + STAGE + 4;
         Parts.heading(g, font, Component.translatable("killclaude.ranch.kitchen.needs"), mx, ny);
         int i = 0;
@@ -232,18 +232,13 @@ public final class KitchenScreen extends HubScreen {
         }
     }
 
-    /** What would be cooked now, or null while something is still to be picked. */
-    private @Nullable Plate plate() {
-        return Plate.of(picked, picks);
-    }
-
     private void order(GuiGraphics g, int mouseX, int mouseY) {
         int rx = rightX();
         if (picked.picks() > 0) {
             Parts.heading(g, font, Component.translatable("killclaude.ranch.kitchen.pick", picked.picks()), rx, bodyY() + 1);
             for (Perk perk : Perk.values()) {
                 boolean on = picks.contains(perk), over = in(mouseX, mouseY, perkX(perk), perkY(perk), RIGHT / 2 - 1, SMALL);
-                Parts.press(g, font, Component.translatable("killclaude.ranch.perk." + perk.id() + ".short"), perkX(perk), perkY(perk), RIGHT / 2 - 1, SMALL, on, over, on ? Ui.IVORY : Ui.OAT_DARK);
+                Parts.press(g, font, perk.word(), perkX(perk), perkY(perk), RIGHT / 2 - 1, SMALL, on, over, on ? Ui.IVORY : Ui.OAT_DARK);
                 if (over) voice(perk.title());
             }
         } else {
@@ -280,7 +275,7 @@ public final class KitchenScreen extends HubScreen {
             }
             icon(g, dish, rx + 2, ty + 2, 15, false);
             Ui.fitted(g, font, Fonts.small(plate.title()), rx + 21, ty + 2, RIGHT - 42, 1, Ui.IVORY, false);
-            Ui.fitted(g, font, Fonts.small(plate.gives()), rx + 21, ty + 10, RIGHT - 42, 1, Ui.OAT_DARK, false);
+            Ui.fitted(g, font, Fonts.small(plate.brief()), rx + 21, ty + 10, RIGHT - 42, 1, Ui.OAT_DARK, false);
             boolean over = in(mouseX, mouseY, clearX(), ty + 3, 13, 13);
             Parts.press(g, font, Component.literal("x"), clearX(), ty + 3, 13, 13, false, over, Ui.OAT);
             if (over) voice(says("clear"));
