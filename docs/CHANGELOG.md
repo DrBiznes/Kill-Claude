@@ -44,6 +44,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The Skater: the key over the pond works at once and says when to turn it.
 - **(fix)** The Snow Globe: the camera shakes with each shake, and the key shows its cooldown.
 - **(fix)** The Snow Globe: the way upstairs opens only after both waves.
+- **HUD Layout:** voice and item tiles move on their own; buttons nudge, resize and stack parts.
 
 ## 0.2.3
 **Saves and starting**

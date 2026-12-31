@@ -310,11 +310,16 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 **Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
 
 - **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
-- **Ten parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the line for a branch or layer passed (§2x), the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **Twelve parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party frames, your voice, item tiles, moves, locator bar, Tokens, Claude's offers, the line for a branch or layer passed (§2x), the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
 - **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
+- **Buttons for the picked box** (**Claude's call**, asked for by james, 31 Dec): arrows move it a pixel (the arrow keys too, ten with Shift), − and + size it, *To front* and *To back* say what it lies over, *Reset* puts it back.
+- **The panel can be put away** (james, 31 Dec): *Hide* or H, leaving one *Show panel* button in the middle. It also steps aside while a box is dragged.
+- **What is not there stands in:** made-up friends (talking, hurt, down), your voice and a few item tiles, so they can be placed alone or from the main menu.
+- **Order:** untouched, every part lies where its GUI layer is. Once one is brought forward or sent back, all parts get depths of their own (`Part.raise`). Titles and screens stay over all of it. Vanilla's own parts can't be reordered.
 - **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the big one in the middle of the dial bench in the tinkerer's shed (`Dial.HUD`).
-- **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
+- **Kept** in `config/killclaude-hud.json`, as shares of the screen (and its layer), so another window size or GUI scale keeps a part where it was put. Never off the screen.
 - **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
+- The voice and the item tiles stand under the party frames, as close as there are friends, until they are moved.
 - Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
 - Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2v) don't move.
 
