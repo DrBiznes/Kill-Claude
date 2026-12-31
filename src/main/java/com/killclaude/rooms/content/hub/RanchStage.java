@@ -81,7 +81,7 @@ public final class RanchStage {
     }
 
     private static void rope(Sculpt s, int x, int z, Direction.Axis along) {
-        put(s, x, 1, z, Blocks.BIRCH_FENCE);
+        put(s, x, 1, z, chain(along));
         put(s, x, 2, z, chain(along));
     }
 
@@ -179,7 +179,7 @@ public final class RanchStage {
             put(s, x, 1, Z1, Blocks.MANGROVE_FENCE);
             put(s, x, 2, Z1, Blocks.MANGROVE_FENCE);
         }
-        // A cream rail below, a rope above.
+        // Two ropes, thin enough to see the benches through.
         for (int x = X0 + 1; x < X1; x++) rope(s, x, Z0, Direction.Axis.X);
         for (int z = Z0 + 1; z < Z1; z++) {
             rope(s, X0, z, Direction.Axis.Z);
@@ -187,9 +187,9 @@ public final class RanchStage {
         }
         stool(s, 2, -6, Blocks.WHITE_CARPET);
         stool(s, 8, -6, Blocks.RED_CARPET);
-        // The bell, on a post by the front corner.
-        put(s, 9, 0, -6, Blocks.SPRUCE_FENCE);
-        put(s, 9, 1, -6, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        // A block to stand the bell on by the front corner. The bell itself is a model, and this is what one clicks.
+        put(s, 9, 0, -6, Blocks.STRIPPED_SPRUCE_LOG);
+        put(s, 9, 1, -6, Blocks.BARRIER);
     }
 
     /** What stands round the ring at level 2: the bag, the bales and two lanterns at the back. */

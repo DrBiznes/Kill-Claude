@@ -81,13 +81,13 @@ public final class RanchStageGameTests {
         helper.succeed();
     }
 
-    /** The bell hangs where {@code Stage} listens for it, within reach of whoever stands on the ground beside it. */
+    /** What one clicks to ring stands where {@code Stage} listens for it, within reach of whoever stands on the ground beside it. */
     @GameTest(template = "empty")
     public static void ranchStageHasABell(GameTestHelper helper) {
         BlockPos bell = com.killclaude.ranch.play.Stage.BELL;
         for (int level = 2; level <= 3; level++) {
             Volume v = painted(level);
-            check(helper, v.at(bell.getX(), bell.getY(), bell.getZ()).is(Blocks.BELL), "level " + level + ": no bell at " + bell);
+            check(helper, v.at(bell.getX(), bell.getY(), bell.getZ()).is(Blocks.BARRIER), "level " + level + ": nothing to ring at " + bell);
             Vec3 eye = new Vec3(bell.getX() + 0.5, F + 1.62, bell.getZ() + 2.5);
             check(helper, shape(v, bell.getX(), F, bell.getZ() + 2).isEmpty() && shape(v, bell.getX(), F + 1, bell.getZ() + 2).isEmpty() && eye.distanceTo(Vec3.atCenterOf(bell)) < 4,
                     "level " + level + ": the bell can't be reached from the ground");

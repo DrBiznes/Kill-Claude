@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -21,7 +20,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -31,8 +29,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Vector3f;
 
 /**
- * What is alive about the sparring stage, until the models are made (docs/ENEMIES.md §8, R6 and R8): ten straw heads on the back benches who
- * watch the ring and cheer, four lamps that sweep over it, and confetti. The bell, and whoever else calls {@link #cheer}, sets them off.
+ * What is alive about the sparring stage (docs/ENEMIES.md §8, "The ranch's models"): the bell, ten straw heads on the back benches who watch the
+ * ring and cheer, four lamps that sweep over it, and confetti. The bell, and whoever else calls {@link #cheer}, sets them off.
  */
 public final class StageView {
     private StageView() {}
@@ -49,13 +47,23 @@ public final class StageView {
     private static long from, until;
     private static final float[] YAW = new float[HEADS];
     private static double seenAt;
+    private static final RanchModel BELL = new RanchModel("ranch_ring_bell");
+    private static final RanchModel[] CROWD = new RanchModel[HEADS], LIGHTS = new RanchModel[LAMPS.length];
 
     static {
-        for (int i = 0; i < HEADS; i++) YAW[i] = facing(i);
+        for (int i = 0; i < HEADS; i++) {
+            YAW[i] = facing(i);
+            // Each its own time, or they would hop as one.
+            CROWD[i] = new RanchModel("ranch_straw_head", "ranch_straw_head", i * 7.3);
+        }
+        for (int i = 0; i < LAMPS.length; i++) LIGHTS[i] = new RanchModel("ranch_ring_lamp", "ranch_ring_lamp", i * 11);
     }
 
     static void init(IEventBus modBus) {
-        Stage.onCheer = cheer -> cheer(cheer.ticks());
+        Stage.onCheer = cheer -> {
+            if (cheer.bell()) BELL.play("ring");
+            cheer(cheer.ticks());
+        };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> render(event));
     }
@@ -128,24 +136,34 @@ public final class StageView {
         if (camera.distanceTo(world(5.5, 1, -10)) > SEEN) return;
         double time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         boolean cheering = time < until && time >= from;
-        if (stands < 3 && !cheering) return;
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = game.renderBuffers().bufferSource();
-        VertexConsumer solid = StandIn.solid(buffers);
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
+        bell(pose, buffers, level, partial);
         if (stands >= 3) {
-            crowd(pose, solid, level, time, cheering);
-            for (int i = 0; i < LAMPS.length; i++) lamp(pose, solid, level, i, time, cheering);
+            crowd(pose, buffers, level, time, partial, cheering);
+            for (int i = 0; i < LAMPS.length; i++) lamp(pose, buffers, level, i, time, partial, cheering);
         }
-        if (cheering) confetti(pose, solid, level, time - from, stands >= 3 ? 6.5 : 4);
-        buffers.endBatch(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        if (cheering) confetti(pose, StandIn.solid(buffers), level, time - from, stands >= 3 ? 6.5 : 4);
+        buffers.endBatch();
         // The light last, as it shines through what is behind it.
         if (stands >= 3) {
             VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
             for (int i = 0; i < LAMPS.length; i++) beam(pose, glow, i, time, cheering);
             buffers.endBatch(RenderType.lightning());
         }
+        pose.popPose();
+    }
+
+    /** On the block under where one clicks to ring it. */
+    private static void bell(PoseStack pose, MultiBufferSource buffers, ClientLevel level, float partial) {
+        Vec3 at = world(9.5, 1, -5.5);
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+        BELL.draw(pose, buffers, StandIn.light(level, at.add(0, 0.5, 0)), partial);
         pose.popPose();
     }
 
@@ -160,7 +178,7 @@ public final class StageView {
         return world(head < 5 ? 0.5 : 10.5, 1.5, -12 + head % 5 * 1.25);
     }
 
-    private static void crowd(PoseStack pose, VertexConsumer to, ClientLevel level, double time, boolean cheering) {
+    private static void crowd(PoseStack pose, MultiBufferSource buffers, ClientLevel level, double time, float partial, boolean cheering) {
         List<LivingEntity> ring = level.getEntitiesOfClass(LivingEntity.class, HubLayout.LAND.world(Stage.RING), one -> !one.isSpectator() && !one.isInvisible());
         float step = (float) Mth.clamp(time - seenAt, 0, 5) * 5;
         seenAt = time;
@@ -170,8 +188,19 @@ public final class StageView {
             Entity watched = nearest(ring, at);
             if (watched != null) want = (float) Math.toDegrees(Math.atan2(-(watched.getX() - at.x), watched.getZ() - at.z));
             YAW[i] = Mth.approachDegrees(YAW[i], facing(i) + Mth.clamp(Mth.wrapDegrees(want - facing(i)), -TURNS, TURNS), step);
-            double hop = cheering ? Math.abs(Math.sin(time * 0.42 + i * 2.1)) * 0.28 : Math.sin(time * 0.11 + i * 1.7) * 0.02;
-            head(pose, to, StandIn.light(level, at.add(0, 0.6, 0)), i, at, hop, YAW[i], cheering, time);
+            float turned = -Mth.wrapDegrees(YAW[i] - facing(i)) * Mth.DEG_TO_RAD;
+            int hat = i * 3 % 4;
+            CROWD[i].loop(cheering ? "cheer" : "idle").bones(bones -> {
+                for (int k = 1; k <= 3; k++) bones.show("hat_" + k, k == hat);
+                // Only to the side: the nod is the animation's.
+                if (bones.get("head") != null) bones.get("head").setRotY(turned);
+            });
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            // The models look north, an entity's yaw counts from the south.
+            pose.mulPose(Axis.YP.rotationDegrees(180 - facing(i)));
+            CROWD[i].draw(pose, buffers, StandIn.light(level, at.add(0, 0.6, 0)), partial);
+            pose.popPose();
         }
     }
 
@@ -190,68 +219,6 @@ public final class StageView {
         return best;
     }
 
-    /** A sack of straw on a stick, with two mittens, a face and one of four hats. It faces south where the pose is, and is turned from there. */
-    private static void head(PoseStack pose, VertexConsumer to, int light, int i, Vec3 at, double hop, float yaw, boolean cheering, double time) {
-        pose.pushPose();
-        pose.translate(at.x, at.y + hop, at.z);
-        // The body keeps to the ring, the head alone looks about.
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(-facing(i)));
-        box(pose, to, Blocks.STRIPPED_SPRUCE_LOG, -0.04, -hop, -0.04, 0.04, 0.1, 0.04, light);
-        box(pose, to, Blocks.HAY_BLOCK, -0.2, 0.08, -0.14, 0.2, 0.42, 0.14, light);
-        box(pose, to, Blocks.BROWN_WOOL, -0.21, 0.14, -0.15, 0.21, 0.19, 0.15, light);
-        box(pose, to, i % 3 == 0 ? Blocks.RED_WOOL : i % 3 == 1 ? Blocks.MANGROVE_PLANKS : Blocks.WHITE_WOOL, -0.09, 0.34, 0.14, 0.09, 0.42, 0.16, light);
-        for (int side : new int[] {-1, 1}) {
-            pose.pushPose();
-            pose.translate(side * 0.2, 0.38, 0);
-            float wave = cheering ? side * (150 + Mth.sin((float) time * 0.9f + i + side) * 20) : side * (22 + Mth.sin((float) time * 0.11f + i) * 4);
-            pose.mulPose(Axis.ZP.rotationDegrees(wave));
-            box(pose, to, Blocks.HAY_BLOCK, -0.05, -0.24, -0.05, 0.05, 0.03, 0.05, light);
-            box(pose, to, Blocks.SMOOTH_SANDSTONE, -0.065, -0.33, -0.065, 0.065, -0.22, 0.065, light);
-            pose.popPose();
-        }
-        pose.popPose();
-        pose.translate(0, 0.42, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
-        box(pose, to, Blocks.SMOOTH_SANDSTONE, -0.18, 0, -0.17, 0.18, 0.33, 0.17, light);
-        for (int side : new int[] {-1, 1}) {
-            box(pose, to, Blocks.BLACK_WOOL, side * 0.08 - 0.035, 0.17, 0.17, side * 0.08 + 0.035, 0.24, 0.185, light);
-        }
-        double mouth = cheering ? 0.07 : 0.025;
-        box(pose, to, Blocks.BROWN_WOOL, -0.07, 0.1 - mouth, 0.17, 0.07, 0.1, 0.18, light);
-        hat(pose, to, i * 3 % 4, light);
-        pose.popPose();
-    }
-
-    private static void hat(PoseStack pose, VertexConsumer to, int which, int light) {
-        switch (which) {
-            // Straw, with a red band.
-            case 0 -> {
-                box(pose, to, Blocks.HAY_BLOCK, -0.29, 0.31, -0.28, 0.29, 0.36, 0.28, light);
-                box(pose, to, Blocks.RED_WOOL, -0.17, 0.36, -0.16, 0.17, 0.4, 0.16, light);
-                box(pose, to, Blocks.HAY_BLOCK, -0.16, 0.4, -0.15, 0.16, 0.48, 0.15, light);
-            }
-            // A bowler.
-            case 1 -> {
-                box(pose, to, Blocks.BLACK_WOOL, -0.23, 0.31, -0.22, 0.23, 0.35, 0.22, light);
-                box(pose, to, Blocks.BLACK_WOOL, -0.15, 0.35, -0.14, 0.15, 0.49, 0.14, light);
-            }
-            // A cap with its peak to the front.
-            case 2 -> {
-                box(pose, to, Blocks.RED_WOOL, -0.19, 0.3, -0.18, 0.19, 0.4, 0.18, light);
-                box(pose, to, Blocks.RED_WOOL, -0.12, 0.3, 0.18, 0.12, 0.34, 0.3, light);
-            }
-            // None: what the sack was stuffed with sticks out.
-            default -> {
-                for (int k = -1; k <= 1; k++) box(pose, to, Blocks.HAY_BLOCK, k * 0.09 - 0.025, 0.33, -0.03, k * 0.09 + 0.025, 0.42 - Math.abs(k) * 0.03, 0.03, light);
-            }
-        }
-    }
-
-    private static void box(PoseStack pose, VertexConsumer to, Block block, double x0, double y0, double z0, double x1, double y1, double z1, int light) {
-        StandIn.box(pose, to, block, x0, y0, z0, x1, y1, z1, light);
-    }
-
     // ---- The lamps ---------------------------------------------------------------------------------
 
     /** Where on the ring's floor that lamp points now: it goes round in its own quarter, and much faster while they cheer. */
@@ -261,26 +228,23 @@ public final class StageView {
         return new Vec3(X + x, F + 1.02, Z + z);
     }
 
-    private static void lamp(PoseStack pose, VertexConsumer to, ClientLevel level, int i, double time, boolean cheering) {
+    private static void lamp(PoseStack pose, MultiBufferSource buffers, ClientLevel level, int i, double time, float partial, boolean cheering) {
         Vec3 at = HubLayout.LAND.world(LAMPS[i]), way = HubLayout.LAND.world(aim(i, time, cheering)).subtract(at);
-        int light = StandIn.light(level, at);
+        float down = (float) Math.atan2(-way.y, Math.hypot(way.x, way.z));
+        LIGHTS[i].loop(cheering ? "flash" : "idle").bones(bones -> bones.turn("head", -down, 0, 0));
         pose.pushPose();
-        pose.translate(at.x, at.y, at.z);
-        // The hook up into the beam.
-        box(pose, to, Blocks.IRON_BLOCK, -0.03, 0, -0.03, 0.03, 0.4, 0.03, light);
-        pose.mulPose(Axis.YP.rotation((float) Math.atan2(way.x, way.z)));
-        pose.mulPose(Axis.XP.rotation((float) Math.atan2(-way.y, Math.hypot(way.x, way.z))));
-        box(pose, to, Blocks.GRAY_CONCRETE, -0.24, -0.22, -0.28, 0.24, 0.22, 0.16, light);
-        box(pose, to, Blocks.WAXED_COPPER_BLOCK, -0.28, -0.26, 0.16, 0.28, 0.26, 0.24, light);
-        box(pose, to, Blocks.GRAY_CONCRETE, -0.14, -0.13, -0.36, 0.14, 0.13, -0.28, light);
-        box(pose, to, Blocks.OCHRE_FROGLIGHT, -0.19, -0.18, 0.24, 0.19, 0.18, 0.26, 0xF000F0);
+        // Its origin is under the hook's top, which is in the beam.
+        pose.translate(at.x, at.y - 0.5, at.z);
+        pose.mulPose(Axis.YP.rotation((float) Math.atan2(-way.x, -way.z)));
+        LIGHTS[i].draw(pose, buffers, StandIn.light(level, at), partial);
         pose.popPose();
     }
 
     /** A soft cone from the lamp's glass, and a pale round spot where it meets the floor. */
     private static void beam(PoseStack pose, VertexConsumer to, int i, double time, boolean cheering) {
         Vec3 lamp = HubLayout.LAND.world(LAMPS[i]), spot = HubLayout.LAND.world(aim(i, time, cheering));
-        Vec3 from = lamp.add(spot.subtract(lamp).normalize().scale(0.3));
+        // The head turns a third of a block over the lamp's origin.
+        Vec3 pivot = lamp.add(0, -0.175, 0), from = pivot.add(spot.subtract(pivot).normalize().scale(0.35));
         boolean gold = cheering && ((int) (time / 6) + i) % 2 == 0;
         float r = 1, g = gold ? 0.72f : 0.9f, b = gold ? 0.3f : 0.65f;
         float air = cheering ? 0.09f : 0.04f, floor = cheering ? 0.3f : 0.16f;

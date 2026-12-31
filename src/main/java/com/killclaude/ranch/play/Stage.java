@@ -18,9 +18,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -40,7 +41,7 @@ public final class Stage {
     private static final int BELL_EVERY = 60, SHOVE_EVERY = 10, HEARS = 48;
 
     private static final double X = HubRanch.MIDDLE.x - 0.5, F = HubRanch.MIDDLE.y, Z = HubRanch.MIDDLE.z - 0.5;
-    /** The ring and the air over it, and the bell's block, in level coordinates. */
+    /** The ring and the air over it, and where one clicks to ring the bell, in level coordinates. */
     public static final AABB RING = new AABB(X + 2, F, Z - 13, X + 9, F + 4, Z - 6);
     public static final BlockPos BELL = BlockPos.containing(X + 9.5, F + 1.5, Z - 5.5);
 
@@ -50,10 +51,13 @@ public final class Stage {
     /** Wired by {@code client/StageView}. */
     public static volatile Consumer<Cheer> onCheer = cheer -> {};
 
-    /** S2C: the crowd cheers for that long. */
-    public record Cheer(int ticks) implements CustomPacketPayload {
+    /** S2C: the crowd cheers for that long, and the bell swings if it was what started it. */
+    public record Cheer(int ticks, boolean bell) implements CustomPacketPayload {
         public static final Type<Cheer> TYPE = new Type<>(KcIds.id("ranch_cheer"));
-        public static final StreamCodec<FriendlyByteBuf, Cheer> CODEC = StreamCodec.ofMember((payload, buf) -> buf.writeVarInt(payload.ticks), buf -> new Cheer(buf.readVarInt()));
+        public static final StreamCodec<FriendlyByteBuf, Cheer> CODEC = StreamCodec.ofMember((payload, buf) -> {
+            buf.writeVarInt(payload.ticks);
+            buf.writeBoolean(payload.bell);
+        }, buf -> new Cheer(buf.readVarInt(), buf.readBoolean()));
 
         @Override
         public Type<Cheer> type() {
@@ -79,8 +83,10 @@ public final class Stage {
     /** @return whether that was the stage's bell and it started something */
     public static boolean rung(ServerPlayer player, BlockPos at) {
         ServerLevel level = player.serverLevel();
-        if (RanchLook.level(level, Building.SPARRING_STAGE) < 2 || !Ranch.at(player) || !at.equals(HubLayout.LAND.world(BELL)) || !level.getBlockState(at).is(Blocks.BELL)) return false;
-        return cooled(RUNG, level.dimension(), level.getGameTime(), BELL_EVERY) && tell(level, BOUT);
+        if (RanchLook.level(level, Building.SPARRING_STAGE) < 2 || !Ranch.at(player) || !at.equals(HubLayout.LAND.world(BELL))) return false;
+        if (!cooled(RUNG, level.dimension(), level.getGameTime(), BELL_EVERY)) return false;
+        level.playSound(null, at, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2, 1);
+        return tell(level, BOUT, true);
     }
 
     /** @return whether both stand in the ring, so that this is play and nobody is hurt */
@@ -92,7 +98,7 @@ public final class Stage {
             Vec3 way = to.position().subtract(from.position()).multiply(1, 0, 1).normalize();
             to.setDeltaMovement(way.x * 0.45, 0.25, way.z * 0.45);
             to.hurtMarked = true;
-            tell(level, SHOVE);
+            tell(level, SHOVE, false);
         }
         return true;
     }
@@ -105,9 +111,9 @@ public final class Stage {
         return true;
     }
 
-    private static boolean tell(ServerLevel level, int ticks) {
+    private static boolean tell(ServerLevel level, int ticks, boolean rung) {
         Vec3 bell = Vec3.atCenterOf(HubLayout.LAND.world(BELL));
-        for (ServerPlayer player : level.players()) if (player.position().closerThan(bell, HEARS)) KcNetwork.sendToPlayer(player, new Cheer(ticks));
+        for (ServerPlayer player : level.players()) if (player.position().closerThan(bell, HEARS)) KcNetwork.sendToPlayer(player, new Cheer(ticks, rung));
         return true;
     }
 }
