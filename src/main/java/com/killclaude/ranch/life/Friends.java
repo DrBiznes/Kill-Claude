@@ -5,6 +5,6 @@ final class Friends {
     private Friends() {}
 
     static void init() {
-        Ideas.group("together", "together, and rare");
+        Ideas.group("together", "together, and rare", new SideBySide(), new Copycat(), new March(), new Singalong(), new EverybodyDances(), new ThroughTheRoof());
     }
 }
