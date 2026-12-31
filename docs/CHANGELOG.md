@@ -27,6 +27,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Site Map is gone.** Search finds chests and shrines now.
 
 **The hub**
+- **The fountain:** the town square's well is now a fountain.
 - **The town is rebuilt:** a new workshop, great hall, museum and Keepers' corner, with day and night.
 - **The lighthouse** keeps a log of your runs.
 - **Claude's bell** hangs on his inbox at the gate.

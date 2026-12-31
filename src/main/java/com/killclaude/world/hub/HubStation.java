@@ -30,6 +30,7 @@ public final class HubStation extends BasicStation {
                 StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
                 StationButton.action("land_after", "After", "Claude is saved", player -> LandWalk.enter(player, true)),
+                StationButton.action("square", "Town square", "the fountain", player -> OddPlaces.visit(player, "square", true)),
                 StationButton.action("gate", "Start a run", "alone", player -> gate(List.of(), player)),
                 StationButton.action("gate_party", "Start a run", "2 fake friends", player -> gate(List.of("Ben", "Cat"), player)),
                 StationButton.action("study", "Claude's study", "your settings", player -> study(player, false)),
