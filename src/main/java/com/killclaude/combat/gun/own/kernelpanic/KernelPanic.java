@@ -19,9 +19,15 @@ import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.gun.ArmPoseKind;
 import io.redspace.irons_artifice.gun.GunProfile;
 import io.redspace.irons_artifice.registry.IronsArtificeSounds;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Kernel Panic. A grenade launcher whose shells go off twice. */
 public final class KernelPanic extends OwnGun {
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOOT = sound("kernel_panic", "shoot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRASH = sound("kernel_panic", "crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COUNT = sound("kernel_panic", "count");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REBOOT = sound("kernel_panic", "reboot");
     public static final ShotKind<ShellShot> SHELL = ShotModule.kind("shell_shot", ShellShot::new);
 
     public static final KernelPanic GUN = new KernelPanic();
@@ -38,7 +44,7 @@ public final class KernelPanic extends OwnGun {
     @Override
     protected GunProfile profile() {
         return GunProfile.builder(PANIC_MAGAZINE, 1, PANIC_RELOAD_TICKS, FireMode.SEMI, ArmPoseKind.RIFLE,
-                        sounds(ShotComponentTemplate.builder(PANIC_DAMAGE, PANIC_SPREAD, 0, PANIC_FIRE_DELAY, RecoilProfile.of(8, .5f, 1.2f, 4096)), IronsArtificeSounds.BLUNDERBUSS_SHOOT, 1.3f, IronsArtificeSounds.BULLET_ECHO_GENERIC_PISTOL, 0.7f)
+                        sounds(ShotComponentTemplate.builder(PANIC_DAMAGE, PANIC_SPREAD, 0, PANIC_FIRE_DELAY, RecoilProfile.of(8, .5f, 1.2f, 4096)), SHOOT, 1, IronsArtificeSounds.BULLET_ECHO_GENERIC_PISTOL, 0.7f)
                                 .set(ShotComponents.MUZZLE_FLASH, OwnGun::smallFlash).build())
                 .reloadCues(ReloadCueStack.of(
                         new ReloadCue(0.4f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_OPEN, 1, 0.9f, 1)),
