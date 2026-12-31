@@ -1,5 +1,6 @@
 package com.killclaude.ranch.sewing.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ClothesTier;
@@ -67,7 +68,8 @@ final class OutfitsPage extends SewingPage {
             Clothes piece = pieces.get(row);
             int y = cellY(row);
             boolean on = worn(piece);
-            g.drawWordWrap(font, com.killclaude.client.hud.Fonts.small(piece.title()), left(), y + 5, NAME - 4, on ? Ui.IVORY : Ui.OAT);
+            Component name = Fonts.small(piece.title());
+            g.drawWordWrap(font, name, left(), y + (tall - font.wordWrapHeight(name, NAME - 4)) / 2, NAME - 4, on ? Ui.IVORY : Ui.OAT);
             for (ClothesTier tier : ClothesTier.values()) {
                 int x = cellX(tier);
                 State state = state(piece, tier);

@@ -43,7 +43,7 @@ final class SewingStation {
             stock(player);
             OddPlaces.visit(player, "ranch", true, there -> Sewing.open(there, SewingSpot.MACHINE));
         }));
-        all.add(StationButton.action("cloth", "Cloth for everything", "crests and dye flowers too", player -> {
+        all.add(StationButton.action("cloth", "Cloth for everything", "crests, dye flowers", player -> {
             stock(player);
             tell(player, "40 cloth and 9 crests of each world, and 20 dye flowers more.");
         }));

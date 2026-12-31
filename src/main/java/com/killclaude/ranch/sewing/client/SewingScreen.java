@@ -182,7 +182,7 @@ public final class SewingScreen extends HubScreen {
         shown.show(one, trying.apply(has));
         if (paints) shown.painted(painted != null ? painted : one.found());
         // It turns slowly, so that the back is seen as well.
-        Spin.draw(g, sx, sy, STAGE, tall, shown, 46);
+        Spin.draw(g, sx, sy, STAGE, tall, shown, 52);
         List<Herd.One> all = all();
         Component name = one.name().isEmpty() ? one.isA().title() : Component.literal(one.name());
         Parts.captions(g, font, sx, sy, STAGE, tall, name, Ui.IVORY, Component.translatable("killclaude.sewing.which", all.indexOf(one) + 1, all.size()));

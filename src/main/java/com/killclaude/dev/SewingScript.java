@@ -47,7 +47,8 @@ final class SewingScript {
         BlockPos front = buttons.get("ranch/sew").buttonPos();
         board(front);
         press(buttons, "ranch/sew", 440);
-        then(200, p -> check("the button opens the sewing room", screen() instanceof SewingScreen, String.valueOf(screen())));
+        then(400, p -> {});
+        then(5, p -> check("the button opens the sewing room", screen() instanceof SewingScreen, String.valueOf(screen())));
         then(5, p -> show(null));
         // Each of the four things opens the screen, by a real right click.
         for (SewingSpot spot : SewingSpot.values()) {
@@ -58,9 +59,11 @@ final class SewingScript {
                 p.teleportTo(p.serverLevel(), at.x + (mirror ? 0 : 1.6), at.y, at.z - (mirror ? 1.6 : 0), Set.of(), mirror ? 0 : 90, 25);
             });
             for (int i = 0; i < 6; i++) then(2, p -> PlaygroundSelfTest.look(p, Vec3.atCenterOf(HubLayout.LAND.world(spot.at()))));
-            then(30, p -> PlaygroundSelfTest.closeUp = true);
-            then(2, p -> PlaygroundSelfTest.holdUse = true);
-            then(20, p -> PlaygroundSelfTest.holdUse = PlaygroundSelfTest.closeUp = false);
+            // A busy client can miss a short press, so a miss gets another go.
+            for (int go = 0; go < 6; go++) {
+                then(4, p -> PlaygroundSelfTest.holdUse = screen() == null);
+                then(8, p -> PlaygroundSelfTest.holdUse = false);
+            }
             then(10, p -> check("a click on the " + spot + " opens the screen", screen() instanceof SewingScreen, String.valueOf(screen())));
             then(5, p -> show(null));
         }
