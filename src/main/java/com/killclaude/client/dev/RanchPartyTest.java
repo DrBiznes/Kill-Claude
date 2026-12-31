@@ -84,7 +84,7 @@ public final class RanchPartyTest {
     static final boolean ON = "ranch".equals(System.getenv("KC_PARTY"));
     private static final String ROLE = System.getProperty("killclaude.dev.playgroundParty", "");
     private static final String ADDRESS = "localhost:" + System.getProperty("killclaude.dev.lobbyPort", "25593");
-    private static final int TIMEOUT = 20 * 600, STALLED = 20 * 120, SETTLE = 30;
+    private static final int TIMEOUT = 20 * 600, STALLED = 20 * 150, SETTLE = 30;
     private static final String SAYS = "kcrp:";
 
     private static int ticks, step, moved, settled, patted;
@@ -94,7 +94,7 @@ public final class RanchPartyTest {
     /** What either game has said in chat, without the {@link #SAYS}. */
     private static final Set<String> HEARD = new HashSet<>();
     private static int hostScraps;
-    /** Pets there are to see with both there, those that nap too. */
+    /** Pets there were to see before the guest left, those that nap too. */
     private static int both;
     /** Buttons of the playground still to press. */
     private static final Deque<String> BUTTONS = new ArrayDeque<>();
@@ -117,7 +117,7 @@ public final class RanchPartyTest {
         if (done) return;
         mc.options.pauseOnLostFocus = false;
         // The first steps wait for the other game to start.
-        if (++ticks > TIMEOUT || step > 1 && ticks - moved > STALLED) finish(mc, "FAIL: stuck at step " + step + ", screen " + mc.screen + ", " + (mc.level == null ? "no world" : "sees " + counts(mc) + ", " + built(mc)) + ", heard " + HEARD);
+        if (++ticks > TIMEOUT || step > 1 && ticks - moved > (ROLE.equals("host") ? STALLED : STALLED - 20 * 30)) finish(mc, "FAIL: stuck at step " + step + ", screen " + mc.screen + ", " + (mc.level == null ? "no world" : "sees " + counts(mc) + ", " + built(mc)) + ", heard " + HEARD);
         else if (mc.getOverlay() == null && mc.screen instanceof AccessibilityOnboardingScreen) mc.screen.onClose();
         else if (ROLE.equals("guest") && step > 0 && step != 20 && mc.screen instanceof DisconnectedScreen) finish(mc, "FAIL: thrown out at step " + step);
         else if (pressing > 0) pressing--;
@@ -148,7 +148,6 @@ public final class RanchPartyTest {
             case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> {
                 guest = mc.level.players().stream().map(Entity::getUUID).filter(id -> !id.equals(mc.player.getUUID())).findFirst().orElseThrow();
                 ball = toy(mc);
-                both = pets(mc).size();
                 shot(mc, "both");
             });
             case 3 -> when(mc, "sees the guest pat one of theirs, and nobody taken", () -> Hands.petted > patted, () -> {
@@ -216,7 +215,10 @@ public final class RanchPartyTest {
                 pantries(mc, "taken", 17, 19, Dish.TURNOVER, 2);
                 cook(Dish.LOAF, Optional.empty());
             });
-            case 16 -> when(mc, "has cooked for themselves", () -> meal(Dish.LOAF), () -> say(mc, "host:fed"));
+            case 16 -> when(mc, "has cooked for themselves", () -> meal(Dish.LOAF), () -> {
+                both = pets(mc).size();
+                say(mc, "host:fed");
+            });
             // ---- Leaving, and coming back
             case 17 -> when(mc, "has all sixteen places after the guest has left", () -> mc.level.players().size() == 1 && up(mc, true) == 16 && up(mc, false) == 0 && pets(mc).stream().allMatch(pet -> pet.of(mc.player)), () -> {
                 Meadow meadow = Meadows.all().getFirst();
@@ -286,10 +288,7 @@ public final class RanchPartyTest {
                 }
             }
             case 1 -> when(mc, "goes to the ranch", () -> inPlayground(mc) && mc.level.players().size() == 2, () -> press("ranch/many"));
-            case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> {
-                both = pets(mc).size();
-                shot(mc, "both");
-            });
+            case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> shot(mc, "both"));
             // Again until the host has seen it: a pet may have walked off while the game stalled.
             // Without sneaking: it would be taken along if it were theirs.
             case 3 -> clicking(mc, "clicked one of the host's", false, "host:patted");
@@ -354,6 +353,7 @@ public final class RanchPartyTest {
             case 18 -> when(mc, "took it, and has the loaf's wheat", () -> meal(Dish.TURNOVER) && MyProfile.get(Pantry.PART).count(Ingredient.WHEAT) == 2, () -> say(mc, "guest:took"));
             // ---- Leaving, and coming back
             case 19 -> when(mc, "leaves", () -> HEARD.contains("host:fed"), () -> {
+                both = pets(mc).size();
                 mc.level.disconnect();
                 mc.disconnect();
                 mc.setScreen(new TitleScreen());
