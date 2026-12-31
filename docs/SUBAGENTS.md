@@ -2,10 +2,10 @@
 
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 
-**This page is the plan for 2.0.** Its ten kinds, finding and the ranch are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
+**This page is the plan for 2.0.** Its ten kinds and finding are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. The play things are built, food and clothes are planned. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 
@@ -84,13 +84,13 @@ The dish of Search is gear, so the pet has it all along. Synced with the shape (
 
 **Both views** (CAMERA §3): seen through your own eyes, the Dragon shows from behind for as long as it lasts, and the Parry's pane stays thin enough to see the hit coming.
 
-### 2d. What the ranch makes better (built, awaiting playtest)
+### 2d. What the ranch makes better
 
 [RANCH](RANCH.md) §4 says what a player gets. What it does to each ability, in code and with a test each (`SubagentBoostGameTests`). **Claude's call.** In brackets: nothing built, every play thing at level 3, and the most there can ever be.
 
 | Kind | Punch | Size | Linger |
 |---|---|---|---|
-| **Fork** | Damage of a shot | Who they notice: 24, 27.6, 31.2 blocks | 8 s, 9.2 s, 10.4 s, with a shot or two more each. Whole use with Punch: 80, 94, 106 |
+| **Fork** | Damage of a shot | Who they notice: 24, 27.6, 31.2 blocks | 8 s, 9.2 s, 10.4 s, the last two with one more shot from each clay. Whole use with Punch: 80, 94, 106 |
 | **Rocket** | Hit 8, 8.8, 10. Splash 3, 3.3, 3.75 | Blast radius 2, 2.3, 2.6 | Fuel for 4 s, 4.6 s, 5.2 s |
 | **Storm** | 60, 66, 75, and 15, 16.5, 18.75 beside it | 3, 3.45, 3.9 blocks | Stun 2 s, 2.3 s, 2.6 s. A boss is still not stunned |
 | **Dragon** | Roll 15, 16.5, 18.75. Burst 35, 38.5, 43.75 | The burst: 4, 4.6, 5.2 blocks. The ball is no wider, so it fits where you do | 4 s, 4.6 s, 5.2 s |
@@ -193,7 +193,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 ### 5b. Clothes and outfits
 
-[RANCH.md](RANCH.md) §5. **Built, awaiting playtest:** five outfits in three tiers, twelve plain pieces, dyes for each pet, all from the ranch's sewing room (RANCH §15). Looks only. `Outfit` is what one wears, `ClothesCut` how it is sewn and dyed; whatever a pet turns into carries both (`Shape`). A whole Grand outfit gives its ability a theme (`GrandLook`), which keeps to §2b: a new ability gets it by itself if its shape is a `Dressed`.
+[RANCH.md](RANCH.md) §5: five outfits in three tiers, twelve plain pieces, dyes for each pet, all from the ranch's sewing room (RANCH §15). Looks only. `Outfit` is what one wears, `ClothesCut` how it is sewn and dyed; whatever a pet turns into carries both (`Shape`). A whole Grand outfit gives its ability a theme (`GrandLook`), which keeps to §2b: a new ability gets it by itself if its shape is a `Dressed`.
 
 ## 6. The ranch
 
@@ -210,7 +210,7 @@ Each step is a pull request that works alone and has a button on the playground'
    Short of §2b: sounds and particles are Minecraft's own; the room doesn't dim or fill out every beat; the Fork's four each wear the whole headset.
    As built: the Dragon bursts early when stopped dead, also against a plain wall. A Parry also stops further hits in the same window, but not burn ticks. A Black Hole or Sprout with nothing to do costs nothing.
 5. **Finding**, the older corner tasks. **Built** (0.2.4), being replaced by the quests of §4.
-6. **The ranch.** The one built in 0.2.4 gives way to [RANCH.md](RANCH.md), which has its own order (§11). The dummy, the book and the outfits are kept.
+6. **The ranch** is [RANCH.md](RANCH.md). It replaced the one of 0.2.4; the dummy, the book and the outfits were kept (its §10).
 7. **Items for it** (§2a), if james says yes to them.
 8. **The director** (§8a).
 

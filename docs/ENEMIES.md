@@ -535,7 +535,9 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | E1 | **Drift** | 0.7 × 0.9 | A tin penguin with a wind-up key | `body`, `flipper_left`, `flipper_right`, `feet`, `key` | `slide` 0.8 s: leans back, key turning → flat on its belly (loop). `lying` 1.5 s (loop): on its belly, feet kicking |
 | E2 | **Cold Start** | 0.9 × 1.7 | A tall crew machine with its arms round itself, shivering. The block of ice is drawn by code (`ColdStartRenderer`), 1.15 × 2.0 | `body`, `arm_left`, `arm_right`, `legs` | `jump` 1.0 s: shakes, crouches → in the air for 0.45 s, lands. `idle` is the frozen pose |
 
-**Batch R: The ranch's play things** ([RANCH.md](RANCH.md) §4). Wanted by step 2, which stands on stand-ins drawn by code (`ranch/play/client`). Toys somebody made with care in a barn: painted timber, brass and tin, warm red, cream, copper green and clay, nothing sleek. 16 pixels a block. All are entities or props of ours, so no model needs `hurt`, `death` or `spawn`. Names in `geo/entity` start with `ranch_`. In the order they are wanted.
+Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
+
+**Batch R: The ranch's play things** ([RANCH.md](RANCH.md) §4). **All in the game** (`ranch/play/client`). Toys somebody made with care in a barn: painted timber, brass and tin, warm red, cream, copper green and clay, nothing sleek. 16 pixels a block. All are entities or props of ours, so no model needs `hurt`, `death` or `spawn`. Names in `geo/entity` start with `ranch_`. In the order they are wanted.
 
 | # | Model | Size (blocks, wide × high × long) | What it is | Bones code uses | Animations | Used |
 |---|---|---|---|---|---|---|
@@ -549,7 +551,7 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | R8 | **Straw head** (`ranch_straw_head`) | 0.6 × 0.9 × 0.6 | A scarecrow from the waist up on a stick: a straw sack with button eyes, a hat, two mitten hands. Four hats: straw, bowler, cap, none | `body`, `head`, `arms`, `hat_1` to `hat_3` (code shows one) | `idle` 3.0 loop, `cheer` 1.0 loop: arms up, hops; `boo` 1.0 loop | Sparring stage 3, the back rows of the benches, ten of them |
 | R9 | **Bathing ring** (`ranch_bathing_ring`) | 1.1 × 0.4 × 1.1 | A rubber ring with a duck's head in front. Two paints: yellow, teal | `head` | `idle` 3.0 loop, rocking on water; `squeak` 0.3 | Swimming pool 1 to 3, one or two on the water. A pet sits in it |
 
-**Batch L: Ranch life** ([RANCH.md](RANCH.md) §9). Props the pets play and work with at home. Until they are here code uses blocks and items (`ranch/life/Prop`). The same toys' look as Batch R: painted timber, brass, warm red, cream, copper green and clay, 16 pixels a block, nothing sleek. All are props of ours: no `hurt`, `death` or `spawn`. A pet is 0.6 wide and 0.6 high without its gear, and its arms are two-pixel stubs, so what it holds floats in front of it or over its head. In the order they are wanted.
+**Batch L: Ranch life** ([RANCH.md](RANCH.md) §9). Props the pets play and work with at home. **All in the game** (`ranch/life/Prop`). The same toys' look as Batch R: painted timber, brass, warm red, cream, copper green and clay, 16 pixels a block, nothing sleek. All are props of ours: no `hurt`, `death` or `spawn`. A pet is 0.6 wide and 0.6 high without its gear, and its arms are two-pixel stubs, so what it holds floats in front of it or over its head. In the order they are wanted.
 
 | # | Model | Size (blocks, wide × high × long) | What it is | Bones code uses | Animations | Used |
 |---|---|---|---|---|---|---|
@@ -563,7 +565,7 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | L8 | **Little guitar** (`ranch_guitar`) | 0.3 × 0.2 × 0.8 | A cigar box with a neck and three strings | `guitar` | `idle` still, `strum` 0.4 loop | The singalong at the campfire |
 | L9 | **Patch for the barn roof** (`ranch_roof_patch`) | 2.0 × 0.3 × 2.0 | Three crossed boards with bent nails and one that says nothing | `board_1` to `board_3` | `idle` still, `nailed` 0.6: they land one after the other | After the vending machine came through |
 
-**Batch R3: the ranch's kitchen and garden** ([RANCH.md](RANCH.md) §3, §12a). Props, not enemies: origin on the floor in the middle, front −Z, no `hurt`, `death` or `spawn`. **Look:** the ranch house's own things, warm: spruce, clay brick, copper, cream enamel, never the crew's casing. Until they are here, blocks and vanilla items stand in (`ranch/food/client/GardenArt`, `RanchKitchen`), so nothing waits for them. In this order.
+**Batch R3: the ranch's kitchen and garden** ([RANCH.md](RANCH.md) §3, §12b). **All in the game** (`ranch/food/client`). Props, not enemies: origin on the floor in the middle, front −Z, no `hurt`, `death` or `spawn`. **Look:** the ranch house's own things, warm: spruce, clay brick, copper, cream enamel, never the crew's casing. In this order.
 
 | # | Model | Box (blocks) | Silhouette | Parts code shows or hides | Animations | Where |
 |---|---|---|---|---|---|---|
@@ -574,7 +576,6 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | R3-5 | **The fish** (`ranch_fish`) | 0.6 × 0.3 | A plump river fish, silver and clay, one eye far too big | `body`, `tail`, `fin_left`, `fin_right` | `swim` 1.0 s (loop), `flap` 0.4 s (loop, in the air) | Under the dock while the pond has any, and in the air when caught |
 | R3-6 | **The harvest basket** (`harvest_basket`) | 0.9 × 0.7 | A round basket of willow. What you have fills it | `wheat`, `carrots`, `apples`, `fish`, `flowers` | `idle`, `gain` 0.3 s (a hop) | By the kitchen door, each player's own pantry |
 
-Seventeen models of enemies. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
 **Batch R4: the sewing room at the ranch** ([RANCH.md](RANCH.md) §5). **All seven are in the game** (RANCH §15). R4-1 to R4-4 are furniture: no hurt, death or spawn, and all face the way they are looked at from. Warm wood, brass and undyed linen, 16 pixels a block.
 
 | # | Model | Box (blocks) | Silhouette | Parts that move | Animations and use |
@@ -591,8 +592,6 @@ Clothes that blocks can't show well. Each hangs on the pet's bone `body` as the 
 | R4-5 | **Ice Wings** (`clothes_ice_wings`) | 22 × 14 × 3 | Two wings of long ice feathers. Plain has three a side, fine five and a rim of snow, grand seven, clear and lit from inside | `wing_left`, `wing_right`, each with `tip` | `idle` 3.0 (loop, breathes), `fly` 0.8 (loop, small beats) |
 | R4-6 | **Leaf Cape** (`clothes_leaf_cape`) | 11 × 9 × 4 | Overlapping leaves in rows like scales, longer in the middle. Fine has blossoms along the hem, grand a collar of petals | `row_1` to `row_3` | `idle` 3.0 (loop), `fly` 1.0 (loop, the hem trails) |
 | R4-7 | **Quill Cap** (`clothes_quill_cap`) | 12 × 10 × 10 | A scholar's cap with one great curved quill. In blocks the quill is a stair, and it should be a curve | `quill`, `tassel` | `idle` 4.0 (loop, the quill nods, the tassel swings) |
-
-Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
 
 ## 9. Open
 
