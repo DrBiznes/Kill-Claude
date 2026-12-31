@@ -5,6 +5,8 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import java.util.HashMap;
@@ -37,7 +39,9 @@ final class ParryGuard implements Ability {
     private static final Map<UUID, ParryGuard> WINDOWS = new HashMap<>();
     private static final Set<UUID> CHARGED = new HashSet<>();
 
-    private int ticks;
+    private int ticks, lasts;
+    private Sheet has = Sheet.NONE;
+    private @Nullable ServerPlayer owner;
     private boolean caught;
     private @Nullable SubagentEntity pet;
     private @Nullable PropEntity shield;
@@ -93,16 +97,45 @@ final class ParryGuard implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
         this.pet = pet;
+        this.owner = owner;
+        this.has = has;
+        lasts = window(has);
         ticks = 0;
         caught = false;
         WINDOWS.put(owner.getUUID(), this);
-        shield = PropEntity.spawn(SubagentProps.SHIELD.get(), owner, front(owner).add(0, -0.45, 0), WINDOW + 2, Shape.lookOf(pet));
+        shield = PropEntity.spawn(SubagentProps.SHIELD.get(), owner, front(owner).add(0, -0.45 * has.times(Boost.SIZE), 0), lasts + 2, Shape.lookOf(pet));
+        shield.big(has.times(Boost.SIZE));
         pet.errand(front(owner));
         pet.play("parry");
         KitFx.sound(pet, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.5f);
         return true;
+    }
+
+    /** How long it stands: {@link Boost#LINGER} at half its percentage, or a parry would be no feat. */
+    static int window(Sheet has) {
+        return Math.round(WINDOW * (1 + has.percent(Boost.LINGER) / 200f));
+    }
+
+    /** The share of the wait a catch gives back. Even at the most there can be, some is left. */
+    static float back(Sheet has) {
+        return 0.75f * has.times(Boost.PUNCH);
+    }
+
+    /** How near a friend has to stand for a bigger pane to be before them too: 1.5 blocks for 15 percent. A plain one is its owner's alone. */
+    static double cover(Sheet has) {
+        return has.percent(Boost.SIZE) / 10.0;
+    }
+
+    /** The pane this player is behind: their own, or a friend's that is big enough. */
+    private static @Nullable ParryGuard before(ServerPlayer player) {
+        ParryGuard own = WINDOWS.get(player.getUUID());
+        if (own != null) return own;
+        for (ParryGuard guard : WINDOWS.values()) {
+            if (guard.owner != null && guard.owner.isAlive() && guard.owner.level() == player.level() && guard.owner.distanceTo(player) <= cover(guard.has)) return guard;
+        }
+        return null;
     }
 
     private static Vec3 front(ServerPlayer owner) {
@@ -111,9 +144,9 @@ final class ParryGuard implements Ability {
 
     /** Every hit while the window is open is stopped. The first is the catch. */
     private static boolean catches(ServerPlayer player, @Nullable LivingEntity by) {
-        ParryGuard guard = WINDOWS.get(player.getUUID());
-        if (guard == null || guard.pet == null || guard.pet.isRemoved()) return false;
-        if (!guard.caught) guard.catchIt(player, by);
+        ParryGuard guard = before(player);
+        if (guard == null || guard.owner == null || guard.pet == null || guard.pet.isRemoved()) return false;
+        if (!guard.caught) guard.catchIt(guard.owner, by);
         return true;
     }
 
@@ -122,7 +155,7 @@ final class ParryGuard implements Ability {
         ServerLevel level = owner.serverLevel();
         Subagents.Pet mine = Subagents.of(owner);
         if (mine != null && mine.wait > 0) {
-            mine.wait = Math.max(1, mine.wait - mine.waitOf * 3 / 4);
+            mine.wait = Math.max(1, mine.wait - Math.round(mine.waitOf * back(has)));
             if (pet != null) pet.showWait(mine.wait, mine.waitOf);
         }
         CHARGED.add(owner.getUUID());
@@ -140,8 +173,8 @@ final class ParryGuard implements Ability {
     public boolean tick(SubagentEntity pet, ServerPlayer owner) {
         pet.errand(front(owner));
         pet.face(owner.position().add(owner.getLookAngle().scale(8)));
-        if (shield != null) shield.setPos(front(owner).add(0, -0.45, 0));
-        if (++ticks < WINDOW) return true;
+        if (shield != null) shield.setPos(front(owner).add(0, -0.45 * has.times(Boost.SIZE), 0));
+        if (++ticks < lasts) return true;
         if (!caught) pet.play("parry_miss");
         WINDOWS.remove(owner.getUUID(), this);
         shield = null;
