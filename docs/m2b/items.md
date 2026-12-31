@@ -180,7 +180,7 @@ places (both boots, both knees) is counted once.
 | Head, back | 6 | 2 | 4 | Bug Report, Chain of Thought, Frost Byte, Heap Space |
 | Neck and collar | 3 | 1 | 1 | Failover Necklace |
 | Chest | 6 | 3 | 5 | Blast Radius, Grace Period, Heartbeat Pendant, High Confidence, Hot Reload |
-| Belly and belt | 8 | 7 | 5 | Frozen Weights, Overfitting, Regularization, Site Map, Swap Space |
+| Belly and belt | 8 | 7 | 5 | Frozen Weights, Overfitting, Regularization, Swap Space |
 | Back, upper | 4 | 1 | 4 | Broadcast Storm, Burn Rate, Cascading Failure, Checkpoint |
 | Back, lower | 6 | 6 | 4 | Fine-Tune, Return Call, Tail Call, Token Limit |
 | Right shoulder, top | 4 | 4 | 3 | Air Gap, Load Balancer, Package Manager |

@@ -32,6 +32,7 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 - You are a ghost until the branch's **boss fight** starts, or the branch is **cleared**. Not after each room: branches take about five minutes.
 - If you went down in the main area, you come back five seconds after the last fight there (**Claude's call**: there is no boss to wait for). Leaving a branch unfinished doesn't bring back those who went down in it.
 - In the finale nobody comes back until it is won.
+- One exception: the Sprout stands up one ghost for each branch, never in the finale ([SUBAGENTS](SUBAGENTS.md) §2).
 - Everyone dead: the run is over and its save is deleted.
 - Alone, the first death is forgiven (Second Draft), as before.
 

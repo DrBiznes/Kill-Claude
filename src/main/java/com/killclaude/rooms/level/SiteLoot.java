@@ -174,27 +174,57 @@ public final class SiteLoot implements SavePart {
         return own.computeIfAbsent(player.getUUID(), id -> stock(live.site, live.run.seed(), plan, live.run.layer(), id)).getOrDefault(offer.goods().pos(), offer);
     }
 
-    /** How many chests and shrines a Site Map shows at once: the nearest. */
-    private static final int FINDS = 6;
+    /** What a Search has found here, for the whole party and for the rest of the run: ids of chests and of shrines, each with its letter in front. */
+    private static final String FOUND = "found";
 
     /**
-     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and for whoever carries a
-     * Site Map the nearest chests they haven't opened and shrines nobody has used.
+     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and what a Search has found
+     * for the party ({@link #find}), until this player has opened that chest or somebody has used that shrine.
      */
-    public List<LocatorPayload.Entry> marks(ServerPlayer player, boolean finds) {
+    public List<LocatorPayload.Entry> marks(ServerPlayer player) {
         List<LocatorPayload.Entry> out = new ArrayList<>();
         // One mark for a shop, however many shelves it has.
         List<BlockPos> shops = new ArrayList<>();
         for (BlockPos shelf : offers.keySet()) if (shops.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) shops.add(shelf);
         for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
-        if (!finds) return out;
-        List<LocatorPayload.Entry> found = new ArrayList<>();
-        for (Site.ChestSpot chest : dealt.keySet()) if (!opened(chest, player)) found.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
-        for (Site.Shrine shrine : live.site.shrines) if (!live.facts().has(SHRINE, shrine.id())) found.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
-        Vec3 from = player.position();
-        found.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(e.x(), e.y(), e.z())));
-        out.addAll(found.subList(0, Math.min(FINDS, found.size())));
+        for (Site.ChestSpot chest : dealt.keySet()) {
+            if (live.facts().has(FOUND, "c" + chest.id()) && !opened(chest, player)) out.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
+        }
+        for (Site.Shrine shrine : live.site.shrines) {
+            if (live.facts().has(FOUND, "s" + shrine.id()) && !live.facts().has(SHRINE, shrine.id())) out.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
+        }
         return out;
+    }
+
+    /** Where there is still something for this player that no Search has found: its fact and its place. */
+    private List<Map.Entry<String, BlockPos>> hidden(ServerPlayer player) {
+        List<Map.Entry<String, BlockPos>> out = new ArrayList<>();
+        for (Site.ChestSpot chest : dealt.keySet()) if (!opened(chest, player) && !live.facts().has(FOUND, "c" + chest.id())) out.add(Map.entry("c" + chest.id(), chest.pos()));
+        for (Site.Shrine shrine : live.site.shrines) if (!live.facts().has(SHRINE, shrine.id()) && !live.facts().has(FOUND, "s" + shrine.id())) out.add(Map.entry("s" + shrine.id(), shrine.pos()));
+        return out;
+    }
+
+    /** How many chests this player hasn't opened and shrines nobody has used are not found yet. */
+    public int unfound(ServerPlayer player) {
+        return hidden(player).size();
+    }
+
+    /**
+     * A Search looks round for this player (docs/SUBAGENTS.md §2): the nearest {@code count} of what {@link #unfound} counts are on the
+     * party's bar and maps from now on.
+     *
+     * @return where each one it found is, the nearest first
+     */
+    public List<Vec3> find(ServerPlayer player, int count) {
+        List<Map.Entry<String, BlockPos>> hidden = hidden(player);
+        Vec3 from = player.position();
+        hidden.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(Vec3.atCenterOf(live.site.world(e.getValue())))));
+        List<Vec3> found = new ArrayList<>();
+        for (Map.Entry<String, BlockPos> one : hidden.subList(0, Math.min(count, hidden.size()))) {
+            live.facts().mark(FOUND, one.getKey());
+            found.add(Vec3.atCenterOf(live.site.world(one.getValue())));
+        }
+        return found;
     }
 
     private LocatorPayload.Entry mark(Locator.Kind kind, int flags, BlockPos local, String name) {

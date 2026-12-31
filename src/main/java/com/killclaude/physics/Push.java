@@ -62,6 +62,25 @@ public final class Push {
     }
 
     /**
+     * Draws every loose body in reach towards a point, gently: for one tick. Not platforms, hinged ones or what somebody holds.
+     *
+     * @param speed blocks per second at most
+     * @return how many are drawn
+     */
+    public static int draw(ServerLevel level, Vec3 centre, double radius, double speed, @Nullable ServerPlayer by) {
+        int moved = 0;
+        for (SableBridge.Body body : SableBridge.bodies(level)) {
+            Vec3 to = centre.subtract(body.position());
+            double far = to.length();
+            if (far > radius || body.pinned() || GrabController.isHeld(body.id()) || KinematicMover.isPlatform(level, body.id()) || walled(level, centre, body.position())) continue;
+            if (by != null) PhysicsDamage.credit(level, body.id(), by);
+            SableBridge.steer(level, body.id(), to.scale(Math.min(speed, far * 3) / Math.max(far, 1.0e-3)), 0.3, true, 0.1);
+            moved++;
+        }
+        return moved;
+    }
+
+    /**
      * Pushes every body in front of somebody the way they look: for a blade, which has no ray.
      *
      * @param reach   measured to the nearest side of the body

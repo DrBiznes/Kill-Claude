@@ -18,6 +18,16 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.4
+
+- **Subagents are equipment:** yours flies beside you and uses its ability on F.
+- **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Each looks and plays its own way. The Subagents you had become the nearest new kind.
+- The Site Map item is gone.
+- **Lost Subagents** turn up more often, show their kind, and can be borrowed for the run.
+- **Everybody has one:** your first run hands you a Fork.
+- **Outfits:** hunt scraps and crests, sew five world outfits at the tailor's bench. No super rare kinds.
+- **The ranch:** a training dummy, and ability pages in the rancher's book.
+
 ## 0.2.3
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.

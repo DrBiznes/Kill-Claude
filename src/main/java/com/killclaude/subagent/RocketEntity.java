@@ -4,10 +4,9 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.PlayerAlly;
 import com.killclaude.combat.weapon.KitFx;
-import com.killclaude.net.SpellFxPayload.School;
-import com.killclaude.net.SpellFxPayload.Shape;
 import com.killclaude.physics.SableBridge;
 import java.util.UUID;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -25,6 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -33,6 +33,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 /** The Rocket's rocket. It turns towards its enemy, or the next one if that is gone, and goes off on the first enemy or block. Never saved. */
 public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
     private static final ResourceLocation SOURCE = KcIds.id("subagent_rocket");
+    private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(0.90f, 0.08f, 0.10f), 1.5f);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID ownerId;
@@ -48,7 +49,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
         rocket.ownerId = owner.getUUID();
         rocket.target = target;
         rocket.setPos(from);
-        rocket.fly(way.scale(SubagentTuning.ROCKET_SPEED));
+        rocket.fly(way.scale(RocketBarrage.SPEED));
         owner.level().addFreshEntity(rocket);
     }
 
@@ -64,35 +65,40 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
         ServerPlayer owner = ownerId == null ? null : level.getServer().getPlayerList().getPlayer(ownerId);
-        if (owner == null || owner.level() != level || tickCount > SubagentTuning.ROCKET_LIFE) {
+        if (owner == null || owner.level() != level || tickCount > RocketBarrage.LIFE) {
             discard();
             return;
         }
         if (target == null || !target.isAlive() || !Targets.open(owner, target)) {
-            target = Targets.near(owner, position(), SubagentTuning.ROCKET_RANGE / 2).stream().findFirst().orElse(null);
+            target = Targets.near(owner, position(), RocketBarrage.RANGE / 2).stream().findFirst().orElse(null);
         }
         Vec3 way = getDeltaMovement().normalize();
-        if (target != null) way = way.add(target.getBoundingBox().getCenter().subtract(position()).normalize().subtract(way).scale(SubagentTuning.ROCKET_TURN)).normalize();
-        fly(way.scale(SubagentTuning.ROCKET_SPEED));
+        if (target != null) way = way.add(target.getBoundingBox().getCenter().subtract(position()).normalize().subtract(way).scale(Math.min(RocketBarrage.TURN_MOST, RocketBarrage.TURN + tickCount * RocketBarrage.TURN_MORE))).normalize();
+        fly(way.scale(RocketBarrage.SPEED));
         Vec3 from = position(), to = from.add(getDeltaMovement());
         BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (wall.getType() != HitResult.Type.MISS) to = SableBridge.toWorld(level, wall.getLocation());
         LivingEntity struck = Targets.near(owner, to, 0.35).stream().findFirst().orElse(null);
         setPos(to);
-        level.sendParticles(ParticleTypes.SMOKE, from.x, from.y + 0.1, from.z, 1, 0.02, 0.02, 0.02, 0);
+        // The trail winds round the way it flies.
+        Vec3 across = way.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(way).normalize();
+        Vec3 wound = from.add(across.scale(Math.cos(tickCount * 1.3) * 0.25)).add(up.scale(Math.sin(tickCount * 1.3) * 0.25));
+        level.sendParticles(ParticleTypes.SMOKE, wound.x, wound.y + 0.1, wound.z, 1, 0, 0, 0, 0);
         if (struck != null || wall.getType() != HitResult.Type.MISS) goOff(level, owner, struck);
     }
 
     private void goOff(ServerLevel level, ServerPlayer owner, @Nullable LivingEntity struck) {
         Vec3 at = position();
         discard();
-        Targets.fx(level, Shape.BLAST, School.FIRE, at, Vec3.ZERO, SubagentTuning.ROCKET_BLAST, 0);
-        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.5f);
-        for (LivingEntity enemy : Targets.near(owner, at, SubagentTuning.ROCKET_BLAST)) {
+        // Red, small and our own: an orange blast is what an enemy warns with.
+        KitFx.particles(level, RED, at, 14, 0.35, 0);
+        KitFx.particles(level, ParticleTypes.POOF, at, 4, 0.2, 0.05);
+        KitFx.sound(level, at, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 1.2f + random.nextFloat() * 0.4f);
+        for (LivingEntity enemy : Targets.near(owner, at, RocketBarrage.BLAST)) {
             boolean direct = enemy == struck;
-            Vec3 push = enemy.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.3).add(0, 0.12, 0);
+            Vec3 push = enemy.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.1).add(0, 0.04, 0);
             Targets.hit(this, owner, enemy, SOURCE, direct ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA,
-                    direct ? SubagentTuning.ROCKET_DAMAGE : SubagentTuning.ROCKET_SPLASH, direct ? 1 : 0.3, push);
+                    direct ? RocketBarrage.DAMAGE : RocketBarrage.SPLASH, direct ? RocketBarrage.PROC : RocketBarrage.SPLASH_PROC, push);
         }
     }
 

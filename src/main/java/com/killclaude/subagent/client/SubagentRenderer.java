@@ -2,6 +2,7 @@ package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.client.SpeechBubble;
+import com.killclaude.subagent.ForkEntity;
 import com.killclaude.subagent.LostEntity;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentKind;
@@ -82,11 +83,13 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
             boolean isReRender, float partialTick, int light, int overlay, int colour) {
         super.preRender(pose, pet, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
         // The model is shared, so every bone is set for every pet.
-        String own = pet.wrapped() ? "none" : GEAR + pet.kind().id();
+        String own = GEAR + pet.kind().id();
         model.getBone("body").ifPresent(body -> {
             dress(body, own, pet.mode() == SubagentEntity.Mode.DOWN);
-            // Nobody wears two, and a Wizard has one already.
-            if (pet.kind() == SubagentKind.WIZARD && pet.hat() != null) model.getBone(own).ifPresent(hat -> hat.setHidden(true));
+            // The four of a Fork keep the headset and not the satchel with the small ones in it.
+            if (pet instanceof ForkEntity) model.getBone(GEAR + "fork_2").ifPresent(satchel -> satchel.setHidden(true));
+            // Nobody wears two, and the Storm has one already.
+            if (pet.kind() == SubagentKind.STORM && pet.hat() != null) model.getBone(own).ifPresent(hat -> hat.setHidden(true));
         });
     }
 

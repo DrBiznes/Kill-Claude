@@ -93,7 +93,7 @@ final class RanchPet extends SubagentEntity {
         look(now.isA(), now.look());
         wear(now.outfit());
         setCustomName((now.name().isEmpty() ? Component.translatable("killclaude.ranch.name", now.isA().title(), now.look().title())
-                : Component.translatable("killclaude.ranch.named", now.name(), now.isA().title(), now.look().title())).withStyle(now.isA().rare() ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+                : Component.translatable("killclaude.ranch.named", now.name(), now.isA().title(), now.look().title())).withStyle(now.found() == SubagentSkin.STARRY ? ChatFormatting.GOLD : ChatFormatting.WHITE));
     }
 
     /** Somebody is nice to it. Only its owner's game has it, so nothing is sent. */
@@ -114,6 +114,11 @@ final class RanchPet extends SubagentEntity {
     /** Its trick, if it knows one. Only its owner's game has it, so nothing is sent. */
     void showOff() {
         if (one.trick() != null && !one.wrapped()) play(one.trick());
+    }
+
+    /** What its kind does, acted out on the spot. */
+    void perform() {
+        if (!one.wrapped()) play(one.kind());
     }
 
     @Override

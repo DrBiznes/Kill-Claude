@@ -22,6 +22,8 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 | **The sand turtle,** The Playhouse's Hecklers, The Clock Tower's third floor, Load Test's plates, pushing crates | Each world's README | Robots |
 | **Fonts:** display, small and Claude's voice | [HUD_AND_UI.md](HUD_AND_UI.md) §1a | Seen in a client. No person has read a screen in them |
 
+**0.2.4 is Subagents 2.0** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
+
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
 [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3a. The director himself is in [AI_DIRECTOR.md](AI_DIRECTOR.md), how he is built in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
