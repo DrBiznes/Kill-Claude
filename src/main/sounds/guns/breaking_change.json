@@ -6,7 +6,46 @@
         "name": "irons_artifice:item.blunderbuss.shoot",
         "type": "event",
         "volume": 1,
-        "pitch": 1
+        "pitch": 0.95
+      }
+    ]
+  },
+  "gun.breaking_change.crack": {
+    "subtitle": "killclaude.subtitle.gun.breaking_change.crack",
+    "sounds": [
+      {
+        "name": "minecraft:item.totem.use",
+        "type": "event",
+        "volume": 0.25,
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "volume": 1.3,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "gun.breaking_change.snap": {
+    "subtitle": "killclaude.subtitle.gun.breaking_change.snap",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.blunderbuss.reload.break_action_close",
+        "type": "event",
+        "volume": 1.2,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "gun.breaking_change.fracture": {
+    "subtitle": "killclaude.subtitle.gun.breaking_change.fracture",
+    "sounds": [
+      {
+        "name": "minecraft:block.decorated_pot.shatter",
+        "type": "event",
+        "volume": 1.2,
+        "pitch": 0.7
       }
     ]
   }

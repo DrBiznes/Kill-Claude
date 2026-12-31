@@ -1,9 +1,13 @@
 {
   "item.killclaude.garbage_collector": "Garbage Collector",
   "killclaude.gun.garbage_collector": "Garbage Collector",
-  "killclaude.gun.garbage_collector.desc": "Hits open a gravity well that pulls enemies together.",
+  "killclaude.gun.garbage_collector.desc": "Spits cubes that suck enemies in. Every 3rd is a giant bale for 150%. Reloading pulls enemies too.",
   "killclaude.gun.garbage_collector.lore": "Gathers what's no longer needed.",
   "item.killclaude.garbage_collector_modifier": "Compactor",
-  "killclaude.modifier.garbage_collector": "Shoots what it has gathered",
-  "killclaude.subtitle.gun.garbage_collector.shoot": "Vacuum thumps"
+  "killclaude.modifier.garbage_collector": "Its cube pulls everybody near into the press. Every shot number %s is a bale: %s%% damage and a wider pull. While it reloads it gathers what stands before you",
+  "killclaude.subtitle.gun.garbage_collector.shoot": "Bin spits out a cube",
+  "killclaude.subtitle.gun.garbage_collector.inhale": "Vacuum breathes in",
+  "killclaude.subtitle.gun.garbage_collector.press": "Rubbish is pressed",
+  "killclaude.subtitle.gun.garbage_collector.crunch": "Cube crunches",
+  "killclaude.subtitle.gun.garbage_collector.full": "Bin is full"
 }

@@ -16,11 +16,16 @@ public final class FullStopTuning {
     /** Ticks between two shots. */
     public static final int FIRE_DELAY = 20;
 
-    /** Full Stop: damage and fire rate over the plain Arquebus, how many hits in a row end in the big one, its multiplier, and its shockwave. */
+    /** Full Stop: damage and fire rate over a plain shot, how many hits in a row end in the big one, its multiplier, and its shockwave. */
     public static final int PUNCTUATION_ROW = 4;
     public static final double PUNCTUATION_DAMAGE = 1.4;
     public static final double PUNCTUATION_FIRE_RATE = 1.4;
     public static final double PUNCTUATION_LAST = 3.0;
     public static final double PUNCTUATION_WAVE = 12;
     public static final double PUNCTUATION_RADIUS = 3.5;
+
+    /** The period: blocks a tick on its way, how long it may fly, how long it hangs over somebody before it is down, how far over the head, and how long one sees it after that. */
+    public static final double PERIOD_SPEED = 6;
+    public static final int PERIOD_LIFE = 20, SLAM_TICKS = 5, SLAM_SHOWN = 16;
+    public static final double SLAM_HEIGHT = 3.2;
 }
