@@ -3,6 +3,8 @@ package com.killclaude.subagent;
 import com.killclaude.KcIds;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Boosts;
+import com.killclaude.ranch.Sheet;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
@@ -169,6 +171,12 @@ public final class Subagents {
      * @return whether the key was this one's, also when it only shook its head. False leaves F to Minecraft.
      */
     public static boolean use(ServerPlayer player) {
+        // The player's own ranch, also with a pet somebody lends them.
+        return use(player, Ranch.at(player) ? Boosts.atRanch(player) : Boosts.of(player));
+    }
+
+    /** With these boosts, whatever the player has of their own. Public for tests. */
+    public static boolean use(ServerPlayer player, Sheet has) {
         Pet pet = of(player);
         SubagentEntity body = body(player);
         if (pet == null || body == null) return false;
@@ -180,7 +188,7 @@ public final class Subagents {
             tell(player, Component.translatable("killclaude.subagent.waits", pet.title(), (pet.wait + 19) / 20));
             return true;
         }
-        int wait = body.use(player);
+        int wait = body.use(player, has);
         if (wait == 0) {
             body.no();
             tell(player, Component.translatable("killclaude.subagent.nothing", pet.title()));
@@ -192,6 +200,11 @@ public final class Subagents {
         Run run = RunManager.current();
         if (run != null && run.counts() && run.has(player) && !pet.borrowed) Herd.called(player.getUUID(), pet.kind);
         return true;
+    }
+
+    /** How many things a Search finds with these boosts. */
+    public static int finds(Sheet has) {
+        return SearchPing.finds(has);
     }
 
     /** For tests and the playground: no more waiting. */

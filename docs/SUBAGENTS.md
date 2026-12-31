@@ -5,7 +5,7 @@ The pets of the ranch: small helpers you find in runs, keep, and take along one 
 **This page is the plan for 2.0.** Its ten kinds, finding and the ranch are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. Its first step is built, the rest is planned. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. The play things are built, food and clothes are planned. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 
@@ -41,6 +41,7 @@ Ten kinds (**Decided**, james, 2026-12-30), each one ability, after the equipmen
 - **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it.
 - **Two of the same kind in a party** each have their own wait.
 - **The size of it:** a use should be worth about what a good grenade is, so that the key is a moment and not the build. Fights are not made harder because everybody has one.
+- **What the ranch makes of them** (§2d): the numbers above are with an empty ranch.
 - **What the old nine become** (profiles keep them): Scout is Fork, Torch is Dragon, Wizard is Storm, Medic is Sprout; Fetch, Carry and Distract are each Black Hole, and a second one is another kind in the same skin. Rocket and Search stay.
 
 ### 2b. Look, animation, effect and gear (**Claude's call**, built, awaiting playtest)
@@ -82,6 +83,28 @@ Ten kinds (**Decided**, james, 2026-12-30), each one ability, after the equipmen
 The dish of Search is gear, so the pet has it all along. Synced with the shape (`subagent/Shape`), for the eye only.
 
 **Both views** (CAMERA §3): seen through your own eyes, the Dragon shows from behind for as long as it lasts, and the Parry's pane stays thin enough to see the hit coming.
+
+### 2d. What the ranch makes better (built, awaiting playtest)
+
+[RANCH](RANCH.md) §4 says what a player gets. What it does to each ability, in code and with a test each (`SubagentBoostGameTests`). **Claude's call.** In brackets: nothing built, every play thing at level 3, and the most there can ever be.
+
+| Kind | Punch | Size | Linger |
+|---|---|---|---|
+| **Fork** | Damage of a shot | Who they notice: 24, 27.6, 31.2 blocks | 8 s, 9.2 s, 10.4 s, with shots to fill it. Whole use with Punch: 80, 99, 131 |
+| **Rocket** | Hit 8, 8.8, 10. Splash 3, 3.3, 3.75 | Blast radius 2, 2.3, 2.6 | Fuel for 4 s, 4.6 s, 5.2 s |
+| **Storm** | 60, 66, 75, and 15, 16.5, 18.75 beside it | 3, 3.45, 3.9 blocks | Stun 2 s, 2.3 s, 2.6 s. A boss is still not stunned |
+| **Dragon** | Roll 15, 16.5, 18.75. Burst 35, 38.5, 43.75 | The burst: 4, 4.6, 5.2 blocks. The ball is no wider, so it fits where you do | 4 s, 4.6 s, 5.2 s |
+| **Black Hole** | Spit 30, 33, 37.5 | It pulls from 8, 9.2, 10.4 blocks. The spit still reaches 5 | 4 s, 4.6 s, 5.2 s |
+| **Delivery** | Landing 50, 55, 62.5 | It hits within 1.6, 1.84, 2.08 blocks. The machine is as big as ever | Stays 12 s, 13.8 s, 15.6 s |
+| **Sawblade** | 30, 33, 37.5 each way | A bigger saw: cuts 0.7, 0.8, 0.9 to each side | Flies 16, 18.4, 20.8 blocks out |
+| **Parry** | Gives back 75%, 83%, 94% of the wait. Never all of it | A bigger pane, with room for a friend within 1.5 and 3 blocks: their hits are caught too | 15, 16, 17 ticks |
+| **Sprout** | Heals 1, 1.1, 1.25 a second | 6, 6.9, 7.8 blocks | 8 s, 9.2 s, 10.4 s |
+| **Search** | | Three finds, then four from 15% on, never five | |
+
+- **The wait** is shortened once, when F is pressed, so the face beside the hotbar, the pet itself and what a Parry gives back all count from the same number.
+- **The boosts are the owner's,** worked out by the server when F is pressed. With a pet a friend lent you, your own ranch counts.
+- **A bigger Black Hole is no worse beside a gap:** whoever only the bigger one reaches stops at an edge.
+- **Parry at half the percentage** means whole ticks: railway level 1 gives it nothing, levels 2 and 3 one tick.
 
 ### 2a. What the run can add (**Proposed**)
 

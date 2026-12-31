@@ -1,6 +1,8 @@
 package com.killclaude.subagent;
 
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +21,8 @@ final class SawbladeThrow implements Ability {
     static final double WIDE = 0.7;
 
     private int ticks;
+    private double range;
+    private Sheet has = Sheet.NONE;
     private @Nullable SawbladeEntity saw;
     private @Nullable SubagentEntity body;
 
@@ -28,8 +32,10 @@ final class SawbladeThrow implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
-        if (Targets.near(owner, owner.position(), RANGE + 4).isEmpty()) return false;
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
+        this.has = has;
+        range = RANGE * has.times(Boost.LINGER);
+        if (Targets.near(owner, owner.position(), range + 4).isEmpty()) return false;
         body = pet;
         ticks = 0;
         saw = null;
@@ -51,8 +57,8 @@ final class SawbladeThrow implements Ability {
         if (ticks < WINDUP) return true;
         if (ticks == WINDUP) {
             Vec3 from = owner.getEyePosition().add(0, -0.25, 0);
-            Vec3 way = Targets.lookEnd(owner, RANGE).subtract(from);
-            saw = SawbladeEntity.launch(owner, from, way.lengthSqr() < 0.25 ? owner.getLookAngle() : way.normalize(), Shape.lookOf(pet));
+            Vec3 way = Targets.lookEnd(owner, range).subtract(from);
+            saw = SawbladeEntity.launch(owner, from, way.lengthSqr() < 0.25 ? owner.getLookAngle() : way.normalize(), Shape.lookOf(pet), has);
             pet.setInvisible(true);
             KitFx.sound(pet, SoundEvents.TRIDENT_THROW.value(), 0.9f, 1.4f);
             return true;

@@ -1,6 +1,7 @@
 package com.killclaude.subagent;
 
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Sheet;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -29,6 +30,7 @@ final class RocketBarrage implements Ability {
     private final List<LivingEntity> targets = new ArrayList<>();
     private int ticks, sent;
     private Vec3 hold = Vec3.ZERO;
+    private Sheet has = Sheet.NONE;
 
     @Override
     public int waitTicks() {
@@ -36,9 +38,10 @@ final class RocketBarrage implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
         LivingEntity first = Targets.aimedOrNear(owner, RANGE);
         if (first == null) return false;
+        this.has = has;
         targets.clear();
         targets.add(first);
         Targets.near(owner, first.position(), RANGE).stream().filter(e -> e != first)
@@ -105,7 +108,7 @@ final class RocketBarrage implements Ability {
         // Up and out first, so that they clear the grass and whoever stands between, and fan out.
         Vec3 first = way.add(side).add(0, 0.4 + 0.1 * (sent % 3), 0).normalize();
         Vec3 muzzle = pet.muzzle(first);
-        RocketEntity.launch(owner, target, muzzle, first, Shape.lookOf(pet));
+        RocketEntity.launch(owner, target, muzzle, first, Shape.lookOf(pet), has);
         KitFx.particles(owner.serverLevel(), ParticleTypes.SMOKE, muzzle, 4, 0.1, 0.03);
         KitFx.sound(pet, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8f, 0.9f + sent * 0.05f);
     }

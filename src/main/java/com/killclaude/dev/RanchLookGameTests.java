@@ -72,7 +72,7 @@ public final class RanchLookGameTests {
             for (Vec3 toy : List.of(HubRanch.SEESAW.add(HubRanch.SEESAW_HALF, 0, 1), HubRanch.SEESAW.add(-HubRanch.SEESAW_HALF, 0, 1), HubRanch.BALL, HubRanch.BARREL.add(0, 0, HubRanch.BARREL_HALF),
                     HubRanch.BARREL.add(0, 0, -HubRanch.BARREL_HALF), spot.before(1))) check(helper, !box.contains(toy.add(0, 0.5, 0)), "a toy or the front of " + spot.id() + " is on it: " + toy);
         }
-        check(helper, RanchSites.taken(one -> 1).size() == stands.size() + 4 && RanchSites.taken(one -> 3).size() == stands.size() + 4, "what is built takes no room");
+        check(helper, RanchSites.taken(one -> 1).size() == stands.size() + 4 && RanchSites.taken(one -> 3).size() == stands.size() + 5, "what is built takes no room");
         helper.succeed();
     }
 

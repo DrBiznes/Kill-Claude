@@ -2,7 +2,7 @@
 
 The place between runs where the Subagents live. You grow food, cook, sew, and build things for them to play on. The pets as equipment in a run, their skins and their quests are in [SUBAGENTS.md](SUBAGENTS.md).
 
-**Status: step 1 of §11 is built** (materials, what is built, the boost sheet, the book) and no person has seen it. **The rest is planned:** nothing can be built yet, nothing grows, and no boost does anything. What step 1 decided: §12.
+**Status: steps 1 and 2 of §11 are built** (§12: materials, the boost sheet, the book. §13: the four play things and their boosts) and no person has seen them. **The rest is planned:** nothing grows, and nothing is cooked or sewn yet.
 
 **Decided** (james, 2026-12-31): the whole design of §1 to §5 and that every player needs a say in how it works in a party. **Claude's call** until played: every name, number, recipe and rule not marked Decided, and the multiplayer rules of §7.
 
@@ -88,7 +88,7 @@ Four stats, one for each play thing. A level adds to the stat and visibly grows 
 | Black Hole | the spit | pull radius | how long it pulls |
 | Delivery | landing damage | the landing's radius | how long the machine stays |
 | Sprout | healing | bloom radius | how long it blooms |
-| Parry | more of the wait given back | a bigger pane | the window, at half the percentage |
+| Parry | more of the wait given back | a bigger pane, which also covers friends close by | the window, at half the percentage |
 | Search | | one more find at level 3 | |
 
 The ball, seesaw and barrel stay as free toys without a stat.
@@ -161,7 +161,7 @@ The ball, seesaw and barrel stay as free toys without a stat.
 | Seesaw, ball, barrel | -1.5, -4.5, 1.5 | -17.5, -4.5, 4.5 to 12.5 | |
 | Way to the house | 14 | from the main path to the north-east gap | |
 
-A play thing may be 16 blocks high.
+A play thing may be 16 blocks high. Pets count as at the ranch up to 24 blocks over it, and so do players.
 
 **One menu, the rancher's book,** with pages: **Pets** (ability, skin, clothes, name, take along), **Ranch** (build and upgrade, with what each gives), **Wanted** (the quests) and **Skins** (the album). The kitchen and sewing room open their own screen. **No boards on the meadow** and hardly any signs.
 
@@ -206,7 +206,7 @@ Done with step 1.
 Each step is a pull request that works alone and has a playground button (board RANCH).
 
 1. **The ground rules:** materials paid in runs, the profile parts, the book's Ranch page. Errands and the old boards go. **Built, awaiting playtest** (§12).
-2. **Play things:** build and upgrade, the four boosts, in the run and at the dummy.
+2. **Play things:** build and upgrade, the four boosts, in the run and at the dummy. **Built, awaiting playtest** (§13).
 3. **Garden and kitchen:** growing, cooking, meals and treats.
 4. **Sewing room:** tiers, dyes, plain clothes, the Grand set's look.
 5. **Multiplayer:** §7, with two real games.
@@ -224,10 +224,10 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 - **What is built** (`Building`, `Built`) lies in one profile part with the timber, so a purchase is one change. Only the next level is sold, so a click that comes twice buys once. "Layer bosses ever beaten" counts the same boss each time.
 - **The boost sheet** (`Boosts`, `Sheet`) is worked out once for each player and run, and saved with the run. The caps of §6 are enforced in `Sheet`, whatever adds to it.
 - **The pantry** (`food/Pantry`) and its five ingredients exist. Nothing fills it.
-- **The book** has the pages Pets, Ranch, Wanted and Skins. On Pets, each pet has Ability, Clothes and Skin. Clothes shows only what you own. The Ranch page shows everything of §4 and §5 as *Soon*.
+- **The book** has the pages Pets, Ranch, Wanted and Skins. On Pets, each pet has Ability, Clothes and Skin. Clothes shows only what you own. The Ranch page shows as *Soon* what no step has put on sale yet.
 - **The tailor's page** has no tab. The bench upstairs in the house opens it, until step 4.
 - **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
-- **The first visit** has two steps, book and take. The name tag and the dummy left it. The others come with their systems.
+- **The first visit** began with two steps, book and take. The name tag and the dummy left it. Step 2 added build. The others come with their systems.
 - **Holograms** (`ranch/client/Holo`): a panel and an outline. Over a pet you look at: name, kind and skin, and what it wears.
 
 **What stands on the ranch** (`RanchLook`) are real blocks at the host's levels. The hub is built with the empty meadow and both rooms at level 1. What is more than that, a painter puts on its spot.
