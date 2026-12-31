@@ -115,7 +115,7 @@ public final class LifeGameTests {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int y = feet - 6; y <= feet + 24; y++) for (int z = NORTH; z <= SOUTH; z++) for (int x = WEST; x <= EAST; x++) {
             BlockState want = land.volume.at(x, y, z);
-            if (want == null || want.isAir()) continue;
+            if (want == null) continue;
             level.setBlock(at.set(land.origin.getX() + x, land.origin.getY() + y, land.origin.getZ() + z), want, Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
         }
         return level;
@@ -291,9 +291,12 @@ public final class LifeGameTests {
     /** One really walks it, up the stairs of the house too, without a puff. */
     @GameTest(template = "empty", timeoutTicks = 4000, batch = "ranch_life_4")
     public static void lifeWalksThere(GameTestHelper helper) {
+        // On a ranch nobody else has built on since.
+        laid = false;
         ServerLevel level = ranch(helper);
         ServerPlayer a = player(level, 1);
         Meadow meadow = meadow(level, 3);
+        meadow.quiet = true;
         meadow.tick(List.of(a));
         HomePet pet = meadow.pets().iterator().next();
         pet.moveTo(meadow.world(HubRanch.MIDDLE));

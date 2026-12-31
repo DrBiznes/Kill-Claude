@@ -536,7 +536,11 @@ public final class Meadow {
         restsUntil.clear();
     }
 
+    /** For tests: nothing begins by itself and nobody strolls off, so the pet a test is busy with stays its own. */
+    public boolean quiet;
+
     private void invent() {
+        if (quiet) return;
         boolean all = ticks < everythingUntil;
         if (!all && ticks < ideaAt) return;
         List<HomePet> free = idle(pet -> true);
@@ -611,7 +615,7 @@ public final class Meadow {
             if (free(pet.position())) pet.go(spot(pet.position()), HomePet.WALK);
             else pet.pop(spot(null));
         }
-        if (pet.going()) return;
+        if (pet.going() || quiet) return;
         if (--pet.rest > 0) {
             if (pet.rest % 2 == 0) for (ServerPlayer player : level.players()) if (pet.distanceToSqr(player) < 25 && !player.isSpectator()) {
                 pet.turn(player.position(), 24);

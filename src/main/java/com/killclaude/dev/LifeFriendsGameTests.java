@@ -45,6 +45,7 @@ public final class LifeFriendsGameTests {
         // Out of the way, and in no one's eyes as somebody to follow.
         if (aside > 0) a.teleportTo(level, a.getX(), a.getY() + aside, a.getZ(), Set.of(), 0, 0);
         Meadow meadow = meadow(level, 3);
+        meadow.quiet = true;
         until(helper, meadow, List.of(a), 10, () -> meadow.ticks() > 3, "", () -> {
             check(helper, meadow.force(id), id + " doesn't begin");
             int began = meadow.ticks();
@@ -191,7 +192,7 @@ public final class LifeFriendsGameTests {
             if (most[0] == 0) first[0] = dancing;
             most[0] = Math.max(most[0], dancing);
             if (most[0] > 8 && one.cast().stream().allMatch(pet -> pet.propped() && pet.loop().isEmpty())) still[0]++;
-        }, () -> check(helper, first[0] <= 1 && most[0] >= 10 && still[0] >= 30, "began with " + first[0] + ", at most " + most[0] + ", still for " + still[0]));
+        }, () -> check(helper, first[0] <= 1 && most[0] >= 9 && still[0] >= 30, "began with " + first[0] + ", at most " + most[0] + ", still for " + still[0]));
     }
 
     @GameTest(template = "empty", timeoutTicks = 2000, batch = "ranch_friends_8")

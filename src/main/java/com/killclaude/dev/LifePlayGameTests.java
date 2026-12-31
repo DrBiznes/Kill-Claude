@@ -57,6 +57,7 @@ public final class LifePlayGameTests {
         Vec3 aside = meadow.world(HubRanch.MIDDLE.add(-3, 0, 5));
         for (ServerPlayer one : List.of(a, b)) one.teleportTo(level, aside.x, aside.y, aside.z, Set.of(), 0, 0);
         until(helper, meadow, List.of(a, b), 60, () -> meadow.ticks() > 40, "", () -> {
+            meadow.quiet = true;
             meadow.stopAll();
             List<int[]> left = new ArrayList<>();
             for (int i = 0; i < MINE.size(); i++) for (int k = 0; k < WHEN.length; k++) left.add(new int[] {i, WHEN[k], k});
@@ -103,7 +104,6 @@ public final class LifePlayGameTests {
                 default -> meadow.stopAll();
             }
             int later = meadow.ticks() + 30;
-            Vec3 grass = meadow.world(HubRanch.MIDDLE);
             // Whoever has found something new to do by then may fall out of that.
             Set<HomePet> others = new HashSet<>();
             until(helper, meadow, here, 40, () -> {
@@ -115,8 +115,8 @@ public final class LifePlayGameTests {
                 // Only those that were in it: the others stroll where they like, up a step or onto a wall.
                 for (HomePet pet : cast) if (!pet.isRemoved() && pet.seen() != HomePet.Seen.NAP && !pet.nap() && !others.contains(pet)) {
                     check(helper, pet.loop().isEmpty() && !pet.propped() && !pet.isPassenger(), at + "one is still at it");
-                    // Whoever the game had off the ground is back on it. The others walk on their own feet, up a step if they like.
-                    if (up.contains(pet)) check(helper, !pet.leaping() && pet.getY() < grass.y + 0.8 && pet.getY() > grass.y - 0.2, at + "one is at " + meadow.local(pet.position()).subtract(HubRanch.MIDDLE));
+                    // Whoever the game had off the ground is down again, on the grass or on whatever it has strolled onto since.
+                    if (up.contains(pet)) check(helper, !pet.leaping() && (pet.getY() < meadow.world(HubRanch.MIDDLE).y + 0.8 || !meadow.level.noCollision(pet, pet.getBoundingBox().move(0, -0.6, 0))), at + "one hangs at " + meadow.local(pet.position()).subtract(HubRanch.MIDDLE));
                 }
                 check(helper, props(meadow) == props, at + (props(meadow) - props) + " things are left");
                 // The ball and the swing have their own bodies; what a game makes is the crates.
