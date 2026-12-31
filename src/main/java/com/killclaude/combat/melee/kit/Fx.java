@@ -243,4 +243,28 @@ public final class Fx {
     public static void hover(ServerLevel level, Palette c, String art, Vec3 at, double half, int ticks, int owner) {
         send(level, Shape.HOVER, c, owner, at, Vec3.ZERO, half, ticks, 0, art);
     }
+
+    // --- living wood --------------------------------------------------------------------------------
+
+    /**
+     * A great tree of blocks ({@code kit/client/TreeFx}), {@code height} blocks tall with boughs out to {@code spread}. It grows by
+     * {@code age} and goes as {@code age} nears {@code total}. Send it again every few ticks for as long as it stands, so that it is
+     * gone as soon as it is no longer sent.
+     */
+    public static void tree(ServerLevel level, Palette c, Vec3 foot, double height, double spread, int age, int total, int ticks) {
+        send(level, Shape.TREE, c, -1, foot, new Vec3(spread, 0, 0), height, ticks, age | total << 12, "");
+    }
+
+    /**
+     * A root that crawls along the floor from {@code from} to {@code to} in {@code grow} ticks and breaks out there as sharpened wood,
+     * {@code tall} blocks high.
+     */
+    public static void root(ServerLevel level, Palette c, Vec3 from, Vec3 to, double tall, int grow, int ticks) {
+        send(level, Shape.ROOT, c, -1, from, to, tall, ticks, grow, "");
+    }
+
+    /** {@code count} leaves that drift down from {@code height} over a circle. It goes by the world's clock: send it again to go on. */
+    public static void leaves(ServerLevel level, Palette c, Vec3 middle, double radius, double height, int count, int ticks) {
+        send(level, Shape.LEAVES, c, -1, middle, new Vec3(0, height, 0), radius, ticks, count, "");
+    }
 }

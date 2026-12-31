@@ -1,0 +1,7 @@
+{
+  "item.killclaude.main_branch": "Main Branch",
+  "item.killclaude.main_branch.desc": "A living staff. LMB: 2 sweeps for 30, then a round one for 48. Roots follow.",
+  "item.killclaude.main_branch.more": "Each blow's roots also break out under whoever stands within 2 blocks of the one struck.",
+  "item.killclaude.main_branch.big": "RMB grows a giant tree: roots spike all within 22 blocks, 3 times for 25, then its crown falls for 70. Every 20 s.",
+  "killclaude.achievement.main_branch": "Trunk Based"
+}
