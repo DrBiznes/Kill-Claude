@@ -32,9 +32,9 @@ public enum SubagentKind {
         return Component.translatable("killclaude.subagent." + id());
     }
 
-    /** One in ten that are found is one of these, until finding is redone (docs/SUBAGENTS.md §7, step 5). */
-    public boolean rare() {
-        return this == FORK || this == ROCKET || this == STORM || this == DRAGON || this == SPROUT;
+    /** How long F waits after a use, in seconds. */
+    public int waitSeconds() {
+        return ability().waitTicks() / 20;
     }
 
     /** Null for a kind of another build. */

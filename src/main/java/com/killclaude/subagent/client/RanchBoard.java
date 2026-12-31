@@ -104,7 +104,7 @@ final class RanchBoard {
         float faceHigh = high * 0.82f, faceWide = faceHigh * 10 / 7;
         for (int y = 0; y < kinds.length; y++) {
             float top = MARGIN + TITLE + HEADS + high * y + (high - faceHigh) / 2;
-            text(pose, buffers, font, kinds[y].title(), MARGIN + 0.1f, top + faceHigh / 2 - 0.08f, LETTER * 1.6f, kinds[y].rare() ? 0xFFF2B632 : Ui.IVORY, light, false);
+            text(pose, buffers, font, kinds[y].title(), MARGIN + 0.1f, top + faceHigh / 2 - 0.08f, LETTER * 1.6f, Ui.IVORY, light, false);
             for (int x = 0; x < SKINS.size(); x++) {
                 float left = LABELS + MARGIN + wide * (x + 0.5f) - faceWide / 2;
                 boolean own = herd.knows(kinds[y], SKINS.get(x));

@@ -29,16 +29,13 @@ import org.jetbrains.annotations.Nullable;
  * @param with   the {@link One#key} of the one that comes along, or empty
  * @param paints the pots of paint this player has earned, by skin
  * @param without how many layers in a row had no lost one, or {@link #CERTAIN} if the next one must have one
- * @param plain   how many finds in a row were no super rare kind
  * @param things  what they brought from their errands
  */
-public record Herd(List<One> all, String with, List<String> paints, int without, int plain, Things things) {
+public record Herd(List<One> all, String with, List<String> paints, int without, Things things) {
     /** After this many layers without a lost one the next has one for certain. A new player starts here. */
     static final int CERTAIN = 3;
-    /** One find in ten is super rare, and the next one for certain after this many that were not. */
-    private static final int RARE_ONE_IN = 10, RARE_AFTER = 12;
-    /** 24 KiB is what a part may take, and one of these in its best clothes is a hundred and fifty bytes. */
-    private static final int MAX = 140, MAX_PAINTS = 32;
+    /** 24 KiB is what a part may take, and one of these in its best clothes is about two hundred and twenty bytes. There are 90 to find. */
+    private static final int MAX = 105, MAX_PAINTS = 32;
 
     /**
      * @param skin  what it was found in, which never changes
@@ -49,8 +46,10 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
      * @param plan  the {@link Errand} its owner sends it on, or empty for wherever it likes
      * @param runs  how many runs it was along for to their end, and so how many of them were won
      * @param errands how many things it has brought home
+     * @param back  what it wears on its back, or empty
+     * @param calls how often its ability was used in runs
      */
-    public record One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name, String plan, int runs, int wins, int errands) {
+    public record One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name, String plan, int runs, int wins, int errands, String back, int calls) {
         private static final int MOST = 9999;
 
         static final Codec<One> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -64,17 +63,20 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
                 Codec.STRING.optionalFieldOf("plan", "").forGetter(One::plan),
                 Codec.INT.optionalFieldOf("runs", 0).forGetter(One::runs),
                 Codec.INT.optionalFieldOf("wins", 0).forGetter(One::wins),
-                Codec.INT.optionalFieldOf("errands", 0).forGetter(One::errands)).apply(i, One::new));
+                Codec.INT.optionalFieldOf("errands", 0).forGetter(One::errands),
+                Codec.STRING.optionalFieldOf("back", "").forGetter(One::back),
+                Codec.INT.optionalFieldOf("calls", 0).forGetter(One::calls)).apply(i, One::new));
 
         public One {
             name = Outfit.clean(name);
             runs = Math.clamp(runs, 0, MOST);
             wins = Math.clamp(wins, 0, runs);
             errands = Math.clamp(errands, 0, MOST);
+            calls = Math.clamp(calls, 0, MOST);
         }
 
         public One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name) {
-            this(kind, skin, paint, wrapped, hat, scarf, name, "", 0, 0, 0);
+            this(kind, skin, paint, wrapped, hat, scarf, name, "", 0, 0, 0, "", 0);
         }
 
         public One(String kind, String skin, String paint) {
@@ -90,7 +92,7 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         }
 
         private boolean fine() {
-            return ProfilePart.isId(kind) && ProfilePart.isId(skin) && Stream.of(paint, hat, scarf, plan).allMatch(id -> id.isEmpty() || ProfilePart.isId(id));
+            return ProfilePart.isId(kind) && ProfilePart.isId(skin) && Stream.of(paint, hat, scarf, back, plan).allMatch(id -> id.isEmpty() || ProfilePart.isId(id));
         }
 
         /** Null for a kind this build doesn't have. */
@@ -111,42 +113,51 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
 
         /** What of it this build knows. */
         public Outfit outfit() {
-            return new Outfit(Clothes.byId(hat), Clothes.byId(scarf), name);
+            return new Outfit(Clothes.byId(hat), Clothes.byId(scarf), Clothes.byId(back), name);
         }
 
         private One as(SubagentKind other) {
-            return new One(other.id(), skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands);
+            return new One(other.id(), skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands, back, calls);
         }
 
         private One painted(String with) {
-            return new One(kind, skin, with, wrapped, hat, scarf, name, plan, runs, wins, errands);
+            return new One(kind, skin, with, wrapped, hat, scarf, name, plan, runs, wins, errands, back, calls);
         }
 
         private One opened() {
-            return new One(kind, skin, paint, false, hat, scarf, name, plan, runs, wins, errands);
+            return new One(kind, skin, paint, false, hat, scarf, name, plan, runs, wins, errands, back, calls);
         }
 
         /** With this piece on, or off again if it has it on. */
         private One dressed(Clothes piece) {
-            String now = piece.hat() ? hat : scarf, next = now.equals(piece.id()) ? "" : piece.id();
-            return new One(kind, skin, paint, wrapped, piece.hat() ? next : hat, piece.hat() ? scarf : next, name, plan, runs, wins, errands);
+            String now = switch (piece.slot()) {
+                case HAT -> hat;
+                case SCARF -> scarf;
+                case BACK -> back;
+            }, next = now.equals(piece.id()) ? "" : piece.id();
+            return new One(kind, skin, paint, wrapped, piece.slot() == Clothes.Slot.HAT ? next : hat, piece.slot() == Clothes.Slot.SCARF ? next : scarf,
+                    name, plan, runs, wins, errands, piece.slot() == Clothes.Slot.BACK ? next : back, calls);
         }
 
         private One named(String tag) {
-            return new One(kind, skin, paint, wrapped, hat, scarf, tag, plan, runs, wins, errands);
+            return new One(kind, skin, paint, wrapped, hat, scarf, tag, plan, runs, wins, errands, back, calls);
         }
 
         /** Sent there from now on, or wherever it likes again if that is where it goes already. */
         private One planned(Errand errand) {
-            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan.equals(errand.id()) ? "" : errand.id(), runs, wins, errands);
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan.equals(errand.id()) ? "" : errand.id(), runs, wins, errands, back, calls);
         }
 
         private One ran(boolean won) {
-            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs + 1, wins + (won ? 1 : 0), errands);
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs + 1, wins + (won ? 1 : 0), errands, back, calls);
         }
 
         private One brought() {
-            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands + 1);
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands + 1, back, calls);
+        }
+
+        private One called() {
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands, back, calls + 1);
         }
 
         /**
@@ -163,14 +174,13 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         }
     }
 
-    public static final Herd NONE = new Herd(List.of(), "", List.of(), CERTAIN, 0, Things.NONE);
+    public static final Herd NONE = new Herd(List.of(), "", List.of(), CERTAIN, Things.NONE);
 
     public static final ProfilePart<Herd> PART = new ProfilePart<>("subagents", 1, RecordCodecBuilder.create(i -> i.group(
             One.CODEC.listOf().optionalFieldOf("all", List.of()).forGetter(Herd::all),
             Codec.STRING.optionalFieldOf("with", "").forGetter(Herd::with),
             Codec.STRING.listOf().optionalFieldOf("paints", List.of()).forGetter(Herd::paints),
             Codec.INT.optionalFieldOf("without", CERTAIN).forGetter(Herd::without),
-            Codec.INT.optionalFieldOf("plain", 0).forGetter(Herd::plain),
             Things.CODEC.optionalFieldOf("things", Things.NONE).forGetter(Herd::things)).apply(i, Herd::new)), NONE);
 
     /** The kinds of 1.0 and of the first 2.0 that are another kind now (docs/SUBAGENTS.md §2). Rocket and Search are what they were. */
@@ -219,18 +229,17 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         // A parcel stays with whoever brought it, under what it is now.
         things = things.renamed(fine);
         without = Math.clamp(without, 0, CERTAIN);
-        plain = Math.clamp(plain, 0, RARE_AFTER);
         TreeSet<String> pots = new TreeSet<>();
         for (String paint : paints) if (ProfilePart.isId(paint) && pots.size() < MAX_PAINTS) pots.add(paint);
         paints = List.copyOf(pots);
     }
 
     private Herd with(List<One> next) {
-        return new Herd(next, with, paints, without, plain, things);
+        return new Herd(next, with, paints, without, things);
     }
 
     private Herd with(Things next) {
-        return new Herd(all, with, paints, without, plain, next);
+        return new Herd(all, with, paints, without, next);
     }
 
     private Herd each(String key, UnaryOperator<One> change) {
@@ -262,31 +271,37 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         return with(next);
     }
 
-    private Herd luck(int without, int plain) {
-        return new Herd(all, with, paints, without, plain, things);
+    private Herd luck(int without) {
+        return new Herd(all, with, paints, without, things);
+    }
+
+    /** Whether this player owns every kind, in any skin. */
+    public boolean everyKind() {
+        return Stream.of(SubagentKind.values()).allMatch(kind -> all.stream().anyMatch(one -> one.kind().equals(kind.id())));
     }
 
     /**
-     * With one more, still in its bundle. Kinds this player doesn't have come first, and never one they have in the same skin.
-     * Whoever has everything gets nothing.
+     * With one more, still in its bundle: the kind that was found, in a skin this player doesn't have it in. Whoever has every skin of that
+     * kind gets another kind, the missing ones first. Whoever has everything gets nothing.
      *
      * @param layer some skins are at home in one only
+     * @param wanted the kind the lost one wore, or null for any
      */
-    public Herd found(long seed, String layer) {
+    public Herd found(long seed, String layer, @Nullable SubagentKind wanted) {
         Random random = new Random(HashCommon.mix(seed));
-        boolean rare = plain >= RARE_AFTER || random.nextInt(RARE_ONE_IN) == 0;
-        for (boolean group : new boolean[] {rare, !rare}) {
-            List<SubagentKind> kinds = Stream.of(SubagentKind.values()).filter(kind -> kind.rare() == group && !left(kind, layer).isEmpty()).toList();
-            if (kinds.isEmpty()) continue;
-            List<SubagentKind> missing = kinds.stream().filter(kind -> all.stream().noneMatch(one -> one.kind().equals(kind.id()))).toList();
-            if (!missing.isEmpty()) kinds = missing;
-            SubagentKind kind = kinds.get(random.nextInt(kinds.size()));
-            List<SubagentSkin> skins = left(kind, layer);
-            int at = random.nextInt(skins.stream().mapToInt(SubagentSkin::often).sum()), n = 0;
-            while (at >= skins.get(n).often()) at -= skins.get(n++).often();
-            return plus(new One(kind.id(), skins.get(n).id(), "", true, "", "", "")).luck(0, group ? 0 : plain + 1);
-        }
-        return luck(0, plain);
+        List<SubagentKind> kinds = Stream.of(SubagentKind.values()).filter(kind -> !left(kind, layer).isEmpty()).toList();
+        if (kinds.isEmpty()) return luck(0);
+        SubagentKind kind = wanted != null && kinds.contains(wanted) ? wanted : pick(random, kinds);
+        List<SubagentSkin> skins = left(kind, layer);
+        int at = random.nextInt(skins.stream().mapToInt(SubagentSkin::often).sum()), n = 0;
+        while (at >= skins.get(n).often()) at -= skins.get(n++).often();
+        return plus(new One(kind.id(), skins.get(n).id(), "", true, "", "", "")).luck(0);
+    }
+
+    private SubagentKind pick(Random random, List<SubagentKind> kinds) {
+        List<SubagentKind> missing = kinds.stream().filter(kind -> all.stream().noneMatch(one -> one.kind().equals(kind.id()))).toList();
+        List<SubagentKind> from = missing.isEmpty() ? kinds : missing;
+        return from.get(random.nextInt(from.size()));
     }
 
     private List<SubagentSkin> left(SubagentKind kind, String layer) {
@@ -296,7 +311,7 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
     private Herd plusPaint(String paint) {
         List<String> next = new ArrayList<>(paints);
         next.add(paint);
-        return new Herd(all, with, next, without, plain, things);
+        return new Herd(all, with, next, without, things);
     }
 
     /** Whoever could be away on an errand: at home, unpacked, and without anything to hand over. */
@@ -329,27 +344,27 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
 
     /** Which one comes along from now on; an empty key is none. */
     public static void take(ServerPlayer player, String key) {
-        Profiles.change(player, PART, herd -> new Herd(herd.all, key, herd.paints, herd.without, herd.plain, herd.things));
+        Profiles.change(player, PART, herd -> new Herd(herd.all, key, herd.paints, herd.without, herd.things));
     }
 
-    /** The layer was won with a lost one helped: each player gets one of their own. */
-    static void find(UUID player, long seed, String layer) {
-        Profiles.change(player, PART, herd -> herd.found(seed, layer));
-    }
-
-    /** For the playground: the next find is super rare. */
-    static void rareNext(UUID player) {
-        Profiles.change(player, PART, herd -> herd.luck(herd.without, RARE_AFTER));
+    /** The layer was won with a lost one helped: each player gets one of their own, of the kind that was helped. */
+    static void find(UUID player, long seed, String layer, @Nullable SubagentKind kind) {
+        Profiles.change(player, PART, herd -> herd.found(seed, layer, kind));
     }
 
     /** This layer had no lost one. */
     static void none(UUID player) {
-        Profiles.change(player, PART, herd -> herd.luck(herd.without + 1, herd.plain));
+        Profiles.change(player, PART, herd -> herd.luck(herd.without + 1));
     }
 
     /** There was one, helped, and the run was lost before it could come along: the next layer has another. */
     static void owe(UUID player) {
-        Profiles.change(player, PART, herd -> herd.luck(CERTAIN, herd.plain));
+        Profiles.change(player, PART, herd -> herd.luck(CERTAIN));
+    }
+
+    /** The one that comes along was called once more. */
+    static void called(UUID player, SubagentKind kind) {
+        Profiles.change(player, PART, herd -> herd.each(herd.with, one -> one.isA() == kind ? one.called() : one));
     }
 
     static void unwrap(ServerPlayer player, String key) {

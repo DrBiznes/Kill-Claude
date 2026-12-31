@@ -5,6 +5,7 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -60,6 +61,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     /** What it wears: 0 is nothing, 1 the first of all {@link Clothes}. */
     private static final EntityDataAccessor<Byte> HAT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SCARF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> BACK = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
@@ -107,6 +109,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     protected void wear(Outfit outfit) {
         entityData.set(HAT, (byte) (outfit.hat() == null ? 0 : outfit.hat().ordinal() + 1));
         entityData.set(SCARF, (byte) (outfit.scarf() == null ? 0 : outfit.scarf().ordinal() + 1));
+        entityData.set(BACK, (byte) (outfit.back() == null ? 0 : outfit.back().ordinal() + 1));
         setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
     }
 
@@ -116,6 +119,10 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     public @Nullable Clothes scarf() {
         return piece(SCARF);
+    }
+
+    public @Nullable Clothes back() {
+        return piece(BACK);
     }
 
     private @Nullable Clothes piece(EntityDataAccessor<Byte> where) {
@@ -151,6 +158,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         builder.define(SKIN, (byte) 0);
         builder.define(HAT, (byte) 0);
         builder.define(SCARF, (byte) 0);
+        builder.define(BACK, (byte) 0);
         builder.define(HELD, ItemStack.EMPTY);
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
@@ -229,6 +237,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
                 yHeadRot = owner.yBodyRot;
                 yHeadRotO = owner.yBodyRotO;
             }
+            sparkle();
             return;
         }
         if (pet == null) return;
@@ -237,6 +246,20 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             return;
         }
         if (mode() == Mode.RIDE) sitOn(owner);
+    }
+
+    /** A whole outfit shows: now and then something of its world drifts off it. On the client. */
+    private void sparkle() {
+        GearSet set = Outfit.whole(hat(), scarf(), back());
+        if (set == null || isInvisible() || tickCount % 8 != 0) return;
+        ParticleOptions what = switch (set) {
+            case GARDENER -> ParticleTypes.CHERRY_LEAVES;
+            case SANDCASTLE -> ParticleTypes.WAX_ON;
+            case DEPUTY -> ParticleTypes.FLAME;
+            case SNOWBOUND -> ParticleTypes.SNOWFLAKE;
+            case SCRIBE -> ParticleTypes.ENCHANT;
+        };
+        level().addParticle(what, getRandomX(0.8), getY() + 0.2 + random.nextDouble() * 0.7, getRandomZ(0.8), 0, set == GearSet.SCRIBE ? 0.3 : 0.01, 0);
     }
 
     /** Follows its owner's feet: up after longer in the air than a jump takes, or at once on something that carries them. */
@@ -265,8 +288,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     @Override
     protected void customServerAiStep() {
         if (pet == null || !(owner() instanceof ServerPlayer owner)) return;
-        // At the ranch everyone walks.
-        boolean fly = !Ranch.at(owner);
+        // At the ranch everyone walks, but for while one shows what it can at the dummy.
+        boolean fly = !Ranch.at(owner) || using;
         if (fly != (mode() == Mode.FLY)) {
             letGo();
             mode(fly ? Mode.FLY : Mode.WALK);
@@ -327,7 +350,17 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     /** Its owner pressed F and it is ready. @return the wait that follows in ticks, or 0 if there is nothing for it to do, which costs nothing */
     int use(ServerPlayer owner) {
-        if (ability == null || using || mode() != Mode.FLY || !ability.start(this, owner)) return 0;
+        if (ability == null || using) return 0;
+        boolean trial = Ranch.at(owner);
+        if (trial && mode() != Mode.FLY) mode(Mode.FLY);
+        if (mode() != Mode.FLY) return 0;
+        if (!ability.start(this, owner)) {
+            if (trial) {
+                mode(Mode.WALK);
+                popTo(owner);
+            }
+            return 0;
+        }
         using = true;
         return ability.waitTicks();
     }

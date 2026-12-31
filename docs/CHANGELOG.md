@@ -23,6 +23,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Subagents are equipment:** yours flies beside you and uses its ability on F.
 - **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Each looks and plays its own way. The Subagents you had become the nearest new kind.
 - The Site Map item is gone.
+- **Lost Subagents** turn up more often, show their kind, and can be borrowed for the run.
+- **Everybody has one:** your first run hands you a Fork.
+- **Outfits:** hunt scraps and crests, sew five world outfits at the tailor's bench. No super rare kinds.
+- **The ranch:** a training dummy, and ability pages in the rancher's book.
 
 ## 0.2.3
 **Saves and starting**

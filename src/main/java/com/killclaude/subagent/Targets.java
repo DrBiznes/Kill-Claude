@@ -11,6 +11,7 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.net.SpellFxPayload;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
+import com.killclaude.world.hub.PracticeDummy;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +31,7 @@ final class Targets {
 
     /** An enemy that can be hurt now. A boss that is shut only clinks, so it is left to the players. */
     static boolean open(ServerPlayer owner, Entity e) {
-        return e instanceof KcEnemy && KitTargeting.isValidTarget(owner, e) && !(e instanceof BossEntity boss && !boss.isDown());
+        return (e instanceof KcEnemy || e instanceof PracticeDummy) && KitTargeting.isValidTarget(owner, e) && !(e instanceof BossEntity boss && !boss.isDown());
     }
 
     static boolean worth(SubagentEntity pet, ServerPlayer owner, LivingEntity enemy, double range) {

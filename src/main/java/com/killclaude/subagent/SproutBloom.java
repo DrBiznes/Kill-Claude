@@ -72,7 +72,7 @@ final class SproutBloom implements Ability {
 
     @Override
     public boolean start(SubagentEntity pet, ServerPlayer owner) {
-        if (near(owner.serverLevel(), owner.position()).stream().noneMatch(p -> p.getHealth() < p.getMaxHealth()) && !canLift(owner)) return false;
+        if (!Ranch.at(owner) && near(owner.serverLevel(), owner.position()).stream().noneMatch(p -> p.getHealth() < p.getMaxHealth()) && !canLift(owner)) return false;
         spot = inFront(owner);
         ticks = -WIND_UP;
         pet.play("sprout");
