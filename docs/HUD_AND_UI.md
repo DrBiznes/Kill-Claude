@@ -635,11 +635,10 @@ does is in GAME_DESIGN §2.1.
 
 ### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
 
-Seven of Minecraft's settings start differently in our game, and voice chat's keys ([VOICE.md](VOICE.md) §2, the fourth set):
+Six of Minecraft's settings start differently in our game, and voice chat's keys ([VOICE.md](VOICE.md) §2, the fourth set):
 
 | Setting | Minecraft | Ours | Why |
 |---|---|---|---|
-| Fullscreen | Off | On | |
 | Field of view | 70 | 75 | |
 | Render distance | 12 chunks | 18 | What the worlds are built to be seen at (james, 2026-12-30) |
 | Chat: text background opacity | 50% | 0% | No dark bars behind chat lines |
@@ -654,7 +653,7 @@ Seven of Minecraft's settings start differently in our game, and voice chat's ke
 - **A folder that had the earlier ones gets only what is new:** the file counts the sets. Render distance is the third.
 - **The last lever in the tinkerer's shed** sets the bench's options to these again, whatever they are ([HUB_PEOPLE.md](HUB_PEOPLE.md) §5).
 - **"Reset" in the controls screen gives our keys,** not Minecraft's (`KeyDefaultAccess`).
-- **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The others are set there too.
+- **The game starts in a window,** as Minecraft does (james, 2026-12-31). A folder that was set to fullscreen before stays so.
 - None of our own keys is on Enter or slash. Screens that take Enter (a name, an address, the playground's search) are open at the time, so chat's key doesn't reach them.
   The lobby screen opens chat on both keys itself.
 - Nothing of ours reads Shift or Ctrl by themselves: hints say "sneak" or show the key that is set, and the game asks whether the player sneaks. Shift-click in a screen is Minecraft's and stays on Shift.
@@ -671,7 +670,7 @@ What a page sets is set at once.
 |---|---|---|
 | **Claude** | One line: what a layer costs on the normal model, his caps per run and per month, and that a stand-in plays him for free without a key. **Get a key**, which opens Anthropic's page for keys, and a box to paste one. Saving a key switches him on. **Not now** goes on without | He is the game's main feature and the only thing that needs an account elsewhere ([AI_DIRECTOR.md](AI_DIRECTOR.md) §8) |
 | **Screen** | The size of menus and HUD, with ours picked already, fullscreen, brightness, and **Look at the HUD and move its parts** (§2n) | james: Minecraft's own size is "too cramped" |
-| **Comfort** | From behind or own eyes, field of view, volume of everything and of music, mouse sensitivity, and the way to the camera's movement and shake ([CAMERA.md](CAMERA.md) §5) | |
+| **Comfort** | First person or third person, field of view, volume of everything and of music, mouse sensitivity, and the way to the camera's movement and shake ([CAMERA.md](CAMERA.md) §5) | |
 | **Voice chat** | On or off, open microphone or hold a key; both start as we recommend ([VOICE.md](VOICE.md) §1). Which microphone, with a bar that moves when it hears you. Only with Simple Voice Chat installed | james, 2026-12-30: set up the mic here |
 
 - **The size we pick** (**Claude's call**; james asked for "3 or 2"): one gui pixel for every 360 of the window's height, never under 2 and never more than fits. That is 3 at 1080p, 2 at 720p, 4 at 1440p,

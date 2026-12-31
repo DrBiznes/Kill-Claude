@@ -44,6 +44,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Seen from the side, you aim with the mouse,** and The Magic Lantern shows what to do.
 
 **Screens**
+- **Windowed by default:** a new install no longer starts in fullscreen.
+- **View setting:** its choices now read First person and Third person.
 - **Prompts show your own keys** as pictures, and Claude has a new font.
 - **HUD Layout:** more parts to move, resize and stack.
 - **First-time setup** fits every screen and tests your microphone.

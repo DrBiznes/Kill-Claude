@@ -10,14 +10,13 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.sounds.SoundSource;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The settings our game starts with where Minecraft's own don't suit it (docs/HUD_AND_UI.md §8): fullscreen, a field of view of 75, no dark
+ * The settings our game starts with where Minecraft's own don't suit it (docs/HUD_AND_UI.md §8): a field of view of 75, no dark
  * bars behind chat, chat on Enter, because T sits beside the reload key, sprint on Shift with sneak on Ctrl, a render distance of 18
  * chunks, which is what the worlds are built to be seen at, and voice chat's keys off ours ({@code voice/client/VoiceClient}).
  *
@@ -58,19 +57,18 @@ public final class FirstOptions {
             Path done = FMLPaths.CONFIGDIR.get().resolve(DONE);
             int had = had(done);
             if (had >= SETS) return;
-            // A dev client and the robots stay in their window, unless asked.
-            if (had < 1) first(options, FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen"));
+            if (had < 1) first(options);
             if (had < 2) sprintOnShift(options);
             if (had < 3 && options.renderDistance().get() == MINECRAFT_DISTANCE) options.renderDistance().set(DISTANCE);
             if (had < 4) com.killclaude.voice.client.VoiceClient.firstKeys();
             KeyMapping.resetMapping();
             options.save();
-            KillClaude.LOGGER.info("Starting options set: fov {}, render distance {}, chat background {}, fullscreen {}, chat on {}, sprint on {}, sneak on {}", options.fov().get(), options.renderDistance().get(),
-                    options.textBackgroundOpacity().get(), options.fullscreen().get(), options.keyChat.getKey().getName(),
+            KillClaude.LOGGER.info("Starting options set: fov {}, render distance {}, chat background {}, chat on {}, sprint on {}, sneak on {}", options.fov().get(), options.renderDistance().get(),
+                    options.textBackgroundOpacity().get(), options.keyChat.getKey().getName(),
                     options.keySprint.getKey().getName(), options.keyShift.getKey().getName());
             try {
                 Files.createDirectories(done.getParent());
-                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, render distance, chat, sprint, sneak and voice chat keys). Delete this file to have it do so again.\n"
+                Files.writeString(done, "Kill Claude set its starting options in this folder (field of view, render distance, chat, sprint, sneak and voice chat keys). Delete this file to have it do so again.\n"
                         + SET_LINE + SETS + "\n");
             } catch (IOException e) {
                 KillClaude.LOGGER.error("Can't write {}: the starting options will be set again next time", done, e);
@@ -87,8 +85,7 @@ public final class FirstOptions {
         options.renderDistance().set(DISTANCE);
         options.bobView().set(true);
         options.showSubtitles().set(false);
-        boolean fullscreen = FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen");
-        if (options.fullscreen().get() != fullscreen) options.fullscreen().set(fullscreen);
+        if (options.fullscreen().get()) options.fullscreen().set(false);
     }
 
     /** How many sets this folder has had. The first build wrote the file without a number. */
@@ -104,11 +101,9 @@ public final class FirstOptions {
         return 1;
     }
 
-    private static void first(Options options, boolean fullscreen) {
+    private static void first(Options options) {
         if (options.fov().get() == MINECRAFT_FOV) options.fov().set(FOV);
         if (options.textBackgroundOpacity().get() == MINECRAFT_CHAT_BACKGROUND) options.textBackgroundOpacity().set(0.0);
-        // Setting it switches the window over.
-        if (fullscreen && !options.fullscreen().get()) options.fullscreen().set(true);
         if (options.keyChat.getKey().equals(MINECRAFT_CHAT)) options.keyChat.setKey(CHAT);
     }
 

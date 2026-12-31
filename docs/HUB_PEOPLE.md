@@ -118,7 +118,7 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 - These are Minecraft's own options, so its menu shows the same values. Of the small ones the server knows only that they stand there, so two players at one bench each see their own.
 - **It stands in the workshop** (`HubWorkshop`) and on a playground plot, board WORKBENCH. `Bench.build` puts the whole bench down in one call, twelve blocks long.
 - **The big one** (`Bench.HUD`) stands in the middle, two blocks high with a gap on either side, and shows a small HUD. **Decided** (james, 2026-12-30): it is the HUD's layout and not the temperature, which is picked at the gate and on the party screen and has no dial any more.
-- **Reset all asks first** (james, 2026-12-30: "a reset all to default but with a confirm"). One pull turns its sign to *Sure? Pull again*; a second within five seconds does it, and after that it forgets. In production that includes fullscreen on.
+- **Reset all asks first** (james, 2026-12-30: "a reset all to default but with a confirm"). One pull turns its sign to *Sure? Pull again*; a second within five seconds does it, and after that it forgets. That includes fullscreen off.
 
 ## 6. In code
 
