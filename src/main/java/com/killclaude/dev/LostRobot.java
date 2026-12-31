@@ -11,12 +11,11 @@ import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.meta.Profiles;
+import com.killclaude.ranch.Built;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
-import com.killclaude.subagent.SubagentKind;
-import com.killclaude.subagent.SubagentSkin;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,19 +25,21 @@ final class LostRobot {
 
     private static Herd before = Herd.NONE;
     private static boolean helped;
+    private static int timber;
 
     private static Herd herd() {
         return on(() -> Profiles.get(me(), Herd.PART));
     }
 
+    private static int timber() {
+        return on(() -> Profiles.get(me(), Built.PART).timber());
+    }
+
     /** @param picture taken of it at its task, and when it has followed to the monument */
     static void help(Run run, java.util.function.Consumer<String> picture) {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
-        // Somebody has to be at home for the errands (after).
-        act(() -> {
-            if (Profiles.get(me(), Herd.PART).all().size() < 2) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.BLACK_HOLE, skin);
-        });
         before = herd();
+        timber = timber();
         helped = false;
         Lost.State lost = on(Lost::state);
         check(lost.spot() != null || before.without() < 3, "a lost one was owed and isn't there: " + before);
@@ -85,8 +86,10 @@ final class LostRobot {
     /** What that changed, once the layer is won or lost. */
     static void after(boolean won) {
         Herd now = herd();
-        int free = (int) before.all().stream().filter(one -> !one.wrapped()).count();
-        check(now.things().news().size() >= Math.min(free, 1) && now.things().news().size() >= before.things().news().size(), "branches were finished, and nobody was away: " + now.things());
+        int paid = timber() - timber;
+        // One for each wool, and two for the boss.
+        check(paid > (won ? 2 : 0), "branches were finished, and there is " + paid + " timber for it");
+        log("  {} timber from this layer", paid);
         log("  the herd: {}", now);
         if (helped && won) {
             check(now.all().size() == before.all().size() + 1 && now.all().getLast().wrapped() && now.without() == 0, "won with a lost one, and the ranch has " + now);

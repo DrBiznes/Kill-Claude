@@ -244,11 +244,11 @@ public final class PlaygroundSelfTest {
             Map.entry("ropes", RopeScript::ropes),
             // The Subagents: each at its work, on the shoulder, knocked out and back.
             Map.entry("subagents", SubagentScript::subagents),
-            // The ranch: a full one, taking one along with a real click, paint, and home again.
+            // The ranch: a full one, taking one along with a real click, what floats over it, and home again.
             Map.entry("ranch", RanchScript::ranch),
-            // The ranch with everything they can bring, three back from errands, one dressed and named.
-            Map.entry("errands", RanchScript::errands),
-            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it.
+            // What a won branch and boss pay for the ranch, and the book's page about it.
+            Map.entry("materials", RanchScript::materials),
+            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
             Map.entry("book", RanchScript::book),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),

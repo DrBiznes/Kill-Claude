@@ -5,10 +5,9 @@ import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.meta.Profiles;
-import com.killclaude.net.KcNetwork;
-import com.killclaude.net.NamePayload;
-import com.killclaude.net.RanchPayload;
 import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.ranch.Built;
+import com.killclaude.ranch.client.Holo;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.subagent.Clothes;
@@ -18,6 +17,7 @@ import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentSkin;
 import com.killclaude.subagent.Subagents;
+import com.killclaude.subagent.client.RanchBookScreen;
 import com.killclaude.subagent.client.RanchLife;
 import com.killclaude.world.Playground;
 import java.util.Comparator;
@@ -25,10 +25,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
 /** The ranch with a real client, for {@link PlaygroundSelfTest}: who is at home, one taken along, painted and brought back. */
 final class RanchScript {
@@ -36,7 +45,9 @@ final class RanchScript {
 
     /** The one the robot walks up to. */
     private static volatile Vec3 near = Vec3.ZERO;
-    private static double highest;
+    /** While it is on, a floating panel and an outline stand on the meadow, as the play things will use them. */
+    private static volatile boolean sample;
+    private static boolean listening;
 
     static void ranch(Map<String, PlacedButton> buttons) {
         BlockPos front = buttons.get("ranch/many").buttonPos();
@@ -44,13 +55,19 @@ final class RanchScript {
         press(buttons, "ranch/many", 440);
         then(260, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 8, RanchLife.seen.toString()));
         then(120, p -> {});
-        // The toys, the album, the barn and the pots, each from where one would stand.
+        // The toys, the bench at the back, the barn and the fire, each from where one would stand.
         see(new Vec3(-8, 3.5, -1), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);
         see(new Vec3(-4, 2.5, 8), HubRanch.BARREL.subtract(HubRanch.MIDDLE), 100);
         see(new Vec3(-13, 2.5, 7), HubRanch.BALL.subtract(HubRanch.MIDDLE), 80);
-        see(new Vec3(-8.5, 1.7, -8), new Vec3(-8.5, 3, -15), 40);
+        see(new Vec3(7, 1.9, -9), new Vec3(11, 1, -16), 40);
         see(new Vec3(21, 2, 0), new Vec3(30, 0.5, -4), 40);
-        see(new Vec3(-10, 1.7, 11), new Vec3(-10, 1, 15), 40);
+        see(new Vec3(-9, 1.9, 11), new Vec3(-3, 0, 6), 40);
+        see(new Vec3(-3, 1.9, -6), new Vec3(-9, 1, -15), 40);
+        // The two holograms that nothing at the ranch uses yet.
+        then(0, p -> sample());
+        see(new Vec3(-2, 1.9, -5), new Vec3(-8, 0.8, -9), 60);
+        see(new Vec3(3, 1.9, 0), new Vec3(-8, 0.8, -9), 40);
+        then(0, p -> sample = false);
         then(5, p -> check("somebody plays", RanchLife.seen.playing() > 0, RanchLife.seen.toString()));
         see(new Vec3(-20, 7, 9), new Vec3(0, 0, 0), 60);
         // One is taken along by a real click.
@@ -68,13 +85,17 @@ final class RanchScript {
             click(p -> body(p) != null ? null : RanchLife.seen.awake().stream().min(Comparator.comparingDouble(at -> at.distanceToSqr(near))).orElse(near).add(0, 0.35, 0));
         }
         then(20, p -> check("one comes along", body(p) != null && !herd(p).with().isEmpty() && RanchLife.seen.all() == 19, herd(p).with() + ", " + RanchLife.seen.all() + " at home"));
-        // Into the gold.
-        BlockPos pot = HubLayout.LAND.world(HubRanch.POTS.getFirst());
-        then(5, p -> p.teleportTo(p.serverLevel(), pot.getX() + 0.5, pot.getY(), pot.getZ() - 1.5, Set.of(), 0, 30));
-        click(p -> body(p) == null || body(p).skin() == SubagentSkin.GOLD ? null : Vec3.atCenterOf(pot).add(0, 0.2, -0.5));
-        then(5, p -> check("painted gold", body(p) != null && body(p).skin() == SubagentSkin.GOLD, "it is " + (body(p) == null ? null : body(p).skin())));
+        // Into the gold, and with a hat and a name: what floats over it says so.
+        then(5, p -> {
+            String key = herd(p).with();
+            Herd.allClothes(p.getUUID());
+            RanchBook.did(p, new RanchBook.Do(RanchBook.Action.PAINT, key, SubagentSkin.GOLD.id()));
+            RanchBook.did(p, new RanchBook.Do(RanchBook.Action.WEAR, key, Clothes.CROWN.id()));
+            RanchBook.did(p, new RanchBook.Do(RanchBook.Action.NAME, key, "Biscuit"));
+        });
+        then(5, p -> check("painted gold, crowned and named", body(p) != null && body(p).skin() == SubagentSkin.GOLD && body(p).hat() == Clothes.CROWN && body(p).tag().equals("Biscuit"), "it is " + herd(p).all()));
         then(20, p -> {});
-        for (int i = 0; i < 8; i++) then(4, p -> aim(p, q -> body(q) == null ? null : body(q).position().add(0, 0.35, 0)));
+        for (int i = 0; i < 16; i++) then(4, p -> aim(p, q -> body(q) == null ? null : body(q).position().add(0, 0.35, 0)));
         // And back.
         for (int i = 0; i < 4; i++) {
             then(10, p -> {
@@ -94,73 +115,19 @@ final class RanchScript {
         then(60, p -> check("nobody is left behind", RanchLife.seen.all() == 0, RanchLife.seen.all() + " still there"));
     }
 
-    /** Everything on show, then three back from errands: what one brought is taken, and one is dressed and named. */
-    static void errands(Map<String, PlacedButton> buttons) {
-        BlockPos front = buttons.get("ranch/everything").buttonPos();
-        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
-        press(buttons, "ranch/everything", 440);
-        then(200, p -> {});
-        see(new Vec3(5, 1.9, -11), new Vec3(5.5, 1, -16), 40);
-        see(new Vec3(7.5, 2, 11.5), new Vec3(7.5, 2, 17), 40);
-        for (int i : new int[] {0, 1}) see(HubRanch.FINDS.get(i).subtract(HubRanch.MIDDLE).add(4, 1.8, -1.5), HubRanch.FINDS.get(i).subtract(HubRanch.MIDDLE), 60);
-        for (int i : new int[] {2, 3, 4, 5}) {
-            Vec3 at = HubRanch.FINDS.get(i).subtract(HubRanch.MIDDLE);
-            see(at.scale(0.82).add(0, 1.4, 0), at, 40);
-        }
-        see(new Vec3(-20, 7, 9), new Vec3(0, 0, 0), 60);
-        // Up on the trampoline, and then to some of them, who turn round to see who that is.
-        then(5, p -> {
-            p.setGameMode(GameType.ADVENTURE);
-            Vec3 mat = HubLayout.LAND.world(HubRanch.FINDS.getFirst());
-            p.teleportTo(p.serverLevel(), mat.x, mat.y, mat.z, Set.of(), 90, 0);
-            highest = 0;
+    private static void sample() {
+        sample = true;
+        if (listening) return;
+        listening = true;
+        NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
+            if (!sample || event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+            Vec3 at = world(new Vec3(-8, 0, -9));
+            Holo.outline(event, List.of(new AABB(at.x - 1.5, at.y, at.z - 1.5, at.x + 1.5, at.y + 0.5, at.z + 1.5), new AABB(at.x - 1.5, at.y + 0.5, at.z - 1.5, at.x - 1.2, at.y + 1.5, at.z - 1.2)), 0xD97757);
+            Holo.panel(event, at.add(0, 2, 0), Holo.Panel.of(Component.literal("Trampoline Yard")).row(Component.literal("One trampoline")).icon(new ItemStack(Items.OAK_LOG), "3").icon(new ItemStack(Items.BREAD), "12"));
         });
-        for (int i = 0; i < 30; i++) then(1, p -> highest = Math.max(highest, p.getY() - HubLayout.LAND.world(HubRanch.MIDDLE).y));
-        then(1, p -> check("the trampoline throws", highest > 1.8 && highest < 3, "to " + highest));
-        for (int i = 0; i < 8; i++) {
-            int n = i;
-            then(5, p -> {
-                List<Vec3> awake = RanchLife.seen.awake();
-                if (awake.isEmpty()) return;
-                near = awake.get(n % awake.size());
-                p.teleportTo(p.serverLevel(), near.x - 1.1, near.y, near.z - 1.1, Set.of(), -45, 35);
-            });
-            for (int j = 0; j < 12; j++) then(2, p -> aim(p, q -> RanchLife.seen.awake().stream().min(Comparator.comparingDouble(at -> at.distanceToSqr(near))).map(at -> at.add(0, 0.4, 0)).orElse(null)));
-        }
-        then(60, Playground::enter);
-        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
-        press(buttons, "ranch/errands", 440);
-        then(200, p -> check("three have something", RanchLife.seen.news().size() == 3 && herd(p).things().news().size() == 3, RanchLife.seen + ""));
-        then(5, p -> p.setGameMode(GameType.ADVENTURE));
-        for (int i = 0; i < 9; i++) {
-            then(5, p -> RanchLife.seen.news().stream().min(Comparator.comparingDouble(p::distanceToSqr)).ifPresent(at -> {
-                near = at;
-                if (at.distanceTo(p.position()) > 2.5) p.teleportTo(p.serverLevel(), at.x - 1.8, at.y, at.z, Set.of(), -90, 20);
-            }));
-            click(p -> RanchLife.seen.news().stream().min(Comparator.comparingDouble(at -> at.distanceToSqr(near))).map(at -> at.add(0, 0.35, 0)).orElse(null));
-        }
-        then(20, p -> check("one of each is handed over", herd(p).things().news().isEmpty() && herd(p).things().clothes().size() == 1 && herd(p).things().finds().size() == 1 && herd(p).things().cards().size() == 1, herd(p).things() + ""));
-        // The one hat or scarf there is goes on.
-        then(5, p -> {
-            Herd.One one = herd(p).all().getFirst();
-            KcNetwork.onRanch.accept(new RanchPayload(one.key(), p.position()), p);
-            BlockPos hook = hook(p);
-            p.teleportTo(p.serverLevel(), hook.getX() + 0.5, hook.getY(), hook.getZ() + 1.9, Set.of(), 180, 20);
-        });
-        click(p -> body(p) == null || body(p).hat() != null || body(p).scarf() != null ? null : Vec3.atCenterOf(hook(p)).add(0, Clothes.byId(herd(p).things().clothes().getFirst()).hat() ? 0.2 : 2, Clothes.byId(herd(p).things().clothes().getFirst()).hat() ? 0.5 : -0.5));
-        then(10, p -> check("dressed", body(p) != null && (body(p).hat() != null || body(p).scarf() != null), herd(p).all().getFirst() + ""));
-        then(5, p -> KcNetwork.onName.accept(new NamePayload("Biscuit"), p));
-        then(10, p -> check("named", body(p) != null && body(p).getCustomName() != null && body(p).getCustomName().getString().equals("Biscuit"), herd(p).all().getFirst() + ""));
-        for (int i = 0; i < 12; i++) then(4, p -> aim(p, q -> body(q) == null ? null : body(q).position().add(0, 0.35, 0)));
-        // The desk opens its screen.
-        BlockPos tag = HubLayout.LAND.world(HubRanch.TAG);
-        then(5, p -> p.teleportTo(p.serverLevel(), tag.getX() + 0.5, tag.getY(), tag.getZ() + 1.9, Set.of(), 180, 20));
-        click(p -> Vec3.atCenterOf(tag).add(0, 0.2, 0.3));
-        then(30, p -> {});
-        leave();
     }
 
-    /** The rancher's book: a first visit with its three steps, then everything there is to wear. */
+    /** The rancher's book: a first visit with its two steps, every page of it, and everything there is to wear. */
     static void book(Map<String, PlacedButton> buttons) {
         BlockPos front = buttons.get("ranch/lesson").buttonPos();
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
@@ -175,19 +142,19 @@ final class RanchScript {
         then(30, p -> check("taken along from the book", body(p) != null && herd(p).with().equals(herd(p).all().get(1).key()), herd(p).with()));
         then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.NAME, herd(p).all().get(2).key(), "Biscuit")));
         then(40, p -> check("one at home is named", herd(p).all().get(2).name().equals("Biscuit"), herd(p).all().get(2) + ""));
-        // The ability page.
-        then(5, p -> RanchBook.open(p, false));
-        then(60, p -> {});
-        // The one along does its thing at the training dummy, which is the last step.
+        then(20, p -> check("and the first visit is over", RanchBook.shown().stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), Profiles.get(p, RanchBook.LESSON) + ""));
+        // Every page as somebody new sees it.
+        then(5, p -> RanchBook.open(p));
+        pages();
+        then(5, p -> screen(null));
+        // The one along does its thing at the training dummy.
         then(5, p -> {
-            net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().setScreen(null));
             p.setGameMode(GameType.ADVENTURE);
             Vec3 dummy = HubLayout.LAND.world(HubRanch.DUMMY);
             p.teleportTo(p.serverLevel(), dummy.x + 3.5, dummy.y, dummy.z, Set.of(), 90, 10);
         });
         then(80, p -> check("there is a dummy, and it is F", com.killclaude.subagent.Ranch.dummy(p) != null && Subagents.use(p), body(p) + ""));
         for (int i = 0; i < 16; i++) then(5, p -> aim(p, q -> HubLayout.LAND.world(HubRanch.DUMMY).add(0, 0.8, 0)));
-        then(20, p -> check("and the lesson is over", RanchBook.SHOWN.stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), Profiles.get(p, RanchBook.LESSON) + ""));
         then(40, Playground::enter);
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/everything", 440);
@@ -202,18 +169,11 @@ final class RanchScript {
             if (!one.paint().equals(SubagentSkin.GOLD.id())) RanchBook.did(p, new RanchBook.Do(RanchBook.Action.PAINT, one.key(), SubagentSkin.GOLD.id()));
         });
         then(40, p -> check("dressed and painted from the book", body(p) != null && body(p).hat() == Clothes.CROWN && body(p).skin() == SubagentSkin.GOLD, herd(p).all().getFirst() + ""));
+        // Every page again, with everything there is.
+        pages();
         then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.HOME, "", "")));
         then(30, p -> check("sent home from the book", body(p) == null && herd(p).with().isEmpty(), herd(p).with()));
-        // The errand board beside the desk: a click on its first column sends everybody shopping.
-        then(5, p -> net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().setScreen(null)));
-        then(10, p -> {
-            Vec3 board = HubLayout.LAND.world(HubRanch.ERRANDS);
-            p.teleportTo(p.serverLevel(), board.x + 1.5, Math.floor(board.y) - 4, board.z + 2.8, Set.of(), 180, -8);
-        });
-        then(60, p -> {});
-        click(p -> HubLayout.LAND.world(HubRanch.ERRANDS).add(1, -1.5, -0.05));
-        then(30, p -> check("the board sends everybody shopping", herd(p).all().stream().allMatch(one -> one.plan().equals(com.killclaude.subagent.Errand.SHOPPING.id())), herd(p).all().getFirst() + ""));
-        then(40, p -> {});
+        then(5, p -> screen(null));
         // A pat: sneaking, a click takes nobody along.
         // They don't stand still, so a miss gets another go.
         for (int go = 0; go < 4; go++) {
@@ -244,7 +204,7 @@ final class RanchScript {
             p.teleportTo(p.serverLevel(), bench.x, bench.y, bench.z + 1.9, Set.of(), 180, 30);
         });
         click(p -> Vec3.atCenterOf(HubLayout.LAND.world(HubRanch.BENCH)));
-        then(20, p -> check("a click on the bench opens the book", net.minecraft.client.Minecraft.getInstance().screen instanceof com.killclaude.subagent.client.RanchBookScreen, String.valueOf(net.minecraft.client.Minecraft.getInstance().screen)));
+        then(20, p -> check("a click on the bench opens the book", Minecraft.getInstance().screen instanceof RanchBookScreen, String.valueOf(Minecraft.getInstance().screen)));
         then(60, p -> {});
         for (GearSet set : GearSet.values()) {
             then(20, p -> {
@@ -258,7 +218,7 @@ final class RanchScript {
             });
             then(40, p -> check("the whole " + set + " outfit is made and on", body(p) != null && body(p).back() != null && body(p).hat() != null && body(p).scarf() != null, herd(p).all().getFirst() + ""));
             // The page first, then the pet itself from the front and from behind.
-            then(40, p -> net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().setScreen(null)));
+            then(40, p -> screen(null));
             // Then the pet itself: it comes up to whoever stands in the open and looks at them.
             then(10, p -> {
                 p.setGameMode(GameType.ADVENTURE);
@@ -266,9 +226,9 @@ final class RanchScript {
                 p.teleportTo(p.serverLevel(), open.x, open.y, open.z, Set.of(), 0, 35);
             });
             for (int i = 0; i < 30; i++) then(3, p -> aim(p, q -> body(q) == null ? null : body(q).position().add(0, 0.3, 0)));
-            then(5, p -> RanchBook.open(p, true));
+            then(5, p -> RanchBook.open(p, RanchBook.TAILOR));
         }
-        then(40, p -> net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().setScreen(null)));
+        then(40, p -> screen(null));
     }
 
     private static com.killclaude.world.hub.people.ResidentEntity rancher(ServerPlayer p) {
@@ -286,9 +246,41 @@ final class RanchScript {
         }
     }
 
-    private static BlockPos hook(ServerPlayer p) {
-        Clothes piece = Clothes.byId(herd(p).things().clothes().getFirst());
-        return HubLayout.LAND.world(HubRanch.HATS.get(List.of(Clothes.all(piece.hat())).indexOf(piece)));
+    private static void screen(@Nullable Screen screen) {
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(screen));
+    }
+
+    /** Turns through the open book, long enough on each page for a picture. */
+    private static void pages() {
+        for (int about = 0; about < 3; about++) page(RanchBook.PETS, about);
+        for (String page : new String[] {RanchBook.RANCH, "wanted", "skins"}) page(page, 0);
+    }
+
+    private static void page(String page, int about) {
+        then(5, p -> Minecraft.getInstance().execute(() -> {
+            if (Minecraft.getInstance().screen instanceof RanchBookScreen book) book.turn(page, about);
+        }));
+        then(50, p -> check("the page " + page + " is open", Minecraft.getInstance().screen instanceof RanchBookScreen, String.valueOf(Minecraft.getInstance().screen)));
+    }
+
+    /** What a wool and a boss pay, and what the board's button for the Ranch page opens, poor and rich. */
+    static void materials(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/pay_branch").buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/pay_branch", 40);
+        press(buttons, "ranch/pay_boss", 40);
+        then(20, p -> check("a branch and a boss are three timber", Profiles.get(p, Built.PART).timber() == 3, Profiles.get(p, Built.PART) + ""));
+        for (boolean rich : new boolean[] {false, true}) {
+            if (rich) {
+                press(buttons, "ranch/rich", 20);
+                press(buttons, "ranch/bosses", 20);
+            }
+            press(buttons, "ranch/page", 440);
+            then(100, p -> check("the Ranch page is open", Minecraft.getInstance().screen instanceof RanchBookScreen, String.valueOf(Minecraft.getInstance().screen)));
+            then(5, p -> screen(null));
+            then(40, Playground::enter);
+            PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        }
     }
 
     /** Looks there, presses the client's own right button and lets go. {@code at} gives null for not now. */

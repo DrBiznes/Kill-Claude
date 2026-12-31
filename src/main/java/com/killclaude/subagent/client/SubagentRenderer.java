@@ -2,8 +2,14 @@ package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.client.SpeechBubble;
+import com.killclaude.client.hud.Ui;
+import com.killclaude.ranch.client.Holo;
+import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ForkEntity;
+import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.LostEntity;
+import com.killclaude.subagent.Outfit;
+import com.killclaude.subagent.Ranch;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.SubagentSkin;
@@ -126,13 +132,43 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         if (pet instanceof RanchPet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
     }
 
-    /** Over its hat, not across it. */
+    /** Whether what floats over it is the ranch's hologram. */
+    private static boolean atRanch(SubagentEntity pet) {
+        return pet instanceof RanchPet || !(pet instanceof LostEntity) && Ranch.at(pet);
+    }
+
+    @Override
+    public boolean shouldShowName(SubagentEntity pet) {
+        return atRanch(pet) ? pet == entityRenderDispatcher.crosshairPickEntity : super.shouldShowName(pet);
+    }
+
+    /** Over its hat, not across it. At the ranch it is a hologram with what it wears, and nothing at all while it speaks. */
     @Override
     protected void renderNameTag(SubagentEntity pet, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+        if (atRanch(pet)) {
+            if (pet instanceof RanchPet home && !home.says().isEmpty()) return;
+            pose.pushPose();
+            pose.translate(0, 1.05 + (pet.hat() == null ? 0 : ClothesLayer.top(pet.kind()) / 16 - 0.2), 0);
+            Holo.panel(pose, buffers, Math.sqrt(entityRenderDispatcher.distanceToSqr(pet)), about(pet));
+            pose.popPose();
+            return;
+        }
         pose.pushPose();
         if (pet.hat() != null) pose.translate(0, ClothesLayer.top(pet.kind()) / 16 - 0.2, 0);
         super.renderNameTag(pet, name, pose, buffers, light, partialTick);
         pose.popPose();
+    }
+
+    /** Its name, what it is, and what it wears. */
+    private static Holo.Panel about(SubagentEntity pet) {
+        if (pet.wrapped()) return Holo.Panel.of(Component.translatable("killclaude.ranch.wrapped")).row(Component.translatable("killclaude.ranch.wrapped.how", Component.keybind("key.use")));
+        String tag = pet.tag();
+        Holo.Panel panel = (tag.isEmpty() ? Holo.Panel.of(pet.kind().title()).row(pet.skin().title()) : Holo.Panel.of(Component.literal(tag)).row(Component.translatable("killclaude.ranch.name", pet.kind().title(), pet.skin().title())))
+                .coloured(pet.skin() == SubagentSkin.STARRY ? 0xFFF2B632 : Ui.IVORY);
+        GearSet whole = Outfit.whole(pet.hat(), pet.scarf(), pet.back());
+        if (whole != null) return panel.row(Component.translatable("killclaude.ranch.outfit", whole.title()));
+        for (Clothes piece : new Clothes[] {pet.hat(), pet.scarf(), pet.back()}) if (piece != null) panel = panel.row(piece.title());
+        return panel;
     }
 
     static ResourceLocation texture(SubagentSkin skin) {

@@ -186,10 +186,7 @@ public final class Subagents {
             tell(player, Component.translatable("killclaude.subagent.nothing", pet.title()));
             return true;
         }
-        if (trial) {
-            RanchBook.learned(player, RanchBook.Step.DUMMY);
-            return true;
-        }
+        if (trial) return true;
         pet.wait = pet.waitOf = wait;
         body.showWait(wait, wait);
         Run run = RunManager.current();

@@ -113,6 +113,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
     }
 
+    /** What is written on its name tag, or empty. */
+    public String tag() {
+        return getCustomName() == null ? "" : getCustomName().getString();
+    }
+
     @Override
     public @Nullable Clothes hat() {
         return piece(HAT);

@@ -105,7 +105,11 @@ final class TestKit {
     }
 
     static ServerPlayer fakePlayer(ServerLevel level) {
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "kc-test");
+        return fakePlayer(level, UUID.randomUUID());
+    }
+
+    static ServerPlayer fakePlayer(ServerLevel level, UUID id) {
+        GameProfile profile = new GameProfile(id, "kc-test");
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);

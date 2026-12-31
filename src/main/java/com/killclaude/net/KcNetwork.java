@@ -38,8 +38,7 @@ public final class KcNetwork {
     public static volatile BiConsumer<com.killclaude.ending.drive.DrivePayload, ServerPlayer> onDrive = (payload, player) -> {};
     /** Wired by world.hub.Hub. */
     public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
-    /** Wired by subagent.Ranch, like the next. */
-    public static volatile BiConsumer<NamePayload, ServerPlayer> onName = (payload, player) -> {};
+    /** Wired by subagent.Ranch. */
     public static volatile BiConsumer<RanchPayload, ServerPlayer> onRanch = (payload, player) -> {};
     /** Wired by world.hub.study.Study. */
     public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
@@ -153,9 +152,6 @@ public final class KcNetwork {
         });
         registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onTravel.accept(payload, player);
-        });
-        registrar.playToServer(NamePayload.TYPE, NamePayload.CODEC, (payload, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) onName.accept(payload, player);
         });
         registrar.playToServer(RanchPayload.TYPE, RanchPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onRanch.accept(payload, player);

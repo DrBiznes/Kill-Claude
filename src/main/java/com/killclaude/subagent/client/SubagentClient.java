@@ -42,7 +42,7 @@ public final class SubagentClient {
                 (g, delta) -> StormCloudRenderer.dim(g, delta.getGameTimeDeltaPartialTick(false))));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SubagentClient::onClick);
         RanchLife.init(NeoForge.EVENT_BUS);
-        RanchBook.onOpen = tailor -> Minecraft.getInstance().setScreen(new RanchBookScreen(tailor));
+        RanchBook.onOpen = page -> Minecraft.getInstance().setScreen(new RanchBookScreen(page));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("ranch_lesson"), (g, delta) -> RanchLessonHud.render(g)));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("subagent_ability"), (g, delta) -> AbilityHud.render(g)));
     }
@@ -52,12 +52,11 @@ public final class SubagentClient {
         Minecraft game = Minecraft.getInstance();
         if (!event.isUseItem() || event.isCanceled() || game.player == null) return;
         SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof RanchPet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
-        BlockHitResult pot = game.hitResult instanceof BlockHitResult hit && Ranch.potAt(game.level, hit.getBlockPos()) >= 0 ? hit : null;
         BlockPos thing = game.hitResult instanceof BlockHitResult hit && Lost.isThing(game.level, hit.getBlockPos()) ? hit.getBlockPos() : null;
-        BlockHitResult rack = game.hitResult instanceof BlockHitResult hit && (Ranch.clothesAt(game.level, hit.getBlockPos()) != null || Ranch.tagAt(game.level, hit.getBlockPos()) || Ranch.bookAt(game.level, hit.getBlockPos()) || Ranch.benchAt(game.level, hit.getBlockPos()) || Ranch.errandAt(game.level, hit.getBlockPos()) != null) ? hit : null;
+        BlockHitResult book = game.hitResult instanceof BlockHitResult hit && (Ranch.bookAt(game.level, hit.getBlockPos()) || Ranch.benchAt(game.level, hit.getBlockPos())) ? hit : null;
         // The rancher too: whoever holds a weapon would otherwise never get his book.
         ResidentEntity rancher = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof ResidentEntity one && one.skin().startsWith(RanchBook.RANCHER) ? one : null;
-        if (pet == null && pot == null && thing == null && rack == null && rancher == null) return;
+        if (pet == null && thing == null && book == null && rancher == null) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
@@ -65,8 +64,7 @@ public final class SubagentClient {
         event.getKeyMapping().setDown(false);
         game.player.swing(InteractionHand.MAIN_HAND);
         if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
-        else if (pot != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, pot);
-        else if (rack != null) rack(game, rack);
+        else if (book != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, book);
         else if (rancher != null) game.gameMode.interact(game.player, rancher, InteractionHand.MAIN_HAND);
         // Sneaking, a click is a pat on the head and nothing else.
         else if (pet instanceof RanchPet home && game.player.isShiftKeyDown()) home.petted(game.player);
@@ -74,13 +72,5 @@ public final class SubagentClient {
         else if (pet instanceof RanchPet home) PacketDistributor.sendToServer(new RanchPayload(home.key(), home.position()));
         else if (Ranch.at(pet)) PacketDistributor.sendToServer(new RanchPayload("", pet.position()));
         else game.gameMode.interact(game.player, pet, InteractionHand.MAIN_HAND);
-    }
-
-    /** A piece of the wardrobe, or its desk, where one can write if there is somebody to write for. */
-    private static void rack(Minecraft game, BlockHitResult hit) {
-        Herd herd = MyProfile.get(Herd.PART);
-        Herd.One one = herd.get(herd.with());
-        if (one != null && one.isA() != null && Ranch.tagAt(game.level, hit.getBlockPos())) game.setScreen(new NameScreen(one, null));
-        else game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, hit);
     }
 }

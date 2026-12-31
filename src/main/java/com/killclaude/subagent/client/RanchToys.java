@@ -161,7 +161,7 @@ final class RanchToys {
             bounce(way);
         }
         Vec3 origin = RanchLife.world(Vec3.ZERO);
-        for (AABB taken : RanchFinds.taken()) {
+        for (AABB taken : HubRanch.TAKEN) {
             AABB box = taken.move(origin);
             if (ball.x <= box.minX || ball.x >= box.maxX || ball.z <= box.minZ || ball.z >= box.maxZ) continue;
             // Out by the nearest side.

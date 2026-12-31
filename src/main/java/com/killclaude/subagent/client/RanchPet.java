@@ -1,36 +1,27 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.enemy.KcEnemyEntity;
-import com.killclaude.subagent.Errand;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentModule;
 import com.killclaude.subagent.SubagentSkin;
-import com.killclaude.subagent.Things;
-import java.util.Map;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** A Subagent at home. It is only in its owner's game, and {@link RanchLife} tells it what to do. */
 final class RanchPet extends SubagentEntity {
     /** What it is busy with. */
-    enum Doing { ROAM, GREET, BALL, SEESAW, BARREL, JUMP, NAP }
+    enum Doing { ROAM, GREET, BALL, SEESAW, BARREL, NAP }
 
     /** Far from any number the server gives out. */
     private static int nextId = -1_000_000;
 
-    private static final Map<Errand, ItemStack> PARCELS = Map.of(Errand.SHOPPING, new ItemStack(Items.CHEST), Errand.DIGGING, new ItemStack(Items.BRUSH), Errand.TRAVELLING, new ItemStack(Items.PAPER));
-
     private final String key;
-    private @Nullable Errand brings;
     private Herd.One one;
     Doing doing = Doing.ROAM;
     /** Ticks until it has another idea. */
@@ -56,26 +47,6 @@ final class RanchPet extends SubagentEntity {
         return key;
     }
 
-    /** What it has brought and not handed over yet, or null. It holds it up until you take it. */
-    void brings(Things.@Nullable News now) {
-        Errand errand = now == null ? null : now.from();
-        if (errand == brings) return;
-        if (errand == null) {
-            hop(0.42);
-            say(Component.translatable("killclaude.errand." + brings.id() + ".given"));
-        }
-        brings = errand;
-    }
-
-    @Nullable Errand brings() {
-        return brings;
-    }
-
-    @Override
-    public ItemStack held() {
-        return brings == null ? ItemStack.EMPTY : PARCELS.get(brings);
-    }
-
     /** What it is painted with, wears and is called can change while it is here. */
     void wear(Herd.One now) {
         if (now.equals(one)) return;
@@ -83,7 +54,6 @@ final class RanchPet extends SubagentEntity {
         one = now;
         if (now.wrapped()) {
             look(now.isA(), SubagentSkin.CLAY);
-            setCustomName(Component.translatable("killclaude.ranch.wrapped", Component.keybind("key.use")));
             return;
         }
         if (opened) {
@@ -92,9 +62,8 @@ final class RanchPet extends SubagentEntity {
         }
         look(now.isA(), now.look());
         wear(now.outfit());
-        setCustomName((now.name().isEmpty() ? Component.translatable("killclaude.ranch.name", now.isA().title(), now.look().title())
-                : Component.translatable("killclaude.ranch.named", now.name(), now.isA().title(), now.look().title())).withStyle(now.found() == SubagentSkin.STARRY ? ChatFormatting.GOLD : ChatFormatting.WHITE));
     }
+
 
     /** Somebody is nice to it. Only its owner's game has it, so nothing is sent. */
     void petted(net.minecraft.world.entity.player.Player by) {

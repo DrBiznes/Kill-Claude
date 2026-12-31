@@ -599,7 +599,7 @@ public final class RunSelfTest {
         if (luck <= 0) log("  no luck to take along: the host carries {} Cherry Picks", on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))));
         check(luck > 0 && Math.abs(next.luckThen() - luck) < 0.01, "the party's luck was " + luck + " and the next layer began with " + next.luckThen());
         check(chests == lucky && (next.stage() || lucky > plain), "luck " + luck + " should bring " + lucky + " chests, and there are " + chests);
-        // Leaving a won layer is no end of a run, and nobody comes back from errands.
+        // Leaving a won layer is no end of a run, and the ranch gets nothing for it.
         if (run.stage()) return next;
         if (!leaving) LostRobot.after(true);
         ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
@@ -703,7 +703,7 @@ public final class RunSelfTest {
         }
         moves(run);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
-        // The errands are over once the next layer stands (cross).
+        // What the layer brought the ranch is counted once the next one stands (cross).
         if (run.lastLayer() && !(WHOLE && !Layers.ENDING.isEmpty())) LostRobot.after(true);
         return true;
     }
