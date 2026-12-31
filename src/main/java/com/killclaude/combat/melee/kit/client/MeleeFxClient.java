@@ -602,9 +602,9 @@ public final class MeleeFxClient {
         }
         if (palette == null) return;
         var g = event.getGuiGraphics();
-        int w = g.guiWidth(), h = g.guiHeight(), steps = 5, band = Math.max(3, h / 26);
+        int w = g.guiWidth(), h = g.guiHeight(), steps = 3, band = Math.max(3, h / 40);
         for (int i = 0; i < steps; i++) {
-            int a = (int) (Math.ceil(strength * 4) / 4 * (150 - i * 30));
+            int a = (int) (Math.ceil(strength * 4) / 4 * (95 - i * 30));
             if (a <= 0) continue;
             int argb = a << 24 | palette.edge, o = i * band;
             g.fill(o, o, w - o, o + band, argb);

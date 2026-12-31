@@ -41,7 +41,7 @@ final class Collapse implements Special {
         // In front of the feet, where the blade will land.
         Vec3 at = player.position().add(use.way.scale(1.5));
         if (use.age == 0) {
-            MeleeItem.show(player, Move.SLAB_RAISE, 1, Vec3.ZERO, 0);
+            MeleeItem.show(player, Move.CAST, 1, Vec3.ZERO, 0);
             KitFx.sound(player, SoundEvents.BEACON_ACTIVATE, 1.2f, 0.5f);
             KitFx.sound(player, SoundEvents.PORTAL_TRIGGER, 0.5f, 1.6f);
             var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
