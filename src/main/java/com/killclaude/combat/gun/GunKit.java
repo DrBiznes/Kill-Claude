@@ -70,6 +70,11 @@ public final class GunKit {
         return rounds;
     }
 
+    /** Rounds in this gun's magazine; -1 for anything that isn't a gun. */
+    public static int loaded(ItemStack stack) {
+        return ArtificeBridge.magazineCount(stack);
+    }
+
     public static boolean hasGun(Player player) {
         return player.getInventory().contains(GunKit::isGun);
     }

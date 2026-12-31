@@ -1,21 +1,21 @@
-"""The icon of grep, a placeholder: a chip with a mark."""
+"""The icon of grep: a magnifying glass over lines of text, one of them matched."""
 from sprite import item
 
 item("grep", [
     "................",
-    "................",
-    "...kkkkkkkkkk...",
-    "..kkcccccccckk..",
-    "..kcccccccccck..",
-    "..kcccccccccck..",
-    "..kccckkkcccck..",
-    "..kcckwwwkccck..",
-    "..kcckwwwkccck..",
-    "..kccckkkkkcck..",
-    "..kcccccccccck..",
-    "..kcccccccccck..",
-    "..kkcccccccckk..",
-    "...kkkkkkkkkk...",
-    "................",
-    "................",
+    "....kkkkk.......",
+    "..kkGGGGGkk.....",
+    "..kGTTTTTGk.....",
+    ".kGTwwTTTTGk....",
+    ".kGwTTTTTTGk....",
+    ".kGyyyyyyyGk....",
+    ".kGTTTTTTTGk....",
+    ".kGTdddddTGk....",
+    "..kGTTTTTGk.....",
+    "..kkGGGGGkkk....",
+    "....kkkkkkSSk...",
+    ".........kSgSk..",
+    "..........kSgSk.",
+    "...........kSSk.",
+    "............kk..",
 ])

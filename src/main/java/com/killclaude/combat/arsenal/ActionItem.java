@@ -73,6 +73,8 @@ public abstract class ActionItem extends Item implements ItemKind.Kinded {
 
     /** A recharge cooldown: shortened by the COOLDOWN_RATE stat. */
     protected void rechargeCooldown(ServerPlayer player, int ticks) {
+        // Under sudo a weapon's special starts no recharge.
+        if (kind() == ItemKind.WEAPON && com.killclaude.utility.sudo.Sudo.active(player)) return;
         double rate = Math.max(0.1, Combat.api().stats(player).get(Stat.COOLDOWN_RATE));
         player.getCooldowns().addCooldown(this, Math.max(1, (int) Math.round(ticks / rate)));
     }
