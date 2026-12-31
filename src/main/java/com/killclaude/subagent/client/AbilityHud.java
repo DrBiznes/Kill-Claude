@@ -1,5 +1,6 @@
 package com.killclaude.subagent.client;
 
+import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.subagent.SubagentEntity;
 import java.util.List;
@@ -31,8 +32,10 @@ final class AbilityHud {
         int x = g.guiWidth() / 2 + (right ? 91 + GAP : -91 - GAP - BOX), y = g.guiHeight() - BOX;
         float waiting = pet.waiting();
         Ui.panel(g, x, y, BOX, BOX, waiting > 0 ? Ui.PLATE : Ui.HEALTH);
-        g.blit(SubagentRenderer.texture(pet.skin()), x + 1, y + 4, 10 * FACE, 7 * FACE, 79, 7, 10, 7, 128, 64);
+        g.blit(SubagentRenderer.texture(pet.skin()), x + 1, y + 4, 10 * FACE, 7 * FACE, 79, 7, 10, 7, 128, 256);
         if (waiting > 0) g.fill(x + 1, y + 1 + Math.round((BOX - 2) * (1 - waiting)), x + BOX - 1, y + BOX - 1, SWEEP);
+        // Its kind, in its colour, over the corner: the face alone is only its skin.
+        g.blit(KcIds.id("textures/gui/subagent/" + pet.kind().id() + ".png"), x + BOX - 8, y - 4, 0, 0, 11, 9, 11, 9);
     }
 
     /** Looked for a few times a second: it is one entity among a room's. */

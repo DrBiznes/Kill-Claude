@@ -51,10 +51,10 @@ public final class SubagentStation extends BasicStation {
                 StationButton.action("use", "Use it", "as F does", Subagents::use),
                 StationButton.action("ready", "Ready again", "no wait", Subagents::ready),
                 StationButton.action("home", "Send it home", "", Subagents::sendHome),
-                StationButton.action("things", "Drop things", "for Fetch", this::things),
+                StationButton.action("things", "Drop things", "for Black Hole", this::things),
                 StationButton.action("fight", "Small fight", "4 enemies", this::fight),
                 StationButton.action("clear", "End the fight", "", player -> clear(player.serverLevel())),
-                StationButton.action("hurt", "Hurt me", "for Medic", player -> player.setHealth(player.getMaxHealth() / 2)),
+                StationButton.action("hurt", "Hurt me", "for Sprout", player -> player.setHealth(player.getMaxHealth() / 2)),
                 StationButton.toggle("hush", "Its lines", () -> Subagents.hushed() ? "hushed" : "on", player -> Subagents.hush(!Subagents.hushed()))));
         return out;
     }

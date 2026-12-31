@@ -21,7 +21,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 ## 0.2.4
 
 - **Subagents are equipment:** yours flies beside you and uses its ability on F.
-- **Search:** a new Subagent that puts chests and shrines on the map.
+- **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Each looks and plays its own way. The Subagents you had become the nearest new kind.
 - The Site Map item is gone.
 
 ## 0.2.3

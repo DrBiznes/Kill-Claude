@@ -10,8 +10,8 @@ import org.jetbrains.annotations.Nullable;
  * ones at the end: the number goes over the network.
  */
 public enum SubagentKind {
-    FETCH(FetchSweep::new), CARRY(CarryThrow::new), DISTRACT(DistractWave::new), SCOUT(ScoutBurst::new), TORCH(TorchRing::new), ROCKET(RocketBarrage::new),
-    WIZARD(WizardSpell::new), MEDIC(MedicHeal::new), SEARCH(SearchPing::new);
+    FORK(ForkSwarm::new), ROCKET(RocketBarrage::new), STORM(StormBolt::new), DRAGON(DragonRide::new), BLACK_HOLE(BlackHole::new),
+    DELIVERY(DeliveryDrop::new), SAWBLADE(SawbladeThrow::new), PARRY(ParryGuard::new), SPROUT(SproutBloom::new), SEARCH(SearchPing::new);
 
     private final Supplier<Ability> ability;
 
@@ -32,9 +32,9 @@ public enum SubagentKind {
         return Component.translatable("killclaude.subagent." + id());
     }
 
-    /** One in ten that are found is one of these, until finding is redone (docs/SUBAGENTS.md §7, step 4). The Search is not: it wins no fight. */
+    /** One in ten that are found is one of these, until finding is redone (docs/SUBAGENTS.md §7, step 5). */
     public boolean rare() {
-        return ordinal() >= SCOUT.ordinal() && this != SEARCH;
+        return this == FORK || this == ROCKET || this == STORM || this == DRAGON || this == SPROUT;
     }
 
     /** Null for a kind of another build. */

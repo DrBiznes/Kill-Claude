@@ -340,6 +340,15 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         if (using && ability != null) ability.drop();
         using = tight = false;
         errand = null;
+        // A Dragon, a Black Hole and others hide it for as long as they last.
+        setInvisible(false);
+    }
+
+    /** Taken out of the world in the middle of its ability, as when its owner changes places: that lets go of everything too. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide) letGo();
+        super.remove(reason);
     }
 
     /** Its ability sends it somewhere, where its middle will be, until it says null. To its owner's side is how it winds up for what happens round them. */
@@ -545,7 +554,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             case WALK -> state.isMoving() ? MOVE : IDLE;
         })));
         AnimationController<SubagentEntity> action = new AnimationController<>(this, "action", 1, state -> PlayState.STOP);
-        for (String name : new String[] {"wave", "spin", "shoot", "launch", "cast", "give", "up", "hurt", "burst", "ready", "no"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
+        for (String name : new String[] {"wave", "spin", "shoot", "launch", "cast", "give", "up", "hurt", "burst", "ready", "no",
+                "fork", "rocket", "storm", "dragon", "black_hole", "delivery", "sawblade", "parry", "parry_catch", "parry_miss", "sprout", "search"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
         controllers.add(action);
     }
 

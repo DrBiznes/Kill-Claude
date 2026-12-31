@@ -213,14 +213,17 @@ public final class SiteLoot implements SavePart {
      * A Search looks round for this player (docs/SUBAGENTS.md §2): the nearest {@code count} of what {@link #unfound} counts are on the
      * party's bar and maps from now on.
      *
-     * @return how many it found
+     * @return where each one it found is, the nearest first
      */
-    public int find(ServerPlayer player, int count) {
+    public List<Vec3> find(ServerPlayer player, int count) {
         List<Map.Entry<String, BlockPos>> hidden = hidden(player);
         Vec3 from = player.position();
         hidden.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(Vec3.atCenterOf(live.site.world(e.getValue())))));
-        int found = Math.min(count, hidden.size());
-        for (int i = 0; i < found; i++) live.facts().mark(FOUND, hidden.get(i).getKey());
+        List<Vec3> found = new ArrayList<>();
+        for (Map.Entry<String, BlockPos> one : hidden.subList(0, Math.min(count, hidden.size()))) {
+            live.facts().mark(FOUND, one.getKey());
+            found.add(Vec3.atCenterOf(live.site.world(one.getValue())));
+        }
         return found;
     }
 

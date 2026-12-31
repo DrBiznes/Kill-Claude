@@ -34,6 +34,12 @@ public final class SubagentClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.SUBAGENT.get(), SubagentRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.LOST.get(), SubagentRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.ROCKET.get(), RocketRenderer::new));
+        PropClient.init(modBus);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.FORK.get(), SubagentRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.CLOUD.get(), StormCloudRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.SAW.get(), SawbladeRenderer::new));
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.HOTBAR, KcIds.id("subagent_storm_dim"),
+                (g, delta) -> StormCloudRenderer.dim(g, delta.getGameTimeDeltaPartialTick(false))));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SubagentClient::onClick);
         RanchLife.init(NeoForge.EVENT_BUS);
         RanchBook.onOpen = () -> Minecraft.getInstance().setScreen(new RanchBookScreen());

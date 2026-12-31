@@ -237,7 +237,7 @@ public final class RanchBookScreen extends Screen {
 
     /** The face on a skin's texture: ten by seven (art/scripts/subagents.py). */
     private static void face(GuiGraphics g, SubagentSkin skin, int fx, int fy, int size) {
-        g.blit(SubagentRenderer.texture(skin), fx, fy, 10 * size, 7 * size, 79, 7, 10, 7, 128, 64);
+        g.blit(SubagentRenderer.texture(skin), fx, fy, 10 * size, 7 * size, 79, 7, 10, 7, 128, 256);
     }
 
     private static Component name(Herd.One one) {

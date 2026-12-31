@@ -38,7 +38,7 @@ final class RanchBoard {
     private RanchBoard() {}
 
     /** The face on a skin's texture (art/scripts/subagents.py), as wide and high as it is in pixels. */
-    private static final float FACE_U = 79 / 128f, FACE_V = 7 / 64f, FACE_W = 10 / 128f, FACE_H = 7 / 64f;
+    private static final float FACE_U = 79 / 128f, FACE_V = 7 / 256f, FACE_W = 10 / 128f, FACE_H = 7 / 256f;
     private static final double SEEN_FROM = 28;
     private static final float TITLE = 0.55f, HEADS = 0.3f, LABELS = 1.65f, MARGIN = 0.15f, LETTER = 0.0125f;
     /** How much wider than high a postcard is. */

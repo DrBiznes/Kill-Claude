@@ -40,7 +40,7 @@ public final class RanchGameTests {
 
     @GameTest(template = "empty")
     public static void herdIsKept(GameTestHelper helper) {
-        Herd.One scout = new Herd.One(SubagentKind.SCOUT, SubagentSkin.MOSS), later = new Herd.One("juggler", "plaid", "glitter");
+        Herd.One scout = new Herd.One(SubagentKind.FORK, SubagentSkin.MOSS), later = new Herd.One("juggler", "plaid", "glitter");
         Herd herd = new Herd(List.of(scout, scout, later, new Herd.One("Not An Id!", "clay", "")), scout.key(), List.of("gold", "gold", "???"), 1, 2, Things.NONE);
         check(helper, herd.all().equals(List.of(scout, later)), "kept " + herd.all());
         check(helper, herd.paints().equals(List.of("gold")), "paints " + herd.paints());
@@ -55,6 +55,27 @@ public final class RanchGameTests {
         check(helper, full.all().size() == all.size(), "not all of them fit");
         int bytes = Herd.PART.codec().encodeStart(JsonOps.INSTANCE, full).getOrThrow().toString().getBytes(StandardCharsets.UTF_8).length;
         check(helper, bytes < 22 * 1024, "everything there is takes " + bytes + " bytes");
+        helper.succeed();
+    }
+
+    /** A profile of an earlier version: the old nine are the new ones, and whoever would be a second of a kind in a skin is another kind. */
+    @GameTest(template = "empty")
+    public static void oldKindsBecomeNew(GameTestHelper helper) {
+        Herd.One fetch = new Herd.One("fetch", "clay", "gold"), carry = new Herd.One("carry", "clay", ""), distract = new Herd.One("distract", "moss", "");
+        List<Herd.One> old = List.of(new Herd.One("scout", "clay", ""), new Herd.One("torch", "clay", ""), new Herd.One("wizard", "clay", ""), new Herd.One("medic", "clay", ""),
+                fetch, carry, distract, new Herd.One("rocket", "clay", ""), new Herd.One("search", "clay", ""));
+        Things parcel = new Things(List.of(), List.of(), List.of(), List.of(new Things.News("wizard.clay", Errand.SHOPPING.id(), Errand.SHOPPING.brings().getFirst())));
+        Herd herd = new Herd(old, "carry.clay", List.of(), 0, 0, parcel);
+        List<String> keys = herd.all().stream().map(Herd.One::key).toList();
+        check(helper, keys.size() == old.size() && new HashSet<>(keys).size() == keys.size(), "kept " + keys);
+        check(helper, keys.subList(0, 5).equals(List.of("fork.clay", "dragon.clay", "storm.clay", "sprout.clay", "black_hole.clay")), "renamed to " + keys);
+        check(helper, keys.get(6).equals("black_hole.moss") && keys.get(7).equals("rocket.clay") && keys.get(8).equals("search.clay"), "renamed to " + keys);
+        // The second in clay is one they had in no skin, and it is the one that comes along, as it was.
+        Herd.One second = herd.all().get(5);
+        check(helper, second.skin().equals("clay") && second.isA() != null && herd.with().equals(second.key()), "the second one is " + second + ", along is " + herd.with());
+        check(helper, herd.all().get(4).paint().equals("gold"), "the paint came off");
+        check(helper, herd.things().news().getFirst().key().equals("storm.clay"), "the parcel is with " + herd.things().news().getFirst().key());
+        check(helper, new Herd(herd.all(), herd.with(), herd.paints(), 0, 0, herd.things()).equals(herd), "it changes again the next time");
         helper.succeed();
     }
 
@@ -82,8 +103,8 @@ public final class RanchGameTests {
     /** What they bring is always new, never more than three wait, and whoever is along or in its bundle stays where it is. */
     @GameTest(template = "empty")
     public static void errandsBringNewThings(GameTestHelper helper) {
-        Herd.One along = new Herd.One(SubagentKind.FETCH, SubagentSkin.CLAY), bundle = new Herd.One("carry", "clay", "", true, "", "", "");
-        List<Herd.One> all = List.of(along, bundle, new Herd.One(SubagentKind.SCOUT, SubagentSkin.CLAY), new Herd.One(SubagentKind.TORCH, SubagentSkin.CLAY), new Herd.One(SubagentKind.MEDIC, SubagentSkin.CLAY), new Herd.One(SubagentKind.WIZARD, SubagentSkin.CLAY));
+        Herd.One along = new Herd.One(SubagentKind.BLACK_HOLE, SubagentSkin.CLAY), bundle = new Herd.One("parry", "clay", "", true, "", "", "");
+        List<Herd.One> all = List.of(along, bundle, new Herd.One(SubagentKind.FORK, SubagentSkin.CLAY), new Herd.One(SubagentKind.DRAGON, SubagentSkin.CLAY), new Herd.One(SubagentKind.SPROUT, SubagentSkin.CLAY), new Herd.One(SubagentKind.STORM, SubagentSkin.CLAY));
         Herd herd = new Herd(all, along.key(), List.of(), 0, 0, Things.NONE);
         check(helper, new Herd(List.of(along, bundle), along.key(), List.of(), 0, 0, Things.NONE).back(1, 3).things().news().isEmpty(), "nobody was free, and somebody went");
         check(helper, herd.back(1, 1).things().news().size() == 1, "one branch is not one errand");
@@ -112,8 +133,8 @@ public final class RanchGameTests {
     /** Whoever was sent somewhere goes first and goes there, and nobody has more wins than runs. */
     @GameTest(template = "empty")
     public static void errandsAreSent(GameTestHelper helper) {
-        Herd.One sent = new Herd.One("scout", "clay", "", false, "", "", "", Errand.TRAVELLING.id(), 0, 0, 0);
-        List<Herd.One> all = List.of(new Herd.One(SubagentKind.FETCH, SubagentSkin.CLAY), sent, new Herd.One(SubagentKind.TORCH, SubagentSkin.CLAY), new Herd.One(SubagentKind.MEDIC, SubagentSkin.CLAY));
+        Herd.One sent = new Herd.One("fork", "clay", "", false, "", "", "", Errand.TRAVELLING.id(), 0, 0, 0);
+        List<Herd.One> all = List.of(new Herd.One(SubagentKind.BLACK_HOLE, SubagentSkin.CLAY), sent, new Herd.One(SubagentKind.DRAGON, SubagentSkin.CLAY), new Herd.One(SubagentKind.SPROUT, SubagentSkin.CLAY));
         for (int seed = 0; seed < 40; seed++) {
             Things.News news = new Herd(all, "", List.of(), 0, 0, Things.NONE).back(seed, 1).things().news().getFirst();
             check(helper, news.key().equals(sent.key()) && news.from() == Errand.TRAVELLING, "with seed " + seed + " went " + news);
@@ -121,7 +142,7 @@ public final class RanchGameTests {
         Things cards = new Things(List.of(), List.of(), Errand.TRAVELLING.brings(), List.of());
         Things.News other = new Herd(all, "", List.of(), 0, 0, cards).back(3, 1).things().news().getFirst();
         check(helper, other.from() != Errand.TRAVELLING, "it went where nothing is left: " + other);
-        check(helper, new Herd.One("fetch", "clay", "", false, "", "", "", "", 2, 9, -4).wins() == 2, "more wins than runs");
+        check(helper, new Herd.One("black_hole", "clay", "", false, "", "", "", "", 2, 9, -4).wins() == 2, "more wins than runs");
         helper.succeed();
     }
 

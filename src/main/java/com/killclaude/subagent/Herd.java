@@ -6,10 +6,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -110,6 +114,10 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
             return new Outfit(Clothes.byId(hat), Clothes.byId(scarf), name);
         }
 
+        private One as(SubagentKind other) {
+            return new One(other.id(), skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands);
+        }
+
         private One painted(String with) {
             return new One(kind, skin, with, wrapped, hat, scarf, name, plan, runs, wins, errands);
         }
@@ -165,11 +173,51 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
             Codec.INT.optionalFieldOf("plain", 0).forGetter(Herd::plain),
             Things.CODEC.optionalFieldOf("things", Things.NONE).forGetter(Herd::things)).apply(i, Herd::new)), NONE);
 
+    /** The kinds of 1.0 and of the first 2.0 that are another kind now (docs/SUBAGENTS.md §2). Rocket and Search are what they were. */
+    private static final Map<String, SubagentKind> BEFORE = Map.of("scout", SubagentKind.FORK, "torch", SubagentKind.DRAGON, "wizard", SubagentKind.STORM,
+            "medic", SubagentKind.SPROUT, "fetch", SubagentKind.BLACK_HOLE, "carry", SubagentKind.BLACK_HOLE, "distract", SubagentKind.BLACK_HOLE);
+
+    /**
+     * What each of these is now, by the key it came with, in the same order. Two that would be the same kind in the same skin don't go: the
+     * second is another kind in that skin, one its owner has in no skin if there is one.
+     */
+    private static Map<String, One> upgraded(List<One> all) {
+        Map<String, One> old = new LinkedHashMap<>();
+        for (One one : all) if (one.fine()) old.putIfAbsent(one.key(), one);
+        Map<String, One> now = new HashMap<>();
+        Set<String> taken = new HashSet<>();
+        // Whoever is what it was keeps its place, then come those that are renamed.
+        for (boolean renamed : new boolean[] {false, true}) {
+            old.forEach((key, one) -> {
+                SubagentKind kind = BEFORE.get(one.kind());
+                if ((kind != null) != renamed) return;
+                One next = kind == null ? one : one.as(kind);
+                if (taken.add(next.key())) now.put(key, next);
+            });
+        }
+        old.forEach((key, one) -> {
+            if (now.containsKey(key) || !BEFORE.containsKey(one.kind())) return;
+            Stream.of(SubagentKind.values()).filter(kind -> !taken.contains(one.as(kind).key()))
+                    .min(Comparator.comparing(kind -> now.values().stream().anyMatch(other -> other.kind().equals(kind.id()))))
+                    .ifPresent(kind -> {
+                        taken.add(one.as(kind).key());
+                        now.put(key, one.as(kind));
+                    });
+        });
+        Map<String, One> out = new LinkedHashMap<>();
+        for (String key : old.keySet()) if (now.containsKey(key) && out.size() < MAX) out.put(key, now.get(key));
+        return out;
+    }
+
     public Herd {
-        Map<String, One> fine = new LinkedHashMap<>();
-        for (One one : all) if (one.fine() && fine.size() < MAX) fine.putIfAbsent(one.key(), one);
+        Map<String, One> fine = upgraded(all);
         all = List.copyOf(fine.values());
-        if (!fine.containsKey(with) || fine.get(with).wrapped()) with = "";
+        // Which one comes along may be said by the key it had before, or by the one it has.
+        String said = with;
+        One along = fine.containsKey(said) ? fine.get(said) : fine.values().stream().filter(one -> one.key().equals(said)).findFirst().orElse(null);
+        with = along == null || along.wrapped() ? "" : along.key();
+        // A parcel stays with whoever brought it, under what it is now.
+        things = things.renamed(fine);
         without = Math.clamp(without, 0, CERTAIN);
         plain = Math.clamp(plain, 0, RARE_AFTER);
         TreeSet<String> pots = new TreeSet<>();

@@ -1,0 +1,145 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.subagent_saw",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [
+					0,
+					0.7,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "rig",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "disc",
+					"parent": "rig",
+					"pivot": [
+						0,
+						3,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-11,
+								1.75,
+								-11
+							],
+							"size": [
+								22,
+								0,
+								22
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-11,
+								4.25,
+								-11
+							],
+							"size": [
+								22,
+								0,
+								22
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-8,
+								2,
+								-4
+							],
+							"size": [
+								16,
+								2,
+								8
+							],
+							"uv": [
+								0,
+								39
+							]
+						},
+						{
+							"origin": [
+								-4,
+								2,
+								-8
+							],
+							"size": [
+								8,
+								2,
+								4
+							],
+							"uv": [
+								33,
+								23
+							]
+						},
+						{
+							"origin": [
+								-4,
+								2,
+								4
+							],
+							"size": [
+								8,
+								2,
+								4
+							],
+							"uv": [
+								33,
+								23
+							]
+						},
+						{
+							"origin": [
+								-4,
+								0,
+								-4
+							],
+							"size": [
+								8,
+								7,
+								8
+							],
+							"uv": [
+								0,
+								23
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
