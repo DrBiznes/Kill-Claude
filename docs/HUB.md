@@ -43,7 +43,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `class_hall` | **The great hall** (§2f) | **Unlocks:** Claude's storage ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 49, 120, 12 | 18 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
 | `stones` | **The stones** (§2f) | Where the modifiers of a run will be ([MODIFIERS.md](MODIFIERS.md)). Nothing to click yet | A Claude in a hood | 44, 117, -27 | 11 |
-| `square` | **The town square** (§2f) | Joins the workshop, the great hall and the museum. A well, benches, lamps | | 43, 120, 32 | 9 |
+| `square` | **The town square** (§2f) | Joins the workshop, the great hall and the museum. A fountain, benches, small trees, lamps | | 43, 120, 32 | 9 |
 | `museum` | **The museum** (§2f) | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 56, 120, 54, and the ground 26 to each side | 14 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The tinkerer's shed** | **Options,** as levers and dials you turn. The big one in the middle opens the **HUD's layout,** the last lever puts everything back | The tinkerer | -101, 122, -13 | 10 |
@@ -136,7 +136,7 @@ The rest is **Claude's call.**
 | **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |
 | **The stones** | A ring of leaning giants in a hollow. **Nobody built it:** it was here before Claude came | Tuff, andesite, mossy cobble | None | One vein of gold, on Greed's stone |
 
-**The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
+**The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. In its middle is **the fountain** (Claude's call, 2026-12-31, after james asked for a better one than the well): an eight-sided basin with a rim to sit on, and a bowl on a column that spills to four sides. In the first version one stream is dry. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
 
 **Built** (2026-12-31), all five. Robots have checked and photographed them; no person has walked them. Mecha Grok wears the new great hall and the new workshop (`art/scripts/mecha_grok.py`: `great_hall`, `workshop`), so a change to either building belongs there too. `LastTown` fills the workshop's lower floor while the house is gone.
 
