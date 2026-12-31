@@ -45,7 +45,7 @@
   "killclaude.run.error.busy": "A run is already going. Quit it first.",
   "killclaude.finale.locked": "The bell doesn't ring yet. %s of %s wools are on the monument.",
   "killclaude.finale.holding": "Place the wool you have first. There's no monument after this.",
-  "killclaude.finale.ready": "Right-click the bell to start the last fight.",
+  "killclaude.finale.ready": "%s the bell to start the last fight.",
   "killclaude.finale.come": "Ring it from close by, where the monument is.",
   "killclaude.finale.sure": "Ring it again to start the last fight. There is no way back.",
   "killclaude.run.ghost": "You're down",
@@ -66,6 +66,6 @@
   "killclaude.run.wool3": "All three? You didn't have to do that one.",
   "killclaude.wing.closed": "Closed today",
   "killclaude.wool": "%s wool",
-  "killclaude.run.say.hookshot": "Hold right click on the round ones. I wanted that back, by the way.",
+  "killclaude.run.say.hookshot": "Hold %s on the round ones. I wanted that back, by the way.",
   "killclaude.run.leave.sure": "Press again to leave. The run is kept, and you can come back to it."
 }

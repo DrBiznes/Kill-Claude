@@ -178,7 +178,7 @@ public final class RanchBookScreen extends Screen {
     }
 
     private static Component says(String what) {
-        return Component.translatable("killclaude.ranch.book.says." + what);
+        return Component.translatable("killclaude.ranch.book.says." + what, Component.keybind("key.use"), Component.keybind("key.sneak"));
     }
 
     /** His face and one line: about what the mouse is on, or what to do next. */

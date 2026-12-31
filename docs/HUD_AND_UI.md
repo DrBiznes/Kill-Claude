@@ -51,6 +51,24 @@ the rule from the first playtest that everything must look vanilla.
 - **Screens built beside the font work were brought over in 0.2.3:** the party screen (kit names and "copy" in Small, the big Play in Display), the first start (page title in Display, the page count in Small), the voice page (title in Display, "Friends" in Small) and Claude's message in the hub (his words in Voice, the place in Small). A new screen starts from the table above.
 - **Checked:** all three were seen drawn in a client in the cloud, at GUI scale 2. The four screens above compile and were not looked at in a client. **No person has read a screen in them yet.**
 
+## 1b. Keycaps (`client/hud/KeyCaps`)
+
+**Decided** (james, 2026-12-31): prompts and tooltips show the actual keycaps and mouse buttons instead of writing RMB and LMB. **Any text a player reads that names a key or a button shows its cap,** and the cap of what that player has it bound to. How the caps look is **Claude's call**.
+
+| Where the text is made | How to name a button |
+|---|---|
+| **Common code and lang files** | A `%s` in the line, filled with `Component.keybind("key.use")`. Every client draws the cap of its own binding |
+| **Lines the server handles as plain words:** puzzle hints and boss answers, which Claude says and the model reads | `[use]`, `[attack]` or `[sneak]` in the lang line. `KeyCaps.fill` swaps them for the cap where the line is shown: Claude's box, the chat and speech bubbles. Another button needs a token there first |
+| **Client code** | `KeyCaps.of(keyMapping)`, put into the line the same way |
+| **Item texts** (COMBAT §3b) | Keep writing `LMB` and `RMB`: `ItemText` turns them into the caps of attack and use. The tests of the texts, and what the AI is told about an item, still read words |
+
+- **Never write a key's letter or a button's name into a lang line** (item texts apart), and nothing like "right-click" or "the use key": it would be wrong for whoever bound it elsewhere.
+- **Keep it a component.** The cap is a character in our own font, so a line turned into a plain string (`getString()`) loses it. On the server `getString()` of a keybind gives its id (`key.use`): text that is read there, such as what the model is told, says it in words.
+- **No cap, the name:** a key we have no picture of, one bound with Ctrl or the like, and an unbound one are written out.
+- **What has a cap:** letters, digits, F1 to F12, the usual named keys, the arrows, and the mouse with the meant button in clay. The picture is a bitmap font (`killclaude:keys`) drawn by `art/gui/keycaps.py`: change it there, never the PNG or the json.
+- **No controller glyphs:** the game has no controller support. If it gets one, `KeyCaps` is where they go.
+- The playground's labels need none: only testers read them.
+
 ## 2. Screen layout
 
 ```
@@ -283,7 +301,7 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 ## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
 
 - **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right.
-- **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the key to press. It gets an ivory edge once only you are missing.
+- **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the cap of the key to press (§1b). It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 
 ## 2k. No room (`items/swap/client/SwapScreen`)
@@ -327,7 +345,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 
 **Decided** (james, playtest of 28 Dec): the note that floats in the world stays, and the same offer also stands in the HUD "as a limited time reaction hotkey for accept or deny".
 
-- A gold-edged box at the left edge: his heading, the offer in up to three lines, a line that runs out with the note (red and blinking for the last ten seconds), then **Y Yes** and **N No**. For what everybody must agree to, how many have.
+- A gold-edged box at the left edge: his heading, the offer in up to three lines, a line that runs out with the note (red and blinking for the last ten seconds), then the caps of the two keys (§1b; Y and N unless changed) with **Yes** and **No**. For what everybody must agree to, how many have.
 - **The keys are ours** (`key.killclaude.offer.accept`, `.decline`, changeable in Controls). This is the one exception in a run to "no keybinds of our own" (COMBAT_AND_ITEMS §2), by james's ask. They only do something while an offer is open and no screen is.
 - A key is as good as using the note or typing yes or no: the server checks that something waits for this player's answer (`Director.answer`). A dare needs no answer and gets no box.
 - Only those it asks see it. It goes when the note goes.

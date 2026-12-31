@@ -4,6 +4,7 @@ import com.killclaude.client.hubscreen.Grid;
 import com.killclaude.client.hubscreen.HubScreen;
 import com.killclaude.client.hubscreen.Parts;
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.items.ItemModule;
@@ -19,6 +20,7 @@ import com.killclaude.world.hub.RangePayloads;
 import com.killclaude.world.hub.RangePayloads.Action;
 import com.killclaude.world.hub.TrainingGround;
 import com.killclaude.world.hub.loadout.TestLoadout;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -105,7 +107,9 @@ public final class RangeScreen extends HubScreen {
     }
 
     private static Component says(String what) {
-        return Component.translatable("killclaude.range.says." + what);
+        return Component.translatable("killclaude.range.says." + what,
+                KeyCaps.of(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_LEFT)),
+                KeyCaps.of(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT)));
     }
 
     // ---- Where things are -----------------------------------------------------------------------

@@ -73,7 +73,7 @@ final class ClaudeBox {
         }
         if (NEXT.isEmpty()) return;
         now = NEXT.removeFirst();
-        text = now.text().getString();
+        text = KeyCaps.fill(now.text().getString());
         since = time;
         spoken = 0;
     }

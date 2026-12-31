@@ -79,7 +79,7 @@ public final class LiftStation {
         // Beside the mat, read by whoever comes up to it.
         Vec3 side = lift.right().scale(high ? -2.3 : 2.3);
         BlockPos sign = BlockPos.containing(path.boarding(high).add(side));
-        s.sign(sign.getX(), f, sign.getZ(), Direction.getNearest(-out.x, 0, -out.z), "killclaude.sign.lift", 4);
+        s.sign(sign.getX(), f, sign.getZ(), Direction.getNearest(-out.x, 0, -out.z), "killclaude.sign.lift", 4, "key.jump", "key.sneak");
     }
 
     private static void mat(Sculpt s, int x, int y, int z, int stripe) {

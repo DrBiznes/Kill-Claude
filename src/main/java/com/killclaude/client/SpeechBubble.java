@@ -51,6 +51,7 @@ public final class SpeechBubble {
 
     private static void draw(Entity entity, double top, String line, Style style, float age, float partialTick, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
         if (line.isEmpty() || dispatcher.distanceToSqr(entity) >= SEEN * SEEN) return;
+        line = com.killclaude.client.hud.KeyCaps.fill(line);
         List<String> rows = font.getSplitter().splitLines(FormattedText.of(line), line.indexOf('\n') < 0 ? WIDTH : WIDE, style).stream().map(FormattedText::getString).toList();
         int w = rows.stream().mapToInt(row -> font.width(FormattedText.of(row, style))).max().orElse(0) + 8, h = rows.size() * 10 + 6;
         pose.pushPose();

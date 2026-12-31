@@ -86,7 +86,7 @@ public final class HubGate {
     private void bench() {
         s.clear(BX - 2, G + 1, BZ - 1, BX + 3, G + 3, BZ);
         Lodge.bench(s, BX, G + 1, BZ, Direction.NORTH);
-        s.sign(BX + 3, G + 1, BZ, Direction.SOUTH, "killclaude.watch.sign", 4);
+        s.sign(BX + 3, G + 1, BZ, Direction.SOUTH, "killclaude.watch.sign", 4, "key.use");
     }
 
     private void platform() {

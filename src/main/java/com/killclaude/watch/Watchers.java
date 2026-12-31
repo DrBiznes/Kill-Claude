@@ -133,7 +133,7 @@ public final class Watchers {
             boolean fresh = CHOSE.add(id);
             // Asked again, it is about the run that is on.
             if (run != null && !isWatching(player)) WAITING.add(id);
-            player.sendSystemMessage(Component.translatable(run != null ? "killclaude.watch.on.now" : "killclaude.watch.on").withStyle(ChatFormatting.GOLD));
+            player.sendSystemMessage(Component.translatable(run != null ? "killclaude.watch.on.now" : "killclaude.watch.on", Component.keybind("key.use")).withStyle(ChatFormatting.GOLD));
             if (fresh) tellOthers(player, "killclaude.watch.said.on");
         } else {
             if (!CHOSE.contains(id)) return;
@@ -297,7 +297,7 @@ public final class Watchers {
         player.setGameMode(GameType.SPECTATOR);
         WATCHING.add(player.getUUID());
         run.title(player, Component.translatable("killclaude.watch.title"), LATE.contains(player.getUUID()) && !chose(player.getUUID()) ? Component.translatable("killclaude.watch.title.late") : run.world().title());
-        player.sendSystemMessage(Component.translatable("killclaude.watch.how").append(Component.translatable("killclaude.watch.back")
+        player.sendSystemMessage(Component.translatable("killclaude.watch.how", Component.keybind("key.use"), Component.keybind("key.sneak")).append(Component.translatable("killclaude.watch.back")
                 .withStyle(style -> style.withColor(ChatFormatting.GOLD).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/killclaude watch leave")))));
         run.party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.watch.came", player.getDisplayName()).withStyle(ChatFormatting.GRAY)));
         KillClaude.LOGGER.info("[watch] {} watches the run", player.getScoreboardName());

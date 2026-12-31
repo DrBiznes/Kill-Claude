@@ -127,7 +127,7 @@ public final class TorpedoEntity extends Entity {
         if (left == LOAD - 2) level.playSound(null, blockPosition(), SoundEvents.COPPER_TRAPDOOR_CLOSE, SoundSource.PLAYERS, 1.5f, 0.6f);
         if (left == 27 || left == 18 || left == 9) level.playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.4f, left == 9 ? 1.6f : 0.9f);
         // Over the game's own hint about sneaking, which comes first.
-        if (left == LOAD - 5 && rider != null) rider.displayClientMessage(Component.translatable("killclaude.torpedo.ready"), true);
+        if (left == LOAD - 5 && rider != null) rider.displayClientMessage(Component.translatable("killclaude.torpedo.ready", Component.keybind("key.sneak")), true);
     }
 
     private void shoot(ServerLevel level, Tube tube) {

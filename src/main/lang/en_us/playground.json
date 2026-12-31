@@ -38,7 +38,7 @@
   "killclaude.playground.menu.found": "Found %s",
   "killclaude.playground.menu.go": "Go there",
   "killclaude.playground.menu.back": "Back to the playground",
-  "killclaude.playground.menu.hint": "%s closes this. Tab searches.",
+  "killclaude.playground.menu.hint": "%1$s closes this. %2$s searches.",
   "killclaude.playground.friends.none": "Nobody else is in the playground. Invite friends from the pause menu.",
   "killclaude.playground.menu.minecraft": "Minecraft items",
   "killclaude.playground.mode.fight": "Fight mode, so that enemies see you and jumps count. Q has creative again.",

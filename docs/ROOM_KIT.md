@@ -281,7 +281,7 @@ live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during
 - **A sign** cuts off what doesn't fit, without a word: about 15 letters to a line, 10 on a hanging one. The game test `signsShowEveryWord` measures them. A sign on a post says the same on both sides.
 - **Look at them all:** `roomShots -Proom=level:<id>/texts`, or `/signs`, or `/signs/shop,desk` for some.
 
-Texts and signs are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+Texts and signs are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most. One that names a key or a button shows its cap: `%s` in the line and `Component.keybind`, never the name written out ([HUD_AND_UI.md](HUD_AND_UI.md) §1b).
 
 ### 4e. Chairlifts
 

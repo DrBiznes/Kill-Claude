@@ -1,5 +1,6 @@
 package com.killclaude.playground.menu.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.pack.ItemCard;
 import com.killclaude.playground.menu.MenuPayload;
@@ -7,6 +8,7 @@ import com.killclaude.playground.menu.MenuPayload.Button;
 import com.killclaude.playground.menu.MenuPayload.Page;
 import com.killclaude.playground.menu.PressPayload;
 import com.killclaude.playground.menu.PressedPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -279,8 +281,9 @@ final class MenuScreen extends Screen {
         head(g, mouseX, mouseY);
         Tile over = buttons(g, mouseX, mouseY);
         int foot = y + h - PAD - 9;
-        String line = says.getString().isEmpty() ? hint() : says.getString();
-        g.drawString(font, Ui.fit(font, line, rightWide()), rightX(), foot, failed ? Ui.RED : Ui.PLATE, false);
+        // The hint is drawn as it is: cutting it to a plain string would lose its keycaps.
+        if (says.getString().isEmpty()) g.drawString(font, hint(), rightX(), foot, failed ? Ui.RED : Ui.PLATE, false);
+        else g.drawString(font, Ui.fit(font, says.getString(), rightWide()), rightX(), foot, failed ? Ui.RED : Ui.PLATE, false);
         modes(g, mouseX, mouseY);
         if (over != null && !over.button().icon().isEmpty()) card(g, over.button().icon(), mouseX, mouseY);
     }
@@ -294,8 +297,9 @@ final class MenuScreen extends Screen {
         g.pose().popPose();
     }
 
-    private String hint() {
-        return Component.translatable(menu.away() ? "killclaude.playground.menu.away" : "killclaude.playground.menu.hint", MenuClient.key().getTranslatedKeyMessage()).getString();
+    private Component hint() {
+        return Component.translatable(menu.away() ? "killclaude.playground.menu.away" : "killclaude.playground.menu.hint", KeyCaps.of(MenuClient.key()),
+                KeyCaps.of(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_TAB)));
     }
 
     private void list(GuiGraphics g, int mouseX, int mouseY) {

@@ -3,6 +3,7 @@ package com.killclaude.credits.client;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.credits.Roll;
 import com.killclaude.sound.client.GameMusic;
@@ -191,7 +192,7 @@ public final class CreditsScreen extends Screen {
         if (at < cards()) card(g, at - FADE);
         else names(g, (at - cards()) * SPEED);
         renderables.forEach(r -> r.render(g, mouseX, mouseY, partialTick));
-        Component hint = Fonts.small(Component.translatable("killclaude.credits.hurry"));
+        Component hint = Fonts.small(Component.translatable("killclaude.credits.hurry", KeyCaps.of(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_SPACE))));
         g.drawString(font, hint, width - 72 - font.width(hint), height - 21, Ui.PLATE);
     }
 

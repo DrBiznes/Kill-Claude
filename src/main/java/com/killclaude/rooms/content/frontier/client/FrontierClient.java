@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.frontier.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.KcIds;
 import com.killclaude.camera.client.CameraClient;
 import com.killclaude.client.hud.Fonts;
@@ -38,7 +39,7 @@ public final class FrontierClient {
     private static void carrots(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || !(mc.player.getVehicle() instanceof FrontierHorse horse)) return;
-        Component words = Fonts.small(Component.literal(horse.carrots() + "  ").append(mc.options.keySprint.getTranslatedKeyMessage()));
+        Component words = Fonts.small(Component.literal(horse.carrots() + "  ").append(KeyCaps.of(mc.options.keySprint)));
         int wide = 18 + mc.font.width(words), x = (g.guiWidth() - wide) / 2, y = g.guiHeight() - 92;
         g.renderItem(new ItemStack(FrontierModule.CARROT.get()), x, y - 4);
         g.drawString(mc.font, words, x + 18, y - 1, horse.carrots() == 0 ? 0xFF8080 : horse.bursting() ? 0xFFD060 : 0xFFFFFF, true);

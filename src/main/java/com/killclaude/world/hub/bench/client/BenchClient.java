@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.client.FirstOptions;
 import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.HudLayoutScreen;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.world.hub.bench.Bench;
 import com.killclaude.world.hub.bench.Bench.DialBlockEntity;
@@ -246,7 +247,8 @@ public final class BenchClient {
             double y = big ? 9 / 16.0 : 0;
             line(name(dial), y + 1.275, 0.075f, Ui.OAT, pose, buffers);
             line(value(dial), y + 1.15, 0.15f, aimed || dial == Dial.RESET && sure() ? Ui.CLAY_LIGHT : Ui.IVORY, pose, buffers);
-            if (aimed && !big) line(Component.translatable(dial.lever() ? "killclaude.bench.lever" : "killclaude.bench.dial"), y + 1.0, 0.055f, Ui.CLAY_LIGHT, pose, buffers);
+            if (aimed && !big) line(Component.translatable(dial.lever() ? "killclaude.bench.lever" : "killclaude.bench.dial",
+                    KeyCaps.of(mc.options.keyUse), KeyCaps.of(mc.options.keyShift)), y + 1.0, 0.055f, Ui.CLAY_LIGHT, pose, buffers);
             pose.popPose();
         }
 

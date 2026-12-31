@@ -210,7 +210,7 @@ public final class Monument {
                 return BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(dye.getName() + "_" + kind)).defaultBlockState();
             };
             for (Site.Socket socket : sockets) site.monument.add(socket.cells().get(0));
-            s.sign(cx + signX, feet, cz + signZ, Direction.SOUTH, "killclaude.sign.monument", 4);
+            s.sign(cx + signX, feet, cz + signZ, Direction.SOUTH, "killclaude.sign.monument", 4, "key.attack");
             site.dial = new Site.Dial(new Vec3(cx, feet + 4.5, cz), List.copyOf(sockets), List.copyOf(marks), upwards, design, lit, tint);
             // From a player's eyes, on the way in and from across the court.
             site.camera("monument_eye", cx + 0.5, feet + 1.6, cz + 13, cx, feet + 3, cz);

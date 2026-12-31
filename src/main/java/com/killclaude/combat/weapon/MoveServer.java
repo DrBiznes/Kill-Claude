@@ -136,7 +136,7 @@ public final class MoveServer {
     private static void card(ServerPlayer player, Move move, Component title) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 50, 15));
         player.connection.send(new ClientboundSetTitleTextPacket(title));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.move." + move.id() + ".input")));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.move." + move.id() + ".input", Component.keybind("key.jump"), Component.keybind("key.sneak"))));
     }
 
     /** A move they have just picked up shows its card, once. */

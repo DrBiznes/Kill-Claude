@@ -8,6 +8,7 @@ import com.killclaude.camera.client.CameraClient;
 import com.killclaude.camera.client.CameraScreen;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.HudLayoutScreen;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.voice.client.MicMeter;
 import com.killclaude.voice.client.Voice;
@@ -206,7 +207,7 @@ public final class SetupScreen extends Screen {
 
     private void comfort() {
         addRenderableWidget(CycleButton.booleanBuilder(text("comfort.view.behind"), text("comfort.view.eyes")).withInitialValue(CameraClient.behind())
-                .withTooltip(behind -> Tooltip.create(text("comfort.view.tip", CameraClient.VIEW.getTranslatedKeyMessage()))).create(left(), y, HALF, 20, text("comfort.view"), (b, behind) -> CameraClient.view(behind)));
+                .withTooltip(behind -> Tooltip.create(text("comfort.view.tip", KeyCaps.of(CameraClient.VIEW)))).create(left(), y, HALF, 20, text("comfort.view"), (b, behind) -> CameraClient.view(behind)));
         addRenderableWidget(minecraft.options.fov().createButton(minecraft.options, right(), y, HALF));
         y += ROW;
         addRenderableWidget(minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).createButton(minecraft.options, left(), y, HALF));
@@ -219,13 +220,13 @@ public final class SetupScreen extends Screen {
 
     private void voice() {
         words(text("voice.what"), Ui.OAT);
-        addRenderableWidget(CycleButton.onOffBuilder(voiceOn).withTooltip(on -> Tooltip.create(text("voice.on.tip", key(Voice.muteKey()), key(Voice.menuKey())))).create(left(), y, HALF, 20, text("voice.on"), (b, on) -> {
+        addRenderableWidget(CycleButton.onOffBuilder(voiceOn).withTooltip(on -> Tooltip.create(text("voice.on.tip", cap(Voice.muteKey()), cap(Voice.menuKey())))).create(left(), y, HALF, 20, text("voice.on"), (b, on) -> {
             voiceOn = on;
             rebuildWidgets();
         }));
         Component talkKey = key(Voice.talkKey());
         CycleButton<Boolean> talk = addRenderableWidget(CycleButton.booleanBuilder(text("voice.open"), text("voice.hold", talkKey)).withInitialValue(openMic)
-                .withTooltip(open -> Tooltip.create(text("voice.talk.tip", talkKey))).create(right(), y, HALF, 20, text("voice.talk"), (b, open) -> openMic = open));
+                .withTooltip(open -> Tooltip.create(text("voice.talk.tip", cap(Voice.talkKey())))).create(right(), y, HALF, 20, text("voice.talk"), (b, open) -> openMic = open));
         talk.active = voiceOn;
         y += ROW;
         microphone();
@@ -271,6 +272,11 @@ public final class SetupScreen extends Screen {
 
     private static Component key(@Nullable KeyMapping key) {
         return key == null || key.isUnbound() ? text("voice.no_key") : key.getTranslatedKeyMessage();
+    }
+
+    /** The same in a tooltip, where it is drawn as a cap: a button keeps the name. */
+    private static Component cap(@Nullable KeyMapping key) {
+        return key == null || key.isUnbound() ? text("voice.no_key") : KeyCaps.of(key);
     }
 
     private static String money(double dollars) {

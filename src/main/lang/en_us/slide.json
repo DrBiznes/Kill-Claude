@@ -2,5 +2,8 @@
   "block.killclaude.slide_ice": "Slide Ice",
   "block.killclaude.slide_boost": "Speed Strip",
   "block.killclaude.sled_deck": "Sled",
-  "killclaude.text.sled": "Walk onto a sled to ride. It waits for you.\nLeft and right steer. Forward pushes off, back brakes.\nJump hops. Sneak gets off.\nGreen arrows push you on. Red is trouble."
+  "killclaude.text.sled.1": "Walk onto a sled to ride. It waits for you.",
+  "killclaude.text.sled.2": "%1$s and %2$s steer. %3$s pushes off, %4$s brakes.",
+  "killclaude.text.sled.3": "%5$s hops. %6$s gets off.",
+  "killclaude.text.sled.4": "Green arrows push you on. Red is trouble."
 }

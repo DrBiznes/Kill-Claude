@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.gate.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.net.GatePayload;
@@ -55,7 +56,7 @@ final class CallHud {
             }
         }
         if (me == null || now.phase() != Phase.CALLED || !together) return;
-        Component key = GateClient.READY.getTranslatedKeyMessage();
+        Component key = KeyCaps.of(GateClient.READY);
         if (!me.ready()) chip(g, font, Component.translatable("killclaude.gate.top.press", key), y + h + 3, true);
         else if (waiting > 0 && stands) chip(g, font, Component.translatable("killclaude.gate.top.waiting", waiting), y + h + 3, false);
     }

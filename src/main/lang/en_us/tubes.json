@@ -3,7 +3,7 @@
   "killclaude.tube.to": "To %s",
   "killclaude.tube.ask": "Click a place on the map.",
   "killclaude.tube.picked": "To %s. Step into the cabin.",
-  "killclaude.tube.riding": "To %s. Sneak to get out at the next stop.",
+  "killclaude.tube.riding": "To %1$s. %2$s: get out at the next stop.",
   "killclaude.tube.next": "Getting out at the next stop: %s",
   "killclaude.tube.stop.start": "the start",
   "killclaude.tube.stop.middle": "the middle",

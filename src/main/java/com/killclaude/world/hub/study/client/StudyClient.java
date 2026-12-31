@@ -3,6 +3,7 @@ package com.killclaude.world.hub.study.client;
 import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.Setup;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.net.KcNetwork;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -108,6 +110,12 @@ public final class StudyClient {
         return Component.translatable("killclaude.study." + key, with);
     }
 
+    /** A line saying how something is worked, with the buttons for it: use, then sneak. */
+    private static MutableComponent how(String key) {
+        Options options = Minecraft.getInstance().options;
+        return text(key, KeyCaps.of(options.keyUse), KeyCaps.of(options.keyShift));
+    }
+
     private static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         StudyPayload p = now;
@@ -152,20 +160,20 @@ public final class StudyClient {
 
     private static void console(Holo h, StudyPayload p, Control c, Vec3 at, boolean aimed, double time) {
         boolean host = Minecraft.getInstance().isLocalServer();
-        Component value, more = null, how = text(c.name().toLowerCase(Locale.ROOT) + ".how");
+        Component value, more = null, how = how(c.name().toLowerCase(Locale.ROOT) + ".how");
         int colour = Ui.IVORY;
         switch (c) {
             case KEY -> {
                 value = text("key." + p.key().name().toLowerCase(Locale.ROOT));
                 colour = p.key() == KeyState.NONE ? Ui.OAT_DARK : GOOD;
-                how = text(!host ? "key.how.guest" : p.key() == KeyState.THERE ? "key.how.there" : "key.how");
+                how = how(!host ? "key.how.guest" : p.key() == KeyState.THERE ? "key.how.there" : "key.how");
             }
             case PROVIDER -> value = text(p.other() ? "provider.other" : "provider.anthropic");
             case MODEL -> {
                 if (p.other()) {
                     value = p.thinks().isEmpty() ? text("model.unnamed") : Component.literal(p.thinks());
                     if (!p.talks().isEmpty() && !p.talks().equals(p.thinks())) more = Component.literal(p.talks());
-                    how = text("model.how.other");
+                    how = how("model.how.other");
                 } else {
                     Setup.Choice choice = Setup.Choice.values()[Math.floorMod(p.choice(), Setup.Choice.values().length)];
                     value = text("model." + choice.ordinal());
@@ -179,7 +187,7 @@ public final class StudyClient {
             case CAP_RUN, CAP_MONTH -> {
                 value = Component.literal(Money.text(c == Control.CAP_RUN ? p.capRun() : p.capMonth()));
                 more = text("cap.spent", Money.text(c == Control.CAP_RUN ? p.run() : p.month()));
-                how = text("cap.how");
+                how = how("cap.how");
             }
             case BELL -> {
                 value = text("bell.how");
@@ -290,7 +298,7 @@ public final class StudyClient {
             case WORDS -> text("calls", p.calls(), p.failed());
         };
         h.textFrom(sum, -HALF, high - 0.38, 0, 0.12, Ui.OAT);
-        if (aimed) h.text(text("page.how"), 0, low + 0.09, 0, 0.1, Ui.CLAY_LIGHT);
+        if (aimed) h.text(how("page.how"), 0, low + 0.09, 0, 0.1, Ui.CLAY_LIGHT);
         double grown = 1 - Math.pow(1 - Math.min(1, (Util.getMillis() - turned) / 600.0), 3);
         double[] eye = h.pointed(at, look);
         if (page == Page.WORDS) words(h, p, grown);

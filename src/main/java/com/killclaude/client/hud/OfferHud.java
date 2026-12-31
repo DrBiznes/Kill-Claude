@@ -106,11 +106,10 @@ public final class OfferHud {
 
     /** A key's cap and what it does. @return where it ends */
     private static int key(GuiGraphics g, Font font, KeyMapping key, Component does, int x, int y, int colour) {
-        Component name = Fonts.small(key.getTranslatedKeyMessage());
-        int w = Math.max(11, font.width(name) + 6);
-        g.fill(x, y, x + w, y + 12, colour);
-        g.fill(x + 1, y + 1, x + w - 1, y + 11, Ui.SLATE);
-        g.drawString(font, name, x + (w - font.width(name)) / 2 + 1, y + 1, colour, false);
+        // A key that has no cap is a bare name, in the colour of its answer.
+        Component name = Fonts.small(KeyCaps.of(key));
+        int w = font.width(name);
+        g.drawString(font, name, x, y + 1, colour, false);
         return g.drawString(font, Fonts.small(does), x + w + 3, y + 1, Ui.IVORY, false);
     }
 }

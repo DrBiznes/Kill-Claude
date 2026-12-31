@@ -122,6 +122,13 @@ public final class HudStation extends BasicStation {
                     offered = player.getUUID();
                     offerLeft = OFFER_TICKS;
                 }),
+                StationButton.action("keycaps", "Keycaps", "your bindings, in chat", player -> {
+                    Component line = Component.empty();
+                    for (String key : List.of("attack", "use", "pickItem", "forward", "jump", "sneak", "sprint", "inventory", "drop")) {
+                        line = line.copy().append(Component.keybind("key." + key)).append(" " + key + "  ");
+                    }
+                    player.sendSystemMessage(line);
+                }),
                 StationButton.action("lost", "Game over", "then the page", player -> over(player, Run.Outcome.WIPED)),
                 StationButton.action("won", "Victory", "then the page", player -> over(player, Run.Outcome.WON)),
                 StationButton.action("branch_passed", "Branch passed", "2 s at the top", player -> {

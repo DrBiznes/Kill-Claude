@@ -1,6 +1,7 @@
 package com.killclaude.voice.client;
 
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,11 +66,11 @@ public final class VoiceScreen extends Screen {
             rebuildWidgets();
         }));
         CycleButton<Boolean> mic = addRenderableWidget(CycleButton.booleanBuilder(text("mic.on"), text("mic.muted")).withInitialValue(!Voice.muted())
-                .withTooltip(on -> Tooltip.create(text("mic.tip", key(Voice.muteKey())))).create(right(), y, HALF, 20, text("mic"), (b, on) -> Voice.muted(!on)));
+                .withTooltip(on -> Tooltip.create(text("mic.tip", cap(Voice.muteKey())))).create(right(), y, HALF, 20, text("mic"), (b, on) -> Voice.muted(!on)));
         mic.active = !Voice.off();
         y += ROW;
         CycleButton<Boolean> talk = addRenderableWidget(CycleButton.booleanBuilder(text("talk.open"), text("talk.hold", key(Voice.talkKey()))).withInitialValue(Voice.openMic())
-                .withTooltip(open -> Tooltip.create(text(open ? "talk.open.tip" : "talk.hold.tip", key(Voice.talkKey())))).create(left(), y, WIDE, 20, text("talk"), (b, open) -> Voice.openMic(open)));
+                .withTooltip(open -> Tooltip.create(text(open ? "talk.open.tip" : "talk.hold.tip", cap(Voice.talkKey())))).create(left(), y, WIDE, 20, text("talk"), (b, open) -> Voice.openMic(open)));
         talk.active = !Voice.off();
         y += ROW;
         double most = Voice.volumeMax();
@@ -96,13 +97,18 @@ public final class VoiceScreen extends Screen {
         return key == null || key.isUnbound() ? text("key.none") : key.getTranslatedKeyMessage();
     }
 
+    /** The same in a line of words, where it is drawn as a cap: a button keeps the name. */
+    private static Component cap(@Nullable KeyMapping key) {
+        return key == null || key.isUnbound() ? text("key.none") : KeyCaps.of(key);
+    }
+
     /** What stands under the title: whether voices pass, and if not, why. */
     private Component status() {
         if (Voice.off()) return text("status.off");
         if (minecraft.level == null) return text("status.menu");
         if (!Voice.connected()) return text(minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished() ? "status.alone" : "status.none");
-        if (Voice.muted()) return text("status.muted", key(Voice.muteKey()));
-        return Voice.openMic() ? text("status.open") : text("status.hold", key(Voice.talkKey()));
+        if (Voice.muted()) return text("status.muted", cap(Voice.muteKey()));
+        return Voice.openMic() ? text("status.open") : text("status.hold", cap(Voice.talkKey()));
     }
 
     @Override
