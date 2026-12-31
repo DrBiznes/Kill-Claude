@@ -113,6 +113,7 @@ public final class MeleeFxClient {
             case PLANE -> plane(p, t, alpha);
             case STORM -> storm(p, t, part);
             case GLOOM -> {}
+            case HAND -> PhantomHand.draw(V, p, t);
         }
     }
 
