@@ -167,8 +167,7 @@ public final class BestiaryScreen extends HubScreen {
         int y = Parts.text(g, font, Component.translatable((bosses ? "killclaude.trophy.boss." : "killclaude.museum.") + id), rx, sy + 14, rw, 8, Ui.IVORY);
         Parts.heading(g, font, Component.translatable(KEY + "where"), rx, y + 8);
         Component where = bosses ? Component.translatable(KEY + "where.gallery")
-                : place < HubMuseum.HALL ? Component.translatable(KEY + "where.hall", place + 1)
-                : place < HubMuseum.CASES.size() ? Component.translatable(KEY + "where.outside") : Component.translatable(KEY + "where.nowhere");
+                : place < HubMuseum.CASES.size() ? Component.translatable(KEY + "where.case", place + 1) : Component.translatable(KEY + "where.nowhere");
         y = Parts.text(g, font, where, rx, y + 20, rw, 3, Ui.OAT);
         Parts.heading(g, font, Component.translatable(KEY + "met"), rx, y + 8);
         Parts.text(g, font, Component.translatable(KEY + (bosses ? "met.boss" : "met.nth"), mine.inOrder().indexOf(id) + 1), rx, y + 20, rw, 2, Ui.OAT);

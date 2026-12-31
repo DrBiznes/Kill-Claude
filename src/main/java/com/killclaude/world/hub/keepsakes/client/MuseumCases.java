@@ -22,11 +22,11 @@ import net.minecraft.world.phys.Vec3;
 final class MuseumCases {
     private MuseumCases() {}
 
-    private static final double SEEN_FROM = 30, READ_FROM = 6;
+    private static final double SEEN_FROM = 48, READ_FROM = 6;
     private static final float WIDE = 1.05f, HIGH = 1.55f;
 
     static void render(Holo h, MultiBufferSource.BufferSource buffers, Vec3 camera, Vec3 look, float partial) {
-        if (!KeepsakesClient.near(HubMuseum.CASES.getFirst().feet(), camera, SEEN_FROM)) return;
+        if (!KeepsakesClient.near(HubMuseum.MIDDLE, camera, SEEN_FROM)) return;
         Bestiary mine = MyProfile.get(Bestiary.PART);
         List<Enemy<?>> met = mine.inOrder().stream().<Enemy<?>>map(id -> Keepsakes.exhibits().stream().filter(e -> e.id().equals(KcIds.id(id))).findFirst().orElse(null))
                 .filter(java.util.Objects::nonNull).toList();
@@ -40,7 +40,7 @@ final class MuseumCases {
             Vec3 feet = Vec3.atBottomCenterOf(block);
             int light = KeepsakesClient.light(block);
             if (i >= met.size()) {
-                if (i < HubMuseum.HALL) cloth(h, buffers, feet, i, light);
+                cloth(h, buffers, feet, i, light);
                 continue;
             }
             Enemy<?> enemy = met.get(i);
