@@ -90,7 +90,7 @@ The dish of Search is gear, so the pet has it all along. Synced with the shape (
 
 | Kind | Punch | Size | Linger |
 |---|---|---|---|
-| **Fork** | Damage of a shot | Who they notice: 24, 27.6, 31.2 blocks | 8 s, 9.2 s, 10.4 s, with shots to fill it. Whole use with Punch: 80, 99, 131 |
+| **Fork** | Damage of a shot | Who they notice: 24, 27.6, 31.2 blocks | 8 s, 9.2 s, 10.4 s, with a shot or two more each. Whole use with Punch: 80, 94, 106 |
 | **Rocket** | Hit 8, 8.8, 10. Splash 3, 3.3, 3.75 | Blast radius 2, 2.3, 2.6 | Fuel for 4 s, 4.6 s, 5.2 s |
 | **Storm** | 60, 66, 75, and 15, 16.5, 18.75 beside it | 3, 3.45, 3.9 blocks | Stun 2 s, 2.3 s, 2.6 s. A boss is still not stunned |
 | **Dragon** | Roll 15, 16.5, 18.75. Burst 35, 38.5, 43.75 | The burst: 4, 4.6, 5.2 blocks. The ball is no wider, so it fits where you do | 4 s, 4.6 s, 5.2 s |

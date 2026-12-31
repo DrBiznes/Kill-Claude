@@ -29,7 +29,7 @@ import org.joml.Vector3f;
  */
 final class ForkSwarm implements Ability {
     static final int WAIT = 600, CLAYS = 4;
-    /** All of it, when it comes apart, and how long before the end they come back together. {@link Boost#LINGER} makes it longer, with more shots. */
+    /** All of it, when it comes apart, and how long before the end they come back together. {@link Boost#LINGER} makes it longer, with a few more shots. */
     static final int TICKS = 160, SPLIT = 8, GATHER = 16;
     /** Each clay fires this many, one every so many ticks: 80 in all. */
     static final int SHOTS = 16, GAP = 8;
@@ -44,6 +44,11 @@ final class ForkSwarm implements Ability {
     private double damage, range;
     private @Nullable SubagentEntity body;
 
+    /** A quarter of what it lasts longer goes into more shots: with Punch on top, all of it would pass the third of docs/RANCH.md §6. */
+    static int shots(float linger) {
+        return Math.round(SHOTS * (3 + linger) / 4);
+    }
+
     @Override
     public int waitTicks() {
         return WAIT;
@@ -55,7 +60,7 @@ final class ForkSwarm implements Ability {
         if (Targets.near(owner, owner.position(), range).isEmpty()) return false;
         damage = DAMAGE * has.times(Boost.PUNCH);
         lasts = Math.round(TICKS * has.times(Boost.LINGER));
-        most = Math.round(SHOTS * has.times(Boost.LINGER));
+        most = shots(has.times(Boost.LINGER));
         body = pet;
         ticks = 0;
         Arrays.fill(shots, 0);

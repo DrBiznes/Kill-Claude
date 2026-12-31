@@ -181,7 +181,7 @@ public final class SubagentBoostGameTests {
         r.go(230, () -> r.look(target.getBoundingBox().getCenter()), go -> {
             if (r.hidden()) go.count++;
         }, go -> {
-            double shot = 1.25 * go.times(Boost.PUNCH), all = 4 * Math.round(16 * go.times(Boost.LINGER)) * shot;
+            double shot = 1.25 * go.times(Boost.PUNCH), all = 4 * Math.round(16 * (3 + go.times(Boost.LINGER)) / 4) * shot;
             r.near("damage", r.lost(target), all, 6 * shot);
             r.near("a whole number of shots", r.lost(target) / shot, Math.round(r.lost(target) / shot), 0.02);
             r.near("length", go.count, 160 * go.times(Boost.LINGER) - 8, 2);
