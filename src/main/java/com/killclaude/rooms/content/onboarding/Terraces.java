@@ -154,6 +154,8 @@ public final class Terraces {
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Cottagers.build(site, s);
+        // The Sprout's quest, on top of whatever grew on that corner of the lawn.
+        SproutGarden.build(site, s);
         site.roads.addAll(land.allRoads());
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
@@ -454,5 +456,6 @@ public final class Terraces {
                 .camera("tower", 6, 66, -22, -14, 96, -66).camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
         site.camera("lost_meadow", -96, 50, 66, -101, 47, 73).camera("lost_wood", -91, 71, -57, -96, 68, -49).camera("lost_shelf", 112, 71, 36, 119, 68, 30)
                 .camera("lost_shore", 66, 42, 122, 61, 39, 129);
+        site.camera("quest_sprout", 62, 57, 108, 49, 47, 93).camera("quest_sprout_walk", 55, 50, 104, 49, 49, 88);
     }
 }

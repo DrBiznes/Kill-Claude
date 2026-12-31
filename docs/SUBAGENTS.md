@@ -125,6 +125,8 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 ### As built
 
+**Sprout and the wanted board** (built, no person has played or seen them). Sprout: garden steps on the south-east lawn of The Terraces (`SproutGarden`), a cistern, three troughs and a dry bed. Each sluice has a lever (the gate takes the click too) and can be shut again; water reaches as far as the sluices are open from the top, and all three make the bed bloom. The 45 s of the flourish run between the first and the last of the three open sluices, so shutting and opening them again is another try. It is likely shorter than 2 minutes. The board is a fourth tab in the rancher's book, over the whole page; **Wanted** again takes the choice back.
+
 ## 5. Skins, clothes and errands
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
