@@ -153,7 +153,7 @@ Package `world/hub/people`, with its own `client` part.
 It speaks only vanilla's protocol and not our mods', would take a place in the party, needs Node on the host's machine, and its README says that playing it on metered billing is "real money". Walking about costs us nothing.
 
 - **There is one Claude.** The one at the gate is the one who walks. His name is in the clay of his star, and nobody else is just called *Claude*. He is himself in both versions of the hub.
-- **The bell at the gate calls him** (james's idea, 2026-12-28). It hangs beside the road, with a sign. Whoever rings sees him come running down the last 28 blocks of road, from wherever he was, and five seconds later at the latest he talks to them as if they had clicked him.
+- **The bell at the gate calls him** (james's idea, 2026-12-28). It hangs from an arm of the west post of his inbox at the gate, toward the road, with its sign on the post: part of that build, not a post of its own. Whoever rings sees him come running down the last 28 blocks of road, from wherever he was, and five seconds later at the latest he talks to them as if they had clicked him.
 - **The gate comes first.** He also comes without the bell when somebody has stood there for 12 seconds, or when the gate is open, and he doesn't leave while anybody is within 34 blocks of it.
 - **Clicked anywhere else** he says something; clicked again within half a minute he sets off to meet you at the gate.
 - **He goes on where nobody sees him.** His body is only there while its chunk runs; his day isn't.

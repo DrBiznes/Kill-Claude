@@ -80,8 +80,9 @@ public final class HubHostGameTests {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
             BlockPos bell = HubHost.BELL;
             helper.assertTrue(site.volume.at(bell.getX(), bell.getY(), bell.getZ()).is(net.minecraft.world.level.block.Blocks.BELL), site.id + ": no bell");
-            Vec3 front = Ways.ground(site, bell.getX() + 0.5, bell.getY() - 2, bell.getZ() + 2.5);
+            Vec3 front = Ways.ground(site, HubHost.RINGER.x, HubHost.RINGER.y, HubHost.RINGER.z);
             helper.assertTrue(front != null && bell.getY() + 0.5 - front.y < 3.5, site.id + ": nowhere to stand in front of the bell, or it hangs too high: " + front);
+            helper.assertTrue(front.add(0, 1.62, 0).distanceTo(bell.getCenter()) < 4.5 && front.distanceTo(HubGate.HOST) > 1.5, site.id + ": out of a hand's reach, or in his place: " + front);
             Vec3 eye = HubGate.HOST.add(0, 1.6, 0);
             for (int k = 1; k < 60; k++) {
                 Vec3 at = eye.lerp(HubGate.MIDDLE, k / 60.0);
