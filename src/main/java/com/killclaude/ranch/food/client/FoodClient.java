@@ -40,6 +40,7 @@ public final class FoodClient {
             if (table.open() && game.screen == null) game.setScreen(new KitchenScreen());
         };
         GardenArt.init(NeoForge.EVENT_BUS);
+        TableArt.init();
     }
 
     /** Before anything in the hand takes the button for itself, as with everything else at the ranch. */

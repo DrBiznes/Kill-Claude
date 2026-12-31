@@ -2,6 +2,8 @@ package com.killclaude.ranch.food;
 
 import com.killclaude.net.KcNetwork;
 import com.killclaude.ranch.Building;
+import com.killclaude.ranch.RanchLook;
+import com.killclaude.rooms.content.hub.RanchKitchen;
 import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.RanchStation;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +26,7 @@ public final class FoodModule {
         Kitchen.init(NeoForge.EVENT_BUS);
         Meals.init(NeoForge.EVENT_BUS);
         Building.KITCHEN.openUp();
+        RanchLook.paint(Building.KITCHEN, RanchKitchen::paint);
         RanchBook.teach(RanchBook.Step.HARVEST);
         RanchBook.teach(RanchBook.Step.COOK);
         RanchStation.more(FoodStation::buttons);

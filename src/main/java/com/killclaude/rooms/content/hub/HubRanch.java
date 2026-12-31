@@ -111,6 +111,7 @@ public final class HubRanch {
                 .camera("ranch_barn", RanchBarn.X0 + 1.5, F + 3, CZ + 0.5, RanchBarn.X1, F + 3, CZ + 0.5).camera("ranch_loft", RanchBarn.X0 + 9.5, F + 7.6, CZ + 6.5, RanchBarn.X0 + 2, F + 6, CZ - 4)
                 .camera("ranch_barn_front", CX - 2, F + 4, CZ + 6, RanchBarn.X0, F + 7, CZ - 1)
                 .camera("ranch_house", CX + 8, F + 8, CZ - 6, CX + 26, F + 10, CZ - 34).camera("ranch_house_in", CX + 19.5, F + 7, CZ - 31.3, CX + 32, F + 6, CZ - 37)
+                .camera("ranch_kitchen", RanchHouse.X0 + 3.2, RanchHouse.H + 3.2, RanchHouse.Z0 + 8.8, RanchHouse.X0 + 5.6, RanchHouse.H + 2.0, RanchHouse.Z0 + 2)
                 .camera("ranch_house_up", CX + 19, F + 12, CZ - 31, CX + 32, F + 11, CZ - 37)
                 .camera("ranch_mill", CX + 14, F + 6, CZ + 18, CX + 37, F + 12, CZ + 31).camera("ranch_pond", CX + 22, F + 7, CZ + 24, CX + 8, F - 2, CZ + 42)
                 .camera("ranch_dummy", CX + 1, F + 4, CZ + 2, CX + 11, F + 1, CZ + 11)
