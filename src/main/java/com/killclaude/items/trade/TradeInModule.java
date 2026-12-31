@@ -2,15 +2,23 @@ package com.killclaude.items.trade;
 
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.block.ClickBlock;
+import com.killclaude.rooms.shrine.ShrineBlock;
+import com.killclaude.rooms.shrine.ShrineKind;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,7 +37,7 @@ public final class TradeInModule {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, KillClaude.MODID);
 
     public static final DeferredBlock<TradeInBlock> BLOCK = BLOCKS.registerBlock("trade_in", TradeInBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1, 3600000).noLootTable().noOcclusion().sound(SoundType.COPPER).lightLevel(state -> 10));
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(-1, 3600000).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.COPPER).lightLevel(state -> 10));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradeInEntity>> ENTITY = ENTITIES.register("trade_in",
             () -> BlockEntityType.Builder.of(TradeInEntity::new, BLOCK.get()).build(null));
 
@@ -39,12 +47,32 @@ public final class TradeInModule {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> TradeIn.clear());
     }
 
-    /** Only the use button counts: a swing in a fight beside it must not give anything away. */
-    public static final class TradeInBlock extends ClickBlock implements EntityBlock {
-        private static final VoxelShape SHAPE = box(1, 0, 1, 15, 13, 15);
+    /**
+     * The middle of the machine, two blocks wide and under three high. Whoever places it puts the solid cells round it, as with a shrine:
+     * {@code ShrineModule.PART.get().around(ShrineKind.PRESS, ...)}. Only the use button counts: a swing in a fight beside it must not give anything away.
+     */
+    public static final class TradeInBlock extends ClickBlock implements ShrineBlock {
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final Map<Direction, VoxelShape> SHAPES = ShrineBlock.shapes(ShrineKind.PRESS);
 
         TradeInBlock(Properties properties) {
             super(properties, true);
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public ShrineKind shrine() {
+            return ShrineKind.PRESS;
+        }
+
+        @Override
+        protected RenderShape getRenderShape(BlockState state) {
+            return RenderShape.ENTITYBLOCK_ANIMATED;
         }
 
         @Override
@@ -65,7 +93,7 @@ public final class TradeInModule {
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return SHAPES.get(state.getValue(FACING));
         }
     }
 }

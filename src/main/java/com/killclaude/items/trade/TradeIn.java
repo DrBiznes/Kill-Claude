@@ -115,6 +115,7 @@ public final class TradeIn {
     }
 
     private static void traded(ServerPlayer player, TradeInEntity machine, GlobalPos at, Passive shown, Passive give) {
+        machine.press();
         Vec3 over = Vec3.atBottomCenterOf(machine.getBlockPos().above()).add(0, 0.3, 0);
         KitFx.particles(player.serverLevel(), KitFx.TEAL, over, 14, 0.25, 0.05);
         KitFx.sound(player.serverLevel(), over, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1, 0.9f);

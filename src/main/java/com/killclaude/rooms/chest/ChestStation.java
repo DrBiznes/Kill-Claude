@@ -183,6 +183,12 @@ public final class ChestStation extends BasicStation {
         row(level, plot);
     }
 
+    /** How many things this one still holds for this player. For the robot. */
+    public static int left(ServerPlayer player, ChestKind kind) {
+        if (row != null) for (Chests.Spot spot : row.chests.all()) if (spot.kind() == kind) return row.chests.left(spot, player.getUUID()).size();
+        return 0;
+    }
+
     /** Where this one stands, or null before the plot is there. For the robot. */
     public static @Nullable BlockPos where(ChestKind kind) {
         return row == null ? null : row.plot.at(AT[kind.ordinal()], 0, ROW);

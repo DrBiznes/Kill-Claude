@@ -25,7 +25,7 @@ final class Places {
     /** Where a chest can stand: {x, z, which way it faces (0 south, 1 west, 2 north, 3 east), how far off the way it is (0 plain, 1 a detour, 2 hidden)}. */
     private static final int[][] CHESTS = {
             // Behind the street, both sides.
-            {-30, 150, 3, 0}, {28, 150, 1, 0}, {-30, 104, 3, 0}, {30, 112, 1, 0}, {-28, 70, 3, 0}, {26, 66, 1, 0}, {-12, 40, 0, 0}, {12, 36, 0, 0},
+            {-30, 150, 3, 0}, {28, 150, 1, 0}, {-30, 104, 3, 0}, {30, 112, 1, 0}, {-28, 70, 3, 0}, {26, 66, 1, 0}, {-22, 40, 0, 0}, {12, 36, 0, 0},
             // Round the station, along the line, by the camp and the corral.
             {-30, -28, 0, 0}, {40, -14, 1, 0}, {-40, 14, 3, 0}, {-60, 12, 0, 1}, {-120, -12, 0, 1}, {-170, 14, 0, 1}, {-78, 48, 3, 0}, {-128, 140, 3, 0}, {-60, 120, 0, 0},
             // Boot Hill, the mine, the tall spot, the Long Hall and the Squeeze.

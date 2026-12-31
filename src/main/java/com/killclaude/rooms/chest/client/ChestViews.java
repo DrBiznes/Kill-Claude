@@ -134,10 +134,13 @@ final class ChestViews {
         return new DustParticleOptions(new Vector3f((colour >> 16 & 255) / 255f, (colour >> 8 & 255) / 255f, (colour & 255) / 255f), size);
     }
 
-    /** The lid flies open: dust from under it, and a shower in the colour of the best thing inside. */
+    /** The colour of a drop. White is Common, so what has no tier, like ammo and Patches, is the colour of sand. */
+    static int colour(@Nullable Tier tier) {
+        return tier == null ? 0xD8C08A : tier.color;
+    }
+
+    /** It flies open: dust from under it, and a shower in the colour of the best thing inside. */
     private static void bursts(ClientLevel level, ChestView view) {
-        sound(view, "chest.open." + view.kind.getSerializedName(), 0.9f, 1);
-        if (view.wind() == 0) return;
         sound(view, "chest.burst", 0.6f, 1);
         double x = view.pos.getX() + 0.5, y = view.pos.getY(), z = view.pos.getZ() + 0.5;
         for (int i = 0; i < 12; i++) {
@@ -150,23 +153,26 @@ final class ChestViews {
 
     private static void presenting(ClientLevel level, ChestView view) {
         for (int i = 0; view.price > 0 && view.wind() > 0 && i < ChestView.COINS; i++) if (passes(view, ChestView.COIN + i)) sound(view, "chest.coin", 0.5f, 0.9f + 0.18f * i);
-        if (passes(view, view.wind() + 0.5)) bursts(level, view);
+        if (passes(view, view.wind() + 0.5)) sound(view, "chest.open." + view.kind.getSerializedName(), 0.9f, 1);
+        if (view.kind != ChestKind.SUPPLY && passes(view, view.bursts() + 0.5)) bursts(level, view);
         for (ChestPayload.Item item : view.items) {
-            double start = view.starts(item);
+            double lands = view.starts(item) + view.rise();
             Tier tier = ItemTiers.of(item.stack());
             int notes = tier == null ? 0 : tier.ordinal();
-            for (int i = 0; i <= notes; i++) if (passes(view, start + 2 + i * 2)) sound(view, "chest.item", 0.8f, MOTIF[i]);
-            if (tier == Tier.LEGENDARY && passes(view, start + 1)) sound(view, "chest.legendary", 0.7f, 1);
-            if (item.count() > 1) for (int i = 0; i < 4; i++) if (passes(view, start + ChestView.RISE + i * 2)) sound(view, "chest.count", 0.5f, 1.2f + 0.15f * i);
+            // A drop keeps quiet about its tier's tune until it has landed.
+            for (int i = 0; i <= notes; i++) if (passes(view, lands + i * 2)) sound(view, "chest.item", 0.8f, MOTIF[i]);
+            if (passes(view, lands)) sound(view, "chest.burst", 0.45f, 1.5f);
+            if (tier == Tier.LEGENDARY && passes(view, lands - 1)) sound(view, "chest.legendary", 0.7f, 1);
+            if (item.count() > 1) for (int i = 0; i < 4; i++) if (passes(view, lands + i * 2)) sound(view, "chest.count", 0.5f, 1.2f + 0.15f * i);
             float up = view.up(item, now());
-            if (tier != null && up > 0 && up < 1) {
+            if (up > 0 && up < 1) {
                 Vec3 at = view.at(item, now());
-                level.addParticle(dust(tier.color, 0.9f), at.x, at.y, at.z, 0, 0.02, 0);
+                level.addParticle(dust(colour(tier), 0.9f), at.x, at.y, at.z, 0, 0.02, 0);
             }
-            if (tier == null || !passes(view, start + ChestView.RISE - 1)) continue;
+            if (!passes(view, lands - 1)) continue;
             Vec3 at = view.at(item, now());
-            DustParticleOptions dust = dust(tier.color, 0.8f);
-            for (int i = 0; i < 5 + 5 * tier.ordinal(); i++)
+            DustParticleOptions dust = dust(colour(tier), 0.8f);
+            for (int i = 0; i < 5 + 5 * notes; i++)
                 level.addParticle(dust, at.x + level.random.nextGaussian() * 0.16, at.y + level.random.nextGaussian() * 0.16, at.z + level.random.nextGaussian() * 0.16, 0, 0.05, 0);
         }
     }

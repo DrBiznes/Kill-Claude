@@ -16,6 +16,7 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
+import com.killclaude.rooms.style.CopyPressSpot;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -129,6 +130,9 @@ public final class Sandbox {
         if (!bare) Works.build(site, s);
         plants(s, land);
         if (!bare) Ninepins.build(site, s);
+        // By the row of castles that he made four of: the thing that makes another of yours.
+        if (!bare) CopyPressSpot.build(site, s, -11, s.top(-11, 127, BEACH + 20, BEACH - 20) + 1, 127, Direction.EAST, new CopyPressSpot.Look(
+                Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CUT_RED_SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(), Blocks.STRIPPED_ACACIA_LOG, Blocks.LANTERN));
         settle(s);
         if (!bare) TurtleWay.hill(site, s);
         Plot entry = plot("entry");

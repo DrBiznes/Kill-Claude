@@ -325,8 +325,8 @@ def big_anims():
      'opened':r.anim(2,'loop','open','open'),
      'empty':r.anim(.5,'hold','open','empty',{'light':{'scale':[(0,ON),(.3,OFF),(.5,OFF)]},'lid':{c:[(round(.05*i,2),lean(24-1.6*i,13-.5*i)[j]) for i in range(11)] for j,c in enumerate(CH[:2])}})},1.9
 
-MODELS={'chest_small':(small,small_anims,[3,2.5,1]),'chest_large':(large,large_anims,[4,4,1.5]),'chest_golden':(golden,golden_anims,[5,4,1.5]),
- 'chest_weapon':(weapon,weapon_anims,[3,2.5,1]),'chest_medical':(medical,medical_anims,[4,2.5,1]),'chest_supply':(supply,supply_anims,[3,2,.75]),'chest_big':(big,big_anims,[6,5,1.5])}
+# Every chest is built by the puzzle_*.py scripts now. The old builders stay for the parts those import.
+MODELS={}
 def main():
     for name,(build,anims,box_) in MODELS.items():
         table,reveal=anims(); deliver(name,build(),table,box_,reveal)

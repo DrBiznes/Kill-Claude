@@ -21,10 +21,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
-/** The two shrines of a run that are used once, side by side, to look at and to set off. The weapon shrine has a board of its own. */
+/** The shrines of a run side by side: the two that are used once, to look at and to set off, and the Shrine of Chance to look at. The weapon shrine has a board of its own. */
 @PlaygroundStation
 public final class ShrineStation extends BasicStation {
-    private static final int WIDTH = 17, DEPTH = 16, ROW = 12, COMBAT = 4, MOUNTAIN = 12;
+    private static final int WIDTH = 17, DEPTH = 16, ROW = 12, COMBAT = 4, CHANCE = 8, MOUNTAIN = 12;
 
     private static @Nullable Plot place;
 
@@ -87,6 +87,7 @@ public final class ShrineStation extends BasicStation {
         for (int x = 0; x < WIDTH; x++) for (int z = ROW - 3; z < DEPTH; z++) level.setBlockAndUpdate(plot.at(x, -1, z), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
         Yards.shrine(level, plot.at(COMBAT, 0, ROW), RoomBlocks.COMBAT_SHRINE.get());
         Yards.shrine(level, plot.at(MOUNTAIN, 0, ROW), RoomBlocks.MOUNTAIN_SHRINE.get());
+        Yards.shrine(level, plot.at(CHANCE, 0, ROW), RoomBlocks.CHANCE_SHRINE.get());
     }
 
     /** The combat or the mountain shrine, or null before the plot is there. For the robot. */

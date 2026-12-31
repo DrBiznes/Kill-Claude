@@ -10,6 +10,7 @@ import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
+import com.killclaude.playground.Yards;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The trade-in machine to try, before it stands in a run. */
+/** The Copy Press to try without a run. */
 @PlaygroundStation
 public final class TradeInStation extends BasicStation {
     private static final int WIDTH = 9, DEPTH = 9, MIDDLE = 4;
@@ -30,7 +31,7 @@ public final class TradeInStation extends BasicStation {
     private static final int[] A_LAYER = {5, 3, 1};
 
     public TradeInStation() {
-        super("trade_in", "TRADE-IN", District.PLOTS, 11, Blocks.WAXED_CUT_COPPER);
+        super("trade_in", "COPY PRESS", District.PLOTS, 11, Blocks.WAXED_CUT_COPPER);
     }
 
     @Override
@@ -61,7 +62,7 @@ public final class TradeInStation extends BasicStation {
         Consumer<ServerPlayer> go = player -> {
             Plot plot = PlaygroundBuilder.plot(this);
             if (plot == null || !(player.serverLevel().getBlockEntity(machine(plot)) instanceof TradeInEntity machine)) return;
-            plot.put(player, MIDDLE + 0.5, 0, MIDDLE - 2, 0);
+            plot.put(player, MIDDLE + 0.5, 0, MIDDLE - 2.5, 0);
             press.on(player, machine);
         };
         return StationButton.action(id, label, sub, go);
@@ -102,7 +103,7 @@ public final class TradeInStation extends BasicStation {
         for (BlockPos pos : BlockPos.betweenClosed(plot.at(MIDDLE - 2, -1, MIDDLE - 2), plot.at(MIDDLE + 2, -1, MIDDLE + 2))) {
             level.setBlock(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        level.setBlock(machine(plot), TradeInModule.BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
+        Yards.shrine(level, machine(plot), TradeInModule.BLOCK.get());
         if (level.getBlockEntity(machine(plot)) instanceof TradeInEntity machine) machine.show(TradeIn.roll(level.random));
     }
 }

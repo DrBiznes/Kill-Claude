@@ -3,6 +3,8 @@ package com.killclaude.rooms.content.cold_storage;
 import com.killclaude.director.LootRolls;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Land;
+import com.killclaude.rooms.style.Colonial;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Canteen;
@@ -146,6 +148,39 @@ final class ColdPlaces {
     }
 
     /** Snowball fort at {@code combat_shrine} (40, 64, 112) with an active combat shrine and 8 spawns. */
+    /** The ground the print shop stands on, which {@link HarborTown} leaves to it: x0, z0, x1, z1. */
+    static final int[] PRINT_LOT = {8, 96, 20, 108};
+
+    /**
+     * One of the harbor town's houses, the first on the right as you walk up from where you arrive, is the print shop: the one door
+     * that stands open, with the Copy Press facing it.
+     */
+    static void printShop(Site site, Sculpt s, Land land) {
+        // Level with the road, so that you walk straight in.
+        int x = 10, z = 102, y = land.top(3, z);
+        Colonial.House h = new Colonial.House(x, y, z, Direction.WEST, 5, 9, 1, Colonial.Roof.GABLE, Colonial.RED);
+        s.clear(x - 1, y + 1, z - 6, x + 10, y + 20, z + 6);
+        Colonial.house(s, h, true);
+        int f = y + 1;
+        s.clear(x, f, z, x, f + 1, z);
+        // A boardwalk from the road to the door, cut through the drift.
+        for (int px = 4; px < x; px++) for (int pz = z - 1; pz <= z + 1; pz++) {
+            s.box(px, y - 3, pz, px, y, pz, Blocks.SPRUCE_PLANKS);
+            s.clear(px, f, pz, px, f + 3, pz);
+        }
+        site.copyPress(h.wx(0, 6), f, h.wz(0, 6), Direction.WEST);
+        // Type cases and reams along the back wall, and the counter to one side of the door.
+        for (int a = -4; a <= 4; a++) s.set(h.wx(a, 8), f, h.wz(a, 8), a % 2 == 0 ? Blocks.BARREL : Blocks.CHISELED_BOOKSHELF);
+        for (int back = 2; back <= 4; back++) s.set(h.wx(-3, back), f, h.wz(-3, back), Sculpt.slab(Blocks.SPRUCE_SLAB, true));
+        s.set(h.wx(-3, 2), f + 1, h.wz(-3, 2), Blocks.LANTERN);
+        s.set(h.wx(-3, 4), f + 1, h.wz(-3, 4), Blocks.WHITE_CARPET);
+        s.set(h.wx(4, 2), f, h.wz(4, 2), Blocks.BOOKSHELF);
+        s.set(h.wx(4, 3), f, h.wz(4, 3), Blocks.BARREL);
+        s.wallSign(x - 1, f + 1, h.wz(2, 0), Direction.WEST, "killclaude.sign.copy_press", 3);
+        site.mapInsides.add(new AABB(x, y, z - 5, x + 10, y + 9, z + 6));
+        site.camera("copy_press", x - 9, f + 3, z - 6, x, f + 2, z).camera("copy_press_in", x + 1.3, f + 2.6, z + 2.5, x + 6.5, f + 0.8, z);
+    }
+
     private static void combatShrine(Site site, Sculpt s) {
         Plot p = ColdStorage.plot("combat_shrine");
         int cx = p.x(), cy = p.y(), cz = p.z();

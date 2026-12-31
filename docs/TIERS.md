@@ -198,7 +198,7 @@ Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **
 | Shop | 2 | You see it before you pay |
 | Food shop | | No tiers. In every layer, a helping for the price of a small chest |
 | Weapon shrine, gamble | | A weapon of the same tier, or one higher: 25 to 40% of the time by layer, and 2, 5 or 10% from Rare to Legendary (§3b) |
-| Trade-in machine (playground only so far) | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
+| Copy Press | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |
 | Ordinary enemies | | Tokens and supplies, never an item |
 

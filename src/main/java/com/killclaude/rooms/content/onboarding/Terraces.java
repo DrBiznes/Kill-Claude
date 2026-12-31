@@ -13,6 +13,7 @@ import com.killclaude.rooms.sculpt.Land.Lobe;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.CopyPressSpot;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Monument;
 import java.util.List;
@@ -153,6 +154,9 @@ public final class Terraces {
         BranchFronts.build(site, s, buildings);
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
+        // Beside the way up from the gate, past the arch.
+        CopyPressSpot.build(site, s, 10, s.top(10, 85, LAWN + 20, LAWN - 10) + 1, 85, Direction.WEST, new CopyPressSpot.Look(
+                Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CUT_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(), Blocks.STRIPPED_BIRCH_LOG, Blocks.LANTERN));
         Cottagers.build(site, s);
         site.roads.addAll(land.allRoads());
         Plot entry = plot("entry");

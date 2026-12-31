@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "killclaude:block/trade_in"
-    }
-  }
-}
+{"variants": {"": {"model": "killclaude:block/trade_in"}}}

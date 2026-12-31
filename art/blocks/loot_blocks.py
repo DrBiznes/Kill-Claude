@@ -1,4 +1,4 @@
-"""Draws the run's trade-in machine (docs/LOOT.md). The Token stash is in prop_blocks.py. The chests and shrines are models: art/scripts/chest_models.py and shrine_models.py. Textures, models and blockstates.
+"""Draws run blocks (docs/LOOT.md). The Token stash is in prop_blocks.py. The chests and shrines are models: art/scripts/puzzle_*.py, the Copy Press among them. Textures, models and blockstates.
 
 Every model is a few boxes over one 16x16 sheet per colour. Run from the repo root; needs Pillow. Edit here and
 re-run, never the output.
@@ -84,14 +84,3 @@ def states(name, ready, used):
             variants[f"facing={facing},used={flag}"] = {"model": f"killclaude:block/{which}", **({"y": y} if y else {})}
     (ASSETS / f"blockstates/{name}.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n")
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": f"killclaude:block/{ready}"}, indent=2) + "\n")
-
-
-# The trade-in machine: a cabinet that looks the same from every side, a slot to put things in, and a lit plate the item turns over.
-COPPER, CLAY, TEAL = (217, 119, 87), (140, 68, 48), (40, 226, 205)
-panel("trade_in_side", COPPER, CLAY, (40, 34, 34), ["########", "########", "........", "...##...", "..####..", "...##..."])
-panel("trade_in_base", (68, 66, 74), (44, 43, 50))
-panel("trade_in_plate", TEAL, (190, 255, 246))
-model("trade_in", {"body": "trade_in_side", "base": "trade_in_base", "plate": "trade_in_plate"}, [
-    box([1, 0, 1], [15, 2, 15], "base"), box([2, 2, 2], [14, 11, 14], "body"), box([1, 11, 1], [15, 12.5, 15], "base"),
-    box([4, 12.5, 4], [12, 13, 12], "plate", glow=True)])
-(ASSETS / "blockstates/trade_in.json").write_text(json.dumps({"variants": {"": {"model": "killclaude:block/trade_in"}}}, indent=2) + "\n")
