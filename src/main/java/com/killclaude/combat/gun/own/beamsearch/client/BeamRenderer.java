@@ -69,15 +69,15 @@ final class BeamRenderer extends EntityRenderer<BeamShot> {
         Vec3 viewer = camera.getPosition().subtract(origin);
         float age = shot.tickCount + partial, built = Math.min(1, age / BUILD);
         float length = (float) to.subtract(from).length(), flow = -age * 0.3f;
-        float width = (own ? 0.1f : 0.17f) * (1 + 0.7f * built) * (1 + 0.12f * Mth.sin(age * 1.7f));
+        float width = (own ? 0.11f : 0.09f) * (1 + 0.7f * built) * (1 + 0.12f * Mth.sin(age * 1.7f));
 
         // Rose that keeps its colour on a pale floor, light over it, and a white thread in the middle.
         GunDraw.ribbon(pose, GunDraw.solid(buffers, BEAM), from, to, viewer, width, length, flow, 0xD0FFFFFF);
-        GunDraw.ribbon(pose, GunDraw.lit(buffers, BEAM), from, to, viewer, width * 1.9f, length * 0.6f, flow * 1.7f, 0x90FF9ADC);
+        GunDraw.ribbon(pose, GunDraw.lit(buffers, BEAM), from, to, viewer, width * 1.9f, length * 0.6f, flow * 1.7f, 0x70FF9ADC);
         GunDraw.ribbon(pose, GunDraw.solid(buffers, CORE), from, to, viewer, width * 0.5f, length, flow * 2, 0xFFFFFFFF);
         if (built > 0.25f) strands(pose, buffers, from, to, viewer, look, age, width, built);
-        flare(pose, buffers, camera, from, (own ? 0.16f : 0.4f) * (1 + 0.6f * built), age * 9, age);
-        flare(pose, buffers, camera, to.subtract(look.scale(0.12)), 0.55f * (1 + 0.5f * built) + 0.08f * Mth.sin(age * 2.7f), -age * 14, age + 2);
+        flare(pose, buffers, camera, from, (own ? 0.16f : 0.22f) * (1 + 0.6f * built), age * 9, age);
+        flare(pose, buffers, camera, to.subtract(look.scale(0.12)), 0.3f * (1 + 0.5f * built) + 0.05f * Mth.sin(age * 2.7f), -age * 14, age + 2);
     }
 
     /** Two thin strands that wind round the beam and search it. */
@@ -104,7 +104,7 @@ final class BeamRenderer extends EntityRenderer<BeamShot> {
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         GunDraw.billboard(pose, GunDraw.solid(buffers, FLARE), camera, size, roll, 0xF0FFFFFF, (int) age % frames, frames);
-        GunDraw.billboard(pose, GunDraw.lit(buffers, FLARE), camera, size * 1.5f, -roll, 0x80FFFFFF, (int) (age / 2) % frames, frames);
+        GunDraw.billboard(pose, GunDraw.lit(buffers, FLARE), camera, size * 1.3f, -roll, 0x60FFFFFF, (int) (age / 2) % frames, frames);
         pose.popPose();
     }
 

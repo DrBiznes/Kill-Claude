@@ -75,7 +75,7 @@ public class BeamShot extends OwnShot {
         Vec3 middle = target.getBoundingBox().getCenter();
         Vec3 at = target.getBoundingBox().inflate(BEAM_WIDE).clip(from, end).orElse(middle);
         hit(owner, target, damage, Vec3.ZERO, 0);
-        glint(level, at.subtract(way.scale(0.2)), 0.9f);
+        glint(level, at.subtract(way.scale(0.2)), 0.55f);
         GunFx.sound(level, at, BeamSearch.HIT, 0.35f, 0.9f + level.random.nextFloat() * 0.25f);
         List<LivingEntity> forks = around(owner, middle, BEAM_FORK_RANGE).stream().filter(e -> e != target)
                 .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(middle))).limit(BEAM_FORKS).toList();
@@ -83,13 +83,13 @@ public class BeamShot extends OwnShot {
             Vec3 there = near.getBoundingBox().getCenter();
             splash(owner, near, damage * BEAM_FORK, Vec3.ZERO);
             GunFx.tell(owner, BeamSearch.GUN, FORK, middle, there, 1, near);
-            glint(level, there, 0.6f);
+            glint(level, there, 0.4f);
         }
         if (!forks.isEmpty() && level.random.nextFloat() < 0.4f) GunFx.sound(level, middle, BeamSearch.FORK_SOUND, 0.4f, 1.1f + level.random.nextFloat() * 0.3f);
     }
 
     private static void glint(ServerLevel level, Vec3 at, float size) {
-        GunFx.show(level, GunSprite.of(BeamSearch.GUN, "impact", 6, size).growing(1.4f).glowing(), at);
+        GunFx.show(level, GunSprite.of(BeamSearch.GUN, "impact", 5, size).growing(1.3f), at);
     }
 
     @Override
