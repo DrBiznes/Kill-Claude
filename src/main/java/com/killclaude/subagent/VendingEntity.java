@@ -5,6 +5,8 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -35,13 +37,14 @@ public class VendingEntity extends PropEntity {
 
     private @Nullable UUID body;
     private int landed, cans;
+    private Sheet has = Sheet.NONE;
 
     public VendingEntity(EntityType<? extends VendingEntity> type, Level level) {
         super(type, level);
     }
 
     /** @param from the lower of the two blocks, both free */
-    static @Nullable VendingEntity drop(ServerPlayer owner, BlockPos from, int look) {
+    static @Nullable VendingEntity drop(ServerPlayer owner, BlockPos from, int look, Sheet has) {
         ServerLevel level = owner.serverLevel();
         if (!level.getBlockState(from).isAir() || !level.getBlockState(from.above()).isAir()) return null;
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -58,7 +61,8 @@ public class VendingEntity extends PropEntity {
         SableBridge.pressNothing(id, true);
         SableBridge.harmless(id, true);
         SableBridge.addVelocity(level, id, new Vec3(0, -8, 0));
-        VendingEntity machine = PropEntity.spawn(SubagentProps.VENDING.get(), owner, Vec3.atBottomCenterOf(from).add(0, 1, 0), STAYS, look);
+        VendingEntity machine = PropEntity.spawn(SubagentProps.VENDING.get(), owner, Vec3.atBottomCenterOf(from).add(0, 1, 0), Math.round(STAYS * has.times(Boost.LINGER)), look);
+        machine.has = has;
         machine.body = id;
         KitFx.sound(level, machine.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 0.6f);
         return machine;
@@ -94,12 +98,12 @@ public class VendingEntity extends PropEntity {
         Vec3 foot = new Vec3(info.position().x, info.box().minY, info.position().z);
         ServerPlayer owner = serverOwner();
         if (owner != null) {
-            for (LivingEntity enemy : Targets.near(owner, foot, RADIUS)) {
+            for (LivingEntity enemy : Targets.near(owner, foot, RADIUS * has.times(Boost.SIZE))) {
                 Vec3 push = enemy.position().subtract(foot).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.2, 0);
-                Targets.hit(this, owner, enemy, SOURCE, DamageEvent.Kind.AREA, LANDS, 1, push);
+                Targets.hit(this, owner, enemy, SOURCE, DamageEvent.Kind.AREA, LANDS * has.times(Boost.PUNCH), 1, push);
             }
         }
-        level.sendParticles(ParticleTypes.CLOUD, foot.x, foot.y + 0.1, foot.z, 24, 0.8, 0.05, 0.8, 0.08);
+        level.sendParticles(ParticleTypes.CLOUD, foot.x, foot.y + 0.1, foot.z, 24, 0.8 * has.times(Boost.SIZE), 0.05, 0.8 * has.times(Boost.SIZE), 0.08);
         KitFx.sound(level, foot, SoundEvents.ANVIL_LAND, 0.8f, 0.6f);
     }
 

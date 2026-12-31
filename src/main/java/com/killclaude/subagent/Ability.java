@@ -1,5 +1,6 @@
 package com.killclaude.subagent;
 
+import com.killclaude.ranch.Sheet;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -10,8 +11,12 @@ interface Ability {
     /** How long until it can be used again, in ticks. */
     int waitTicks();
 
-    /** @return false if there is nothing for it to do right now. That costs nothing. */
-    boolean start(SubagentEntity pet, ServerPlayer owner);
+    /**
+     * @param has what its owner's ranch makes better (docs/RANCH.md §4), the same from here to its end. Its {@link com.killclaude.ranch.Boost#RECHARGE}
+     *            is not the ability's business: {@link SubagentEntity#use} shortens the wait
+     * @return false if there is nothing for it to do right now. That costs nothing.
+     */
+    boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has);
 
     /** Once a tick while it goes on. @return false when it is over */
     boolean tick(SubagentEntity pet, ServerPlayer owner);
