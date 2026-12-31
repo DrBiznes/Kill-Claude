@@ -25,7 +25,7 @@ final class BoltFx {
             case FROST -> School.FROST;
             case ROCK -> School.EARTH;
             case NIGHT, MOON -> School.NIGHT;
-            case ECHO, FORK, FLOAT -> School.VOID;
+            case ECHO, FLOAT -> School.VOID;
             case CRESCENT, DISC, BIG_DISC, ARROW, GREAT_ARROW -> School.LIGHT;
             case BUBBLE, BIG_BUBBLE, GUST -> School.FROST;
         });
@@ -67,7 +67,7 @@ final class BoltFx {
                     FxSparks.add(Layer.ADD, Cell.STAR, at.add(FxSparks.any().scale(SpellTuning.MOON_REACH)), new Vec3(0, -0.02, 0), 0.08, 18, c.core(), c.body());
                 }
             }
-            case ECHO, FORK -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.03), 0.2, 10, c.core(), c.body());
+            case ECHO -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.03), 0.2, 10, c.core(), c.body());
             // Dust that rises instead of falling.
             case FLOAT -> FxSparks.add(Layer.ADD, Cell.GLOW, at.add(FxSparks.any().scale(0.25)), new Vec3(0, 0.06, 0), 0.07, 12, c.core(), c.body()).gravity(-0.01);
             case DISC, BIG_DISC -> FxSparks.add(Layer.ADD, Cell.STAR, at.add(FxSparks.any().scale(0.3)), FxSparks.any().scale(0.03), 0.1, 8, c.core(), c.body());
@@ -209,7 +209,7 @@ final class BoltFx {
                     g.light(at, 0.9 * k, c, 1);
                 }
             }
-            case ECHO, FORK -> {
+            case ECHO -> {
                 g.light(at, 0.75, c, 1);
                 g.sprite(Layer.ADD, Cell.WAVE, at, 0.42 + 0.08 * Math.sin(age * 0.8), 0, c.core(), 0.9f);
             }

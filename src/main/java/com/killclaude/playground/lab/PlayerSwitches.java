@@ -3,7 +3,6 @@ package com.killclaude.playground.lab;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.gun.GunKit;
-import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.world.Playground;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +29,6 @@ public final class PlayerSwitches {
             if (GunKit.hasGun(player) && GunKit.rounds(player) < ROUNDS) {
                 for (ItemStack bullets : GunKit.bullets(ROUNDS - GunKit.rounds(player))) player.getInventory().add(bullets);
             }
-            SpellModule.refillBooks(player);
         });
         gameBus.addListener((ServerStoppedEvent event) -> safe = endlessAmmo = false);
     }

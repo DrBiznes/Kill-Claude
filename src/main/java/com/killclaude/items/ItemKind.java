@@ -13,9 +13,9 @@ import net.minecraft.world.item.ItemStack;
 public enum ItemKind {
     /** What you fight with all the time: blades, guns, wands, thrown and summoning weapons. */
     WEAPON(true, false),
-    /** Used up when you use it: healing, food, scrolls, grenades, heart containers. */
+    /** Used up when you use it: healing, food, heart containers. */
     CONSUMABLE(true, false),
-    /** Stays with you and has charges or a long recharge: spellbooks. */
+    /** The utility items (docs/UTILITIES.md): a stack, one used up each time. */
     UTILITY(true, false),
     /** Opens the way: Hookshot, Tool Use. */
     TOOL(true, false),

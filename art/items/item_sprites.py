@@ -65,20 +65,6 @@ item("patch", [
     "...kAwrrrwWk....", "..kAaWwrwWk.....", ".kAaAaWwWk......", ".kaAaaaWk.......",
     ".kaaaaak........", "..kaaak.........", "...kkk..........", "................"])
 
-# Grenades: a dark ball with a power sign, and a teal one with a gauge.
-item("hard_reset", [
-    "......kkkk......", ".....kGgsk.kk...", "......kkkkkyyk..", "....kkssSSkkyk..", "...ksGsSSSSSkyk.", "..ksGsSStSSSSkk.",
-    "..ksSStStStSSSk.", ".ksSStSStSStSSk.", ".ksSStSStSStSSk.", ".ksSStSSSSStSSk.", ".kSSStSSSSStSSk.", "..kSSStSSStSSk..",
-    "..kSSSStttSSSk..", "...kkSSSSSSkk...", ".....kkkkkk.....", "................"])
-item("rate_limiter", [
-    "......kk", ".....kGg", "......kk", "....kkdd", "...kddtt", "..kdtTTT", "..kdkkkk", ".kdtkwww", ".kdtkwwr", ".kdtkwrw",
-    ".kdtkkkk", "..kdtttt", "..kddttt", "...kkddd", ".....kkk", "................"])
-
-item("zip_bomb", [  # a dark ball with a zip half open, and light inside
-    "................", "......kkkkkk....", "....kkSyySSSkk..", "...kSSkkykSSSSk.", "..kGSSyykySSSSSk", "..kGSSSykyySSSSk",
-    ".kSGSSykTkySSSSk", ".kSSSykTTTkySSSk", ".kSSSykTTTkySSSk", ".kSSykTTtTTkySSk", ".kSSyktttttkySSk", "..kSSykdddkySSk.",
-    "..kSSSyyyyySSSk.", "...kkSSSSSSSkk..", ".....kkkkkkk....", "................"])
-
 item("heart_container", [
     "................", "..kkkk..", ".kyyyyk.", "kyYkkkyk", "kyYkrrkk", "kykrRRrk", "kykrRrrr", "kykrrrrr",
     "kyykrrrr", ".kyykrrr", "..kyykrr", "...kyykr", "....kyyk", ".....kyy", "......kk", "................"])

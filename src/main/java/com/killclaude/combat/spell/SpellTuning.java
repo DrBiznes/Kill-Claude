@@ -260,74 +260,7 @@ public final class SpellTuning {
     /** Move speed while channelling, as a multiplier. */
     public static final double STATIC_MOVE = 0.6;
 
-    // Books
-    public static final int COLD_STORAGE_CHARGES = 1;
-    public static final double COLD_STORAGE_RANGE = 24;
-    public static final int COLD_STORAGE_TICKS = 40;
-
-    public static final int FORK_BOMB_CHARGES = 2;
-    public static final int FORK_BOMB_WINDUP = 10;
-    public static final int FORK_BOMB_STAGES = 4; // 1, 2, 4, 8
-    public static final int FORK_BOMB_STAGE_DELAY = 6;
-    public static final double FORK_BOMB_DAMAGE = 4;
-    public static final double FORK_BOMB_RADIUS = 2;
-    public static final double FORK_BOMB_SPREAD = 1.6;
-
-    public static final int FIREWALL_CHARGES = 3;
-    public static final int FIREWALL_WINDUP = 8;
-    public static final int FIREWALL_WIDTH = 7;
-    public static final double FIREWALL_DISTANCE = 4;
-    public static final int FIREWALL_TICKS = 100;
-    public static final double FIREWALL_DAMAGE = 2;
-    public static final int FIREWALL_DAMAGE_EVERY = 10;
-    public static final double FIREWALL_HEIGHT = 3;
-
-    // Book of Garbage Collection: a black hole
-    public static final int HOLE_CHARGES = 2;
-    public static final int HOLE_WINDUP = 8;
-    public static final int HOLE_TICKS = 60;
-    public static final double HOLE_RANGE = 24;
-    public static final double HOLE_RADIUS = 8;
-    /** Blocks per tick at the rim; stronger closer in. */
-    public static final double HOLE_PULL = 0.32;
-    /** Enemy shots this close are swallowed. */
-    public static final double HOLE_EATS = 3.5;
-    public static final int HOLE_DAMAGE_EVERY = 10;
-    public static final double HOLE_DAMAGE = 2;
-    public static final double HOLE_BURST_RADIUS = 5;
-    public static final double HOLE_BURST_DAMAGE = 20;
-
-    // Book of Full Attention: a beam
-    public static final int BEAM_CHARGES = 1;
-    public static final int BEAM_WINDUP = 14;
-    public static final int BEAM_TICKS = 60;
-    public static final double BEAM_RANGE = 48;
-    public static final double BEAM_HALF_WIDTH = 0.8;
-    public static final int BEAM_DAMAGE_EVERY = 3;
-    public static final double BEAM_DAMAGE = 5;
-    public static final double BEAM_MOVE = 0.5;
-
-    /** Books are used once per press; this stops a held button from spending two charges. */
-    public static final int BOOK_COOLDOWN = 20;
-
-    // Scrolls
+    // The blank: every enemy shot gone and a shove (the Stop Button)
     public static final double INTERRUPT_RANGE = 32;
     public static final double INTERRUPT_PUSH_RANGE = 6;
-    public static final int SCROLL_STACK = 16;
-    public static final int SCROLL_COOLDOWN = 10;
-
-    /** Scroll of Undo: how far back it goes. */
-    public static final int UNDO_TICKS = 60;
-
-    /** Scroll of Firewall. */
-    public static final int WALL_TICKS = 160;
-    public static final int WALL_WIDTH = 9;
-    public static final double WALL_DAMAGE = 5;
-
-    /** Scroll of Meteor Shower: one rock every so many ticks, each somewhere near where you look just then. */
-    public static final int SHOWER_ROCKS = 10;
-    public static final int SHOWER_EVERY = 5;
-    public static final double SHOWER_SPREAD = 5;
-    public static final double SHOWER_RADIUS = 3;
-    public static final double SHOWER_DAMAGE = 20;
 }

@@ -96,7 +96,7 @@ final class DeedWatch {
         EnumSet<Deed> out = EnumSet.noneOf(Deed.class);
         if (!player.onGround() && !player.isInWater() && !player.onClimbable() && !player.isPassenger()) out.add(Deed.AIR_KILLS);
         Set<BuildTag> hand = BuildTag.of(player.getMainHandItem());
-        if (hand.contains(BuildTag.WAND) || hand.contains(BuildTag.BOOK)) out.add(Deed.SPELL_KILLS);
+        if (hand.contains(BuildTag.WAND)) out.add(Deed.SPELL_KILLS);
         if (hand.contains(BuildTag.GUN)) out.add(Deed.GUN_KILLS);
         if (hand.contains(BuildTag.MELEE)) out.add(Deed.MELEE_KILLS);
         if (target == null) return out;

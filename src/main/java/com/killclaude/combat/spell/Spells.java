@@ -182,7 +182,6 @@ public final class Spells {
                     hit(owner, target, SpellModule.ECHO_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.ECHO_DAMAGE, owner, Vec3.ZERO, true, 2);
                 });
             }
-            case FORK -> forkBomb(owner, center(target));
             case ROCK -> {
                 hit(owner, target, SpellModule.HEAVY_LOAD.getId(), DamageEvent.Kind.RANGED, SpellTuning.ROCK_DAMAGE, bolt, push.scale(3), true, 3);
                 rockBreaks(level, at, bolt.getDeltaMovement());
@@ -241,7 +240,6 @@ public final class Spells {
     static void boltHitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
         switch (bolt.kind()) {
             case EMBER -> emberSplash(owner, bolt, at, null);
-            case FORK -> forkBomb(owner, at);
             case SPARK -> fx(owner.serverLevel(), Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
             case FROST -> fx(owner.serverLevel(), Shape.HIT, School.FROST, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
             case ROCK -> rockBreaks(owner.serverLevel(), at, bolt.getDeltaMovement());
@@ -1008,186 +1006,7 @@ public final class Spells {
         return (d.lengthSqr() < 1e-4 ? Vec3.ZERO : d.normalize().scale(out)).add(0, up, 0);
     }
 
-    // --- books ----------------------------------------------------------------------------------
-
-    /** Garbage Collection: a black hole that drags in enemies and swallows their shots, then bursts. */
-    static void blackHole(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        Vec3 aimed = aim(p, SpellTuning.HOLE_RANGE);
-        Vec3 floor = floorUnder(level, p, aimed);
-        Vec3 at = aimed.y - floor.y < 1.8 ? floor.add(0, 1.8, 0) : aimed;
-        ResourceLocation source = SpellModule.BOOK_OF_GARBAGE_COLLECTION.getId();
-        fx(level, Shape.HOLE, School.VOID, p, at, floor, SpellTuning.HOLE_RADIUS, SpellTuning.HOLE_TICKS);
-        KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_CHARGE, 1.5f, 0.7f);
-        DelayedHits.repeat(1, SpellTuning.HOLE_TICKS, i -> {
-            if (gone(p, level)) return false;
-            for (Entity shot : enemyProjectiles(level, at, SpellTuning.HOLE_EATS)) {
-                fx(level, Shape.HIT, School.VOID, p, shot.position(), at.subtract(shot.position()).normalize(), 0.4, 0);
-                shot.discard();
-            }
-            LooseHits.pull(level, at, SpellTuning.HOLE_RADIUS, LooseHits.BLACK_HOLE, p);
-            for (LivingEntity e : enemiesNear(p, at, SpellTuning.HOLE_RADIUS)) {
-                if (!clear(level, p, at, center(e))) continue;
-                Vec3 in = at.subtract(center(e));
-                double d = in.length();
-                if (!heavy(e) && d > 0.4) {
-                    double pull = Math.min(d, SpellTuning.HOLE_PULL * (1.6 - 0.6 * d / SpellTuning.HOLE_RADIUS));
-                    e.setDeltaMovement(e.getDeltaMovement().scale(0.4).add(in.scale(pull / d)));
-                    e.hurtMarked = true;
-                }
-                if (i % SpellTuning.HOLE_DAMAGE_EVERY == 0) areaHit(p, e, source, SpellTuning.HOLE_DAMAGE, Vec3.ZERO, 0, 0.3);
-            }
-            if (i % 12 == 0) KitFx.sound(level, at, SoundEvents.PORTAL_AMBIENT, 0.8f, 0.5f);
-            if (i < SpellTuning.HOLE_TICKS - 1) return true;
-            fx(level, Shape.BLAST, School.VOID, p, at, Vec3.ZERO, SpellTuning.HOLE_BURST_RADIUS, 0);
-            KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 0.9f);
-            KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.6f);
-            Push.blast(level, at, SpellTuning.HOLE_BURST_RADIUS, LooseHits.BLACK_HOLE_BURST, p);
-            for (LivingEntity e : enemiesNear(p, at, SpellTuning.HOLE_BURST_RADIUS)) {
-                if (clear(level, p, at, center(e))) areaHit(p, e, source, SpellTuning.HOLE_BURST_DAMAGE, away(at, e, 0.8, 0.5), 4, 0.6);
-            }
-            return false;
-        });
-    }
-
-    /** Full Attention: a beam that follows your look for as long as you hold the book. */
-    static void beam(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        ResourceLocation source = SpellModule.BOOK_OF_FULL_ATTENTION.getId();
-        fx(level, Shape.BEAM, School.LIGHT, p, p.position(), Vec3.ZERO, SpellTuning.BEAM_RANGE, SpellTuning.BEAM_TICKS);
-        KitFx.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.5f);
-        KitFx.sound(p, SoundEvents.BEACON_ACTIVATE, 1.5f, 1.6f);
-        SpellItems.slowCaster(p, SpellTuning.BEAM_MOVE);
-        DelayedHits.repeat(1, SpellTuning.BEAM_TICKS, i -> {
-            if (gone(p, level) || !p.getMainHandItem().is(SpellModule.BOOK_OF_FULL_ATTENTION.get())) {
-                SpellItems.freeCaster(p);
-                return false;
-            }
-            Vec3 eye = p.getEyePosition();
-            Vec3 look = p.getLookAngle();
-            Vec3 far = eye.add(look.scale(SpellTuning.BEAM_RANGE));
-            BlockHitResult wall = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-            Vec3 end = wall.getType() == HitResult.Type.MISS ? far : SableBridge.toWorld(level, wall.getLocation());
-            AABB search = new AABB(eye, end).inflate(2);
-            for (Entity shot : level.getEntities((Entity) null, search, e -> e instanceof KcEnemyProjectile && e.isAlive())) {
-                if (shot.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH).clip(eye, end).isPresent()) shot.discard();
-            }
-            if (i % SpellTuning.BEAM_DAMAGE_EVERY == 0) {
-                LooseHits.shot(level, wall, look, LooseHits.BEAM, p);
-                KitTargeting.SpotHit spot = KitTargeting.spotOnTheWay(p, level, eye, end, SpellTuning.BEAM_HALF_WIDTH);
-                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, search, e -> KitTargeting.isValidTarget(p, e))) {
-                    AABB box = e.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH);
-                    if (box.contains(eye) || box.clip(eye, end).isPresent() || spot != null && spot.target() == e) {
-                        areaHit(p, e, source, SpellTuning.BEAM_DAMAGE, look.scale(0.08), 1, 0.3);
-                    }
-                }
-            }
-            if (i % 8 == 0) KitFx.sound(p, SoundEvents.BEACON_AMBIENT, 1.5f, 2.0f);
-            if (i < SpellTuning.BEAM_TICKS - 1) return true;
-            SpellItems.freeCaster(p);
-            KitFx.sound(p, SoundEvents.BEACON_DEACTIVATE, 1.0f, 1.8f);
-            return false;
-        });
-    }
-
-    static void coldStorage(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        List<Entity> held = enemyProjectiles(level, p.position(), SpellTuning.COLD_STORAGE_RANGE);
-        for (Entity e : held) {
-            Combat.api().hitStop(e, SpellTuning.COLD_STORAGE_TICKS + 2);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, e.getX(), e.getY(), e.getZ(), 3, 0.1, 0.1, 0.1, 0.01);
-        }
-        KitFx.sound(p, SoundEvents.PLAYER_HURT_FREEZE, 1.0f, 0.6f);
-        DelayedHits.later(SpellTuning.COLD_STORAGE_TICKS, () -> {
-            for (Entity e : held) {
-                if (!e.isAlive()) continue;
-                level.sendParticles(ParticleTypes.ITEM_SNOWBALL, e.getX(), e.getY(), e.getZ(), 4, 0.1, 0.1, 0.1, 0.05);
-                e.discard();
-            }
-            KitFx.sound(level, p.position(), SoundEvents.GLASS_BREAK, 1.0f, 1.2f);
-        });
-    }
-
-    static void forkBombLaunch(ServerPlayer p) {
-        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.FORK, p.getLookAngle(), SpellTuning.BOLT_SPEED * 0.7, 30);
-        KitFx.sound(p, SoundEvents.EVOKER_CAST_SPELL, 0.8f, 1.6f);
-    }
-
-    /** 1, then 2, then 4, then 8 small explosions spreading out from {@code at}. */
-    static void forkBomb(ServerPlayer owner, Vec3 at) {
-        forkStage(owner, List.of(at), 0);
-    }
-
-    private static void forkStage(ServerPlayer owner, List<Vec3> points, int stage) {
-        if (!owner.isAlive()) return;
-        ServerLevel level = owner.serverLevel();
-        List<Vec3> next = new ArrayList<>();
-        for (Vec3 c : points) {
-            level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
-            KitFx.particles(level, KitFx.TEAL, c, 6, 0.4, 0.05);
-            for (LivingEntity e : enemiesNear(owner, c, SpellTuning.FORK_BOMB_RADIUS)) {
-                hit(owner, e, SpellModule.BOOK_OF_FORK_BOMB.getId(), DamageEvent.Kind.AREA, SpellTuning.FORK_BOMB_DAMAGE,
-                        owner, e.position().subtract(c).normalize().scale(0.2).add(0, 0.15, 0), false, 0);
-            }
-            for (int i = 0; i < 2; i++) {
-                double a = owner.getRandom().nextDouble() * Math.PI * 2;
-                Vec3 off = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(SpellTuning.FORK_BOMB_SPREAD * (stage + 1) * 0.6);
-                next.add(c.add(off));
-            }
-        }
-        KitFx.sound(level, points.get(0), SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.6f + stage * 0.1f);
-        if (stage + 1 < SpellTuning.FORK_BOMB_STAGES) {
-            DelayedHits.later(SpellTuning.FORK_BOMB_STAGE_DELAY, () -> forkStage(owner, next, stage + 1));
-        }
-    }
-
-    /** A wall of light across the player's view, a few blocks ahead. No enemy shot comes through, and whoever walks through is burned. */
-    static void firewall(ServerPlayer p, ResourceLocation source, int width, int ticks, double damage) {
-        ServerLevel level = p.serverLevel();
-        Vec3 fwd = KitTargeting.horizontalLook(p), side = new Vec3(-fwd.z, 0, fwd.x);
-        Vec3 mid = floorUnder(level, p, beside(p, p.position().add(0, 0.6, 0), fwd.scale(SpellTuning.FIREWALL_DISTANCE)));
-        // Not into a wall at either end.
-        Vec3 up = new Vec3(0, 0.6, 0), a = beside(p, mid.add(up), side.scale(-width / 2.0)).subtract(up), b = beside(p, mid.add(up), side.scale(width / 2.0)).subtract(up);
-        double height = SpellTuning.FIREWALL_HEIGHT;
-        fx(level, Shape.WALL, School.LIGHT, p, a, b, height, ticks);
-        KitFx.sound(level, mid, SoundEvents.BEACON_ACTIVATE, 1.2f, 1.5f);
-        KitFx.sound(level, mid, SoundEvents.BLAZE_SHOOT, 0.8f, 0.7f);
-        AABB near = new AABB(a, b).inflate(4).expandTowards(0, height, 0);
-        DelayedHits.repeat(1, ticks, i -> {
-            if (gone(p, level)) return false;
-            for (Entity shot : level.getEntities((Entity) null, near, e -> e instanceof KcEnemyProjectile && e.isAlive())) {
-                if (!crosses(shot, a, b, fwd, height)) continue;
-                fx(level, Shape.HIT, School.LIGHT, p, shot.position(), fwd.scale(-1), 0.5, 0);
-                KitFx.sound(level, shot.position(), SoundEvents.FIRE_EXTINGUISH, 0.3f, 1.8f);
-                shot.discard();
-            }
-            if (i % SpellTuning.FIREWALL_DAMAGE_EVERY == 0) {
-                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, near, e -> KitTargeting.isValidTarget(p, e))) {
-                    if (between(center(e), a, b, height) && Math.abs(center(e).subtract(a).dot(fwd)) < 0.5 + e.getBbWidth() / 2) areaHit(p, e, source, damage, Vec3.ZERO, 1, 0.3);
-                }
-            }
-            if (i % 30 == 29) KitFx.sound(level, mid, SoundEvents.BEACON_AMBIENT, 0.8f, 1.8f);
-            return true;
-        });
-        DelayedHits.later(ticks, () -> KitFx.sound(level, mid, SoundEvents.BEACON_DEACTIVATE, 0.8f, 1.6f));
-    }
-
-    /** Whether something is in the wall, or was on its other side a tick ago or will be in a tick. */
-    private static boolean crosses(Entity shot, Vec3 a, Vec3 b, Vec3 across, double height) {
-        Vec3 at = shot.position();
-        double off = at.subtract(a).dot(across);
-        double step = Math.abs(shot.getDeltaMovement().dot(across));
-        return Math.abs(off) <= Math.max(0.5, step) && between(at, a, b, height);
-    }
-
-    /** Whether it is no further out than either end of the wall, and no higher. */
-    private static boolean between(Vec3 at, Vec3 a, Vec3 b, double height) {
-        Vec3 along = b.subtract(a);
-        double part = at.subtract(a).multiply(1, 0, 1).dot(along) / along.lengthSqr(), y = at.y - Mth.lerp(Mth.clamp(part, 0, 1), a.y, b.y);
-        return part >= 0 && part <= 1 && y > -0.5 && y < height + 0.3;
-    }
-
-    // --- scrolls --------------------------------------------------------------------------------
+    // --- the blank ------------------------------------------------------------------------------
 
     /** Our blank (COMBAT §2.6): every enemy projectile in range is deleted, nearby enemies pushed back. */
     public static int interrupt(ServerPlayer p) {
@@ -1201,23 +1020,6 @@ public final class Spells {
         fx(level, Shape.RING, School.LIGHT, p, p.position().add(0, 0.15, 0), Vec3.ZERO, 14, 0);
         KitFx.sound(p, SoundEvents.BEACON_DEACTIVATE, 1.0f, 1.6f);
         return shots.size();
-    }
-
-    /** Meteor Shower: rock after rock, each near where you look by then. */
-    static void meteorShower(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        fx(level, Shape.CAST, School.FIRE, p, p.position(), Vec3.ZERO, 1.4, SpellTuning.SHOWER_ROCKS * SpellTuning.SHOWER_EVERY);
-        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 1, 0.8f);
-        DelayedHits.repeat(SpellTuning.SHOWER_EVERY, SpellTuning.SHOWER_ROCKS, i -> {
-            if (gone(p, level)) return false;
-            Vec3 aimed = aim(p, SpellTuning.AIM_RANGE);
-            // The first is for what you look at; the others spread out evenly round it.
-            double turn = i * 2.4, out = SpellTuning.SHOWER_SPREAD * Math.sqrt(i / (double) SpellTuning.SHOWER_ROCKS);
-            Vec3 off = new Vec3(Math.cos(turn) * out, 0, Math.sin(turn) * out);
-            Vec3 at = clear(level, p, aimed.add(0, 0.5, 0), aimed.add(off).add(0, 0.5, 0)) ? aimed.add(off) : aimed;
-            meteor(p, floorUnder(level, p, at), SpellModule.SCROLL_OF_METEOR_SHOWER.getId(), SpellTuning.SHOWER_RADIUS, SpellTuning.SHOWER_DAMAGE, 0.6f);
-            return true;
-        });
     }
 
     private static void push(ServerPlayer p, double range, double strength) {

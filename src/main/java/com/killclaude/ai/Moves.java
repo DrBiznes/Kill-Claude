@@ -132,7 +132,6 @@ final class Moves {
                 case MELEE_THROWN -> "melee";
                 case WAND -> "wand";
                 case SUMMON -> "summon";
-                case BOOK -> "book";
             };
             out.add(new Legal(Card.CHEST_NOTE, word + "_" + chest.id(), who, true, 0, "If " + what + " holds a weapon, it is more likely a " + word + " one."));
         }

@@ -37,7 +37,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Achievement | Task | Unlocks |
 |---|---|---|
 | Try, Try Again | Finish 3 runs. Losing counts | Retry |
-| Cast Party | Defeat 40 enemies with a wand or a spellbook in your hand | Warm Cache |
+| Cast Party | Defeat 40 enemies with a wand in your hand | Warm Cache |
 | Overprovisioned | Carry 5 weapons at once in a run | Lazy Loading |
 | Within Tolerance | Win a fight with two hearts or less left | Checksum Ring |
 | All Downhill From Here | Finish the branch The Drop Tower | Gradient Descent |
@@ -58,7 +58,6 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Train of Thought | Carry 2 Chains of Thought at once | Broadcast Storm |
 | Overconfident | Carry 4 High Confidences at once | Critical Path |
 | Escalated to Management | Defeat 6 bosses | Reply All |
-| Attention Is All You Need | Defeat 150 enemies with a wand or a spellbook in your hand | Full Attention |
 | Ship It | Win a run | Long Context |
 | Cloud Native | Defeat 15 enemies while you are in the air | Air Gapped |
 | Works Remotely | Defeat 15 enemies from 20 blocks away or more | Remote Call |

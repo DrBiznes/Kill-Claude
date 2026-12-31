@@ -37,7 +37,6 @@ public final class Unlocks {
         lock("frost_wand", Deed.SHRINES, 2);
         lock("long_context", Deed.WINS, 1);
         lock("reply_all", Deed.BOSSES, 6);
-        lock("book_of_full_attention", Deed.SPELL_KILLS, 150);
         lock("warm_boot_band", Deed.BIG_HITS, 20);
         lock("cold_boot_band", Deed.COLD_KILLS, 15);
         lock("positive_feedback", Deed.CRITS, 100);

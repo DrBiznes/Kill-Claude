@@ -1,10 +1,9 @@
-"""Builds the wands' and spellbooks' 3D models, their shared texture, and the scroll icon (docs/MAGIC.md §3).
+"""Builds the wands' 3D models and their shared texture (docs/MAGIC.md §3).
 
     python art/items/spell_models.py
 
 Run from the repo root; needs Pillow. Edit here and re-run, never the output. Units are model pixels
-(16 to a block). Wands stand upright with the head at the top; books stand with the front cover to the
-south (+z).
+(16 to a block). Wands stand upright with the head at the top.
 """
 import json
 import math
@@ -74,10 +73,6 @@ def hands(third, first):
 WAND = {**hands({"rotation": [-10, 0, 0], "translation": [0, 3.5, 0.5], "scale": [0.8, 0.8, 0.8]},
                 {"rotation": [-18, 0, 14], "translation": [1.2, 2.6, 0.5], "scale": [0.62, 0.62, 0.62]}),
         "gui": {"rotation": [12, 20, -42], "translation": [-0.6, -0.6, 0], "scale": [0.72, 0.72, 0.72]}, "fixed": {"rotation": [0, 0, -45], "scale": [0.8, 0.8, 0.8]}}
-BOOK = {**hands({"rotation": [70, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
-                {"rotation": [8, -28, 6], "translation": [-0.6, 4.6, -1.2], "scale": [0.44, 0.44, 0.44]}),
-        "gui": {"rotation": [18, 28, 0], "scale": [0.92, 0.92, 0.92]}, "fixed": {"scale": [0.9, 0.9, 0.9]}}
-
 
 def shaft(mat, trim, top):
     out = [box(8, (top - 6) / 2, 8, 1.4, top + 6, 1.4, mat), box(8, -0.5, 8, 1.9, 6, 1.9, "grip"), box(8, -4, 8, 2.4, 1, 2.4, trim),
@@ -317,58 +312,9 @@ bgGGGtGGGgb
     w.write(WAND, credit="art/items/spell_models.py")
 
 
-def book(name, cover, trim, emblem):
-    e = [box(8, 8, 9.9, 11, 14, 0.8, cover), box(8, 8, 6.1, 11, 14, 0.8, cover), box(2.7, 8, 8, 0.9, 14, 4.6, cover), box(8.1, 8, 8, 10, 12.8, 3.1, "page")]
-    e += [box(2.6, y, 8, 1.3, 0.9, 4.9, trim) for y in (3.5, 8, 12.5)]
-    for x in (3.9, 12.7):
-        for y in (1.8, 14.2):
-            e += [box(x, y, 9.95, 1.9, 1.9, 1.1, trim), box(x, y, 6.05, 1.9, 1.9, 1.1, trim)]
-    e += [box(13.4, 8, 8, 0.7, 2.6, 4.4, trim)] + emblem
-    save(name, e, BOOK)
-
-
-def books():
-    # A hole with a bright rim, tilted ring round it.
-    book("book_of_garbage_collection", "plum", "brass", [
-        box(8, 8, 10.4, 5.4, 5.4, 0.6, "void"), box(8, 8, 10.38, 5.4, 5.4, 0.6, "void", ("z", 45)),
-        box(8, 8, 10.8, 3.5, 3.5, 0.6, "ink"), box(8, 8, 10.78, 3.5, 3.5, 0.6, "ink", ("z", 45)), box(8, 8, 10.9, 8, 0.7, 0.8, "void", ("z", 22.5))])
-    # An open eye with rays.
-    book("book_of_full_attention", "ivory", "brass", [
-        box(8, 8, 10.4, 7.2, 2.4, 0.6, "brass"), box(8, 8, 10.38, 4.6, 4.2, 0.6, "brass"), box(8, 8, 10.7, 3.4, 3.4, 0.6, "light"), box(8, 8, 10.68, 3.3, 3.3, 0.6, "light", ("z", 45)),
-        box(8, 8, 11.0, 1.3, 1.3, 0.6, "ink")] + [box(x, y, 10.4, 0.7, 2.2, 0.5, "light", ("z", a)) for x, y, a in ((8, 12.3, 0), (5, 11.6, 22.5), (11, 11.6, -22.5), (8, 3.7, 0), (5, 4.4, -22.5), (11, 4.4, 22.5))])
-
-
-SCROLL = ["................", "...kkkkkkkkk....", "..kWwwwwwwwWk...", "..kkWWWWWWWkk...", "...kwwwwwwwk....", "...kw.....wk....",
-          "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kwwwwwwwk....", "..kkWWWWWWWkkk..",
-          "..kWwwwwwwwWkck.", "...kkkkkkkkkkCk.", "............ckc.", "................"]
-# 5 x 5, set into the sheet, and the two colours it is written in.
-GLYPHS = {"interrupt": (("c...c", ".c.c.", "..C..", ".c.c.", "c...c"), (214, 46, 74), (255, 150, 160)),
-          "undo": (("..c..", ".cc..", "cCCc.", ".cc.c", "..ccc"), (16, 140, 134), (31, 212, 192)),
-          "firewall": (("ccccc", "C.C.C", "ccccc", ".C.C.", "ccccc"), (31, 170, 160), (120, 235, 220)),
-          "meteor_shower": (("...c.", "..c.c", "CC.c.", "CCc..", ".C..."), (222, 120, 28), (196, 58, 30))}
-
-
-def scroll(name, glyph, ink, bright):
-    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": ink, "C": bright}
-    img = Image.new("RGBA", (16, 16))
-    for y, row in enumerate(SCROLL):
-        for x, ch in enumerate(row):
-            if 5 <= y <= 9 and 5 <= x <= 9:
-                ch = glyph[y - 5][x - 5]
-                ch = "w" if ch == "." else ch
-            if ch != ".":
-                img.putpixel((x, y), colours[ch] + (255,))
-    img.save(ASSETS / f"textures/item/scroll_of_{name}.png")
-    (ASSETS / f"models/item/scroll_of_{name}.json").write_text(json.dumps(
-        {"parent": "minecraft:item/generated", "textures": {"layer0": f"killclaude:item/scroll_of_{name}"}}, indent=2) + "\n")
-
-
 texture()
 wands()
 heavy_load()
 dark_mode()
 for wand in (callback, bubble_sort, extended_thinking, spin_lock, floating_point, overclock, cutting_edge):
     wand()
-books()
-for name, (glyph, ink, bright) in GLYPHS.items():
-    scroll(name, glyph, ink, bright)

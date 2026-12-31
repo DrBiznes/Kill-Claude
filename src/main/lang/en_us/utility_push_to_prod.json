@@ -1,0 +1,4 @@
+{
+  "item.killclaude.push_to_prod": "Push to Prod",
+  "item.killclaude.push_to_prod.desc": "Marks a spot, and a server rack crashes down on it. It stays for a moment."
+}

@@ -40,5 +40,5 @@
   "killclaude.room.sign.chamber": "Test Chamber",
   "killclaude.room.sign.workshop": "Assembly Bay",
   "killclaude.arena.set": "%s starts with the %s.",
-  "killclaude.arena.refill": "Refilled %s spellbooks and topped up ammo."
+  "killclaude.arena.refill": "Topped up ammo."
 }

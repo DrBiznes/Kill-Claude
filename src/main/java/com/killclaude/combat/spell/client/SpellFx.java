@@ -2,7 +2,6 @@ package com.killclaude.combat.spell.client;
 
 import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.combat.spell.SpellBoltEntity;
-import com.killclaude.combat.spell.SpellItems.SpellbookItem;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
@@ -115,12 +114,9 @@ public final class SpellFx {
             case BLAST -> new Blast(p);
             case METEOR -> new Meteor(p);
             case SPIKES -> new Spikes(p);
-            case HOLE -> new Hole(p);
-            case BEAM -> new Beam(p);
             case RING -> new Ring(p);
             case STREAK -> new Streak(p);
             case LIFT, HURL -> new Chunk(p);
-            case WALL -> new Wall(p);
             case FLOAT -> new Hover(p);
             case BREATH -> new Breath(p);
             case PILLARS -> new Pillars(p);
@@ -525,48 +521,6 @@ public final class SpellFx {
     // --- the firewall ---------------------------------------------------------------------------
 
     /** Bright posts, rows that climb, and see-through in between, so that one still sees whom to shoot. */
-    private static final class Wall extends Effect {
-        Wall(SpellFxPayload p) {
-            super(p, p.ticks());
-        }
-
-        @Override
-        void tick() {
-            Vec3 along = p.b().subtract(p.a());
-            for (int i = 0; i < 3; i++) {
-                Vec3 at = p.a().add(along.scale(FxSparks.range(0, 1)));
-                FxSparks.add(Layer.ADD, Cell.flame(i + age), at.add(0, 0.2, 0), new Vec3(0, FxSparks.range(0.05, 0.14), 0), 0.24, 16, c.core(), c.body());
-            }
-        }
-
-        @Override
-        void draw(FxCanvas g, float partial) {
-            float time = age + partial, left = life + 1 - time;
-            // Up at once, and it flickers before it goes.
-            float a = Math.min(1, time / 4) * (left < 24 && (int) (left / 3) % 2 == 0 ? 0.4f : 1);
-            Vec3 along = p.b().subtract(p.a());
-            Vec3 up = new Vec3(0, p.size() * easeOut(time / 6), 0);
-            int posts = Math.max(1, (int) Math.round(along.length()));
-            g.quad(Layer.ALPHA, Cell.WHITE, p.a(), p.b(), p.b().add(up), p.a().add(up), c.edge(), 0.45f * a, c.edge(), 0.12f * a);
-            for (int i = 0; i <= posts; i++) {
-                Vec3 at = p.a().add(along.scale(i / (double) posts));
-                boolean end = i == 0 || i == posts;
-                g.strip(Layer.ADD, Cell.WHITE, at, at.add(up), end ? 0.09 : 0.03, end ? 0.09 : 0.03, c.body(), a * (end ? 1 : 0.7f), c.body(), a * (end ? 1 : 0.35f));
-            }
-            for (int i = 0; i < 4; i++) {
-                float k = (i + time / 24f) % 4 / 4;
-                Vec3 at = up.scale(k);
-                g.strip(Layer.ADD, Cell.WHITE, p.a().add(at), p.b().add(at), 0.035, 0.035, c.body(), a * (1 - k) * 0.9f, c.body(), a * (1 - k) * 0.9f);
-            }
-            g.strip(Layer.ADD, Cell.BEAM, p.a().add(0, 0.08, 0), p.b().add(0, 0.08, 0), 0.35, 0.35, c.body(), a, c.body(), a);
-            Vec3 mid = p.a().add(along.scale(0.5)).add(up.scale(0.55)), x = along.normalize();
-            g.plane(Layer.ADD, c.rune(), mid, x, new Vec3(0, 1, 0), 0.7, time * 0.02, c.body(), a * 0.35f);
-        }
-    }
-
-    // --- frost ----------------------------------------------------------------------------------
-
-    /** One row of crystals of an Ice Wave. */
     private static final class Spikes extends Effect {
         private record Crystal(Vec3 base, Vec3 tip, double half, int delay) {}
 
@@ -614,122 +568,6 @@ public final class SpellFx {
             float flash = Math.max(0, 1 - time / 7f);
             g.light(p.a().add(0, 0.6, 0), p.size() * 0.9, c, flash);
             g.floor(Layer.ALPHA, Cell.CRACKS, p.a().add(0, 0.04, 0), 1.7, seed, 0xE9F8FF, Mth.clamp(left / 8, 0, 0.7f));
-        }
-    }
-
-    // --- the books ------------------------------------------------------------------------------
-
-    private static final class Hole extends Effect {
-        Hole(SpellFxPayload p) {
-            super(p, p.ticks());
-            shake(p.a(), 1.5f, 24, 4);
-        }
-
-        @Override
-        void tick() {
-            if (age > life - 8) return;
-            for (int i = 0; i < 9; i++) {
-                Vec3 out = FxSparks.any();
-                Vec3 at = p.a().add(new Vec3(out.x, out.y * 0.45, out.z).scale(p.size() * FxSparks.range(0.45, 1)));
-                FxSparks.add(i < 5 ? Layer.ADD : Layer.ALPHA, Cell.GLOW, at, Vec3.ZERO, 0.11, 26, c.body(), i < 5 ? c.core() : c.edge()).toward(p.a()).streak();
-            }
-        }
-
-        @Override
-        void draw(FxCanvas g, float partial) {
-            float time = age + partial;
-            float in = easeOut(time / 8f);
-            // Swells, then snaps shut just before the burst.
-            float shut = Mth.clamp((life + 1 - time) / 5f, 0, 1);
-            double r = p.size() * 0.19 * in * (1 + 0.05 * Math.sin(time * 0.9)) * (0.15 + 0.85 * shut);
-            double tilt = 0.42;
-            Vec3 x = new Vec3(1, 0, 0), y = new Vec3(0, Math.sin(tilt), Math.cos(tilt));
-            g.sprite(Layer.ALPHA, Cell.GLOW, p.a(), r * 3.2, 0, 0x1C0211, 0.5f);
-            // The disc: turning fast inside, slower outside. The hole hides its far side.
-            g.plane(Layer.ALPHA, Cell.SWIRL, p.a(), x, y, r * 3.5, -time * 0.16, c.edge(), 0.95f);
-            g.plane(Layer.ADD, Cell.SWIRL, p.a(), x, y, r * 3.2, -time * 0.24, c.body(), 1);
-            g.plane(Layer.ADD, Cell.SWIRL, p.a(), x, y, r * 2.5, -time * 0.42, c.core(), 0.9f);
-            g.ball(p.a(), r, 0x050006);
-            // The light bent round its edge.
-            g.sprite(Layer.ADD, Cell.WAVE, p.a(), r * 1.38, 0, c.core(), 0.95f);
-            g.sprite(Layer.ADD, Cell.GLOW, p.a(), r * 3, 0, c.edge(), 0.35f);
-            // Rings falling in along the floor show how far it reaches.
-            for (int i = 0; i < 2; i++) {
-                float k = 1 - (time / 22f + i * 0.5f) % 1;
-                g.floor(Layer.ALPHA, Cell.WAVE, p.b().add(0, 0.05 + i * 0.01, 0), p.size() * k * 1.1, 0, c.body(), Math.min(1, (1 - k) * 3) * 0.55f * shut);
-            }
-        }
-    }
-
-    private static final class Beam extends Effect {
-        Beam(SpellFxPayload p) {
-            super(p, p.ticks());
-        }
-
-        private Entity caster() {
-            Entity e = Minecraft.getInstance().level.getEntity(p.caster());
-            return e instanceof LivingEntity l && l.isAlive() && l.getMainHandItem().getItem() instanceof SpellbookItem ? e : null;
-        }
-
-        private Vec3 end(Entity caster, float partial) {
-            Vec3 eye = caster.getEyePosition(partial);
-            Vec3 far = eye.add(caster.getViewVector(partial).scale(p.size()));
-            HitResult hit = caster.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-            return hit.getType() == HitResult.Type.MISS ? far : com.killclaude.physics.SableBridge.toWorld(caster.level(), hit.getLocation());
-        }
-
-        @Override
-        void tick() {
-            Entity caster = caster();
-            if (caster == null) {
-                life = Math.min(life, age); // the caster let go of the book: over
-                return;
-            }
-            Vec3 end = end(caster, 1), from = hand(p.caster(), 1);
-            if (from == null) return;
-            Vec3 back = from.subtract(end).normalize();
-            for (int i = 0; i < 7; i++) {
-                FxSparks.add(Layer.ADD, Cell.GLOW, end, back.scale(0.35).add(FxSparks.any().scale(0.45)), 0.13, 12 + i, c.core(), c.body()).gravity(0.03).streak();
-            }
-            FxSparks.add(Layer.ALPHA, Cell.SMOKE, end, back.scale(0.1).add(0, 0.05, 0), 0.5, 18, 0xD8FFF8, 0x4C8F8A).grow(2.2).alpha(0.4f);
-            shake(caster.position(), 0.7f, 12, 1);
-        }
-
-        @Override
-        void draw(FxCanvas g, float partial) {
-            Entity caster = caster();
-            Vec3 from = hand(p.caster(), partial);
-            if (caster == null || from == null) return;
-            Vec3 end = end(caster, partial);
-            Vec3 dir = end.subtract(from);
-            double length = dir.length();
-            if (length < 0.3) return;
-            dir = dir.scale(1 / length);
-            float time = age + partial;
-            float width = Math.min(1, time / 3f) * Math.min(1, (life + 1 - time) / 5f) * (1 + 0.07f * Mth.sin(time * 2.3f));
-            // It opens up over the first few blocks, so it never fills the caster's own view.
-            Vec3 open = from.add(dir.scale(Math.min(length * 0.6, 9)));
-            beam(g, from, open, 0.05 * width, 0.75 * width);
-            beam(g, open, end, 0.75 * width, 0.75 * width);
-            // Rings running down it, and lightning wound around it.
-            Vec3 x = dir.cross(Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : UP).normalize(), y = dir.cross(x);
-            for (double d = 3 + time * 1.3 % 3.2; d < length; d += 3.2) {
-                double open01 = Math.min(1, d / 10);
-                g.plane(Layer.ADD, Cell.WAVE, from.add(dir.scale(d)), x, y, 1.15 * width * open01, 0, c.body(), 0.75f);
-            }
-            for (int i = 0; i < 2; i++) {
-                Vec3 off = x.scale(Math.cos(time * 0.5 + i * Math.PI)).add(y.scale(Math.sin(time * 0.5 + i * Math.PI))).scale(0.55 * width);
-                g.lightning(from.add(dir.scale(Math.min(5, length * 0.5))).add(off), end.add(off), 0.05, seed + i * 9 + age / 2, 1, c, 0.9f);
-            }
-            g.light(end, 2.3 * width, c, 1);
-            g.sprite(Layer.ADD, Cell.STAR, end, 2.6 * width, time * 0.3, c.core(), 0.9f);
-        }
-
-        private void beam(FxCanvas g, Vec3 a, Vec3 b, double wa, double wb) {
-            g.strip(Layer.ALPHA, Cell.BEAM, a, b, wa * 2.0, wb * 2.0, c.edge(), 0.7f, c.edge(), 0.7f);
-            g.strip(Layer.ADD, Cell.BEAM, a, b, wa * 1.5, wb * 1.5, c.body(), 0.9f, c.body(), 0.9f);
-            g.strip(Layer.ALPHA, Cell.BEAM, a, b, wa * 0.8, wb * 0.8, c.core(), 1, c.core(), 1);
-            g.strip(Layer.ALPHA, Cell.WHITE, a, b, wa * 0.3, wb * 0.3, c.core(), 1, c.core(), 1);
         }
     }
 

@@ -6,7 +6,6 @@ import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.WhipItem;
-import com.killclaude.combat.thrown.GrenadeItem;
 import com.killclaude.combat.weapon.KitWeaponItem;
 import com.killclaude.items.tool.HookshotItem;
 import com.killclaude.net.HitFeedbackPayload;
@@ -156,8 +155,8 @@ public final class Crosshair {
     private static Frame frameOf(ItemStack held) {
         Item item = held.getItem();
         if (item instanceof MeleeItem || item instanceof KitWeaponItem || item instanceof WhipItem) return Frame.BLADE;
-        if (item instanceof SpellItems.WandItem || item instanceof SpellItems.SpellbookItem || item instanceof SpellItems.ScrollItem) return Frame.SPELL;
-        if (item instanceof GrenadeItem) return Frame.THROW;
+        if (item instanceof SpellItems.WandItem) return Frame.SPELL;
+        if (item instanceof com.killclaude.utility.UtilityItem utility && utility.thrown()) return Frame.THROW;
         if (item instanceof ToolUseItem) return Frame.TOOL;
         return item instanceof HookshotItem ? Frame.HOOK : Frame.NONE;
     }

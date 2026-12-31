@@ -491,29 +491,6 @@ public final class MeleeGameTests {
         });
     }
 
-    /** The light ones end up in the middle, and it bursts among them. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "thrown_zip", timeoutTicks = 120)
-    public static void zipBombPacks(GameTestHelper helper) {
-        Stage s = stage(helper, ThrownModule.ZIP_BOMB.get());
-        LivingEntity left = light(s, 4.5, 5), right = light(s, -4.5, 5);
-        double[] closest = {99};
-        helper.onEachTick(() -> {
-            closest[0] = Math.min(closest[0], left.distanceTo(right));
-            s.tick();
-        });
-        helper.runAtTickTime(5, () -> {
-            s.player.setXRot(18);
-            tap(s, false);
-        });
-        helper.runAtTickTime(70, () -> {
-            s.check(closest[0] < 3, "they only got as near as " + closest[0]);
-            lost(s, left, ThrownTuning.ZIP_DAMAGE, "the left one");
-            lost(s, right, ThrownTuning.ZIP_DAMAGE, "the right one");
-            done(s, left, right);
-        });
-    }
-
     private static Stage stage(GameTestHelper helper, Item weapon) {
         Stage s = new Stage(helper, AT);
         s.sheetNoCrit();

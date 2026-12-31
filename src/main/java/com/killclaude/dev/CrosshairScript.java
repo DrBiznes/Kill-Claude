@@ -12,7 +12,6 @@ import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.enemy.TokenEntity;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.lab.TargetRange;
@@ -52,7 +51,7 @@ final class CrosshairScript {
         then(1, player -> walk = "u");
         then(4, player -> walk = "");
         then(24, player -> {});
-        hold("a grenade", new ItemStack(ThrownModule.HARD_RESET.get(), 4), false);
+        hold("a thrown utility", new ItemStack(com.killclaude.utility.UtilityModule.LOGIC_BOMB.get(), 4), false);
         // Right in front of one, for the blade.
         then(2, player -> {
             Vec3 at = target(player).position();

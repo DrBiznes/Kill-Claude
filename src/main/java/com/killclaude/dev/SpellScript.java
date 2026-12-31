@@ -29,15 +29,8 @@ final class SpellScript {
     static void spells(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        for (boolean outside : new boolean[] {false, true}) {
-            then(1, player -> frontCamera = outside);
-            cast("firewall", com.killclaude.combat.spell.SpellModule.SCROLL_OF_FIREWALL.get(), false, 1, 50, false);
-        }
-        then(1, player -> frontCamera = false);
-        cast("undo", com.killclaude.combat.spell.SpellModule.SCROLL_OF_UNDO.get(), false, 1, 16, false);
         cast("cherry picks", com.killclaude.combat.thrown.ThrownModule.CHERRY_PICKS.get(), false, 50, 4);
         cast("javelin", com.killclaude.combat.thrown.ThrownModule.THROW_EXCEPTION.get(), false, 24, 24);
-        cast("zip bomb", com.killclaude.combat.thrown.ThrownModule.ZIP_BOMB.get(), false, 1, 60);
         cast("rocks", com.killclaude.combat.spell.SpellModule.HEAVY_LOAD.get(), false, 24, 24);
         cast("heavy load", com.killclaude.combat.spell.SpellModule.HEAVY_LOAD.get(), true, 1, 44);
         cast("night", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), false, 24, 24);
@@ -60,19 +53,15 @@ final class SpellScript {
         cast("thermal runaway", com.killclaude.combat.spell.SpellModule.OVERCLOCK.get(), true, 1, 40);
         cast("crescent", com.killclaude.combat.spell.SpellModule.CUTTING_EDGE.get(), false, 24, 20);
         cast("bleeding edge", com.killclaude.combat.spell.SpellModule.CUTTING_EDGE.get(), true, 1, 30);
-        cast("meteor shower", com.killclaude.combat.spell.SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 84);
         cast("spark", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), false, 16, 20);
         cast("thunderstrike", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 28);
         cast("ember", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), false, 20, 20);
         cast("meteor", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), true, 1, 44);
         cast("frost", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), false, 20, 16);
         cast("ice wave", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), true, 1, 48);
-        cast("black hole", com.killclaude.combat.spell.SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 96);
-        cast("beam", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 90);
-        // The same three big ones as another player would see them.
+        // The same big one as another player would see them.
         then(1, player -> frontCamera = true);
         cast("thunderstrike, seen from outside", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 24);
-        cast("beam, seen from outside", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 50);
         then(1, player -> {
             frontCamera = false;
             closeUp = false;

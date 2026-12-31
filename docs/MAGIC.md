@@ -55,25 +55,11 @@ Heavy Load and Dark Mode are of 2026-12-28, Prompt Wand and Stack Overflow of 20
 **Damage was raised on 2026-12-29** so that a wand does what its tier should ([TIERS.md](TIERS.md) §2a): on one enemy, the big spell counted, Spark 24 a second, Prompt 28, Ember 26, Frost 30, Heavy Load 32, Dark Mode 36, Stack Overflow 38 at five sparks.
 **Why these two:** wands had no Common to find and no Legendary. The Prompt Wand is the plain one: no seeking, so it does a Common's full 28 and asks you to aim. Stack Overflow is the one to build a run round: ten small hits a second set off every item that goes by hits, and it rewards never letting go.
 
-| Book | Rarity | Charges | What it does |
-|---|---|---|---|
-| **Book of Garbage Collection** | Rare | 2 | Black hole for 3 s: drags in enemies within 8, swallows shots within 3.5, 2 every 0.5 s, then bursts for 20 in 5 |
-| **Book of Full Attention** | Epic (Legendary) | 1 | A beam for 3 s that follows your look, 48 blocks, through every enemy: 5 every 3 ticks. Deletes shots it touches. You move at 50%. Putting the book away ends it |
+**Spellbooks and scrolls are gone** (**Decided**, james, 2026-12-31); what one uses up is in [UTILITIES.md](UTILITIES.md). The Stop Button casts what the Scroll of Interrupt did.
 
-| Scroll (no tier) | In a chest | What it does |
-|---|---|---|
-| **Interrupt** (COMBAT §2.6) | 1, or 2 | Every enemy shot in the room is gone, and enemies near you are pushed back |
-| **Undo** | 1, or 2 | Back to where you were 3 s ago, with the best health you had in that time |
-| **Firewall** | 2 | A wall of light 4 blocks ahead for 8 s, 9 wide and 3 high. No enemy shot of any colour comes through, yours do. Whoever walks through takes 5 every half second |
-| **Meteor Shower** | 1, or 2 | 10 meteors in 2.5 s, each near where you look just then: 20 in the middle of 3 blocks, 10 at the edge, and burns |
+**Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen.
 
-**A wand is what you do all the time, a scroll is for one bad moment** (**Decided** that some spells are scrolls with charges, james, 2026-12-28; which ones is Claude's call). A stack is its charges.
-Undo goes back along the way you came (`Rewind`), so it stops at a door that has closed since, and a jump through a portal ends what it remembers. It never takes health away. If there is nothing to undo the scroll isn't used up.
-Pulse, Blink and Snapshot are deleted.
-
-**Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen, and black holes don't drag them.
-
-**Out of the pool:** Echo Wand, Static Wand, Books of Cold Storage, Fork Bomb and Firewall. They still
+**Out of the pool:** Echo Wand, Static Wand. They still
 exist by id but nothing gives them and no button does. Bring one back only with the same work the others got.
 
 ## 3. How a wand works in code
@@ -84,8 +70,7 @@ exist by id but nothing gives them and no button does. Bring one back only with 
   else. The item bar fills and then disappears; a chime plays if the wand is in hand.
 - Cooldown Rate shortens it. Warm Cache takes time off it as well as off the wand's cooldown.
 - Big spells are many hits at once, so items that trigger on hits get a 0.3 to 0.6 share of each.
-- Books refill on room clear, as before.
-- Item models, book models and scroll icons come from `art/items/spell_models.py`.
+- Item models come from `art/items/spell_models.py`.
 
 ## 4. How effects are drawn
 
@@ -93,7 +78,7 @@ exist by id but nothing gives them and no button does. Bring one back only with 
 
 | Class | Job |
 |---|---|
-| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
+| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, rune circles, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
 | `BoltFx` | Bolts in flight. They are drawn leaving the hand and slide onto their true path |
 | `FxSparks` | Loose sparks, flames and smoke; follows Minecraft's particle setting |
 | `FxCanvas` | Quads in three layers. SOLID writes depth, ALPHA covers, ADD is light on top |
@@ -116,6 +101,6 @@ Rules, learned from the screenshots:
 
 - `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, and throws
   what is thrown, checks the damage and takes close-up screenshots. About two and a half minutes.
-- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `promptAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork` and `scrollsWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
+- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `promptAndStackWork`, `weightFireAndSwordWork`, and `ringsBubblesArrowsAndWindWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
 - **Shared with the melee thread:** `Shape.SWEEP` draws any sword of light in a caster's hand, `Shape.FLOAT`, `PILLARS` and `TORNADO` take a place and a size. Send them with `Spells.fx`. Its `combat/weapon/BigFx` is particles and item models; ours is the canvas.
 - By hand: playground, weapon range, **MAGIC** board.

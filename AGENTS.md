@@ -22,10 +22,10 @@ base package `com.killclaude`.
 | Branch bosses and the last boss of a layer | `docs/BOSSES.md` |
 | The end of the game: the way home, the last fight | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
-| Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, `docs/UTILITIES.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | The locals of a layer and their shop | `docs/LOCALS.md` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
-| **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
+| **The live AI director** (most important), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |

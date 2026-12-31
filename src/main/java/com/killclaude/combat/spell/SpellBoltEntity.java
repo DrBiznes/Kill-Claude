@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK, FLOAT, CRESCENT, DISC, BIG_DISC, BUBBLE, BIG_BUBBLE, ARROW, GREAT_ARROW, GUST }
+    public enum Kind { SPARK, EMBER, FROST, ECHO, ROCK, NIGHT, MOON, PROMPT, STACK, FLOAT, CRESCENT, DISC, BIG_DISC, BUBBLE, BIG_BUBBLE, ARROW, GREAT_ARROW, GUST }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
 
@@ -117,7 +117,7 @@ public class SpellBoltEntity extends Entity {
             case BUBBLE -> SpellTuning.BUBBLE_DAMAGE;
             case ARROW, GREAT_ARROW -> power;
             case GUST -> SpellTuning.GUST_DAMAGE;
-            case FORK, MOON, BIG_BUBBLE -> 0;
+            case MOON, BIG_BUBBLE -> 0;
         };
     }
 
@@ -136,7 +136,6 @@ public class SpellBoltEntity extends Entity {
         if (level().isClientSide) return;
         ServerPlayer owner = owner();
         if (owner == null || owner.level() != level() || ++age > life) {
-            if (owner != null && kind() == Kind.FORK) Spells.forkBomb(owner, position());
             if (owner != null && owner.level() == level() && kind() == Kind.MOON) Spells.moonBursts(owner, position());
             if (owner != null && owner.level() == level() && kind() == Kind.BIG_BUBBLE) Spells.bubbleBursts(owner, position());
             if (owner != null && owner.level() == level() && kind() == Kind.BUBBLE) Spells.bubblePops(owner, position());

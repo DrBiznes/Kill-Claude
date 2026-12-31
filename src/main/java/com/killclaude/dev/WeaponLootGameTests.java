@@ -94,7 +94,7 @@ public final class WeaponLootGameTests {
             }
             ItemStack passive = LootRolls.one(player, LootRolls.Kind.ITEM, 1, i);
             check(helper, !passive.is(ItemModule.item(Passive.RETRY)) && !passive.is(ItemModule.item(Passive.WARM_CACHE)), "offered " + passive + " to someone with no gun or wand");
-            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.CONSUMABLE, LootRolls.Kind.HEALING, LootRolls.Kind.HEART, LootRolls.Kind.FOOD, LootRolls.Kind.AMMO}) {
+            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.HEALING, LootRolls.Kind.HEART, LootRolls.Kind.FOOD, LootRolls.Kind.AMMO}) {
                 ItemStack stack = LootRolls.one(player, kind, 1 + i % 3, i);
                 check(helper, ItemTiers.of(stack) == null, stack + " should have no tier");
             }
@@ -106,12 +106,12 @@ public final class WeaponLootGameTests {
                 for (ItemStack stack : LootRolls.roll(player, source, 1, i)) {
                     com.killclaude.items.ItemKind kind = com.killclaude.items.ItemKind.of(stack);
                     check(helper, !stack.is(ItemModule.PATCH.get()) && !WeaponLoot.isWeapon(stack) && kind != com.killclaude.items.ItemKind.AMMO && kind != com.killclaude.items.ItemKind.UTILITY
-                            && !(stack.getItem() instanceof com.killclaude.combat.thrown.GrenadeItem) && !(stack.getItem() instanceof com.killclaude.combat.spell.SpellItems.ScrollItem), source + " gave " + stack);
+                            && !(stack.getItem() instanceof com.killclaude.utility.UtilityItem), source + " gave " + stack);
                 }
             }
             List<ItemStack> weapons = LootRolls.roll(player, LootRolls.Source.WEAPON_CHEST, 1, i).stream().filter(WeaponLoot::isWeapon).toList();
             check(helper, weapons.size() == 2 && !ItemStack.isSameItemSameComponents(weapons.get(0), weapons.get(1)), "a weapon chest gave " + weapons);
-            for (ItemStack weapon : weapons) check(helper, com.killclaude.items.ItemKind.of(weapon) == com.killclaude.items.ItemKind.WEAPON, "a weapon chest gave the book " + weapon);
+            for (ItemStack weapon : weapons) check(helper, com.killclaude.items.ItemKind.of(weapon) == com.killclaude.items.ItemKind.WEAPON, "a weapon chest gave " + weapon);
         }
         // On the first layer a weapon chest is no way to a Rare: about 8 in 100 of its weapons, against a third later on.
         int[] rare = new int[2];
@@ -300,7 +300,7 @@ public final class WeaponLootGameTests {
         return Math.abs(a - b) < 1e-6;
     }
 
-    /** The shrine never comes back empty-handed: the only weapon of a tier goes one up, and books never appear. */
+    /** The shrine never comes back empty-handed: the only weapon of a tier goes one up, and nothing else appears. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gambleStaysInPool(GameTestHelper helper) {
@@ -309,7 +309,7 @@ public final class WeaponLootGameTests {
         for (GunBuild offered : GunBuilds.all()) {
             for (int i = 0; i < 20; i++) {
                 WeaponLoot.Entry got = WeaponLoot.reroll(null, GunBuilds.create(offered), 1 + i % 4, random);
-                check(helper, WeaponLoot.all().contains(got) && got.kind() != WeaponLoot.Kind.BOOK && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
+                check(helper, WeaponLoot.all().contains(got) && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
                 check(helper, got.tier().ordinal() >= offered.tier().ordinal(), offered.id() + " went down to " + got.id());
                 kinds.add(got.kind());
             }

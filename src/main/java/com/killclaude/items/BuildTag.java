@@ -15,8 +15,6 @@ public enum BuildTag {
     GUN,
     /** Wands, and what helps them. */
     WAND,
-    /** Spellbooks. */
-    BOOK,
     /** Blades and thrown weapons. */
     MELEE,
     /** Many hits in a short time. */

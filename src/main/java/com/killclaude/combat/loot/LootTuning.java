@@ -4,16 +4,10 @@ package com.killclaude.combat.loot;
 public final class LootTuning {
     private LootTuning() {}
 
-    /** Holding at most this many weapons, no spellbooks: a book can't carry a fight, so an early roll is something you can. */
-    public static final int FEW_WEAPONS = 1;
-
     /** From this many weapons on, chests lean towards passives: about 8 a layer would empty the pool. */
     public static final int ENOUGH_WEAPONS = 4;
     /** Out of 100: how often a small chest's second thing is an Update for the Hotfix and not a passive. */
     public static final int SMALL_UPDATE = 25;
-
-    /** Out of 100: how often a branch's supply chest has a spellbook for somebody who lacks one. */
-    public static final int SUPPLY_BOOK = 12;
 
     /** Out of 100: how often the last boss of a layer leaves a weapon among its passives. Never more than one (james, 2026-12-30). */
     public static final int BOSS_WEAPON = 35;

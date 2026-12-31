@@ -1,7 +1,6 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.combat.gun.GunKit;
-import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
@@ -11,14 +10,12 @@ import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.Chests;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunModifier;
-import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,10 +93,8 @@ record RunChests(LiveSite live) implements Chests.Host {
         if (spot.kind() == ChestKind.SUPPLY) {
             boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
             List<ItemStack> out = new ArrayList<>(List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, LootRolls.Kind.HEALING, 1, seed)));
-            // Something to throw or read out, which no chest for Tokens holds any more, and now and then a book (james, 2026-12-30).
-            out.add(LootRolls.one(player, LootRolls.Kind.CONSUMABLE, 1, seed));
-            RandomSource random = RandomSource.create(HashCommon.mix(seed ^ 0xB00CL));
-            if (random.nextInt(100) < LootTuning.SUPPLY_BOOK) out.add(WeaponLoot.book(player, random));
+            // A utility, which no chest for Tokens holds (james, 2026-12-30).
+            out.add(LootRolls.one(player, LootRolls.Kind.UTILITY, 1, seed));
             out.removeIf(ItemStack::isEmpty);
             return out;
         }

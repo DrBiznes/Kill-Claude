@@ -9,7 +9,6 @@ import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
@@ -54,7 +53,7 @@ public final class LootRolls {
         WEAPON_CHEST, MEDICAL_CHEST
     }
 
-    /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
+    /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three utilities. */
     public enum Kind {
         /** Guns, melee, wands, books, summons: something you fight with. */
         WEAPON,
@@ -64,8 +63,8 @@ public final class LootRolls {
         HEART,
         /** Patches and Updates for the Hotfix ({@link com.killclaude.items.Hotfix}). */
         HEALING,
-        /** Grenades and scrolls: used up. Only a branch's supply chests hand them out. */
-        CONSUMABLE,
+        /** Utility items (docs/UTILITIES.md): used up, tiered. Only a branch's supply chests hand them out. */
+        UTILITY,
         FOOD,
         AMMO,
         /** An item that gives a move, picked without a tier: only the big chest asks for one. */
@@ -165,12 +164,12 @@ public final class LootRolls {
         switch (source) {
             case CHEST -> {
                 draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);
-                draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
+                draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.UTILITY : Kind.HEALING);
                 draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.AMMO : Kind.FOOD);
             }
             case HIDDEN_CHEST -> {
                 draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.WEAPON);
-                draw(out, used, player, source, better, random, random.nextInt(100) < 50 ? Kind.HEART : Kind.CONSUMABLE);
+                draw(out, used, player, source, better, random, random.nextInt(100) < 50 ? Kind.HEART : Kind.UTILITY);
             }
             // To choose one from: a move they don't have yet, against the best of what makes them stronger.
             case BIG_CHEST -> {
@@ -183,7 +182,7 @@ public final class LootRolls {
                 draw(out, used, player, source, t, random, Kind.WEAPON);
                 draw(out, used, player, source, t, random, Kind.ITEM);
             }
-            // Weapons are in the weapon chest only, and what is thrown or read out in a branch's supply chests (james, 2026-12-30).
+            // Weapons are in the weapon chest only, and the utilities in a branch's supply chests (james, 2026-12-30).
             case SMALL_CHEST -> {
                 draw(out, used, player, source, t, random, Kind.ITEM);
                 // Now and then an Update for the Hotfix, never Patches: those are a branch's supplies. Whoever needs no Update finds a passive.
@@ -337,12 +336,7 @@ public final class LootRolls {
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
         fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
-        fallback("book_attention", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
         fallback("whistle", Kind.WEAPON, 1.0, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
-        fallback("interrupt", Kind.CONSUMABLE, 2.0, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 2));
-        fallback("hard_reset", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 3));
-        fallback("rate_limiter", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));
         // A vanilla stand-in: golden apples are absorption.
         fallback("golden_apples", Kind.HEART, 1.0, () -> new ItemStack(Items.GOLDEN_APPLE, 2));
         fallback("beef", Kind.FOOD, 1.0, () -> new ItemStack(Items.COOKED_BEEF, 4));

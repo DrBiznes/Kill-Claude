@@ -2,10 +2,8 @@ package com.killclaude.combat.arsenal.client;
 
 import com.killclaude.combat.melee.MeleePayload;
 import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.WolfRenderer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.neoforged.bus.api.IEventBus;
@@ -16,7 +14,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Client side of the arsenal: action-item input and the renderers for grenades and spell bolts. */
+/** Client side of the arsenal: action-item input and the renderers for thrown weapons and spell bolts. */
 public final class ArsenalClient {
     private ArsenalClient() {}
 
@@ -44,7 +42,6 @@ public final class ArsenalClient {
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ThrownModule.GRENADE_ENTITY.get(), ThrownItemRenderer::new);
         // The companion wolf is a vanilla wolf to look at (teal collar from CompanionWolf).
         event.registerEntityRenderer(com.killclaude.combat.summon.SummonModule.COMPANION_WOLF.get(), WolfRenderer::new);
         // Spell bolts have no renderer: combat.spell.client draws them with the other effects.

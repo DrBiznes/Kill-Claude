@@ -14,6 +14,33 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Utility items redesign, 2026-12-31
+
+james's request, word for word:
+
+> Let's do a ground-up redesign of the utility items that come out of our resupply chests. This is strictly for utility items (plus any related starting kit and resupply/utility chest adjustments, depending on what we decide).
+>
+> Because weapons are now rarer in our game, players are going to rely on and burn through utility items much more often. Instead of trying to salvage what we have, we want to wipe the slate clean—deleting all current utility items and building a fresh, genuinely fun roster from scratch.
+>
+> Here are the goals:
+> 1. Delete all current utility items and aim for a tight, high-impact roster of around 10 total utility items (including scrolls, if we keep them). Every single item should feel fun, distinct, and worth popping in combat or exploration.
+> 2. Get rid of tomes completely.
+> 3. Figure out what to do with scrolls and our starting kit scroll—either keep scrolls as part of the ~10 utility items (preserving the starting kit scroll), OR cut scrolls completely and reskin/rework the starting kit item into something else that fits the new utility lineup.
+> 4. Explore giving utility items a tier system (similar to weapons) so they scale and stay relevant at higher tiers instead of falling off late-game. Weigh the scope of updating our utility/resupply chests to support tiered utility drops so we can decide if it's worth doing.
+>
+> Constraints:
+> - Keep the final roster around 10 distinct, memorable utilities—quality and fun factor over bloat.
+> - Design them around the reality that weapons are scarcer, so utilities carry real gameplay weight.
+>
+> Workflow:
+> Start by inspecting our current utility items, tomes, scrolls, starting kit items, and resupply/utility chest configs so we have a clear picture of everything that's being removed or touched. Then brainstorm with me first: let's decide whether to keep scrolls or replace the starting kit scroll and cut them, weigh whether tiered utilities + chest updates are worth the scope, and pitch concepts for the ~10-item lineup. Don't delete or edit anything yet—once we lock in the design, we'll plan how to split the cleanup, new item builds, starting kit updates, and chest changes across sub-agents.
+
+Then, on the pitch: "Lock in this design", and "Start the build".
+
+| james said | What was done | Now |
+|---|---|---|
+| The whole request | The design is [UTILITIES.md](UTILITIES.md). Step 1: the old utilities and tomes are deleted, the new ten are registered, only the Stop Button works | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

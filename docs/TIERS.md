@@ -71,7 +71,7 @@ their weapons as wands (§3), so in those two tiers they never did. **Prompt Wan
 nobody starts with one, so that waits.
 **Rare had one wand,** Dark Mode, so whoever started with the wand saw it again and again (james, 2026-12-29). Seven more wands came that day, three of them Rare: [MAGIC.md](MAGIC.md) §2.
 
-**Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
+**Without a tier:** Tokens, food, ammo, healing, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
 You use them up, or everybody gets them. Their names are white and they are drawn by weight (§3).
 
 **Cursed** is not a fifth tier. It is a mark in dark red for a strong effect with a price. Only Claude's deals give it, no chest ever does.
@@ -112,7 +112,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
-- **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
+- **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: by the tier and weight of each utility ([UTILITIES.md](UTILITIES.md)).
 - **Healing** from a small chest is an Update for your Hotfix, one chest in four, and a passive once it is version 5 (COMBAT §2.9). Patches are in supply chests, not in the chests for Tokens ([CHESTS.md](CHESTS.md) §2).
 
 **Weapons a layer.** A weapon chest gives two, and a layer has one or two of them; with the shop's one, the big chest and the last boss that is 5 to 7 on offer, for COMBAT §2.8's aim of 3 taken.
@@ -224,7 +224,7 @@ A quarter more than until 0.2.2, as chests are dearer. A Legendary on a shelf is
 |---|---|
 | Passive | 64 |
 | Weapon, spell | 1. Two of the same don't add up; an old one is what the weapon shrine is for |
-| Scroll, grenade | 16 |
+| Utility item | 5, 4, 3 or 2 by tier |
 | Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
 
 **Carry as many as you find, and copies add up as in Risk of Rain 2** (**Decided**, james, 2026-12-27). The curves and limits below are **Claude's call**, awaiting playtest.
@@ -314,7 +314,6 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Melee | **Blade**, **Pointer**, **Backslash**, **Brute Force**, Gauntlets | **Tab and Shift**, **Git Pull**, **Cron Job**, **Ping** | **Legacy Code**, **Ban Hammer**, **Force Quit**, **Daisy Chain** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
 | Wands | **Spark Wand**, **Prompt Wand**, **Callback** | **Ember Wand**, **Frost Wand**, **Heavy Load**, **Bubble Sort**, **Extended Thinking**, *Echo Wand* | **Dark Mode**, **Floating Point**, **Overclock**, **Spin Lock**, *Static Wand* | **Stack Overflow**, **Cutting Edge** |
-| Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
 
@@ -333,7 +332,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 
 **Every item that moves you is Uncommon** (**Decided**, james, 2026-12-28), Tail Call too.
 
-**No tier:** **Scrolls of Interrupt, Undo, Firewall and Meteor Shower**; **Hard Reset**, **Rate Limiter**, **Zip Bomb**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
+**No tier:** **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
 
 **What moved, and why**
@@ -342,6 +341,8 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 - **Warm Standby Locket is Uncommon:** twice a small heal is nothing to play for.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
+
+Utility items have tiers of their own ([UTILITIES.md](UTILITIES.md)).
 
 **Gaps** the next items should fill, in this order: more Common passives, a Rare and a Legendary weapon to throw, and what COMBAT §3a lists as missing from the builds.
 
@@ -354,11 +355,10 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 |---|---|---|---|
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Bullet Points |
 | Wand | A wand, or helps one | Spark Wand, Prompt Wand, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
-| Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Legacy Code, Ember Wand | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights, Warm Boot Band, Cold Boot Band, Critical Path |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Tab and Shift, Legacy Code, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Tab and Shift, Legacy Code, Reply All, Ember Wand, Frost Wand | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |
 | Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed, Token Limit, Critical Path, Cherry-Pick |
 | Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry, Token Limit, Fan-Out, Cherry-Pick |
 | Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace, Warm Boot Band, Cold Boot Band |

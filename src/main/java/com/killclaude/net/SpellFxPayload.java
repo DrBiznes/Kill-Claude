@@ -33,10 +33,6 @@ public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec
         METEOR,
         /** Ice crystals breaking out of the floor at a, leaning along b, size tall. */
         SPIKES,
-        /** A black hole at a, pull radius size, for {@code ticks}. */
-        HOLE,
-        /** A beam from the caster's hand along their look, up to size blocks, for {@code ticks}. */
-        BEAM,
         /** An expanding ring on the floor at a, radius size. */
         RING,
         /** A streak from a to b where someone teleported. */
@@ -45,8 +41,6 @@ public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec
         LIFT,
         /** The pieces that this caster lifted last fly from a to b in {@code ticks}. */
         HURL,
-        /** An upright wall along the floor from a to b, size tall, for {@code ticks}. */
-        WALL,
         /** Weight is gone in a circle on the floor at a, radius size: pieces of the floor float up for {@code ticks}, then drop. */
         FLOAT,
         /** A stream of fire from the caster's hand along their look, size blocks long, for {@code ticks}. */

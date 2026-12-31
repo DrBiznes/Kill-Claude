@@ -309,7 +309,7 @@ public final class PlaygroundSelfTest {
             Map.entry("last_blow", b -> LastFightRobot.play(b, "blow")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
-            // Everything the main areas want clicked, with a sword and with a grenade in hand.
+            // Everything the main areas want clicked, with a sword and with a thrown item in hand.
             Map.entry("run_armed", ArmedScript::clicks),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
