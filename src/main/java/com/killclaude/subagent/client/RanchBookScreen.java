@@ -17,6 +17,7 @@ import com.killclaude.subagent.RanchBook.Step;
 import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.SubagentSkin;
 import com.killclaude.subagent.Things;
+import com.killclaude.subagent.Wanted;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
@@ -57,8 +58,10 @@ public final class RanchBookScreen extends Screen {
     private static final List<ItemStack> PARCELS = List.of(new ItemStack(Items.CHEST), new ItemStack(Items.BRUSH), new ItemStack(Items.PAPER));
     private static final int IDLE_LINES = 5;
 
-    /** The right page's three tabs: what it does, how it looks, what can be made for it. */
-    private enum Tab { ABILITY, LOOKS, TAILOR }
+    /** The right page's tabs: what it does, how it looks, what can be made for it, and the wanted board, which takes the whole book. */
+    private enum Tab { ABILITY, LOOKS, TAILOR, WANTED }
+
+    private static final int WANTED_AT = TOP + 14, WANTED_ROW = 17, WANTED_NAME = 62, WANTED_BUTTON = 46;
 
     /** In the list, a kind nobody has found yet is this and its id. */
     private static final String UNFOUND = "?";
@@ -153,7 +156,7 @@ public final class RanchBookScreen extends Screen {
         if (one == null && unfound() == null) pickFirst();
         one = one();
         boolean can = one != null && !one.wrapped();
-        take.visible = tag.visible = one != null;
+        take.visible = tag.visible = one != null && tab != Tab.WANTED;
         take.active = can && (along(one) || herd().things().from(one.key()) == null);
         tag.active = can;
         if (one != null) take.setMessage(Component.translatable(along(one) ? "killclaude.ranch.book.home" : "killclaude.ranch.book.take"));
@@ -190,13 +193,17 @@ public final class RanchBookScreen extends Screen {
         about = null;
         tip = List.of();
         Herd.One one = one();
-        list(g, mouseX, mouseY);
-        model(g, one, mouseX, mouseY);
         tabs(g, mouseX, mouseY);
-        if (tab == Tab.TAILOR) tailor(g, one, mouseX, mouseY);
-        else if (one != null) card(g, one, mouseX, mouseY);
-        else if (unfound() != null) unfoundPage(g, unfound());
-        foot(g);
+        if (tab == Tab.WANTED) {
+            wanted(g, mouseX, mouseY);
+        } else {
+            list(g, mouseX, mouseY);
+            model(g, one, mouseX, mouseY);
+            if (tab == Tab.TAILOR) tailor(g, one, mouseX, mouseY);
+            else if (one != null) card(g, one, mouseX, mouseY);
+            else if (unfound() != null) unfoundPage(g, unfound());
+            foot(g);
+        }
         if (take.visible && take.isHovered()) about = says(one != null && herd().things().from(one.key()) != null && !along(one) ? "parcel" : "take");
         if (tag.visible && tag.isHovered()) about = says("tag");
         says(g, one);
@@ -220,6 +227,7 @@ public final class RanchBookScreen extends Screen {
     private Component line(Herd.@Nullable One one) {
         int done = MyProfile.get(RanchBook.LESSON);
         if (tab == Tab.TAILOR) return says("tailor");
+        if (tab == Tab.WANTED) return says("wanted");
         if (unfound() != null) return says("unfound");
         if (one == null) return says("none");
         if (one.wrapped()) return says("wrapped");
@@ -328,6 +336,31 @@ public final class RanchBookScreen extends Screen {
             Ui.edge(g, tx, y + TOP, each, TAB_HIGH, on ? Ui.IVORY : over ? Ui.CLAY : Ui.SLATE_3);
             Component title = Component.translatable("killclaude.ranch.book.tab." + one.name().toLowerCase(Locale.ROOT));
             Ui.fitted(g, font, Fonts.small(title), tx + each / 2, y + TOP + 3, each - 4, 1, on ? Ui.IVORY : Ui.OAT_DARK, true);
+        }
+    }
+
+    /** Every kind that has to be earned: where it lives, how, and a button to go after it. */
+    private static List<SubagentKind> earned() {
+        return Stream.of(SubagentKind.values()).filter(kind -> kind != SubagentKind.FORK).toList();
+    }
+
+    private void wanted(GuiGraphics g, int mouseX, int mouseY) {
+        String after = MyProfile.get(Wanted.PART).kind();
+        List<SubagentKind> kinds = earned();
+        int left = x + PAD, words = left + 12 + WANTED_NAME, button = x + WIDE - PAD - WANTED_BUTTON;
+        for (int i = 0; i < kinds.size(); i++) {
+            SubagentKind kind = kinds.get(i);
+            int ry = y + WANTED_AT + i * WANTED_ROW;
+            boolean on = kind.id().equals(after), over = in(mouseX, mouseY, button, ry, WANTED_BUTTON, WANTED_ROW - 2);
+            boolean owned = all().stream().anyMatch(one -> one.isA() == kind);
+            icon(g, kind, left, ry + 3);
+            Ui.fitted(g, font, Fonts.small(kind.title()), left + 12, ry + 4, WANTED_NAME - 4, 1, owned ? Ui.OAT_DARK : Ui.IVORY, false);
+            Ui.fitted(g, font, Fonts.small(Component.translatable("killclaude.wanted.where." + kind.id())), words, ry, button - words - 4, 1, on ? GOLD : Ui.IVORY, false);
+            Ui.fitted(g, font, Fonts.small(Component.translatable("killclaude.wanted.how." + kind.id())), words, ry + 8, button - words - 4, 1, Ui.OAT_DARK, false);
+            g.fill(button + 1, ry + 1, button + WANTED_BUTTON - 1, ry + WANTED_ROW - 3, on ? Ui.SLATE_2 : Ui.SLATE);
+            Ui.edge(g, button, ry, WANTED_BUTTON, WANTED_ROW - 2, on ? Ui.IVORY : over ? Ui.CLAY : Ui.SLATE_3);
+            Component label = Component.translatable("killclaude.ranch.book.wanted." + (on ? "on" : "button"));
+            Ui.fitted(g, font, Fonts.small(label), button + WANTED_BUTTON / 2, ry + 4, WANTED_BUTTON - 4, 1, on ? GOLD : Ui.OAT, true);
         }
     }
 
@@ -500,7 +533,16 @@ public final class RanchBookScreen extends Screen {
         int mx = (int) mouseX, my = (int) mouseY;
         List<Herd.One> all = all();
         List<SubagentKind> missing = missing();
-        for (int i = scroll * COLUMNS; i < Math.min(all.size() + missing.size(), (scroll + ROWS) * COLUMNS); i++) {
+        if (tab == Tab.WANTED) {
+            List<SubagentKind> kinds = earned();
+            for (int i = 0; i < kinds.size(); i++) {
+                if (!in(mx, my, x + WIDE - PAD - WANTED_BUTTON, y + WANTED_AT + i * WANTED_ROW, WANTED_BUTTON, WANTED_ROW - 2)) continue;
+                PacketDistributor.sendToServer(new RanchBook.Do(Action.WANT, "", kinds.get(i).id()));
+                click();
+                return true;
+            }
+        }
+        for (int i = scroll * COLUMNS; tab != Tab.WANTED && i < Math.min(all.size() + missing.size(), (scroll + ROWS) * COLUMNS); i++) {
             if (!in(mx, my, x + PAD + i % COLUMNS * (CELL_W + CELL_GAP), y + TOP + (i / COLUMNS - scroll) * (CELL_H + CELL_GAP), CELL_W, CELL_H)) continue;
             picked = i < all.size() ? all.get(i).key() : UNFOUND + missing.get(i - all.size()).id();
             click();
@@ -515,7 +557,7 @@ public final class RanchBookScreen extends Screen {
         }
         Herd.One one = one();
         // A click on the one in the middle, and it shows what it can.
-        if (shown != null && one != null && in(mx, my, x + PAD + LIST + GAP + 2, y + TOP, MODEL, ROWS * (CELL_H + CELL_GAP) - CELL_GAP)) {
+        if (shown != null && one != null && tab != Tab.WANTED && in(mx, my, x + PAD + LIST + GAP + 2, y + TOP, MODEL, ROWS * (CELL_H + CELL_GAP) - CELL_GAP)) {
             // On the ability's page it acts out what it does; elsewhere its trick.
             if (tab == Tab.ABILITY) shown.perform();
             else shown.showOff();
@@ -568,7 +610,7 @@ public final class RanchBookScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (in((int) mouseX, (int) mouseY, x + PAD, y + TOP, LIST + 4, ROWS * (CELL_H + CELL_GAP))) {
+        if (tab != Tab.WANTED && in((int) mouseX, (int) mouseY, x + PAD, y + TOP, LIST + 4, ROWS * (CELL_H + CELL_GAP))) {
             scroll -= (int) Math.signum(scrollY);
             return true;
         }

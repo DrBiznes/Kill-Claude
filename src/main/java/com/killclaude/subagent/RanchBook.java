@@ -33,7 +33,7 @@ public final class RanchBook {
     private static final double HEARD = 16;
 
     /** What the book can do to one of yours. */
-    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN, PET, CRAFT }
+    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN, PET, CRAFT, WANT }
 
     /** What a player has had of the ranch's lesson. The first two are his, the others the player's. */
     public enum Step { WELCOMED, FIRST, BOOK, TAKE, NAME, DUMMY }
@@ -48,8 +48,8 @@ public final class RanchBook {
     /**
      * C2S: something done in the book.
      *
-     * @param key  {@link Herd.One#key} of the one it is done to
-     * @param what the piece of clothing, the paint or the name; putting on what it has on takes it off
+     * @param key  {@link Herd.One#key} of the one it is done to; empty for {@link Action#WANT}
+     * @param what the piece of clothing, the paint, the name or the wanted kind's id; putting on what it has on takes it off
      */
     public record Do(Action action, String key, String what) implements CustomPacketPayload {
         private static final int MAX = 64;
@@ -131,6 +131,10 @@ public final class RanchBook {
             Ranch.home(player);
             return;
         }
+        if (payload.action() == Action.WANT) {
+            want(player, payload.what());
+            return;
+        }
         Herd herd = Profiles.get(player, Herd.PART);
         Herd.One one = herd.get(payload.key());
         if (payload.action() == Action.CRAFT) {
@@ -164,8 +168,16 @@ public final class RanchBook {
                 if (body == null || !one.key().equals(herd.with()) || !Ranch.at(body)) return;
                 body.petted(one.trick());
             }
-            case HOME -> {}
+            case HOME, CRAFT, WANT -> {}
         }
+    }
+
+    /** The wanted board: the kind this player is after (docs/SUBAGENTS.md §4). The same again is nothing again. Also for tests. */
+    public static void want(ServerPlayer player, String kind) {
+        SubagentKind wanted = SubagentKind.byId(kind);
+        // Everybody starts with a Fork.
+        if (wanted == null || wanted == SubagentKind.FORK || !Profiles.ready(player)) return;
+        Profiles.change(player, Wanted.PART, old -> old.kind().equals(wanted.id()) ? Wanted.NONE : new Wanted(wanted.id()));
     }
 
     // ---- What he says to somebody new ------------------------------------------------------------------
