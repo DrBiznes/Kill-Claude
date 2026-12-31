@@ -150,6 +150,8 @@ final class RanchGrounds {
         BlockState bloom = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         BlockState cherry = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         for (int x = -15; x <= -1; x += 7) for (int z = 28; z <= 40; z += 6) {
+            // That corner is where you step on to the red bridge.
+            if (x == -15 && z == 40) continue;
             int px = CX + x, pz = CZ + z, y = ground(s, px, pz);
             if (y == Integer.MIN_VALUE) continue;
             s.box(px, y + 1, pz, px, y + 3, pz, Blocks.OAK_LOG);
