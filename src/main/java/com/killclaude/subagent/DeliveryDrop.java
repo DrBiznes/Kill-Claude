@@ -2,6 +2,7 @@ package com.killclaude.subagent;
 
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.ranch.Sheet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,7 @@ final class DeliveryDrop implements Ability {
 
     private int ticks;
     private @Nullable BlockPos from;
+    private Sheet has = Sheet.NONE;
 
     @Override
     public int waitTicks() {
@@ -27,9 +29,10 @@ final class DeliveryDrop implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
         from = dropFrom(owner);
         if (from == null) return false;
+        this.has = has;
         ticks = WIND_UP;
         pet.play("delivery");
         KitFx.sound(pet, SoundEvents.NOTE_BLOCK_BELL.value(), 1.0f, 1.2f);
@@ -59,7 +62,7 @@ final class DeliveryDrop implements Ability {
     @Override
     public boolean tick(SubagentEntity pet, ServerPlayer owner) {
         if (--ticks > 0) return true;
-        if (from != null) VendingEntity.drop(owner, from, Shape.lookOf(pet));
+        if (from != null) VendingEntity.drop(owner, from, Shape.lookOf(pet), has);
         from = null;
         return false;
     }

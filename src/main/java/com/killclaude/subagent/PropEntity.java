@@ -24,6 +24,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Quaternionf> TURNED = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<Float> BIG = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.INT);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), OPENS = RawAnimation.begin().thenPlay("spawn").thenLoop("idle");
 
@@ -53,6 +54,15 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
         return entityData.get(OWNER);
     }
 
+    /** How much bigger than usual it is drawn. */
+    public float big() {
+        return entityData.get(BIG);
+    }
+
+    void big(float times) {
+        entityData.set(BIG, times);
+    }
+
     public Quaternionf turned() {
         return entityData.get(TURNED);
     }
@@ -71,6 +81,7 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER, -1);
         builder.define(LOOK, 0);
+        builder.define(BIG, 1f);
         builder.define(TURNED, new Quaternionf());
     }
 

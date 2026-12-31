@@ -5,6 +5,8 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.PlayerAlly;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.UUID;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,6 +44,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID ownerId;
     private @Nullable LivingEntity target;
+    private Sheet has = Sheet.NONE;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -49,17 +52,20 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
     }
 
     public static void launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way) {
-        launch(owner, target, from, way, 0);
+        launch(owner, target, from, way, 0, Sheet.NONE);
     }
 
-    static void launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way, int look) {
+    /** Public for tests. */
+    public static RocketEntity launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way, int look, Sheet has) {
         RocketEntity rocket = new RocketEntity(SubagentModule.ROCKET.get(), owner.level());
         rocket.ownerId = owner.getUUID();
         rocket.entityData.set(LOOK, look);
         rocket.target = target;
+        rocket.has = has;
         rocket.setPos(from);
         rocket.fly(way.scale(RocketBarrage.SPEED));
         owner.level().addFreshEntity(rocket);
+        return rocket;
     }
 
     /** Its nose goes where it flies. */
@@ -74,7 +80,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
         ServerPlayer owner = ownerId == null ? null : level.getServer().getPlayerList().getPlayer(ownerId);
-        if (owner == null || owner.level() != level || tickCount > RocketBarrage.LIFE) {
+        if (owner == null || owner.level() != level || tickCount > RocketBarrage.LIFE * has.times(Boost.LINGER)) {
             discard();
             return;
         }
@@ -100,14 +106,14 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
         Vec3 at = position();
         discard();
         // Red, small and our own: an orange blast is what an enemy warns with.
-        KitFx.particles(level, RED, at, 14, 0.35, 0);
+        KitFx.particles(level, RED, at, 14, 0.35 * has.times(Boost.SIZE), 0);
         KitFx.particles(level, ParticleTypes.POOF, at, 4, 0.2, 0.05);
         KitFx.sound(level, at, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f, 1.2f + random.nextFloat() * 0.4f);
-        for (LivingEntity enemy : Targets.near(owner, at, RocketBarrage.BLAST)) {
+        for (LivingEntity enemy : Targets.near(owner, at, RocketBarrage.BLAST * has.times(Boost.SIZE))) {
             boolean direct = enemy == struck;
             Vec3 push = enemy.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.1).add(0, 0.04, 0);
             Targets.hit(this, owner, enemy, SOURCE, direct ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA,
-                    direct ? RocketBarrage.DAMAGE : RocketBarrage.SPLASH, direct ? RocketBarrage.PROC : RocketBarrage.SPLASH_PROC, push);
+                    (direct ? RocketBarrage.DAMAGE : RocketBarrage.SPLASH) * has.times(Boost.PUNCH), direct ? RocketBarrage.PROC : RocketBarrage.SPLASH_PROC, push);
         }
     }
 
