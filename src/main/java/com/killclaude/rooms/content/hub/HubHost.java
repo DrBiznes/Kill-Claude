@@ -42,7 +42,7 @@ public final class HubHost {
             Map.entry("admiring", List.of(around(6, 2))),
             Map.entry("tinkering", List.of(stand(TABLE.getX() - 2, TABLE.getY(), TABLE.getZ(), TABLE.getX(), TABLE.getY() + 1, TABLE.getZ()), stand(TABLE.getX() - 2, TABLE.getY(), TABLE.getZ() + 1, TABLE.getX(), TABLE.getY() + 1, TABLE.getZ()))),
             // Beside a crack that crosses the grass near the main road.
-            Map.entry("mending", List.of(stand(14, 120, 60, 16, 118, 60))),
+            Map.entry("mending", List.of(stand(14, Homestead.LANDING + 1, 60, 16, Homestead.LANDING + 1, 56))),
             Map.entry("fishing", List.of(stand(JETTY.x() + 20, Homestead.UPLAND, JETTY.z() - 2, JETTY.x() + 21, Homestead.UPLAND - 2, JETTY.z() - 8))),
             Map.entry("gardening", List.of(stand(-70, 120, 27, -70, 119, 30), stand(-66, 120, 27, -66, 119, 30), stand(-63, 120, 28, -63, 119, 31))),
             Map.entry("feeding", List.of(stand(RANCH.x() - 14, RANCH.y() + 1, RANCH.z(), RANCH.x() - 8, RANCH.y() + 1, RANCH.z()), stand(RANCH.x() - 11, RANCH.y() + 1, RANCH.z() - 4, RANCH.x() - 5, RANCH.y() + 1, RANCH.z() - 5))),

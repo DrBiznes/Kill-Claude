@@ -17,7 +17,7 @@ final class Cracks {
     private Cracks() {}
 
     /** Where two chunks no longer quite meet: along x or z, from here to there. */
-    private static final int[][] SEAMS = {{16, 34, 16, 100, 0}, {-32, -34, -32, 34, 0}, {-60, 64, -110, 64, 0}, {64, -32, 112, -32, 0}, {-16, -64, -16, -88, 0}, {80, 16, 80, 70, 0}};
+    private static final int[][] SEAMS = {{16, 34, 16, 56, 0}, {-32, -34, -32, 34, 0}, {-60, 64, -110, 64, 0}, {64, -32, 112, -32, 0}, {-16, -64, -16, -88, 0}, {80, 16, 80, 70, 0}};
 
     /**
      * Before Claude is saved: thin cracks along a few chunk borders, a gray patch where one crosses a path, one chunk that sits

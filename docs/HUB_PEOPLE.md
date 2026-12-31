@@ -26,7 +26,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
 | The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. One line of the librarian upstairs points down the stairs |
-| Kit stalls, at the landing | The teachers | Their jobs don't change |
+| Kit bays, in the gatehouse | The teachers | Their jobs don't change |
 | The gate, and everywhere | Claude himself | Starts runs, and walks about (§7) |
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
@@ -87,7 +87,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 ## 4. Inviting a friend at the post office
 
-**Two ways to invite, one code** (james, 2026-12-30: the post office "can function as the npc for inviting people if you don't want to do it through the menu"): the party's screen has the code on the next friend's plate ([HUD_AND_UI.md](HUD_AND_UI.md) §2h), and once you have pressed Play the postmaster has it. The post office is part of the port: from where you arrive, the boardwalk along the water leads to its harbour door ([HUB.md](HUB.md) §2e). The pause menu's *Invite friends* stays for everywhere else.
+**Two ways to invite, one code** (james, 2026-12-30: the post office "can function as the npc for inviting people if you don't want to do it through the menu"): the party's screen has the code on the next friend's plate ([HUD_AND_UI.md](HUD_AND_UI.md) §2h), and once you have pressed Play the postmaster has it. The post office is the east wing of the gatehouse, on the square where you arrive ([HUB.md](HUB.md) §2e). The pause menu's *Invite friends* stays for everywhere else.
 
 1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope." Nothing has happened yet.
 2. **Taking the envelope from the counter is the yes.** Only then does the world open to friends, which can't be undone until it is closed, and the game no longer pauses in menus. You hold a **letter** while they write the address, a few seconds. If the world is open already, the address is there at once.
@@ -118,7 +118,7 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 - These are Minecraft's own options, so its menu shows the same values. Of the small ones the server knows only that they stand there, so two players at one bench each see their own.
 - **It stands in the workshop** (`HubWorkshop`) and on a playground plot, board WORKBENCH. `Bench.build` puts the whole bench down in one call, twelve blocks long.
 - **The big one** (`Bench.HUD`) stands in the middle, two blocks high with a gap on either side, and shows a small HUD. **Decided** (james, 2026-12-30): it is the HUD's layout and not the temperature, which is picked at the gate and on the party screen and has no dial any more.
-- **Reset all asks first** (james, 2026-12-30: "a reset all to default but with a confirm"). One pull turns its sign to *Sure? Pull again*; a second within five seconds does it, and after that it forgets. In production that includes fullscreen on.
+- **Reset all asks first** (james, 2026-12-30: "a reset all to default but with a confirm"). One pull turns its sign to *Sure? Pull again*; a second within five seconds does it, and after that it forgets. That includes fullscreen off.
 
 ## 6. In code
 

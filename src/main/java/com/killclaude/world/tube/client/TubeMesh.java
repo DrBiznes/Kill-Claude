@@ -37,7 +37,7 @@ final class TubeMesh {
 
     /** Tiles of the copper sheet, each a quarter of it wide. */
     enum Tile {
-        COPPER(0, 0), DARK(1, 0), FELT(2, 0),
+        COPPER(0, 0), DARK(1, 0), FELT(2, 0), BLACK(3, 0),
         /** Messages: a few lines, a question, a picture, code, and the gray one that goes the wrong way. */
         TEXT(0, 1), QUESTION(1, 1), PICTURE(2, 1), CODE(3, 1), LOST(0, 2);
 

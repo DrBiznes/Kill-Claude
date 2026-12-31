@@ -28,7 +28,7 @@ public record Resident(String id, String label, float yaw, int roam, boolean sit
             new Resident("sonnet5", "fire_1", -90, 0, true, true, false, true, () -> new ItemStack(Items.BOOK)),
             new Resident("sonnet45", "fire_2", 135, 0, false, true, false, true, () -> new ItemStack(Items.MUSHROOM_STEW)),
             new Resident("haiku45", "fire_3", -135, 1, false, true, false, true, () -> new ItemStack(Items.STICK)),
-            new Resident(POSTMASTER, "postmaster", -90, 0, false, false, false, true, () -> ItemStack.EMPTY),
+            new Resident(POSTMASTER, "postmaster", 90, 0, false, false, false, true, () -> ItemStack.EMPTY),
             new Resident("greeter", "greeter", 0, 0, false, false, false, true, () -> new ItemStack(Items.SPYGLASS)),
             new Resident("scorekeeper", "scorekeeper", -90, 0, false, false, false, true, () -> new ItemStack(Items.WRITABLE_BOOK)),
             // At Claude's house and round it.

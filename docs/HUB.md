@@ -34,8 +34,8 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 | Plot | Place | What it does | Who is there | x, y, z | r |
 |---|---|---|---|---|---|
-| `landing` | **The landing,** which is the port (§2e) | You arrive. A party waits in a row on the quay, with the jetty and the boat behind them (LOBBY). Your **starting kit:** three stalls along the east side of the square (§2b) | | 0, 114, 84 | 10 |
-| `post_office` | **The post office** | **Inviting friends** once you are in the hub: the postmaster hands you the invite code as a letter ([HUB_PEOPLE.md](HUB_PEOPLE.md) §4). Part of the port: its harbour door opens on the boardwalk from the quay (§2e). Where all tubes meet | The postmaster | 28, 114, 84 | 9 |
+| `landing` | **The landing,** which is the port (§2e) | You arrive. A party waits in a row on the quay, with the jetty and the boat behind them (LOBBY). Your **starting kit:** three bays in the gatehouse's west wing (§2b) | | 0, 114, 84 | 10 |
+| `post_office` | **The post office** | **Inviting friends** once you are in the hub: the postmaster hands you the invite code as a letter ([HUB_PEOPLE.md](HUB_PEOPLE.md) §4). The east wing of the gatehouse, under the mail tower (§2e). Where all tubes meet | The postmaster | 15, 114, 72 | 9 |
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with Claude's inbox beside it (§3a) | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
@@ -43,7 +43,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `class_hall` | **The great hall** (§2f) | **Unlocks:** Claude's storage ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 49, 120, 12 | 18 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
 | `stones` | **The stones** (§2f) | Where the modifiers of a run will be ([MODIFIERS.md](MODIFIERS.md)). Nothing to click yet | A Claude in a hood | 44, 117, -27 | 11 |
-| `square` | **The town square** (§2f) | Joins the workshop, the great hall and the museum. A well, benches, lamps | | 43, 120, 32 | 9 |
+| `square` | **The town square** (§2f) | Joins the workshop, the great hall and the museum. A fountain, benches, small trees, lamps | | 43, 120, 32 | 9 |
 | `museum` | **The museum** (§2f) | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 56, 120, 54, and the ground 26 to each side | 14 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The tinkerer's shed** | **Options,** as levers and dials you turn. The big one in the middle opens the **HUD's layout,** the last lever puts everything back | The tinkerer | -101, 122, -13 | 10 |
@@ -99,7 +99,7 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 - **A cat sits on every third chest** (§6a). There are six chests and two cats.
 - **Text** (ROOM_KIT §4c): the count over the door is gone, for a vanilla sign. An aisle's name and count hang over its end wall only for whoever stands in or before that aisle. Cards appear when you look at a thing, as before.
 
-**The kit stalls** (`HubKits`, built; a robot has photographed them and taken a kit, no person has walked them). **Decided** (james, 2026-12-29): the kits belong at the spawn area "by the port and boat", and the old plot "can stay empty", with "a small pond or something like that we can replace easily". Three stalls under one spruce roof along the east side of the landing's square, between the row and the post office, looking west at where you arrive: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. A paved strip joins them to the square. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it. The map's *Starting kits* is here. They stand north-east of the party's row, behind the lobby's camera, so they are not in its picture.
+**The kit bays** (`HubKits` for the teachers' places, `HubGatehouse` for the building). **Decided** (james, 2026-12-29): the kits belong at the spawn area "by the port and boat". Three open bays in the west wing of the gatehouse face the sea: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it. The map's *Starting kits* is here.
 
 **The test loadout** is in §2c.
 
@@ -130,33 +130,33 @@ The rest is **Claude's call.**
 
 | Place | Its one idea | Walls | Roof | Accent |
 |---|---|---|---|---|
-| **The workshop** | A round observatory with three rings on pivots over its dome, copper, dark and copper, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Copper, on the rings only |
+| **The workshop** | A round observatory with three smooth rings on two A-frames over its dome, copper, dark and copper, the inner two rocking like a gyroscope, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Copper, on the rings only |
 | **The great hall** | A longhouse whose steep roof comes down almost to the ground | White plaster between dark oak timbers | Dark shingles | Red banners |
 | **The museum** | A museum of natural history: a long front with two towers and a grand door on the square | Cream sandstone with bands of slate blue-gray | Slate, with a glass ridge over the main hall | Moss green, at doors and windows |
 | **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |
 | **The stones** | A ring of leaning giants in a hollow. **Nobody built it:** it was here before Claude came | Tuff, andesite, mossy cobble | None | One vein of gold, on Greed's stone |
 
-**The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
+**The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. In its middle is **the fountain** (**Decided**, james, 2026-12-31: it stays; its design is Claude's call): an eight-sided basin with a rim to sit on, and a bowl on a column that spills to four sides. In the first version one stream is dry. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
 
 **Built** (2026-12-31), all five. Robots have checked and photographed them; no person has walked them. Mecha Grok wears the new great hall and the new workshop (`art/scripts/mecha_grok.py`: `great_hall`, `workshop`), so a change to either building belongs there too. `LastTown` fills the workshop's lower floor while the house is gone.
 
 ### 2e. The port
 
-**Asked by james for 0.2.3** (2026-12-30): the port "can also be worked at in this update since it's a big part of the screen", "The Context Window being a small boat is funny and good so that shouldn't go away",
-and "maybe we should also integrate the post office which is right next to the port into the port and that can function as the npc for inviting people if you don't want to do it through the menu". How it is built is **Claude's call**.
+**Asked by james for 0.2.4** (2026-12-30): redo the port and spawn and all the buildings round it as "one big spawn area design with the class stuff and post office [...] and the spawn area with the boats behind", "better and more impressive even in the pre win version". Of three designs he picked a gatehouse hall with crescent breakwaters, a bigger party camera and a clearer sail. **Kept from 0.2.3:** "The Context Window being a small boat is funny and good so that shouldn't go away". How it is built is **Claude's call**.
 
-**The landing is a small harbour, and the party's screen is a picture of it** ([HUD_AND_UI.md](HUD_AND_UI.md) §2h). From the land to the sea (`HubLanding`):
+**From the hill to the sea:**
 
-- **The arch** of two masts and **the square** of stones, as before. The lobby's camera stands in the middle of the square.
-- **The quay:** planks along the water over a wall of stone, 27 wide. A party waits on it in a row, a block and a half from its edge. Four squares of copper mark the four places, two blocks apart, each the middle of a block (`LobbyStage.spot`); in the first version of the land one of them is still gray. Barrels and bollards stand at its ends, out of the row's way.
-- **The harbour** is open water right up to the quay. A spit of sand lay here, and the old pier crossed it; behind a party there was no sea to see.
-- **The jetty** runs 19 blocks out from the middle of the quay, three planks wide, so that there is water on both sides of it. Its piles end at the planks, each with a lamp, because a post in front of the camera hides the sea. The **head** is as it was, 13 by 6, with the bench, the map table and the ladder.
-- **The Context Window,** the boat Claude came with, lies off the head's west side, stern to the land, a plank from the jetty. **She is a small boat:** 15 long, 7 wide, low in the water, one mast, a square sail 7 by 6 with the smile he puts on everything he likes. The sail bellies towards the land, so the smile looks at whoever stands on the quay. Her sign is where the plank leaves the head.
-- **The greeter's ship** ([HUB_PEOPLE.md](HUB_PEOPLE.md) §2a) lies off the head's east side: ribs at first, and after the win she has her sail. So the party stands between two sails.
-- **The boardwalk** goes on east from the quay, three planks wide, to **the post office's harbour door,** in its south wall under a small envelope. A letterbox with the post's colours and a sign stand where it begins.
+- **The gatehouse** (`HubGatehouse`, x -25 to 25, z 66 to 78). A tall arched passage frames the road to the gate, under clock gables. The **west wing** is the three kit bays (§2b). The **east wing** is the post office: the postmaster's counter, pigeonholes, and the mail station under a round copper tower, the harbour's landmark.
+- **The arrival square** (z 79 to 89): banded paving, lamps, benches, two small trees and the welcome sign.
+- **The quay** (z 90 to 93) runs the whole front and on as a paved promenade. A party waits in a row at its middle, on four squares of copper (`LobbyStage.spot`); in the first version one is gray. A crane stands on the east promenade.
+- **The jetty** runs out from the middle. Its head is open, so the sea shows past it.
+- **The Context Window,** the boat Claude came with, lies off the head's west side, a plank from the jetty. Small: 11 long, one mast, a sail 7 by 6 with the smile.
+- **The greeter's ship** ([HUB_PEOPLE.md](HUB_PEOPLE.md) §2a) lies broadside off the jetty's east side: a hull being built at first, and after the win she has her mast and sail.
+- **Two breakwaters** (`HubBreakwaters`, the stone itself in `HarbourLand`) curve round the bay: a paved walk, lamps, steps to the water, and a small beacon at each tip. The mouth is about 20 wide.
+- **The Harbour Star** (package `harbour`): our own block, Claude's burst as a slowly turning lamp, one on each beacon and a small one on the quay. Press one and every star about answers. Before the win one ray is gray. Playground: board HARBOUR STAR.
+- **Claudius's stall** stands on the grass west of the gatehouse.
 
-**What the camera needs** (`LobbyStage`): it stands low, 1.2 over the party's feet, so it sees water only past the quay's edge and only what stands up from it. Nothing behind the row is higher than the top of its picture in the lowest window:
-the boat's mast ends 9 over the quay, the greeter's 8. Anything new out there has to be looked at through the camera `lobby` (`levelViews -Plevel=homestead -Pviews=lobby`, and `homestead_before`), which is that window without the party. `port` and `port_quay` show the harbour from above.
+**What the camera needs** (`LobbyStage`): it stands 2 over the party's feet and 9 north of them. Whatever stands behind the row is the party screen's picture: the whole small boat with sky over her sail, both beacons at its edges, and the sea through the mouth. Keep the square between the camera and the row clear, and look at the camera `lobby` (`levelViews -Plevel=homestead -Pviews=lobby`, and `homestead_before`) after any change. `port` and the `gate_` and `harbour_` cameras show the rest.
 
 **Not done:** nobody sits or works on the quay, and the boats don't rock.
 
@@ -514,7 +514,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
 - **The life in it** is `world/hub/Hub`: the teachers, the dummies, and starting a run. Claude himself walks about (`world/hub/host`, [HUB_PEOPLE.md](HUB_PEOPLE.md) §7). Everybody else is a `people/Resident`.
 - **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
-- **The party's row** is on the landing's quay, and the camera stands eight and a half blocks north of it, on the square, looking out to sea (§2e). Keep what lies between them clear, and look at the camera `lobby` after any change to what lies behind the row.
+- **The party's row** is on the landing's quay, and the camera stands nine blocks north of it, on the square, looking out to sea (§2e). Keep what lies between them clear, and look at the camera `lobby` after any change to what lies behind the row.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes.
 - **The practice range** is `world/hub/TrainingGround` with `world/hub/loadout` (§2c). `HubRange.group` says which dummies its screen puts up together.
@@ -522,7 +522,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 **What you can do there:**
 
-- **Pick a starting kit** at the kit stalls on the landing: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
+- **Pick a starting kit** at the kit bays in the gatehouse: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
 - **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude at the gate (§8a).
 - **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.

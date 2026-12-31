@@ -18,7 +18,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 /**
  * What to do at the ranch, for somebody who has not done it yet (docs/SUBAGENTS.md §6a): three steps at the left edge, each ticked off
- * when it was done. Only at the ranch, and never again once all three are. Whoever owns none reads how the first one is found.
+ * when it was done. Only beside the rancher, and never again once all three are. Whoever owns none reads how the first one is found.
  */
 final class RanchLessonHud {
     private RanchLessonHud() {}
@@ -32,7 +32,7 @@ final class RanchLessonHud {
 
     static void render(GuiGraphics g) {
         Minecraft game = Minecraft.getInstance();
-        if (game.player == null || game.options.hideGui || !Ranch.at(game.player)) return;
+        if (game.player == null || game.options.hideGui || !Ranch.byRancher(game.player)) return;
         int done = MyProfile.get(RanchBook.LESSON);
         boolean all = RanchBook.SHOWN.stream().allMatch(step -> RanchBook.has(done, step));
         if (all && !wasDone) finished = Util.getMillis();

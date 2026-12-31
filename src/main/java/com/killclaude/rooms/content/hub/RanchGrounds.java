@@ -8,6 +8,7 @@ import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Wilds;
+import java.util.function.BiPredicate;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -25,6 +26,7 @@ final class RanchGrounds {
 
     static void build(Sculpt s) {
         windmill(s);
+        rise(s);
         field(s);
         paddock(s);
         orchard(s);
@@ -104,13 +106,47 @@ final class RanchGrounds {
         s.set(hx - 1, hy, cz, facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.WEST));
     }
 
+    /** How high the ground is on the windmill's rise: level under the tower, then down to the meadow, a little further in some places than others. */
+    private static int slope(int x, int z) {
+        int dx = x - (CX + 37), dz = z - (CZ + 31);
+        double d = Math.hypot(dx, dz) + Math.sin(Math.atan2(dz, dx) * 5) * 0.8;
+        return Math.max(G, RanchLand.MILL - (int) Math.round(Math.max(0, d - 5.5) * 0.6));
+    }
+
+    /** The land is levelled in shelves of bare rock that stood over the field: round the tower it is one grassy slope instead. */
+    private static void rise(Sculpt s) {
+        for (int x = CX + 23; x <= CX + 51; x++) for (int z = CZ + 17; z <= CZ + 45; z++) {
+            double far = Math.hypot(x - (CX + 37), z - (CZ + 31));
+            if (far <= 4.8 || far > 13) continue;
+            int y = s.top(x, z, RanchLand.MILL + 3, G - 1);
+            while (y > G - 1 && y != Integer.MIN_VALUE && !s.v.isFull(x, y, z)) y = s.top(x, z, y - 1, G - 1);
+            if (y == Integer.MIN_VALUE) continue;
+            int to = slope(x, z);
+            if (y > to) s.clear(x, to + 1, z, x, RanchLand.MILL + 3, z);
+            else if (y < to) s.box(x, y, z, x, to - 1, z, Blocks.DIRT);
+            else if (Wilds.soil(s.v.at(x, y, z))) continue;
+            s.set(x, to, z, Blocks.GRASS_BLOCK);
+            double r = s.roll(x, to, z, 1455);
+            if (far > 6 && r < 0.14) s.set(x, to + 1, z, Blocks.SHORT_GRASS);
+            else if (far > 6 && r < 0.18) Lodge.flower(s, x, to + 1, z);
+        }
+    }
+
     // ---- The field -------------------------------------------------------------------------------
 
     private static void field(Sculpt s) {
         int x0 = CX + 21, x1 = CX + 30, z0 = CZ + 15, z1 = CZ + 25;
-        Wilds.field(s, x0, z0, x1, z1, G, (x, z) -> x >= x0 && x <= x1 && z >= z0 && z <= z1);
+        // No square: the corners are round, and it bends away from the foot of the windmill's rise.
+        double mx = (x0 + x1) / 2.0, mz = (z0 + z1) / 2.0;
+        BiPredicate<Integer, Integer> sown = (x, z) -> x >= x0 && x <= x1 && z >= z0 && z <= z1
+                && Math.pow(Math.abs(x - mx) / 5.2, 3) + Math.pow(Math.abs(z - mz) / 6.0, 3) <= 1.1
+                && Math.hypot(x - (CX + 37), z - (CZ + 31)) > 13 + Math.sin(x * 0.9 + z * 0.6);
+        Wilds.field(s, x0, z0, x1, z1, G, sown);
         for (int x = x0 - 1; x <= x1 + 1; x++) for (int z = z0 - 1; z <= z1 + 1; z++) {
-            if (x != x0 - 1 && x != x1 + 1 && z != z0 - 1 && z != z1 + 1 || x == x0 - 1 && z == z0 + 2) continue;
+            if (sown.test(x, z) || slope(x, z) != G || x == x0 - 1 && z == z0 + 2) continue;
+            boolean beside = false;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) beside |= sown.test(x + dx, z + dz);
+            if (!beside) continue;
             if (s.v.isFull(x, G, z) || s.v.isAir(x, F, z)) s.set(x, F, z, Blocks.SPRUCE_FENCE);
         }
         // Somebody to keep the birds off.
@@ -150,6 +186,8 @@ final class RanchGrounds {
         BlockState bloom = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         BlockState cherry = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         for (int x = -15; x <= -1; x += 7) for (int z = 28; z <= 40; z += 6) {
+            // That corner is where you step on to the red bridge.
+            if (x == -15 && z == 40) continue;
             int px = CX + x, pz = CZ + z, y = ground(s, px, pz);
             if (y == Integer.MIN_VALUE) continue;
             s.box(px, y + 1, pz, px, y + 3, pz, Blocks.OAK_LOG);
@@ -195,24 +233,8 @@ final class RanchGrounds {
             else s.set(x, F, z, r < 0.42 ? Blocks.BLUE_ORCHID : Blocks.SHORT_GRASS);
         }
         willow(s, CX + 2, CZ + 38);
-        // A little bridge where the creek leaves.
-        for (int x = CX + 11; x <= CX + 22; x++) {
-            int z = CZ + 43;
-            boolean end = x <= CX + 12 || x >= CX + 21;
-            for (int dz = 0; dz <= 1; dz++) {
-                s.set(x, G, z + dz, Blocks.SPRUCE_PLANKS);
-                s.clear(x, F, z + dz, x, F + 2, z + dz);
-                if (end) s.box(x, G - 3, z + dz, x, G - 1, z + dz, Blocks.COBBLESTONE);
-            }
-            if (x % 3 == 0) for (int dz : new int[] {-1, 2}) {
-                s.set(x, G, z + dz, Blocks.STRIPPED_SPRUCE_WOOD);
-                s.set(x, F, z + dz, Blocks.SPRUCE_FENCE);
-                s.set(x, F + 1, z + dz, slab(Blocks.SPRUCE_SLAB, false));
-            } else for (int dz : new int[] {-1, 2}) {
-                s.set(x, G, z + dz, Blocks.STRIPPED_SPRUCE_WOOD);
-                s.set(x, F, z + dz, Blocks.SPRUCE_FENCE);
-            }
-        }
+        // A rock in the creek, to step out on.
+        s.set(CX + 15, G - 2, CZ + 41, Blocks.MOSSY_COBBLESTONE);
     }
 
     /** A willow: a crown with curtains of leaves hanging from it. */
@@ -292,7 +314,6 @@ final class RanchGrounds {
         way(s, new int[][] {{8, -12}, {17, -14}, {23, -19}, {25, -20}});
         way(s, new int[][] {{11, 11}, {15, 16}, {10, 26}});
         way(s, new int[][] {{15, 16}, {19, 28}, {32, 31}});
-        way(s, new int[][] {{19, 28}, {17, 42}});
         way(s, new int[][] {{36, 0}, {37, 4}});
     }
 

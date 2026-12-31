@@ -65,7 +65,7 @@ public final class HubTubes {
         Land land = land();
         return (x, z) -> {
             int lx = (int) Math.floor(x) - Homestead.ORIGIN.getX(), lz = (int) Math.floor(z) - Homestead.ORIGIN.getZ();
-            return land.top(lx, lz) != Land.NONE && land.water(lx, lz) == Land.NONE;
+            return land.top(lx, lz) != Land.NONE && (land.water(lx, lz) == Land.NONE || HarbourLand.outside(lx, lz) <= 0);
         };
     }
 
@@ -83,7 +83,7 @@ public final class HubTubes {
 
     /** No post stands on a road or at its edge, where people walk: a pipe spans a road without one. */
     private static boolean offRoads(Land land, int x, int z) {
-        return !land.paved(x, z) && land.toRoad(x, z) > ROADSIDE;
+        return !land.paved(x, z) && land.toRoad(x, z) > ROADSIDE && !HarbourLand.built(x, z);
     }
 
     /** Stations and posts. After whatever stands round them, so that a floor may run straight through. */

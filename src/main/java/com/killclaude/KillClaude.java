@@ -37,6 +37,7 @@ public final class KillClaude {
         com.killclaude.items.trade.TradeInModule.init(modBus);
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
+        com.killclaude.harbour.HarbourStar.init(modBus);
         com.killclaude.physics.toys.ToysModule.init(modBus);
         com.killclaude.physics.slide.SlideModule.init(modBus);
         com.killclaude.physics.rope.RopeModule.init(modBus);

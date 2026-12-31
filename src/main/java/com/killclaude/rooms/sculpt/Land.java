@@ -305,7 +305,31 @@ public final class Land {
         });
     }
 
+    /**
+     * Levels a rectangle to build on, and blends it into the land to the north, west and east over {@code shoulder} blocks; south
+     * of {@code z1} nothing changes. Unlike {@link #plot} it leaves roads paved and marks no plot.
+     */
+    public void flat(int x0, int z0, int x1, int z1, int y, int shoulder) {
+        each(x0 - shoulder, z0 - shoulder, x1 + shoulder, z1, (x, z, i) -> {
+            if (z > z1) return;
+            double d = Math.hypot(Math.max(Math.max(x0 - x, x - x1), 0), Math.max(z0 - z, 0));
+            if (d > shoulder) return;
+            raw[i] = Noise.lerp(Noise.step(shoulder, 0.7, d), Math.max(raw[i], floor), y);
+            kept[i] = Math.max(kept[i], (float) Noise.step(3.5, 1, d));
+        });
+    }
+
     // ---- Water ---------------------------------------------------------------------------------
+
+    /** Dredges: every column inside is water up to {@code level}, with ground no higher than {@code bed}. Call after {@link #sea}. */
+    public void basin(java.util.function.BiPredicate<Integer, Integer> inside, int level, int bed) {
+        each(-half, -half, half, half, (x, z, i) -> {
+            if (!inside.test(x, z)) return;
+            raw[i] = Math.min(raw[i], bed);
+            water[i] = level;
+            pool[i] = true;
+        });
+    }
 
     /**
      * Still water. The shore is never lower than the water.

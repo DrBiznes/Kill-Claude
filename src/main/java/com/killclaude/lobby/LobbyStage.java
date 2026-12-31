@@ -12,13 +12,13 @@ public final class LobbyStage {
     private LobbyStage() {}
 
     private static final Vec3 ROW = HubLayout.LAND.world(HubLayout.LAND.row());
-    /** How far north of the row the camera stands, and how far over their feet: four fit with their plates, and it sees the sea over the quay's edge. */
-    public static final double CAMERA_BACK = 8.5, CAMERA_UP = 1.2;
+    /** How far north of the row the camera stands, and how far over their feet: four fit with their plates, and the harbour, its beacons and the horizon show over their heads. */
+    public static final double CAMERA_BACK = 9, CAMERA_UP = 2;
     public static final Vec3 CAMERA = ROW.add(0, CAMERA_UP, -CAMERA_BACK);
     /** South. */
     public static final float CAMERA_YAW = 0;
     /** Vertical, whatever the player's own setting. */
-    public static final double CAMERA_FOV = 35;
+    public static final double CAMERA_FOV = 38;
     /** The lowest window the game has, in the screen's own pixels, and how many of them the plates and the dock take under the party's feet. */
     public static final int SMALLEST = 240, UNDER_FEET = 98;
 
