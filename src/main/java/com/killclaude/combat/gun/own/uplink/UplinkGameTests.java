@@ -2,14 +2,18 @@ package com.killclaude.combat.gun.own.uplink;
 
 import static com.killclaude.combat.gun.own.GunTests.flying;
 import static com.killclaude.combat.gun.own.GunTests.hold;
+import static com.killclaude.combat.gun.own.GunTests.hurt;
 import static com.killclaude.combat.gun.own.uplink.UplinkTuning.*;
 import static com.killclaude.dev.TestKit.check;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.own.Charge;
+import com.killclaude.combat.gun.own.GunTests;
 import com.killclaude.dev.GunRange;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -49,5 +53,35 @@ public final class UplinkGameTests {
             check(helper, flying(range, PillarShot.class).isEmpty(), "the pillar stayed");
             range.done(helper);
         });
+    }
+
+    /** With the last round of the charge the light opens up, and reaches somebody the pillar alone doesn't. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void lightOpensUp(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(160, 130, -10), 6);
+        IronGolem beside = GunRange.golem(range, 4, 6);
+        Charge.set(hold(range, Uplink.GUN), UPLINK_CHARGE - 5);
+        for (int i = 0; i < 5; i++) {
+            int shot = i;
+            helper.runAtTickTime(5 + i * (UPLINK_FIRE_DELAY + 2), () -> {
+                if (shot == 0) range.reset();
+                check(helper, shot == 4 || hurt(beside) == 0, "beside it too early: " + hurt(beside));
+                check(helper, range.fire(), "round " + shot);
+            });
+        }
+        helper.runAtTickTime(60, () -> {
+            check(helper, GunRange.near(hurt(beside), (float) (UPLINK_DAMAGE * UPLINK_FULL), 1), "beside it " + hurt(beside));
+            check(helper, range.dealt() > UPLINK_DAMAGE * UPLINK_FULL, "dealt " + range.dealt());
+            check(helper, Charge.get(range.player().getMainHandItem()) == 0, "the count goes on");
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void uplinkSays(GameTestHelper helper) {
+        GunTests.says(helper, Uplink.GUN, UPLINK_CHARGE);
     }
 }

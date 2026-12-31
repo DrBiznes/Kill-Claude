@@ -173,7 +173,7 @@
             },
             "0.04": {
               "vector": [
-                1,
+                1.2,
                 0,
                 0
               ],
@@ -200,13 +200,229 @@
               "vector": [
                 0,
                 0,
-                0.3
+                0.35
               ],
               "easing": "easeInOutSine"
             },
             "0.2": {
               "vector": [
                 0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_0": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_1": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_2": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_3": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_4": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_5": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_6": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_7": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -9,
+                0,
+                0
+              ]
+            },
+            "0.05": {
+              "vector": [
+                -22,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                -9,
                 0,
                 0
               ],
@@ -458,10 +674,53 @@
     },
     "living": {
       "loop": true,
-      "animation_length": 2,
+      "animation_length": 4,
       "bones": {
-        "gun": {
-          "position": {
+        "dish": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -10,
+                0,
+                0
+              ]
+            },
+            "1": {
+              "vector": [
+                -16,
+                13,
+                6
+              ],
+              "easing": "easeInOutSine"
+            },
+            "2": {
+              "vector": [
+                -10,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "3": {
+              "vector": [
+                -4,
+                -13,
+                -6
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                -10,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "wing_right": {
+          "rotation": {
             "0": {
               "vector": [
                 0,
@@ -469,15 +728,15 @@
                 0
               ]
             },
-            "1": {
+            "2": {
               "vector": [
                 0,
-                0.12,
+                22,
                 0
               ],
               "easing": "easeInOutSine"
             },
-            "2": {
+            "4": {
               "vector": [
                 0,
                 0,
@@ -487,7 +746,7 @@
             }
           }
         },
-        "dish": {
+        "wing_left": {
           "rotation": {
             "0": {
               "vector": [
@@ -496,21 +755,237 @@
                 0
               ]
             },
-            "1": {
-              "vector": [
-                0,
-                180,
-                0
-              ],
-              "easing": "linear"
-            },
             "2": {
               "vector": [
                 0,
-                360,
+                -22,
                 0
               ],
-              "easing": "linear"
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_0": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_1": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_2": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_3": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_4": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_5": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_6": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "petal_7": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                -9,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "4": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
             }
           }
         }
