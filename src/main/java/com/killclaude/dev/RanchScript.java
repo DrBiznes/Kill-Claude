@@ -115,6 +115,43 @@ final class RanchScript {
         leave();
     }
 
+    /** One play thing, or all four, at each level: how it looks by day, from a player's height and from above, and what floats over it before it is built. */
+    static void play(Map<String, PlacedButton> buttons, List<Building> things) {
+        BlockPos front = buttons.get("ranch/none_built").buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/none_built", 440);
+        then(100, p -> {});
+        for (Building one : things) {
+            RanchSites.Spot spot = RanchSites.of(one);
+            // The railway's spot is the whole belt: its halt and station are in the south.
+            boolean rail = one == Building.RAILWAY;
+            Vec3 middle = rail ? new Vec3(0, 0.5, 17.5) : spot.middle().subtract(HubRanch.MIDDLE), out = rail ? new Vec3(0, 0, -1) : spot.before(1).subtract(spot.before(0));
+            Vec3 edge = rail ? new Vec3(0, 0, 14) : spot.before(0).subtract(HubRanch.MIDDLE), side = new Vec3(-out.z, 0, out.x);
+            see(edge.add(out.scale(3)).add(0, 1.6, 0), middle.add(0, 0.5, 0), 40);
+            for (int level = 1; level <= Building.TOP; level++) {
+                int to = level;
+                then(5, p -> Profiles.change(p, Built.PART, built -> built.at(one, to)));
+                then(30, p -> check(one.id() + " " + to + " stands there", RanchLook.level(p.serverLevel(), one) == to && RanchLife.stands(one) == to, RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
+                // A person's eyes before it, close up, from both sides, and from above.
+                see(edge.add(out.scale(6)).add(0, 1.6, 0), middle.add(0, level, 0), 60);
+                see(edge.add(out.scale(1.5)).add(side.scale(2)).add(0, 2.2, 0), middle.add(0, 0.3, 0), 60);
+                see(edge.add(out.scale(3)).add(side.scale(9)).add(0, 4 + level * 2, 0), middle.add(0, level, 0), 40);
+                see(edge.add(out.scale(3)).add(side.scale(-9)).add(0, 4 + level * 2, 0), middle.add(0, level, 0), 40);
+                if (rail) for (int seat : new int[] {0, com.killclaude.ranch.play.PlaySpots.seats(to) - 1}) {
+                    // Beside the train as it goes round.
+                    for (int i = 0; i < 30; i++) then(2, p -> {
+                        Vec3 at = HubLayout.LAND.world(com.killclaude.ranch.play.PlaySpots.seat(to, seat, p.level().getGameTime()).feet()), in = world(Vec3.ZERO).subtract(at).multiply(1, 0, 1).normalize();
+                        Vec3 eye = at.add(in.scale(3.2)).add(0, 1.4, 0), d = at.add(0, 0.3, 0).subtract(eye);
+                        p.setGameMode(GameType.SPECTATOR);
+                        p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+                    });
+                }
+            }
+        }
+        if (things.size() > 1) see(new Vec3(-2, 22, 26), new Vec3(0, 0, 0), 80);
+        leave();
+    }
+
     private static void leave() {
         then(40, p -> {
             PlaygroundSelfTest.closeUp = false;
