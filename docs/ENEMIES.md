@@ -329,6 +329,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `ranch_play.py` | The ranch's play things (batch R): `ranch_engine`, `ranch_cart`, `ranch_car`, `ranch_springboard`, `ranch_mat_2x3`, `_4x3` and `_5x5`, `ranch_ring_lamp`, `ranch_ring_bell`, `ranch_straw_head`, `ranch_bathing_ring` |
 | `ranch_kitchen.py` | The ranch's kitchen and garden (batch R3): `ranch_stove`, `ranch_pot`, `ranch_dishes`, `dock_rod`, `ranch_fish`, `harvest_basket` |
 | `ranch_sewing.py` | The ranch's sewing room (batch R4): `ranch_sewing_machine`, `ranch_loom`, `ranch_dye_pot`, `ranch_mirror` |
+| `ranch_clothes.py` | Pets' clothes (batch R4): `clothes_ice_wings`, `clothes_leaf_cape`, `clothes_quill_cap` |
 | `ranch_blockbench.py` | Nothing by itself: takes the ranch's models through Blockbench, one after the other. Validates, draws and exports them, and touches no other tab |
 
 **What code has to know**
@@ -373,6 +374,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The loom** (`ranch_loom`): the shuttle lies at the right hand and is over at 0.45 s of `weave`, back at 1.45. The beater is down at 0.75 and 1.75 s. Tint `cloth`; its pattern is lighter and darker gray.
 - **The dye pot** (`ranch_dye_pot`): the pot is 1.06 × 0.95 without handles, 1.3 with them, and the paddle stands up to 1.4. Tint `dye` and `drips`; the bubbles are under `dye` and take its colour only if code tints them with it. In `dip` the plop is at 0.15 s and the drips have run by 0.8. The coals are nearly black with a few dull red ones, no glow mask.
 - **The mirror** (`ranch_mirror`): 1.38 wide, 1.62 with the hat, 0.56 deep. The hat hangs on the post at the right hand of whoever looks in, so it stays while the glass tilts, and wobbles after it. `glint` is a bone under `glass`, seen from 3.4 to 4.3 s of `idle`.
+- **The clothes** (`clothes_ice_wings`, `clothes_leaf_cape`, `clothes_quill_cap`): show one of `plain`, `fine`, `grand`. A bone's name can stand in a model only once, so everything under them ends in the look: `wing_left_fine`, `tip_left_fine`, `row_1_grand`, `quill_plain`. The animations move all three looks alike. What takes the dye hangs on bones whose names start with `dye_`, pale gray, so an undyed piece needs a colour too: ice `A6D6EA`, leaves `7AA84A`, felt `465894`. Each has one glow mask, and only `grand` has anything in it; on `dye_` bones it is white and wants the same tint. Left is the pet's own left (−X in Blockbench).
+  - Wings: 23 × 14.5 × 2.7 px. Cape: the rows hang on each other, `row_3` under `row_2` under `row_1`; the collar of petals stands 2.5 px over the body. Cap: 11 × 11 × 10 px, quill at the right, tassel at the left.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
