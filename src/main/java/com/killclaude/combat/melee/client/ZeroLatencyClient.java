@@ -272,7 +272,7 @@ public final class ZeroLatencyClient {
             LIVE.add(new Shatter(clockMiddle(field), field.ahead));
             for (Cut cut : field.cuts) {
                 LIVE.add(new CutBurst(cut));
-                for (int i = 0; i < 9; i++) sparks(cut.a.lerp(cut.b, i / 8.0), 3, 0.15, 0.32);
+                for (int i = 0; i < 9; i++) sparks(cut.a.lerp(cut.b, i / 8.0), 2, 0.15, 0.32);
             }
             for (Mark mark : field.marks.values()) {
                 LIVE.add(new MarkBurst(mark));
@@ -584,7 +584,7 @@ public final class ZeroLatencyClient {
     private static final class CutBurst extends Fx {
         final Cut cut;
         final int seed = RANDOM.nextInt(1000);
-        final double[] angles = new double[5];
+        final double[] angles = new double[3];
 
         CutBurst(Cut cut) {
             super(13);
@@ -604,7 +604,7 @@ public final class ZeroLatencyClient {
                 float late = Mth.clamp((t - 1 - i * 0.4f) / 3, 0, 1);
                 if (late > 0) slash(c, a.lerp(b, (i + 0.5) / angles.length), 1.1 * late, angles[i], 0.07 * kept);
             }
-            shards(c, a, b, 18, t, life, seed);
+            shards(c, a, b, 10, t, life, seed);
         }
     }
 
@@ -622,7 +622,7 @@ public final class ZeroLatencyClient {
             double kept = Math.ceil(left * 4) / 4;
             for (int i = 0; i < mark.cuts; i++) slash(c, mark.at, mark.half * (1 + open * 1.1), ANGLES[i % 3], (0.09 + 0.09 * open) * kept);
             if (kept > 0) c.sprite(STAR, mark.at.add(0, 0.2, 0), (0.06 + mark.cuts * 0.025) * (0.5 + 0.5 * open) * kept);
-            shards(c, mark.at, mark.at, 6 + mark.cuts * 4, t, life, mark.cuts * 31);
+            shards(c, mark.at, mark.at, 4 + mark.cuts * 2, t, life, mark.cuts * 31);
         }
     }
 
@@ -653,7 +653,7 @@ public final class ZeroLatencyClient {
         /** Until when it comes, and until when it stands there for one to see it. */
         private static final int COMES = 4, WAITS = 8;
         /** How high its tip is at first and at last, as an angle from the floor, how far ahead it comes down, and how high the hand is that isn't there. */
-        private static final double UP_AT = 1.2, DOWN = -0.03, AHEAD = 8, HAND = 1.1;
+        private static final double UP_AT = 1.2, DOWN = -0.03, AHEAD = 8, HAND = 0.45;
         final int owner, hits;
         final double reach;
         final Vec3 way, side;

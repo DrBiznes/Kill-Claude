@@ -114,6 +114,8 @@ final class LashFx {
                 if (i % 5 == 0) v.cube(at.add(wide.scale(0.13)), 0.04, c.core, alpha);
             }
             case DAISY -> {
+                // None right in front of one's own eyes, where its pieces were great faded squares.
+                if (v.ownEyes && at.distanceTo(v.eye) < 2.4) return;
                 boolean flat = i % 2 == 0;
                 Vec3 wide = flat ? x : y, thin = flat ? y : x;
                 double k = big ? 1.3 : 1;

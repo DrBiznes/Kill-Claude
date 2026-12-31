@@ -249,11 +249,11 @@ public final class ReturnStatement extends MeleeWeapon {
             return Math.max(0, Math.min(1, 1 - at.distanceTo(player.getEyePosition()) / 7));
         }
 
-        /** Only where it is drawn: under the line of sight, and out to the throwing hand when close, so the crosshair stays clear. */
+        /** Only where it is drawn: under the line of sight and, all the way out, to the throwing side of it, so the crosshair stays clear. */
         private static Vec3 seen(ServerPlayer player, Vec3 at) {
             double near = near(player, at);
             Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
-            return at.add(right.scale(1.2 * near)).add(0, -0.55 - 0.25 * near, 0);
+            return at.add(right.scale(1.25)).add(0, -0.55 - 0.25 * near, 0);
         }
 
         private static double size(ServerPlayer player, Vec3 at) {
