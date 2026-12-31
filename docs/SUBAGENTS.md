@@ -125,6 +125,10 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 ### As built
 
+**Delivery** (`DeliveryQuest`, Claude's call, numbers first guesses). The lost one stands on the general store's walk beside the parcel (a tied green bundle); click it to take it. It stays warm 60 s. Ride under both arches with red flags, in either order (the south-west fin and the west wall), then up to the gang's camp; arches and camp count only on a horse. The action bar counts down, and a pale pillar stands over what is still to do. Cold, a fresh parcel is at the store. Flourish: 20 s or more left.
+
+**Sawblade** (`SawbladeQuest`). The log pile and its cart are at the foot of the rock spires. Click a wedge and its pile rolls into the cart. The rule is shortest pile first; the lost one and a board say so. Three loads of three, four and five piles, in an order that differs from run to run. A wrong wedge and the load is stacked anew. Flourish: no wrong wedge.
+
 ## 5. Skins, clothes and errands
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
