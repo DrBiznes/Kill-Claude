@@ -82,10 +82,10 @@ public final class RanchPartyTest {
     static final boolean ON = "ranch".equals(System.getenv("KC_PARTY"));
     private static final String ROLE = System.getProperty("killclaude.dev.playgroundParty", "");
     private static final String ADDRESS = "localhost:" + System.getProperty("killclaude.dev.lobbyPort", "25593");
-    private static final int TIMEOUT = 20 * 600, SETTLE = 30;
+    private static final int TIMEOUT = 20 * 600, STALLED = 20 * 120, SETTLE = 30;
     private static final String SAYS = "kcrp:";
 
-    private static int ticks, step, settled, patted;
+    private static int ticks, step, moved, settled, patted;
     private static boolean done;
     private static Vec3 ball = Vec3.ZERO;
     private static UUID guest;
@@ -108,7 +108,8 @@ public final class RanchPartyTest {
     private static void tick(Minecraft mc) {
         if (done) return;
         mc.options.pauseOnLostFocus = false;
-        if (++ticks > TIMEOUT) finish(mc, "FAIL: stuck at step " + step + ", screen " + mc.screen + ", " + (mc.level == null ? "no world" : "sees " + counts(mc)));
+        // The first steps wait for the other game to start.
+        if (++ticks > TIMEOUT || step > 1 && ticks - moved > STALLED) finish(mc, "FAIL: stuck at step " + step + ", screen " + mc.screen + ", " + (mc.level == null ? "no world" : "sees " + counts(mc) + ", " + built(mc)) + ", heard " + HEARD);
         else if (mc.getOverlay() == null && mc.screen instanceof AccessibilityOnboardingScreen) mc.screen.onClose();
         else if (ROLE.equals("guest") && step > 0 && step != 20 && mc.screen instanceof DisconnectedScreen) finish(mc, "FAIL: thrown out at step " + step);
         else if (ROLE.equals("host")) host(mc);
@@ -434,6 +435,12 @@ public final class RanchPartyTest {
         return hash;
     }
 
+    private static String built(Minecraft mc) {
+        StringBuilder all = new StringBuilder(mc.level.dimension().location() + " looks " + looks(mc));
+        for (Building one : Building.values()) all.append(", ").append(one.id()).append(' ').append(RanchLook.level(mc.level, one)).append(" of own ").append(MyProfile.get(Built.PART).level(one));
+        return all.toString();
+    }
+
     private static void say(Minecraft mc, String what) {
         mc.player.connection.sendChat(SAYS + what);
     }
@@ -470,6 +477,7 @@ public final class RanchPartyTest {
     private static void next(String what) {
         KillClaude.LOGGER.info("[ranchparty] ok {}: {}", ROLE, what);
         settled = 0;
+        moved = ticks;
         step++;
     }
 
