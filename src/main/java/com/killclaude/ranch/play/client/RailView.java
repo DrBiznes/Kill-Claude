@@ -11,6 +11,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
@@ -28,7 +30,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -40,7 +41,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * The cars of the little railway, in boxes until the models of docs/ENEMIES.md R1 to R3 are made, and what the line sounds and smokes like. All of
+ * The cars of the little railway, drawn with the models of docs/ENEMIES.md §8, and what the line sounds and smokes like. All of
  * it is worked out here from the cars this client has, so nothing is sent for it.
  */
 final class RailView {
@@ -86,19 +87,21 @@ final class RailView {
         boolean stands = line.stands(time);
         since = stands ? 0 : since + 1;
         float speed = (float) now.speed();
+        // Before any whistle, which the change of loop would cut off.
+        for (var one : level.entitiesForRendering()) if (one instanceof RailCarEntity car) model(car).loop(stands ? "idle" : "move");
         clicks(level, engine, speed);
         if (second > 0 && --second == 0) sound(level, engine.position(), SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.35f, 0.8f);
         if (warned > 0) warned--;
         if (mouth > 0) mouth--;
-        if (stood && !stands) whistle(level, engine.position());
+        if (stood && !stands) whistle(level, engine);
         if (!stood && stands) sound(level, engine.position(), SoundEvents.BELL_BLOCK, 0.2f, 1.2f);
         stood = stands;
         if (engine.railway() >= 3 && mouth == 0 && nearsMouth(line, time)) {
-            whistle(level, engine.position());
+            whistle(level, engine);
             mouth = 100;
         }
         if (warned == 0 && !stands && somebodyAhead(level, line, time, speed)) {
-            whistle(level, engine.position());
+            whistle(level, engine);
             warned = 120;
         }
         if (engine.railway() > 1) smoke(level, engine, speed, stands);
@@ -112,7 +115,9 @@ final class RailView {
     }
 
     /** Two notes, quiet: it runs all day. */
-    private static void whistle(ClientLevel level, Vec3 at) {
+    private static void whistle(ClientLevel level, RailCarEntity engine) {
+        if (engine.railway() > 1) model(engine).play("whistle");
+        Vec3 at = engine.position();
         sound(level, at, SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.35f, 1);
         second = 7;
     }
@@ -141,7 +146,7 @@ final class RailView {
     private static void smoke(ClientLevel level, RailCarEntity engine, float speed, boolean stands) {
         double yaw = Math.toRadians(engine.getYRot());
         Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), side = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
-        Vec3 funnel = engine.position().add(ahead.scale(0.52)).add(0, 1.55, 0);
+        Vec3 funnel = engine.position().add(ahead.scale(7.5 / 16)).add(0, 25.7 / 16, 0);
         puffed += speed;
         boolean chuff = puffed > 0.8f || stands && level.getGameTime() % 16 == 0;
         if (chuff) {
@@ -164,6 +169,23 @@ final class RailView {
 
     // ---- Drawing --------------------------------------------------------------------------------------
 
+    /** Each car's own place in its animations. */
+    private static final Map<RailCarEntity, RanchModel> MODELS = new WeakHashMap<>();
+
+    private static RanchModel model(RailCarEntity car) {
+        return MODELS.computeIfAbsent(car, one -> {
+            if (one.railway() == 1) return new RanchModel("ranch_cart", "ranch_cart", 0);
+            if (one.number() == 0) return new RanchModel("ranch_engine");
+            String paint = switch ((one.number() - 1) % 3) {
+                case 0 -> "ranch_car";
+                case 1 -> "ranch_car_cream";
+                default -> "ranch_car_teal";
+            };
+            // Not all rattling in step.
+            return new RanchModel("ranch_car", paint, one.number() * 7);
+        });
+    }
+
     private static final class Cars extends EntityRenderer<RailCarEntity> {
         private Cars(EntityRendererProvider.Context context) {
             super(context);
@@ -180,157 +202,25 @@ final class RailView {
             RailLine line = car.line();
             if (line == null) return;
             RailLine.Car now = line.car(car.number(), car.level().getGameTime() + partialTick);
-            float rolled = car.rolled - (float) now.speed() * (1 - partialTick);
-            VertexConsumer to = StandIn.solid(buffers);
+            // All wheels are half a block across.
+            float turned = (car.rolled - (float) now.speed() * (1 - partialTick)) / 0.25f;
             pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(-now.yaw()));
-            if (car.railway() == 1) cart(pose, to, rolled, car.tickCount + partialTick, light);
-            else if (car.number() == 0) engine(pose, to, rolled, car.level().getBrightness(LightLayer.SKY, BlockPos.containing(car.position().add(0, 1, 0))) < 12, light);
-            else wagon(pose, to, rolled, car.number(), light);
+            // The models face -Z.
+            pose.mulPose(Axis.YP.rotationDegrees(180 - now.yaw()));
+            model(car).bones(bones -> {
+                // The nose is at -Z, so a wheel going forwards turns by minus, and the rods go round with its pins.
+                bones.turn("wheel_1", -turned, 0, 0);
+                bones.turn("wheel_2", -turned, 0, 0);
+                bones.move("rods", 0, 2 - 2 * Mth.cos(turned), 2 * Mth.sin(turned));
+            }).draw(pose, buffers, light, partialTick);
+            // In a tunnel the engine lights a lamp over its face.
+            if (car.railway() > 1 && car.number() == 0 && car.level().getBrightness(LightLayer.SKY, BlockPos.containing(car.position().add(0, 1, 0))) < 12) {
+                VertexConsumer to = StandIn.solid(buffers);
+                StandIn.box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.09, 1.08, -0.78, 0.09, 1.26, -0.68, light);
+                StandIn.box(pose, to, Blocks.GLOWSTONE, -0.06, 1.11, -0.8, 0.06, 1.23, -0.78, LightTexture.FULL_BRIGHT);
+            }
             pose.popPose();
             super.render(car, entityYaw, partialTick, pose, buffers, light);
         }
-    }
-
-    private static void box(PoseStack pose, VertexConsumer to, Block block, double x0, double y0, double z0, double x1, double y1, double z1, int light) {
-        StandIn.box(pose, to, block, x0, y0, z0, x1, y1, z1, light);
-    }
-
-    /** The same on both sides of the car, mirrored over its middle. */
-    private static void pair(PoseStack pose, VertexConsumer to, Block block, double x0, double y0, double z0, double x1, double y1, double z1, int light) {
-        box(pose, to, block, x0, y0, z0, x1, y1, z1, light);
-        box(pose, to, block, -x1, y0, z0, -x0, y1, z1, light);
-    }
-
-    /** Two wheels on an axle: each two squares across one another, turning about x. */
-    private static void axle(PoseStack pose, VertexConsumer to, double z, double radius, float rolled, Block tyre, int light) {
-        double r = radius * 0.86;
-        for (int side : new int[] {-1, 1}) {
-            pose.pushPose();
-            pose.translate(side * 0.43, radius, z);
-            pose.mulPose(Axis.XP.rotation(rolled / (float) radius));
-            for (int turn = 0; turn < 2; turn++) {
-                pose.pushPose();
-                pose.mulPose(Axis.XP.rotationDegrees(45 * turn));
-                box(pose, to, tyre, -0.045, -r, -r, 0.045, r, r, light);
-                pose.popPose();
-            }
-            box(pose, to, Blocks.GOLD_BLOCK, side < 0 ? -0.075 : 0.03, -0.07, -0.07, side < 0 ? -0.03 : 0.075, 0.07, 0.07, light);
-            box(pose, to, Blocks.SMOOTH_SANDSTONE, side < 0 ? -0.06 : 0.04, -0.03, -r * 0.9, side < 0 ? -0.04 : 0.06, 0.03, r * 0.9, light);
-            pose.popPose();
-        }
-        box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.4, radius - 0.04, z - 0.04, 0.4, radius + 0.04, z + 0.04, light);
-    }
-
-    /** A green boiler with a face, a tall funnel, a brass dome and bell, and a copper cab that is open at the back. */
-    private static void engine(PoseStack pose, VertexConsumer to, float rolled, boolean dark, int light) {
-        axle(pose, to, 0.4, 0.25, rolled, Blocks.RED_CONCRETE, light);
-        axle(pose, to, -0.36, 0.25, rolled, Blocks.RED_CONCRETE, light);
-        // The rods, going round with the pins on the wheels.
-        float turn = rolled / 0.25f;
-        double up = 0.25 + 0.13 * Mth.cos(turn), along = 0.13 * Mth.sin(turn);
-        pair(pose, to, Blocks.IRON_BLOCK, 0.49, up - 0.025, -0.38 + along, 0.52, up + 0.025, 0.42 + along, light);
-        box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.36, 0.28, -0.76, 0.36, 0.42, 0.72, light);
-        box(pose, to, Blocks.RED_CONCRETE, -0.46, 0.24, 0.72, 0.46, 0.38, 0.8, light);
-        pair(pose, to, Blocks.GOLD_BLOCK, 0.28, 0.27, 0.8, 0.38, 0.35, 0.84, light);
-        // The boiler, rounded by two boxes across one another, with brass bands.
-        box(pose, to, Blocks.GREEN_CONCRETE, -0.3, 0.42, -0.06, 0.3, 1.02, 0.66, light);
-        box(pose, to, Blocks.GREEN_CONCRETE, -0.37, 0.51, -0.05, 0.37, 0.93, 0.65, light);
-        for (double z : new double[] {0.14, 0.46}) {
-            box(pose, to, Blocks.GOLD_BLOCK, -0.385, 0.5, z, 0.385, 0.94, z + 0.04, light);
-            box(pose, to, Blocks.GOLD_BLOCK, -0.315, 0.41, z, 0.315, 1.035, z + 0.04, light);
-        }
-        // The smokebox and on it the face, two eyes and a line like theirs.
-        box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.33, 0.44, 0.66, 0.33, 1.0, 0.72, light);
-        box(pose, to, Blocks.SMOOTH_SANDSTONE, -0.26, 0.5, 0.72, 0.26, 0.94, 0.74, light);
-        pair(pose, to, Blocks.BLACK_CONCRETE, 0.08, 0.74, 0.74, 0.16, 0.85, 0.755, light);
-        box(pose, to, Blocks.BLACK_CONCRETE, -0.13, 0.6, 0.74, 0.13, 0.64, 0.755, light);
-        // Funnel with a brass lip, dome, bell and lamp.
-        box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.09, 1.02, 0.43, 0.09, 1.38, 0.61, light);
-        box(pose, to, Blocks.GOLD_BLOCK, -0.14, 1.38, 0.38, 0.14, 1.48, 0.66, light);
-        box(pose, to, Blocks.BLACK_CONCRETE, -0.09, 1.48, 0.43, 0.09, 1.485, 0.61, light);
-        box(pose, to, Blocks.GOLD_BLOCK, -0.15, 1.02, 0.1, 0.15, 1.16, 0.36, light);
-        box(pose, to, Blocks.GOLD_BLOCK, -0.1, 1.16, 0.15, 0.1, 1.23, 0.31, light);
-        pair(pose, to, Blocks.POLISHED_BLACKSTONE, 0.08, 1.02, -0.02, 0.11, 1.2, 0.02, light);
-        box(pose, to, Blocks.GOLD_BLOCK, -0.07, 1.04, -0.05, 0.07, 1.15, 0.05, light);
-        box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.09, 1.0, 0.66, 0.09, 1.17, 0.74, light);
-        box(pose, to, dark ? Blocks.GLOWSTONE : Blocks.GLASS, -0.06, 1.03, 0.74, 0.06, 1.14, 0.76, dark ? LightTexture.FULL_BRIGHT : light);
-        // The cab: floor, front with two windows, low sides with a step, posts and a roof.
-        box(pose, to, Blocks.SPRUCE_PLANKS, -0.42, 0.36, -0.8, 0.42, 0.42, -0.06, light);
-        box(pose, to, Blocks.WAXED_CUT_COPPER, -0.46, 0.42, -0.08, 0.46, 1.04, -0.02, light);
-        pair(pose, to, Blocks.WAXED_CUT_COPPER, 0.38, 1.04, -0.08, 0.46, 1.78, -0.02, light);
-        box(pose, to, Blocks.WAXED_CUT_COPPER, -0.46, 1.66, -0.08, 0.46, 1.78, -0.02, light);
-        pair(pose, to, Blocks.WAXED_CUT_COPPER, 0.42, 0.42, -0.76, 0.48, 0.82, -0.08, light);
-        pair(pose, to, Blocks.GOLD_BLOCK, 0.41, 0.82, -0.76, 0.49, 0.86, -0.08, light);
-        pair(pose, to, Blocks.GOLD_BLOCK, 0.43, 0.86, -0.76, 0.47, 1.78, -0.72, light);
-        pair(pose, to, Blocks.POLISHED_BLACKSTONE, 0.4, 0.16, -0.62, 0.5, 0.2, -0.36, light);
-        box(pose, to, Blocks.WAXED_CUT_COPPER, -0.52, 1.78, -0.82, 0.52, 1.85, 0.04, light);
-        box(pose, to, Blocks.WAXED_OXIDIZED_CUT_COPPER, -0.42, 1.85, -0.74, 0.42, 1.9, -0.04, light);
-        coupling(pose, to, -0.95, -0.8, light);
-    }
-
-    private static void coupling(PoseStack pose, VertexConsumer to, double z0, double z1, int light) {
-        box(pose, to, Blocks.IRON_BLOCK, -0.05, 0.3, z0, 0.05, 0.36, z1, light);
-    }
-
-    /** Two benches one behind the other, a brass rail round them, in red, cream or teal. */
-    private static void wagon(PoseStack pose, VertexConsumer to, float rolled, int number, int light) {
-        Block paint = switch ((number - 1) % 3) {
-            case 0 -> Blocks.RED_CONCRETE;
-            case 1 -> Blocks.SMOOTH_SANDSTONE;
-            default -> Blocks.WAXED_OXIDIZED_CUT_COPPER;
-        };
-        Block trim = paint == Blocks.SMOOTH_SANDSTONE ? Blocks.RED_CONCRETE : Blocks.SMOOTH_SANDSTONE;
-        axle(pose, to, 0.45, 0.18, rolled, Blocks.POLISHED_BLACKSTONE, light);
-        axle(pose, to, -0.45, 0.18, rolled, Blocks.POLISHED_BLACKSTONE, light);
-        box(pose, to, Blocks.POLISHED_BLACKSTONE, -0.38, 0.2, -0.68, 0.38, 0.3, 0.68, light);
-        box(pose, to, Blocks.SPRUCE_PLANKS, -0.46, 0.3, -0.7, 0.46, 0.34, 0.7, light);
-        pair(pose, to, paint, 0.42, 0.34, -0.7, 0.5, 0.64, 0.7, light);
-        for (double z : new double[] {-0.7, 0.62}) box(pose, to, paint, -0.42, 0.34, z, 0.42, 0.64, z + 0.08, light);
-        pair(pose, to, trim, 0.41, 0.64, -0.71, 0.51, 0.69, 0.71, light);
-        pair(pose, to, trim, 0.49, 0.44, -0.5, 0.515, 0.54, 0.5, light);
-        for (double z : new double[] {-0.68, -0.02, 0.64}) pair(pose, to, Blocks.GOLD_BLOCK, 0.44, 0.69, z, 0.48, 0.88, z + 0.04, light);
-        pair(pose, to, Blocks.GOLD_BLOCK, 0.44, 0.88, -0.7, 0.48, 0.91, 0.7, light);
-        for (double z : new double[] {-0.71, 0.67}) box(pose, to, Blocks.GOLD_BLOCK, -0.44, 0.69, z, 0.44, 0.73, z + 0.04, light);
-        benches(pose, to, light);
-        coupling(pose, to, 0.7, 0.95, light);
-        coupling(pose, to, -0.95, -0.7, light);
-    }
-
-    /** At the seats of {@link PlaySpots#seat}, their tops 0.4 over the rails. */
-    private static void benches(PoseStack pose, VertexConsumer to, int light) {
-        for (double at : new double[] {0.32, -0.38}) {
-            box(pose, to, Blocks.STRIPPED_SPRUCE_WOOD, -0.38, 0.34, at - 0.18, 0.38, 0.36, at + 0.18, light);
-            box(pose, to, at > 0 ? Blocks.WHITE_WOOL : Blocks.RED_WOOL, -0.36, 0.36, at - 0.16, 0.36, 0.4, at + 0.16, light);
-            box(pose, to, Blocks.STRIPPED_SPRUCE_WOOD, -0.38, 0.4, at - 0.24, 0.38, 0.72, at - 0.18, light);
-        }
-    }
-
-    /** A mine cart somebody put cushions in, with a pump lever in the middle and a flag on a stick. */
-    private static void cart(PoseStack pose, VertexConsumer to, float rolled, float age, int light) {
-        axle(pose, to, 0.42, 0.18, rolled, Blocks.POLISHED_BLACKSTONE, light);
-        axle(pose, to, -0.42, 0.18, rolled, Blocks.POLISHED_BLACKSTONE, light);
-        box(pose, to, Blocks.DEEPSLATE_TILES, -0.4, 0.22, -0.68, 0.4, 0.34, 0.68, light);
-        pair(pose, to, Blocks.IRON_BLOCK, 0.42, 0.34, -0.7, 0.5, 0.64, 0.7, light);
-        for (double z : new double[] {-0.7, 0.62}) box(pose, to, Blocks.IRON_BLOCK, -0.42, 0.34, z, 0.42, 0.64, z + 0.08, light);
-        pair(pose, to, Blocks.POLISHED_BLACKSTONE, 0.41, 0.6, -0.71, 0.51, 0.67, 0.71, light);
-        pair(pose, to, Blocks.GOLD_BLOCK, 0.495, 0.42, -0.5, 0.515, 0.47, -0.45, light);
-        pair(pose, to, Blocks.GOLD_BLOCK, 0.495, 0.42, 0.45, 0.515, 0.47, 0.5, light);
-        benches(pose, to, light);
-        // The pump, which goes up and down with the way.
-        box(pose, to, Blocks.STRIPPED_DARK_OAK_WOOD, -0.06, 0.34, -0.06, 0.06, 0.82, 0.0, light);
-        pose.pushPose();
-        pose.translate(0, 0.82, -0.03);
-        pose.mulPose(Axis.XP.rotation(0.4f * Mth.sin(rolled * 2.2f)));
-        box(pose, to, Blocks.IRON_BLOCK, -0.03, -0.02, -0.42, 0.03, 0.03, 0.42, light);
-        for (double z : new double[] {-0.46, 0.4}) box(pose, to, Blocks.RED_CONCRETE, -0.16, -0.03, z, 0.16, 0.04, z + 0.06, light);
-        pose.popPose();
-        // The flag, fluttering.
-        box(pose, to, Blocks.STRIPPED_SPRUCE_WOOD, 0.34, 0.64, -0.64, 0.38, 1.6, -0.6, light);
-        for (int i = 0; i < 3; i++) {
-            double wave = 0.03 * i * Mth.sin(age * 0.3f - i);
-            box(pose, to, i == 1 ? Blocks.WHITE_WOOL : Blocks.RED_WOOL, 0.35 + wave, 1.3 + i * 0.01, -0.64 - 0.14 * (i + 1), 0.37 + wave, 1.58 - i * 0.03, -0.64 - 0.14 * i, light);
-        }
-        box(pose, to, Blocks.GOLD_BLOCK, 0.33, 1.6, -0.65, 0.39, 1.66, -0.59, light);
     }
 }
