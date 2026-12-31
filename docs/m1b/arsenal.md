@@ -352,7 +352,7 @@ We take the feeling and nothing else: the moves, names and models are ours.
 ## 4f. Families, and what a tier gets (2026-12-31)
 
 **Decided** (james, 2026-12-31): the higher tiers need abilities and magic that show their rarity, as in Elden Ring, and they are grander versions of the common weapon types. The lower tiers keep their models.
-The pool was sixteen then and is **forty** now.
+The pool was sixteen then. **Decided** (james, 2026-12-31): it grows to **forty**.
 
 **Seven families:** swords, heavy, spears, polearms, daggers, fists, whips. Which weapon is which, by tier: [melee-kit.md](melee-kit.md), "The forty". 12 are Common, 11 Uncommon, 10 Rare, 7 Legendary.
 

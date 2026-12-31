@@ -76,7 +76,7 @@ public final class HighVoltage extends MeleeWeapon {
 
     @Override
     public Set<BuildTag> tags() {
-        return BuildTag.of(BuildTag.RAPID);
+        return BuildTag.of(BuildTag.RAPID, BuildTag.EFFECT);
     }
 
     @Override
