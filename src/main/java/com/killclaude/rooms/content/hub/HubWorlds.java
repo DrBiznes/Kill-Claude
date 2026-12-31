@@ -42,8 +42,6 @@ public final class HubWorlds {
     private static final int LOW = G - 6, EAVE = F + 5;
     /** How far out the room reaches, the wall, and the shaft. */
     private static final double ROOM = 10.5, WALL = 11.5, SHAFT = 4.5;
-    /** The middle of the rings: on the line of the mail tube, which passes here ({@code Homestead.TUBES}). */
-    private static final double RING_X = CX + 0.5, RING_Y = 137.2, RING_Z = CZ + 0.5;
     /** The course of the deck at the dome's top, and how far out the skylight in it reaches. */
     private static final int DECK = EAVE + 4;
     private static final double SKYLIGHT = 3.5;
@@ -107,7 +105,7 @@ public final class HubWorlds {
         dome(s);
         lamps(s);
         telescope(s);
-        rings(s, before);
+        mounts(s);
         furnish(s);
         dig(s);
         for (int i = 0; i < PLACES.size(); i++) {
@@ -125,7 +123,7 @@ public final class HubWorlds {
                 .camera("shop_north", CX + 2, F + 2.4, CZ + 6.5, CX - 2, F + 1.5, CZ - 9).camera("shop_south", CX + 2, F + 2.4, CZ - 5.5, CX - 2, F + 1.5, CZ + 9)
                 .camera("shop_roof", CX - 24, F + 24, CZ + 24, CX, F + 9, CZ).camera("shop_rings", CX - 7, F + 13, CZ + 30, CX + 0.5, F + 13, CZ)
                 .camera("shop_square", CX + 27, F + 3, CZ + 6, CX, F + 9, CZ).camera("shop_down", CX - 6.5, F + 3.4, CZ - 2.5, CX + 5, LOW, CZ + 2)
-                .camera("shop_tube", RING_X, RING_Y, CZ + 19, RING_X, RING_Y - 0.6, CZ).camera("shop_light", CX + 16, F + 13, CZ + 25, CX, F + 9, CZ).camera("shop_far", CX - 40, F + 9, CZ + 10, CX, F + 10, CZ)
+                .camera("shop_tube", CX + 0.5, F + 16, CZ + 24, CX + 0.5, F + 15, CZ).camera("shop_light", CX + 16, F + 13, CZ + 25, CX, F + 9, CZ).camera("shop_far", CX - 40, F + 9, CZ + 10, CX, F + 10, CZ).camera("shop_hero", CX - 12, F + 15, CZ + 16, CX + 0.5, F + 14, CZ).camera("shop_crown", CX - 14, F + 12, CZ + 8, CX + 0.5, F + 14.5, CZ)
                 .camera("shop_door", CX - 20, F + 1.7, CZ + 4, CX - 10, F + 4, CZ).camera("shop_dig", CX - 4.5, LOW + 3.4, CZ + 5, CX - 7.5, LOW + 1.6, CZ - 0.5).camera("shop_below", CX + 2.5, LOW + 3.6, CZ + 6, CX - 5, LOW + 1.5, CZ - 3);
     }
 
@@ -317,9 +315,9 @@ public final class HubWorlds {
                     return;
                 }
                 if (d <= above - 1.3) return;
-                Block full = rib ? Blocks.DARK_PRISMARINE : Blocks.DEEPSLATE_TILES;
-                Block step = rib ? Blocks.DARK_PRISMARINE_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS;
-                Block cap = rib ? Blocks.DARK_PRISMARINE_SLAB : Blocks.DEEPSLATE_TILE_SLAB;
+                Block full = rib ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.DEEPSLATE_TILES;
+                Block step = rib ? Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS;
+                Block cap = rib ? Blocks.POLISHED_BLACKSTONE_BRICK_SLAB : Blocks.DEEPSLATE_TILE_SLAB;
                 BlockState rim = rim(step, dx, dz, r);
                 if (d <= above) s.set(x, y, z, full.defaultBlockState());
                 else {
@@ -385,57 +383,34 @@ public final class HubWorlds {
 
     // ---- The rings -----------------------------------------------------------------------------
 
-    /**
-     * Three rings on pivots, one in the other, round the tube. Seen along the tube each is a plain circle; the middle one leans
-     * back and the inner one is turned, by moving each course or column a little further along the tube, so that they stay round.
-     * Copper, as the tube's own rings (james). The middle one is dark: three of one color are one heap from the road.
-     */
-    private static void rings(Sculpt s, boolean before) {
-        ring(s, 9, 0, 0, Blocks.WAXED_COPPER_BLOCK, false);
-        ring(s, 7, 0, LEAN, Blocks.POLISHED_BLACKSTONE, before);
-        ring(s, 5.6, LEAN, 0, Blocks.WAXED_COPPER_BLOCK, false);
-        int y = (int) RING_Y;
-        for (int side : new int[] {-1, 1}) {
-            // What they turn on: the middle one at its sides, the inner one above and below.
-            for (int d = 7; d <= 9; d++) clear(s, new BlockPos(CX + side * d, y, CZ), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
-            for (int d = 6; d <= 9; d++) if (y + side * d > DECK) clear(s, new BlockPos(CX, y + side * d, CZ), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
-            // The feet of the outer one, on the deck.
-            for (int dx = 5; dx <= 7; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    int x = CX + side * dx;
-                    if (!s.v.isAir(x, DECK + 1, CZ + dz)) continue;
-                    s.set(x, DECK + 1, CZ + dz, dz == 0 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : stairs(Blocks.POLISHED_BLACKSTONE_STAIRS, dz < 0 ? Direction.SOUTH : Direction.NORTH, false));
-                    if (s.v.isAir(x, DECK, CZ + dz)) s.set(x, DECK, CZ + dz, Blocks.POLISHED_BLACKSTONE);
+    /** How far east and west of the tube the trestles of the rings stand, and how far their legs spread along it. */
+    public static final double TRESTLE_OUT = 9, TRESTLE_SPREAD = 3;
+
+    /** Under the rings, in the world. They are not blocks: {@code world/tube/client/WorkshopRings} draws them. */
+    public static Vec3 ringSpot() {
+        return new Vec3(Homestead.ORIGIN.getX() + CX + 0.5, 0, Homestead.ORIGIN.getZ() + CZ + 0.5);
+    }
+
+    /** Where the trestle legs stand on their plinths, in the world. */
+    public static double trestleFoot() {
+        return Homestead.ORIGIN.getY() + DECK + 1;
+    }
+
+    /** What the roof carries them on: a stone foot for each leg, and a black curb round the skylight. */
+    private static void mounts(Sculpt s) {
+        for (int sx : new int[] {-1, 1}) {
+            for (int sz : new int[] {-1, 1}) {
+                int x = CX + sx * (int) TRESTLE_OUT, z = CZ + sz * (int) TRESTLE_SPREAD;
+                s.box(x, DECK - 1, z, x, DECK, z, Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS));
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    int nx = x + dir.getStepX(), nz = z + dir.getStepZ();
+                    if (s.v.isAir(nx, DECK, nz)) s.set(nx, DECK, nz, stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, dir.getOpposite(), false));
                 }
             }
         }
-        clear(s, new BlockPos(CX, y + 10, CZ), Blocks.WAXED_COPPER_BLOCK.defaultBlockState());
-        clear(s, new BlockPos(CX, y + 11, CZ), Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
-    }
-
-    /** How far a slanted ring goes along the tube with each block. */
-    private static final double LEAN = 0.7;
-
-    /** @param turned along the tube for each block sideways, {@code leant} for each block up, {@code gap} a piece is missing */
-    private static void ring(Sculpt s, double r, double turned, double leant, Block of, boolean gap) {
-        int far = (int) Math.ceil(r);
-        for (int dx = -far; dx <= far; dx++) {
-            for (int dy = -far; dy <= far; dy++) {
-                int y = (int) RING_Y + dy;
-                if (Math.abs(Math.hypot(dx, dy) - r) > 0.55 || y <= DECK || gap && dx > 1 && dx < 5 && dy > 0) continue;
-                double mid = dx * turned + dy * leant, wide = turned + leant > 0 ? 0.85 : 0.5;
-                for (int dz = -far; dz <= far; dz++) if (Math.abs(dz - mid) <= wide) clear(s, new BlockPos(CX + dx, y, CZ + dz), of.defaultBlockState());
-            }
-        }
-    }
-
-    /** A block of the sphere, which has to leave the mail tube four blocks round its line. */
-    private static void clear(Sculpt s, BlockPos p, BlockState state) {
-        Vec3 a = Homestead.TUBES.getFirst().get(1), b = Homestead.TUBES.getFirst().get(2);
-        double line = a.y + (b.y - a.y) * (p.getZ() + 0.5 - a.z - 0.5) / (b.z - a.z);
-        double dx = Math.max(0, Math.max(p.getX() - RING_X, RING_X - p.getX() - 1)), dy = Math.max(0, Math.max(p.getY() - line, line - p.getY() - 1));
-        if (Math.hypot(dx, dy) < 4) throw new IllegalStateException("A ring of the workshop is in the mail's way at " + p.toShortString());
-        if (s.v.isAir(p.getX(), p.getY(), p.getZ())) s.set(p.getX(), p.getY(), p.getZ(), state);
+        columns(SKYLIGHT + 1.3, (x, z, d) -> {
+            if (d > SKYLIGHT && s.v.isAir(x, DECK + 1, z)) s.set(x, DECK + 1, z, slab(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, false));
+        });
     }
 
     // ---- What is in it -------------------------------------------------------------------------

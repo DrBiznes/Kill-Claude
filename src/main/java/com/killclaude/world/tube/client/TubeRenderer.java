@@ -43,6 +43,7 @@ final class TubeRenderer {
 
     private static @Nullable TubeNet drawn;
     private static @Nullable TubeMesh mesh;
+    private static @Nullable WorkshopRings rings;
 
     static void render(RenderLevelStageEvent event) {
         boolean solid = event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES;
@@ -52,6 +53,7 @@ final class TubeRenderer {
         if (net == null) return;
         if (net != drawn) {
             mesh = new TubeMesh(net);
+            rings = net.id().equals("hub") ? new WorkshopRings(mesh.pipes) : null;
             drawn = net;
         }
         Vec3 camera = event.getCamera().getPosition();
@@ -73,6 +75,7 @@ final class TubeRenderer {
         List<TubeRideEntity> rides = new ArrayList<>();
         for (Entity entity : level.entitiesForRendering()) if (entity instanceof TubeRideEntity ride) rides.add(ride);
         if (solid) TubeDoors.move(level, net, rides, time, partial);
+        if (solid && rings != null && rings.middle().distanceToSqr(camera) < far * far) draw(pose, out, rings.faces(time, net.wrong(), rides, partial), camera.reverse(), light(level, rings.middle().add(0, 8, 0)));
         for (int i = 0; i < net.stops().size(); i++) {
             TubeNet.Stop stop = net.stops().get(i);
             if (stop.feet().distanceToSqr(camera) > 80 * 80) continue;
