@@ -87,7 +87,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 - **The one thing we add** (`physics/PlayerPush`): base Sable gives a player no way to move a body by walking into it. A body slower than its pusher is brought up to their pace (4.5 blocks a second at most), straight away from the side they are at. Nothing steers, brakes or steadies it after that. Up to mass 1 at full pace, heavier slower by as much as it is heavier, over mass 3 not at all.
 - **The kick gets the kill,** and others see the pusher lean in (MOTION §1a).
 - **A shot sends it far:** on a flat floor about 11 blocks for a light shot and 15 for a heavy one, where it was 0.2 and 8.
-- **Not settled:** a plate that wants a crate to stay (Load Test) is hard when the crate glides over it.
+- **Plates catch crates** (james, 2026-12-31; `physics/PlateCatch`): one that comes onto a floor plate is stopped there, and walking into it does nothing for a second, so whoever pushed it on can stop behind it. Then it is loose again.
 
 **How far it is:** explosions, feet, the Hookshot, Tool Use, bosses, guns, spells and blades move loose bodies, all by one rule (`physics/Push`, ROOM_KIT §4g). Enemies' shots and thrown kegs don't yet. The first toys, a rolling barrel, a stone to tip and a swing, are in the playground.
 

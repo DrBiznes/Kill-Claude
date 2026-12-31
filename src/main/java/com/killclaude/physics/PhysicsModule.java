@@ -36,6 +36,7 @@ public final class PhysicsModule {
             GrabController.clear();
             PhysicsDamage.clear();
             PlayerPush.clear();
+            PlateCatch.clear();
         });
     }
 }

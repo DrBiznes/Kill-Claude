@@ -105,7 +105,7 @@ public final class PlayerPush {
             // A client sees a body a moment late, so one already in hand is kept over a longer gap.
             double far = PhysicsTuning.PUSH_REACH + (had.contains(body.id()) ? body.velocity().horizontalDistance() * PhysicsTuning.PUSH_LAG * 2 : 0);
             if (!body.box().intersects(box.inflate(far + 0.5, 0, far + 0.5))) continue;
-            if (KinematicMover.isPlatform(level, body.id()) || GrabController.isHeld(body.id())) continue;
+            if (KinematicMover.isPlatform(level, body.id()) || GrabController.isHeld(body.id()) || PlateCatch.caught(level, body.id())) continue;
             // Which side of it they stand at, in the body's own grid, where its sides are straight.
             AABB own = SableBridge.blocks(level, body.id());
             Vec3 at = SableBridge.toBody(level, body.id(), player.position());

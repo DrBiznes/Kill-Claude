@@ -403,6 +403,8 @@ public final class Site {
     /** What Claude tells somebody who is stuck here, by the branch's id: this site's own, or a building's ({@link #hints(String)}). */
     public final Map<String, Hints> hints = new LinkedHashMap<>();
     public final List<Sensor> sensors = new ArrayList<>();
+    /** Floor plates that stop a crate sliding onto them ({@link com.killclaude.physics.PlateCatch}); add with {@link #catchPlate}. */
+    public final List<AABB> catches = new ArrayList<>();
     public final Map<String, Body> bodies = new LinkedHashMap<>();
     /** Paths a body is sent on during the run, for the level checks. */
     public final Map<String, KinematicMover.Path> laterPaths = new HashMap<>();
@@ -520,6 +522,12 @@ public final class Site {
 
     /** The trigger of a fight that only code starts. */
     public static final AABB NEVER = box(-999, 0, -999, -998, 1, -998);
+
+    /** A plate three across with its middle here: it catches crates. */
+    public void catchPlate(int cx, int feet, int cz) {
+        // Half a block in from the copper's edge: a crate is on the plate when its middle is over it.
+        catches.add(box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1).deflate(0.5, 0, 0.5));
+    }
 
     public static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
         return new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);

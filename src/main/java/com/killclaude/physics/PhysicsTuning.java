@@ -80,6 +80,8 @@ public final class PhysicsTuning {
     public static final double PUSH_SQUARE = 0.35;
     /** The server sees a client's walk in bursts: what they have in hand stays theirs through this many game ticks without a step. */
     public static final int PUSH_KEPT_TICKS = 6;
+    /** For so long after a plate caught a crate, walking into it does not move it ({@link PlateCatch}). */
+    public static final int CATCH_TICKS = 20;
     /** Game ticks of pushing before the pose shows, and without before it goes. */
     public static final int PUSH_POSE_IN_TICKS = 2, PUSH_POSE_OUT_TICKS = 4;
 }
