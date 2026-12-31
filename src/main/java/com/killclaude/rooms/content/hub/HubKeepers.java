@@ -334,7 +334,7 @@ public final class HubKeepers {
         put(s, bay, WIDE + 1, 1, porch, Blocks.LANTERN);
     }
 
-    /** The way in: a small gate with a shingle roof and one lamp, three can walk through side by side. */
+    /** The way in: a small gate with one lamp, three can walk through side by side. */
     private static void gate(Sculpt s) {
         int x = CX + 11;
         // Nothing grows on the way to it.
@@ -347,12 +347,8 @@ public final class HubKeepers {
             s.box(x, F + 2, z, x, F + 3, z, Blocks.DARK_OAK_FENCE);
         }
         s.box(x, F + 4, CZ - 2, x, F + 4, CZ + 2, BEAM_Z);
-        for (int z = CZ - 2; z <= CZ + 2; z++) {
-            s.set(x - 1, F + 5, z, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
-            s.set(x + 1, F + 5, z, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST, false));
-            s.set(x, F + 5, z, Blocks.SPRUCE_PLANKS);
-            s.set(x, F + 6, z, slab(Blocks.SPRUCE_SLAB, false));
-        }
+        // One course of shingles on the beam: from the road you look over it into the court.
+        for (int z = CZ - 3; z <= CZ + 3; z++) s.set(x, F + 5, z, slab(Blocks.DARK_OAK_SLAB, false));
         s.set(x, F + 3, CZ, Lodge.HANGING);
     }
 

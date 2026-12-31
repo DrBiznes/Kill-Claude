@@ -87,7 +87,7 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 | `table_1` to `table_7` | **Gone.** The climb to the gate is the land's again | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
-| `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did. **Built:** §4d | E |
+| `spare_yard` | **The Keepers' corner:** a house for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did. **Built:** §4d | E |
 | `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
 | `workshop` | Unchanged. In text it is **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
@@ -288,7 +288,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 | **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
 | **Museum** | Claude has seen a picture of one: cream stone in slate bands, two towers, a glass ridge, about twice as long as the first one. In the middle is a giant chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them, 50 cases in two wings, all inside, the east wing first. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. **Upstairs, every boss you have beaten,** back to its happy self: 63 places round the hall and over the wings, and while fewer than half are taken they keep a place free between them. Nothing hints at the others. **Click the curator** for the bestiary as a screen | The chicken has a leg too many, one column is upside down |
 | **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island. Behind it a path goes down past a bench to the captain's landing: a berth kept for a ship that has not come (nothing to do there yet) | **The log.** Click the keeper for his screen: the last 40 runs, the one you picked, and the sums (sneak and click to chat). In his hall: Wins, Time out there, Beaten and Fastest win on plinths, a book on the shelves for every run, a lamp for each of up to 9 wins | One stripe is thicker |
-| **Keepers' corner** | A court with a long table down its middle, a hearth at its head and one roof round three sides, with six bays under it (§4d) | **Every Keeper you have freed,** by beating their world, in a bay with a piece of that world and the Guardian that held them. A bay whose Keeper is away holds boxes under a sheet | One seat is a block too high |
+| **Keepers' corner** | A hamlet: a small house for every Keeper round a cherry tree and a long table (§4d) | **Every Keeper you have freed,** by beating their world, in a bay with a piece of that world and the Guardian that held them. A bay whose Keeper is away holds boxes under a sheet | One seat is a block too high |
 
 **Rules** (Claude's call)
 
@@ -316,9 +316,9 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 
 ## 4d. The Keepers' corner
 
-**Claude's call,** from james's "needs a big update to reflect all the work we have done on the actual keepers and layers" (2026-12-28). Built. A robot has photographed it empty, with one Keeper and with all six, and stood with three of them while they talked. No person has been in it.
+**Claude's call,** from james's "needs a big update to reflect all the work we have done on the actual keepers and layers" (2026-12-28). Built. A robot has photographed it empty, with one Keeper and with all of them, and stood with three of them while they talked. No person has been in it.
 
-**The place.** A court, 17 by 13, open to the east. A long table runs down the middle with a seat for every bay and two cakes. At its head is the hearth with the kettle, the chimney that shows where the corner is from the road, and the boxes of whoever comes next. One roof of copper runs round the other three sides. Under it, on the north and the south side, are **six bays, each four wide.** The plan said about five: six of five do not fit a plot of radius 10 beside a table.
+**The place.** A ring of tiny houses, open to the main road in the east by a small gate. In the middle a cherry tree and a long table with two cakes; the hearth with the kettle at the side. **Five houses** share one frame, plaster, dark oak and a steep roof, and each has the trim and roof tint of its Keeper's world. The open front of a house is its **bay, four wide.** From outside a house looks the same whether its Keeper is home or not. **Three more sites** wait: a first timber frame, a stack of planks, a garden bed.
 
 | Bay | Its piece of home | Its Keeper wears | Beside them |
 |---|---|---|---|
@@ -347,11 +347,11 @@ Whoever is freed first sits nearest the way in. The order is the game's, and a b
 | That you have beaten their world more than once | `Worlds` | `killclaude.keeper.any.again` |
 | Who else lives here | Which Keepers are home | `killclaude.keeper.talk.<world>.<other>.1`, and the other answers with `.2` in a bubble of their own |
 
-**A new world's Keeper** needs: a bay in `HubKeepers.BAYS`, and there is no room for a seventh, so the court grows first or the hearth moves; its piece in `KeeperBays.SCENES`; its lines `killclaude.keeper.<world>.<n>` and `.lost`, a line for each of its branches, and a `talk` with a neighbour or two, each 60 characters at most; and a brief for `keeper_<world>` to the Blockbench queue. A game test asks for the texts. Until then its Keeper stands by the hearth, plain, and says the `any` lines.
+**A new world's Keeper** needs: a house on one of the three free sites and its `Bay` in `HubKeepers.BAYS` (a bay may face any of the four ways); its piece in `KeeperBays.SCENES`; its lines `killclaude.keeper.<world>.<n>` and `.lost`, a line for each of its branches, and a `talk` with a neighbour or two, each 60 characters at most; and a brief for `keeper_<world>` to the Blockbench queue. A game test asks for the texts. Until then its Keeper stands by the hearth, plain, and says the `any` lines.
 
 **In code:** `rooms/content/hub/HubKeepers` (the place and where the bays are), `world/hub/keepsakes/client/KeepersCorner` (who is home, what they say) and `KeeperBays` (the pieces of home), `hub_keepers.json`.
 
-**Trying it:** playground, board HUB BUILDINGS: *Half full* frees the first Keeper, *Fill them* all six, with half their branches finished and a Guardian that won twice. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepers`, about two minutes.
+**Trying it:** playground, board HUB BUILDINGS: *Half full* frees the first Keeper, *Fill them* all, with half their branches finished and a Guardian that won twice. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepers`, about two minutes.
 
 **Not done:** the Keepers stand. They could sit at the table once the plain Keeper's `sit` is tried on a stair. Nobody has heard whether three bubbles in a row from two Keepers is too much talk.
 
