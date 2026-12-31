@@ -25,6 +25,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - The Site Map item is gone.
 - **Lost Subagents** turn up more often, show their kind, and can be borrowed for the run.
 - **Everybody has one:** your first run hands you a Fork.
+- **Quests for Subagents:** each of the nine kinds has a quest of its own, and the rancher's book has a wanted board. Doing a quest again brings another skin.
 - **Outfits:** hunt scraps and crests, sew five world outfits at the tailor's bench. No super rare kinds.
 - **The ranch:** a training dummy, and ability pages in the rancher's book.
 
