@@ -44,7 +44,7 @@ final class UnlockScript {
         press(buttons, "unlocks/hall", 1200);
         then(1, player -> check(() -> HubLayout.of(player.level()) == HubLayout.LAND && player.position().distanceTo(HubLayout.LAND.world(HubStorage.ARRIVE)) < 1, "not in the hall but at " + player.position()));
         // The weapons' end wall, from the middle of its aisle, and one thing on it from close by.
-        for (double far : new double[] {5.5, 1.8}) {
+        for (double far : new double[] {4.5, 1.8}) {
             then(40, player -> {
                 HubStorage.Face wall = HubStorage.Aisle.WEAPONS.end();
                 Vec3 stand = HubLayout.LAND.world(wall.middle()).add(wall.faces().getStepX() * far, 0, wall.faces().getStepZ() * far);
