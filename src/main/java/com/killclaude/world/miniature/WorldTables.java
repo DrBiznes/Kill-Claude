@@ -41,8 +41,8 @@ public final class WorldTables {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorldTableBlock.Table>> ENTITY = ENTITIES.register("world_table",
             () -> BlockEntityType.Builder.of(WorldTableBlock.Table::new, BLOCK.get()).build(null));
 
-    /** From the way in, the farthest table is fifteen blocks away. */
-    private static final double SEEN_FROM = 16;
+    /** From just inside the way in, the farthest table of the ground floor is nineteen blocks away. */
+    private static final double SEEN_FROM = 20;
     /** Between one step and the next, for somebody who has earned both. In ticks. */
     private static final int REST = 50;
     private static final int EVERY = 10;
@@ -100,7 +100,17 @@ public final class WorldTables {
 
     private static boolean inView(ServerPlayer player, BlockPos table) {
         Vec3 way = Vec3.atBottomCenterOf(table).add(0, 1.5, 0).subtract(player.getEyePosition());
-        return way.length() < SEEN_FROM && way.normalize().dot(player.getLookAngle()) > 0.6;
+        return way.length() < SEEN_FROM && way.normalize().dot(player.getLookAngle()) > 0.6 && clear(player, player.getEyePosition(), way);
+    }
+
+    /** No wall or floor in between: a table on the floor below is not looked at through the one above it. A rail or a stair hides nothing. */
+    private static boolean clear(ServerPlayer player, Vec3 eye, Vec3 way) {
+        double far = way.length();
+        for (double at = 0.5; at < far; at += 0.25) {
+            BlockPos p = BlockPos.containing(eye.add(way.scale(at / far)));
+            if (player.level().getBlockState(p).isSolidRender(player.level(), p)) return false;
+        }
+        return true;
     }
 
     /** From the playground: to the workshop's way in. */
