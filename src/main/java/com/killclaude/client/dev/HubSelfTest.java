@@ -552,11 +552,21 @@ public final class HubSelfTest {
             mc.player.setXRot(5);
         });
         step("seen", HubSelfTest::inWorld, 10, () -> shot("range_counter"));
-        step("ask him", HubSelfTest::inWorld, 10, () -> {
+        step("look at him", HubSelfTest::inWorld, 10, () -> {
+            // Where the walk ends is not to the hair, and the mouse button needs him under the crosshair.
+            for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().startsWith(TrainingGround.KEEPER)) {
+                Vec3 d = claude.position().add(0, 1.2, 0).subtract(mc.player.getEyePosition());
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+                mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+            }
+        });
+        step("ask him", HubSelfTest::inWorld, 5, () -> {
             ClaudeEntity keeper = null;
             for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().startsWith(TrainingGround.KEEPER)) keeper = claude;
             check(keeper != null, "nobody keeps the range");
-            if (keeper != null) mc.gameMode.interact(mc.player, keeper, InteractionHand.MAIN_HAND);
+            check(mc.crosshairPickEntity == keeper, "the crosshair is not on the range's Claude but on " + mc.crosshairPickEntity);
+            // The mouse button itself: the hand holds a weapon here, and weapons take clicks for themselves.
+            click();
         });
         step("his screen", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 15, () -> shot("range_screen_weapons"));
         String weapon = WeaponLoot.all().getFirst().id(), passive = com.killclaude.items.Passive.values()[0].id;

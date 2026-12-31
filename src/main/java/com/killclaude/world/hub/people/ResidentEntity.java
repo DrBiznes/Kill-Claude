@@ -90,16 +90,19 @@ public class ResidentEntity extends TalkingClaude {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        // Not while the last line is still being written.
-        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && who != null && tickCount > quietAt - 50) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && who != null) {
+            java.util.function.Predicate<ServerPlayer> desk = People.DESKS.get(who.id());
+            // No new line while the last one is still being written. A desk that opens without a word doesn't wait for that:
+            // they greet whoever comes up, and the click that follows would do nothing.
+            boolean writing = tickCount <= quietAt - 50;
+            if (writing && (desk == null || People.TALK_FIRST.contains(who.id()))) return InteractionResult.sidedSuccess(level().isClientSide);
             Campfire.interrupt(this);
             Quiet.hushRound(this);
             face(player.getEyePosition(), 80);
-            java.util.function.Predicate<ServerPlayer> desk = People.DESKS.get(who.id());
             if (desk != null && People.TALK_FIRST.contains(who.id()) && talksFirst(server)) return InteractionResult.sidedSuccess(level().isClientSide);
             if (desk != null && desk.test(server)) {
                 hush();
-            } else if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) {
+            } else if (!writing && (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this))) {
                 if (!introduce(server)) chat(server);
             }
         }

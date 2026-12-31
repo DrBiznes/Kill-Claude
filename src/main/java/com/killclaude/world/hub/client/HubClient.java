@@ -22,9 +22,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Draws the hub's people: vanilla's player model with skins of our own (art/scripts/claude_skins.py). */
@@ -33,6 +37,7 @@ public final class HubClient {
 
     public static void init(IEventBus modBus) {
         RangeScreen.wire();
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, HubClient::onClick);
         KitStall.onOpen = (mine, teacher) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof KitScreen open) open.mine(mine);
@@ -53,6 +58,19 @@ public final class HubClient {
                 }
             });
         });
+    }
+
+    /** Our weapons take the right click for themselves, and in the hub one is often in the hand. A Claude is talked to all the same. */
+    private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft game = Minecraft.getInstance();
+        if (!event.isUseItem() || event.isCanceled() || game.player == null || !(game.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof ClaudeEntity claude)) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        // The weapons read the button itself, so for them this press is over.
+        event.getKeyMapping().setDown(false);
+        game.player.swing(InteractionHand.MAIN_HAND);
+        game.gameMode.interact(game.player, claude, InteractionHand.MAIN_HAND);
     }
 
     private static final Map<String, ResourceLocation> SKINS = new HashMap<>();
