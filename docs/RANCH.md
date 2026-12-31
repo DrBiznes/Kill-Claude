@@ -359,7 +359,7 @@ The code is `ranch/play`, the painters are `RanchTrampoline`, `RanchStage`, `Ran
 | **Trampoline yard** | Hold jump and each bounce goes higher: about five blocks, about ten on the big mat of level 3. A ladder leads to springboards at 5 and 10 |
 | **Sparring stage** | Hitting another player in the ring shoves them and hurts nobody. From level 2 a click on the bell starts a bout; at level 3 the straw crowd cheers |
 | **Swimming pool** | From level 2 a slide: stand on its top, sneak to get off. At level 3 diving boards at 6 and 11. The higher the dive, the bigger the splash. The ways up are scaffolding |
-| **Little railway** | Click a car to sit in it, sneak to get off. It stops at its halt and whistles for whoever is on the line. It collides with nobody |
+| **Little railway** | Click a car to sit in it, sneak to get off. The engine is the pets': its cab roof is too low for a person. It stops at its halt and whistles for whoever is on the line. It collides with nobody |
 
 - **Where the train is** follows from the level and the game's time alone (`RailLine`), so every player and pet sees it in the same place and nothing is sent. The cars are simple entities, not Sable bodies.
 - **Bouncing** happens in the player's own game, as every jump does (`client/Bouncing`). The server tells the others.
