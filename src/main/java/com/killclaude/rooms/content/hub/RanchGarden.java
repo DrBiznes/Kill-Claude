@@ -58,7 +58,7 @@ public final class RanchGarden {
         return switch (what) {
             case WHEAT -> new AABB(FIELD_X0, G, FIELD_Z0, FIELD_X1 + 1, F + 1, BOARDS);
             case CARROT -> new AABB(FIELD_X0, G, BOARDS + 1, FIELD_X1 + 1, F + 1, FIELD_Z1 + 1);
-            case APPLE -> new AABB(CX - 18, G - 2, CZ + 26, CX + 1, F + 9, CZ + 38);
+            case APPLE -> new AABB(CX - 18, G - 2, CZ + 26, CX + 2, F + 9, CZ + 38);
             case FISH -> new AABB(CX + 8, G, CZ + 32, CX + 13, F + 1, CZ + 36);
             case DYE_FLOWER -> AABB.of(RanchSites.FLOWER_BED.box());
         };
