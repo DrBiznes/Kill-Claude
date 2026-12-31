@@ -14,6 +14,16 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-31, on Pull Request
+
+**Liked. Keep it:** "the basic concept is okay pulling the boss down", and it should not be "too similar to the other hookshot boss".
+
+| james said | What was done | Now |
+|---|---|---|
+| "the platforms should go back in earlier you have too much time to mess up and jump between them right now" | The bridge stays 4 s (was 7), the step drawers 6 (11), the tray 3½ (6) | **Waiting** |
+| The boss "needs its own model and a bit of a rework like the sliding and resseting platforms should be a part of it somehow" | Its own model. Four drawers in the walls, and its handle can only be pulled from up on one (BOSSES §24) | **Waiting** |
+| "the bullet hell attacks are too high up to actually hit you" | The shots start at the height of whoever it aims at, floor or drawer | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

@@ -83,7 +83,7 @@ last as long as it deserves?
 | **The Playhouse**, "speaking up" | **The Prompter** ([its page](layers/onboarding/PLAYHOUSE.md)), a prompter's box | Ropes that let scenery down | Its own shout comes back from scenery in front of it | It picks places without scenery, then the shout blows the flat away and takes two |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Garbage Collection** (The Sandbox), "letting go" | **The Sweeper**, a street sweeper that can't leave anything lying about | Hookshot, things that fall | It runs under whatever is about to fall; a weight on its lid opens it | One weight, then two soon after each other, then three |
-| **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | You pull the bottom drawer out from under it | The handle is in front, then behind, then there are two |
+| **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | From up on a wall drawer you pull it off the pile | The handle is in front, then behind, then there are two |
 | **The Hourglass** (The Sandbox) | **The Egg Timer** (§26) | Sand that runs out | It gets stuck in the neck when it stands on the ring as the sand goes | It hops, then the glass runs by itself |
 | **The Toy Boat** (The Sandbox) | **The Skipper** (§28) | A deck that tips | It slides into the mast | An anchor to knock loose, then waves |
 | **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
@@ -972,61 +972,41 @@ Hitbox as the Hall Monitor's. The top of the lid is where weights land, so it is
 
 It put everything of Claude's into drawers, the drawers on one pile, and itself on top. It can't come down any more without something falling over.
 
-**The room:** round, radius 19, with the pile in the middle: three drawers, each 2 high and 6 across. Four normal anchors hang round it, for getting to the other side quickly.
+**The room:** round, radius 19, with the pile in the middle: three drawers, each 2 high and 6 across. **Four drawers in the walls,** each with an orange handle. A pulled one slides out 10 blocks,
+5 up, stays 5 seconds and goes home. Over where each ends hangs an anchor: hook it, let go, and you land on the drawer. (james, 2026-12-31: "the sliding and resseting platforms should be a part of it".)
 
-**Shut:** it sits on the pile, out of reach, and turns slowly to face someone.
+**Shut:** it sits on the pile, out of reach, and turns to face someone. Its own handle only shows while somebody is up at a drawer's height, so from the floor there is nothing to pull.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Hammer** | 0.9 s | Throws back whoever hugs the pile, and a blue ring runs out over the floor | Jump it |
-| **Pucks** | 0.9 s, orange rings on the floor | Bags come down where people stand | Keep moving |
-| **Gust** (from round 2) | 1.1 s, blue line on the floor | A low beam turns through 115 degrees for 3 seconds | Jump it, or go round with it |
+| **Hammer** | 0.9 s, only at somebody on the floor | Throws back whoever hugs the pile, and a blue ring runs out over the floor | Jump it |
+| **Pucks** | 0.9 s, orange rings | Bags come down where people stand, on a drawer too | Keep moving |
+| **Gust** | 1.1 s, blue line | A low beam turns through 115 degrees for 3 seconds, at its target's height | Jump it, or go round with it |
+| **Slam** (from round 2) | 1.4 s, orange ring and knocking on your drawer | Sends your drawer home. At most every 12 seconds | Pull its handle first, or get off |
 
-**Opening it:** the bottom drawer has an orange handle. Hook it, hold on for half a second, the drawer goes and it falls off beside the pile. It lies there for 7½ seconds, on the floor, for any weapon.
+**The bullet hell** (§1b: rings, gates, flower) starts just outside the pile, at the height its target stands: the floor, or a drawer. (Before 2026-12-31 it flew over the top of the pile and could hit nobody.)
 
-| Round | Drawers | Handle |
+**Opening it:** pull a wall drawer, get up on it, hook the handle on the boss and hold on for half a second. It comes off the pile, which loses a drawer, and lies beside it for 7½ seconds, on the
+floor, for any weapon. All wall drawers go home when it climbs back.
+
+| Round | Pile | Handle |
 |---|---|---|
 | 1 | 3 | In front, under its nose |
-| 2 | 2 | Behind it. It turns more slowly than you swing |
-| 3 | 1 | One on each side. The second within 7 seconds of the first |
+| 2 | 2 | On its back. It turns more slowly than you get about |
+| 3 | 1 | One on each side, and it sits square to the room. The second within 10 seconds of the first; with one pulled it stays put |
 
 **Free:** it is on the floor and nothing fell over.
 
-Numbers (first guess): 140 health a round, bags 4, Gust 4, ring and Hammer 3.
+Numbers (first guess): 140 health a round, bags 4, Gust 4, ring and Hammer 3. No person has fought it in this shape.
 
-## 25. Model brief: the Stacker
+## 25. The Stacker's model
 
-GeckoLib Animated Model, object id `stacker`. Everything technical, and the renovation's look, as in §4 and §6. Until then it wears the High Striker's model.
+**Built** 2026-12-31: `art/scripts/stacker.py` writes it. A small, wide tin clerk with long arms: a chest of three drawers for a body, a head like a card index with a face and a pencil behind one ear,
+a brass stub out of each side for the handle to hang on. Bolted on: a stamp for the left hand (`box_1`, gone after round 1), a cold lamp on a stalk (`box_2`, after round 2), a gray filing frame
+round the drawers (`box_3`, at the end). The animations are the usual ones with `telegraph_` and `attack_` for `hammer`, `pucks`, `gust` and `shut`.
 
-**Look.**
-- *The helper:* a small, wide tin clerk with long arms: a chest of three little drawers for a body, each with a round knob, a head like a card index with two dot eyes and a smile on the label, a pencil behind one ear.
-  Terracotta, birch and brass.
-- *The renovation:* a gray filing frame round the chest that keeps the drawers shut, a cold lamp on a stalk over the head, a stamp in place of the left hand.
-
-Hitbox as the High Striker's. It is seen from below most of the time, so the face and the lamp lean forward, and the underside is finished.
-
-| Bone | Parent | Contents |
-|---|---|---|
-| `root` | — | empty; hurt and spawn |
-| `body` | `root` | the chest |
-| `drawer_1`, `drawer_2`, `drawer_3` | `body` | its drawers, slide forward 6 px |
-| `head`, `pencil` | `body` | the card index, the pencil |
-| `arm_left`, `arm_right` | `body` | long arms, hands reach the floor when it sits |
-| `box_1` | `arm_left` | the stamp. Gone after round 1 |
-| `box_2` | `head` | the lamp and its stalk. Gone after round 2 |
-| `box_3` | `body` | the frame. Gone at the end |
-
-| Animation | Length | Loop | What it does |
-|---|---|---|---|
-| `idle`, `move` | 3.0 s | loop | Sits, legs dangling, sorts cards; `move` is the same, looking round |
-| `spawn` | 2.0 s | once | Climbs up over the back edge and sits down |
-| `telegraph_hammer`, `attack_hammer` | 0.9 s hold, 0.5 s | once | Stamp raised high, then down on the pile |
-| `telegraph_pucks`, `attack_pucks` | 0.9 s hold, 0.5 s | once | Pulls a drawer open and grabs; throws a handful up |
-| `telegraph_gust`, `attack_gust` | 1.1 s hold, 3.2 s | once | Draws in and all drawers shut; blows, all drawers open |
-| `stunned` | 2.0 s | loop | On its back on the floor, legs up, cards coming down |
-| `break`, `hurt`, `freed`, `happy`, `death` | as the High Striker | | `freed`: feels the floor with both hands, checks behind it, lies down flat |
-
-**And the handle,** object id `hook_handle`: a D-shaped grip on a round plate, 16 px, in the orange of the hook points (`#FFB52E`, glowing) on dark steel. Bones `plate`, `grip`; `grip` tips out 25° while it is held, by code. It now is a few boxes drawn by `HandleRenderer`.
+**Still open: the handle's own model,** object id `hook_handle`: a D-shaped grip on a round plate, 16 px, in the orange of the hook points (`#FFB52E`, glowing) on dark steel. Bones `plate`, `grip`;
+`grip` tips out 25° while it is held, by code. It now is a few boxes drawn by `HandleRenderer`.
 
 ## 26. The Egg Timer
 

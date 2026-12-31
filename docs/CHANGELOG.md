@@ -18,6 +18,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.5
+- **(fix)** Pull Request: its drawers and tray slide back sooner.
+- **The Stacker:** its own look, pulled down from up on new drawers in its walls.
+- **(fix)** The Stacker's shots now come at your height.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

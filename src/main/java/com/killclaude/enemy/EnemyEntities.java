@@ -257,12 +257,12 @@ public final class EnemyEntities {
     /** The Sandbox's last. */
     public static final Enemy<CastleKingEntity> CASTLE_KING = Enemy.boss("castle_king", CastleKingEntity::new, CastleKingEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
-    /** The bosses of The Sandbox's two hidden Hookshot branches, on borrowed models until they have their own. */
+    /** The bosses of The Sandbox's two hidden Hookshot branches. The Sweeper is on a borrowed model until it has its own. */
     public static final Enemy<SweeperEntity> SWEEPER = Enemy.boss("sweeper", SweeperEntity::new, SweeperEntity.HP_PER_ROUND)
             .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();
 
     public static final Enemy<StackerEntity> STACKER = Enemy.boss("stacker", StackerEntity::new, StackerEntity.HP_PER_ROUND)
-            .size(3.0f, 4.0f, 1.8f).shadow(1.4f).standIn("high_striker").add();
+            .size(3.0f, 4.0f, 1.8f).shadow(1.4f).add();
 
     /** Cold Storage's last one (docs/BOSSES.md §40 and §41). */
     public static final Enemy<ThermostatEntity> THERMOSTAT = Enemy.boss("thermostat", ThermostatEntity::new, ThermostatEntity.HP_PER_ROUND)

@@ -34,13 +34,16 @@ import net.minecraft.world.phys.Vec3;
 public final class PullRequest {
     private PullRequest() {}
 
-    private static final double DRAWER_SPEED = 8.5, DRAWER_STAY = 7;
-    /** Long enough to stand on the first, look round and pull the second. */
-    private static final double STEPS_STAY = 11;
+    private static final double DRAWER_SPEED = 8.5, DRAWER_STAY = 4;
+    /** Long enough to jump to the first and pull the second, with nothing to spare for looking round. */
+    private static final double STEPS_STAY = 6;
     private static final Vec3 TRAY_TRAVEL = new Vec3(0, 0, -20);
-    private static final double TRAY_SPEED = 9, TRAY_STAY = 6;
+    private static final double TRAY_SPEED = 9, TRAY_STAY = 3.5;
     private static final int CZ = 258, FEET = 9;
     private static final double RADIUS = 19;
+    /** The four drawers in the walls of the Stacker's room: how fast, how long out, and how far. */
+    private static final double WALL_SPEED = 8, WALL_STAY = 5, WALL_TRAVEL = 9.9;
+    private static final String[] WALL = {"boss_nw", "boss_sw", "boss_ne", "boss_se"};
     /** The stack's drawers, from the floor up. */
     private static final Block[] STACK = {Blocks.ORANGE_TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.TERRACOTTA};
 
@@ -226,8 +229,12 @@ public final class PullRequest {
             s.fill(ring, (x, y, z, seed, depth) -> (y == low + StackerEntity.STEP - 1 ? Blocks.STRIPPED_ACACIA_WOOD : look).defaultBlockState());
             site.stage("without_" + i, o -> o.fill(ring, (x, y, z, seed, depth) -> Sculpt.AIR));
         }
-        // To get round it faster than it turns.
-        for (int[] a : new int[][] {{8, CZ - 8}, {8, CZ + 8}, {-8, CZ + 8}, {-8, CZ - 8}}) Halls.anchor(s, a[0], FEET + 10, a[1]);
+        // Four drawers out of the walls, and over the tip of each an anchor to get up onto it by: any further out and the drawer hides it.
+        for (int i = 0; i < WALL.length; i++) {
+            int way = i < 2 ? -1 : 1, z = CZ + (i % 2 == 0 ? -8 : 8);
+            wall(site, s, WALL[i], way, z - 2, z + 2);
+            Halls.anchor(s, 8 * way, FEET + 10, z);
+        }
         site.arrival("boss", 0.5, FEET, 241.5, 0);
         site.fights.add(new Site.Fight("exam", box(-17, FEET, 244, 17, FEET + 8, 275), List.of("exam_in"), List.of("exam_out"),
                 List.of(ground(-13, FEET, 258), ground(13, FEET, 258), ground(0, FEET, 271), ground(-9, FEET, 268), ground(9, FEET, 268)), 0, BossEntity.ROUNDS, false, null,
@@ -235,6 +242,31 @@ public final class PullRequest {
         site.bosses.put("exam", new Site.Boss(EnemyEntities.STACKER.id(), new Vec3(0.5, FEET + 9, CZ + 0.5), PullRequest::enter,
                 (live, round) -> live.run.say(Component.translatable("killclaude.boss.stacker.round" + round)), player -> {}));
         HookBranch.words(site, "exam", 0.5, FEET + 3.4, 242.5);
+    }
+
+    /** A drawer out of the east or west wall, high enough that only the anchor over it gets you on. {@code way} is -1 for west. */
+    private static void wall(Site site, Sculpt s, String id, int way, int z0, int z1) {
+        int front = 17 * way, back = front + 10 * way, y = FEET + 4;
+        int lo = Math.min(front, back), hi = Math.max(front, back);
+        // Its chest, behind the wall, and the slot it comes out of.
+        s.box(Math.min(front + way, back + 2 * way), y - 2, z0 - 2, Math.max(front + way, back + 2 * way), y + 4, z1 + 2, s.look.dark);
+        s.box(lo, y, z0 - 1, hi, y + 2, z1 + 1, Sculpt.AIR);
+        // No post stands in its way.
+        s.box(Math.min(14 * way, 16 * way), y - 1, z0 - 1, Math.max(14 * way, 16 * way), y + 3, z1 + 1, Sculpt.AIR);
+        // A white sill under the slot, so it shows from the floor.
+        for (int z = z0 - 1; z <= z1 + 1; z++) s.set(16 * way, y - 1, z, s.look.rim);
+        board(s, lo, y, z0, hi, z1);
+        Vec3 travel = new Vec3(-WALL_TRAVEL * way, 0, 0);
+        Direction faces = way < 0 ? Direction.EAST : Direction.WEST;
+        Drawers.add(site, id, new BlockPos(lo, y, z0), new BlockPos(hi, y, z1), null, faces, travel, WALL_SPEED, WALL_STAY);
+        int rest = new Drawers.Errand(travel, WALL_SPEED, WALL_STAY).length() + 5;
+        // Kept, so that the Stacker can send it home early.
+        site.handles.add(new Site.Handle(id, new Vec3(front + 0.5 - 0.95 * way, y + 0.5, (z0 + z1 + 1) / 2.0), faces, id, rest,
+                (live, player) -> live.memory().put(id, Drawers.pull(live, id, travel, WALL_SPEED, WALL_STAY))));
+    }
+
+    private static void recall(LiveSite live, String id) {
+        if (live.memory().get(id) instanceof Drawers.Errand errand) errand.recall();
     }
 
     private static void enter(LiveSite live, BossEntity boss) {
@@ -257,6 +289,17 @@ public final class PullRequest {
                     else live.stage("without_" + i);
                 }
                 live.sound(new BlockPos(0, FEET + 2, CZ), SoundEvents.BARREL_CLOSE, 2f, 0.5f);
+            }
+
+            @Override
+            public void shut(Vec3 at) {
+                Vec3 local = at.subtract(centre());
+                recall(live, WALL[(local.x < 0 ? 0 : 2) + (local.z < 0 ? 0 : 1)]);
+            }
+
+            @Override
+            public void shutAll() {
+                for (String id : WALL) recall(live, id);
             }
         });
     }
