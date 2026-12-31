@@ -241,9 +241,10 @@ final class RanchScript {
         then(5, p -> {
             p.setGameMode(GameType.ADVENTURE);
             Vec3 bench = Vec3.atBottomCenterOf(HubLayout.LAND.world(HubRanch.BENCH));
-            p.teleportTo(p.serverLevel(), bench.x, bench.y, bench.z - 1.9, Set.of(), 0, 30);
+            p.teleportTo(p.serverLevel(), bench.x, bench.y, bench.z + 1.9, Set.of(), 180, 30);
         });
         click(p -> Vec3.atCenterOf(HubLayout.LAND.world(HubRanch.BENCH)));
+        then(20, p -> check("a click on the bench opens the book", net.minecraft.client.Minecraft.getInstance().screen instanceof com.killclaude.subagent.client.RanchBookScreen, String.valueOf(net.minecraft.client.Minecraft.getInstance().screen)));
         then(60, p -> {});
         for (GearSet set : GearSet.values()) {
             then(20, p -> {
