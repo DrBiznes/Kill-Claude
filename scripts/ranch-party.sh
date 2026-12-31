@@ -3,6 +3,8 @@
 cd "$(dirname "$0")/.."
 export KC_PARTY=ranch
 mkdir -p run
+# A playground world from an earlier run can stop at the backup prompt, with nobody to answer.
+rm -rf build/selftest/playground-host/saves/kc_playground
 timeout 900 scripts/cloud-client.sh runPlaygroundHost > run/party-host.log 2>&1 &
 sleep 5
 timeout 900 scripts/cloud-client.sh runPlaygroundGuest > run/party-guest.log 2>&1
