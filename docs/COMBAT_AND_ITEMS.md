@@ -749,6 +749,7 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 - **The game says "drinks"**, the code and this doc say charges: they are the same thing.
 - **Three passives make it better** (§3): *Backport* heals the friends near you as well, *Hot Reload* turns a heal into an attack, *Rollback* spends it on a hit that would have killed you.
 - **For the director:** `Hotfix.charges(player)` of `Hotfix.capacity(player)`. "No healing left" means 0. A delivery of healing is Patches, and someone with an empty Hotfix counts as in need.
+- **One more charge** for a run comes from a Fish Stew ([RANCH.md](RANCH.md) §3).
 - **Saved** on the item itself, version and charges, so a run has nothing extra to remember. A run from an older build turns its Hotfixes into one and its Patches into charges.
 - All healing goes through `CombatApi.heal`. Code `items/Hotfix`, numbers in `ItemTuning`.
 
