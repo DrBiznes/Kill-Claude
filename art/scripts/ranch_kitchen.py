@@ -195,10 +195,111 @@ def dishes_moves():
      # Bites at 0.1, 0.35 and 0.6. Hide the food after it, or it is back.
      'eaten':(.8,'hold',{**{k:{'scale':[(0,OFF),(.8,OFF)]} for k in gone},'food':{'scale':[(0,ON),(.1,(1.05,1.05,1.05),S),(.15,(.78,.78,.78),Q),(.3,(.78,.78,.78)),(.35,(.84,.84,.84)),(.4,(.5,.5,.5),Q),(.55,(.5,.5,.5)),(.6,(.56,.56,.56)),(.65,(.2,.2,.2),Q),(.7,OFF),(.8,OFF)],'rotation':[(0,Z),(.1,(0,0,3)),(.15,(0,0,-8),Q),(.3,Z,S),(.4,(0,0,8),Q),(.55,Z,S),(.65,(0,0,-8),Q),(.8,Z)]},'dish':{'position':[(0,Z),(.15,(0,-.0,0)),(.8,Z)],'rotation':[(0,Z),(.15,(1.5,0,0),Q),(.25,Z,S),(.4,(-1.5,0,0),Q),(.5,Z,S),(.65,(1.5,0,0),Q),(.8,Z,S)]}})}
 
+# ---- R3-4, the rod stand: whoever fishes stands behind it, the rod leans out over the water in front ------------------------------
+
+WORM=ramp('8C4A44 B0665C D28A7C E8AC9C F8D0C2')
+def dock_rod(_=None):
+    T_,I,L=timber(SPRUCE),iron(CAST),26     # L: degrees it leans
+    def pebbles(im):
+        W,H=im.size
+        for x in range(W):
+            for y in range(H): im.putpixel((x,y),tone(STONE,1+hash_(x//2,y//2,3)%3+(x%2==0 and y%2==0)))
+    def speck(im):
+        W,H=im.size
+        for x in range(W):
+            for y in range(H): im.putpixel((x,y),BIRCH[1] if hash_(x,y,7)%5==0 else BIRCH[2])
+    G=lambda sz:dict.fromkeys(FACES,pebbles); cork=lambda sz:dict.fromkeys(FACES,speck); V=smooth(CLOTHRED,False); M=smooth(WORM,False)
+    by,bz=5,1; at=lambda y:(0,by+y,bz)
+    return [Bone('root',None,Z),
+     Bone('stand','root',Z,[*octo('y',(0,.2,0),10,1,T_),*hoop('y',(0,0,0),11,6,1,T_),*hoop('y',(0,.8,0),11,1,1,I,grow=.15),*hoop('y',(0,4.2,0),11,1,1,I,grow=.15),*octo('y',(0,3.9,0),9,1,G),
+        B((-1.5,4.3,-2.8),(3,2,1),timber(OAK)),B((2,4.6,1),(2,1,2),G),B((-3.6,4.5,-1.6),(2,1,2),G),
+        # The tin of bait, and one who is leaving it.
+        *tube('y',(7.8,0,-2),4,3,iron(TIN)),B((6.8,2.6,-3),(2,1,2),plain(LEATHER[0]),grow=.2),B((7,3.2,-1.6),(1,1,1),M),
+        *turn([B((8.6,3.2,-2.4),(1,1,1),M),B((9.2,2.4,-2.4),(1,1,1),M,grow=-.05),B((9.3,1.5,-2.4),(1,1,1),M,grow=-.1)],(0,20,0),(7.8,3,-2)),
+        *turn([B((6.2,0,1.4),(4,1,4),iron(TIN),up=rows(".cc.","cyyc","cyyc",".cc.",key={'c':CLAY[2],'y':GOLD[3]}))],(0,30,0),(8.2,0,3.4))]),
+     leaning(Bone('rod_1','root',at(0),[B((-1,by-3,bz-1),(2,8,2),cork,grow=-.2),B((-1,by+4.6,bz-1),(2,1,2),iron(BRASS),grow=-.1),B((-.5,by+5,bz-.5),(1,3,1),V)]),-L,0,0),
+     Bone('reel','rod_1',(0,by+2.4,bz+2.4),[*[c for x in(-1.5,.5) for c in octo('x',(x,by+2.4,bz+2.4),3,1,iron(BRASS))],B((-1,by+1.4,bz+1.4),(2,2,2),woven(LINEN),grow=-.1),B((1.4,by+1.9,bz+1.9),(1,1,2),iron(IRON),grow=-.2),B((1.9,by+1.9,bz+3),(2,1,1),timber(BIRCH),grow=-.1)]),
+     Bone('rod_2','rod_1',at(8),[B((-.5,by+8,bz-.5),(1,6,1),V,grow=-.12),B((-.5,by+8,bz-.5),(1,1,1),iron(BRASS),grow=.1),B((-.5,by+11,bz-1.2),(1,1,1),iron(TIN),grow=-.2)]),
+     Bone('rod_3','rod_2',at(14),[B((-.5,by+13.7,bz-.5),(1,7,1),V,grow=-.24),B((-.5,by+14,bz-.5),(1,1,1),iron(BRASS),grow=-.02),B((-.5,by+19.8,bz-.7),(1,1,1),iron(TIN),grow=-.15)]),
+     leaning(Bone('line','rod_3',at(20.4),[B((-.5,by+20.4-24,bz-.5),(1,24,1),plain('F4F1E6'),grow=-.4)]),L,0,0),
+     Bone('float','line',(0,by-3.5,bz),[B((-1,by-4.5,bz-1),(2,1,2),smooth(CREAM,False)),B((-1,by-3.5,bz-1),(2,1,2),V),B((-.5,by-2.7,bz-.5),(1,1,1),V,grow=-.15)])]
+def dock_moves():
+    def bend(*ks):     # (time, degrees, ease): the three parts share a bend, the line hangs straight all the same
+        out={}
+        for b,k in(('rod_1',-.25),('rod_2',-.35),('rod_3',-.4),('line',1)): out[b]={'rotation':[(t,(round(v*k,2),0,0),*e) for t,v,*e in ks]}
+        return out
+    sway=lambda L,a:bend(*[(t,v[0]) for t,v in osc(L,(a,0,0))])
+    def with_line(d,*k): d['line']['scale']=list(k); return d
+    return {'idle':(2,'loop',with_line(sway(2,2),(0,OFF),(2,OFF))),
+     # Back, over, and the line is out at 0.3.
+     'cast':(.5,'hold',{**with_line(bend((0,0),(.15,-62,S),(.3,42,IN),(.4,-14,S),(.5,0,S)),(0,OFF),(.2,OFF),(.25,(1,.25,1)),(.3,ON,Q),(.5,ON)),'reel':rot((0,Z),(.2,Z),(.3,(-540,0,0)),(.5,(-720,0,0),Q))}),
+     'wait':(1,'loop',{**with_line(sway(1,3),(0,ON),(1,ON)),'float':pos(*osc(1,(0,.5,0)))}),
+     # Right down at 0.1. It stays down, jerking, while the animation holds.
+     'bite':(.4,'hold',{**with_line(bend((0,0),(.1,105,Q),(.2,80,S),(.3,108,S),(.4,96,S)),(0,ON),(.4,ON)),'float':pos((0,Z),(.1,(0,-3,0),Q),(.2,(0,-1.4,0),S),(.3,(0,-3.2,0),S),(.4,(0,-2.6,0),S))}),
+     # The fish leaves the water at 0.2.
+     'pull':(.6,'once',{**with_line(bend((0,96),(.1,112,S),(.2,-50,Q),(.35,18,S),(.45,-8,S),(.6,0,S)),(0,ON),(.1,ON),(.2,(1,.45,1),Q),(.35,(1,.1,1)),(.4,OFF),(.6,OFF)),'float':pos((0,(0,-2.6,0)),(.1,(0,-3,0)),(.2,Z,Q),(.6,Z)),'reel':rot((0,Z),(.4,(720,0,0),Q),(.6,(720,0,0)))})}
+
+# ---- R3-5, the fish -----------------------------------------------------------------------------------------------------------
+
+def fish(_=None):
+    def scales(im):    # clay back, silver sides, pale belly
+        W,H=im.size
+        for x in range(W):
+            for y in range(H): im.putpixel((x,y),(CLAY[2] if (x+y)%3 else CLAY[1]) if y==0 else CLAY[3] if y==1 and x%2 else FISH[4] if y==H-1 else FISH[3] if (x+y)%2 else FISH[2])
+    def back(im):
+        W,H=im.size
+        for x in range(W):
+            for y in range(H): im.putpixel((x,y),CLAY[1] if y%3==1 and 0<x<W-1 else CLAY[2])
+    side={'all4':scales,'up':back,'down':lambda im:im.paste(FISH[4],(0,0,*im.size))}; F=smooth(FISH,False); K={'c':CLAY[2],'l':CLAY[3],'d':CLAY[1]}
+    big=rows("www","wii","wii",key={'w':h('FFFFFF'),'i':INK})
+    fin=lambda n,x:Bone(n,'body',(x,1.6,-1),[card(('west','east') if x<0 else ('east','west'),(x,-1,-1),["cl.","dcl",".dc"],K)])
+    return [Bone('root',None,Z),
+     Bone('body','root',(0,2.5,0),[B((-2,0,-3),(4,5,5),F,**side),B((-1.5,.5,-4.4),(3,4,2),F,**side),B((-1.5,.6,1.4),(3,4,2),F,**side),
+        B((-1,.9,-5),(2,1,1),smooth(CLAY,False)),B((-1,1.8,-4.8),(2,1,1),F),                                    # a lip that sulks
+        B((-2.9,2,-4),(1,3,3),plain('FFFFFF'),west=big,north=lambda im:im.paste(INK,(0,1,1,3))),B((1.2,2.8,-3.8),(1,1,1),plain(INK)),
+        card(('west','east'),(0,5,-2),[".clc.","clclc"],K)]),
+     Bone('tail','body',(0,2.5,3.2),[B((-1,1.5,3),(2,2,1),F),card(('west','east'),(0,0,3.8),["..l","ccl","cc.","ccl","..l"],K)]),
+     leaning(fin('fin_left',-2.1),0,0,-35),leaning(fin('fin_right',2.1),0,0,35)]
+def fish_moves():
+    f=lambda L,a,n:{'fin_left':rot(*osc(L,(0,0,-a),n,.1)),'fin_right':rot(*osc(L,(0,0,a),n,.1))}
+    return {'swim':(1,'loop',{'body':rot(*osc(1,(0,8,0))),'tail':rot(*osc(1,(0,28,0),1,-.2)),**f(1,14,1)}),
+     'flap':(.4,'loop',{'body':rot(*osc(.4,(0,20,10))),'tail':rot(*osc(.4,(0,48,0),1,-.2)),**f(.4,35,1)})}
+
+# ---- R3-6, the harvest basket ------------------------------------------------------------------------------------------------------
+
+def basket(_=None):
+    W=basketry(WILLOW); R=smooth(WILLOW,False)
+    def check(im):
+        w,k=im.size
+        for x in range(w):
+            for y in range(k): a,b=x//2%2,y//2%2; im.putpixel((x,y),CLOTHRED[2] if a and b else CLOTHRED[4] if a or b else CREAM[3])
+    K=lambda sz:dict.fromkeys(FACES,check); leaf=smooth(TOPS,False); ear=smooth(STRAW,False)
+    stalk=lambda x,z,a,b:turn([B((x-.5,3,z-.5),(1,6,1),ear,grow=-.2),B((x-1,8.4,z-1),(2,4,2),bristle(STRAW),grow=-.15),B((x-.5,12,z-.5),(1,1,1),ear)],(a,0,b),(x,3,z))
+    carrot=lambda x,z,a,b:turn([B((x-1,3.4,z-1),(2,5,2),smooth(CARROT)),B((x-.5,8.4,z-.5),(1,2,1),leaf),B((x-1.2,8.6,z-.3),(1,2,1),leaf,grow=-.1),B((x+.2,8.6,z-.7),(1,3,1),leaf,grow=-.1)],(a,0,b),(x,3.4,z))
+    apple=lambda x,y,z,c:[B((x-1.5,y,z-1.5),(3,3,3),smooth(c),up=rows('...','.d.','...',key={'d':c[0]})),B((x-.5,y+2.8,z-.5),(1,1,1),plain(LEATHER[1]),grow=-.2),B((x-.1,y+2.9,z-.4),(1,1,1),leaf,grow=-.25)]
+    def flower(x,z,y,c,a,b): return turn([B((x-.5,3,z-.5),(1,int(y)-3,1),leaf,grow=-.25),B((x-1.5,y,z-.5),(3,1,1),smooth(c,False)),B((x-.5,y+.02,z-1.5),(1,1,3),smooth(c,False)),B((x-.5,y+.2,z-.5),(1,1,1),plain(GOLD[3]),grow=.08)],(a,0,b),(x,3,z))
+    return [Bone('root',None,Z),
+     Bone('basket','root',Z,[*octo('y',(0,0,0),10,1,W),*hoop('y',(0,.4,0),12,3,1,W),*hoop('y',(0,3,0),13,4,1,W),*hoop('y',(0,6.4,0),14,1,2,R),*octo('y',(0,3.4,0),11,1,K),*pair([B((6.4,7,-2),(1,2,1),R),B((6.4,7,1),(1,2,1),R),B((6.42,8.6,-2),(1,1,4),R)]),
+        # A corner of the cloth hangs out in front.
+        B((-2,6.6,-7.2),(4,1,2),K,grow=.1),B((-2,4,-7.3),(4,3,1),K,grow=.05),B((-1,3,-7.28),(2,1,1),K,grow=.05)]),
+     Bone('wheat','basket',(-3,3,2),[*stalk(-3.4,2.6,6,14),*stalk(-1.6,3.4,10,4),*stalk(-3,1,-2,20)]),
+     Bone('carrots','basket',(3,3,2.4),[*carrot(.8,2.8,14,-2),*carrot(3.2,.9,2,-18),*carrot(2.8,2.9,14,-14)]),
+     Bone('apples','basket',(0,3,-3),[*apple(-2,6.1,-2.9,APPLE),*apple(1.6,5.8,-3.2,APPLE),*apple(.2,7.4,-.4,AMBER)]),
+     Bone('fish','basket',(3.6,3,-1),turn([B((3,3.6,-2),(1,6,3),smooth(FISH),grow=.3),B((3,9.6,-1.5),(1,1,2),smooth(FISH,False)),B((3,10.5,-2.5),(1,2,1),smooth(CLAY,False)),B((3,10.5,-.5),(1,2,1),smooth(CLAY,False)),B((3,10.3,-1.5),(1,1,2),smooth(CLAY,False),grow=-.05)],(0,20,-22),(3.5,4,-.5))),
+     Bone('flowers','basket',(-4,3,-1.4)),
+     Bone('blooms','flowers',(-4,3,-1.4),[*flower(-4,-1.6,9.4,CREAM,-8,16),*flower(-3.4,-.2,11,CLAY,2,10),*flower(-4.4,-.4,8.4,SKY,0,26)])]
+def basket_moves():
+    return {'idle':(2,'loop',{'blooms':rot(*osc(2,(1.5,0,2.5)))}),
+     'gain':(.3,'once',{'basket':{'scale':[(0,ON),(.05,(1.06,.88,1.06),Q),(.15,(.96,1.08,.96),S),(.25,(1.05,.93,1.05),IN),(.3,ON,S)],'position':[(0,Z),(.05,Z),(.15,(0,3,0),Q),(.25,Z,IN),(.3,Z)],'rotation':[(0,Z),(.15,(0,0,4),S),(.25,Z,S),(.3,Z)]}})}
+
+STOCK=('wheat','carrots','apples','fish','flowers')
 FOOD=('loaf','turnover','stew','cake','feast','apple_slices','fish_bites','carrot_sticks','honey_oats')
 MODELS={
  'ranch_stove':lambda:deliver('ranch_stove',stove,stove_moves(),[3,3.5,1.25],glows=True,hands_off=('level_1','level_2','level_3'),rest={f'puff_{i}':{'scale':OFF} for i in(1,2,3)},looks={f'level_{n}':[f'level_{i}' for i in(1,2,3) if i!=n] for n in(2,1,3)}),
  'ranch_pot':lambda:deliver('ranch_pot',pot,pot_moves(),[2,2,.5],glows=True,rest={f'bubble_{i}':{'scale':OFF} for i in(1,2)}),
  'ranch_dishes':lambda:deliver('ranch_dishes',dishes,dishes_moves(),[1.5,1.5,.25],hands_off=('plate','tin','steam',*FOOD),looks={f:[*(g for g in FOOD if g!=f),'plate' if i>4 else 'tin',*(['steam'] if i else [])] for i,f in enumerate(FOOD)}),
+ 'dock_rod':lambda:deliver('dock_rod',dock_rod,dock_moves(),[4,4,.5],rest={'line':{'scale':OFF}}),
+ 'ranch_fish':lambda:deliver('ranch_fish',fish,fish_moves(),[1.5,1,.15]),
+ 'harvest_basket':lambda:deliver('harvest_basket',basket,basket_moves(),[2,1.75,.5],hands_off=STOCK,looks={'full':[],'apples':[k for k in STOCK if k!='apples'],'empty':list(STOCK)}),
 }
 if __name__=='__main__': main(MODELS)

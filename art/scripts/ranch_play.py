@@ -246,7 +246,50 @@ def ring_bell_moves():
      'ring':(.8,'once',{'bell':rot((0,Z),(.05,(0,0,8),Q),(.2,(0,0,-26),S),(.35,(0,0,20),S),(.5,(0,0,-12),S),(.65,(0,0,6),S),(.8,Z,S)),'clapper':rot((0,Z),(.05,(0,0,-22),IN),(.2,(0,0,14),S),(.35,(0,0,-30),IN),(.5,(0,0,14),S),(.65,(0,0,-7),S),(.8,Z,S)),
         'rope':{'position':[(0,Z),(.05,(0,-1.2,0),Q),(.2,(0,.4,0),S),(.35,(0,-.8,0),Q),(.8,Z,S)],'rotation':[(0,Z),(.05,(0,0,14)),(.2,(0,0,-20),S),(.35,(0,0,24),S),(.5,(0,0,-14),S),(.65,(0,0,7),S),(.8,Z,S)]}})}
 
-W=('wheel_1','wheel_2')
+# ---- R8, the straw head ------------------------------------------------------------------------------------------------------
+
+CLOTHRED=ramp('6E1D1D 942A28 B73C36 CF5E54 E8968A'); CARROT=ramp('A84A12 CC611A EB7C27 F79A4A FFBE80')
+def straw_head(_=None):
+    S_,T=bristle(STRAW),woven(LINEN); K={'#':LEATHER[1],'c':CLAY[3],'d':CLAY[1],'o':h('E79A7B')}
+    def button(c): return lambda im:rows("lc","cc",key={'l':c[4],'c':c[0]})(im)
+    def brim(c,y,a,b): return [B((-a/2,y,-b/2-.2),(a,1,b),c),B((-b/2,y+.02,-a/2-.2),(b,1,a),c)]
+    arm=turn([B((3,3.9,-1),(2,4,2),woven(CLAY)),B((3,3.4,-1),(2,1,2),S_,grow=.12),B((3,1.6,-1),(2,2,2),smooth(TEAL,False),grow=.25),B((2.3,2.4,-1.7),(1,1,1),smooth(TEAL,False),grow=.1)],(0,0,12),(3,7.6,0))
+    return [Bone('root',None,Z),
+     Bone('stick','root',Z,[B((-1,0,-1),(2,5,2),timber(SPRUCE)),*turn([B((-2.5,0,-1),(5,1,2),timber(SPRUCE)),B((-1,.02,-2.5),(2,1,5),timber(SPRUCE))],(0,45,0),Z)]),
+     Bone('body','root',(0,3,0),[B((-2.5,1.8,-1.5),(5,2,3),S_),B((-3,3.4,-2),(6,5,4),T,north=rows("......","......",".cc...",".cd...","......",key=K)),B((-3,3.3,-2),(6,1,4),smooth(LEATHER,False),grow=.2),B((-3,7.6,-2),(6,1,4),woven(CLOTHRED),grow=.3),
+        *turn([B((-.4,5.4,-2.8),(2,3,1),woven(CLOTHRED),grow=-.1)],(0,0,14),(.6,8,-2.3))]),
+     Bone('arms','body',(0,7.4,0),pair(arm)),
+     Bone('head','body',(0,8.4,0),[B((-2.5,7.9,-2.2),(5,1,4),S_,grow=.2),B((-3,8.6,-2.7),(6,5,5),T,north=rows("......","......","o....o","#....#",".####.",key=K)),
+        B((-2.4,10.6,-3.1),(2,2,1),plain(NAVY[1]),grow=.05,north=button(NAVY)),B((.7,10.5,-3.1),(2,2,1),plain(LEATHER[0]),grow=-.2,north=button(LEATHER)),
+        B((-1,13.4,-1.2),(2,1,2),S_),*turn([B((-.5,13.4,-1),(1,2,1),S_,grow=-.1)],(0,0,24),(0,13.4,0)),*pair([B((2.6,9,-1.6),(1,3,2),S_,grow=-.1)])]),
+     Bone('hat_1','head',(0,12.8,0),[*brim(S_,12.6,9,6),B((-2.5,13.4,-2.7),(5,2,5),S_),B((-2.5,13.3,-2.7),(5,1,5),smooth(CLAY,False),grow=.12),*turn([B((2,13.4,-3.2),(1,3,1),smooth(TEAL,False),grow=-.15)],(0,0,-22),(2.5,13.4,-2.7))]),
+     Bone('hat_2','head',(0,12.8,0),[*brim(smooth(COAL,False),12.6,8,6),B((-3,13.3,-2.2),(6,2,4),smooth(COAL)),B((-2,13.3,-3.2),(4,2,6),smooth(COAL)),B((-2,15,-2.2),(4,1,4),smooth(COAL)),B((-3,13.35,-2.2),(6,1,4),smooth(CLAY,False),grow=.12),B((-2,13.33,-3.2),(4,1,6),smooth(CLAY,False),grow=.12)]),
+     Bone('hat_3','head',(0,12.8,0),[B((-3,12.6,-2.7),(6,2,5),woven(NAVY),grow=.35),B((-2.5,12.6,-5),(5,1,2),smooth(NAVY)),B((-.5,14.8,-.7),(1,1,1),smooth(GOLD,False))])]
+def straw_head_moves():
+    up=[(0,Z),(.15,(150,0,0),Q)]+[(t,(150+(10 if i%2 else -10),0,6 if i%2 else -6),S) for i,t in enumerate((.3,.45,.6,.75))]+[(1,Z,S)]
+    return {'idle':(3,'loop',{'body':rot(*osc(3,(0,0,1.5))),'arms':rot(*osc(3,(5,0,0),1,.2,(5,0,0))),'head':rot(*osc(3,(0,7,2),1,.1))}),
+     'cheer':(1,'loop',{'body':{'position':[(0,Z),(.1,(0,-.8,0),S),(.25,(0,2.2,0),Q),(.4,(0,-.6,0),IN),(.5,Z,S),(.6,(0,-.8,0),S),(.75,(0,2.2,0),Q),(.9,(0,-.6,0),IN),(1,Z,S)],'rotation':[(0,Z),(.25,(0,0,5),S),(.75,(0,0,-5),S),(1,Z,S)]},'arms':rot(*up),'head':rot((0,Z),(.25,(10,0,-6),S),(.5,Z,S),(.75,(10,0,6),S),(1,Z,S))}),
+     # Leans out and shakes both mittens.
+     'boo':(1,'loop',{'body':rot(*osc(1,(5,0,0),1,0,(-13,0,0))),'arms':rot(*osc(1,(22,0,0),4,0,(98,0,0))),'head':rot(*osc(1,(0,16,0),2,0,(8,0,0)))})}
+
+# ---- R9, the bathing ring ----------------------------------------------------------------------------------------------------
+
+RING={'':YELLOW,'_teal':TEAL}
+def bathing_ring(c=None):
+    c=c or YELLOW; R,W,O=smooth(c),smooth(CREAM),smooth(CARROT if c is YELLOW else YELLOW); odd,even=(1,3,5,7),(0,2,4,6)
+    def eye(im): rows("ii","iw",key={'i':INK,'w':h('FFFFFF')})(im)
+    return [Bone('root',None,Z),
+     Bone('ring','root',(0,2,0),[*hoop('y',(0,1,0),17,4,4,R,skip=odd,start=22.5),*hoop('y',(0,1,0),17,4,4,W,skip=even,start=22.5),*hoop('y',(0,0,0),15.8,6,3,R,skip=odd,start=22.5),*hoop('y',(0,0,0),15.8,6,3,W,skip=even,start=22.5),
+        *turn([B((-1.5,4.6,7),(3,2,2),R),B((-1,6,7.8),(2,1,2),R)],(18,0,0),(0,5,8)),B((5.4,5.6,4.6),(1,1,1),smooth(CREAM,False))]),
+     Bone('head','ring',(0,4.6,-6.6),[B((-2,4.4,-8.3),(4,3,4),R),B((-3,6.6,-9.4),(6,4,5),R),B((-2.5,6.2,-8.9),(5,5,4),R),B((-1.5,7,-11.4),(3,1,2),O),B((-1,7.9,-11),(2,1,2),O),
+        *pair([B((2.3,8.2,-9),(1,2,2),plain('FFFFFF'),east=eye,north=lambda im:im.paste(INK,(0,0,*im.size)))]),
+        *turn([B((-.5,10.6,-7.4),(1,2,1),R)],(-24,0,0),(0,10.8,-7)),*turn([B((-.5,10.6,-6.4),(1,2,1),R,grow=-.1)],(28,0,0),(0,10.8,-6))])]
+def bathing_moves():
+    a=lambda t:2*math.pi*t/3; ts=[round(.25*i,2) for i in range(13)]
+    return {'idle':(3,'loop',{'ring':{'rotation':[(t,(round(3*math.sin(a(t)),2),0,round(3*math.cos(a(t)),2))) for t in ts],'position':osc(3,(0,.35,0),2)},'head':rot(*osc(3,(3,5,0),1,.3))}),
+     'squeak':(.3,'once',{'ring':{'scale':[(0,ON),(.05,(1.07,.76,1.07),Q),(.15,(.96,1.1,.96),S),(.3,ON,S)]},'head':{'scale':[(0,ON),(.05,(1.12,.82,1.12),Q),(.15,(.92,1.16,.92),S),(.3,ON,S)],'rotation':[(0,Z),(.05,(-10,0,0),Q),(.15,(14,0,0),S),(.3,Z,S)]}})}
+
+W=('wheel_1','wheel_2'); HATS=('hat_1','hat_2','hat_3')
 MODELS={
  'ranch_engine':lambda:deliver('ranch_engine',engine,engine_moves(),[3,2.5,1],hands_off=W,rest={'eyes_shut':{'scale':OFF},'mouth_open':{'scale':OFF},**{f'steam_{i}':{'scale':OFF} for i in(1,2,3)}}),
  'ranch_cart':lambda:deliver('ranch_cart',cart,cart_moves(),[2.5,2.5,.75],hands_off=W),
@@ -255,5 +298,7 @@ MODELS={
  **{f'ranch_mat_{a}x{b}':(lambda a=a,b=b,k=k:deliver(f'ranch_mat_{a}x{b}',lambda _:mat(a,b,k),mat_moves(k),[a+1,2.5,.25],hands_off=('mat',))) for a,b,k in((4,3,5),(2,3,4),(5,5,8))},
  'ranch_ring_lamp':lambda:deliver('ranch_ring_lamp',ring_lamp,ring_lamp_moves(),[2.5,2,.5],glows=True,hands_off=('head',)),
  'ranch_ring_bell':lambda:deliver('ranch_ring_bell',ring_bell,ring_bell_moves(),[2,2,.5]),
+ 'ranch_straw_head':lambda:deliver('ranch_straw_head',straw_head,straw_head_moves(),[2,2,.5],hands_off=HATS,looks={n:[k for k in HATS if k!=n] for n in(*HATS,'none')}),
+ 'ranch_bathing_ring':lambda:deliver('ranch_bathing_ring',bathing_ring,bathing_moves(),[2,1.5,.25],RING),
 }
 if __name__=='__main__': main(MODELS)
