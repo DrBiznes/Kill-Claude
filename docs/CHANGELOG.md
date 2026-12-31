@@ -50,6 +50,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 **Fixes**
 - **(fix)** Hosting a game shows an invite code again.
+- **(fix)** The Claudes in the hub answer when you hold a weapon.
 - **(fix)** The Skater and The Snow Globe: the keys work at once and say when to use them.
 - **(fix)** The Derby's last heat shows only your own hoops at the gate.
 - **(fix)** The Frontier's train and cactus garden stand on the ground.
