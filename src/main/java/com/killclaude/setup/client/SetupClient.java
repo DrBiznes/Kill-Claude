@@ -81,7 +81,7 @@ public final class SetupClient {
     /** Any of our robots and dev worlds: they have a script to follow, and nobody to answer. */
     private static boolean robot() {
         for (String name : System.getProperties().stringPropertyNames()) {
-            if (name.startsWith(ROBOTS) && !name.equals("killclaude.dev.fullscreen") && !name.equals("killclaude.dev.home")) return true;
+            if (name.startsWith(ROBOTS) && !name.equals("killclaude.dev.home")) return true;
         }
         return false;
     }

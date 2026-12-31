@@ -13,6 +13,7 @@ from PIL import Image
 
 OUT = Path("src/main/resources/assets/killclaude/textures/entity")
 COPPER, DARK, FELT = (198, 112, 82), (122, 66, 50), (62, 54, 52)
+BLACK = (44, 40, 46)
 PAPER, INK, CLAY = (250, 249, 245), (142, 136, 126), (217, 119, 87)
 
 
@@ -52,6 +53,9 @@ def sheet():
     tile(0, metal(COPPER))
     tile(1, metal(DARK))
     tile(2, lambda x, y: shade(FELT, rng.choice((0.85, 0.95, 1, 1.12))))
+    # The black of the workshop's rings. Its own generator, so that the tiles above keep their grain.
+    rng = random.Random(11)
+    tile(3, metal(BLACK))
 
     def bubble(column, row, back, rim, mark):
         """A speech bubble with a tail at the lower left. `mark` says what is in it, or None for nothing."""
@@ -81,6 +85,7 @@ def sheet():
         start, end, c = {4: (2, 8, (240, 162, 131)), 6: (4, 11, (143, 196, 179)), 8: (4, 8, (227, 218, 204)), 9: (2, 3, (240, 162, 131))}.get(y, (1, 0, None))
         return c if start <= x <= end else None
 
+    rng = random.Random(7)
     bubble(0, 1, PAPER, (206, 198, 184), lines)
     bubble(1, 1, CLAY, (176, 88, 60), lambda x, y: PAPER if (x, y) in hook else None)
     bubble(2, 1, PAPER, (206, 198, 184), picture)

@@ -153,7 +153,7 @@ The ball, seesaw and barrel stay as free toys without a stat.
 - Over a ripe bed: what is ripe.
 - Over a pet, when looked at: its name and outfit.
 
-**The first visit** teaches, one step at a time: open the book, take a pet, pick something ripe, cook, build.
+**The first visit** teaches, one step at a time: open the book, take a pet, pick something ripe, cook, build. The steps show while you stand within 6 blocks of the rancher's desk.
 
 ## 9. Life on the ranch
 
