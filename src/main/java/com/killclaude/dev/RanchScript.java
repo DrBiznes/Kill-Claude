@@ -66,7 +66,7 @@ final class RanchScript {
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/many", 440);
         // The hub is still being made when the robot is the first to go there.
-        then(400, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 4, RanchLife.seen.toString()));
+        then(700, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 4, RanchLife.seen.toString()));
         then(120, p -> {});
         // The toys, the bench upstairs in the house, the barn and the fire, each from where one would stand.
         see(new Vec3(-7, 3.5, -10), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);

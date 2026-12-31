@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class RanchLife {
     private RanchLife() {}
 
-    /** @param awake where those are who are up and do nothing in particular @param mine how many of all are this player's */
+    /** @param awake where this player's own are who aren't asleep, idle or not @param mine how many of all are this player's */
     public record Seen(int all, int naps, int playing, List<Vec3> awake, int mine) {}
 
     public static volatile Seen seen = new Seen(0, 0, 0, List.of(), 0);
@@ -37,7 +37,7 @@ public final class RanchLife {
         List<HomePet> all = new java.util.ArrayList<>();
         for (Entity one : game.level.entitiesForRendering()) if (one instanceof HomePet pet) all.add(pet);
         seen = new Seen(all.size(), count(all, HomePet.Seen.NAP), count(all, HomePet.Seen.BUSY),
-                all.stream().filter(pet -> pet.seen() == HomePet.Seen.UP && pet.of(game.player)).map(Entity::position).toList(), (int) all.stream().filter(pet -> pet.of(game.player)).count());
+                all.stream().filter(pet -> pet.seen() != HomePet.Seen.NAP && pet.of(game.player)).map(Entity::position).toList(), (int) all.stream().filter(pet -> pet.of(game.player)).count());
     }
 
     private static int count(List<HomePet> all, HomePet.Seen what) {
