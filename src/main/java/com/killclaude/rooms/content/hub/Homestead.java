@@ -192,6 +192,7 @@ public final class Homestead {
         place(site, "world_workshop", Items.CRAFTING_TABLE);
         place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
+        place(site, "stones", Items.CHISELED_TUFF);
         place(site, "spare_east", Items.SHIELD);
         site.place("kits", HubKits.MIDDLE.x, HubKits.MIDDLE.y, HubKits.MIDDLE.z, Items.IRON_SWORD);
         place(site, "museum", Items.SKELETON_SKULL);
