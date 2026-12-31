@@ -50,8 +50,8 @@ public final class HubGate {
     public static final Vec3 SCREEN = new Vec3(WX + CARDS / 2.0, G + 5, WZ + 0.03);
     public static final double SCREEN_WIDE = CARDS - 0.3, SCREEN_TALL = 3.7;
 
-    /** Hangs over the west edge of the road, where you come up to the gate and before you stand in front of it, across from the bench. */
-    static final BlockPos BELL = new BlockPos(CX - 4, G + 3, PLOT.z() + 15);
+    /** Hangs from an arm of the inbox's west post: the end of it you meet first coming up the road, clear of the screen and the cards. */
+    static final BlockPos BELL = new BlockPos(WX - 2, G + 3, WZ - 1);
 
     private final Site site;
     private final Sculpt s;
@@ -191,17 +191,14 @@ public final class HubGate {
         s.set(x1 + 1, y, WZ + 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
     }
 
-    /** Ring it and Claude comes running. One post with an arm: between the road and the casting yard there is no room for more. */
+    /** Ring it and Claude comes running. Part of the inbox: on an arm of its west post, with its sign on the post beside it. */
     private void bell() {
-        int x = BELL.getX(), y = G + 1, z = BELL.getZ(), post = x - 1;
-        s.clear(post, y, z - 1, x + 1, y + 5, z + 1);
-        s.box(post, G - 1, z, post, G, z, Lodge.FOOT);
-        s.box(post, y, z, post, y + 3, z, Lodge.POST);
-        s.set(x, y + 3, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        for (int px = post - 1; px <= x + 1; px++) s.set(px, y + 4, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
-        s.set(x, BELL.getY(), z, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        s.wallSign(post, y + 1, z + 1, Direction.SOUTH, "killclaude.hub.bell", 4);
-        site.camera("gate_bell", x + 3, G + 3, z + 7, x, G + 3, z);
+        int x = BELL.getX(), y = BELL.getY(), z = BELL.getZ();
+        s.set(x, y + 1, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        s.set(x, y + 2, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        s.set(x, y, z, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        s.wallSign(x + 1, y, z + 1, Direction.SOUTH, "killclaude.hub.bell", 4);
+        site.camera("gate_bell", x - 3.5, G + 3, z + 9, x + 2.5, G + 4, z);
     }
 
     /** Where the mail's thin pipe ends (docs/HUB.md §3): over the funnel on the ridge of the inbox's roof. */

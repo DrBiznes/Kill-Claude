@@ -248,6 +248,7 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 - **On the screen,** one message after another: it comes in on the right, his star beats while he thinks, and his answer is written out on the left. Fifteen seconds each. Everybody sees the same one, because it follows the world's clock.
 - **The bars.** At the top *Claude's inbox*. At the bottom how many are waiting, which only goes up, and *Keepers: no answer* with a red light; after the win, *Keepers: all answering*.
 - **In the first hub** every sixth answer isn't his: it comes at once, short and smug, and its star is gray. Nobody says so (STORY §3).
+- **The bell that calls him** ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7) hangs from an arm of the west post, toward the road, with its sign on the post: the end of the inbox you meet first, clear of the screen and the cards.
 - **Under it** the nine cards he pinned up, as vanilla signs at eye level. The first is the one he hands you, the last is empty (STORY §2, the ending).
 - **The lines** are `killclaude.inbox.<n>.ask` and `.reply` in `hub_gate.json`, n from 1 with no gap, and `inbox.wrong.<n>` for the gray ones. Write a request as people type it, and an answer of at most 60 letters. A new pair shows by itself.
 - **In code:** the blocks are `HubGate.wall`, the screen is drawn by each player's own game (`world/hub/gate/client/Inbox`) and costs no entity. `HubGate.SCREEN` is its middle.
