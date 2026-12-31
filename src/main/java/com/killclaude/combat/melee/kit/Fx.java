@@ -4,10 +4,15 @@ import com.killclaude.combat.melee.Hit;
 import com.killclaude.combat.melee.kit.MeleeFxPayload.Shape;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.net.KcNetwork;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -242,5 +247,24 @@ public final class Fx {
      */
     public static void hover(ServerLevel level, Palette c, String art, Vec3 at, double half, int ticks, int owner) {
         send(level, Shape.HOVER, c, owner, at, Vec3.ZERO, half, ticks, 0, art);
+    }
+
+    // --- rubble -------------------------------------------------------------------------------------
+
+    /**
+     * Chunks of a real block that are flung from {@code from}, tumble, land within {@code reach} and crumble away. No magic: they look
+     * like the floor they came out of ({@link #floor}).
+     *
+     * @param ahead along the floor, the middle of the cone
+     * @param arc   degrees of the cone; 360 is all round
+     */
+    public static void rubble(ServerLevel level, Vec3 from, Vec3 ahead, double reach, double arc, int count, BlockState of, int ticks) {
+        send(level, Shape.RUBBLE, Palette.STEEL, -1, from, new Vec3(ahead.x, arc, ahead.z), reach, ticks, Block.getId(of) | count << 20, "");
+    }
+
+    /** What the floor under a point is made of; stone where there is none. */
+    public static BlockState floor(ServerLevel level, Vec3 at) {
+        BlockState state = level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z));
+        return state.getRenderShape() == RenderShape.MODEL ? state : Blocks.STONE.defaultBlockState();
     }
 }

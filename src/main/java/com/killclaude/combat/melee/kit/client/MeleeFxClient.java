@@ -85,6 +85,7 @@ public final class MeleeFxClient {
         V.begin(event.getCamera());
         for (Live live : LIVE) draw(live, live.age + partial, partial);
         V.end();
+        RubbleFx.flush();
     }
 
     private static void draw(Live live, float t, float partial) {
@@ -122,6 +123,7 @@ public final class MeleeFxClient {
                 PixelArt drawing = art(p.art());
                 if (drawing != null) facing(drawing, p.palette(), a, p.size(), 1);
             }
+            case RUBBLE -> RubbleFx.draw(p, t);
         }
     }
 
