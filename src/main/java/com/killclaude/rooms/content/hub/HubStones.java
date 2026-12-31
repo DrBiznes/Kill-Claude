@@ -438,9 +438,9 @@ public final class HubStones {
                 double k = s.roll(x, y, z, 2250), thick = d > 10 ? 0.4 : d > 6 ? 0.12 : 0.03;
                 if (k > thick) continue;
                 if (k < thick * 0.1 && d > 11) com.killclaude.rooms.style.Garden.tall(s, x, y + 1, z, Blocks.LARGE_FERN);
+                else if (k < thick * 0.2 && d > 11) com.killclaude.rooms.style.Garden.tall(s, x, y + 1, z, Blocks.TALL_GRASS);
                 else if (k < thick * 0.3) s.set(x, y + 1, z, Blocks.FERN);
                 else if (k < thick * 0.34) s.set(x, y + 1, z, s.roll(x, y, z, 2251) < 0.5 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM);
-                else if (k < thick * 0.2 && d > 11) com.killclaude.rooms.style.Garden.tall(s, x, y + 1, z, Blocks.TALL_GRASS);
                 else s.set(x, y + 1, z, Blocks.SHORT_GRASS);
             }
         }

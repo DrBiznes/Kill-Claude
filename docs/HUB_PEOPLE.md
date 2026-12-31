@@ -33,6 +33,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Start of the lane, jetty | The archivist, the fisher | After the win only. One shows people round the Old Town, one would rather nothing bit |
 | Ranch | The rancher | Knows all of them, has lost count of none |
 | Workshop | The tinkerer | Says what the dials do (§5) |
+| The stones | A Claude in a hood | Studies the stones and knows that there are nine. A stand-in: he will hand out the modifiers once they are unlocked ([MODIFIERS.md](MODIFIERS.md) §5) |
 | Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |
 | Great hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
 | Trophies | Nobody yet | Lines are written when their places are, so that they fit what is there |
