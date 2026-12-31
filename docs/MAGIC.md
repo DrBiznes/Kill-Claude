@@ -142,3 +142,13 @@ Rules, learned from the screenshots:
 - Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `hopAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork`, `tomeAttacksWork`, `chainsAndLastingThingsWork`, `oldMagicSavesStillLoad` and `scrollsWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
 - **Shared with the melee thread:** `Shape.SWEEP` draws any sword of light in a caster's hand, `Shape.FLOAT`, `PILLARS` and `TORNADO` take a place and a size. Send them with `Magic.fx`. Its `combat/weapon/BigFx` is particles and item models; ours is the canvas.
 - By hand: playground, weapon range, **MAGIC** board.
+
+## 6. How the three styles are held (first half built)
+
+`combat/spell/client/style/`, all of it by `Spell.style()`, so a new spell has it without a line.
+
+- **Stance** (others, and you from behind): `magic_wand_idle`, `magic_staff_idle`, `magic_tome_idle` from `art/motion/magic_motions.py`. It lets go of the arms while they swing.
+- **Staff, first person:** laid across the view. Wands are held as before.
+- **Tome:** the enchanting table's book floats beside the main hand in both views and turns a page on a cast. It is not drawn in the hand; the off hand stays free for a wool.
+- **Not built:** casts are still Minecraft's arm swing. The cast animations in `magic_motions.py` (`magic_<style>_basic_*`, `_charge`, `_release`, `_finisher_*`, `_big*`, `_channel`, `_sustain`) are made but nothing plays them. Staff chains, the big spell's wind-up and new item models are not in either.
+- **Not seen:** nothing here has been looked at in the game.

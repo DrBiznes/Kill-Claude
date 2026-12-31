@@ -19,6 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.5
+- **Magic styles:** staffs and tomes are held their own way; a tome floats beside you, open.
 - **Tomes:** spellbooks have no charges now; a basic attack, and the big spell recharges.
 - **Hop Count:** a new wand of bouncing marbles, in place of the Prompt Wand.
 - **Wand tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare.

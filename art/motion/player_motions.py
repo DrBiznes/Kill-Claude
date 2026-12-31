@@ -13,6 +13,8 @@ A bone that isn't named keeps doing what Minecraft has it do: legs go on walking
 import json
 from pathlib import Path
 
+from magic_motions import magic
+
 OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/killclaude/player_animations/motions.json"
 WAIST = {"model": {"waist": {"pivot": [0, 12, 0]}}, "parents": {"torso": "waist", "right_arm": "waist", "left_arm": "waist"}}
 STRIKE, SOFT = "easeOutCubic", "easeInOutSine"
@@ -325,6 +327,8 @@ MOTIONS = {
         right_leg=((16, 0, 3), (8, 0, 0), 0.25),
         left_leg=((26, 0, -3), (-8, 0, 0), 0.25)),
 }
+
+MOTIONS.update(magic(blow, sway))
 
 if __name__ == "__main__":
     OUT.parent.mkdir(parents=True, exist_ok=True)
