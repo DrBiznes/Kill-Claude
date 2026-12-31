@@ -110,25 +110,21 @@ no lawyer has looked, and the likely cost is a takedown of the public repository
 - **Where a builder says no redistribution, we ask them first** or take another build. That is their work, apart from the game's.
 - **A wanted map with no usable build** we build ourselves from its layout.
 
-### 5a. Candidates
+### 5a. What we have and what to look at
 
-Found by web search on 2026-12-31. **None has been downloaded or looked at, and Planet Minecraft can't be reached from a cloud session.**
+**Opened on 2026-12-31** and drawn from above from their block data. **Nobody has walked any of them in a game.**
 
-| Map | From | For | Terms as far as known |
+| Maps | Where the files are | Saved in | Permission |
 |---|---|---|---|
-| [Pickle Gulch](https://github.com/PickleDotJAR/Pickle-Gulch-playable-Halo-Blood-Gulch-Minecraft-PvP-map) | Halo, Blood Gulch | Wool Rush | Free to use, also on public servers. Sharing it on needs credit to PickleDotJAR, a link to their page and their unchanged files. Minecraft 1.17.1 |
-| [de_lake](https://www.planetminecraft.com/project/cs-go-de-lake-1-16-5/) | Counter-Strike, a Wingman map | Deploy, Duel | Not read. 1.16.5 |
-| [Inferno](https://www.planetminecraft.com/project/inferno-map-from-cs-go/) | Counter-Strike | Deploy (one site's half) | Not read |
-| [Mirage](https://www.planetminecraft.com/project/mirage-cs-go/) | Counter-Strike | Deploy | Not read |
-| [Cache](https://www.planetminecraft.com/project/cachede_cache-counter-strike-global-offensive/) | Counter-Strike | Deploy | Not read |
-| [Dust II](https://www.curseforge.com/minecraft/worlds/dusttwo) | Counter-Strike | Deploy | No unauthorised redistribution |
-| [Nuketown](https://www.planetminecraft.com/project/call-of-duty-nuketown-5772561/) | Call of Duty | Duel 2v2 | Not read. One other build, *Modern Nuketown*, is all rights reserved |
-| [Killhouse](https://www.planetminecraft.com/project/killhouse-editcall-of-duty/) | Call of Duty | Duel 1v1 | Not read. Old |
-| [Counter-Strike collection](https://www.planetminecraft.com/collection/54286/counter-strike-maps/), [Halo tag](https://www.planetminecraft.com/projects/tag/halo/) | | More to look through (Lockout and The Pit are listed) | |
+| **Call of Duty:** Kill House, Shipment, Shoot House, Nuketown, Wet Work, Terminal, Firing Range, Summit, Strike, Intersection, Bloc | Modrinth pack [TaCZ: Modern Warfare](https://modrinth.com/modpack/tacz-modern-warfare), which names Qiuye_ and Cube Horizon as the builders | 1.20.1 | The pack says CC BY 4.0. That is the pack author's label: **check the builders' own pages** |
+| **Counter-Strike:** Dust II, Nuke, Vertigo, Office | Modrinth pack [Counter-Strike Two](https://modrinth.com/modpack/counter-strike-two), which names [_codre_](https://www.planetminecraft.com/member/_codre_/) as the builder | 1.20.1 | The pack says GPL-3.0. The same: **check the builder's page** |
+| **Call of Duty:** Hijacked, Overflow (and Summit, Nuketown) | Modrinth pack [Call of Duty in MC](https://modrinth.com/modpack/call-of-duty-in-mc) | Not checked | Pack is all rights reserved. Builders' pages are linked from it |
+| **Halo:** Blood Gulch as [Pickle Gulch](https://github.com/PickleDotJAR/Pickle-Gulch-playable-Halo-Blood-Gulch-Minecraft-PvP-map) | GitHub | 1.17.1 | Read: free to use, credit, a link and their unchanged files when shared on |
 
-**Still to find:** Shortdust, and small one-on-one maps (aim and `fy_` maps, Shipment, Rust).
+**First picks** (**Proposed**, from the pictures only): **Kill House** and **Shipment** for 1v1, **Wet Work** and **Nuketown** for 2v2, **Dust II** and **Nuke** for Deploy (cut to one site each), **Pickle Gulch** for Wool Rush.
 
-**Launch set** (**Proposed**): two maps for 1v1, two for 2v2. Deploy adds two, Wool Rush one.
+**Still wanted,** on sites that turn away automated visitors, so a person has to look: [de_lake](https://www.planetminecraft.com/project/cs-go-de-lake-1-16-5/), [Mirage](https://www.planetminecraft.com/project/mirage-cs-go/), [Inferno](https://www.planetminecraft.com/project/inferno-map-from-cs-go/),
+[Cache](https://www.planetminecraft.com/project/cachede_cache-counter-strike-global-offensive/), Halo's Lockout and The Pit ([tag](https://www.planetminecraft.com/projects/tag/halo/)), and small aim maps. [Dust II on CurseForge](https://www.curseforge.com/minecraft/worlds/dusttwo) forbids unauthorised redistribution.
 
 ### 5b. Getting a map in
 
