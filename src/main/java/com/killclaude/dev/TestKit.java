@@ -43,6 +43,16 @@ final class TestKit {
         for (int x = cx - 2; x <= cx + 2; x++) {
             for (int z = cz - 2; z <= cz + 2; z++) level.setChunkForced(x, z, true);
         }
+        // In a new world the chunks are still being made, and until they are, nothing in them can be found or moves.
+        long giveUp = System.nanoTime() + 30_000_000_000L;
+        for (int x = (base.getX() - 7) >> 4; x <= (base.getX() + 7) >> 4; x++) {
+            for (int z = (base.getZ() - 6) >> 4; z <= (base.getZ() + 18) >> 4; z++) {
+                BlockPos in = new BlockPos((x << 4) + 8, base.getY(), (z << 4) + 8);
+                while (!level.isPositionEntityTicking(in) && System.nanoTime() < giveUp) {
+                    if (!level.getChunkSource().pollTask()) Thread.onSpinWait();
+                }
+            }
+        }
         for (int x = -7; x <= 7; x++) {
             for (int z = -6; z <= 18; z++) {
                 level.setBlock(base.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);

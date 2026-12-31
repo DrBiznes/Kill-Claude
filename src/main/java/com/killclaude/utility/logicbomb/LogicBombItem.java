@@ -92,6 +92,7 @@ public final class LogicBombItem extends UtilityItem {
         tag.putBoolean(DETONATOR, true);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         player.getCooldowns().addCooldown(this, 5);
+        noteUse(player);
         return Use.FREE;
     }
 

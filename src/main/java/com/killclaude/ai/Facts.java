@@ -6,6 +6,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
 import com.killclaude.layout.Wings;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -125,6 +126,9 @@ public final class Facts {
     static @Nullable String name(String id) {
         for (Passive passive : Passive.values()) if (passive.id.equals(id)) return ItemModule.item(passive).getDescription().getString();
         for (WeaponLoot.Entry entry : WeaponLoot.all()) if (entry.id().equals(id)) return entry.stack().get().getHoverName().getString();
+        for (net.minecraft.world.item.Item utility : com.killclaude.utility.UtilityModule.all()) {
+            if (BuiltInRegistries.ITEM.getKey(utility).getPath().equals(id)) return utility.getDescription().getString();
+        }
         return null;
     }
 

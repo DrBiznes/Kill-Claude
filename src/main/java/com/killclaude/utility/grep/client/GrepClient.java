@@ -23,7 +23,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * What Grep draws: a ring that goes out from where it was used, and then outlines through every wall, each lit once the ring has
- * passed it. Red is an enemy, gold a chest, violet a hidden one, teal a secret; chests and secrets also send up a line.
+ * passed it. Red is an enemy, gold a chest, green a hidden one, teal a secret; chests and secrets also send up a line.
  */
 public final class GrepClient {
     private GrepClient() {}
@@ -42,7 +42,7 @@ public final class GrepClient {
 
     /** Blocks a tick the ring goes, and how far. */
     private static final float SPEED = 3f, REACH = 64;
-    private static final int[] COLOURS = {0xCE3E3A, 0xECB848, 0x9C74CC, 0x1FD4C0};
+    private static final int[] COLOURS = {0xCE3E3A, 0xECB848, 0x8CDC4A, 0x1FD4C0};
 
     private static List<GrepPayload.Mark> marks = List.of();
     private static long ends, pulsed;

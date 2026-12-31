@@ -596,7 +596,10 @@ public final class StatsRecorder {
         if (!on(player)) return;
         String kind = Supplies.kind(stack);
         // What somebody threw down was found before.
-        if (kind == null || count <= 0 || item.getOwner() != null) return;
+        if (count <= 0 || item.getOwner() != null) return;
+        // A utility off an elite: no chest has told of it.
+        if (kind == null && item.getTarget() == null && stack.getItem() instanceof com.killclaude.utility.UtilityItem) now.at(player).add(Measure.GOT, RunEvent.Thing.of(stack).id(), count);
+        if (kind == null) return;
         if (item.getTarget() != null) now.at(player).add(Measure.PICKED, kind, count);
         else now.at(player).add(Measure.FOUND, kind + "/ground", count);
     }

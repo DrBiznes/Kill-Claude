@@ -9,13 +9,10 @@ import static com.killclaude.dev.TestKit.token;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
-import com.killclaude.combat.spell.Spells;
-import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.KcEnemyProjectile;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -40,7 +37,7 @@ public final class SpellGameTests {
 
     private static final String BATCH = "arsenal";
 
-    /** Spark hits a Token; Interrupt, which the Stop Button casts, deletes enemy shots. */
+    /** Spark hits a Token. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
     public static void spellsWork(GameTestHelper helper) {
@@ -56,16 +53,8 @@ public final class SpellGameTests {
         SpellModule.SPARK_WAND.get().press(player, player.getMainHandItem(), false);
         check(helper, player.getCooldowns().isOnCooldown(SpellModule.SPARK_WAND.get()), "wand has no cooldown after a cast");
 
-        for (int i = 0; i < 3; i++) {
-            EnemyProjectiles.spawn(level, null, Vec3.atCenterOf(base.offset(i - 1, 2, 8)), new Vec3(0, 0, -1), 6,
-                    ProjectileColor.ORANGE, 1f, KcIds.id("test"), 200);
-        }
         helper.runAtTickTime(20, () -> {
             check(helper, token.getHealth() < startHp || !token.isAlive(), "spark missed the token (hp " + token.getHealth() + ")");
-            int deleted = Spells.interrupt(player);
-            check(helper, deleted >= 1, "interrupt deleted nothing");
-            check(helper, level.getEntities((Entity) null, new AABB(base).inflate(40), e -> e instanceof KcEnemyProjectile).isEmpty(),
-                    "enemy shots left after interrupt");
             token.discard();
             leave(player);
             helper.succeed();

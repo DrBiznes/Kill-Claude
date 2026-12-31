@@ -90,14 +90,7 @@ record RunChests(LiveSite live) implements Chests.Host {
     @Override
     public List<ItemStack> roll(ServerPlayer player, Chests.Spot spot, WeaponLoot.@Nullable Kind lean) {
         long seed = live.run.seed() ^ (live.site.id + name(spot)).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits();
-        if (spot.kind() == ChestKind.SUPPLY) {
-            boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
-            List<ItemStack> out = new ArrayList<>(List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, LootRolls.Kind.HEALING, 1, seed)));
-            // A utility, which no chest for Tokens holds (james, 2026-12-30).
-            out.add(LootRolls.one(player, LootRolls.Kind.UTILITY, 1, seed));
-            out.removeIf(ItemStack::isEmpty);
-            return out;
-        }
+        if (spot.kind() == ChestKind.SUPPLY) return LootRolls.supply(player, live.run.layer(), seed);
         return LootRolls.roll(player, spot.kind().source, 1, seed, false, lean);
     }
 

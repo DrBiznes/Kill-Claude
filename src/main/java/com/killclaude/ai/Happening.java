@@ -27,6 +27,7 @@ public record Happening(int tick, Kind kind, String who, String where, String wh
         CHEST("opened a chest", 0),
         GOT("got something new", 1),
         BOUGHT("bought something", 1),
+        USED("used up", 0),
         WOOL("the wool was taken", 2),
         PLACED("a wool was placed", 1),
         TURTLE("the dune behind the castle got up: it was a giant sand turtle, and it carries people and the big chest round on its back", 2),

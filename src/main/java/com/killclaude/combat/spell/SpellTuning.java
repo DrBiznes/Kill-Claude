@@ -259,8 +259,4 @@ public final class SpellTuning {
     public static final double STATIC_DAMAGE = 2;
     /** Move speed while channelling, as a multiplier. */
     public static final double STATIC_MOVE = 0.6;
-
-    // The blank: every enemy shot gone and a shove (the Stop Button)
-    public static final double INTERRUPT_RANGE = 32;
-    public static final double INTERRUPT_PUSH_RANGE = 6;
 }

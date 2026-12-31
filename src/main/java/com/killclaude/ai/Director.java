@@ -444,6 +444,10 @@ public final class Director implements SavePart {
         table.hurt(player);
     }
 
+    void used(ServerPlayer player, String id) {
+        watcher.used(player, id);
+    }
+
     void told(RunEvent event) {
         watcher.told(event);
     }

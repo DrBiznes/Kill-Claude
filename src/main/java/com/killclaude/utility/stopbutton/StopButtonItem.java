@@ -8,8 +8,10 @@ import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.items.PackRules;
 import com.killclaude.physics.Push;
 import com.killclaude.utility.UtilityItem;
+import com.killclaude.utility.UtilityModule;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -32,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Stop Button (docs/UTILITIES.md): the panic button. Every enemy shot in the room is gone and enemies near you are thrown back.
- * No damage. A press with no shot in the air and nobody near costs nothing.
+ * No damage. A press with no shot in the air and nothing near costs nothing.
  */
 public final class StopButtonItem extends UtilityItem {
     /** How far a shot may be and still count as in the room. */
@@ -58,6 +61,13 @@ public final class StopButtonItem extends UtilityItem {
         ENTITIES.register(modBus);
     }
 
+    /** Sees that they have at least one: into the hotbar, or at their feet for them alone if it is full (docs/UTILITIES.md §3). */
+    public static void topUp(ServerPlayer player) {
+        Item button = UtilityModule.STOP_BUTTON.get();
+        if (player.getInventory().contains(stack -> stack.is(button)) || player.containerMenu.getCarried().is(button)) return;
+        PackRules.give(player, new ItemStack(button));
+    }
+
     @Override
     protected Use use(ServerPlayer player, ItemStack stack, boolean secondary) {
         ServerLevel level = player.serverLevel();
@@ -67,7 +77,9 @@ public final class StopButtonItem extends UtilityItem {
         List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SHOVE_RANGE),
                 e -> KitTargeting.isValidTarget(player, e) && e.getBoundingBox().getCenter().distanceTo(at) - e.getBbWidth() / 2 <= SHOVE_RANGE
                         && open(level, player, at, e.getBoundingBox().getCenter()));
-        if (shots.isEmpty() && near.isEmpty()) return Use.FAILED;
+        // A loose thing it can throw is something to do as well: everything that slams moves a crate (GAME_DESIGN §1b).
+        int moved = Push.blast(level, at, SHOVE_RANGE, LooseHits.PULSE, player);
+        if (shots.isEmpty() && near.isEmpty() && moved == 0) return Use.FAILED;
 
         for (Entity shot : shots) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, shot.getX(), shot.getY() + 0.2, shot.getZ(), 3, 0.05, 0.05, 0.05, 0.05);
@@ -75,7 +87,6 @@ public final class StopButtonItem extends UtilityItem {
             shot.discard();
         }
         near.forEach(e -> shove(player, e));
-        Push.blast(level, at, SHOVE_RANGE, LooseHits.PULSE, player);
 
         StopButtonSlamEntity.slam(level, player);
         // The click of a big button, what it lands on, and everything powering down.

@@ -240,6 +240,25 @@ public final class LootRolls {
         return out;
     }
 
+    /** Utilities come at the layer's own grade: deeper in a run, better tiers (docs/UTILITIES.md §3). */
+    public static int utilityGrade(int layer) {
+        return Math.clamp(layer, MIN_GRADE, MAX_GRADE);
+    }
+
+    /** How many utility rolls a supply chest holds. */
+    public static final int SUPPLY_UTILITIES = 2;
+
+    /** What a branch's supply chest holds for one player: ammo for a gun user, else food; Patches; and the utilities. */
+    public static List<ItemStack> supply(ServerPlayer player, int layer, long seed) {
+        return LootOdds.onLayer(layer, () -> {
+            boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
+            List<ItemStack> out = new ArrayList<>(List.of(one(player, gun ? Kind.AMMO : Kind.FOOD, 1, seed), one(player, Kind.HEALING, 1, seed)));
+            for (int i = 0; i < SUPPLY_UTILITIES; i++) out.add(one(player, Kind.UTILITY, utilityGrade(layer), seed + i * 0x5EEDL));
+            out.removeIf(ItemStack::isEmpty);
+            return out;
+        });
+    }
+
     /** One stack of one kind, or an empty one: the Pacer's drops, and the shop's shelves with nobody in particular (null). */
     public static ItemStack one(@Nullable ServerPlayer player, Kind kind, int grade, long seed) {
         List<ItemStack> out = new ArrayList<>();

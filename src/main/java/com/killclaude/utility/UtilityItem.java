@@ -1,10 +1,13 @@
 package com.killclaude.utility;
 
+import com.killclaude.ai.Directors;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.ItemKind;
 import com.killclaude.items.ItemText;
+import com.killclaude.stats.Stats;
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -59,6 +62,14 @@ public abstract class UtilityItem extends ActionItem {
         if (came != Use.SPENT) return;
         player.getCooldowns().addCooldown(this, COOLDOWN);
         consume(player, stack);
+        noteUse(player);
+    }
+
+    /** For the stats and the director: one of these did its job. */
+    protected final void noteUse(ServerPlayer player) {
+        String id = BuiltInRegistries.ITEM.getKey(this).getPath();
+        Stats.utilityUsed(player, id);
+        Directors.used(player, id);
     }
 
     @Override

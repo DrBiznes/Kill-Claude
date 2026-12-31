@@ -42,6 +42,8 @@ public enum Measure {
     USED,
     /** Supplies that fell out of enemies for whoever comes first. Only counted for the party. */
     FELL,
+    /** Utilities used up, by id. Those found are in {@link #GOT}. */
+    UTILITIES,
     /** Weapons and items given, by id. */
     GOT,
     /** And thrown away. */

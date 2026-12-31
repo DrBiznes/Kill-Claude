@@ -76,6 +76,11 @@ public final class Stats {
         StatsRecorder.supply(player, Measure.USED, Supplies.HEALING, charges);
     }
 
+    /** One utility item did its job and is gone from the stack. */
+    public static void utilityUsed(ServerPlayer player, String id) {
+        StatsRecorder.supply(player, Measure.UTILITIES, id, 1);
+    }
+
     /** For what is taken off the ground without going into the pack, which the game doesn't announce. */
     public static void pickedUp(ServerPlayer player, ItemEntity item, int count) {
         StatsRecorder.pickedUp(player, item, item.getItem(), count);

@@ -57,6 +57,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import com.killclaude.utility.stopbutton.StopButtonItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -846,6 +847,7 @@ public final class Run {
         if (ArenaSession.enter(player, kit, level, at, in.yaw()) != ArenaSession.EnterResult.ENTERED) return false;
         RunItems.reset(player);
         party.add(player.getUUID());
+        topUp(player);
         tell(new RunEvent.Arrived(player.getUUID(), false, false));
         puts(player, hub);
         hub.forgetGround(player, at);
@@ -853,6 +855,11 @@ public final class Run {
         ground.giveBack(player);
         title(player, world().title(), world().subtitle());
         return true;
+    }
+
+    /** A Stop Button at the start of each layer for whoever has none, once a layer (docs/UTILITIES.md §3). */
+    private void topUp(ServerPlayer player) {
+        if (progress.supplied.add(player.getUUID())) StopButtonItem.topUp(player);
     }
 
     /** For somebody who should have been there from the start: with their own set, beside whoever is standing. */
@@ -1896,6 +1903,7 @@ public final class Run {
         site.forgetGround(player, spot);
         had.pack().giveTo(player);
         ground.giveBack(player);
+        topUp(player);
         List<Item> held = progress.held.stream().map(wing -> Wings.get(wing).wool().asItem()).toList();
         Stream.concat(Wings.all().stream(), dealt.values().stream().map(Wings::get)).filter(wing -> !held.contains(wing.wool().asItem()))
                 .forEach(wing -> removeWool(player.getInventory(), wing.id()));

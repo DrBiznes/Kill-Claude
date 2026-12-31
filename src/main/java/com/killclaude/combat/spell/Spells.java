@@ -1005,30 +1005,4 @@ public final class Spells {
         Vec3 d = e.position().subtract(from).multiply(1, 0, 1);
         return (d.lengthSqr() < 1e-4 ? Vec3.ZERO : d.normalize().scale(out)).add(0, up, 0);
     }
-
-    // --- the blank ------------------------------------------------------------------------------
-
-    /** Our blank (COMBAT §2.6): every enemy projectile in range is deleted, nearby enemies pushed back. */
-    public static int interrupt(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        List<Entity> shots = enemyProjectiles(level, p.position(), SpellTuning.INTERRUPT_RANGE);
-        for (Entity e : shots) {
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), e.getY(), e.getZ(), 3, 0.05, 0.05, 0.05, 0.05);
-            e.discard();
-        }
-        push(p, SpellTuning.INTERRUPT_PUSH_RANGE, 0.9);
-        fx(level, Shape.RING, School.LIGHT, p, p.position().add(0, 0.15, 0), Vec3.ZERO, 14, 0);
-        KitFx.sound(p, SoundEvents.BEACON_DEACTIVATE, 1.0f, 1.6f);
-        return shots.size();
-    }
-
-    private static void push(ServerPlayer p, double range, double strength) {
-        Push.blast(p.serverLevel(), p.position().add(0, 0.9, 0), range, LooseHits.PULSE, p);
-        for (LivingEntity e : enemiesNear(p, p.position(), range)) {
-            Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
-            Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(1, 0, 0);
-            e.push(dir.x * strength, 0.35, dir.z * strength);
-            e.hurtMarked = true;
-        }
-    }
 }
