@@ -129,6 +129,10 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 **Sawblade** (`SawbladeQuest`). The log pile and its cart are at the foot of the rock spires. Click a wedge and its pile rolls into the cart. The rule is shortest pile first; the lost one and a board say so. Three loads of three, four and five piles, in an order that differs from run to run. A wrong wedge and the load is stacked anew. Flourish: no wrong wedge.
 
+**Rocket** (`RocketQuest`, south-east of the combat shrine). An iron block lies on a deck beside the raised half of a seesaw. Pushed off it onto the plank, it flings the rocket east: the further from the hinge, the further it flies (the deck's stripes match three rings in the sand). Any throw wins; the white ring is the flourish. Too near the hinge (under 0.6 blocks) does nothing. Iron that lands in the sand comes back by itself after 3 s, and a glowing block resets everything. The flight follows a set arc, not the plank's own physics.
+
+**Black Hole** (`BlackHoleQuest`, a hollow in the long dune, east of the north door). Six glass marbles are pushed into a pit one block deep, which swallows each. A marble that leaves the hollow's floor, or a press of the glowing block after one was moved, costs the flourish. So does walking more than 60 blocks away with a marble moved, since they then go back to their places.
+
 ## 5. Skins, clothes and errands
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
