@@ -5,6 +5,6 @@ final class Waters {
     private Waters() {}
 
     static void init() {
-        Ideas.group("play", "on the play things");
+        Ideas.group("play", "on the play things", new Floating(), new WaterFight(), new Cannonball(), new PoolSlide(), new Train());
     }
 }
