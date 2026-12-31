@@ -5,7 +5,7 @@ public final class ShipItTuning {
     private ShipItTuning() {}
 
     /** The rocket: all of it within SHIP_FULL blocks, falling to SHIP_EDGE of it at SHIP_RADIUS. */
-    public static final double SHIP_DAMAGE = 57;
+    public static final double SHIP_DAMAGE = 41;
     public static final double SHIP_RADIUS = 4.5;
     public static final double SHIP_FULL = 2;
     public static final double SHIP_EDGE = 0.5;
@@ -14,6 +14,13 @@ public final class ShipItTuning {
     public static final int SHIP_HOTFIXES = 4;
     public static final double SHIP_HOTFIX = 0.1;
     public static final double SHIP_HOTFIX_RANGE = 14;
+
+    /** Every so many rockets are a big release: a container comes down where it hit, so many ticks later, and does so many times the rocket to everybody within SHIP_CONTAINER_RADIUS. */
+    public static final int SHIP_CHARGE = 4;
+    public static final int SHIP_CONTAINER_FALL = 14;
+    public static final double SHIP_CONTAINER = 90 / 41.0;
+    public static final double SHIP_CONTAINER_RADIUS = 4.5;
+
     public static final int SHIP_FIRE_DELAY = 20;
     public static final int SHIP_MAGAZINE = 2;
     public static final int SHIP_RELOAD_TICKS = 50;

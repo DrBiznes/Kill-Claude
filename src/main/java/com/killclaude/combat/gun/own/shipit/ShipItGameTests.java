@@ -7,6 +7,7 @@ import static com.killclaude.combat.gun.own.shipit.ShipItTuning.*;
 import static com.killclaude.dev.TestKit.check;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.own.Charge;
 import com.killclaude.combat.gun.own.GunTests;
 import com.killclaude.dev.GunRange;
 import net.minecraft.core.BlockPos;
@@ -49,9 +50,45 @@ public final class ShipItGameTests {
         });
     }
 
+    /** After the fourth rocket the container comes down, on the one beside too, and there is only one. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void theFourthIsBig(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(128, 130, -10), 8);
+        IronGolem beside = GunRange.golem(range, 2, 8);
+        Charge.set(hold(range, ShipIt.GUN), SHIP_CHARGE - 1);
+        float[] before = {0, 0};
+        int[] fell = {-1};
+        helper.runAtTickTime(5, () -> {
+            range.reset();
+            check(helper, range.fire(), "did not fire");
+            check(helper, Charge.get(range.player().getMainHandItem()) == 0, "the count goes on");
+        });
+        helper.onEachTick(() -> {
+            var falling = range.level().getEntitiesOfClass(ContainerShot.class, range.target().getBoundingBox().inflate(8));
+            check(helper, falling.size() <= 1, "containers: " + falling.size());
+            if (falling.isEmpty()) return;
+            int age = falling.getFirst().tickCount;
+            if (age == SHIP_CONTAINER_FALL - 1) {
+                before[0] = range.dealt();
+                before[1] = hurt(beside);
+            }
+            if (age == SHIP_CONTAINER_FALL + 1) {
+                fell[0] = age;
+                check(helper, range.dealt() - before[0] >= SHIP_DAMAGE * SHIP_CONTAINER - 1, "it dealt " + (range.dealt() - before[0]));
+                check(helper, hurt(beside) - before[1] >= SHIP_DAMAGE * SHIP_CONTAINER - 1, "beside it " + (hurt(beside) - before[1]));
+            }
+        });
+        helper.runAtTickTime(100, () -> {
+            check(helper, fell[0] > 0, "nothing came down");
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void shipItSays(GameTestHelper helper) {
-        GunTests.says(helper, ShipIt.GUN, SHIP_HOTFIXES);
+        GunTests.says(helper, ShipIt.GUN, SHIP_HOTFIXES, SHIP_CHARGE);
     }
 }
