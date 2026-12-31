@@ -185,7 +185,7 @@ public final class HubRanch {
             s.set(x, G, z, d > 3.3 ? Blocks.RED_TERRACOTTA : d > 1.3 ? Blocks.SMOOTH_SANDSTONE : d > 0.5 ? Blocks.CHISELED_SANDSTONE : Blocks.HAY_BLOCK);
             s.set(x, F, z, Sculpt.AIR);
         }
-        for (int ox : new int[] {-4, 4}) for (int oz : new int[] {-4, 4}) {
+        for (int ox : new int[] {-3, 3}) for (int oz : new int[] {-3, 3}) {
             s.box(dx0 + ox, F, dz0 + oz, dx0 + ox, F + 1, dz0 + oz, Blocks.SPRUCE_FENCE);
             s.set(dx0 + ox, F + 2, dz0 + oz, ox * oz > 0 ? Blocks.RED_CARPET : Blocks.WHITE_CARPET);
         }

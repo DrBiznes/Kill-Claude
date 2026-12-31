@@ -117,9 +117,12 @@ public final class RanchSites {
             int level = one.boost() == null ? 0 : levels.applyAsInt(one);
             if (level <= 0) continue;
             if (one != Building.RAILWAY) out.add(of(one).above());
-            else if (level == 1) out.add(OVAL);
-            // The rest of the belt lies outside where they run.
-            else out.add(new AABB(CX + BELT_EAST, F, CZ - BARN_SIDE, CX + BELT_EAST + 3, F + 3, CZ + BARN_SIDE + 1));
+            else {
+                // The cart's loop, and later the halt and the station.
+                out.add(OVAL);
+                // The rest of the belt lies outside where they run.
+                if (level > 1) out.add(new AABB(CX + BELT_EAST, F, CZ - BARN_SIDE, CX + BELT_EAST + 3, F + 3, CZ + BARN_SIDE + 1));
+            }
         }
         return out;
     }
@@ -133,7 +136,7 @@ public final class RanchSites {
                 new AABB(fire.getX() - 1, F, fire.getZ() - 1, fire.getX() + 2, F + 3, fire.getZ() + 2),
                 new AABB(dummy.x - 2, F, dummy.z - 2, dummy.x + 2, F + 3, dummy.z + 2)));
         // The four flag posts round the training yard.
-        for (int dx : new int[] {-4, 4}) for (int dz : new int[] {-4, 4}) {
+        for (int dx : new int[] {-3, 3}) for (int dz : new int[] {-3, 3}) {
             int x = (int) Math.floor(dummy.x) + dx, z = (int) Math.floor(dummy.z) + dz;
             out.add(new AABB(x - 0.2, F, z - 0.2, x + 1.2, F + 4, z + 1.2));
         }

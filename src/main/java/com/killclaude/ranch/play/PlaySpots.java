@@ -208,7 +208,7 @@ public final class PlaySpots {
         int number = carOf(level, seat);
         RailLine.Car car = RailLine.of(level).car(number, time);
         // The driver stands at the back of the engine; in a car one sits before the other.
-        double ahead = level > 1 && seat == 0 ? -0.35 : (level == 1 ? seat == 0 : seat % 2 == 1) ? 0.32 : -0.38;
+        double ahead = level > 1 && seat == 0 ? -0.35 : (level == 1 ? seat == 0 : seat % 2 == 1) ? 0.38 : -0.38;
         double yaw = Math.toRadians(car.yaw());
         return new Spot(car.feet().add(-Math.sin(yaw) * ahead, SEAT, Math.cos(yaw) * ahead), car.yaw());
     }

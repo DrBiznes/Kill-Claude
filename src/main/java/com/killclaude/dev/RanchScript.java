@@ -166,16 +166,16 @@ final class RanchScript {
         then(200, p -> check("all four stand", com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP), ""));
         // The big mat, with the jump key held.
         stand(new Vec3(-5.5, 1.1, -10.5), 180, 35);
-        then(0, p -> PlaygroundSelfTest.holdJump = true);
+        then(0, p -> PlaygroundSelfTest.walk = "j");
         highest(200);
         then(0, p -> check("a held jump goes nine blocks up from the big mat", most > 9 && most < 12, "it went " + most));
-        then(0, p -> PlaygroundSelfTest.holdJump = false);
+        then(0, p -> PlaygroundSelfTest.walk = "");
         then(160, p -> check("and it dies down without it", p.getY() - world(Vec3.ZERO).y < 3 && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
         // Up the tower's ladder by walking against it.
         stand(new Vec3(-10.5, 0.1, -7.4), 180, 0);
-        then(0, p -> PlaygroundSelfTest.holdForward = true);
+        then(0, p -> PlaygroundSelfTest.walk = "w");
         highest(140);
-        then(0, p -> PlaygroundSelfTest.holdForward = false);
+        then(0, p -> PlaygroundSelfTest.walk = "");
         then(10, p -> check("up the ladder to the high springboard", most > 9.9, "it went " + most));
         // Onto the slide.
         stand(new Vec3(-12.5, 5.1, 11.4), 180, 25);
@@ -183,8 +183,8 @@ final class RanchScript {
         then(100, p -> check("and is let go in the pool", !p.isPassenger() && p.isInWater(), p.position() + ", on " + p.getVehicle()));
         // Off the high board: a step to the north.
         stand(new Vec3(-7.5, 11.1, 9.6), 180, 40);
-        then(0, p -> PlaygroundSelfTest.holdForward = true);
-        then(14, p -> PlaygroundSelfTest.holdForward = false);
+        then(0, p -> PlaygroundSelfTest.walk = "w");
+        then(14, p -> PlaygroundSelfTest.walk = "");
         then(50, p -> check("a dive ends in the water, unhurt", p.isInWater() && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
         // The bell.
         stand(new Vec3(8, 0, -3.4), -145, 20);
