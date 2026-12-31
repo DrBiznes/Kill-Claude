@@ -27,6 +27,7 @@ public final class KillClaudeClient {
 
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(com.killclaude.client.hud.KeyCaps::init));
         KitClient.init(modBus);
+        com.killclaude.harbour.client.HarbourStarClient.init(modBus);
         GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);

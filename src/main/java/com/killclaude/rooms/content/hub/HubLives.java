@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.hub;
 
 import static com.killclaude.rooms.sculpt.Sculpt.facing;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
+import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
@@ -10,6 +11,7 @@ import com.killclaude.world.hub.people.Post;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -20,8 +22,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public final class HubLives {
     private HubLives() {}
 
-    /** The greeter's ship lies here, beside the head of the landing's jetty, along z: the middle of her deck, on the water's surface. */
-    private static final int SHIP_X = 10, SHIP_Z = HubLanding.END - 4, WATER = 112, HALF = 4;
+    /** The greeter's ship lies here, off the east side of the head of the landing's jetty, along x: the middle of her deck, on the water's surface. */
+    private static final int SHIP_X = 14, SHIP_Z = HubLanding.END - 3, WATER = 112, HALF = 5;
 
     static void build(Site site, boolean before) {
         Sculpt s = site.sculpt;
@@ -30,7 +32,7 @@ public final class HubLives {
         postOffice(s, before);
         workshop(s, before);
         garden(s, before);
-        site.camera("ship_near", -2, 121, 120, SHIP_X, 115, SHIP_Z).camera("ship_far", 52, 126, 112, SHIP_X, 116, SHIP_Z);
+        site.camera("ship_near", 3, 120, 103, SHIP_X, 115, SHIP_Z).camera("ship_far", 34, 124, 100, SHIP_X, 116, SHIP_Z);
     }
 
     /** He has waited years for a ship: a bed made up for her captain, and on a shelf the ones he carved. */
@@ -46,47 +48,71 @@ public final class HubLives {
         }
     }
 
-    /** What the greeter builds on: ribs in the water at first, and in the end she sails, as far as her chain. */
+    /**
+     * What the greeter builds on: a hull on its keel at first, ribs standing out of it, and in the end she sails, as far as her
+     * chain. She lies broadside to the party's camera, so that bow, ribs and stern read at once: eleven long and five wide.
+     */
     private static void ship(Sculpt s, boolean before) {
-        for (int dz = -HALF; dz <= HALF; dz++) {
-            int wide = dz == -HALF ? 0 : dz == 1 - HALF || dz == HALF ? 1 : 2, z = SHIP_Z + dz;
-            s.set(SHIP_X, WATER - 1, z, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
-            for (int dx = -wide; dx <= wide; dx++) {
-                boolean rim = Math.abs(dx) == wide || dz == HALF;
-                if (before) {
-                    // Ribs, and as many planks as he had.
-                    if (dz % 2 == 0 && dx != 0) s.set(SHIP_X + dx, WATER, z, Blocks.STRIPPED_SPRUCE_WOOD);
-                    if (dz % 2 == 0 && rim && dx != 0) s.set(SHIP_X + dx, WATER + 1, z, Blocks.SPRUCE_FENCE);
-                    if (dx == 0) s.set(SHIP_X, WATER, z, Blocks.STRIPPED_SPRUCE_WOOD);
-                    if (dx == -2 && dz < 2) s.set(SHIP_X + dx, WATER, z, Blocks.SPRUCE_PLANKS);
-                } else {
-                    s.set(SHIP_X + dx, WATER, z, Blocks.SPRUCE_PLANKS);
-                    if (rim) s.set(SHIP_X + dx, WATER + 1, z, dz == HALF ? Blocks.ORANGE_TERRACOTTA : Blocks.STRIPPED_SPRUCE_WOOD);
+        BlockState keel = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int dx = -HALF; dx <= HALF; dx++) {
+            int wide = Math.abs(dx) == HALF ? 0 : Math.abs(dx) == HALF - 1 ? 1 : 2, x = SHIP_X + dx;
+            s.set(x, WATER - 1, SHIP_Z, keel);
+            for (int dz = -wide; dz <= wide; dz++) {
+                boolean rim = Math.abs(dz) == wide;
+                int z = SHIP_Z + dz;
+                s.set(x, WATER - 1, z, Blocks.DARK_OAK_PLANKS);
+                s.set(x, WATER, z, rim ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS);
+                s.clear(x, WATER + 1, z, x, WATER + 4, z);
+                if (!before) {
+                    s.set(x, WATER + 1, z, rim ? Blocks.ORANGE_TERRACOTTA : Blocks.SPRUCE_PLANKS);
+                    if (rim) s.set(x, WATER + 2, z, slab(Blocks.DARK_OAK_SLAB, false));
+                } else if (rim) {
+                    s.set(x, WATER + 1, z, Blocks.DARK_OAK_PLANKS);
+                    // The sheer rises to bow and stern. Amidships only the ribs stand, thin, with their heads turned out.
+                    if (Math.abs(dx) >= HALF - 1) s.set(x, WATER + 2, z, slab(Blocks.DARK_OAK_SLAB, false));
+                    else if (Math.floorMod(dx, 2) == 1) {
+                        s.set(x, WATER + 2, z, Blocks.SPRUCE_FENCE);
+                        s.set(x, WATER + 3, z, slab(Blocks.SPRUCE_SLAB, false));
+                    }
                 }
             }
         }
+        // Stem and stern, rising higher than anything between them, each with a curl.
+        for (int end : new int[] {-1, 1}) {
+            int x = SHIP_X + end * HALF;
+            s.box(x, WATER - 1, SHIP_Z, x, WATER + 3, SHIP_Z, Blocks.STRIPPED_DARK_OAK_LOG);
+            s.set(x + end, WATER + 3, SHIP_Z, stairs(Blocks.DARK_OAK_STAIRS, end > 0 ? Direction.WEST : Direction.EAST, true));
+            s.set(x + end, WATER + 4, SHIP_Z, stairs(Blocks.DARK_OAK_STAIRS, end > 0 ? Direction.EAST : Direction.WEST, false));
+        }
         // Over from the pier.
-        s.set(6, 115, SHIP_Z + 1, Sculpt.AIR);
-        for (int x = 6; x <= 7; x++) s.set(x, 114, SHIP_Z + 1, slab(Blocks.SPRUCE_SLAB, true));
+        int over = SHIP_Z - 2;
+        for (int x = 7; x < SHIP_X - 3; x++) {
+            s.set(x, 114, over, slab(Blocks.SPRUCE_SLAB, true));
+            s.clear(x, 115, over, x, 117, over);
+        }
+        s.clear(SHIP_X - 3, WATER + 2, over, SHIP_X - 3, WATER + 3, over);
         if (before) {
-            s.set(7, 115, SHIP_Z + 1, slab(Blocks.SPRUCE_SLAB, false));
+            // What he has not used yet.
+            s.set(7, 115, over, slab(Blocks.SPRUCE_SLAB, false));
+            s.set(SHIP_X + HALF, WATER + 4, SHIP_Z, Blocks.LANTERN);
             return;
         }
-        s.box(SHIP_X, WATER + 1, SHIP_Z, SHIP_X, WATER + 10, SHIP_Z, Blocks.SPRUCE_FENCE);
-        for (int y : new int[] {WATER + 3, WATER + 9}) s.box(SHIP_X - 2, y, SHIP_Z - 1, SHIP_X + 2, y, SHIP_Z - 1, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        for (int y = WATER + 4; y <= WATER + 8; y++) s.box(SHIP_X - 2, y, SHIP_Z - 1, SHIP_X + 2, y, SHIP_Z - 1, y == WATER + 6 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
-        s.set(SHIP_X, WATER + 11, SHIP_Z, Blocks.ORANGE_WOOL);
-        s.set(SHIP_X, WATER + 11, SHIP_Z + 1, Blocks.ORANGE_WOOL);
-        s.set(SHIP_X, WATER + 2, SHIP_Z + HALF, Blocks.LANTERN);
-        s.set(SHIP_X - 1, WATER + 1, SHIP_Z + HALF - 1, Blocks.BARREL);
+        int mast = SHIP_X + 3;
+        s.box(mast, WATER, SHIP_Z, mast, WATER + 9, SHIP_Z, Blocks.STRIPPED_DARK_OAK_LOG);
+        BlockState yard = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int y : new int[] {WATER + 4, WATER + 9}) s.box(mast - 2, y, SHIP_Z - 1, mast + 2, y, SHIP_Z - 1, yard);
+        for (int y = WATER + 5; y <= WATER + 8; y++) s.box(mast - 2, y, SHIP_Z - 2, mast + 2, y, SHIP_Z - 2, y == WATER + 6 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
+        s.set(mast, WATER + 10, SHIP_Z, Blocks.ORANGE_WOOL);
+        s.set(SHIP_X + HALF, WATER + 4, SHIP_Z, Blocks.LANTERN);
+        s.set(SHIP_X - 1, WATER + 2, SHIP_Z + 1, Blocks.BARREL);
         // The rope. It's a very good rope.
-        s.set(SHIP_X - 2, WATER + 2, SHIP_Z + 3, Blocks.CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        for (int x = 7; x < SHIP_X - HALF; x++) s.set(x, WATER + 2, SHIP_Z + 2, Blocks.CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
     }
 
     /** The postmaster's own pigeonhole, the only one that is kept clean and lit. One day there is a letter in it. */
     private static void postOffice(Sculpt s, boolean before) {
         Plot p = Homestead.plot("post_office");
-        int x = p.x() - 7, y = p.y() + 2, z = p.z() - 2;
+        int x = HubGatehouse.HOLES, y = p.y() + 2, z = p.z() - 2;
         s.set(x, y, z, before ? Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true) : Post.ENVELOPES.get().defaultBlockState());
         s.set(x, y + 1, z, before ? Sculpt.AIR : Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
     }

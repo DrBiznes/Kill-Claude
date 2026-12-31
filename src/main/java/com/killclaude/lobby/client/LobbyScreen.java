@@ -197,7 +197,9 @@ final class LobbyScreen extends Screen {
 
     /** Narrower in a window where four would not fit side by side. */
     private int plateWidth() {
-        return Math.min(PLATE_WIDTH, (width - 2 * MARGIN - 3 * 2) / LobbyStage.PLACES);
+        // Never wider than the feet are apart: in the lowest windows the camera sees them closer together than a plate.
+        int apart = Math.abs(screenX(LobbyStage.spot(1)) - screenX(LobbyStage.spot(0)));
+        return Math.min(Math.min(PLATE_WIDTH, apart - 2), (width - 2 * MARGIN - 3 * 2) / LobbyStage.PLACES);
     }
 
     /** Under the feet of whoever stands in that place. In a window too narrow for that, the four share its width. */

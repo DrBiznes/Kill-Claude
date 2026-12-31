@@ -100,7 +100,7 @@ final class HubPeopleScript {
             }
             // What their houses show about them: from where, and what.
             view("lighthouse", -5, 1, 1, -3, 1.5, -2);
-            view("post_office", -2, 1, 1, -7, 2.5, -2);
+            view("post_office", 2.5, 1, 1, 8, 2.5, -2);
             view("workshop", 0, 1, 1, -3, 3, -1);
             view("claude_house", 15, 1, 13, 12, 0.5, 10);
             then(60, player -> { stand(player, HubLayout.LAND.world(new Vec3(3.5, 115, 103.5))); look(player, HubLayout.LAND.world(new Vec3(10, 116, 108))); });

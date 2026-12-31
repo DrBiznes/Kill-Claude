@@ -49,6 +49,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
+| The new harbour: gatehouse, breakwaters, party screen, the Harbour Star | [HUB.md](HUB.md) §2e |
 | The view from behind, in whole runs and films | [CAMERA.md](CAMERA.md) |
 | Items 2.0: both waves, the worn models, the effects ladder. Open rows in PLAYTESTS | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §3e, §3f |
 | The director's overhaul for 0.1.0: **the real Claude hasn't said a word in it yet** | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
