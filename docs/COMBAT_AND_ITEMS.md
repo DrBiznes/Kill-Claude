@@ -272,10 +272,10 @@ The combat and the mountain shrine say "Free" under their names.
 
 Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
 
-### 2.2b The trade-in machine
+### 2.2b The Copy Press
 
 **Decided** (james, 2026-12-28): one per layer shows an item, and you swap passives of the same tier for copies of it, like Risk of Rain 2's 3D printer. It is how you steer towards a build (§3a).
-**It stands only in the playground so far** (board TRADE-IN). Once james has tried it, every map gets a spot for one, rolled from the run's seed and saved with it.
+**Built into every world** (james, 2026-12-30), and on the playground's board COPY PRESS. Its players' name is **Copy Press**, not the other game's word (**Claude's call**). No person has used one in a run.
 
 The rest is **Claude's call**, awaiting playtest:
 - **One for one, no Tokens, as often as you like.** What you lose is variety, and that is price enough.
@@ -286,7 +286,19 @@ The rest is **Claude's call**, awaiting playtest:
 
 With no slot for a new kind of item it asks what that should replace (§2.2c), on top of the one it takes.
 
-Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
+**Where it stands** (**Claude's call**): in the main area, one spot per world, not moved by the seed. An empty building where there is one, else a few blocks of floor, two posts with a light and a sign. The maps mark it.
+
+| World | Where |
+|---|---|
+| The Terraces | Outdoors, beside the way up from the gate, past the arch |
+| The Sandbox | Outdoors, by the row of four castles |
+| The Frontier | The print shop on Main Street, once the telegraph office's empty front |
+| Cold Storage | A red harbor house right of the road up from where you arrive, the one with its door open |
+| The Fine Print | Outdoors, beside the way up the fold |
+
+The level says where (`Site.copyPress`), and `LevelChecks` keeps a 3 by 3 by 3 free there with a row of floor in front. The run places it and rolls the item (`SiteLoot`), the save keeps the item, and the run's end takes it away again.
+
+Code: `items/trade`.
 
 ### 2.2c Items are personal, and a full pack swaps
 
@@ -304,7 +316,7 @@ Weapons, food, scrolls, grenades, tools and ammo are not meant: they can be thro
 |---|---|
 | Chest | A click on one thing asks for that. Holding for everything takes what fits, then asks for each item and weapon that is left |
 | Shop, the locals' shop | Asks before it takes the Tokens, and shows the price |
-| Trade-in machine | Asks, and still takes the one it wanted |
+| Copy Press | Asks, and still takes the one it wanted |
 | On the ground: what the last fight or the director gave you | Look at it and click |
 | Weapon shrine | Never needs room: it takes the weapon in your hand and gives one back |
 

@@ -18,9 +18,12 @@ import org.jetbrains.annotations.Nullable;
 /** How one chest is for us: what we were told of it, and when. Times are in {@link ChestViews#now}. */
 final class ChestView {
     static final double LONG_AGO = -1e6;
-    /** How long an item is in the air, and how far above its place the throw takes it: the best one higher. */
-    static final int RISE = 12;
-    private static final double ARC = 0.8, ARC_STAR = 1.2;
+    /** How long an item is in the air, and out of a supply chest, which is opened in a fight. */
+    private static final int RISE = 12, RISE_SUPPLY = 8;
+    /** How far the throw goes above the straight way, at least: a tall chest needs more, and the best one flies higher. */
+    private static final double ARC = 1.28, ARC_STAR = 0.4;
+    /** How high it hits the ground, in blocks. */
+    private static final double LOW = 0.12;
     /** Ticks of its way that glow behind it. */
     static final double TRAIL = 7;
     /** The last one is up after this many ticks, the big chest's after more: it opens once. */
@@ -91,9 +94,24 @@ final class ChestView {
         return !open && now - friendAt < kind.reveal + FRIEND_STAYS;
     }
 
-    /** Ticks from the click until the lid flies open. */
+    /** Ticks from the click until it begins to open. */
     int wind() {
         return kind == ChestKind.SUPPLY || kind == ChestKind.BIG ? 0 : WIND;
+    }
+
+    /** Ticks from the click until it bursts and its light breaks out, just before the first thing is thrown. */
+    int bursts() {
+        return wind() + kind.reveal - 4;
+    }
+
+    /** Whether its light gives away the tier of the best thing inside. Until just before it bursts it is white. */
+    boolean tells(double now) {
+        return open && now - openedAt >= bursts() - 3;
+    }
+
+    /** Ticks a thing from it is in the air. */
+    int rise() {
+        return kind == ChestKind.SUPPLY ? RISE_SUPPLY : RISE;
     }
 
     /** The lid is still shut, but not for long. */
@@ -112,7 +130,7 @@ final class ChestView {
         return slots.getOrDefault(item.id(), 0);
     }
 
-    /** Four or more: the best has a place of its own in the middle, higher and larger, and lets us wait a moment. */
+    /** Four or more: the best has a place of its own ({@link ChestKind#rests}), is larger, and lets us wait a moment. */
     boolean star(ChestPayload.Item item) {
         return slots.size() >= 4 && slot(item) == slots.size() - 1;
     }
@@ -122,41 +140,53 @@ final class ChestView {
         return starts(slot(item));
     }
 
-    /** The same for the best one, also once it was taken. */
-    double bestStarts() {
-        return starts(Math.max(0, slots.size() - 1));
+    /** Ticks from the opening until the best one, which is the last, has landed. Also once it was taken. */
+    double bestLands() {
+        return starts(Math.max(0, slots.size() - 1)) + rise();
+    }
+
+    /** Where the best one came down, on the floor. */
+    Vec3 bestSpot() {
+        return kind.rests(facing, Math.max(0, slots.size() - 1), slots.size()).multiply(1, 0, 1);
     }
 
     private double starts(int slot) {
         int all = slots.size();
         double hang = all >= 4 ? 5 : 0;
-        double room = (kind == ChestKind.BIG ? ALL_UP_BIG : ALL_UP) - RISE - hang - kind.reveal - wind();
-        double each = all < 2 ? 0 : Math.min(5, room / (all - 1));
+        double room = (kind == ChestKind.BIG ? ALL_UP_BIG : ALL_UP) - rise() - hang - kind.reveal - wind();
+        double each = all < 2 ? 0 : Math.min(kind == ChestKind.SUPPLY ? 3 : 5, room / (all - 1));
         return wind() + kind.reveal + slot * each + (slot == all - 1 ? hang : 0);
     }
 
-    /** 0 in the chest, 1 in its place. */
+    /** Whether we can point at it and take it: once it has landed. Where we choose one, once all have, or the rest would go unseen. */
+    boolean shows(ChestPayload.Item item, double now) {
+        return up(item, now) >= 1 && (!kind.chooseOne() || now - openedAt >= bestLands());
+    }
+
+    /** 0 in the chest, 1 on the ground. */
     float up(ChestPayload.Item item, double now) {
-        return (float) Mth.clamp((now - openedAt - starts(item)) / RISE, 0, 1);
+        return (float) Mth.clamp((now - openedAt - starts(item)) / rise(), 0, 1);
     }
 
     float size(ChestPayload.Item item) {
         return star(item) ? 0.72f : 0.5f;
     }
 
-    /** From the middle of the chest's floor, in the world's directions. */
+    /**
+     * From the middle of the chest's floor, in the world's directions. It is thrown out in a high arc, comes down hard on the ground in
+     * front, and only then what it was comes up to where the eyes are.
+     */
     Vec3 offset(ChestPayload.Item item, double now) {
-        int row = slots.size() >= 4 ? slots.size() - 1 : slots.size();
-        boolean tall = kind.top() > 1.2, star = star(item);
-        double along = star ? 0 : (slot(item) - (row - 1) / 2.0) * (kind == ChestKind.BIG ? 0.75 : 0.58);
-        // Out of a tall one things come to the front, where we can reach them.
-        double front = tall ? kind.depth / 32 + 0.42 : 0.12, high = (tall ? 1.55 : kind.top() + 0.62) + (star ? 0.72 : -0.09 * along * along);
-        // Thrown out in a high arc. It falls into its place, dips and comes to rest.
         float p = up(item, now);
-        double since = now - openedAt - starts(item) - RISE;
-        double lift = p < 1 ? (star ? ARC_STAR : ARC) * 4 * p * (1 - p) : 0.03 * Math.sin((now + slot(item) * 13) * 0.09) - 0.16 * Math.exp(-since * 0.35) * Math.sin(since * 0.9);
-        Vec3 way = Vec3.atLowerCornerOf(facing.getNormal()), side = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
-        return side.scale(along * p).add(way.scale(front * p)).add(0, Mth.lerp(p, kind.from, high) + lift, 0);
+        Vec3 rest = kind.rests(facing, slot(item), slots.size());
+        if (p < 1) {
+            double arc = Math.max(ARC, kind.top() * 0.85) + (star(item) ? ARC_STAR : 0);
+            Vec3 out = Vec3.atLowerCornerOf(facing.getNormal()), ahead = out.scale(rest.dot(out)), side = rest.multiply(1, 0, 1).subtract(ahead);
+            // The big chest has a tower for each of the three.
+            return ahead.scale(p).add(side.scale(kind.chooseOne() ? 1 : p)).add(0, Mth.lerp(p, kind.from, LOW) + arc * 4 * p * (1 - p), 0);
+        }
+        double since = now - openedAt - starts(item) - rise();
+        return new Vec3(rest.x, Mth.lerp(Mth.smoothstep(Mth.clamp((since - 3) / 8, 0, 1)), LOW, rest.y) + 0.03 * Math.sin((now + slot(item) * 13) * 0.09), rest.z);
     }
 
     /** In the world. */

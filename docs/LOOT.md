@@ -110,7 +110,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
 | **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15, 25 and 35 Tokens for a player's first three on a layer, then 100, 300, 900 (COMBAT §2.2a). In a party that plays with Greed the first three are 15, 35 and 55 ([MODIFIERS.md](MODIFIERS.md) §3) |
 | **Shrine of Chance** | As in Risk of Rain 2 (james, 2026-12-30: "a chance on each layer to replace a chest with a shrine of chance from ror2"). In two layers of five it stands where a small chest would, never one of the three by the combat shrine. A try costs 20 Tokens, then 30, 40, 55: 1.4 times as much each time. 45 tries in 100 give nothing; the others a passive at the shop's odds (grade 2). After two items it has nothing left for you. Everyone has their own tries, prices and luck. The numbers are **Claude's call** (`Economy.CHANCE_*`). It is the weapon shrine's reels until it has a model of its own |
-| **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
+| **Copy Press** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). One in every main area |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.

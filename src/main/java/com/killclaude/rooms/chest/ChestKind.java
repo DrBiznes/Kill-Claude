@@ -5,14 +5,15 @@ import com.killclaude.director.LootRolls;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /** What a chest costs, what it is filled from and how its model moves (docs/CHESTS.md §2 and §5; the sizes and times are the model's). */
 public enum ChestKind implements StringRepresentable {
     SMALL("chest_small", Economy.SMALL_PRICE, LootRolls.Source.SMALL_CHEST, 0, 0xFFF0B8, 20, 17, 17, 10, 4),
-    WEAPON("chest_weapon", Economy.WEAPON_PRICE, LootRolls.Source.WEAPON_CHEST, 3, 0xE04848, 30, 14, 18, 10, 6),
-    MEDICAL("chest_medical", Economy.MEDICAL_PRICE, LootRolls.Source.MEDICAL_CHEST, 3, 0x58D878, 18, 26, 14, 8, 7),
+    WEAPON("chest_weapon", Economy.WEAPON_PRICE, LootRolls.Source.WEAPON_CHEST, 3, 0xE04848, 40, 31, 20, 10, 6),
+    MEDICAL("chest_medical", Economy.MEDICAL_PRICE, LootRolls.Source.MEDICAL_CHEST, 3, 0x58D878, 21, 32, 14, 18, 7),
     LARGE("chest_large", Economy.LARGE_PRICE, LootRolls.Source.LARGE_CHEST, 4, 0x2FC4B0, 28, 24, 24, 14, 8),
     GOLDEN("chest_golden", Economy.GOLDEN_PRICE, LootRolls.Source.GOLDEN_CHEST, 9, 0xFFC21E, 24, 28, 24, 18, 15),
     /** Free. What is in it depends on what you carry, so it has no source. */
@@ -56,6 +57,17 @@ public enum ChestKind implements StringRepresentable {
     /** Whether a player gets one of the things in it, and the rest goes. */
     public boolean chooseOne() {
         return this == BIG;
+    }
+
+    /**
+     * Where one of the things from it floats once it has landed on the ground in front (docs/CHESTS.md §3), from the middle of its floor.
+     * They stand in a row. Of four or more the last, which is the best, has a place of its own: before the middle of the row, and higher.
+     */
+    public Vec3 rests(Direction facing, int slot, int all) {
+        boolean star = all >= 4 && slot == all - 1;
+        int row = all >= 4 ? all - 1 : all;
+        double along = star ? 0 : (slot - (row - 1) / 2.0) * (chooseOne() ? 1 : 0.8), out = depth / 32 + (star ? 1.2 : 0.85);
+        return Vec3.atLowerCornerOf(facing.getNormal()).scale(out).add(Vec3.atLowerCornerOf(facing.getClockWise().getNormal()).scale(along)).add(0, star ? 1.45 : 0.72, 0);
     }
 
     /** Its top when shut, in blocks. */

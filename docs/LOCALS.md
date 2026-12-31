@@ -69,7 +69,7 @@ The random shop sells what the seed likes. **This one always has the same kind o
 - One purchase in each layer is at most three in a run, against fourteen chests in every layer.
 - It costs Tokens a chest would have cost, and since 0.2.2 a layer's Tokens don't buy every chest ([LOOT.md](LOOT.md), "The sums"): what you buy here is a chest left shut. Two chosen Uncommons cost about what a large chest does.
 - You know the special before the run, but not the bundle or the pair.
-- **A special comes from nowhere else:** no chest, no shrine, no gift or swap from the director, and the trade-in machine (COMBAT §2.2b) neither takes nor shows one (`Passive.shopOnly`).
+- **A special comes from nowhere else:** no chest, no shrine, no gift or swap from the director, and the Copy Press (COMBAT §2.2b) neither takes nor shows one (`Passive.shopOnly`).
 
 ## 5. Models
 

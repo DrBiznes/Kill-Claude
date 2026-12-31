@@ -46,20 +46,20 @@ and how often the better ones hold a Legendary grows with the layer ([TIERS.md](
 2. Close by, the lid stirs and the price shows, red if you can't pay. Use it to pay. Too few Tokens: it rattles and stays shut.
 3. **It strains** (0.4 s): your Tokens fly into it, each with a higher note, while it shakes harder, sinks, and thin rays come through the cracks.
 4. **It bursts open** in its own way for each chest: it jumps, dust flies from under it, and rays fan out in the colour of the best thing inside **before** that comes up, so there is a moment to hope. The better it is, the longer the rays.
-5. **The items are thrown out one after the other,** the best one last, each in a high arc **with a ribbon in the colour of its tier behind it,** as in Risk of Rain 2 (james, 2026-12-28). They fall into a row over the chest, or in front of a tall one, dip, and turn there slowly, each with a star of its colour behind it. Look at one, and a line above the hotbar says what it does; sneak for its whole card (HUD_AND_UI §2i).
+5. **The items are thrown out one after the other,** the best one last, each as a **drop in the colour of its tier** with a ribbon behind it, so what it is can't be seen. It lands on the ground in front, flashes, and only then is there an item, which rises to about chest height in a thin column of its colour (james, 2026-12-30). Ammo, Patches and food have no tier and drop sand-coloured. Look at one, and a line above the hotbar says what it does; sneak for its whole card (HUD_AND_UI §2i).
 6. **A click on an item takes it. Holding takes everything.** A click on the open chest takes the next one, the best last.
    **In the big chest you choose one:** a click takes it, the other two go. Holding does nothing there, so nobody loses the choice by accident.
 7. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there, and a window asks what it should replace (COMBAT §2.2c).
 
 | Contents | How it shows |
 |---|---|
-| One to three | They fly out in turn and fan out into a row |
-| Four and more | The same, and the best hangs back a moment, then comes up in the middle, higher and larger |
+| One to three | They land in a row |
+| Four and more | The same, and the best in front of the middle of the row, higher and larger |
 | A stack | A small pile that grows as pieces jump into it, with a number that counts up. It is taken as one, and so is the same thing twice |
 | Legendary | Its own sound and a beam that friends see from far off. Half a second after you saw it, the chat tells everyone |
 
 **Rules**
-- **They don't land on the ground** as in Risk of Rain 2 (**Claude's call**, james left it open). What is in the chest is yours alone and you take what you want of it, so it stays where your eyes already are, and nothing rolls off an edge.
+- **They land, and then stay put** (james, 2026-12-30). Nothing rolls, so nothing goes over an edge. In the big chest nothing can be pointed at until all three have landed.
 - **Never in the way.** The first item comes within a second (golden 1.2), everything is up within 2.6 s (the big chest takes 3.3, it opens once). Supply chests skip the straining, because they are opened in a fight. No fixed camera, no screen, and you can walk off at any time.
 - **The press that opens it doesn't count as holding,** or whoever lets go late never sees what was in it.
 - **Only you see your chest open, and your items.** For your friends it stays shut, with its price (james after b6, 2026-12-29: a chest somebody else opened looked like one you had opened yourself). Before, they saw it open for about three seconds with the glow of its rarity.
@@ -91,59 +91,54 @@ Price, kind and tier odds stay.
 
 ## 5. The models
 
-GeckoLib Animated Model, **Block** type. This is the third set. james (2026-12-28): the models and textures of the second were "no good" and not cohesive, their sizes were fine, and so were all openings but the golden one.
-**One workshop, `art/scripts/chest_kit.py`:** boards one pixel deep in a frame of metal bars, corner caps, a lid that rises in steps, a lining, and as the lock a dark plate with a **star** in it that shines in the chest's colour. The shrines (§5a) are made of the same parts.
+GeckoLib Animated Model, **Block** type. **One style for every chest, shrine and the Copy Press: puzzle blocks held shut by Claude's wax star** (james, 2026-12-30: tried on the small chest and the mountain first, then "looks great", now all of them).
+Midnight blue blocks with ivory or metal caps on the outer corners, a round seal of orange wax with the star. Shut is a tight stack with dark seams, light in the seams is unsealing, blocks apart is done.
+james the same day: **the weapon chest and the medical chest must be distinct from far off**, so their outlines are not boxes.
 
-| Model | Id | Size, px (w × h × d) | How it looks | How it opens |
-|---|---|---|---|---|
-| Small | `chest_small` | 20 × 17 × 17 | Oak in terracotta bars, a cream star | The lock drops off, the lid flies past its stop and swings back |
-| Medical | `chest_medical` | 18 × 26 × 14 | A glass tank in an ivory frame, half full of glowing green that bubbles, a big white heart that beats on its front. Not a red cross: that sign is protected | The green rises to the top, the frame's halves tip apart, the glass slides down and the green falls into a puddle |
-| Large | `chest_large` | 28 × 24 × 24 | Walnut in teal bars, two bolts held by a gold lock with a teal star | The star turns a quarter, the bolts slide apart, the lid goes up slowly, then all at once |
-| Weapon | `chest_weapon` | 30 × 14 × 18 | A long case of walnut and steel, crossed swords on the lid, a red star between two locks, red padding inside | Two locks snap one after the other, the lid slams back, a rack rises |
-| Golden | `chest_golden` | 24 × 28 × 24 | Red lacquer in gold on four feet, two clasps, the largest star | The star winds up, the clasps spring off, it holds its breath, the lid slams back, and **a gilded sun with nine rays unfolds** behind what comes up |
-| Supply | `chest_supply` | 16 × 12 × 16 | A crate of pine slats in iron, a painted star. Parcels inside | The top slides aside |
-| Big chest | `chest_big` | 44 × 34 × 30 | Stone blocks in terracotta with gold bands, the monument's squares, a lock of wool | The lock turns, chains drop, the lid grinds back |
+| Model | Id | Shut | Opening |
+|---|---|---|---|
+| Small | `chest_small` | Eight blocks, the seal on the front | The seal cracks, the upper four fly apart, a gold plate throws |
+| Weapon | `chest_weapon` | Two huge swords crossed over a long red case, the seal on the crossing | The swords flip and stab into the ground on both sides |
+| Medical | `chest_medical` | A big green heart on a vial of healing. No red cross: that sign is protected | The heart splits into two wings, a green jet goes up |
+| Supply | `chest_supply` | A small pine crate, arrows and a parcel sticking out | The lid blocks flip off sideways, fast |
+| Large | `chest_large` | Two teal steps | The top rises, turns and flies into four |
+| Golden | `chest_golden` | A gold cube on stepped feet under a crown | The crown flies up over a gold sun with nine rays |
+| Big chest | `chest_big` | Three ivory towers on a plinth, barred | The towers slide apart, their tops stand up as panels with stars |
 
-- **Told apart from 25 blocks** by outline and by colour. The two colours that mean danger, orange and purple shots, are not used for glow.
-- **The same in every world,** so you know a chest when you see one. The world is in what stands round it.
-- **Same bones everywhere:** `root`, `body`, `lid` (medical: `door_left`, `door_right`), `lock`, `light`, `items` (where they rise from), `note`.
-- **Same animations everywhere:**
+- **Sizes** are in `ChestKind`, which follows the models.
+- Glow is cream, white, teal or green, never the orange or purple of dangerous shots. **The same in every world.**
+- **Bones code knows:** `lock`, `light`, `items`, `note`. **Animations**, the same on every model:
 
 | Animation | Length | Plays | |
 |---|---|---|---|
-| `idle` | 3 s | loop | Almost still. The tank bubbles, the golden star breathes |
-| `near` | 0.4 s | hold | The lid stirs as you come close |
+| `idle` | 3 s | loop | Almost still |
+| `near` | 0.4 s | hold | It stirs as you come close |
 | `refuse` | 0.4 s | once | Rattles, too few Tokens |
-| `strain` | 0.4 s | hold | The locks tremble harder and harder, the lid knocks, light through the cracks. While the Tokens fly in |
-| `open` | 0.6 s, supply 0.3, golden 1.0, big 2.5 | once | A key at the moment items may rise, named `reveal` |
+| `strain` | 0.4 s | hold | Harder and harder, light in the seams |
+| `open` | 0.6 s, supply 0.3, golden 1.0, big 2.5 | once | A key named `reveal` at the moment items may leave (times in `ChestKind`; the file says `reveal;`, accept both) |
 | `opened` | 2 s | loop | Open, with something still inside |
-| `empty` | 0.5 s | hold | Light out, lid half down. Reads as done from far off |
+| `empty` | 0.5 s | hold | Reads as done from far off |
 
-**What code has to know**
-- **`note`** is the director's paper, on every model. Code hides the bone unless there is a note.
-- **`light`** is a white sheet that glows, for the crack under the lid (in the medical chest a green one behind the heart). Once a chest is open code hides it and draws a glow that rises out of it instead. It is on from `near` on and goes out in `empty`; the big chest's comes on 1.15 s into `open`.
-- **`reveal`** is a custom instruction key in `open`. The file says `reveal;` with a semicolon, so accept both. Its times: small and supply 0.2 s, weapon 0.3, medical 0.35, large 0.4, golden 0.75, big 1.9. They stand in `ChestKind` too.
-- `strain` and `refuse` start from the end of `near`, `open` from the end of `strain`, which is the same pose except in the medical chest: there the tank is full by then. Every animation sets every moving bone, so any can follow any other.
-- **Nothing that opens stands between the player and what comes up.** Lids go back or to the sides.
-- **How far an open one sticks out:** golden about 10 px on each side (its rays), medical 10, large 4 (its bolts), supply 10 px to its left, small 7 px to the front (its lock on the ground). Lids lean over the back: small 10 px, weapon 9, large 13. The big one's lock lands 11 px in front of it and its lid leans 15 px over the back.
+- The seams stay white while it strains and take the best item's colour just before it bursts.
+- **Nothing that opens stands between the player and where the drops land.**
 
-All seven come from `art/scripts/chest_models.py`, geometry and animations included: it writes the same files Blockbench would. Blockbench loads and checks all of them without a warning.
-
+**Sources:** `art/scripts/puzzle_models.py` (small chest, mountain), `puzzle_chests.py` (weapon, medical, supply), `puzzle_chests_big.py` (large, golden, big), `puzzle_shrines.py` (the other shrines and the Copy Press). `chest_models.py` and `shrine_models.py` only lend parts to these now.
 Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textures/block/<id>.png` and `<id>_glowmask.png`, source in `art/models/<id>.bbmodel`.
 
 ## 5a. The shrines
 
-james (2026-12-28): the mystery box and every shrine were not big enough and had no animations. Now each is a model at least two blocks wide, from the same workshop (`art/scripts/shrine_models.py`). Code: `rooms/shrine`.
+james (2026-12-28): at least two blocks wide, and animated. Code: `rooms/shrine`.
 
-| Model | Id | Size, px (w × h × d) | What it does |
-|---|---|---|---|
-| Mystery box | `shrine_box` | 36 × 26 × 23 | Midnight blue in ivory and gold, question marks that glow. Shut it hops now and then; the lid slams back for a gamble and the weapon rises out of it |
-| Hammer (update) | `shrine_hammer` | 22 × 37 × 22 | Your weapon lies on the anvil and takes four blows, with the sparks and sounds on the same ticks |
-| Reels (gamble) | `shrine_reels` | 24 × 38 × 20 | The lever goes down, three reels stop one after the other just before the light gives the tier away |
-| Shrine of Combat | `shrine_combat` | 48 × 50 × 28 | A gong between red posts. A mallet strikes it, the fires leap up, and then it is dark for good |
-| Challenge of the Mountain | `shrine_mountain` | 46 × 45 × 38, grown 63 high | A mountain on a table. Used, the old summit bursts and a higher one with a star comes through |
+| Model | Id | What it does |
+|---|---|---|
+| Mystery box | `shrine_box` | Blue "?" plates and a "?" cube on top. The seal cracks, the lid folds back and the weapon rises out |
+| Hammer (update) | `shrine_hammer` | A big hammer head with an up arrow over an anvil. Four blows, each knocking the base apart |
+| Reels (gamble) | `shrine_reels` | A tall cabinet with a lever. Three reels stop one after the other, the crown springs open |
+| Shrine of Combat | `shrine_combat` | A gong between posts. The blow breaks the seal off it, the fires leap up, then it is dark |
+| Shrine of Chance | `shrine_chance` | A low gaming table with a big die. The dice are tossed on every try |
+| Challenge of the Mountain | `shrine_mountain` | The tiers lift and turn like the rings of a lock, the summit goes up with its star |
+| Copy Press | `shrine_press` | A screw press, the item in a window. The seal stamps down on a trade (COMBAT §2.2b) |
 
-- **The Shrine of Chance has no model yet:** it is the reels (`chance_shrine`), which pull their lever for every try. Brief for the Blockbench queue: a shrine of its own, two blocks wide, that reads as a gamble from 25 blocks and is not mistaken for the weapon shrine.
 - The box stands in the middle with the hammer to your left and the reels to your right, seven blocks wide in all: `Halls.weaponShrine`.
 - **`shrine_part`** cells round each are solid and hand clicks on, like `chest_part`.
 - What a model shows follows from its block (`open`, `used`), so somebody who comes later sees the right thing. Only `strike` and `pull` are sent by the server.
@@ -154,7 +149,7 @@ james (2026-12-28): the mystery box and every shrine were not big enough and had
 **Playground, CHESTS:** all seven in a row, free, and every button shuts them again: real loot, one item, four items, a stack, a Legendary, full inventory (a pack and a hotbar with no room for what is in them, to try the swap window), a friend opens one, Claude's note, from 25 blocks.
 **Real loot of layer** rolls it as layer 1, 2 or 3 of a run would (layer 1 to begin with), and **What a layer pays** says in the chat what every world pays and what its chests and shops cost.
 **Only the swap window:** `KC_SELFTEST_ONLY=swap`. **Only the texts:** `KC_SELFTEST_ONLY=item_lines`, the same way. **Alone:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=chests scripts/cloud-client.sh` clicks through all of that with the real use key. Rules: `ChestGameTests`.
-**SHRINES** beside it has the gong and the mountain, and WEAPON SHRINE leads to the box. `KC_SELFTEST_ONLY=shrines` sets off all of them.
+**SHRINES** beside it has the gong, the Shrine of Chance and the mountain, and WEAPON SHRINE leads to the box. `KC_SELFTEST_ONLY=shrines` sets off all of them.
 
 **Open**
 1. Is opening one too slow? Ask james that first.
