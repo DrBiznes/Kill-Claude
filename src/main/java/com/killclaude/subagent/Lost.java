@@ -172,6 +172,13 @@ public final class Lost {
         if (now != null && now.body == body && !player.isSpectator()) now.asked(player);
     }
 
+    /** For robots, which can't play a quest: it counts as won. @return false if this layer has no quest */
+    public static boolean winQuest(ServerPlayer player) {
+        if (now == null || now.quest == null) return false;
+        now.done(player, false);
+        return true;
+    }
+
     /** On both sides: one of the things a lost one needs somebody for. Our weapons leave the click to it. */
     public static boolean isThing(Level level, BlockPos at) {
         if (level.dimension() != KcIds.RUN) return false;

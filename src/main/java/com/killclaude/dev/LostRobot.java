@@ -36,7 +36,7 @@ final class LostRobot {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
         // Somebody has to be at home for the errands (after).
         act(() -> {
-            if (Profiles.get(me(), Herd.PART).all().isEmpty()) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.BLACK_HOLE, skin);
+            if (Profiles.get(me(), Herd.PART).all().size() < 2) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.BLACK_HOLE, skin);
         });
         before = herd();
         helped = false;
@@ -53,7 +53,8 @@ final class LostRobot {
         act(() -> me().interactOn(Lost.state().body(), InteractionHand.MAIN_HAND));
         waitTicks(20);
         picture.accept("lost_" + lost.task().name().toLowerCase(java.util.Locale.ROOT));
-        switch (lost.task()) {
+        // A quest is not played, only counted as won: its own tests play it.
+        if (!on(() -> Lost.winQuest(me()))) switch (lost.task()) {
             case COUNT, CASTLE, FIRES -> lost.spot().round().forEach(flower -> {
                 act(() -> click(hub, flower));
                 waitTicks(5);
