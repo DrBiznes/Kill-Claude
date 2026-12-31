@@ -17,6 +17,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * Stub, of the branches that lend a tool (docs/ENEMIES.md §4): the Digger's cousin that never comes up to rest. It swims under any floor,
@@ -31,6 +35,9 @@ public class StubEntity extends DiggerEntity implements HookTarget, GrabTarget {
     public static final int OUT_TICKS = 90;
     private static final int REST_UNDER = 30;
     private static final double TOWARDS = 0.38, UP = 0.62;
+    /** Its own moves, over the Digger's: out by the ring, on its side while it lies there, and screwing itself back in. */
+    private static final String CTRL_PULLED = "pulled", CTRL_DIG = "dig";
+    private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("stunned");
 
     /** Pulled out and helpless. */
     private static final EntityDataAccessor<Boolean> DATA_PULLED = SynchedEntityData.defineId(StubEntity.class, EntityDataSerializers.BOOLEAN);
@@ -66,6 +73,27 @@ public class StubEntity extends DiggerEntity implements HookTarget, GrabTarget {
         this.clinkAt = this.tickCount + 4;
         playEnemySound(SoundEvents.SHIELD_BLOCK, 0.6f, 1.3f);
         server.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.4, getZ(), 5, 0.3, 0.1, 0.3, 0.1);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        super.registerControllers(controllers);
+        controllers.add(new AnimationController<StubEntity>(this, CTRL_PULLED, 0, state -> PlayState.STOP)
+                .triggerableAnim("pulled", RawAnimation.begin().thenPlay("pulled")));
+        // Blended, so that it gets up off its side and doesn't jump there.
+        controllers.add(new AnimationController<StubEntity>(this, CTRL_DIG, 3, state -> PlayState.STOP)
+                .triggerableAnim("dig", RawAnimation.begin().thenPlay("dig")));
+    }
+
+    @Override
+    protected RawAnimation restAnimation() {
+        return isPulled() ? STUNNED : super.restAnimation();
+    }
+
+    @Override
+    protected void comeOut(boolean out) {
+        if (!out && isOut()) triggerAnim(CTRL_DIG, "dig");
+        super.comeOut(out);
     }
 
     /** It digs through anything: there is no floor it has to walk on. */
@@ -121,7 +149,9 @@ public class StubEntity extends DiggerEntity implements HookTarget, GrabTarget {
         spray(30);
         playEnemySound(SoundEvents.SAND_BREAK, 1.4f, 0.6f);
         playEnemySound(SoundEvents.ITEM_PICKUP, 0.9f, 0.6f);
-        triggerAnim(CTRL_HURT, "hurt");
+        // Pulled in the middle of its wind-up, it lets go of that pose.
+        stopTriggeredAnim(CTRL_ACTION, "telegraph_rise");
+        triggerAnim(CTRL_PULLED, "pulled");
         return true;
     }
 

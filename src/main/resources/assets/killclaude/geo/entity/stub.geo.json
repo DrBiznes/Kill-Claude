@@ -1,0 +1,73 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.stub",
+				"texture_width": 128,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "bump",
+					"parent": "root",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7, 0, -7], "size": [14, 1, 14], "uv": [33, 0]},
+						{"origin": [-5, 1, -5], "size": [10, 1, 10], "uv": [74, 16]}
+					]
+				},
+				{
+					"name": "body",
+					"parent": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "peg",
+					"parent": "body",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-4, 0, -4], "size": [8, 12, 8], "uv": [0, 0]},
+						{"origin": [-5, 12, -5], "size": [10, 2, 10], "uv": [33, 16]},
+						{"origin": [-4, 0, -5], "size": [8, 1, 1], "uv": [99, 12]},
+						{"origin": [-1, 14, -1], "size": [2, 2, 2], "uv": [90, 9]}
+					]
+				},
+				{
+					"name": "face",
+					"parent": "peg",
+					"pivot": [0, 6, -4],
+					"cubes": [
+						{"origin": [-3, 3, -4.06], "size": [6, 5, 0], "uv": [108, 0]}
+					]
+				},
+				{
+					"name": "face_mad",
+					"parent": "peg",
+					"pivot": [0, 6, -4],
+					"cubes": [
+						{"origin": [-3, 3, -4.12], "size": [6, 5, 0], "uv": [108, 6]}
+					]
+				},
+				{
+					"name": "ring",
+					"parent": "body",
+					"pivot": [0, 19, 0],
+					"cubes": [
+						{"origin": [-3, 15, -1], "size": [6, 2, 2], "uv": [0, 21]},
+						{"origin": [-3, 21, -1], "size": [6, 2, 2], "uv": [0, 26]},
+						{"origin": [3, 16, -1], "size": [2, 6, 2], "uv": [90, 0]},
+						{"origin": [-5, 16, -1], "size": [2, 6, 2], "uv": [99, 0]}
+					]
+				}
+			]
+		}
+	]
+}

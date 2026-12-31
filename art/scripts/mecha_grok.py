@@ -7,6 +7,16 @@ are models of their own (mecha_grok_arm.py): their origins belong at (-70, 96, 0
 never leans by more than that hides, so code can leave the arms where they are.
 """
 from mecha_kit import *
+from subagents import with_turns
+
+tones('calcite','D9DBD5','ECEDE8','B4B8B1','E2E3DD','B4B8B1')
+tones('shingle','553A22','6B4A2C','372415','60422A','372415')
+tones('banner','9E2F28','C2483C','6E1D19','B03B32','6E1D19')
+tones('drumbrick','646864','80847F','45484A','70746F','45484A')
+tones('slate','3D3D44','52525A','27272D','47474F','27272D')
+tones('prismarine','35594E','47766A','213A33','3E665A','213A33')
+tones('deepring','2F2C36','47434F','1B1920','39363F','1B1920')
+tones('pane','9FC3CC','C6DEE4','6D97A4','AFD0D8','6D97A4')
 
 EYE=(0,143,-34)
 def disc(r,ring=3,lit=COLD,pupil=0):
@@ -19,6 +29,137 @@ def disc(r,ring=3,lit=COLD,pupil=0):
                 if q>r: continue
                 im.putpixel((x,y),MAT['steel'][1] if q>r-1 else MAT['steel'][0] if q>r-ring else h('BFD8E8') if q>r-ring-1.6 else S1 if q<pupil else h('D3E6F2') if abs(q-r*.45)<.8 else lit)
     return f
+# ---- The houses on his shoulders (docs/HUB.md 2f). Their fronts look north, as he does. -------------------------------------
+
+def shingles(im):
+    """The great hall's roof from above and from the side: courses that run along the ridge."""
+    W,H=im.size; b,_,d,_,_=MAT['shingle']
+    for y in range(H):
+        for x in range(W):
+            r=x//3; im.putpixel((x,y),shade(d if x%3==2 or (y+noise(r,3,5))%11==0 else b,(1,.93,1.07,.97)[noise(r,(y+noise(r,1,2))//11,7)%4]))
+def courses(im):
+    """The same, seen on an upright face: the courses lie."""
+    W,H=im.size; b,_,d,_,_=MAT['shingle']
+    for y in range(H):
+        for x in range(W): im.putpixel((x,y),shade(d if y%3==2 or (x+noise(y//3,3,5))%9==0 else b,(1,.93,1.07,.97)[noise(y//3,(x+noise(y//3,1,2))//9,7)%4]))
+def plaster(windows=(),posts=(0,11),sill=True):
+    """White plaster between dark timbers. posts: how far from the middle of the face. windows: the same, for 6 wide ones."""
+    def f(im):
+        W,H=im.size; b=MAT['calcite']; m=MAT['beam']
+        for y in range(H):
+            for x in range(W): im.putpixel((x,y),shade(b[0],1+(noise(x//2,y//2,9)-48)/700))
+        at=lambda d,w: sorted({round(W/2-d-w/2),round(W/2+d-w/2)})
+        for d in windows:
+            for x in at(d,6):
+                if 1<=x and x+7<=W and H>=7: window(im,x,1,6,H-4)
+        for d in posts:
+            for x in at(d,2):
+                if 0<=x<=W-2: im.paste(m[0],(x,0,x+2,H))
+        for x in(0,W-2): im.paste(m[0],(x,0,x+2,H))
+        if sill: im.paste(m[2],(0,H-2,W,H))
+    return f
+def banner(im):
+    W,H=im.size; m=MAT['banner']
+    im.paste(m[0],(0,0,W,H)); im.paste(MAT['beam'][0],(0,0,W,1)); im.paste(m[1],(1,3,W-1,H-4)); im.paste(m[2],(W//2-1,4,W//2+1,H-5))
+    if W>3: [im.putpixel((x,H-1),CLEAR) for x in(1,W-2)]
+def doorway(im):
+    W,H=im.size; im.paste(MAT['beam'][2],(0,0,W,H)); im.paste(MAT['beam'][0],(1,1,W-1,H))
+    for x in range(3,W-2,3): im.paste(MAT['beam'][2],(x,2,x+1,H))
+    for x in(W//2-2,W//2+1): im.putpixel((x,H//2+1),MAT['gold'][1])
+def great_hall(cx,cz):
+    """A longhouse whose steep roof comes down almost to the ground: white plaster, dark timber, dark shingles, two red banners."""
+    X=lambda s,a,w: cx+a if s>0 else cx-a-w
+    out=[Cube((cx-26,97,cz-23),(52,6,46),'stone',same(bricks('stone',7,3,5)))]
+    pale=boards('spruce',True,3,4)
+    roof={**same(courses),'up':shingles,'north':pale,'south':pale}
+    dark={**same(courses),'up':shingles,'north':pale}
+    for i,w in enumerate((30,26,22,18,14,10,6)):
+        y=103+7*i
+        if w>6:
+            # The gable's own wall, set back under the roof's edge.
+            face=plaster(windows=(5,) if i==3 else (),posts=(0,) if i==3 else (0,12) if i<3 else ())
+            out.append(Cube((cx-w+5,y,cz-20),(2*(w-5),7,40),'calcite',{**same(plaster(posts=(0,10))),'north':face,'south':face}))
+        k=min(5,w); out+=[Cube((X(s,w-k,k),y,cz-26),(k,7,52),'shingle',roof) for s in(-1,1)]
+    out.append(Cube((cx-2,152,cz-26),(4,3,52),'beam'))
+    # The crest along the ridge, and at each end two boards that cross and go on.
+    out+=[Cube((cx-1,155,cz+k),(2,3,2),'beam') for k in range(-18,19,9)]
+    for z in(cz-28,cz+25):
+        for s in(-1,1):
+            out+=[Cube((X(s,x,4),y,z),(3,5,3),'spruce',same(boards('spruce',False,2,4))) for x,y in((2,152),(-1,156),(-4,160))]
+    # The front: a beam across, the door under a little gable of its own, and a red banner to each side.
+    out.append(Cube((cx-19,121,cz-28),(38,3,8),'beam',{**same(boards('beam',True,3)),'up':shingles}))
+    out.append(Cube((cx-5,103,cz-22),(10,13,2),'beam',{'north':doorway}))
+    out+=[Cube((cx-10,116,cz-29),(20,3,9),'shingle',dark),Cube((cx-6,119,cz-28),(12,3,8),'shingle',dark),Cube((cx-2,122,cz-29),(4,2,5),'beam')]
+    out+=[Cube((X(s,11,6),104,cz-22),(6,15,1),'banner',same(banner)) for s in(-1,1)]
+    # A dormer in each long side.
+    for s in(-1,1):
+        side='east' if s>0 else 'west'
+        out+=[Cube((X(s,20,8),117,cz-5),(8,9,10),'calcite',{**same(plaster(posts=())),side:plaster(windows=(0,),posts=())}),
+              Cube((X(s,18,12),126,cz-7),(12,3,14),'shingle',dark),Cube((X(s,18,9),129,cz-4),(9,2,8),'shingle',dark)]
+    return out
+def round_(cx,cz,w,y,k,mat,paint,low=False):
+    """One round course: four boxes about (cx, cz), as boss_kit's tube, but anywhere."""
+    out=[]
+    for i,(a,b) in enumerate(PARTS):
+        a,b=2*round(w*a/2),2*round(w*b/2)
+        out.append(Cube((cx-a/2,y-.04*i,cz-b/2),(a,k,b),mat,dict(paint),[*SIDES4,'up',*(['down'] if low else [])]))
+    return out
+def drum(door):
+    """Deepslate and tuff brick with a tall window, or the door."""
+    def f(im):
+        bricks('drumbrick',6,3,8)(im); W,H=im.size
+        if W<12: return
+        if door:
+            im.paste(MAT['beam'][0],(W//2-6,H-13,W//2+6,H)); sub=Image.new('RGBA',(10,12)); doorway(sub); im.paste(sub,(W//2-5,H-12))
+        else: window(im,W//2-4,3,8,H-6)
+    return f
+def rib(im):
+    """The dome: deepslate tile, and a rib of dark prismarine down the middle."""
+    bricks('slate',5,3,2)(im); W,H=im.size; m=MAT['prismarine']
+    if W>10:
+        im.paste(m[0],(W//2-2,0,W//2+2,H))
+        for y in range(2,H,3): im.paste(m[2],(W//2-2,y,W//2+2,y+1))
+def skylight(im):
+    W,H=im.size; bricks('slate',5,4,6)(im)
+    if W>8 and H>8:
+        im.paste(GLASS,(2,2,W-2,H-2))
+        for x in range(2,W-2,4): im.paste(MAT['beam'][2],(x,2,x+1,H-2))
+        for y in range(2,H-2,4): im.paste(MAT['beam'][2],(2,y,W-2,y+1))
+def ring(cx,cy,cz,r,mat,cell=3,deep=3):
+    """A stepped circle of blocks, standing, seen from the north."""
+    n=int(r//cell)+1; out=[]; P=same(tiles(mat,3,6))
+    for j in range(-n,n):
+        start=None
+        for i in range(-n,n+2):
+            on=i<=n and r-cell*1.25<math.hypot((i+.5)*cell,(j+.5)*cell)<=r+.2
+            if on and start is None: start=i
+            if not on and start is not None:
+                out.append(Cube((cx+start*cell,cy+j*cell,cz-deep/2),((i-start)*cell,cell,deep),mat,P)); start=None
+    return out
+def workshop(cx,cz):
+    """The round observatory: brick drum, a dome with a skylight, and three rings over it, copper, dark, copper, round the mail tube.
+    Returns the house's own boxes, and a bone for each ring, so that each can stand turned."""
+    stone=same(bricks('stone',7,3,5))
+    out=round_(cx,cz,52,97,5,'stone',stone)
+    wall=same(drum(False))
+    d=round_(cx,cz,48,102,14,'drumbrick',wall)
+    d[3].paint['north']=drum(True)
+    out+=d
+    out+=round_(cx,cz,54,116,3,'stone',same(bricks('stone',8,3,2)),low=True)
+    for w,y,k in((50,119,5),(45,124,5),(38,129,4),(30,133,3)): out+=round_(cx,cz,w,y,k,'slate',{**same(rib),'up':bricks('slate',5,4,6)})
+    out+=round_(cx,cz,22,136,2,'slate',{**same(bricks('slate',5,4,6)),'up':skylight})
+    # The porch, north.
+    out+=[Cube((cx-10,114,cz-29),(20,3,7),'slate',same(bricks('slate',5,3,3))),Cube((cx-7,117,cz-28),(14,2,6),'slate',same(bricks('slate',5,3,3))),
+          *[Cube((cx+x,97,cz-28),(3,17,3),'stone',stone) for x in(-10,7)]]
+    # The pivots the outer ring hangs in, and the mail tube through them all.
+    mid=162
+    out+=[Cube((cx+x,137,cz-2),(4,11,4),'copper',same(tiles('copper',3,2))) for x in(-13,9)]
+    out+=[Cube((cx-2,mid-2,cz-30),(4,4,60),'pane',same(tiles('pane',5,3))),*[Cube((cx-3,mid-3,cz+z),(6,6,3),'copper',same(tiles('copper',3,4))) for z in(-30,-14,11,27)]]
+    bones=[]
+    for i,(r,mat,yaw) in enumerate(((26,'copper',22),(20.5,'deepring',-52),(15,'copper',68)),1):
+        b=Bone(f'ring_{i}','house_right',(cx,mid,cz),ring(cx,mid,cz,r,mat)); b.rot=(0,yaw,0); bones.append(b)
+    return out,bones
+
 def body_():
     X=lambda s,a,w: a if s>0 else -a-w
     both_=lambda f:[c for s in(-1,1) for c in f(s)]
@@ -77,19 +218,9 @@ def body_():
         boards('birchwood',True,3)(im); W,H=im.size
         pass
     gab=[Cube((-40,94,-46),(80,4,16),'copper',CO)]+[Cube((-32+9*i,98+4*i,-43),(64-18*i,4,12),'birchwood',{**BI,'north':gable}) for i in range(3)]+[Cube((X(s,32-9*i,10),98+4*i,-46),(10,4,16),'copper',CO) for i in range(3) for s in(-1,1)]+[Cube((-14,110,-46),(28,3,16),'copper',CO)]
-    # The two on his shoulders: the class hall, and the storage.
-    def gear(im):
-        birch(im); W,H=im.size; m=MAT['ink']; c=(W/2,H/2-1)
-        for x in range(W):
-            for y in range(H):
-                q=math.hypot(x-c[0]+.5,y-c[1]+.5)
-                if 7<q<10 or (q<8 and (abs(x-c[0]+.5)<1.5 or abs(y-c[1]+.5)<1.5)): im.putpixel((x,y),m[0])
-        im.paste(MAT['copper'][0],(int(c[0])-2,int(c[1])-2,int(c[0])+2,int(c[1])+2))
-    def temple(im):
-        white(im); W,H=im.size; im.paste(MAT['copper'][0],(W//2-7,H-20,W//2+7,H)); im.paste(S1,(W//2-5,H-18,W//2+5,H))
-    hall=[Cube((-98,97,22),(56,30,46),'birchwood',{**BI,'east':birch,'west':birch,'north':gear,'south':birch}),*roof(-102,-38,127,18,72,5,5),Cube((-74,152,38),(8,8,14),'birchwood',walls(birch)),Cube((-77,160,34),(14,4,22),'copper',CO),
-        Cube((-100,97,20),(4,30,4),'beam'),Cube((-44,97,20),(4,30,4),'beam')]
-    store=[Cube((43,97,23),(54,28,44),'marble',{**same(bricks('marble',8,4,3)),'north':temple,'east':white,'west':white,'south':white}),*[Cube((x,97,18),(5,28,5),'marble') for x in(42,56,79,93)],Cube((39,125,16),(62,4,56),'stone',ST),*roof(39,101,129,16,72,4,5,inset=8)]
+    # The two on his shoulders: the great hall and the workshop, as the town has built them (docs/HUB.md 2f).
+    hall=great_hall(-70,46)
+    store,rings=workshop(70,46)
     neck=[Cube((-14,100,-12),(28,18,26),'steel',T),*both_(lambda s:[Cube((X(s,14,5),100,-6),(5,16,10),'copper',same(tiles('verdigris',4)))])]
     # A face like a front door that was walled up: gray, one lamp, a bad fence for teeth.
     def cheek(im): slab(im); W,H=im.size; im.paste(MAT['concrete'][2],(0,H-6,W,H-5)); bricks('stone',8,4)(sub:=im.crop((0,0,14,18))); im.paste(sub,(0,0)); window(im,W-14,8,8,9)
@@ -115,7 +246,7 @@ def body_():
         chim('chimney_left',-22,44,14,84,44,'stone'),chim('chimney_right',10,42,12,84,58,'stone'),
         Bone('core','body',(0,66,-14),[Cube((-7,59,-15),(14,14,8),'steel',{**PLATE,'north':disc(6.6,2)})]),
         Bone('claude_house','body',(0,96,-36),gab),leaf('door_left',-1),leaf('door_right',1),
-        Bone('house_left','body',(-70,97,46),hall),Bone('house_right','body',(70,97,46),store),
+        Bone('house_left','body',(-70,97,46),hall),Bone('house_right','body',(70,97,46),store),*rings,
         Bone('neck','body',(0,102,2),neck),Bone('head','neck',(0,118,2),head+teeth(116,True)),
         Bone('eye','head',EYE,lamp_),Bone('pupil','eye',(0,143,-34.2),[Cube((-4,139,-34.12),(8,8,0),'dark',{'north':pupil},['north'])]),
         Bone('lid_top','head',(0,160,-34),[lid(151,10)]),Bone('lid_low','head',(0,126,-34),[lid(125,8)]),
@@ -181,4 +312,8 @@ def moves():
     A('collapse',3,'hold',[(0,up(hd(2,0,0,4),eye(0,-3))),*[(round(.1+.1*i,2),shake(i)) for i in range(4)],(.6,up(shake(0),out_),Q),(1,up(shake(1),out_)),(1.5,up(bd(-6),hd(-30,10,16,40),eye(0,-6,-10,7),out_,{'horn_left':((0,0,60),(-10,-8,0)),'horn_right':((0,0,-70),(10,-10,0))}),IN),(1.7,up(bd(-4),hd(-26,10,14,36),eye(0,-6,-10,7),out_,{'horn_left':((0,0,70),(-14,-20,0)),'horn_right':((0,0,-80),(14,-20,0))}),S),
         (3,up(bd(-10,0,6),hd(-40,10,20,40),eye(0,-6,-10,7),out_,{'horn_left':((0,0,80),(-30,-60,0)),'horn_right':((0,0,-90),(30,-60,0)),'root':(None,(0,-230,0))}),'easeInCubic')])
     return M.out
-if __name__=='__main__': deliver_big('mecha_grok',body_(),moves(),[27,29,-2],(1024,1024),(h('BFD8E8'),h('D3E6F2')))
+def main():
+    bones=body_(); deliver_big('mecha_grok',bones,moves(),[27,29,-2],(1024,1024),(h('BFD8E8'),h('D3E6F2')))
+    # bbmodel() writes every group unturned; the rings are turned.
+    f=ROOT/'art/models/mecha_grok.bbmodel'; f.write_text(json.dumps(with_turns(json.loads(f.read_text()),bones)),newline='\n')
+if __name__=='__main__': main()

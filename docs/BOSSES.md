@@ -682,8 +682,8 @@ for the fight. Practice:
 
 GeckoLib Animated Model, object id `tutorial`. Everything technical, and the renovation's look, as in §4 and §6.
 
-**Asked of the Blockbench thread** (2026-12-29): `lamp_1` to `lamp_3` are what you hit, in every round now (§15), and james found the gray cabinet lamps too easy to miss. Make each a hit point that reads from 20 blocks: a fat round
-bulb in a cage, about 12 px, orange-white and all of it in the glowmask, on a short stalk so it stands clear of the head. Keep the bone names and roughly their places; code draws the glow, the beam and the words round the first cube of each bone.
+**The lamps** (`art/scripts/tutorial_lamps.py`): `lamp_1` to `lamp_3` are what you hit, in every round (§15), and james found the gray cabinet lamps too easy to miss. So each is a fat round bulb, 12 px, orange-white and all of it
+in the glowmask, in a brass cage on a short stalk that stands clear of the head. Code draws the glow, the beam and the words round the first cube of each bone.
 
 **Look.**
 - *The helper:* a big friendly greeter, like a round wooden wardrobe that learned to stand. A cream egg-shaped body with terracotta trim on two short

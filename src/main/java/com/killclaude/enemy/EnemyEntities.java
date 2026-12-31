@@ -142,7 +142,7 @@ public final class EnemyEntities {
     /** For the branches that lend a tool: no fight buys it, a room asks for it by name. On the Digger's model until it has its own. */
     public static final Enemy<StubEntity> STUB = Enemy.of("stub", StubEntity::new)
             .size(0.8f, 1.4f, 0.6f).shadow(0.4f).health(StubEntity.MAX_HP).speed(DiggerEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).standIn("digger")
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER)
             .says("Swims under any floor and comes up under you. Nothing hurts it until a player pulls it out by its handle with the Hookshot or Tool Use.").add();
 
     public static final Enemy<BucketEntity> BUCKET = Enemy.of("bucket", BucketEntity::new)

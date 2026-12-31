@@ -138,7 +138,7 @@ The rest is **Claude's call.**
 
 **The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
 
-**Built** (2026-12-31), all five. Robots have checked and photographed them; no person has walked them. **Not done:** the houses Mecha Grok wears in the last fight (`house_left`, `house_right`) don't look like the new ones yet; that is for the Blockbench thread. `LastTown` fills the workshop's lower floor while the house is gone.
+**Built** (2026-12-31), all five. Robots have checked and photographed them; no person has walked them. Mecha Grok wears the new great hall and the new workshop (`art/scripts/mecha_grok.py`: `great_hall`, `workshop`), so a change to either building belongs there too. `LastTown` fills the workshop's lower floor while the house is gone.
 
 ### 2e. The port
 
