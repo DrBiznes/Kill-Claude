@@ -30,6 +30,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The fountain:** the town square's well is now a fountain.
 - **The town is rebuilt:** a new workshop, great hall, museum and Keepers' corner, with day and night.
 - **The lighthouse** keeps a log of your runs.
+- **The workshop's roof rings** are round and smooth, on two new frames, and turn slowly.
 - **Claude's bell** hangs on his inbox at the gate.
 
 **The Frontier**
@@ -58,6 +59,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The Derby's last heat shows only your own hoops at the gate.
 - **(fix)** The Frontier's train and cactus garden stand on the ground.
 - **(fix)** Garden Shed sells Memory Leak and Autocomplete one at a time.
+- **(fix)** The hub: the museum path, the ranch fence, the windmill's slope and the creek are tidied, and no tree blocks the red bridge. The waterfall bridge is gone.
+- **(fix)** The rancher's lesson panel shows only beside him.
+- **(fix)** Claude's house: the back console shows your use key, and the library has an enchanting table.
 
 ## 0.2.3
 **The hub**

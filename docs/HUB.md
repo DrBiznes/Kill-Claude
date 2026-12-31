@@ -130,7 +130,7 @@ The rest is **Claude's call.**
 
 | Place | Its one idea | Walls | Roof | Accent |
 |---|---|---|---|---|
-| **The workshop** | A round observatory with three rings on pivots over its dome, copper, dark and copper, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Copper, on the rings only |
+| **The workshop** | A round observatory with three smooth rings on two A-frames over its dome, copper, dark and copper, the inner two rocking like a gyroscope, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Copper, on the rings only |
 | **The great hall** | A longhouse whose steep roof comes down almost to the ground | White plaster between dark oak timbers | Dark shingles | Red banners |
 | **The museum** | A museum of natural history: a long front with two towers and a grand door on the square | Cream sandstone with bands of slate blue-gray | Slate, with a glass ridge over the main hall | Moss green, at doors and windows |
 | **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |
