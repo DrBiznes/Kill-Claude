@@ -29,8 +29,8 @@ import org.jetbrains.annotations.Nullable;
  * them on the server. Each has one number that says how it is turned, so a pet on it is where the toy is drawn, also between two ticks.
  */
 public final class Toy extends Entity {
-    /** HAND and SEAT are nothing to see: a pet sits there that somebody holds up ({@link Toss}) or that sits on the swing ({@link Swing}). */
-    public enum Kind { BALL, SEESAW, BARREL, HAND, SEAT }
+    /** HAND and SEAT are nothing to see: a pet sits there that somebody holds up ({@link Toss}) or that sits on the swing ({@link Swing}). On a RIDE a person goes down the chute of {@link HaySlide}. */
+    public enum Kind { BALL, SEESAW, BARREL, HAND, SEAT, RIDE }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(Toy.class, EntityDataSerializers.BYTE);
     /** The seesaw's tip in radians, positive with its right end down. How far the barrel has rolled from its middle. */
@@ -174,18 +174,22 @@ public final class Toy extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
+        if (kind() == Kind.RIDE) return getPassengers().isEmpty();
         return passenger instanceof HomePet && getPassengers().size() < (kind() == Kind.SEESAW ? 2 : kind() == Kind.BALL ? 0 : 1);
     }
 
     @Override
     protected void positionRider(Entity passenger, MoveFunction move) {
-        if (!(passenger instanceof HomePet pet)) return;
+        if (!(passenger instanceof HomePet pet)) {
+            if (kind() == Kind.RIDE) super.positionRider(passenger, move);
+            return;
+        }
         double turn = level().isClientSide ? next : entityData.get(TURN);
         Vec3 at = switch (kind()) {
             case SEESAW -> position().add(Seesaw.seat(pet.seat(), turn));
             // The barrel goes along z, and it is drawn there, not moved.
             case BARREL -> position().add(0, Barrel.SIZE * 2, turn);
-            case BALL, HAND, SEAT -> position();
+            case BALL, HAND, SEAT, RIDE -> position();
         };
         move.accept(passenger, at.x, at.y, at.z);
     }
@@ -196,7 +200,7 @@ public final class Toy extends Entity {
         return switch (kind()) {
             case SEESAW -> position().add((passenger instanceof HomePet pet && pet.seat() == 0 ? -1 : 1) * HubRanch.SEESAW_HALF, 0, 1);
             case BARREL -> position().add(1.1, 0, turn);
-            case BALL, HAND, SEAT -> position();
+            case BALL, HAND, SEAT, RIDE -> position();
         };
     }
 

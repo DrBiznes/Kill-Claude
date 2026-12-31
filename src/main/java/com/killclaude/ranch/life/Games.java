@@ -16,7 +16,7 @@ final class Games {
             case "fling" -> "SEESAW: stand on one end of it and wait for the three. It is at the north side of the meadow.";
             case "swing" -> "SWING: walk onto its seat beside them, W swings higher, a jump lets go. They push you too.";
             case "crate_tower" -> "CRATES: walk into the tower, hit it, or throw the ball at it.";
-            default -> "";
+            default -> Rides.hint(idea);
         };
     }
 }
