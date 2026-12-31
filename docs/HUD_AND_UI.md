@@ -30,24 +30,24 @@ the rule from the first playtest that everything must look vanilla.
 
 ## 1a. Fonts (`client/hud/Fonts`)
 
-**Decided** (james, 2026-12-30, from a page of candidates): "silkscreen bold, minecraft body, and tiny 5 and whatever you want your own voice font to be you should decide that". Asked for "better typography and hierarchy and readability of our uis and tooltips and custom menus and dialog bubbles". The voice font is **Claude's call**.
+**Decided** (james, 2026-12-30, from a page of candidates): "silkscreen bold, minecraft body, and tiny 5 and whatever you want your own voice font to be you should decide that". Asked for "better typography and hierarchy and readability of our uis and tooltips and custom menus and dialog bubbles". The voice font is **Claude's call**. It was Newsreader, a smooth book serif, until james (2026-12-31): "really out of place with our other fonts and the style of the game … it doesnt need to be pixel art but so high resolution serif looks out of place".
 
 | Role | Font | Looks | For |
 |---|---|---|---|
 | **Display** | Silkscreen Bold | Capitals only, 5 pixels high, strokes 2 thick, about 7 wide a letter | Screen titles, headings, names as a headline: a boss, a layer or a branch, an item at the head of its card, a verdict. About five words at most |
 | **Body** | Minecraft's own | 7 pixels high, about 6 wide | Sentences, descriptions, buttons, what you type. Everything not named in another row |
 | **Small** | Tiny5 | 5 pixels high, lowercase 4, about 4.5 wide | The chat, labels, stats and their numbers, counters, timers, key hints, the seed, the gray line under something |
-| **Voice** | Newsreader, a book serif | Smooth, a little taller than the body font | What Claude himself says, and nothing else: his bubble, the line under his clock, his offers, his letters. You know who is talking before you read a name |
+| **Voice** | New Century Schoolbook, 10 pixel: a pixel serif | On the body font's pixel grid, capitals a pixel taller, with feet | What Claude himself says, and nothing else: his bubble, the line under his clock, his offers, his letters. You know who is talking before you read a name |
 
-- **Why these:** three pixel fonts on one grid, so a heading, a sentence and a label can stand in one row, and one smooth font that only one character speaks in.
+- **Why these:** four pixel fonts on one grid, so they stand in one row. Only one has serifs, and only one character speaks in it.
 - **How to use one:** `Fonts.display(text)`, `Fonts.small(text)`, `Fonts.voice(text)` give the text in that font; body text needs nothing. Ask the width of the text you draw (`font.width(component)`), never of its bare words: the fonts differ in width.
 - **Display is never bold** as well: Minecraft's bold draws every letter twice and smears it. It keeps the scale the heading had (2 for most), which makes it a quarter wider and a little lower than before, so a heading whose words we don't control goes through `Ui.fitted` (§2w).
 - **Small in place of shrinking.** Text that was Minecraft's font drawn at 50 to 80% is Small at full size: the same height, and whole pixels at every GUI scale. Rows of it stand 7 apart (`Fonts.SMALL_LINE`) where the body font's stand 9.
-- **Voice needs rows 10 apart.** It is the only font that isn't made of pixels, so it is a little soft at GUI scale 2.
+- **Voice needs rows 10 apart.** Its capitals and tails reach further than the body font's.
 - **A letter a font lacks** (the star, other alphabets) is drawn in Minecraft's font, so every language still shows. Display has only Latin letters; Small has Greek and Cyrillic too.
 - **Not in a font of ours:** Minecraft's own widgets (the words on a button, a typing box, the name line of a tooltip), damage numbers, the loading screens (no font is loaded yet, §6), and the playground's menu.
 - **Left in the body font for now:** an item's stat lines on its card and in its tooltip (they are written with its description in code the server shares, with nothing that marks which line is a stat), the mood's name on the clock (no room for Display), a boss's name where a film is skipped and Minecraft's title shows it, and words in the world: prices, cues, holograms.
-- **The files:** `assets/killclaude/font/` holds `display.json`, `small.json`, `voice.json` and the three `.ttf`. All three are under the SIL Open Font License; the notices are in `META-INF/licenses/` and the table in ASSETS-LICENSE.md. A resource pack can replace any of them.
+- **The files:** `assets/killclaude/font/` holds `display.json`, `small.json`, `voice.json` and two `.ttf`; the voice's letters are `textures/font/voice.png`, made by `art/fonts/voice_font.py`. The `.ttf` are under the SIL Open Font License, the voice under X.Org's permissive notice; the notices are in `META-INF/licenses/` and the table in ASSETS-LICENSE.md. A resource pack can replace any of them.
 - **Screens built beside the font work were brought over in 0.2.3:** the party screen (kit names and "copy" in Small, the big Play in Display), the first start (page title in Display, the page count in Small), the voice page (title in Display, "Friends" in Small) and Claude's message in the hub (his words in Voice, the place in Small). A new screen starts from the table above.
 - **Checked:** all three were seen drawn in a client in the cloud, at GUI scale 2. The four screens above compile and were not looked at in a client. **No person has read a screen in them yet.**
 
