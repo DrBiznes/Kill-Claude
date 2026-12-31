@@ -316,10 +316,10 @@ final class RanchScript {
         }));
         Vec3 middle = RanchSites.of(one).middle().subtract(HubRanch.MIDDLE), eye = RanchSites.of(one).before(8).subtract(HubRanch.MIDDLE).add(4, 4, 0);
         for (int level : new int[] {1, 3, 0}) {
-            then(0, p -> Profiles.change(p, Built.PART, built -> built.at(one, level)));
-            // The first of them comes while one looks at it.
-            see(eye, middle, 14);
-            then(40, p -> check("level " + level + " stands on the meadow", RanchLook.level(p.serverLevel(), one) == level && RanchLife.stands(one) == level
+            // One is there and sees it come.
+            see(eye, middle, 25);
+            then(40, p -> Profiles.change(p, Built.PART, built -> built.at(one, level)));
+            then(0, p -> check("level " + level + " stands on the meadow", RanchLook.level(p.serverLevel(), one) == level && RanchLife.stands(one) == level
                     && RanchLife.sees(world(middle.add(0, level - 0.5, 0)), Blocks.BIRCH_PLANKS) == level > 0,
                     RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
         }

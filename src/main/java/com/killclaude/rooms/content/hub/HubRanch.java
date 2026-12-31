@@ -100,7 +100,7 @@ public final class HubRanch {
         }
         s.sign(CX - 18, F, CZ + 4, Direction.WEST, "killclaude.ranch.sign", 4, "key.use", "key.sneak");
         site.labels.put("rancher", Site.mid(DX + 2, F, DZ + 1));
-        site.arrival("ranch", CX - 19.5, F, CZ + 0.5, -90);
+        site.arrival("ranch", CX - 17.5, F, CZ + 0.5, -90);
         cameras(site);
     }
 

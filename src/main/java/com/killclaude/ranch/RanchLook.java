@@ -205,7 +205,12 @@ public final class RanchLook {
     private static void show(ServerLevel level, Site land, RanchSites.Spot spot) {
         Vec3 middle = land.world(spot.middle());
         double x = spot.box().getXSpan() / 4.0, z = spot.box().getZSpan() / 4.0;
-        level.sendParticles(ParticleTypes.CLOUD, middle.x, middle.y + 0.6, middle.z, 60, x, 0.5, z, 0.04);
+        // Dust all round it, where the new blocks don't hide it.
+        AABB rim = land.world(AABB.of(spot.box()));
+        for (double t = 0; t < 1; t += 0.05) for (int side = 0; side < 2; side++) {
+            level.sendParticles(ParticleTypes.CLOUD, rim.minX + rim.getXsize() * t, middle.y + 0.3, side == 0 ? rim.minZ : rim.maxZ, 2, 0.3, 0.2, 0.3, 0.04);
+            level.sendParticles(ParticleTypes.CLOUD, side == 0 ? rim.minX : rim.maxX, middle.y + 0.3, rim.minZ + rim.getZsize() * t, 2, 0.3, 0.2, 0.3, 0.04);
+        }
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_PLANKS.defaultBlockState()), middle.x, middle.y + 1, middle.z, 80, x, 0.7, z, 0.1);
         level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 2, 0.7f);
         level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.VILLAGER_WORK_TOOLSMITH, SoundSource.BLOCKS, 1.5f, 0.8f);

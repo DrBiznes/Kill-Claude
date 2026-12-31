@@ -146,6 +146,23 @@ The ball, seesaw and barrel stay as free toys without a stat.
 | Barn | Beds for whoever naps |
 | By the gate | The rancher and his book |
 
+**The site plan** (**Claude's call**), in code `rooms/content/hub/RanchSites`. Offsets from the meadow's middle, x to the east, z to the south, both ends included. Each spot is one builder's alone.
+
+| Spot | x | z | Note |
+|---|---|---|---|
+| Trampoline yard | -12 to -3 | -14 to -8 | Faces south |
+| Sparring stage | 0 to 10 | -14 to -5 | Faces south |
+| Swimming pool | -14 to -6 | 4 to 12 | Faces north. May be dug 4 deep |
+| Little railway | the belt inside the fence, 3 wide | | From 19 out on each side, from 27 for both offsets added, and 15 to 17 before the barn. Flush with the ground at paths, gaps and the barn's door |
+| Its oval, for level 1 | -9 to 9 | 15 to 19 | |
+| Flower bed | 1 to 7 | 23 to 26 | Outside the fence, by the way to the dock. Faces east |
+| Kitchen | the house, downstairs: the north-west corner and the long table | | Not the stair |
+| Sewing room | the house, upstairs: the west half | | Not the stair |
+| Seesaw, ball, barrel | -1.5, -4.5, 1.5 | -17.5, -4.5, 4.5 to 12.5 | |
+| Way to the house | 14 | from the main path to the north-east gap | |
+
+A play thing may be 16 blocks high. **The tailor's bench stands in the belt** (x 8 to 14, z -17 to -15) until the sewing room takes it in, so the railway can go right round only after that.
+
 **One menu, the rancher's book,** with pages: **Pets** (ability, skin, clothes, name, take along), **Ranch** (build and upgrade, with what each gives), **Wanted** (the quests) and **Skins** (the album). The kitchen and sewing room open their own screen. **No boards on the meadow** and hardly any signs.
 
 **Holograms,** all in one style:
@@ -213,6 +230,13 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 - **The first visit** has two steps, book and take. The name tag and the dummy left it. The others come with their systems.
 - **Holograms** (`ranch/client/Holo`): a panel and an outline. Over a pet you look at: name, kind and skin, and what it wears.
 
+**What stands on the ranch** (`RanchLook`) are real blocks at the host's levels. The hub is built with the empty meadow and both rooms at level 1. What is more than that, a painter puts on its spot.
+
+- **The host** is the owner of the world, or on a dedicated server whoever of those present joined first. Until their profile has arrived nothing changes.
+- **It is put there** once the ranch is loaded near somebody, in both versions of the hub, and again when the host or their level changes. Each time the spot starts from the hub's own blocks, so nothing of another level is left.
+- **When the host builds,** there is dust and the noise of work, and whoever would stand inside a block is moved before the front.
+- **Clients are told** which level stands. Pets keep off a spot as soon as something stands on it.
+
 **For the next steps:**
 
 | To | Do this |
@@ -222,6 +246,12 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 | Give a boost | `Boosts.source(...)`. It gets the run's id: note a used-up meal with it, or a game that broke down before the first save eats it twice |
 | Add a step of the first visit | `RanchBook.teach(Step.X)`, and the texts `killclaude.ranch.lesson.<step>` and `killclaude.ranch.book.says.lesson.<step>` |
 | Add playground buttons | `RanchStation.more(...)` in the module's `init` |
+| Show a level on the ranch | `RanchLook.paint(Building.X, painter)` in the module's `init`. The painter sculpts as everywhere in `rooms/content/hub`, only inside its `Spot`: a test fails if it doesn't. It is called for each level above the first one everybody has |
+| Have more than blocks there (carts, a crowd, Sable bodies) | `RanchLook.listen(Building.X, ...)`: told after each change of blocks, also when it goes down |
+| Know which level stands there | `RanchLook.level(level, Building.X)`, on both sides. It is the host's, not the player's own |
+| Keep pets off something, or let them on | `RanchSites.taken(...)` |
+| Look at it without a game | `levelViews -Plevel=homestead -Pranch=2 '-Pviews=ranch_site_*'`, all things at level 2. `ranch_meadow` looks down on everything |
+| Change the kitchen, sewing room, field, orchard or pond as the hub has them | `RanchKitchen`, `RanchSewing`, `RanchGarden` in `rooms/content/hub` |
 | Show a panel or an outline | `Holo.panel(event, at, panel)`, `Holo.outline(event, boxes, colour)` at the stage `AFTER_ENTITIES` |
 
 Play things own `ranch/play` and `ranch_play.json`, garden and kitchen `ranch/food` and `ranch_food.json`, the sewing room `ranch/sewing` and `ranch_sewing.json`.
