@@ -325,7 +325,11 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **Pets, right:** three small tabs and two buttons. **Ability** is text. **Clothes** has the pieces you own, by where they are worn. **Skin** has this kind in every skin, and the three paints. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
 - **Ranch** (`ranch/client/RanchPage`): what you hold on top, then a card for each building with its level, what the next one gives, and its price. What can't be built yet says *Soon*.
 - **Skins:** a row for each kind, a column for each skin, and the paints. A click on one you have turns to it.
-- **The tailor's bench,** upstairs in the ranch house, opens the same screen at a page without a tab: a row for each outfit, its cloth and crests, and its three pieces.
+- **The sewing room's screen** (`ranch/sewing/client/SewingScreen`) is the same panel with its own four tabs, one for each thing in the room: **Outfits, Hats and scarves, Dye pot, Mirror**.
+  - **Left, on every tab:** one of yours on a turntable, wearing whatever the mouse is on. Arrows go to the next one.
+  - **Outfits:** a chip for each world with its cloth and crests, then a row for each piece and a column for each tier. Green edge: can be sewn now. Lit: the tier you have. A price is green where there is enough. The mouse on a column's name dresses the pet in the whole tier.
+  - **Hats and scarves:** the same chips pick the cloth. **Dye pot:** what it has on, sixteen colours, *Wash*, and the three paints. **Mirror:** every piece there is; the ones not yours are dark, and can be tried on.
+  - **Foot:** the room's level and what the next one adds.
 - **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
 - **Holograms** (`ranch/client/Holo`): the ranch's one style for what floats in the world. A see-through slate panel with a clay line under it, the title in the display font, small gray rows, and icons with a number. It turns to you, stays as big on the screen up to 8 blocks away, and fades out from 11 to 16. What isn't built yet is a faint clay outline.
 
