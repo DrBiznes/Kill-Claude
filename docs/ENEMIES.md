@@ -497,6 +497,23 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | E1 | **Drift** | 0.7 × 0.9 | A tin penguin with a wind-up key | `body`, `flipper_left`, `flipper_right`, `feet`, `key` | `slide` 0.8 s: leans back, key turning → flat on its belly (loop). `lying` 1.5 s (loop): on its belly, feet kicking |
 | E2 | **Cold Start** | 0.9 × 1.7 | A tall crew machine with its arms round itself, shivering. The block of ice is drawn by code (`ColdStartRenderer`), 1.15 × 2.0 | `body`, `arm_left`, `arm_right`, `legs` | `jump` 1.0 s: shakes, crouches → in the air for 0.45 s, lands. `idle` is the frozen pose |
 
+**Batch R4: the sewing room at the ranch** ([RANCH.md](RANCH.md) §5). Blocks stand in for all of it, so nothing waits. R4-1 to R4-4 are furniture: no hurt, death or spawn, and all face the way they are looked at from. Warm wood, brass and undyed linen, 16 pixels a block.
+
+| # | Model | Box (blocks) | Silhouette | Parts that move | Animations and use |
+|---|---|---|---|---|---|
+| R4-1 | **Sewing machine** (`ranch_sewing_machine`) | 1.4 × 1.6, 0.9 deep | A black and gold machine with a round hand wheel, on an iron treadle table. A strip of cloth hangs off its front | `wheel`, `needle`, `treadle`, `cloth` | `idle` 4.0 (loop, cloth stirs). `sew` 1.6 (loop): treadle rocks, wheel turns twice, needle eight times, cloth creeps. Played when a piece is made or raised |
+| R4-2 | **Loom** (`ranch_loom`) | 2.0 × 2.0, 1.0 deep | An upright frame with a half woven cloth on it and a bench board below | `beater`, `shuttle`, `warp_1`, `warp_2`, `cloth` | `idle` 4.0 (loop). `weave` 2.0 (loop): the shuttle goes over and back, the beater follows, the warps swap. `cloth` is a bone of its own with a pale texture, so that code can tint it in a world's colour |
+| R4-3 | **Dye pot** (`ranch_dye_pot`) | 1.2 × 1.3 | A fat copper pot on three legs over coals, a wooden paddle in it, coloured drips down its side | `paddle`, `dye`, `bubble_1` to `bubble_3`, `drips` | `idle` 3.0 (loop, a slow bubble). `stir` 1.2 (loop). `dip` 1.0: a plop, a splash, the drips run. `dye` and `drips` are pale, code tints them. The coals must not be a bright orange floor |
+| R4-4 | **Mirror** (`ranch_mirror`) | 1.3 × 2.2, 0.5 deep | An oval standing mirror on a swivel in a carved frame, a hat hung on one corner | `glass`, `hat` | `idle` 6.0 (loop, a glint crosses the glass). `tilt` 0.8. No real reflection: a soft pale picture of a room |
+
+Clothes that blocks can't show well. Each hangs on the pet's bone `body` as the block version does (`subagent/client/ClothesLayer`), with its own origin where that piece's list has zero. Three looks in one model, as bones `plain`, `fine` and `grand`, of which code shows one. What takes the dye is a bone or texture of its own in pale gray; `grand` has a glow mask.
+
+| # | Model | Box (pixels) | Silhouette | Parts that move | Animations |
+|---|---|---|---|---|---|
+| R4-5 | **Ice Wings** (`clothes_ice_wings`) | 22 × 14 × 3 | Two wings of long ice feathers. Plain has three a side, fine five and a rim of snow, grand seven, clear and lit from inside | `wing_left`, `wing_right`, each with `tip` | `idle` 3.0 (loop, breathes), `fly` 0.8 (loop, small beats) |
+| R4-6 | **Leaf Cape** (`clothes_leaf_cape`) | 11 × 9 × 4 | Overlapping leaves in rows like scales, longer in the middle. Fine has blossoms along the hem, grand a collar of petals | `row_1` to `row_3` | `idle` 3.0 (loop), `fly` 1.0 (loop, the hem trails) |
+| R4-7 | **Quill Cap** (`clothes_quill_cap`) | 12 × 10 × 10 | A scholar's cap with one great curved quill. In blocks the quill is a stair, and it should be a curve | `quill`, `tassel` | `idle` 4.0 (loop, the quill nods, the tassel swings) |
+
 Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
 
 ## 9. Open
