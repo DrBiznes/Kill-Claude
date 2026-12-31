@@ -93,6 +93,8 @@ Who took it is the first player in the run's facts for that chest, which were sa
 
 ## 5. Unlocking them (not built)
 
+**Where they will be** (**Decided**, james, 2026-12-31): the stones in the hub ([HUB.md](HUB.md) §2f), one standing stone for each modifier, Greed's awake and eight blank (`HubStones.STONES`), and a hooded Claude who will hand them out. The place stands; nothing there does anything yet.
+
 Today `RunModifier.unlocked` says yes to all. It is the one place to ask once they are earned.
 The plan is james's: on the last layer there is another way than the boss fight, a rush of waves, and winning it unlocks a modifier. That belongs to the permanent layer 4 and its design doc.
 Until then a locked socket has nothing to show, so the start screen draws only what exists.

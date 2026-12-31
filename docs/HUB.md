@@ -83,7 +83,7 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 | Plot | After the overhaul | Its thread |
 |---|---|---|
 | `class_hall` | **The great hall.** Built, see below | A |
-| `world_workshop` (was `hub_monument`) | **The workshop. Built:** a hall open to the road with seven places along three walls, under a skylight. A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136; its roof ends at 129 | D |
+| `world_workshop` (was `hub_monument`) | **The workshop. Built:** a round room with 17 places on two floors (§4a, §2f). A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. The tube from the post office to the yard runs through its rings at 137: nothing solid within four blocks of that line, and the building checks it itself (`HubWorlds.clear`) | D |
 | `table_1` to `table_7` | **Gone.** The climb to the gate is the land's again | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
@@ -130,13 +130,15 @@ The rest is **Claude's call.**
 
 | Place | Its one idea | Walls | Roof | Accent |
 |---|---|---|---|---|
-| **The workshop** | A round observatory with three gold rings over its dome, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Gold, on the rings |
+| **The workshop** | A round observatory with three rings on pivots over its dome, gold, dark and gold, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Gold, on the rings |
 | **The great hall** | A longhouse whose steep roof comes down almost to the ground | White plaster between dark oak timbers | Dark shingles | Red banners |
 | **The museum** | A museum of natural history: a long front with two towers and a grand door on the square | Cream sandstone with bands of slate blue-gray | Slate, with a glass ridge over the main hall | Moss green, at doors and windows |
 | **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |
 | **The stones** | A ring of leaning giants in a hollow. **Nobody built it:** it was here before Claude came | Tuff, andesite, mossy cobble | None | One vein of gold, on Greed's stone |
 
 **The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
+
+**Built** (2026-12-31), all five. Robots have checked and photographed them; no person has walked them. **Not done:** the houses Mecha Grok wears in the last fight (`house_left`, `house_right`) don't look like the new ones yet; that is for the Blockbench thread. `LastTown` fills the workshop's lower floor while the house is gone.
 
 ### 2e. The port
 
@@ -259,19 +261,19 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 
 **Decided** (james, 2026-12-27): custom 3D models of the worlds, which "unlock as you visit each layer", with "your world name and time played [...] like the minecraft singleplayer select screen has and icon". The rest is Claude's call.
 
-- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable in the workshop, where the monument stood: a hall beside the road through the yard, open to it, so the models show from the path. Its card is like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
+- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable in the workshop, a round observatory between the main road and the town square: eight places on the ground floor, nine round the shaft on the floor below. Its card is like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
   played it, and when you were last there. **The card shows only when you stand within four blocks or look at the table** (ROOM_KIT §4c). What floats there by itself is one chat by the way in.
 - **Behind each table hangs that world's branch wool,** on the wall: a small cube of wool for each branch you have finished, a peg for each you haven't. It is what the monument showed, by world. A new branch gets its peg by itself (`Layer.branches`).
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
-- **Nobody can count them.** A place is a world's table only when that world is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. Every other place is a bench with things piled on it, the same bench a place has that no world needs yet. The hall has seven places and six worlds. When there are more worlds than places, the hall grows.
+- **Nobody can count them.** A place is a world's table only when that world is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. Every other place is a bench with things piled on it, the same bench a place has that no world needs yet. There are 17 places and five worlds, all on the ground floor; new ones go there first, then below. When those are full he digs again: the shut hatch and the hoist on the lower floor are where.
 - **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Fine Print "story draft 12 (ending TBD)".
 - **In the first version** the tables stand a little crooked.
 - **Built:** the four worlds of 0.1.0 and The Fine Print. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 
-- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the place it takes (`HubWorlds.PLACES`, round the room from the north-west; a game test holds that no two share one), the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, and a name in `miniatures.json`.
+- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the place it takes (`HubWorlds.PLACES`, the ground floor first; a game test holds that no two share one), the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, and a name in `miniatures.json`.
 - **One block for each place,** the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`: the world, the sheet, the card and the wool (`client/WorldTableRenderer`), or the bench. The bench is in everybody's way; what stands on a table only in the way of whoever sees it.
 - **The building** is `rooms/content/hub/HubWorlds`. The wall is two blocks behind a table's block, and three blocks of it are boards for the wool.
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
