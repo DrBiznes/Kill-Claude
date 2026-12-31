@@ -59,7 +59,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 **Easter eggs with a plot of their own,** built (H2c):
 
-- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse has a big red suspension bridge, and room in a bay beside its middle for a Claude who believes that he is the bridge. The tube to the lighthouse crosses over its south end, so the towers can't be higher.
+- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse has a big red suspension bridge, straight north and south, with lamps along it (its south cables end at the deck, clear of the way to the tube station), and room in a bay beside its middle for a Claude who believes that he is the bridge. The tube to the lighthouse crosses over its south end, so the towers can't be higher.
 - `vend`: a stall by the shore. Claudius sells tungsten cubes, at a loss. One was put down on the sand and is still on its way.
 - `mine_yard`: the way into an old mine. It leads past a cave with a pool and a geode it broke into, and out of the north cliff, high over the sea. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`). He has walked a path into the floor, in a circle.
 - `fishing_spot`: a small jetty at the mountain lake. Fish caught: 0.
@@ -265,7 +265,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 |---|---|---|---|
 | **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
 | **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside. **Upstairs, every boss you have beaten,** back to its happy self, along the gallery's walls: 42 places, and while fewer than half are taken they keep a place free between them. Nothing hints at the others. **Click the curator** for the bestiary as a screen | The chicken has three legs, one column is upside down |
-| **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
+| **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island. Behind it a path goes down past a bench to the captain's landing: a berth kept for a ship that has not come (nothing to do there yet) | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
 | **Keepers' corner** | A court with a long table down its middle, a hearth at its head and one roof round three sides, with six bays under it (§4d) | **Every Keeper you have freed,** by beating their world, in a bay with a piece of that world and the Guardian that held them. A bay whose Keeper is away holds boxes under a sheet | One seat is a block too high |
 
 **Rules** (Claude's call)
@@ -366,7 +366,7 @@ Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing
 
 | | Before the first win | After it |
 |---|---|---|
-| Light | Late afternoon that stands still, a touch gray | Days and nights (§5b) |
+| Light | Days and nights (§5b) | Days and nights (§5b) |
 | The land | Thin cracks along chunk borders. One chunk sits three blocks too high. Some of the path is patched with gray concrete. One tree, five times | The cracks are filled with moss and petals, the path is mended with copper |
 | Buildings | One small thing off in each: a window that doesn't line up, a sign with a letter too many. **Nothing in ruins, and never in the way** | Put right, so that you can see it was mended |
 | People | The same people. Misspelled names, a line repeated, a short freeze | Themselves |
@@ -376,12 +376,11 @@ Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing
 
 ## 5b. Day and night
 
-**Only the hub has days** (james, 2026-12-29): seven minutes of day, three of night, over and over. Every world of a run keeps its own hour. By night the lighthouse's beam goes round over the island; it comes on
-as the sun sets and fades with the morning.
+**Only the hub has days** (james, 2026-12-29; the lengths 2026-12-31): five minutes of day, five of night, over and over, before the first win and after it. Every world of a run keeps its own hour. By night the lighthouse's beam goes
+round over the island; it comes on as the sun sets and fades with the morning. **Design the hub to be seen in both.**
 
 - `world/hub/HubDay` turns the world's clock into where the sun is, so everybody on the island sees the same. Only what is seen changes: to the server it is always day, and nothing spawns or sleeps by it.
 - The beam is light only (`client/sky/HubNight`, from `HubLighthouse.LAMP`). It is no block and touches no building.
-- **The version before the first win has no days.** Its late afternoon stands still, which is one of the things wrong with it.
 - Not done: lamps and windows that come on at night, and people who go home.
 
 ## 5a. The sea, and why nobody leaves

@@ -155,7 +155,7 @@ public final class Homestead {
         HubBeacon.build(site, before);
         HubWorkshop.build(site, before);
         HubMuseum.build(site, before);
-        HubLighthouse.build(site, before);
+        HubLighthouse.build(site, land, before);
         HubKeepers.build(site, before);
         HubOldTown.build(site, land);
         HubRanch.build(site, before);

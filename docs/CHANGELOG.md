@@ -19,6 +19,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.3
+**The hub**
+- **Days and nights:** 5 minutes each, also before your first win.
+- **The red bridge** is rebuilt, straight, with lamps.
+- **The lighthouse** has a landing on the sea, a path, a bench and rocks.
+
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.
 - **First start:** our own setup asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
