@@ -45,7 +45,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | **Future plans.** A world for layer 3 that goes out with layer 4, and an idea kept for later | [layers/latent_space/](layers/latent_space/README.md), [layers/benchmark/](layers/benchmark/README.md) |
 | The Frontier's design, a world that is built | [layers/frontier/](layers/frontier/README.md), with LAND.md and GAMES_AND_FINALE.md beside it |
 | What a world's theme has to give it | [STORY.md](STORY.md) §4, *Theme first* |
-| **Future plans.** Worlds that are only a start: a pirate sea, science fiction with the speeder, a samurai tower out of an anime | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md), [layers/training_arc/](layers/training_arc/README.md) |
+| **Future plans.** Worlds that are only a start: a pirate sea, science fiction with the speeder, a samurai tower out of an anime, a floating island ecosystem | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md), [layers/training_arc/](layers/training_arc/README.md), [layers/floating_point/](layers/floating_point/README.md) |
 | **Future plans.** What is parked for worlds to come, and room for a world with its own gravity | [ROADMAP.md](ROADMAP.md) §3c, [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6a |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |

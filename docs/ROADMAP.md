@@ -45,7 +45,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 | What | Where |
 |---|---|
-| The last fight: card table, MechaGrok, the tower, "Are you sure?". A robot has won it | [FINALE.md](FINALE.md) §2 |
+| The last fight: card table, MechaGrok, the tower, "Are you sure?". A robot has won it. **Planned change (Decided, james, 2026-12-31):** replace the tower with **Mecha Claude**, a co-op Rock 'Em Sock 'Em punch-out | [FINALE.md](FINALE.md) §2, §2c |
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
@@ -194,6 +194,8 @@ Notes, not a plan: none of it is started, and each world gets its brief when its
 - **Not kept:** the land, the tide, the four branches and their rooms. They are in the history at the same commit, and nobody should build from them.
 
 **2. A new world: a pagoda** (**Proposed**; the theme and three ideas are james's, 2026-12-30). A tower in the Japan of the Edo period, samurai with anime powers, and the joke is on the shows everybody has been watching: Demon Slayer and its kind, and the isekai ones. The start of a brief is [layers/training_arc/README.md](layers/training_arc/README.md).
+
+**2a. A new world: a floating island ecosystem** (**Proposed**, 2026-12-31, for 0.3.0). One earth-chunk suspended in air with waterfalls pouring off multiple edges, a small forest on top, exposed roots and hanging rocks underneath, and smaller floating rocks linked by ancient chain bridges, built around Hookshot and Tool Use. The start of a brief is [layers/floating_point/README.md](layers/floating_point/README.md).
 
 **3. Room for a world that brings rules of its own** (**Claude's call**). james wants a later world with its own gravity, small cube planets you walk all the way round, as in Super Mario Galaxy, with Sable doing the physics. [Latent Space](layers/latent_space/README.md) is the nearest plan we have. Nothing is built for it. What the layout has to allow, and what is in the way today, is in [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6a. The short of it: such a world is still one `Layer` in `rooms/content/<world>/`, and its machinery is a package of its own beside the land, never a special case in `run` or `rooms/level`.
 
