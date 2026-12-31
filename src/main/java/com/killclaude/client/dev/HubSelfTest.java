@@ -420,14 +420,15 @@ public final class HubSelfTest {
 
     private static void toKits(HubLayout at) {
         // The stalls stand at the landing and look west. Up to the counter of the last one, the wand's: a teacher is clicked from three blocks.
+        // Round the lamp that stands before it.
         Vec3 wand = HubKits.teacher(2);
-        along(at, wand.x - 8.5, wand.z, wand.x - 2.5, wand.z);
+        along(at, wand.x - 8.5, wand.z + 2.5, wand.x - 5.3, wand.z + 1.5, wand.x - 5.3, wand.z, wand.x - 2.5, wand.z);
     }
 
     /** From the stalls down the path to the crossing before the yard. */
     private static void fromKits(HubLayout at) {
         Vec3 wand = HubKits.teacher(2);
-        along(at, wand.x - 8.5, wand.z, 0.5, 80, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
+        along(at, wand.x - 5.3, wand.z, wand.x - 5.3, wand.z + 1.5, wand.x - 8.5, wand.z + 2.5, 0.5, 80, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
     }
 
     /** Clicks the kit's teacher, and takes the kit from the screen that comes up. */
