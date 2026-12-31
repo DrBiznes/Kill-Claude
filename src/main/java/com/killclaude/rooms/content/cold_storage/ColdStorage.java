@@ -98,6 +98,7 @@ public final class ColdStorage {
             ColdFinds.build(site, land);
             Flurries.build(site, s);
             Curling.build(site, s);
+            ColdQuests.build(site, s, land);
         }
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
@@ -116,6 +117,12 @@ public final class ColdStorage {
             site.camera("place_" + p.id() + "_side", p.x() + f.getStepX() * 6 - side.getStepX() * 20, p.y() + 12, p.z() + f.getStepZ() * 6 - side.getStepZ() * 20, p.x(), p.y() + 1, p.z());
         }
         site.camera("map_above", 0, 290, 115, 0, 60, 0);
+        site.camera("quest_dragon", -8, 105, 70, -4, 70, 112);
+        site.camera("quest_dragon_street", -30, 76, 112, 10, 71, 111);
+        site.camera("quest_dragon_fort", 62, 84, 82, 30, 71, 106);
+        site.camera("quest_storm", -20, 100, -20, 0, 88, -60);
+        site.camera("quest_storm_climb", -46, 96, -90, -20, 86, -62);
+        site.camera("quest_storm_deck", 14, 80, -40, -2, 72, -60);
         site.camera("map_corner", -215, 220, 230, 0, 60, 0);
         site.camera("arrive", 0.5, 79.5, 128.5, 0, 72, 0);
         site.camera("town", 34, 92, 30, -14, 66, 104);
