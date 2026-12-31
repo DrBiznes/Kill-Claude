@@ -124,7 +124,7 @@ public class WindowShot extends OwnShot {
         // Blocked: the red cross stamps over them, and the windows fly apart.
         Vec3 before = at.subtract(owner.getLookAngle().scale(target.getBbWidth() / 2 + 0.45));
         GunFx.show(level, GunSprite.of(PopupBlocker.GUN, "blocked", 12, 0.75f).growing(1.5f), before);
-        GunFx.show(level, GunSprite.kit("ring", 8, 0.8f).growing((float) (WINDOW_RADIUS * 2 / 0.8)).tint(PopupBlocker.GUN.colour()).glowing(), at);
+        GunFx.show(level, GunSprite.kit("ring", 6, 0.6f).growing((float) (WINDOW_RADIUS / 0.6)).tint(PopupBlocker.GUN.colour()), at);
         GunFx.show(level, GunSprite.of(PopupBlocker.GUN, "shard", 14, 0.45f), at, 18, 0.45, 0.2);
         GunFx.show(level, GunSprite.kit("puff", 9, 0.9f).tint(0xD8E6F8).growing(1.6f), at, 3, 0.4, 0.02);
     }

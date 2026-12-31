@@ -36,6 +36,8 @@ final class WindowRenderer extends ShotRenderer<WindowShot> {
         Entity on = shot.target() < 0 ? null : shot.level().getEntity(shot.target());
         Camera camera = entityRenderDispatcher.camera;
         if (on == null) {
+            // As it leaves it is inside the shooter's own eyes, and would fill them.
+            if (shot.getPosition(partial).distanceToSqr(camera.getPosition()) < 2.2) return;
             Vec3 way = shot.getDeltaMovement();
             pose.mulPose(Axis.YP.rotation((float) Mth.atan2(-way.x, -way.z)));
             pose.mulPose(Axis.ZP.rotationDegrees(age * 25));
