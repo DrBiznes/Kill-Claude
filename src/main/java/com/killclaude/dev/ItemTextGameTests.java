@@ -272,12 +272,12 @@ public final class ItemTextGameTests {
         item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
         item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);
         item(w, "tab_shift.more", MeleeTuning.DANCE_TICKS / 20.0, MeleeTuning.DANCE_DAMAGE);
-        item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.SMASH_HELD_DAMAGE);
-        item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.PLUNGE_RECHARGE / 20.0);
+        item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.WOUND * MeleeTuning.WOUND_SECONDS, MeleeTuning.WOUND_SECONDS);
+        item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.CODE_REACH, MeleeTuning.CODE_DAMAGE, MeleeTuning.PLUNGE_RECHARGE / 20.0);
         item(w, "git_pull.desc", 2, MeleeTuning.POLE_DAMAGE, MeleeTuning.ROUND_DAMAGE);
         item(w, "git_pull.more", MeleeTuning.HOOK_DAMAGE, MeleeTuning.HOOK_RECHARGE / 20.0);
-        item(w, "ban_hammer.desc", 2, MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE);
-        item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
+        item(w, "ban_hammer.desc", MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE, STACK_TRACE_BONUS * 100, MeleeTuning.BANNED_TICKS / 20.0);
+        item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WAVE_DAMAGE, MeleeTuning.BAN_WAVE_RADIUS, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
         item(w, "zip_bomb.desc", ThrownTuning.ZIP_RADIUS, ThrownTuning.ZIP_DAMAGE);
         item(w, "cherry_picks.desc", ThrownTuning.PICK_DAMAGE, ThrownTuning.PICKS);
         item(w, "cherry_picks.more", ThrownTuning.PICK_BACK_DAMAGE);

@@ -37,7 +37,26 @@ public final class OldArt {
                     "..ccccccccc..", ".cbbbbbbbbbc.", "cb.........bc", "....ccccc....", "...cbbbbbc...", "..cb.....bc..",
                     ".....ccc.....", "....cbbbc....", ".............", "......w......", ".....wcw.....", "......w......")),
             Map.entry("brute_force:glint", new PixelArt(
-                    "....c....", "....b....", "....b....", "...cwc...", "cbbwwwbbc", "...cwc...", "....b....", "....b....", "....c....")));
+                    "....c....", "....b....", "....b....", "...cwc...", "cbbwwwbbc", "...cwc...", "....b....", "....b....", "....c....")),
+            // Ban Hammer: the gavel that falls, its head at the foot, and the sign over whoever is banned.
+            Map.entry("ban_hammer:gavel", new PixelArt(
+                    "......eccce......", ".....ecbbbce.....", "......ekbke......", "......ebcbe......", "......ekbke......", "......ebcbe......",
+                    "......ekbke......", "......ebbbe......", "......ebcbe......", "......ebbbe......", ".....ecccce......", ".eee.eeeeee.eee..",
+                    "ecceecccccccceecce", "ebbecbbbbbbbbcebbe", "ebbecbbekkebbcebbe", "ebbecbekbbkebcebbe", "ebbecbkbbkbkbcebbe", "ebbecbekkbkebcebbe",
+                    "ebbecbbekkebbcebbe", "ebbecbbbbbbbbcebbe", "ekkekkkkkkkkkkekke", ".eee.eeeeeeee.eee.")),
+            Map.entry("ban_hammer:banned", new PixelArt(
+                    "...eeeee...", "..ebbbbbe..", ".ebbeeebbe.", "ebbbe..ebbe", "ebebbe..ebe", "ebe.ebbe.be", "ebe..ebbebe", "ebbe..ebbbe",
+                    ".ebbeeebbe.", "..ebbbbbe..", "...eeeee...")),
+            // Legacy Code: the old stone that breaks out of the floor with its lines still lit, and the letters that come off it.
+            Map.entry("legacy_code:tablet_a", new PixelArt(
+                    "...eee...", "..ebbbe..", ".ebkkkbe.", "ebkkkkkbe", "ebkbbkkbe", "ebkkkkkbe", "ebkkbbbbe", "ebkkkkkbe", "ebkbbbkbe",
+                    "ebkkkkkbe", "ebkkbbkbe", "ebkbkkkbe", "ebkkkkkbe", "ebkbbwkbe", "ebkkkkkbe", "eeeeeeeee")),
+            Map.entry("legacy_code:tablet_b", new PixelArt(
+                    "eeeee....", "ebbbbeee.", "ebkkkbbbe", "ebkwkkkbe", "ebkkkkkbe", "ebbbkbbbe", "ebkkkkkbe", "ebkkbbkbe", "ebkkkkkbe",
+                    "ebkbbbbbe", "ebkkkkkbe", "ebkbbkkbe", "ebkkkkkbe", "ebkkbbbbe", "ebkkkkkbe", "eeeeeeeee")),
+            Map.entry("legacy_code:brace", new PixelArt("..cc.", ".cbe.", ".cb..", ".cb..", "cbe..", ".cb..", ".cb..", ".cbe.", "..cc.")),
+            Map.entry("legacy_code:zero", new PixelArt(".ccc.", "cbebc", "cbebc", "cbebc", "cbebc", ".ccc.")),
+            Map.entry("legacy_code:one", new PixelArt("..c..", ".cb..", "..b..", "..b..", "..b..", ".ccc.")));
 
     public static @Nullable PixelArt get(String weapon, String name) {
         return ART.get(weapon + ":" + name);

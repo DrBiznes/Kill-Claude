@@ -46,9 +46,17 @@ public final class WeaponAura {
      * @param core  nearly white
      * @param width how far the pixels reach from the middle of the blade, in the model's pixels
      * @param motes how they move, {@code count} of them at once
+     * @param hug   how far the model itself reaches from that middle, so that the pixels are not buried in a thick one
      * @param blade the middle of the blade from its foot to its tip, in the model's pixels
      */
-    public record Look(int edge, int body, int core, float width, Motes motes, int count, Vector3f... blade) {}
+    public record Look(int edge, int body, int core, float width, Motes motes, int count, float hug, Vector3f... blade) {
+        /** A thin blade. */
+        public Look(int edge, int body, int core, float width, Motes motes, int count, Vector3f... blade) {
+            this(edge, body, core, width, motes, count, THIN, blade);
+        }
+    }
+
+    private static final float THIN = 1.5f;
 
     private static final Map<Item, Look> LOOKS = new HashMap<>();
     /** Whose blade burns brighter, until which of their ticks. */
@@ -166,8 +174,8 @@ public final class WeaponAura {
                     // Waves run up the blade: how far out this pixel of its outline stands just now.
                     float wave = Mth.sin(i * 0.9f - beat * 1.3f + s) * 0.5f + 0.5f, chance = hash(i * 7 + s * 3 + beat * 31);
                     if (chance > (bright ? 0.95f : 0.35f + 0.45f * strength)) continue;
-                    float out = 1.5f + Math.round(width * 0.6f * wave);
-                    int rgb = out <= 2 ? look.core : chance < 0.3f ? look.body : look.edge;
+                    float out = look.hug + Math.round(width * 0.6f * wave);
+                    int rgb = out <= look.hug + 0.5f ? look.core : chance < 0.3f ? look.body : look.edge;
                     pixel(new Vector3f(side).mul(s * out).add(a), 0.5f, rgb);
                     if (bright && wave > 0.6f) pixel(new Vector3f(side).mul(s * (out + 1.5f)).add(a), 0.5f, look.edge);
                 }
@@ -178,9 +186,9 @@ public final class WeaponAura {
                 int round = Mth.floor(clock);
                 float up = hash(i * 31 + round * 17), sway = hash(i * 13 + round * 7) * 2 - 1;
                 Vector3f from = at(up), out = switch (look.motes) {
-                    case RISE -> new Vector3f(sway * 2.5f, 5 * t + 2, 3.5f + sway);
+                    case RISE -> new Vector3f(sway * 2.5f, 5 * t + 2, look.hug + 2 + sway);
                     case DRIP -> new Vector3f(sway * 1.5f, -2, -6);
-                    case GATHER -> new Vector3f(sway * 7, 3 * sway, (hash(i + round * 3) * 2 - 1) * 7);
+                    case GATHER -> new Vector3f(sway * 7, 3 * sway, (hash(i + round * 3) * 2 - 1) * (look.hug + 5.5f));
                 };
                 Vector3f p = from.add(out.mul(look.motes == Motes.GATHER ? 1 - t : t));
                 pixel(p, t < 0.5f ? 0.6f : 0.4f, t < 0.35f ? look.core : look.body);
