@@ -1,0 +1,90 @@
+{
+  "gun.ship_it.shoot": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.blunderbuss.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "gun.ship_it.launch": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.launch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "gun.ship_it.button": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.button",
+    "sounds": [
+      {
+        "name": "minecraft:block.stone_button.click_on",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "gun.ship_it.blast": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.blast",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.ship_it.pop": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.pop",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.break",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.ship_it.coming": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.coming",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "gun.ship_it.landed": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.landed",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "gun.ship_it.shipped": {
+    "subtitle": "killclaude.subtitle.gun.ship_it.shipped",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.3
+      }
+    ]
+  }
+}
