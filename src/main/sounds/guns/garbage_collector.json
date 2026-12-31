@@ -1,0 +1,13 @@
+{
+  "gun.garbage_collector.shoot": {
+    "subtitle": "killclaude.subtitle.gun.garbage_collector.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.musket.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "item.killclaude.packet_storm": "Packet Storm",
+  "killclaude.gun.packet_storm": "Packet Storm",
+  "killclaude.gun.packet_storm.desc": "A blizzard of letters with lightning on every one.",
+  "killclaude.gun.packet_storm.lore": "Sends to everyone. Everyone regrets it.",
+  "item.killclaude.packet_storm_modifier": "Mailing List",
+  "killclaude.modifier.packet_storm": "Shoots letters",
+  "killclaude.subtitle.gun.packet_storm.shoot": "Letters fly"
+}

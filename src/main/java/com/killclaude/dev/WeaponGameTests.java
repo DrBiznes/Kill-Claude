@@ -226,23 +226,7 @@ public final class WeaponGameTests {
         double common = TierPower.ranged(Tier.COMMON), uncommon = TierPower.ranged(Tier.UNCOMMON), rare = TierPower.ranged(Tier.RARE), legendary = TierPower.ranged(Tier.LEGENDARY);
         for (var frame : GunTuning.ARTIFICE_GUNS) tier(helper, frame.getPath(), ArtificeBridge.perSecond(GunKit.gun(frame)), common);
 
-        // Token Stream: each hit in a row adds to the next, and the reload ends the row.
-        double stream = 0;
-        for (int i = 0; i < OwnTuning.TOKEN_STREAM_MAGAZINE; i++) stream += OwnTuning.TOKEN_STREAM_DAMAGE * (1 + OwnTuning.STREAM_PER_HIT * Math.min(i, OwnTuning.STREAM_MAX_HITS));
-        tier(helper, "token_stream", magazine(stream, OwnTuning.TOKEN_STREAM_MAGAZINE, OwnTuning.TOKEN_STREAM_FIRE_DELAY, OwnTuning.TOKEN_STREAM_RELOAD_TICKS), common);
-        tier(helper, "duck_launcher", magazine(OwnTuning.DUCK_MAGAZINE * OwnTuning.DUCK_DAMAGE, OwnTuning.DUCK_MAGAZINE, OwnTuning.DUCK_FIRE_DELAY, OwnTuning.DUCK_RELOAD_TICKS), common * TierPower.AREA);
-        double windows = OwnTuning.WINDOW_MAGAZINE * OwnTuning.WINDOW_DAMAGE * (1 + OwnTuning.WINDOW_BANG / OwnTuning.WINDOWS);
-        tier(helper, "popup_blocker", magazine(windows, OwnTuning.WINDOW_MAGAZINE, OwnTuning.WINDOW_FIRE_DELAY, OwnTuning.WINDOW_RELOAD_TICKS), uncommon);
-        tier(helper, "not_found", magazine(OwnTuning.LOST_MAGAZINE * OwnTuning.LOST_DAMAGE, OwnTuning.LOST_MAGAZINE, OwnTuning.LOST_FIRE_DELAY, OwnTuning.LOST_RELOAD_TICKS), legendary);
-
-        // The big ones. A blast counts for less on the one it was aimed at, as the duck's does.
-        tier(helper, "kernel_panic", magazine(OwnTuning.PANIC_MAGAZINE * OwnTuning.PANIC_DAMAGE * (1 + OwnTuning.PANIC_AGAIN), OwnTuning.PANIC_MAGAZINE, OwnTuning.PANIC_FIRE_DELAY, OwnTuning.PANIC_RELOAD_TICKS), rare * TierPower.AREA);
-        tier(helper, "beam_search", magazine(OwnTuning.BEAM_MAGAZINE * OwnTuning.BEAM_DAMAGE, OwnTuning.BEAM_MAGAZINE, OwnTuning.BEAM_FIRE_DELAY, OwnTuning.BEAM_RELOAD_TICKS), rare);
-        double rocket = OwnTuning.SHIP_DAMAGE * (1 + OwnTuning.SHIP_HOTFIXES * OwnTuning.SHIP_HOTFIX);
-        tier(helper, "ship_it", magazine(OwnTuning.SHIP_MAGAZINE * rocket, OwnTuning.SHIP_MAGAZINE, OwnTuning.SHIP_FIRE_DELAY, OwnTuning.SHIP_RELOAD_TICKS), legendary * TierPower.AREA);
-        // The rounds that are fired before the pillar is down only point; its coming down is a pulse.
-        int pulses = 1 + OwnTuning.UPLINK_MAGAZINE - (OwnTuning.UPLINK_LOCK + OwnTuning.UPLINK_FIRE_DELAY - 1) / OwnTuning.UPLINK_FIRE_DELAY;
-        tier(helper, "uplink", magazine(pulses * OwnTuning.UPLINK_DAMAGE, OwnTuning.UPLINK_MAGAZINE, OwnTuning.UPLINK_FIRE_DELAY, OwnTuning.UPLINK_RELOAD_TICKS), legendary * TierPower.AREA);
+        // What the guns of a run do is measured by firing them (GunBalanceGameTests).
 
         tier(helper, "spark_wand", wand(SpellTuning.SPARK_DAMAGE, SpellTuning.SPARK_COOLDOWN, SpellTuning.STRIKE_DAMAGE, SpellTuning.STRIKE_RECHARGE), common * TierPower.SEEKING);
         tier(helper, "ember_wand", wand(SpellTuning.EMBER_DAMAGE, SpellTuning.EMBER_COOLDOWN, SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE, uncommon * TierPower.AREA);
@@ -266,10 +250,6 @@ public final class WeaponGameTests {
         helper.succeed();
     }
 
-    private static double magazine(double damage, int rounds, int delay, int reload) {
-        return damage * 20 / (rounds * delay + reload);
-    }
-
     private static double wand(double damage, int cooldown, double big, int recharge) {
         return damage * 20 / cooldown + big * 20 / recharge;
     }
@@ -277,16 +257,5 @@ public final class WeaponGameTests {
     private static void tier(GameTestHelper helper, String weapon, double is, double should) {
         KillClaude.LOGGER.info("[weapons] {} does {} a second, its tier asks for {}", weapon, Math.round(is * 10) / 10.0, Math.round(should * 10) / 10.0);
         check(helper, TierPower.fits(is, should), weapon + " does " + is + " a second, not about " + should);
-    }
-
-    /** The plain Token Stream: magazine, tier, and the bullets it drops with. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
-    public static void tokenStreamBasics(GameTestHelper helper) {
-        ItemStack gun = GunBuilds.create("token_stream");
-        check(helper, GunKit.magazineCapacity(gun) == OwnTuning.TOKEN_STREAM_MAGAZINE, "magazine " + GunKit.magazineCapacity(gun));
-        check(helper, GunBuilds.get("token_stream").tier() == Tier.COMMON, "tier");
-        check(helper, WeaponLoot.ammoFor(gun).stream().mapToInt(ItemStack::getCount).sum() == 90, "ammo " + WeaponLoot.ammoFor(gun));
-        helper.succeed();
     }
 }

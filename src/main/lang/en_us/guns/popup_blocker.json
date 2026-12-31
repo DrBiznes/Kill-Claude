@@ -1,0 +1,11 @@
+{
+  "item.killclaude.popup_blocker": "Pop-Up Blocker",
+  "killclaude.gun.popup_blocker": "Pop-Up Blocker",
+  "killclaude.gun.popup_blocker.desc": "Windows stick to an enemy. The 5th closes them all with a bang.",
+  "killclaude.gun.popup_blocker.lore": "You are its millionth visitor.",
+  "item.killclaude.windows_modifier": "Windows",
+  "killclaude.modifier.windows": "Windows stick. Number %s closes them all for %s damage",
+  "killclaude.subtitle.gun.popup_blocker.shoot": "Window flies",
+  "killclaude.subtitle.gun.popup_blocker.open": "Window opens",
+  "killclaude.subtitle.gun.popup_blocker.close": "Windows close"
+}

@@ -1,0 +1,13 @@
+{
+  "gun.spray_pray.shoot": {
+    "subtitle": "killclaude.subtitle.gun.spray_pray.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.clockwork_rifle.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  }
+}

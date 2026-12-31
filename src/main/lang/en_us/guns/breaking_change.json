@@ -1,0 +1,9 @@
+{
+  "item.killclaude.breaking_change": "Breaking Change",
+  "killclaude.gun.breaking_change": "Breaking Change",
+  "killclaude.gun.breaking_change.desc": "A shotgun whose blast throws you back. Aim down in the air to fly.",
+  "killclaude.gun.breaking_change.lore": "Not backwards compatible with your face.",
+  "item.killclaude.kickback_modifier": "Kickback",
+  "killclaude.modifier.kickback": "The blast throws you the other way: aim down in the air to fly",
+  "killclaude.subtitle.gun.breaking_change.shoot": "Shotgun cracks"
+}

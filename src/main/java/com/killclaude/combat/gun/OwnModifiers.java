@@ -37,7 +37,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Our own gun modifiers (COMBAT §2.2, docs/m1b/arsenal.md §2b). Like Iron's Arms' own, they are items,
  * because a gun's modifier slots hold items; but players never see one loose. They exist to be baked
  * into {@link GunBuilds}, are in no loot table and no creative tab, and show up only as a line in a
- * gun's tooltip. Part of the Iron's Arms wrapper with {@link ArtificeBridge} and {@link OwnGuns}.
+ * gun's tooltip. Part of the Iron's Arms wrapper with {@link ArtificeBridge} and the guns of our own ({@code own}).
  */
 public final class OwnModifiers {
     private OwnModifiers() {}
@@ -49,39 +49,25 @@ public final class OwnModifiers {
     /** The bullet's damage before Far Lookup, kept so a piercing bullet's second hit doesn't compound. */
     private static final ComponentType<Value> FAR_LOOKUP_BASE = new ComponentType<>(KcIds.id("far_lookup_base"), () -> Value.of(0));
 
-    public static final DeferredItem<ModifierItem> HIGH_TEMPERATURE = modifier("high_temperature", new OwnModifier("high_temperature",
+    public static final DeferredItem<ModifierItem> HIGH_TEMPERATURE = register("high_temperature",
             c -> c.getOrCreate(ShotComponents.ON_SHOT).add(new RandomDamage()),
-            percent(OwnTuning.TEMPERATURE_MIN), percent(OwnTuning.TEMPERATURE_MAX)));
+            percent(OwnTuning.TEMPERATURE_MIN), percent(OwnTuning.TEMPERATURE_MAX));
 
-    public static final DeferredItem<ModifierItem> FIRST_TOKEN = modifier("first_token", new OwnModifier("first_token",
+    public static final DeferredItem<ModifierItem> FIRST_TOKEN = register("first_token",
             c -> c.getOrCreate(ShotComponents.ON_SHOT).add(new MagazineShot(true, OwnTuning.FIRST_TOKEN_MULTIPLIER)),
-            percent(OwnTuning.FIRST_TOKEN_MULTIPLIER)));
+            percent(OwnTuning.FIRST_TOKEN_MULTIPLIER));
 
-    public static final DeferredItem<ModifierItem> STOP_SEQUENCE = modifier("stop_sequence", new OwnModifier("stop_sequence",
+    public static final DeferredItem<ModifierItem> STOP_SEQUENCE = register("stop_sequence",
             c -> c.getOrCreate(ShotComponents.ON_SHOT).add(new MagazineShot(false, OwnTuning.STOP_SEQUENCE_MULTIPLIER)),
-            percent(OwnTuning.STOP_SEQUENCE_MULTIPLIER)));
+            percent(OwnTuning.STOP_SEQUENCE_MULTIPLIER));
 
-    public static final DeferredItem<ModifierItem> FAR_LOOKUP = modifier("far_lookup", new OwnModifier("far_lookup",
+    public static final DeferredItem<ModifierItem> FAR_LOOKUP = register("far_lookup",
             c -> c.set(FAR_LOOKUP_SHOT, true),
-            percent(OwnTuning.FAR_LOOKUP_MAX), (int) Math.round(OwnTuning.FAR_LOOKUP_START + OwnTuning.FAR_LOOKUP_MAX / OwnTuning.FAR_LOOKUP_PER_BLOCK)));
+            percent(OwnTuning.FAR_LOOKUP_MAX), (int) Math.round(OwnTuning.FAR_LOOKUP_START + OwnTuning.FAR_LOOKUP_MAX / OwnTuning.FAR_LOOKUP_PER_BLOCK));
 
-    public static final DeferredItem<ModifierItem> CACHE_HIT = modifier("cache_hit", new OwnModifier("cache_hit",
+    public static final DeferredItem<ModifierItem> CACHE_HIT = register("cache_hit",
             c -> c.getOrCreate(ShotComponents.POST_HIT_EFFECTS).add(new RefundOnKill()),
-            OwnTuning.CACHE_HIT_ROUNDS));
-
-    /** What our own guns shoot instead of bullets ({@code combat/gun/shot}). */
-    public static final DeferredItem<ModifierItem> RUBBER_DUCKS = ownShot("rubber_ducks", ShotModule.Kind.DUCK, OwnTuning.DUCK_BOUNCES);
-    public static final DeferredItem<ModifierItem> WINDOWS = ownShot("windows", ShotModule.Kind.WINDOW, OwnTuning.WINDOWS, (int) Math.round(OwnTuning.WINDOW_DAMAGE * OwnTuning.WINDOW_BANG));
-    public static final DeferredItem<ModifierItem> LOST = ownShot("lost", ShotModule.Kind.LOST, (int) OwnTuning.LOST_RANGE);
-
-    public static final DeferredItem<ModifierItem> SHELLS = ownShot("shells", ShotModule.Kind.SHELL, percent(OwnTuning.PANIC_AGAIN));
-    public static final DeferredItem<ModifierItem> BEAMS = ownShot("beams", ShotModule.Kind.BEAM, OwnTuning.BEAM_FORKS);
-    public static final DeferredItem<ModifierItem> ROCKETS = ownShot("rockets", ShotModule.Kind.ROCKET, OwnTuning.SHIP_HOTFIXES);
-    public static final DeferredItem<ModifierItem> UPLINK = ownShot("uplink", ShotModule.Kind.PILLAR, OwnTuning.UPLINK_LOCK / 20.0);
-
-    private static DeferredItem<ModifierItem> ownShot(String id, ShotModule.Kind kind, Object... args) {
-        return modifier(id, new OwnModifier(id, c -> c.set(ArtificeBridge.OWN_SHOT, kind), args));
-    }
+            OwnTuning.CACHE_HIT_ROUNDS);
 
     static void init(IEventBus modBus, IEventBus gameBus) {
         ITEMS.register(modBus);
@@ -89,7 +75,9 @@ public final class OwnModifiers {
         Signatures.init(gameBus); // loads its modifiers into ITEMS too
     }
 
-    static DeferredItem<ModifierItem> modifier(String id, GunModifier modifier) {
+    /** @param args the numbers its line {@code killclaude.modifier.<id>} shows. Also for the trick of a gun of ours ({@code own/OwnGuns}) */
+    public static DeferredItem<ModifierItem> register(String id, Consumer<ShotComponentMap> effect, Object... args) {
+        GunModifier modifier = new OwnModifier(id, effect, List.of(args));
         return ITEMS.registerItem(id + "_modifier", properties -> new ModifierItem(properties.stacksTo(1), modifier));
     }
 
@@ -97,16 +85,11 @@ public final class OwnModifiers {
         return (int) Math.round(fraction * 100);
     }
 
-    /** One of ours: what it does to a shot, a teal bullet trail, and one description line. */
-    record OwnModifier(String id, Consumer<ShotComponentMap> effect, List<Object> args) implements GunModifier {
-        OwnModifier(String id, Consumer<ShotComponentMap> effect, Object... args) {
-            this(id, effect, List.of(args));
-        }
-
+    /** One of ours: what it does to a shot, and one description line. */
+    private record OwnModifier(String id, Consumer<ShotComponentMap> effect, List<Object> args) implements GunModifier {
         @Override
         public void apply(ShotComponentMap components) {
             effect.accept(components);
-            components.getOrCreate(ShotComponents.PARTICLE_TRAIL).add(ColorTransitionParticleOption.bulletTrail(OwnGuns.TEAL, OwnGuns.TEAL_DARK));
         }
 
         @Override
@@ -146,15 +129,6 @@ public final class OwnModifiers {
             if (!(bullet.getOwner() instanceof LivingEntity shooter)) return;
             ArtificeBridge.giveBack(shooter, bullet.getProfile().itemStack(), OwnTuning.CACHE_HIT_ROUNDS);
         }
-    }
-
-    /** The gun this bullet came from, if it is still in hand and not reloading: swapping guns before the bullet lands forfeits a refund. */
-    static @org.jetbrains.annotations.Nullable ItemStack stillHeld(LivingEntity shooter, Bullet bullet) {
-        ItemStack held = shooter.getMainHandItem();
-        ItemStack fired = bullet.getProfile().itemStack();
-        boolean same = held.getItem() instanceof GunItem && held.is(fired.getItem())
-                && java.util.Objects.equals(GunBuilds.buildId(held), GunBuilds.buildId(fired)) && !GunItem.isReloading(held);
-        return same ? held : null;
     }
 
     /** Fires before the bullet deals its damage. The pellet's component map is its own; the values in it are shared, so replace, never edit. */

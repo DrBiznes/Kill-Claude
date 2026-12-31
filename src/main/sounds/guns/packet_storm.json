@@ -1,0 +1,13 @@
+{
+  "gun.packet_storm.shoot": {
+    "subtitle": "killclaude.subtitle.gun.packet_storm.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.blunderbuss.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  }
+}

@@ -2,6 +2,12 @@ package com.killclaude.combat.gun.client;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.gun.GunBuilds.GunBuild;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.own.Charge;
+import com.killclaude.combat.gun.own.OwnGun;
+import com.killclaude.combat.gun.own.OwnGuns;
+import com.killclaude.items.Tier;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -30,46 +36,18 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
- * A slow coloured glow over our builds, so a find never looks like the plain Iron's Arms gun whose
- * model it uses. The model is drawn a second time at full brightness with a map of its texture's bright pixels,
- * tinted. That map is made in memory from the installed texture; none of its files are shipped.
+ * How much a gun glows says its tier (docs/m1b/gun_rework.md §3). Common: not at all. Uncommon: a little, always the same. Rare: more, and it grows, on one of our own guns with
+ * its {@link Charge}, on an Iron's Arms frame with every round that is gone from the magazine. Legendary: bright, breathing, brighter still with its charge.
+ *
+ * <p>The model is drawn a second time at full brightness: one of ours with its {@code _glowmask.png}, and over that its {@code _charged.png}, if it has one, as far as
+ * it is charged. An Iron's Arms frame has a map of its texture's bright pixels in the build's colour, made in memory from the installed texture; none of its files are shipped.
  */
 final class GunGlowLayer extends GeoRenderLayer<GunItem> {
-    /** Build id to colour. Our own guns have a glow texture beside their own one instead. */
-    private static final Map<String, Integer> COLOURS = Map.ofEntries(
-            Map.entry("hot_path", 0x1E8CFF),
-            Map.entry("breaking_change", 0xFFC23A),
-            Map.entry("full_stop", 0xF2F6FF),
-            Map.entry("edge_case", 0x7CFF5A),
-            Map.entry("long_context", 0x1AF2D9),
-            Map.entry("hello_world", 0xFFE9B0),
-            Map.entry("long_poll", 0x9AD0FF),
-            Map.entry("hard_stop", 0xD8D8E0),
-            Map.entry("batch_job", 0xFFD27A),
-            Map.entry("steady_state", 0xB8F0C8),
-            Map.entry("straight_line", 0xE8F0FF),
-            Map.entry("live_wire", 0xFFF04A),
-            Map.entry("deep_copy", 0x6FA8FF),
-            Map.entry("air_gapped", 0xBFF7FF),
-            Map.entry("cold_cache", 0x8FE4FF),
-            Map.entry("linked_list", 0xC9B7FF),
-            Map.entry("pull_request", 0xFF9E6B),
-            Map.entry("spray_pray", 0xFF7A7A),
-            Map.entry("bounce_rate", 0xA6FF7A),
-            Map.entry("heuristic", 0xE07BFF),
-            Map.entry("garbage_collector", 0xB44DFF),
-            Map.entry("spin_up", 0xFF6A2A),
-            Map.entry("ghost_in_the_machine", 0x49F2DA),
-            Map.entry("packet_storm", 0xF7F06B),
-            Map.entry("freeze_frame", 0x5FC8FF),
-            Map.entry("flame_war", 0xFF5A1E),
-            Map.entry("infinite_loop", 0xD9A6FF),
-            Map.entry("final_answer", 0xFFFFFF),
-            Map.entry("cold_start", 0x7ADFFF),
-            Map.entry("random_seed", 0xFF8AD8),
-            Map.entry("edge_network", 0x2FD0A8));
+    private static final String LIGHT = "charge_";
 
     private static final Map<ResourceLocation, ResourceLocation> HIGHLIGHTS = new HashMap<>();
+    /** Which guns have a texture for their charge. */
+    private static final Map<ResourceLocation, Boolean> CHARGED = new HashMap<>();
 
     private final GeoItemRenderer<GunItem> gun;
 
@@ -84,6 +62,20 @@ final class GunGlowLayer extends GeoRenderLayer<GunItem> {
             GeoItemRenderer<?> renderer = (GeoItemRenderer<?>) event.getRenderer();
             if (renderer.getClass().getName().startsWith("io.redspace.irons_artifice")) event.addLayer(new GunGlowLayer((GeoItemRenderer<GunItem>) renderer));
         });
+        NeoForge.EVENT_BUS.addListener((GeoRenderEvent.Item.Pre event) -> {
+            OwnGun gun = OwnGuns.of(event.getItemStack());
+            if (gun != null && gun.charge() > 0) lights(event.getModel(), Charge.part(event.getItemStack()));
+        });
+    }
+
+    /** Shows as many of the bones {@code charge_1}, {@code charge_2}... as the gun is charged. All of them stand for a full charge. */
+    private static void lights(BakedGeoModel model, float part) {
+        int all = 0;
+        while (model.getBone(LIGHT + (all + 1)).isPresent()) all++;
+        for (int i = 1; i <= all; i++) {
+            boolean dark = i > Math.round(part * all);
+            model.getBone(LIGHT + i).ifPresent(bone -> bone.setHidden(dark));
+        }
     }
 
     @Override
@@ -91,15 +83,33 @@ final class GunGlowLayer extends GeoRenderLayer<GunItem> {
                        @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ItemStack stack = gun.getCurrentItemStack();
         String id = stack == null ? null : GunBuilds.buildId(stack);
+        GunBuild build = id == null ? null : GunBuilds.get(id);
         ResourceLocation name = BuiltInRegistries.ITEM.getKey(item);
-        if (name.getNamespace().equals(KillClaude.MODID)) {
-            draw(poseStack, item, model, buffers, name.withPath(path -> "textures/item/" + path + "_glowmask.png"), partialTick, 0xFFFFFFFF);
+        boolean ours = name.getNamespace().equals(KillClaude.MODID);
+        // One of ours that is no gun of a run, as the Pea Shooter, glows as it was painted.
+        if (build == null && !ours) return;
+        Tier tier = build == null ? Tier.UNCOMMON : build.tier();
+        if (tier == Tier.COMMON) return;
+        float charge = ours ? Charge.part(stack) : 1 - GunItem.getMagazine(stack).count() / (float) Math.max(1, GunKit.magazineCapacity(stack));
+        int alpha = Mth.clamp(strength(tier, ours, charge), 0, 255);
+        if (!ours) {
+            draw(poseStack, item, model, buffers, HIGHLIGHTS.computeIfAbsent(getTextureResource(item), GunGlowLayer::highlights), partialTick, alpha << 24 | build.colour());
             return;
         }
-        Integer colour = id == null ? null : COLOURS.get(id);
-        if (colour == null) return;
-        int alpha = (int) (185 + 55 * Math.sin(Util.getMillis() / 450.0));
-        draw(poseStack, item, model, buffers, HIGHLIGHTS.computeIfAbsent(getTextureResource(item), GunGlowLayer::highlights), partialTick, alpha << 24 | colour);
+        draw(poseStack, item, model, buffers, name.withPath(path -> "textures/item/" + path + "_glowmask.png"), partialTick, alpha << 24 | 0xFFFFFF);
+        ResourceLocation charged = name.withPath(path -> "textures/item/" + path + "_charged.png");
+        if (charge > 0 && CHARGED.computeIfAbsent(charged, file -> Minecraft.getInstance().getResourceManager().getResource(file).isPresent()))
+            draw(poseStack, item, model, buffers, charged, partialTick, (int) (255 * charge) << 24 | 0xFFFFFF);
+    }
+
+    /** From 0 to 255. A frame of Iron's Arms has the map all over it, so it gets less than the few lamps of one of ours. */
+    private static int strength(Tier tier, boolean ours, float charge) {
+        return switch (tier) {
+            case COMMON -> 0;
+            case UNCOMMON -> ours ? 150 : 90;
+            case RARE -> (int) (ours ? 175 + 80 * charge : 110 + 120 * charge);
+            case LEGENDARY -> (int) (205 + 30 * Math.sin(Util.getMillis() / 450.0) + 40 * charge);
+        };
     }
 
     /** White where the texture is bright, clear where it is dark, relative to the texture's own range. */

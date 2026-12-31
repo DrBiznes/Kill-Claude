@@ -1,0 +1,35 @@
+{
+  "gun.not_found.gone": {
+    "subtitle": "killclaude.subtitle.gun.not_found.gone",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.not_found.found": {
+    "subtitle": "killclaude.subtitle.gun.not_found.found",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.not_found.nobody": {
+    "subtitle": "killclaude.subtitle.gun.not_found.nobody",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bass",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  }
+}

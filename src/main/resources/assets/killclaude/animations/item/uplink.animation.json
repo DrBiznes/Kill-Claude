@@ -3,7 +3,6 @@
   "animations": {
     "idle": {
       "loop": true,
-      "animation_length": 2,
       "bones": {
         "right_arm": {
           "rotation": {
@@ -35,60 +34,6 @@
               -8,
               6
             ]
-          }
-        },
-        "gun": {
-          "position": {
-            "0": {
-              "vector": [
-                0,
-                0,
-                0
-              ]
-            },
-            "1": {
-              "vector": [
-                0,
-                0.12,
-                0
-              ],
-              "easing": "easeInOutSine"
-            },
-            "2": {
-              "vector": [
-                0,
-                0,
-                0
-              ],
-              "easing": "easeInOutSine"
-            }
-          }
-        },
-        "dish": {
-          "rotation": {
-            "0": {
-              "vector": [
-                0,
-                0,
-                0
-              ]
-            },
-            "1": {
-              "vector": [
-                0,
-                180,
-                0
-              ],
-              "easing": "linear"
-            },
-            "2": {
-              "vector": [
-                0,
-                360,
-                0
-              ],
-              "easing": "linear"
-            }
           }
         }
       }
@@ -506,6 +451,66 @@
                 0
               ],
               "easing": "easeInOutSine"
+            }
+          }
+        }
+      }
+    },
+    "living": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "gun": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1": {
+              "vector": [
+                0,
+                0.12,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "2": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "dish": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1": {
+              "vector": [
+                0,
+                180,
+                0
+              ],
+              "easing": "linear"
+            },
+            "2": {
+              "vector": [
+                0,
+                360,
+                0
+              ],
+              "easing": "linear"
             }
           }
         }

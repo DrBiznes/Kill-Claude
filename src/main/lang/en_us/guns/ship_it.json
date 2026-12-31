@@ -1,0 +1,8 @@
+{
+  "item.killclaude.ship_it": "Ship It",
+  "killclaude.gun.ship_it": "Ship It",
+  "killclaude.gun.ship_it.desc": "A rocket with a huge blast. Then 4 hotfixes fly out and find their own targets.",
+  "killclaude.gun.ship_it.lore": "It worked on my machine.",
+  "item.killclaude.rockets_modifier": "Release",
+  "killclaude.modifier.rockets": "Rockets with a huge blast. %s hotfixes fly out of it and find their own targets"
+}

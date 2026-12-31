@@ -1,0 +1,13 @@
+{
+  "gun.edge_case.shoot": {
+    "subtitle": "killclaude.subtitle.gun.edge_case.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.blackpowder_revolver.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  }
+}

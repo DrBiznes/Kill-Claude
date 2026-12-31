@@ -8,7 +8,7 @@ import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
-import com.killclaude.combat.gun.shot.ShotModule;
+import com.killclaude.combat.gun.shot.ShotKind;
 import com.killclaude.items.Passive;
 import com.killclaude.items.ProcFeed;
 import com.killclaude.items.fx.ItemFx;
@@ -107,13 +107,13 @@ public final class ArtificeBridge {
     // --- Our own shots --------------------------------------------------------------------------------
 
     /** On a shot that isn't a bullet: what flies instead ({@code combat/gun/shot}). */
-    static final ComponentType<ShotModule.Kind> OWN_SHOT = new ComponentType<>(KcIds.id("own_shot"), () -> null);
+    public static final ComponentType<ShotKind<?>> OWN_SHOT = new ComponentType<>(KcIds.id("own_shot"), () -> null);
 
     /** Iron's Arms has no way to shoot something else, so its bullet is stopped at the door and ours takes its place, its way and its damage. */
     private static void onBulletJoins(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof Bullet bullet) || !(bullet.getOwner() instanceof ServerPlayer shooter)) return;
         ShotProfile profile = bullet.getProfile();
-        ShotModule.Kind kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
+        ShotKind<?> kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
         if (kind == null || !CombatZones.isCombatZone(shooter)) return;
         event.setCanceled(true);
         com.killclaude.combat.gun.shot.OwnShot shot = kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage() * GunPower.of(profile.itemStack()), bullet.position(), bullet.getDeltaMovement());

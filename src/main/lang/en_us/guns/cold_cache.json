@@ -1,0 +1,9 @@
+{
+  "item.killclaude.cold_cache": "Cold Cache",
+  "killclaude.gun.cold_cache": "Cold Cache",
+  "killclaude.gun.cold_cache.desc": "One heavy ice cube. Hits freeze and burst into ice shards.",
+  "killclaude.gun.cold_cache.lore": "First hit is always the slowest. For them.",
+  "item.killclaude.cold_cache_modifier": "Ice Maker",
+  "killclaude.modifier.cold_cache": "Shoots ice cubes",
+  "killclaude.subtitle.gun.cold_cache.shoot": "Ice cube launches"
+}

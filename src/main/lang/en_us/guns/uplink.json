@@ -1,0 +1,8 @@
+{
+  "item.killclaude.uplink": "Uplink",
+  "killclaude.gun.uplink": "Uplink",
+  "killclaude.gun.uplink.desc": "Mark a spot and light comes down on it. Keep firing and it follows your aim.",
+  "killclaude.gun.uplink.lore": "Somebody up there is on your side. Mostly.",
+  "item.killclaude.uplink_modifier": "Uplink",
+  "killclaude.modifier.uplink": "Marks a spot. %s seconds later a pillar of light comes down and follows your aim"
+}

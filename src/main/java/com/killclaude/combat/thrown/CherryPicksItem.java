@@ -45,7 +45,7 @@ public class CherryPicksItem extends ActionItem {
         List<PickShot> out = PickShot.out(player);
         if (out.size() >= PICKS) out.stream().max(Comparator.comparingInt(p -> p.tickCount)).ifPresent(PickShot::discard);
         Vec3 look = player.getLookAngle();
-        ShotModule.Kind.PICK.shoot(player, stack, PICK_DAMAGE, player.getEyePosition().add(look.scale(0.4)), look);
+        ShotModule.PICK.shoot(player, stack, PICK_DAMAGE, player.getEyePosition().add(look.scale(0.4)), look);
         attackCooldown(player, PICK_COOLDOWN);
         moved(player, Move.PICK, Vec3.ZERO);
         KitFx.sound(player, SoundEvents.SNOWBALL_THROW, 0.7f, 1.5f);

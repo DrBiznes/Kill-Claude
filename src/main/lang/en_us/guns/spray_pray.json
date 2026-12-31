@@ -1,0 +1,9 @@
+{
+  "item.killclaude.spray_pray": "Spray and Pray",
+  "killclaude.gun.spray_pray": "Spray and Pray",
+  "killclaude.gun.spray_pray.desc": "A lawn sprinkler that never lets go. Hold to fire.",
+  "killclaude.gun.spray_pray.lore": "Test coverage: yes.",
+  "item.killclaude.spray_pray_modifier": "Sprinkler",
+  "killclaude.modifier.spray_pray": "Waters everyone",
+  "killclaude.subtitle.gun.spray_pray.shoot": "Sprinkler hisses"
+}

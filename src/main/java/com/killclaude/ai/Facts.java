@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.combat.gun.own.OwnGuns;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
@@ -26,13 +27,9 @@ public final class Facts {
     private static final Map<String, String> WEAPONS = new LinkedHashMap<>();
 
     static {
-        WEAPONS.put("token_stream", "gun, fast stream of weak bullets");
+        // A gun of our own says it itself.
+        OwnGuns.ALL.forEach(gun -> WEAPONS.put(gun.id(), gun.fact()));
         WEAPONS.put("hot_path", "gun, sets things on fire and the fire spreads");
-        WEAPONS.put("breaking_change", "shotgun with a kick that throws you back");
-        WEAPONS.put("full_stop", "heavy gun, slow and hard");
-        WEAPONS.put("edge_case", "revolver whose bullets bounce off walls");
-        WEAPONS.put("long_context", "long rifle with a scope");
-        WEAPONS.put("hello_world", "revolver, plain and quick to reload");
         WEAPONS.put("long_poll", "scoped musket, one shot at a time");
         WEAPONS.put("hard_stop", "pistol, one heavy shot that knocks back");
         WEAPONS.put("batch_job", "shotgun whose pellets go through enemies");
@@ -41,31 +38,19 @@ public final class Facts {
         WEAPONS.put("live_wire", "fast revolver, lightning jumps between enemies");
         WEAPONS.put("deep_copy", "musket, one heavy shot through a whole line");
         WEAPONS.put("air_gapped", "revolver made for shooting in the air");
-        WEAPONS.put("cold_cache", "pistol, freezes and bursts into ice");
         WEAPONS.put("linked_list", "rifle that chains enemies together");
         WEAPONS.put("pull_request", "musket that reels in whatever it hits");
-        WEAPONS.put("spray_pray", "automatic shotgun, wild");
         WEAPONS.put("bounce_rate", "revolver whose bullets bounce three times");
         WEAPONS.put("heuristic", "revolver whose bullets seek enemies");
-        WEAPONS.put("garbage_collector", "musket, opens a gravity well that pulls enemies in");
         WEAPONS.put("spin_up", "automatic rifle, stronger the longer it fires");
         WEAPONS.put("ghost_in_the_machine", "revolver, throws soul coins to shoot");
-        WEAPONS.put("packet_storm", "shotgun, a cloud of pellets with lightning");
         WEAPONS.put("freeze_frame", "automatic rifle, freezes and bursts into ice");
-        WEAPONS.put("flame_war", "automatic, sprays burning bullets");
         WEAPONS.put("infinite_loop", "revolver, very fast, some shots are free");
         WEAPONS.put("final_answer", "revolver, the last shot does triple damage");
         WEAPONS.put("cold_start", "revolver, freezes, first shot after a reload does double");
         WEAPONS.put("random_seed", "automatic rifle, every shot does random damage");
         WEAPONS.put("edge_network", "scoped rifle, stronger the farther away");
         WEAPONS.put("stream_of_consciousness", "fast stream of bullets with lightning, kills refill it");
-        WEAPONS.put("duck_launcher", "launcher, rubber ducks that bounce twice and burst among a group");
-        WEAPONS.put("popup_blocker", "automatic, windows stick to an enemy and the fifth closes them all with a bang");
-        WEAPONS.put("not_found", "pistol whose bullets vanish and turn up behind the nearest enemy, even through walls");
-        WEAPONS.put("kernel_panic", "grenade launcher whose shell goes off twice, the second blast bigger; best on packs that stand together");
-        WEAPONS.put("beam_search", "beam gun that forks from whom it hits to three enemies near them; wants a pack");
-        WEAPONS.put("ship_it", "rocket launcher, two slow rockets with a huge blast and four small homing rockets after it");
-        WEAPONS.put("uplink", "marks a spot and a pillar of light comes down that follows the aim slowly; hurts everybody in it, weak against fast enemies");
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");

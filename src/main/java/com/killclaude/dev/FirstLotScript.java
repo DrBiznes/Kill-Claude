@@ -142,7 +142,7 @@ final class FirstLotScript {
         then(20, player -> {
             Vec3 eye = player.getEyePosition();
             double x = 1.4;
-            for (var kind : com.killclaude.combat.gun.shot.ShotModule.Kind.values()) {
+            for (var kind : com.killclaude.combat.gun.shot.ShotModule.all()) {
                 kind.shoot(player, GunBuilds.create("duck_launcher"), 1, eye.add(x, 0.1, 2.2), new Vec3(-0.8, 0.1, -0.6));
                 x -= 1.4;
             }

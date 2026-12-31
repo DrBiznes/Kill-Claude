@@ -1,0 +1,9 @@
+{
+  "item.killclaude.edge_case": "Edge Case",
+  "killclaude.gun.edge_case": "Edge Case",
+  "killclaude.gun.edge_case.desc": "Bullets bounce toward enemies: +50% damage for every bounce.",
+  "killclaude.gun.edge_case.lore": "Nobody tested the corners. This did.",
+  "item.killclaude.bank_modifier": "Bank Shot",
+  "killclaude.modifier.bank": "Bounces turn toward an enemy and add %s%% damage each",
+  "killclaude.subtitle.gun.edge_case.shoot": "Briefcase fires"
+}

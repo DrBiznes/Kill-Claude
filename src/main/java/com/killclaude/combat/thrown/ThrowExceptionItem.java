@@ -75,7 +75,7 @@ public class ThrowExceptionItem extends ActionItem {
     }
 
     private static void toss(ServerPlayer player, ItemStack stack, Vec3 way, double damage, double faster) {
-        ShotModule.Kind.JAVELIN.shoot(player, stack, damage, player.getEyePosition().add(way.scale(0.5)), way, faster);
+        ShotModule.JAVELIN.shoot(player, stack, damage, player.getEyePosition().add(way.scale(0.5)), way, faster);
     }
 
     private void vault(ServerPlayer player, ItemStack stack) {

@@ -45,7 +45,7 @@ public final class ItemTextGameTests {
     }
 
     /** Every number in the text, in order, against what the code says. Texts round, so a little off is fine. */
-    private static void says(List<String> wrong, String key, double... real) {
+    public static void says(List<String> wrong, String key, double... real) {
         List<Double> said = new ArrayList<>();
         Matcher number = NUMBER.matcher(text(key));
         while (number.find()) said.add(Double.parseDouble(number.group()));
@@ -334,20 +334,12 @@ public final class ItemTextGameTests {
         item(w, "book_of_garbage_collection.more", SpellTuning.HOLE_TICKS / 20.0, SpellTuning.HOLE_RADIUS);
         item(w, "book_of_full_attention.desc", SpellTuning.BEAM_DAMAGE * SpellTuning.BEAM_TICKS / SpellTuning.BEAM_DAMAGE_EVERY, SpellTuning.BEAM_TICKS / 20.0);
 
-        says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
-        says(w, "killclaude.gun.popup_blocker.desc", OwnTuning.WINDOWS);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
-        says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_ROW, OwnTuning.PUNCTUATION_LAST * 100);
-        says(w, "killclaude.gun.kernel_panic.desc", OwnTuning.PANIC_AGAIN * 100);
-        says(w, "killclaude.gun.beam_search.desc", OwnTuning.BEAM_FORKS);
-        says(w, "killclaude.gun.ship_it.desc", OwnTuning.SHIP_HOTFIXES);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);
         says(w, "killclaude.gun.cold_start.desc", OwnTuning.FIRST_TOKEN_MULTIPLIER * 100);
         for (GunBuild build : GunBuilds.all()) for (String text : new String[] {".desc", ".lore"}) {
             if (!Language.getInstance().has("killclaude.gun." + build.id() + text)) w.add(build.id() + " has no " + text);
         }
-        says(w, "killclaude.gun.edge_case.desc", OwnTuning.BANK_PER_BOUNCE * 100);
-        says(w, "killclaude.gun.long_context.desc", OwnTuning.LINE_PER_ENEMY * 100);
         helper.assertTrue(w.isEmpty(), String.join("; ", w));
         helper.succeed();
     }

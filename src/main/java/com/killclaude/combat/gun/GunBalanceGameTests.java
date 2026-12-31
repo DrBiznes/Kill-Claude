@@ -6,6 +6,9 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
+import com.killclaude.combat.gun.own.Charge;
+import com.killclaude.combat.gun.own.OwnGun;
+import com.killclaude.combat.gun.own.OwnGuns;
 import com.killclaude.combat.gun.shot.OwnShot;
 import com.killclaude.dev.GunRange;
 import io.redspace.irons_artifice.entity.Bullet;
@@ -13,6 +16,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -101,7 +105,7 @@ public final class GunBalanceGameTests {
         final GameTestHelper helper;
         final GunBuild build;
         final GunRange range;
-        final int alone;
+        final int alone, whole;
         final List<IronGolem> beside = new ArrayList<>();
         final Vec3 stand;
 
@@ -115,7 +119,16 @@ public final class GunBalanceGameTests {
             this.build = build;
             this.range = GunRange.at(helper, new BlockPos(0, 70, -10), 3);
             this.stand = range.player().position();
-            this.alone = LUCKY.containsKey(build.id()) ? LUCKY_MAGAZINES : MAGAZINES;
+            this.whole = magazinesPerPayoff(build);
+            int least = LUCKY.containsKey(build.id()) ? LUCKY_MAGAZINES : MAGAZINES;
+            this.alone = (least + whole - 1) / whole * whole;
+        }
+
+        /** After so many magazines a payoff that comes every so many shots has come a whole number of times. */
+        static int magazinesPerPayoff(GunBuild build) {
+            OwnGun gun = OwnGuns.get(build.id());
+            if (gun == null || gun.charge() == 0) return 1;
+            return gun.charge() / BigInteger.valueOf(gun.charge()).gcd(BigInteger.valueOf(GunKit.magazineCapacity(GunBuilds.create(build)))).intValue();
         }
 
         void start() {
@@ -172,7 +185,7 @@ public final class GunBalanceGameTests {
                 firingTicks += ticksInMagazine - 1;
                 ticksInMagazine = 1;
                 magazines++;
-                if (three ? firingTicks >= TICKS_AT_THREE : magazines >= alone) {
+                if (three ? firingTicks >= TICKS_AT_THREE && magazines % whole == 0 : magazines >= alone) {
                     after = 0;
                     return;
                 }
@@ -197,6 +210,7 @@ public final class GunBalanceGameTests {
             cycles = magazines;
             cycleOne = firingTicks / (double) magazines;
             three = true;
+            Charge.set(range.player().getMainHandItem(), 0);
             after = -1;
             magazines = ticksInMagazine = 0;
             firingTicks = 0;

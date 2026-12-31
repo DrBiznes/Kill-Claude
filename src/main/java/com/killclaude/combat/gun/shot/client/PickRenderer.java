@@ -22,7 +22,7 @@ final class PickRenderer extends ShotRenderer<PickShot> {
     }
 
     @Override
-    void draw(PickShot pick, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
+    protected void draw(PickShot pick, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
         along(pose, pick.getDeltaMovement());
         boxes(pose, buffers, BOXES, COLOURS);
     }

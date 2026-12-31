@@ -1,0 +1,9 @@
+{
+  "item.killclaude.long_context": "Long Context",
+  "killclaude.gun.long_context": "Long Context",
+  "killclaude.gun.long_context.desc": "One shot through everything: +40% damage for every enemy it hits.",
+  "killclaude.gun.long_context.lore": "Reads the whole room before it answers.",
+  "item.killclaude.long_context_modifier": "Long Context",
+  "killclaude.modifier.long_context": "Goes through everything, +%s%% damage per enemy it has hit",
+  "killclaude.subtitle.gun.long_context.shoot": "Lance fires"
+}

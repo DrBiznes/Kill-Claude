@@ -1,0 +1,13 @@
+{
+  "gun.full_stop.shoot": {
+    "subtitle": "killclaude.subtitle.gun.full_stop.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.arquebus.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  }
+}
