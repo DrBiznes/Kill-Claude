@@ -33,7 +33,7 @@ final class Serves implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(STAGE.add(0, 2, -4.5), STAGE.add(0, 0.75, 0));
+        return Stunt.look(STAGE.add(0, 1.9, -3.9), STAGE.add(0, 0.7, 0));
     }
 
     @Override

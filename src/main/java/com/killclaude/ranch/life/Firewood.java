@@ -37,7 +37,7 @@ final class Firewood implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(STAGE.add(-0.3, 1.9, 4.4), STAGE.add(-0.1, 0.65, 0));
+        return Stunt.look(STAGE.add(-0.3, 1.8, 3.8), STAGE.add(-0.1, 0.55, 0));
     }
 
     @Override

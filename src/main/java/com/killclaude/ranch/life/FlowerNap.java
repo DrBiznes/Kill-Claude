@@ -33,7 +33,7 @@ final class FlowerNap implements Idea {
     @Override
     public View view() {
         Vec3 bed = RanchSites.FLOWER_BED.middle();
-        return new View(bed.add(5.4, 2.1, 0.4), bed.add(0.7, 0.55, 0));
+        return new View(bed.add(4.7, 2, 0.3), bed.add(0.6, 0.45, 0));
     }
 
     @Override
@@ -79,8 +79,8 @@ final class FlowerNap implements Idea {
         protected boolean work() {
             switch (step) {
                 case 0 -> {
-                    if (since == 0) friend.go(before.add(2.2, 0, -3), HomePet.WALK);
-                    if (post(sprout, before, 90, 420)) next(1);
+                    if (since == 0) friend.go(before.add(2.2, 0, -3), HomePet.RUN);
+                    if (post(sprout, before, 90, 160)) next(1);
                 }
                 case 1 -> plant();
                 case 2 -> comes();

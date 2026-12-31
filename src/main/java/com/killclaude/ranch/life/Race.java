@@ -46,7 +46,7 @@ final class Race implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(new Vec3(-13.5, 3.4, 4.6), new Vec3(-7, 0.5, 0));
+        return Stunt.look(new Vec3(-7.6, 3, -4.7), new Vec3(-7.6, 0.3, 0.4));
     }
 
     @Override

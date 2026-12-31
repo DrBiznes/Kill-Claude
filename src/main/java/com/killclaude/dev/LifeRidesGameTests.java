@@ -53,7 +53,7 @@ public final class LifeRidesGameTests {
             boolean[] off = {false}, back = {false}, home = {false};
             LifeGameTests.until(helper, meadow, List.of(a), 1000, () -> {
                 // Off as soon as the first of them is.
-                for (HomePet pet : act.cast()) off[0] |= pet.getX() > middle - 9.5 && pet.getX() < middle - 7 && Math.abs(pet.getZ() - meadow.world(HubRanch.MIDDLE).z) < 2.8;
+                for (HomePet pet : act.cast()) off[0] |= pet.propped() && pet.getX() > middle - 9.5 && pet.getX() < middle - 7 && Math.abs(pet.getZ() - meadow.world(HubRanch.MIDDLE).z) < 2.8;
                 if (off[0] && !home[0]) {
                     x[0] += back[0] ? -0.28 : 0.28;
                     back[0] |= x[0] > middle + 9.6;

@@ -32,7 +32,7 @@ final class PondMachine implements Idea {
 
     @Override
     public View view() {
-        return new View(RanchSpots.DOCK.add(4.7, 3.1, 1.6), RanchSpots.DOCK.add(0, 0.25, 1));
+        return new View(RanchSpots.DOCK.add(3.9, 2.5, 2.1), RanchSpots.DOCK.add(-0.2, 0.3, 0.8));
     }
 
     @Override

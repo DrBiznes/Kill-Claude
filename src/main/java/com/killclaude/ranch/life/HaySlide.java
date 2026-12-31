@@ -44,7 +44,7 @@ final class HaySlide implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(STAGE.add(0.4, 3.6, -6.2), STAGE.add(3.1, 3.4, 0));
+        return Stunt.look(STAGE.add(1.8, 3.8, -5.6), STAGE.add(2.8, 3.2, 0));
     }
 
     @Override

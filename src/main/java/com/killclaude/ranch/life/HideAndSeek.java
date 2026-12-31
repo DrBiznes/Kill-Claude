@@ -38,7 +38,7 @@ final class HideAndSeek implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(STAGE.add(-4.4, 2.4, 0), STAGE.add(0.6, 0.35, 0));
+        return Stunt.look(STAGE.add(-2.8, 3.2, 3.2), STAGE.add(1, 0.3, -0.1));
     }
 
     @Override
