@@ -49,7 +49,7 @@ final class RanchScript {
         see(new Vec3(-4, 2.5, 8), HubRanch.BARREL.subtract(HubRanch.MIDDLE), 100);
         see(new Vec3(-13, 2.5, 7), HubRanch.BALL.subtract(HubRanch.MIDDLE), 80);
         see(new Vec3(-8.5, 1.7, -8), new Vec3(-8.5, 3, -15), 40);
-        see(new Vec3(8, 2, 0), new Vec3(14, 0.5, -3), 40);
+        see(new Vec3(21, 2, 0), new Vec3(30, 0.5, -4), 40);
         see(new Vec3(-10, 1.7, 11), new Vec3(-10, 1, 15), 40);
         then(5, p -> check("somebody plays", RanchLife.seen.playing() > 0, RanchLife.seen.toString()));
         see(new Vec3(-20, 7, 9), new Vec3(0, 0, 0), 60);
