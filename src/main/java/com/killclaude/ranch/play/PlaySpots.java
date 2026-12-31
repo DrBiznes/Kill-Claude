@@ -87,7 +87,7 @@ public final class PlaySpots {
 
     private static List<Spot> trampoline(int level, Place place) {
         return switch (place) {
-            case QUEUE -> row(5, level == 3 ? -9 : -7, 0, -6.2, 1.2, 0, NORTH);
+            case QUEUE -> row(5, level == 3 ? -8.6 : -7, 0, -6.2, 1.2, 0, NORTH);
             case WATCH -> List.of(spot(-2.9, 0, -5, 150), spot(-1.4, 0, -6.5, 120), spot(-1.3, 0, -10, WEST), spot(-1.3, 0, -12.5, WEST));
             case BOUNCE -> switch (level) {
                 case 1 -> List.of(spot(-7, MAT, -10.5, SOUTH));

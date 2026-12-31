@@ -22,7 +22,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Bouncing {
     private Bouncing() {}
 
-    private static final double KEEPS = 0.86, JUMP = 0.22, LEAST = 0.2;
+    private static final double KEEPS = 0.86, LEAST = 0.2;
+    /** What a held jump key adds, as a share of the most a pad can do: enough to get there in a few bounces. */
+    private static final double JUMP = 0.36;
     /** How long a pad swings after a bounce, in ticks. */
     private static final int SWINGS = 14;
 
@@ -48,7 +50,7 @@ public final class Bouncing {
         Pads.Pad pad = on == null ? null : on.of(player.level());
         if (pad == null) return;
         boolean jumps = player.input.jumping;
-        double fast = Math.min(Math.max(0, -fell) * KEEPS + (jumps ? JUMP : 0), pad.most());
+        double fast = Math.min(Math.max(0, -fell) * KEEPS + (jumps ? JUMP * pad.most() : 0), pad.most());
         if (jumps) fast = Math.max(fast, 0.55);
         if (fast < LEAST) return;
         player.setDeltaMovement(player.getDeltaMovement().x, fast, player.getDeltaMovement().z);
@@ -85,6 +87,12 @@ public final class Bouncing {
         float t = (level.getGameTime() - last.at + partialTick) / SWINGS;
         if (t < 0 || t >= 1) return 0;
         return Math.min(1, last.fast) * Mth.cos(t * Mth.PI * 3) * (1 - t) * (1 - t);
+    }
+
+    /** When somebody last landed on it, in game time: another number is another bounce. -1 if nobody has yet. */
+    public static long at(Building building, int pad) {
+        Pushed last = PUSHED.get(key(building, pad));
+        return last == null ? -1 : last.at;
     }
 
     /** Where on it the last one stood, in the world, or null if nobody has yet. */

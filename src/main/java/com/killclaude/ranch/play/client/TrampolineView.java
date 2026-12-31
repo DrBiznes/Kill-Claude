@@ -37,7 +37,7 @@ final class TrampolineView {
 
     private static final class Moving {
         final RanchModel model;
-        Vec3 seen;
+        long seen = -1;
 
         Moving(RanchModel model) {
             this.model = model;
@@ -76,10 +76,9 @@ final class TrampolineView {
         boolean board = pad.board();
         String name = board ? "ranch_springboard" : "ranch_mat_" + Math.round(top.getXsize()) + "x" + Math.round(top.getZsize());
         Moving one = MOVING.computeIfAbsent(name + i, k -> new Moving(new RanchModel(name)));
-        // A new bounce is a new place where somebody stood.
-        Vec3 where = Bouncing.where(Building.TRAMPOLINE, i);
-        if (where != one.seen && Bouncing.down(Building.TRAMPOLINE, i, partial) != 0) {
-            one.seen = where;
+        long landed = Bouncing.at(Building.TRAMPOLINE, i);
+        if (landed != one.seen && Bouncing.down(Building.TRAMPOLINE, i, partial) != 0) {
+            one.seen = landed;
             one.model.play(board ? "spring" : "bounce");
         }
         pose.pushPose();

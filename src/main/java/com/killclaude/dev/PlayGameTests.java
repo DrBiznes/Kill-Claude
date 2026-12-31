@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -78,7 +79,9 @@ public final class PlayGameTests {
                     if (!level.getFluidState(BlockPos.containing(feet)).is(FluidTags.WATER)) wrong.add(who + " is no water");
                     if (!level.getFluidState(BlockPos.containing(feet.add(0, 0.75, 0))).isEmpty()) wrong.add(who + " is under water");
                 } else if (place != Place.BOUNCE && place != Place.SLIDE_TOP && place != Place.SLIDE_BOTTOM && place != Place.TUNNEL) {
-                    if (level.noBlockCollision(null, box(feet, 0.5, -0.2, 0))) wrong.add(who + " has nothing under its feet");
+                    // Or a rung: the top of a ladder is on it.
+                    boolean rung = level.getBlockState(BlockPos.containing(feet.add(0, -0.5, 0))).is(BlockTags.CLIMBABLE);
+                    if (!rung && level.noBlockCollision(null, box(feet, 0.5, -0.2, 0))) wrong.add(who + " has nothing under its feet");
                 } else if (place == Place.BOUNCE) {
                     if (!level.noBlockCollision(null, box(feet, 0.6, 0.05, at == 3 ? 14 : 5))) wrong.add(who + " has no room to jump");
                 }

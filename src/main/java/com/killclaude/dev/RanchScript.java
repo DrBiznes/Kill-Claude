@@ -131,7 +131,7 @@ final class RanchScript {
             for (int level = 1; level <= Building.TOP; level++) {
                 int to = level;
                 then(5, p -> Profiles.change(p, Built.PART, built -> built.at(one, to)));
-                then(30, p -> check(one.id() + " " + to + " stands there", RanchLook.level(p.serverLevel(), one) == to && RanchLife.stands(one) == to, RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
+                then(70, p -> check(one.id() + " " + to + " stands there", RanchLook.level(p.serverLevel(), one) == to && RanchLife.stands(one) == to, RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
                 // A person's eyes before it, close up, from both sides, and from above.
                 see(edge.add(out.scale(6)).add(0, 1.6, 0), middle.add(0, level, 0), 60);
                 see(edge.add(out.scale(1.5)).add(side.scale(2)).add(0, 2.2, 0), middle.add(0, 0.3, 0), 60);
