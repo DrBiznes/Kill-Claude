@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The ranch (docs/SUBAGENTS.md §6 and §6b): an open meadow with a rail fence round it, the rancher's desk by the way in and the tailor's bench at the back.
+ * The ranch (docs/SUBAGENTS.md §6 and §6b): an open meadow with a rail fence round it, and the rancher's desk by the way in.
  * The barn stands on its east side ({@link RanchBarn}), the ranch house on a knoll behind it ({@link RanchHouse}), and the
  * windmill, pond, orchard and fields round about ({@link RanchGrounds}, {@link RanchGarden}). What is built on the meadow has its spot in {@link RanchSites}. Who lives here and the toys differ for each
  * player, so their own game draws those ({@code subagent/client/Ranch*}). All positions are level coordinates.
@@ -55,8 +55,8 @@ public final class HubRanch {
     /** Where the training dummy stands, on the ground. Three blocks round it are flat and empty. */
     public static final Vec3 DUMMY = new Vec3(CX + 9.5, F, CZ + 9.5);
 
-    /** The tailor's bench, where outfits are sewn: a click opens it. It moves into the ranch house with the sewing room (docs/RANCH.md §10). */
-    public static final BlockPos BENCH = new BlockPos(CX + 11, F, CZ - 16);
+    /** The tailor's bench, where outfits are sewn: a click opens it. It stands upstairs in the ranch house, where the sewing room goes ({@link RanchSewing}). */
+    public static final BlockPos BENCH = new BlockPos(RanchHouse.X0 + 1, RanchHouse.UP + 1, RanchHouse.RIDGE + 3);
 
     /** The rancher's desk, left of the way in: his book lies open on it, and he stands beside it. A click on the book is a click on him. */
     private static final int DX = CX - 12, DZ = CZ - 5;
@@ -83,10 +83,9 @@ public final class HubRanch {
         desk(s);
         campfire(s);
         training(s);
-        tailor(s);
         Lodge.path(s, CX - 25, CZ + 0.5, CX - 17, CZ + 0.5, G, 2.4);
         Lodge.path(s, CX - 17, CZ + 0.5, RanchBarn.X0 - 1, CZ + 0.5, G, 2.2);
-        // The way up to the house, past the tailor. It leaves the sparring stage its ground.
+        // The way up to the house. It leaves the sparring stage its ground.
         Lodge.path(s, CX + 13.5, CZ + 0.5, CX + 14, CZ - 13, G, 1.4);
         // Trodden where they play.
         Lodge.lawn(s, PLOT, (x, z) -> x < RanchBarn.X0 && Math.abs(z - CZ) < 3 || Math.hypot(x - BALL.x, z - BALL.z) < 3 || Math.abs(x - SEESAW.x) < 4 && Math.abs(z - SEESAW.z) < 1.6 || Math.abs(x - BARREL.x) < 1.6 && Math.abs(z - BARREL.z) < BARREL_HALF + 1);
@@ -94,7 +93,7 @@ public final class HubRanch {
         List<AABB> taken = RanchSites.taken(Building::first);
         for (int x = CX - 20; x <= CX + 20; x++) for (int z = CZ - 20; z <= CZ + 20; z++) {
             if (!meadow(x, z, 1) || s.v.isAir(x, F, z) || !s.v.at(x, F, z).canBeReplaced() && !(s.v.at(x, F, z).getBlock() instanceof BushBlock)) continue;
-            // None before the desk and the bench, where it would catch the click.
+            // None before the desk, where it would catch the click.
             int px = x, pz = z;
             if (s.roll(x, F, z, 1421) > 0.07 || taken.stream().anyMatch(box -> box.inflate(1).contains(px + 0.5, F + 0.5, pz + 0.5))) s.set(x, F, z, Sculpt.AIR);
         }
@@ -115,7 +114,7 @@ public final class HubRanch {
                 .camera("ranch_house_up", CX + 19, F + 12, CZ - 31, CX + 32, F + 11, CZ - 37)
                 .camera("ranch_mill", CX + 14, F + 6, CZ + 18, CX + 37, F + 12, CZ + 31).camera("ranch_pond", CX + 22, F + 7, CZ + 24, CX + 8, F - 2, CZ + 42)
                 .camera("ranch_dummy", CX + 1, F + 4, CZ + 2, CX + 11, F + 1, CZ + 11)
-                .camera("ranch_bench", CX + 8, F + 2.4, CZ - 9, CX + 11.5, F + 1.4, CZ - 16).camera("ranch_desk", CX - 7, F + 2.4, CZ + 2, CX - 12, F + 1.4, CZ - 5)
+                .camera("ranch_bench", RanchHouse.X0 + 5.5, RanchHouse.UP + 2.6, RanchHouse.RIDGE + 1.5, RanchHouse.X0 + 1.5, RanchHouse.UP + 1.5, RanchHouse.RIDGE + 3).camera("ranch_desk", CX - 7, F + 2.4, CZ + 2, CX - 12, F + 1.4, CZ - 5)
                 .camera("ranch_fire", CX - 9, F + 3, CZ + 1, CX - 2.5, F, CZ + 6.5).camera("ranch_north", CX - 4, F + 5, CZ + 5, CX - 4, F + 1, CZ - 16)
                 .camera("ranch_south", CX, F + 6, CZ - 4, CX, F, CZ + 17).camera("ranch_meadow", CX - 0.5, F + 46, CZ + 22, CX, F, CZ + 1);
         // One before each spot, for whoever builds on it.
@@ -192,28 +191,6 @@ public final class HubRanch {
         }
     }
 
-    /** The tailor's corner: the loom under a little roof, bolts of cloth and a looking glass. */
-    private static void tailor(Sculpt s) {
-        int x0 = BENCH.getX() - 1, x1 = BENCH.getX() + 1, z = BENCH.getZ();
-        s.box(x0, F, z - 1, x1, F + 2, z - 1, Blocks.SPRUCE_PLANKS);
-        for (int x : new int[] {x0 - 1, x1 + 1}) {
-            s.box(x, F, z - 1, x, F + 2, z - 1, Lodge.POST);
-            s.box(x, F, z + 1, x, F + 2, z + 1, Blocks.SPRUCE_FENCE);
-        }
-        gable(s, x0 - 2, x1 + 2, z, F + 3);
-        s.set(BENCH.getX(), BENCH.getY(), BENCH.getZ(), Blocks.LOOM);
-        // Bolts of cloth, and a glass to see yourself in.
-        s.set(x0, F, z, Blocks.RED_WOOL);
-        s.set(x0, F + 1, z, Blocks.YELLOW_WOOL);
-        s.set(x1, F, z, Blocks.BLUE_WOOL);
-        s.set(x1, F + 1, z, Blocks.WHITE_WOOL);
-        s.set(x0, F + 2, z - 1, Blocks.GREEN_WOOL);
-        s.set(x0 + 1, F + 1, z - 1, Blocks.LIGHT_BLUE_STAINED_GLASS);
-        s.set(x0 + 1, F + 2, z - 1, Blocks.LIGHT_BLUE_STAINED_GLASS);
-        s.set(x1, F + 2, z - 1, Blocks.PURPLE_WOOL);
-        s.set(x1, F + 2, z, Lodge.HANGING);
-    }
-
     /** A counter under a little roof, with the book on it and room beside it for whoever keeps it. */
     private static void desk(Sculpt s) {
         s.set(DX - 1, F, DZ, Blocks.BARREL);
@@ -238,7 +215,7 @@ public final class HubRanch {
         s.set(x, F, z, Blocks.CAMPFIRE);
     }
 
-    /** The little roof over the desk and the bench: a ridge along x and a course of tiles to each side. */
+    /** The little roof over the desk: a ridge along x and a course of tiles to each side. */
     private static void gable(Sculpt s, int x0, int x1, int z, int y) {
         for (int x = x0; x <= x1; x++) {
             s.set(x, y, z - 1, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.SOUTH, false));
@@ -255,8 +232,8 @@ public final class HubRanch {
         for (int side : new int[] {-1, 1}) s.set((int) Math.floor(BARREL.x), F, (int) Math.floor(BARREL.z + side * (BARREL_HALF + 1.5)), Blocks.HAY_BLOCK);
     }
 
-    /** Whether this is on the ranch's ground, in level coordinates. */
+    /** Whether this is on the ranch's ground, in level coordinates. The house with its porch belongs to it and lies a little further out. */
     public static boolean on(double x, double z) {
-        return Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < REACH;
+        return Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < REACH || x > RanchHouse.X0 - 4 && x < RanchHouse.X1 + 2 && z > RanchHouse.Z0 - 1 && z < RanchHouse.Z1 + 6;
     }
 }

@@ -86,7 +86,7 @@ public final class RanchStation extends BasicStation {
                     if (Profiles.get(player, Herd.PART).all().isEmpty()) fill(player, 3, false);
                     OddPlaces.visit(player, "ranch", true, there -> RanchBook.open(there, RanchBook.RANCH));
                 }),
-                StationButton.action("tailor", "Cloth for the tailor", "his bench sews outfits", player -> {
+                StationButton.action("tailor", "Cloth for the tailor", "bench: up in the house", player -> {
                     fill(player, 3, false);
                     Profiles.change(player, Gear.PART, gear -> Gear.NONE);
                     for (GearSet set : GearSet.values()) Profiles.change(player, Gear.PART, gear -> gear.carved(set, 11, 1));

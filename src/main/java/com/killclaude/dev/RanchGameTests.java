@@ -98,6 +98,15 @@ public final class RanchGameTests {
     }
 
     /** Each world has a finding task of its own. */
+    /** Whoever stands at the bench upstairs in the house is at the ranch, or the book would refuse every click there. */
+    @GameTest(template = "empty")
+    public static void theHouseIsTheRanch(GameTestHelper helper) {
+        var bench = com.killclaude.rooms.content.hub.HubRanch.BENCH;
+        helper.assertTrue(com.killclaude.rooms.content.hub.HubRanch.on(bench.getX() + 2.5, bench.getZ() + 0.5), "the bench is off the ranch");
+        helper.assertTrue(Math.abs(bench.getY() - com.killclaude.rooms.content.hub.HubRanch.MIDDLE.y) < 12, "the bench is too high up");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void worldsHaveTheirTask(GameTestHelper helper) {
         java.util.Set<com.killclaude.subagent.Lost.Task> seen = new java.util.HashSet<>();

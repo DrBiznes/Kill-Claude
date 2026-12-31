@@ -102,8 +102,6 @@ public final class RanchSites {
         int ax = Math.abs(dx), az = Math.abs(dz);
         // Neither the barn nor the gate's piers.
         if (!HubRanch.meadow(dx + CX, dz + CZ, 0) || dx >= RanchBarn.X0 - CX - 1 && az <= BARN_SIDE || dx <= -HubRanch.FENCE && az <= 5) return false;
-        // The tailor's bench stands in the belt until it moves into the house. The railway can't run round before that: take this line out then.
-        if (Math.abs(dx + CX - HubRanch.BENCH.getX()) <= 3 && dz + CZ <= HubRanch.BENCH.getZ() + 1) return false;
         return Math.max(ax, az) >= BELT || ax + az >= BELT_CORNER || dx >= BELT_EAST && az <= BARN_SIDE;
     }
 
@@ -127,12 +125,11 @@ public final class RanchSites {
     }
 
     private static List<AABB> fixed() {
-        BlockPos book = HubRanch.BOOK, bench = HubRanch.BENCH, fire = HubRanch.FIRE;
+        BlockPos book = HubRanch.BOOK, fire = HubRanch.FIRE;
         Vec3 dummy = HubRanch.DUMMY;
         List<AABB> out = new ArrayList<>(List.of(
                 new AABB(RanchBarn.X0 - 2, F, CZ - 10, RanchBarn.X1 + 2, F + 16, CZ + 11),
                 new AABB(book.getX() - 2, F, book.getZ() - 1, book.getX() + 3, F + 5, book.getZ() + 2),
-                new AABB(bench.getX() - 3, F, bench.getZ() - 2, bench.getX() + 4, F + 6, bench.getZ() + 2),
                 new AABB(fire.getX() - 1, F, fire.getZ() - 1, fire.getX() + 2, F + 3, fire.getZ() + 2),
                 new AABB(dummy.x - 2, F, dummy.z - 2, dummy.x + 2, F + 3, dummy.z + 2)));
         // The four flag posts round the training yard.

@@ -161,7 +161,7 @@ The ball, seesaw and barrel stay as free toys without a stat.
 | Seesaw, ball, barrel | -1.5, -4.5, 1.5 | -17.5, -4.5, 4.5 to 12.5 | |
 | Way to the house | 14 | from the main path to the north-east gap | |
 
-A play thing may be 16 blocks high. **The tailor's bench stands in the belt** (x 8 to 14, z -17 to -15) until the sewing room takes it in, so the railway can go right round only after that.
+A play thing may be 16 blocks high.
 
 **One menu, the rancher's book,** with pages: **Pets** (ability, skin, clothes, name, take along), **Ranch** (build and upgrade, with what each gives), **Wanted** (the quests) and **Skins** (the album). The kitchen and sewing room open their own screen. **No boards on the meadow** and hardly any signs.
 
@@ -189,11 +189,11 @@ Nothing here earns anything or changes a run.
 
 ## 10. What was there in 0.2.4, and what became of it
 
-Done with step 1, but for the bench, which moves with step 4.
+Done with step 1.
 
 | In 0.2.4 | With this design |
 |---|---|
-| Meadow, barn, ranch house, grounds, gate, dummy, tailor's bench | Buildings stay. The bench moves into the sewing room |
+| Meadow, barn, ranch house, grounds, gate, dummy, tailor's bench | Buildings stay. The bench stands upstairs in the house, where the sewing room goes |
 | Errands, their board, shopping, digging finds, postcards | **Removed.** Shop clothes anybody has stay theirs |
 | Album board, wardrobe hooks, paint pots, name-tag desk | Removed from the meadow, into the book and sewing room |
 | Trampoline and campfire dig finds | Trampoline becomes the yard. Campfire stands there for everybody |
@@ -225,7 +225,7 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 - **The boost sheet** (`Boosts`, `Sheet`) is worked out once for each player and run, and saved with the run. The caps of §6 are enforced in `Sheet`, whatever adds to it.
 - **The pantry** (`food/Pantry`) and its five ingredients exist. Nothing fills it.
 - **The book** has the pages Pets, Ranch, Wanted and Skins. On Pets, each pet has Ability, Clothes and Skin. Clothes shows only what you own. The Ranch page shows everything of §4 and §5 as *Soon*.
-- **The tailor's page** has no tab. The bench at the back of the meadow opens it, until step 4.
+- **The tailor's page** has no tab. The bench upstairs in the house opens it, until step 4.
 - **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
 - **The first visit** has two steps, book and take. The name tag and the dummy left it. The others come with their systems.
 - **Holograms** (`ranch/client/Holo`): a panel and an outline. Over a pet you look at: name, kind and skin, and what it wears.

@@ -62,11 +62,11 @@ final class RanchScript {
         // The hub is still being made when the robot is the first to go there.
         then(400, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 8, RanchLife.seen.toString()));
         then(120, p -> {});
-        // The toys, the bench at the back, the barn and the fire, each from where one would stand.
+        // The toys, the bench upstairs in the house, the barn and the fire, each from where one would stand.
         see(new Vec3(-7, 3.5, -10), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);
         see(new Vec3(-4, 2.5, 2), HubRanch.BARREL.subtract(HubRanch.MIDDLE), 100);
         see(new Vec3(-10, 2.5, 1), HubRanch.BALL.subtract(HubRanch.MIDDLE), 80);
-        see(new Vec3(8, 1.9, -9), new Vec3(11, 1, -16), 40);
+        see(new Vec3(22.5, 11.6, -33.5), new Vec3(18.5, 10.5, -31.5), 40);
         see(new Vec3(12, 9, 3), new Vec3(14, 0, -14), 40);
         see(new Vec3(21, 2, 0), new Vec3(30, 0.5, -4), 40);
         see(new Vec3(-9, 1.9, 11), new Vec3(-3, 0, 6), 40);
@@ -210,7 +210,7 @@ final class RanchScript {
         then(5, p -> {
             p.setGameMode(GameType.ADVENTURE);
             Vec3 bench = Vec3.atBottomCenterOf(HubLayout.LAND.world(HubRanch.BENCH));
-            p.teleportTo(p.serverLevel(), bench.x, bench.y, bench.z + 1.9, Set.of(), 180, 30);
+            p.teleportTo(p.serverLevel(), bench.x + 1.9, bench.y, bench.z, Set.of(), 90, 30);
         });
         click(p -> Vec3.atCenterOf(HubLayout.LAND.world(HubRanch.BENCH)));
         then(20, p -> check("a click on the bench opens the book", Minecraft.getInstance().screen instanceof RanchBookScreen, String.valueOf(Minecraft.getInstance().screen)));
