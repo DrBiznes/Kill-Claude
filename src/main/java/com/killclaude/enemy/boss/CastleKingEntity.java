@@ -93,7 +93,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
         }
 
         public Component text() {
-            return Component.translatable("killclaude.boss.castle_king.cue." + name().toLowerCase(Locale.ROOT));
+            return Component.translatable("killclaude.boss.castle_king.cue." + name().toLowerCase(Locale.ROOT), Component.keybind("key.sneak"));
         }
     }
 

@@ -23,7 +23,7 @@
   "killclaude.hud.layout.bench": "Click to open",
   "killclaude.hud.layout.reset": "Reset all",
   "killclaude.hud.layout.help.1": "Drag a box to move it. Scroll over it to resize it.",
-  "killclaude.hud.layout.help.2": "Right-click puts one back. GUI Scale sizes everything at once.",
+  "killclaude.hud.layout.help.2": "%s puts one back. GUI Scale sizes everything at once.",
   "killclaude.hud.layout.part.map": "Minimap",
   "killclaude.hud.layout.part.goal": "What to do next",
   "killclaude.hud.layout.part.claude": "Claude and the clock",

@@ -166,7 +166,7 @@ public final class GardenLessons implements Waterworks.Pipes {
     }
 
     private void say(String line) {
-        live.run.say(Component.translatable("killclaude.greenhouse." + line));
+        live.run.say(Component.translatable("killclaude.greenhouse." + line, Component.keybind("key.use")));
     }
 
     /** After a fight: a moment to look round before the next flower wants something. */
@@ -271,7 +271,7 @@ public final class GardenLessons implements Waterworks.Pipes {
         String tag = "garden_valve_" + valve;
         live.hide(tag);
         String say = !open ? null : now == ValveBlock.Look.READY && done() < 2 ? "turn" : now == ValveBlock.Look.ROOTED ? "pull" : null;
-        if (say != null) live.label(tag, Component.translatable("killclaude.greenhouse." + say), 0xFFFFFF, Vec3.atBottomCenterOf(at).add(0, 2.5, 0));
+        if (say != null) live.label(tag, Component.translatable("killclaude.greenhouse." + say, Component.keybind("key.use")), 0xFFFFFF, Vec3.atBottomCenterOf(at).add(0, 2.5, 0));
     }
 
     /** A block that changed for now, wet or dry as the water stands. */

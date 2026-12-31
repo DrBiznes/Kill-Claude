@@ -25,6 +25,7 @@ public final class KillClaudeClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientCombatState.tick());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(com.killclaude.client.hud.KeyCaps::init));
         KitClient.init(modBus);
         GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);

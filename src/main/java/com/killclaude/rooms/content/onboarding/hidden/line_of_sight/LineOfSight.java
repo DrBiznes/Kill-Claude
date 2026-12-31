@@ -95,7 +95,7 @@ public final class LineOfSight {
         live.hide("hook");
         live.openDoor("hook_out");
         live.sound(new BlockPos(-4, 2, 6), SoundEvents.CHAIN_PLACE, 1.4f, 0.7f);
-        live.run.say(Component.translatable("killclaude.run.say.hookshot"));
+        live.run.say(Component.translatable("killclaude.run.say.hookshot", Component.keybind("key.use")));
     }
 
     private static void gap(Site site, Sculpt s) {
@@ -115,7 +115,7 @@ public final class LineOfSight {
         site.hook("gap_side", Site.mid(3, 1, 27), new BlockPos(10, -2, 36), new BlockPos(10, 6, 37));
         site.hook("gap_side_on", Site.mid(8, -2, 38), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
         site.supply("gap", 12, -2, 37, Direction.WEST, SupplyKind.MONEY);
-        s.text(4, 1, 24, "killclaude.sign.hook_gap", 4);
+        s.text(4, 1, 24, "killclaude.sign.hook_gap", 4, "key.use");
         Props.telescope(s, -9, 1, 22, Direction.SOUTH);
         Props.renovation(s, -12, 1, 57, Direction.NORTH, "killclaude.sign.order_sight");
         Props.telescope(s, 9, 1, 54, Direction.EAST);

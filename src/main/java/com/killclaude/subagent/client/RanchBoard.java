@@ -121,7 +121,7 @@ final class RanchBoard {
         text(pose, buffers, font, Fonts.display(Component.translatable("killclaude.ranch.board")), all / 2, 0.14f, LETTER * 2, Ui.IVORY, light, true);
         text(pose, buffers, font, Component.translatable("killclaude.ranch.board.how"), all / 2, 0.42f, LETTER * 1.1f, Ui.OAT, light, true);
         long waiting = herd.things().news().size();
-        Component foot = waiting > 0 ? Component.translatable("killclaude.ranch.board.waiting", waiting) : Component.translatable("killclaude.ranch.board.click");
+        Component foot = waiting > 0 ? Component.translatable("killclaude.ranch.board.waiting", waiting) : Component.translatable("killclaude.ranch.board.click", Component.keybind("key.use"));
         text(pose, buffers, font, foot, all / 2, (float) HubRanch.ERRANDS_HIGH - 0.24f, LETTER * 1.1f, waiting > 0 ? 0xFFF2B632 : Ui.OAT, light, true);
         Errand[] errands = Errand.values();
         float faceWide = 0.4f, faceHigh = faceWide * 7 / 10;

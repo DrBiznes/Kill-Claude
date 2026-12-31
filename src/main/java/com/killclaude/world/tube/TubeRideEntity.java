@@ -111,7 +111,7 @@ public final class TubeRideEntity extends Entity {
             leaveAtNext(player);
         }
         // Over the game's own hint, which says that sneaking lets you out here.
-        if (tickCount == 5 && rider instanceof ServerPlayer player) player.displayClientMessage(Component.translatable(route.size() > 2 ? "killclaude.tube.riding" : "killclaude.tube.to", name(net, route.get(route.size() - 1))), true);
+        if (tickCount == 5 && rider instanceof ServerPlayer player) player.displayClientMessage(Component.translatable(route.size() > 2 ? "killclaude.tube.riding" : "killclaude.tube.to", name(net, route.get(route.size() - 1)), Component.keybind("key.sneak")), true);
         double at = along(1);
         if (at >= path.length) {
             letOut(net, rider);

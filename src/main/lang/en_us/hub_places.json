@@ -70,7 +70,7 @@
   "killclaude.range.says.weapon": "Click it again to take it. Guns come with bullets.",
   "killclaude.range.says.weapon_held": "You have that one. Click it again to put it back.",
   "killclaude.range.says.item": "Click it again for a copy. Then again. I have plenty.",
-  "killclaude.range.says.item_held": "Left click for one more, right click for one less.",
+  "killclaude.range.says.item_held": "%1$s for one more, %2$s for one less.",
   "killclaude.range.says.kit": "Click it again to swap everything you hold for this kit.",
   "killclaude.range.says.take": "Yours until you clear it or start a run.",
   "killclaude.range.says.back": "Back on my side of the counter.",

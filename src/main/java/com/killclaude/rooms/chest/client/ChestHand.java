@@ -1,5 +1,6 @@
 package com.killclaude.rooms.chest.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.ItemLine;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.physics.SableBridge;
@@ -175,7 +176,7 @@ final class ChestHand {
     }
 
     private static Component hint(Pointed at) {
-        return Component.translatable(at.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
+        return Component.translatable(at.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", KeyCaps.of(Minecraft.getInstance().options.keyUse));
     }
 
     /** What it does, in a sentence above the hotbar. */

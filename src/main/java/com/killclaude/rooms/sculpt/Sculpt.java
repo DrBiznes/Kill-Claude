@@ -7,7 +7,9 @@ import com.killclaude.physics.rope.RopeLook;
 import com.killclaude.physics.rope.RopeModule;
 import com.killclaude.rooms.building.JoinsNeighbours;
 import com.killclaude.rooms.kit.Mix;
+import java.util.Arrays;
 import java.util.function.IntBinaryOperator;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -337,8 +339,8 @@ public class Sculpt {
     // ---- Text and signs ---------------------------------------------------------------------
 
     /** Text in the air at eye level, over the spot you would stand on: the game explains something. {@code lines} translated lines from {@code key.1} on. */
-    public void text(int x, int feet, int z, String key, int lines) {
-        hang(x, feet, z, com.killclaude.rooms.text.FloatingTextEntity.text(key, lines));
+    public void text(int x, int feet, int z, String key, int lines, String... keybinds) {
+        hang(x, feet, z, com.killclaude.rooms.text.FloatingTextEntity.text(key, lines, keybinds));
     }
 
     /** The same from one key, with its line breaks in it. */
@@ -362,37 +364,39 @@ public class Sculpt {
     }
 
     /** A real sign, where a real place would have one (ROOM_KIT §4c). On a post, the same on both sides; {@code lines} translated lines from {@code key.1} on. */
-    public void sign(int x, int y, int z, Direction faces, String key, int lines) {
+    public void sign(int x, int y, int z, Direction faces, String key, int lines, String... keybinds) {
         set(x, y, z, Blocks.BIRCH_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION,
                 net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));
-        v.blockEntity(x, y, z, bothSides(key, lines));
+        v.blockEntity(x, y, z, bothSides(key, lines, keybinds));
     }
 
     /** A sign on the wall behind it. */
-    public void wallSign(int x, int y, int z, Direction faces, String key, int lines) {
+    public void wallSign(int x, int y, int z, Direction faces, String key, int lines, String... keybinds) {
         set(x, y, z, Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, faces));
-        v.blockEntity(x, y, z, signText(key, lines));
+        v.blockEntity(x, y, z, signText(key, lines, keybinds));
     }
 
     /** A sign on chains under the block above it, the same on both sides. Its lines hold about ten letters. */
-    public void hangingSign(int x, int y, int z, Direction faces, String key, int lines) {
+    public void hangingSign(int x, int y, int z, Direction faces, String key, int lines, String... keybinds) {
         set(x, y, z, Blocks.BIRCH_HANGING_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.CeilingHangingSignBlock.ROTATION,
                 net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));
-        v.blockEntity(x, y, z, bothSides(key, lines));
+        v.blockEntity(x, y, z, bothSides(key, lines, keybinds));
     }
 
-    private static CompoundTag bothSides(String key, int lines) {
-        CompoundTag tag = signText(key, lines);
+    private static CompoundTag bothSides(String key, int lines, String... keybinds) {
+        CompoundTag tag = signText(key, lines, keybinds);
         tag.put("back_text", tag.getCompound("front_text").copy());
         return tag;
     }
 
-    private static CompoundTag signText(String key, int lines) {
+    /** @param keybinds names like {@code key.use}: every line gets them as {@code %1$s} on, and each player sees the caps of their own buttons */
+    private static CompoundTag signText(String key, int lines, String... keybinds) {
+        String with = keybinds.length == 0 ? "" : Arrays.stream(keybinds).map(k -> "{\"keybind\":\"" + k + "\"}").collect(Collectors.joining(",", ",\"with\":[", "]"));
         CompoundTag tag = new CompoundTag();
         for (String side : new String[] {"front_text", "back_text"}) {
             ListTag messages = new ListTag();
             for (int i = 1; i <= 4; i++) {
-                messages.add(StringTag.valueOf(side.equals("front_text") && i <= lines ? "{\"translate\":\"" + key + "." + i + "\"}" : "\"\""));
+                messages.add(StringTag.valueOf(side.equals("front_text") && i <= lines ? "{\"translate\":\"" + key + "." + i + "\"" + with + "}" : "\"\""));
             }
             CompoundTag text = new CompoundTag();
             text.put("messages", messages);

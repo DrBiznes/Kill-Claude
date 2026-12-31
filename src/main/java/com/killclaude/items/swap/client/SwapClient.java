@@ -1,5 +1,6 @@
 package com.killclaude.items.swap.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.ItemLine;
 import com.killclaude.items.ItemKind;
@@ -113,6 +114,6 @@ public final class SwapClient {
     private static void line(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.screen != null || pointed == null || !pointed.isAlive()) return;
-        ItemLine.draw(g, pointed.getItem(), pointed.getItem().getCount(), Component.translatable("killclaude.swap.hint", mc.options.keyUse.getTranslatedKeyMessage()));
+        ItemLine.draw(g, pointed.getItem(), pointed.getItem().getCount(), Component.translatable("killclaude.swap.hint", KeyCaps.of(mc.options.keyUse)));
     }
 }

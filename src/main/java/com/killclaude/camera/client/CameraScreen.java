@@ -1,6 +1,7 @@
 package com.killclaude.camera.client;
 
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -38,7 +39,7 @@ public final class CameraScreen extends Screen {
     protected void init() {
         int x = (width - WIDE) / 2, y = top();
         addRenderableWidget(CycleButton.booleanBuilder(text("view.behind"), text("view.eyes")).withInitialValue(CameraClient.behind())
-                .withTooltip(behind -> Tooltip.create(text("view.tip", CameraClient.VIEW.getTranslatedKeyMessage()))).create(x, y, WIDE, 20, text("view"), (b, behind) -> CameraClient.view(behind)));
+                .withTooltip(behind -> Tooltip.create(text("view.tip", KeyCaps.of(CameraClient.VIEW)))).create(x, y, WIDE, 20, text("view"), (b, behind) -> CameraClient.view(behind)));
         addRenderableWidget(new Distance(x, y + 24));
         addRenderableWidget(CycleButton.booleanBuilder(text("side.left"), text("side.right")).withInitialValue(CameraOptions.left())
                 .withTooltip(left -> Tooltip.create(text("side.tip"))).create(x, y + 48, WIDE, 20, text("side"), (b, left) -> CameraOptions.LEFT.set(left)));
@@ -72,7 +73,7 @@ public final class CameraScreen extends Screen {
     private static final class Distance extends AbstractSliderButton {
         Distance(int x, int y) {
             super(x, y, WIDE, 20, Component.empty(), (CameraOptions.distance() - CameraOptions.NEAREST) / (CameraOptions.FARTHEST - CameraOptions.NEAREST));
-            setTooltip(Tooltip.create(text("distance.tip", CameraClient.VIEW.getTranslatedKeyMessage())));
+            setTooltip(Tooltip.create(text("distance.tip", KeyCaps.of(CameraClient.VIEW))));
             updateMessage();
         }
 

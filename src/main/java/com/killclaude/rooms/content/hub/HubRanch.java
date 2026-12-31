@@ -135,7 +135,7 @@ public final class HubRanch {
             int px = x, pz = z;
             if (s.roll(x, F, z, 1421) > 0.12 || TAKEN.stream().anyMatch(box -> box.inflate(1).contains(px + 0.5, F + 0.5, pz + 0.5))) s.set(x, F, z, Sculpt.AIR);
         }
-        s.sign(CX - 18, F, CZ + 4, Direction.WEST, "killclaude.ranch.sign", 4);
+        s.sign(CX - 18, F, CZ + 4, Direction.WEST, "killclaude.ranch.sign", 4, "key.use", "key.sneak");
         site.labels.put("rancher", Site.mid(DX + 2, F, DZ + 1));
         site.arrival("ranch", CX - 19.5, F, CZ + 0.5, -90);
         site.camera("ranch_out", CX - 27, F + 10, CZ + 15, CX + 3, F + 1, CZ).camera("ranch_in", CX - 18, F + 2, CZ + 1, CX + 9, F + 3, CZ).camera("ranch_barn", BX0 + 0.5, F + 1.7, CZ, BX1, F + 1, CZ - 3)
@@ -217,7 +217,7 @@ public final class HubRanch {
         for (int x = x0; x <= x1; x++) s.set(x, F + 3, z, slab(Blocks.SPRUCE_SLAB, false));
         for (int x = x0; x <= x1; x++) s.set(x, F + 3, z + 1, slab(Blocks.SPRUCE_SLAB, false));
         for (int x : new int[] {x0, x1}) s.box(x, F, z, x, F + 2, z, Blocks.SPRUCE_FENCE);
-        s.sign(POTS.get(1).getX() - 4, F, z - 1, Direction.NORTH, "killclaude.ranch.paint.sign", 4);
+        s.sign(POTS.get(1).getX() - 4, F, z - 1, Direction.NORTH, "killclaude.ranch.paint.sign", 4, "key.use", "key.sneak");
     }
 
     private static void wardrobe(Sculpt s) {
@@ -231,7 +231,7 @@ public final class HubRanch {
             s.set(x, F + 3, WZ, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
         }
         for (int x : new int[] {WX - 1, x1 + 1}) s.box(x, F, WZ, x, F + 2, WZ, Blocks.SPRUCE_FENCE);
-        s.sign(WX - 1, F, WZ + 1, Direction.SOUTH, "killclaude.ranch.clothes.sign", 4);
+        s.sign(WX - 1, F, WZ + 1, Direction.SOUTH, "killclaude.ranch.clothes.sign", 4, "key.use", "key.sneak");
     }
 
     /** What is on it is each player's own, too. */

@@ -1654,7 +1654,7 @@ public final class Run {
             for (int i = 0; i < 24; i++) level.sendParticles(p, ParticleTypes.END_ROD, true, top.x, top.y + i, top.z, 2, 0.15, 0.4, 0.15, 0.005);
             // Not over the question the first ring asks.
             if (p.position().distanceToSqr(Vec3.atCenterOf(at)) < 14 * 14 && (rungAt == 0 || progress.ticks - rungAt > 100)) {
-                p.displayClientMessage(Component.translatable("killclaude.finale.ready"), true);
+                p.displayClientMessage(Component.translatable("killclaude.finale.ready", Component.keybind("key.use")), true);
             }
         }
     }

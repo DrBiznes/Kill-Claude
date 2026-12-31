@@ -14,5 +14,5 @@
   "killclaude.boss.castle_king.cue.none": "",
   "killclaude.boss.castle_king.cue.climb": "Get higher than it!",
   "killclaude.boss.castle_king.cue.off": "Here it comes! Off the tower!",
-  "killclaude.boss.castle_king.cue.bow": "Bow! (sneak)"
+  "killclaude.boss.castle_king.cue.bow": "Bow! (%s)"
 }

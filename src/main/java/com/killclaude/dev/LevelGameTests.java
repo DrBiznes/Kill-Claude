@@ -161,6 +161,13 @@ public final class LevelGameTests {
     /** Letters of Minecraft's font that are not six pixels wide with their gap. The server has no font to ask. */
     private static int wide(String line) {
         int wide = 0;
+        // Without a client a button reads as its name. A player sees its cap (client/hud/KeyCaps): SHIFT and SPACE are the wide ones.
+        for (var cap : java.util.Map.of("key.sneak", 24, "key.jump", 24, "key.use", 10, "key.attack", 10).entrySet()) {
+            while (line.contains(cap.getKey())) {
+                line = line.replaceFirst(java.util.regex.Pattern.quote(cap.getKey()), "");
+                wide += cap.getValue();
+            }
+        }
         for (char c : line.toCharArray()) wide += "i!,.:;|'".indexOf(c) >= 0 ? 2 : c == 'l' || c == '`' ? 3 : " It[]".indexOf(c) >= 0 ? 4 : "fk<>(){}\"*".indexOf(c) >= 0 ? 5 : c == '@' || c == '~' || c == '▼' ? 7 : 6;
         return wide;
     }

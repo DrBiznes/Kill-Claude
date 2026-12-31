@@ -1,9 +1,11 @@
 package com.killclaude.world.hub.opening.client;
 
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Lesson.Step;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -79,6 +81,7 @@ public final class LessonClient {
     }
 
     private static List<FormattedCharSequence> lines(Font font, Step step, int width) {
-        return font.split(Component.translatable("killclaude.lesson." + step.name().toLowerCase(java.util.Locale.ROOT)), width - 11);
+        return font.split(Component.translatable("killclaude.lesson." + step.name().toLowerCase(java.util.Locale.ROOT),
+                KeyCaps.of(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT))), width - 11);
     }
 }

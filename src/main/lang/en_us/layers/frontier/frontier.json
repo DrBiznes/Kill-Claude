@@ -8,7 +8,7 @@
   "killclaude.wing.short_fuse": "Short Fuse",
   "killclaude.wing.short_fuse.sub": "You choose when it goes off",
   "item.killclaude.dynamite": "Dynamite",
-  "item.killclaude.dynamite.desc": "Use on a block: a stick, lit. Sneak and use: cut the fuse to 1, 3 or 6 seconds.",
+  "item.killclaude.dynamite.desc": "RMB a block: a stick, lit. SNEAK and RMB: cut the fuse to 1, 3 or 6 seconds.",
   "entity.killclaude.fuse_stick": "Dynamite",
   "killclaude.frontier.fuse": "Fuse: %s s",
   "killclaude.text.short_fuse.lobby": "Dynamite. Five sticks.\nSneak and use to cut the fuse.",

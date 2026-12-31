@@ -228,7 +228,7 @@ public final class Subagents {
     static void swap(ServerPlayer player, Pet pet) {
         ItemStack hand = player.getMainHandItem();
         if (hand.isEmpty() && pet.held.isEmpty()) {
-            tell(player, Component.translatable("killclaude.subagent.carry.empty"));
+            tell(player, Component.translatable("killclaude.subagent.carry.empty", Component.keybind("key.use")));
             return;
         }
         // Wool and cards are nobody's to put away, and some things never leave whoever has them.

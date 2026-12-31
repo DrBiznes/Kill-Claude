@@ -1,12 +1,16 @@
 package com.killclaude.rooms.text;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.locale.Language;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class FloatingTextEntity extends BlockEntity {
     private String key = "";
     private int count;
+    private String[] keybinds = {};
     private boolean chat, forged;
 
     public FloatingTextEntity(BlockPos pos, BlockState state) {
@@ -23,10 +28,15 @@ public final class FloatingTextEntity extends BlockEntity {
     }
 
     /** The data a level authors for a text. @param lines how many, from {@code key.1} on, or 0 for one key with its line breaks in it */
-    public static CompoundTag text(String key, int lines) {
+    public static CompoundTag text(String key, int lines, String... keybinds) {
         CompoundTag tag = new CompoundTag();
         tag.putString("key", key);
         tag.putInt("lines", lines);
+        if (keybinds.length > 0) {
+            ListTag names = new ListTag();
+            for (String keybind : keybinds) names.add(StringTag.valueOf(keybind));
+            tag.put("keybinds", names);
+        }
         return tag;
     }
 
@@ -49,7 +59,7 @@ public final class FloatingTextEntity extends BlockEntity {
     public List<Component> lines() {
         List<Component> lines = new ArrayList<>();
         if (count == 0) for (String line : Language.getInstance().getOrDefault(key).split("\n")) lines.add(Component.literal(line));
-        for (int i = 1; i <= count; i++) lines.add(Component.translatable(key + "." + i));
+        for (int i = 1; i <= count; i++) lines.add(Component.translatable(key + "." + i, Arrays.stream(keybinds).map(Component::keybind).toArray()));
         return lines;
     }
 
@@ -74,6 +84,7 @@ public final class FloatingTextEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         key = tag.getString("key");
         count = tag.getInt("lines");
+        keybinds = tag.getList("keybinds", Tag.TAG_STRING).stream().map(Tag::getAsString).toArray(String[]::new);
         chat = tag.getBoolean("chat");
         forged = tag.getBoolean("forged");
     }
@@ -81,7 +92,7 @@ public final class FloatingTextEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.merge(chat ? chat(key, forged) : text(key, count));
+        tag.merge(chat ? chat(key, forged) : text(key, count, keybinds));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.killclaude.playground.menu.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.playground.menu.MenuPayload;
 import com.killclaude.playground.menu.PlacePayload;
@@ -95,14 +96,14 @@ public final class MenuClient {
         Minecraft mc = Minecraft.getInstance();
         if (!place.on() || mc.options.hideGui || mc.screen != null) return;
         Font font = mc.font;
-        String key = key().getTranslatedKeyMessage().getString();
+        Component key = KeyCaps.of(key());
         // The name of a place when you come to it, then only the key.
         boolean fresh = !place.title().isEmpty() && Util.getMillis() - since < SHOWN;
         String text = fresh ? place.title() : Component.translatable("killclaude.playground.menu").getString();
-        int cap = font.width(key) + 7, w = cap + font.width(text) + 13, x = 4, y = g.guiHeight() - 36;
+        int cap = font.width(key), w = cap + font.width(text) + 13, x = 4, y = g.guiHeight() - 36;
         Ui.panel(g, x, y, w, 14, fresh ? Ui.CLAY : Ui.SLATE_3);
-        g.fill(x + 3, y + 2, x + 3 + cap, y + 12, Ui.IVORY);
-        g.drawString(font, key, x + 7, y + 3, Ui.SLATE, false);
+        // A key that has no cap is a bare name.
+        g.drawString(font, key, x + 4, y + 3, Ui.IVORY, false);
         g.drawString(font, text, x + cap + 8, y + 3, Ui.IVORY, false);
     }
 }

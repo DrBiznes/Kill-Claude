@@ -83,7 +83,7 @@ final class RanchPet extends SubagentEntity {
         one = now;
         if (now.wrapped()) {
             look(now.isA(), SubagentSkin.CLAY);
-            setCustomName(Component.translatable("killclaude.ranch.wrapped"));
+            setCustomName(Component.translatable("killclaude.ranch.wrapped", Component.keybind("key.use")));
             return;
         }
         if (opened) {

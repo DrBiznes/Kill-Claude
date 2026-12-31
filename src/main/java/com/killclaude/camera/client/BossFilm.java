@@ -1,5 +1,6 @@
 package com.killclaude.camera.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.camera.Intro;
 import com.killclaude.camera.Filmed;
 import com.killclaude.net.FilmSeenPayload;
@@ -130,7 +131,7 @@ final class BossFilm extends Film {
     @Override
     Component hint(Minecraft mc) {
         if (asked && watching > 1) return Component.translatable("killclaude.camera.skip.waiting", votes, watching);
-        if (votes > 0 && !asked) return Component.translatable("killclaude.camera.skip.join", mc.options.keyJump.getTranslatedKeyMessage(), votes, watching);
+        if (votes > 0 && !asked) return Component.translatable("killclaude.camera.skip.join", KeyCaps.of(mc.options.keyJump), votes, watching);
         return super.hint(mc);
     }
 

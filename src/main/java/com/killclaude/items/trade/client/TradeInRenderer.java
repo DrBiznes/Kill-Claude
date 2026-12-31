@@ -3,6 +3,7 @@ package com.killclaude.items.trade.client;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemText;
 import com.killclaude.items.Passive;
 import com.killclaude.items.trade.TradeInEntity;
 import com.killclaude.items.trade.TradeInModule;
@@ -11,6 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -18,6 +20,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -65,7 +69,15 @@ public final class TradeInRenderer implements BlockEntityRenderer<TradeInEntity>
     private void card(Passive shown, Item item, PoseStack pose, MultiBufferSource buffers, double far, float alpha) {
         List<Component> lines = new ArrayList<>();
         lines.add(Fonts.display(item.getDescription()));
-        font.getSplitter().splitLines(Component.translatable(item.getDescriptionId() + ".desc"), WIDE, Style.EMPTY).forEach(line -> lines.add(Component.literal(line.getString())));
+        // Cut into lines with their styles kept, or the keycaps would be lost.
+        for (FormattedText line : font.getSplitter().splitLines(ItemText.line(item.getDescriptionId() + ".desc"), WIDE, Style.EMPTY)) {
+            MutableComponent whole = Component.empty();
+            line.visit((style, part) -> {
+                whole.append(Component.literal(part).withStyle(style));
+                return Optional.empty();
+            }, Style.EMPTY);
+            lines.add(whole);
+        }
         lines.add(Component.translatable("killclaude.trade_in.costs", shown.tier.label()));
         int wide = lines.stream().mapToInt(font::width).max().orElse(0), high = lines.size() * LINE - 1 + PAD * 2;
         pose.pushPose();

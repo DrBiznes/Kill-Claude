@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.combat.gun.GunBuilds;
 import java.util.List;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
@@ -20,12 +21,14 @@ public final class ItemText {
     private ItemText() {}
 
     public static final int BLEED = 0xF0525A, FIRE = 0xFF9A3D, COLD = 0x7FD0FF, CRIT = 0xFFD23A, LUCK = 0x9BE15D, HEAL = 0xFF9EB5, GOLD = 0xFFC83D;
+    /** A button a line is about: "LMB", "RMB", "SNEAK" or "JUMP". A client draws its cap instead ({@code client/hud/KeyCaps}). */
+    public static Function<String, Component> button = word -> Component.literal(word).withStyle(Style.EMPTY.withBold(true).withColor(ItemText.BUTTON));
     /** The mouse button a line is about: the first thing to find on a weapon. */
     public static final int BUTTON = 0xF0A283;
 
     /** A pattern group for each effect, in the order of {@link #COLOURS}; what is left is a number, with what it counts. */
     private static final Pattern MATTERS = Pattern.compile("\\b(?:(bleed(?:s|ing)?)|(on fire|wall of fire|fireballs?|burn(?:s|ing)?)"
-            + "|(slow(?:s|ed)?|chill(?:s|ed)?|freez(?:e|es|ing)|frozen)|(crits?)|(luck)|(heals?|healing)|(golden hearts?)|(LMB|RMB))\\b"
+            + "|(slow(?:s|ed)?|chill(?:s|ed)?|freez(?:e|es|ing)|frozen)|(crits?)|(luck)|(heals?|healing)|(golden hearts?)|(LMB|RMB|SNEAK|JUMP))\\b"
             + "|(?<![\\w.])[+-]?\\d+(?:\\.\\d+)?(?:%|st|nd|rd|th)?(?: (?:seconds?|hearts?|damage|chance|blocks?|charges?|drinks?|copies)\\b)?");
     private static final int[] COLOURS = {BLEED, FIRE, COLD, CRIT, LUCK, HEAL, GOLD, BUTTON};
 
@@ -43,7 +46,7 @@ public final class ItemText {
             if (found.start() > done) out.append(all.substring(done, found.start()));
             int colour = 0xFFFFFF;
             for (int i = 0; i < COLOURS.length; i++) if (found.group(i + 1) != null) colour = COLOURS[i];
-            out.append(Component.literal(found.group()).withStyle(Style.EMPTY.withBold(true).withColor(colour)));
+            out.append(colour == BUTTON ? button.apply(found.group()) : Component.literal(found.group()).withStyle(Style.EMPTY.withBold(true).withColor(colour)));
             done = found.end();
         }
         return done < all.length() ? out.append(all.substring(done)) : out;
