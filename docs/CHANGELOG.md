@@ -22,6 +22,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **The hub**
 - **Days and nights:** 5 minutes each, also before your first win.
 - **The red bridge** is rebuilt, straight, with lamps.
+- **The lighthouse:** ask the keeper for your stats; big ones stand in his hall.
 - **The lighthouse** has a landing on the sea, a path, a bench and rocks.
 
 **Saves and starting**

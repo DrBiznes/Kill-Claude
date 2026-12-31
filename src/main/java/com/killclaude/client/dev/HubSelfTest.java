@@ -75,7 +75,6 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -709,12 +708,12 @@ public final class HubSelfTest {
         inside(site, "new_", "mus_west", "keep_in");
         server("a few runs", Examples::some);
         step("they know", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 4, 5, () -> {});
-        inside(site, "some_", "mus_west", "mus_gallery", "lh_in", "keep_in");
+        inside(site, "some_", "mus_west", "mus_gallery", "lh_in", "lh_hall", "keep_in");
         HubMuseum.Case first = HubMuseum.CASES.get(3);
         look("look_case", Vec3.atCenterOf(first.feet()), Vec3.atLowerCornerOf(first.faces().getNormal()), 2.6);
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
-        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "lh_in", "keep_in", "keep_under");
+        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "lh_in", "lh_hall", "keep_in", "keep_under");
         HubMuseum.Case boss = HubMuseum.GALLERY.get(12);
         look("look_boss", Vec3.atCenterOf(boss.feet()), Vec3.atLowerCornerOf(boss.faces().getNormal()), 1.4);
         // The curator's screen, as a click on him opens it.
@@ -733,21 +732,14 @@ public final class HubSelfTest {
             mc.screen.onClose();
         });
         server("fly again", player -> player.setGameMode(GameType.SPECTATOR));
-        server("on foot to the log", player -> {
+        // The keeper's screen, as a click on him opens it.
+        server("to the keeper", player -> {
             player.setGameMode(GameType.ADVENTURE);
             Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));
             aim(player, log.add(1.6, EYE - 0.5, 0), log);
+            check(com.killclaude.world.hub.keepsakes.KeeperLog.open(player), "the keeper has nothing to show");
         });
-        step("read it", HubSelfTest::inWorld, 30, () -> {
-            shot("look_log");
-            click();
-        });
-        step("the log", () -> mc.screen instanceof BookViewScreen, 10, () -> shot("log_1"));
-        for (int i = 2; i < 6; i++) {
-            int page = i;
-            step("turn", () -> true, 1, () -> ((BookViewScreen) mc.screen).keyPressed(267, 0, 0));
-            step("page " + i, () -> true, 5, () -> shot("log_" + page));
-        }
+        step("the log", () -> mc.screen instanceof com.killclaude.world.hub.keepsakes.client.LogScreen, 15, () -> shot("screen_log"));
         step("close it", () -> true, 1, () -> mc.setScreen(null));
         server("fly on", player -> player.setGameMode(GameType.SPECTATOR));
         inside(site, "home_", "keep_top");

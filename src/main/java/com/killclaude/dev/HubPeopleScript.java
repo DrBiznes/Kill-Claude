@@ -172,7 +172,10 @@ final class HubPeopleScript {
             ResidentEntity who = find(player, id);
             check(who != null, id + " is there");
             if (who == null) return;
+            // The keeper opens his log instead, unless you sneak to chat.
+            player.setShiftKeyDown(id.equals("lighthouse_keeper"));
             who.interact(player, InteractionHand.MAIN_HAND);
+            player.setShiftKeyDown(false);
             look(player, who.position().add(0, 1.4, 0));
             // Whoever has a desk may open it in place of talking: the scorekeeper does once he has met you.
             boolean desk = !who.talking() && com.killclaude.world.hub.people.People.DESKS.containsKey(id);

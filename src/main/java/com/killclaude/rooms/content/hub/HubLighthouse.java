@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The lighthouse (docs/HUB.md §2): stats. The keeper lives in the cottage at its foot and writes a log of every run; the
+ * The lighthouse (docs/HUB.md §2): stats. The keeper has his hall at its foot, where the big numbers stand on plinths; the
  * stair inside the tower leads up to a gallery from which you see the whole island.
  *
  * <p>In the wrong version one stripe is a block thicker than the others.
@@ -31,20 +31,36 @@ public final class HubLighthouse {
     private static final Plot PLOT = Homestead.plot("lighthouse");
     private static final int F = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z();
     private static final int TX = CX + 3, TZ = CZ, TOP = F + 28;
-    private static final int X0 = CX - 8, X1 = CX - 1, Z0 = CZ - 3, Z1 = CZ + 3;
+    private static final int X0 = CX - 13, X1 = CX - 1, Z0 = CZ - 4, Z1 = CZ + 4, EAVE = F + 6;
 
     /** The middle of the lamp. At night its beam goes round from here ({@code client/sky/HubNight}). */
     public static final Vec3 LAMP = new Vec3(TX + 0.5, TOP + 8, TZ + 0.5);
-    /** The open book. Whoever uses it reads the log of their own runs ({@code world/hub/keepsakes/client/LogBook}). */
+    /** The keeper's open book. The log itself is read by asking him ({@code world/hub/keepsakes/client/LogScreen}). */
     public static final BlockPos LOG = new BlockPos(X0 + 2, F + 1, Z1 - 2);
     /** The shelves, one row over the other. Each player sees a book in them for every run they finished. */
     public static final List<BlockPos> BOOKS = books();
 
     private static List<BlockPos> books() {
         List<BlockPos> out = new ArrayList<>();
-        for (int y = F + 1; y <= F + 3; y++) for (int z = Z0 + 1; z <= Z0 + 3; z++) out.add(new BlockPos(X0 + 1, y, z));
+        for (int y = F + 1; y <= F + 3; y++) for (int z = CZ - 1; z <= CZ + 1; z++) out.add(new BlockPos(X0 + 1, y, z));
         return List.copyOf(out);
     }
+
+    /**
+     * A big number on a plinth.
+     *
+     * @param id    which one it is ({@code world/hub/keepsakes/client/LogBook})
+     * @param faces the way into the room
+     */
+    public record Exhibit(String id, BlockPos plinth, Direction faces) {}
+
+    public static final List<Exhibit> EXHIBITS = List.of(
+            new Exhibit("wins", new BlockPos(CX - 10, F + 1, Z0 + 1), Direction.SOUTH),
+            new Exhibit("time", new BlockPos(CX - 8, F + 1, Z0 + 1), Direction.SOUTH),
+            new Exhibit("kills", new BlockPos(CX - 10, F + 1, Z1 - 1), Direction.NORTH),
+            new Exhibit("fastest", new BlockPos(CX - 7, F + 1, Z1 - 1), Direction.NORTH));
+    /** Under the beam, from the books on: a lamp is lit here for each run that was won, as far as they go. */
+    public static final List<BlockPos> WIN_LAMPS = java.util.stream.IntStream.range(0, 9).mapToObj(i -> new BlockPos(X0 + 2 + i, F + 4, CZ)).toList();
 
     private HubLighthouse() {}
 
@@ -54,7 +70,7 @@ public final class HubLighthouse {
 
     static void build(Site site, Land land, boolean before) {
         Sculpt s = site.sculpt;
-        Lodge.house(s, F, List.of(Lodge.wing(X0, Z0, X1, Z1, F + 5, true)), Mix.of(Blocks.WHITE_TERRACOTTA), Lodge.BOARDS, Lodge.SPRUCE);
+        Lodge.house(s, F, List.of(Lodge.wing(X0, Z0, X1, Z1, EAVE, true)), Mix.of(Blocks.WHITE_TERRACOTTA), Lodge.BOARDS, Lodge.SPRUCE);
         tower(s, before);
         lamp(s);
         Lodge.doorway(s, CX - 5, F, Z0, Direction.NORTH, 0, 3);
@@ -70,10 +86,10 @@ public final class HubLighthouse {
         for (int[] at : new int[][] {{CX - 7, CZ - 6}, {CX - 2, CZ - 9}}) lantern(s, land, at[0], at[1]);
         headland(s, land);
         landing(site, land);
-        site.labels.put("lighthouse_keeper", Site.mid(X0 + 4, F + 1, Z1 - 2));
+        site.labels.put("lighthouse_keeper", Site.mid(X0 + 5, F + 1, CZ));
         site.arrival("lighthouse", CX - 4.5, F + 1, Z0 - 2.5, 0).arrival("lighthouse_top", TX + 0.5, TOP + 1, TZ - 4.5, 135);
         site.camera("lh_above", CX, F + 58, CZ + 0.5, CX, F, CZ).camera("lh_sea", CX + 10, F + 12, CZ + 34, CX, F + 6, CZ).camera("lh_out", CX - 30, F + 12, CZ - 14, CX + 2, F + 15, CZ).camera("lh_near", CX - 12, F + 4, CZ - 14, CX, F + 7, CZ).camera("lh_far", 30, 118, 96, TX, F + 14, TZ)
-                .camera("lh_in", CX - 2.5, F + 3, CZ - 1.5, X0 + 1, F + 2, CZ + 1).camera("lh_stairs", TX - 2.5, F + 2.7, TZ + 0.5, TX + 2, F + 5, TZ - 2).camera("lh_gallery", TX - 4.5, TOP + 2.7, TZ - 1, -10, 125, -30).camera("lh_top", TX - 10, TOP + 8, TZ - 9, TX, TOP + 2, TZ).camera("lh_landing", CX + 14, Homestead.SEA + 10, PIER_END + 10, CX - 2, Homestead.SEA + 4, PIER_END - 10)
+                .camera("lh_in", CX - 2.5, F + 3, CZ - 1.5, X0 + 1, F + 2, CZ + 1).camera("lh_hall", CX - 3, F + 3.4, CZ, X0 + 1, F + 2, CZ).camera("lh_stairs", TX - 2.5, F + 2.7, TZ + 0.5, TX + 2, F + 5, TZ - 2).camera("lh_gallery", TX - 4.5, TOP + 2.7, TZ - 1, -10, 125, -30).camera("lh_top", TX - 10, TOP + 8, TZ - 9, TX, TOP + 2, TZ).camera("lh_landing", CX + 14, Homestead.SEA + 10, PIER_END + 10, CX - 2, Homestead.SEA + 4, PIER_END - 10)
                 .camera("lh_walk", CX + 2, F + 3, CZ + 9, CX, Homestead.SEA + 1, PIER_END);
     }
 
@@ -225,7 +241,11 @@ public final class HubLighthouse {
         s.set(X1 - 1, F + 1, Z1 - 1, facing(Blocks.WHITE_BED, Direction.WEST).setValue(BlockStateProperties.BED_PART, BedPart.FOOT));
         s.set(X1 - 1, F + 1, Z0 + 1, facing(Blocks.SMOKER, Direction.WEST));
         s.set(X1 - 1, F + 2, Z0 + 1, Blocks.SEA_PICKLE.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false).setValue(BlockStateProperties.PICKLES, 3));
-        Lodge.hang(s, CX - 5, F + 6, CZ, 1);
-        for (int x = X0 + 3; x <= X0 + 5; x++) for (int z = CZ - 1; z <= CZ; z++) s.set(x, F + 1, z, (x + z) % 2 == 0 ? Blocks.LIGHT_BLUE_CARPET : Blocks.WHITE_CARPET);
+        for (Exhibit e : EXHIBITS) s.set(e.plinth().getX(), e.plinth().getY(), e.plinth().getZ(), Blocks.CHISELED_STONE_BRICKS);
+        // The beam the winners' lamps hang from.
+        s.box(X0 + 1, F + 5, CZ, X1 - 1, F + 5, CZ, Lodge.POST.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        s.set(X1 - 2, F + 4, CZ, Lodge.HANGING);
+        for (int z : new int[] {Z0 + 2, Z1 - 2}) for (int x : new int[] {X0 + 2, X1 - 4}) Lodge.hang(s, x, F + 6, z, 1);
+        for (int x = X0 + 7; x <= X0 + 10; x++) for (int z = CZ - 1; z <= CZ + 1; z++) s.set(x, F + 1, z, (x + z) % 2 == 0 ? Blocks.LIGHT_BLUE_CARPET : Blocks.WHITE_CARPET);
     }
 }
