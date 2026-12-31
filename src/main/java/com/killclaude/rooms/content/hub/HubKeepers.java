@@ -8,6 +8,7 @@ import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Garden;
 import java.util.List;
@@ -104,16 +105,21 @@ public final class HubKeepers {
      * What one house has of its own. They are siblings: the same foot, frame, steep gable and open porch.
      *
      * @param high how high its walls are
+     * @param porch the row its front posts stand in
+     * @param odd   now and then a tile of another kind
      */
-    private record Look(int high, Mix wall, Block tile) {}
+    private record Look(int high, int porch, Mix wall, Block tile, Block odd, Block lip) {}
 
     private static Look look(String world) {
         return switch (world) {
-            case "terraces" -> new Look(3, Mix.of(Blocks.WHITE_TERRACOTTA), Blocks.BRICK_STAIRS);
-            case "sandbox" -> new Look(3, Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 1), Blocks.MUD_BRICK_STAIRS);
-            case "cold_storage" -> new Look(4, Mix.of(BuildingBlocks.CLAPBOARD_SLATE.get()), BuildingBlocks.SHINGLES_SNOWY.stairs().get());
-            case "fine_print" -> new Look(4, Mix.of(Blocks.MUSHROOM_STEM), Blocks.DEEPSLATE_TILE_STAIRS);
-            default -> new Look(3, Mix.patches(Blocks.SPRUCE_PLANKS, 3, Blocks.STRIPPED_SPRUCE_WOOD, 2, Blocks.STRIPPED_OAK_WOOD, 1), Blocks.SPRUCE_STAIRS);
+            case "terraces" -> new Look(3, 3, Mix.of(Blocks.WHITE_TERRACOTTA), Blocks.BRICK_STAIRS, Blocks.GRANITE_STAIRS, Blocks.BRICK_SLAB);
+            case "sandbox" -> new Look(3, 3, Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 1), Blocks.MUD_BRICK_STAIRS, Blocks.JUNGLE_STAIRS, Blocks.MUD_BRICK_SLAB);
+            case "cold_storage" -> new Look(4, 3, Mix.of(BuildingBlocks.CLAPBOARD_SLATE.get()), BuildingBlocks.SHINGLES.stairs().get(), BuildingBlocks.SHINGLES_SNOWY.stairs().get(),
+                    BuildingBlocks.SHINGLES.slab().get());
+            case "fine_print" -> new Look(4, 3, Mix.of(Blocks.MUSHROOM_STEM), Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.DEEPSLATE_TILE_SLAB);
+            // Its porch is a block deeper: what stands in it is long.
+            default -> new Look(3, 4, Mix.patches(Blocks.SPRUCE_PLANKS, 3, Blocks.STRIPPED_SPRUCE_WOOD, 2, Blocks.STRIPPED_OAK_WOOD, 1), Blocks.SPRUCE_STAIRS, Blocks.DARK_OAK_STAIRS,
+                    Blocks.SPRUCE_SLAB);
         };
     }
 
@@ -123,11 +129,11 @@ public final class HubKeepers {
         Sculpt s = site.sculpt;
         court(s);
         for (Bay bay : BAYS) house(s, bay, look(bay.world()));
-        terraces(s, BAYS.get(0));
-        sandbox(s, BAYS.get(1));
-        coldStorage(s, BAYS.get(2));
-        finePrint(s, BAYS.get(3));
-        frontier(s, BAYS.get(4));
+        terraces(s, BAYS.get(0), look("terraces"));
+        sandbox(s, BAYS.get(1), look("sandbox"));
+        coldStorage(s, BAYS.get(2), look("cold_storage"));
+        finePrint(s, BAYS.get(3), look("fine_print"));
+        frontier(s, BAYS.get(4), look("frontier"));
         frame(s);
         planks(s);
         garden(s);
@@ -136,14 +142,14 @@ public final class HubKeepers {
         tree(s);
         petals(s);
         s.sign(CX + 6, F + 1, CZ + 3, Direction.EAST, "killclaude.hub.keepers.note", 4);
-        Town.lamp(s, CX + 12, F + 1, CZ - 2, Direction.NORTH);
-        Town.lamp(s, CX + 12, F + 1, CZ + 3, Direction.SOUTH);
         Lodge.path(s, CX + 7.5, CZ + 0.5, CX + PLOT.radius() + 5, CZ + 2.5, F, 1.8);
         Lodge.lawn(s, PLOT);
+        gate(s);
         site.arrival("keepers", CX + 8.5, F + 1, CZ + 0.5, 90);
         site.camera("keep_out", CX + 19, F + 11, CZ + 4, CX - 2, F + 2, CZ - 1).camera("keep_in", CX + 9.5, F + 2.7, CZ + 0.5, CX - 6, F + 3, CZ + 0.5)
                 .camera("keep_north", CX, F + 3.6, CZ + 3.5, CX - 0.5, F + 2, CZ - 9).camera("keep_south", CX + 2, F + 3.6, CZ - 3.5, CX - 1, F + 2, CZ + 9)
-                .camera("keep_top", CX + 5, F + 27, CZ + 10, CX, F, CZ).camera("keep_road", 0.5, F + 4.5, CZ + 5.5, CX - 3, F + 3, CZ - 1);
+                .camera("keep_top", CX + 5, F + 27, CZ + 10, CX, F, CZ).camera("keep_road", 0.5, F + 4.5, CZ + 5.5, CX - 3, F + 3, CZ - 1)
+                .camera("keep_river", CX - 21, F + 9, CZ + 3, CX - 4, F + 2, CZ);
     }
 
     /** Trodden earth between the houses, with stones laid where people walk most. */
@@ -175,53 +181,80 @@ public final class HubKeepers {
         s.set(p.getX(), p.getY(), p.getZ(), mix);
     }
 
-    /** The course of the roof over column {@code u}, which hangs a block out on both sides. */
+    /** The course of the roof over column {@code u}. */
     private static int roof(int high, int u) {
         return high - 1 + Math.min(u + 2, WIDE + 1 - u);
     }
 
-    /** Four cells wide and three deep, a back and two sides, a porch beam, and a gable that faces the court. */
+    /** Four cells wide, a back and two sides, a porch beam, and a gable that faces the court. */
     private static void house(Sculpt s, Bay bay, Look look) {
-        int high = look.high;
+        int high = look.high, porch = look.porch;
         Direction right = bay.right(), left = right.getOpposite();
         BlockState deep = right.getAxis() == Direction.Axis.X ? BEAM_Z : BEAM_X;
         for (int u = -1; u <= WIDE; u++) {
-            for (int v = -1; v <= 3; v++) {
+            for (int v = -1; v <= porch; v++) {
                 boolean side = u == -1 || u == WIDE, back = v == -1;
-                put(s, bay, u, -1, v, side || back ? Town.FOOT : v == 3 ? Town.PAVING : Mix.of(Blocks.SPRUCE_PLANKS));
+                put(s, bay, u, -1, v, side || back ? Town.FOOT : v == porch ? Town.PAVING : Mix.of(Blocks.SPRUCE_PLANKS));
                 for (int y = 0; y < high; y++) put(s, bay, u, y, v, Sculpt.AIR);
                 if (side && back) for (int y = 0; y < high; y++) put(s, bay, u, y, v, TIMBER);
-                else if (side && v == 3) for (int y = 0; y < high; y++) put(s, bay, u, y, v, y == 0 ? Blocks.STONE_BRICK_WALL : Blocks.DARK_OAK_FENCE);
+                else if (side && v == porch) for (int y = 0; y < high; y++) put(s, bay, u, y, v, y == 0 ? Blocks.STONE_BRICK_WALL : Blocks.DARK_OAK_FENCE);
                 else if (side || back) for (int y = 0; y < high; y++) put(s, bay, u, y, v, y == 0 ? Town.FOOT : look.wall);
                 // The wall plate, and a loft floor inside it.
-                if (side) put(s, bay, u, high, v, v == -1 || v == 3 ? TIMBER : deep);
-                else if (back || v == 3) put(s, bay, u, high, v, look.wall);
+                if (side) put(s, bay, u, high, v, back || v == porch ? TIMBER : deep);
+                else if (back || v == porch) put(s, bay, u, high, v, look.wall);
                 else put(s, bay, u, high, v, Blocks.SPRUCE_PLANKS);
             }
         }
         // Braces under the porch beam, and a lamp.
-        put(s, bay, 0, high - 1, 3, stairs(Blocks.DARK_OAK_STAIRS, left, true));
-        put(s, bay, WIDE - 1, high - 1, 3, stairs(Blocks.DARK_OAK_STAIRS, right, true));
-        put(s, bay, 1, high - 1, 3, Lodge.HANGING);
-        // A window in either side.
-        for (int u : new int[] {-1, WIDE}) put(s, bay, u, 1, 1, Blocks.GLASS_PANE);
+        put(s, bay, 0, high - 1, porch, stairs(Blocks.DARK_OAK_STAIRS, left, true));
+        put(s, bay, WIDE - 1, high - 1, porch, stairs(Blocks.DARK_OAK_STAIRS, right, true));
+        put(s, bay, 1, high - 1, porch, Lodge.HANGING);
         // What is drawn at the back stands here.
         for (int u = 0; u < WIDE; u++) for (int y = 0; y < HIGH; y++) put(s, bay, u, y, 0, Blocks.BARRIER);
-        // Gables, then the roof over them.
-        for (int v : new int[] {-1, 3}) {
+        // Gables, then the roof over them: it ends on the walls, with a thin lip, so that they show.
+        for (int v : new int[] {-1, porch}) {
             for (int u = -1; u <= WIDE; u++) for (int y = high + 1; y < roof(high, u); y++) put(s, bay, u, y, v, look.wall);
         }
-        // A shuttered window at the back, and what gets put down behind a house.
-        for (int u = 1; u <= 2; u++) put(s, bay, u, 1, -2, facing(Blocks.DARK_OAK_TRAPDOOR, bay.faces().getOpposite()).setValue(BlockStateProperties.OPEN, true));
-        put(s, bay, -1, 0, -2, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        // Behind, it hangs out only as far as the plot goes.
-        BlockPos corner = bay.cell(-2, 0, -2), other = bay.cell(WIDE + 1, 0, -2);
-        int from = Math.max(Math.hypot(corner.getX() - CX, corner.getZ() - CZ), Math.hypot(other.getX() - CX, other.getZ() - CZ)) <= PLOT.radius() + 0.5 ? -2 : -1;
-        for (int u = -2; u <= WIDE + 1; u++) {
-            for (int v = from; v <= 4; v++) {
-                int y = roof(high, u);
-                put(s, bay, u, y, v, stairs(look.tile, u <= 1 ? right : left, false));
+        for (int v = -2; v <= porch + 1; v++) {
+            for (int u = -1; u <= WIDE; u++) {
+                BlockPos p = bay.cell(u, roof(high, u), v);
+                if (Math.hypot(p.getX() - CX, p.getZ() - CZ) > PLOT.radius() + 0.5) continue;
+                boolean odd = bay.world().equals("cold_storage") ? Noise.at(1621, p.getX() / 2.5, p.getY(), p.getZ() / 2.5) > 0.56 : s.roll(p.getX(), p.getY(), p.getZ(), 1622) < 0.18;
+                put(s, bay, u, roof(high, u), v, stairs(odd ? look.odd : look.tile, u <= 1 ? right : left, false));
             }
+            for (int u : new int[] {-2, WIDE + 1}) put(s, bay, u, high - 1, v, slab(look.lip, true));
+        }
+        // The back: a window with its shutters shut and a sill, and a barrel.
+        for (int u = 1; u <= 2; u++) {
+            put(s, bay, u, 1, -2, facing(Blocks.DARK_OAK_TRAPDOOR, bay.faces().getOpposite()).setValue(BlockStateProperties.OPEN, true));
+            put(s, bay, u, 0, -2, stairs(Blocks.SPRUCE_STAIRS, bay.faces(), true));
+        }
+        put(s, bay, -1, 0, -2, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+    }
+
+    /**
+     * A window in the side at column {@code u}, with shutters, a sill and something in flower.
+     *
+     * @param out from the wall
+     */
+    private static void window(Sculpt s, Bay bay, int u, Direction out, Block flower) {
+        int beyond = u < 0 ? u - 1 : u + 1;
+        put(s, bay, u, 1, 1, Blocks.GLASS_PANE);
+        for (int v : new int[] {0, 2}) put(s, bay, beyond, 1, v, facing(Blocks.DARK_OAK_TRAPDOOR, out).setValue(BlockStateProperties.OPEN, true));
+        put(s, bay, beyond, 0, 1, stairs(Blocks.SPRUCE_STAIRS, out.getOpposite(), true));
+        put(s, bay, beyond, 1, 1, flower);
+    }
+
+    /** A little window standing out of the side of a roof, over column {@code u}. */
+    private static void dormer(Sculpt s, Bay bay, Look look, int u) {
+        int y = look.high + 1, in = u < 0 ? 1 : -1;
+        put(s, bay, u, y, 0, look.wall);
+        put(s, bay, u, y, 1, Blocks.GLASS_PANE);
+        put(s, bay, u, y, 2, look.wall);
+        for (int i = 0; i <= 1; i++) {
+            put(s, bay, u + in * i, y + 1, 0, stairs(look.tile, bay.faces(), false));
+            put(s, bay, u + in * i, y + 1, 1, slab(look.lip, false));
+            put(s, bay, u + in * i, y + 1, 2, stairs(look.tile, bay.faces().getOpposite(), false));
         }
     }
 
@@ -231,86 +264,111 @@ public final class HubKeepers {
         put(s, bay, u, high + 4, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
     }
 
-    /** Beds stepping down along the side that faces the road, and birch at the windows. */
-    private static void terraces(Sculpt s, Bay bay) {
-        int u = WIDE + 1;
+    /** Beds stepping down along the side that faces the road, and a window over them. */
+    private static void terraces(Sculpt s, Bay bay, Look look) {
+        Block[] blooms = {Blocks.PINK_TULIP, Blocks.AZURE_BLUET, Blocks.ALLIUM, Blocks.OXEYE_DAISY, Blocks.RED_TULIP};
         for (int v = -1; v <= 3; v++) {
-            int up = v < 1 ? 1 : 0;
-            put(s, bay, u, up - 1, v, Blocks.MOSS_BLOCK);
-            if (up == 1) put(s, bay, u, -1, v, Blocks.TERRACOTTA);
-            else put(s, bay, u + 1, -1, v, Blocks.TERRACOTTA);
-            put(s, bay, u, up, v, new Block[] {Blocks.PINK_TULIP, Blocks.AZURE_BLUET, Blocks.ALLIUM, Blocks.OXEYE_DAISY, Blocks.PINK_TULIP}[v + 1]);
+            // The lip of the roof would shade them.
+            put(s, bay, WIDE + 1, look.high - 1, v, Sculpt.AIR);
+            put(s, bay, WIDE + 1, 0, v, Blocks.TERRACOTTA);
+            put(s, bay, WIDE + 1, 1, v, Blocks.MOSS_BLOCK);
+            put(s, bay, WIDE + 1, 2, v, blooms[(v + 1) % 5]);
+            if (v < 0 || v > 2) continue;
+            put(s, bay, WIDE + 2, 0, v, Blocks.MOSS_BLOCK);
+            put(s, bay, WIDE + 2, 1, v, blooms[(v + 3) % 5]);
         }
-        for (int v : new int[] {0, 2}) put(s, bay, -2, 1, v, facing(Blocks.BIRCH_TRAPDOOR, bay.right().getOpposite()).setValue(BlockStateProperties.OPEN, true));
+        dormer(s, bay, look, WIDE);
+        window(s, bay, -1, bay.right().getOpposite(), Blocks.POTTED_PINK_TULIP);
     }
 
-    /** A striped awning over the front, and a pot of sand. */
-    private static void sandbox(Sculpt s, Bay bay) {
+    /** A striped awning over the front, a dormer to the road, and pots of sand. */
+    private static void sandbox(Sculpt s, Bay bay, Look look) {
         for (int u = -1; u <= WIDE; u++) put(s, bay, u, 2, 4, slab(Math.floorMod(u, 2) == 0 ? Blocks.SMOOTH_SANDSTONE_SLAB : Blocks.RED_SANDSTONE_SLAB, true));
+        window(s, bay, -1, bay.right().getOpposite(), Blocks.POTTED_CACTUS);
+        window(s, bay, WIDE, bay.right(), Blocks.POTTED_DEAD_BUSH);
+        dormer(s, bay, look, -1);
         put(s, bay, -2, -1, 3, Blocks.SAND);
         put(s, bay, -2, 0, 3, Blocks.DEAD_BUSH);
-        put(s, bay, -2, -1, 2, Blocks.SAND);
-        put(s, bay, -2, 0, 2, Blocks.SANDSTONE_WALL);
-        put(s, bay, -2, 0, 1, Blocks.CHISELED_SANDSTONE);
+        put(s, bay, -2, 0, -1, Blocks.CHISELED_SANDSTONE);
     }
 
     /** Snow that lies, a brick chimney and the wood for it. */
-    private static void coldStorage(Sculpt s, Bay bay) {
-        chimney(s, bay, -1, 4, Blocks.BRICKS);
-        for (int v = -1; v <= 2; v++) {
-            put(s, bay, -2, 0, v, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, bay.right().getAxis()));
-            if (v < 1) put(s, bay, -2, 1, v, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, bay.right().getAxis()));
-            put(s, bay, -2, v < 1 ? 2 : 1, v, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, v < 1 ? 2 : 1));
-        }
-        put(s, bay, -2, 0, 3, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, 3));
-        put(s, bay, WIDE + 1, 0, 3, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, 2));
-        for (int v : new int[] {0, 2}) put(s, bay, WIDE + 1, 1, v, facing(Blocks.SPRUCE_TRAPDOOR, bay.right()).setValue(BlockStateProperties.OPEN, true));
+    private static void coldStorage(Sculpt s, Bay bay, Look look) {
+        window(s, bay, -1, bay.right().getOpposite(), Blocks.POTTED_SPRUCE_SAPLING);
+        window(s, bay, WIDE, bay.right(), Blocks.POTTED_FERN);
+        chimney(s, bay, -1, look.high, Blocks.BRICKS);
+        BlockState log = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, bay.right().getAxis());
+        put(s, bay, -2, 0, 3, log);
+        put(s, bay, -2, 0, 2, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, 2));
+        put(s, bay, -2, 1, 3, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, 2));
+        put(s, bay, WIDE + 1, 0, 3, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, 3));
     }
 
-    /** Books in the window, a lectern by the door, and a red ribbon from the ridge to keep the place. */
-    private static void finePrint(Sculpt s, Bay bay) {
-        chimney(s, bay, WIDE, 4, Blocks.DEEPSLATE_BRICKS);
-        for (int u : new int[] {-1, WIDE}) put(s, bay, u, 1, 0, Blocks.BOOKSHELF);
+    /** Books, a lectern by the door, and a red ribbon from the ridge to keep the place. */
+    private static void finePrint(Sculpt s, Bay bay, Look look) {
+        window(s, bay, -1, bay.right().getOpposite(), Blocks.POTTED_POPPY);
+        window(s, bay, WIDE, bay.right(), Blocks.POTTED_WHITE_TULIP);
+        chimney(s, bay, WIDE, look.high, Blocks.DEEPSLATE_BRICKS);
         put(s, bay, -2, 0, 3, facing(Blocks.LECTERN, bay.faces()));
-        put(s, bay, -2, 0, 2, Blocks.BOOKSHELF);
-        put(s, bay, -2, 1, 2, Blocks.BLACK_CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, true));
+        put(s, bay, WIDE + 1, 0, 3, Blocks.BOOKSHELF);
+        put(s, bay, WIDE + 1, 1, 3, Blocks.BLACK_CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, true));
         for (int y = 4; y <= 5; y++) put(s, bay, 1, y, 4, Blocks.RED_WOOL);
     }
 
-    /** A false front taller than the house behind it, with a tin star, and a rail to tie a horse to. */
-    private static void frontier(Sculpt s, Bay bay) {
-        // The roof stops at the boards.
-        for (int u = -2; u <= WIDE + 1; u++) put(s, bay, u, roof(3, u), 4, Sculpt.AIR);
+    /** A false front taller than the house behind it, with a shuttered window up in it, and a rail to tie a horse to. */
+    private static void frontier(Sculpt s, Bay bay, Look look) {
+        int porch = look.porch;
+        window(s, bay, -1, bay.right().getOpposite(), Blocks.POTTED_DEAD_BUSH);
+        window(s, bay, WIDE, bay.right(), Blocks.POTTED_CACTUS);
         for (int u = -1; u <= WIDE; u++) {
+            // The roof stops at the boards.
+            put(s, bay, u, roof(look.high, u), porch + 1, Sculpt.AIR);
             int top = u >= 0 && u < WIDE ? 6 : 4;
-            for (int y = 3; y <= top; y++) put(s, bay, u, y, 3, Mix.patches(Blocks.SPRUCE_PLANKS, 3, Blocks.STRIPPED_SPRUCE_WOOD, 1));
-            put(s, bay, u, top + 1, 3, slab(Blocks.DARK_OAK_SLAB, false));
-            put(s, bay, u, 2, 4, slab(Blocks.SPRUCE_SLAB, true));
+            for (int y = 3; y <= top; y++) put(s, bay, u, y, porch, Mix.patches(Blocks.SPRUCE_PLANKS, 3, Blocks.STRIPPED_SPRUCE_WOOD, 1));
+            put(s, bay, u, top + 1, porch, slab(Blocks.DARK_OAK_SLAB, false));
+            put(s, bay, u, 2, porch + 1, slab(Blocks.SPRUCE_SLAB, true));
         }
-        // The tin star, let into the boards: two points up and two down.
-        Direction right = bay.right(), left = right.getOpposite();
-        put(s, bay, 1, 5, 3, stairs(Blocks.DIORITE_STAIRS, right, false));
-        put(s, bay, 2, 5, 3, stairs(Blocks.DIORITE_STAIRS, left, false));
-        put(s, bay, 1, 4, 3, stairs(Blocks.DIORITE_STAIRS, right, true));
-        put(s, bay, 2, 4, 3, stairs(Blocks.DIORITE_STAIRS, left, true));
-        for (int v = 1; v <= 3; v++) put(s, bay, WIDE + 1, 0, v, Blocks.SPRUCE_FENCE);
-        put(s, bay, WIDE + 1, 1, 1, Blocks.LANTERN);
-        put(s, bay, -2, 0, 3, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        for (int u = 1; u <= 2; u++) put(s, bay, u, 4, porch + 1, facing(Blocks.DARK_OAK_TRAPDOOR, bay.faces()).setValue(BlockStateProperties.OPEN, true));
+        put(s, bay, -2, 0, porch, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        for (int v = 3; v <= porch; v++) put(s, bay, WIDE + 1, 0, v, Blocks.SPRUCE_FENCE);
+        put(s, bay, WIDE + 1, 1, porch, Blocks.LANTERN);
+    }
+
+    /** The way in: a small gate with a shingle roof and one lamp, three can walk through side by side. */
+    private static void gate(Sculpt s) {
+        int x = CX + 11;
+        // Nothing grows on the way to it.
+        for (int px = CX + 8; px <= CX + 19; px++) for (int pz = CZ - 1; pz <= CZ + 3; pz++) for (int y = F + 1; y <= F + 2; y++) {
+            if (!s.v.isAir(px, y, pz) && !s.v.isFull(px, y, pz)) s.set(px, y, pz, Sculpt.AIR);
+        }
+        for (int z : new int[] {CZ - 2, CZ + 2}) {
+            s.set(x, F, z, Town.FOOT);
+            s.set(x, F + 1, z, Blocks.CHISELED_STONE_BRICKS);
+            s.box(x, F + 2, z, x, F + 3, z, Blocks.DARK_OAK_FENCE);
+        }
+        s.box(x, F + 4, CZ - 2, x, F + 4, CZ + 2, BEAM_Z);
+        for (int z = CZ - 2; z <= CZ + 2; z++) {
+            s.set(x - 1, F + 5, z, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
+            s.set(x + 1, F + 5, z, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST, false));
+            s.set(x, F + 5, z, Blocks.SPRUCE_PLANKS);
+            s.set(x, F + 6, z, slab(Blocks.SPRUCE_SLAB, false));
+        }
+        s.set(x, F + 3, CZ, Lodge.HANGING);
     }
 
     // ---- Sites where nobody has built yet ------------------------------------------------------
 
-    /** North of the way in: the stone foot is laid and the first of the frame is up. */
+    /** South of the way in: the stone foot is laid and the first of the frame is up. */
     private static void frame(Sculpt s) {
-        int x0 = CX + 9, x1 = CX + 12, z0 = CZ - 6, z1 = CZ - 3;
+        int x0 = CX + 9, x1 = CX + 11, z0 = CZ + 5, z1 = CZ + 7;
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
             boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
             s.set(x, F, z, edge ? Town.FOOT : Mix.of(Blocks.COARSE_DIRT));
             if (edge && !(x == x0 && z > z0 && z < z1)) s.set(x, F + 1, z, stairs(Blocks.COBBLESTONE_STAIRS, x == x1 ? Direction.WEST : z == z0 ? Direction.SOUTH : Direction.NORTH, false));
         }
-        for (int[] at : new int[][] {{x1, z0}, {x1, z1}, {x0, z0}}) s.box(at[0], F + 1, at[1], at[0], F + 3, at[1], Blocks.OAK_FENCE);
-        for (int z = z0; z <= z1; z++) s.set(x1, F + 4, z, slab(Blocks.OAK_SLAB, false));
-        for (int x = x0; x < x1; x++) s.set(x, F + 4, z0, slab(Blocks.OAK_SLAB, false));
+        for (int[] at : new int[][] {{x1, z0}, {x1, z1}, {x0, z0}}) s.box(at[0], F + 1, at[1], at[0], F + 2, at[1], Blocks.OAK_FENCE);
+        for (int z = z0; z <= z1; z++) s.set(x1, F + 3, z, slab(Blocks.OAK_SLAB, false));
+        for (int x = x0; x < x1; x++) s.set(x, F + 3, z0, slab(Blocks.OAK_SLAB, false));
         s.set(x0, F + 1, z1, Blocks.STRIPPED_OAK_LOG.defaultBlockState());
         s.set(x0 + 1, F + 1, z0 + 1, Blocks.CRAFTING_TABLE);
         s.set(x0 + 1, F + 2, z0 + 1, Blocks.LANTERN);
@@ -332,9 +390,9 @@ public final class HubKeepers {
         s.set(x + 1, F + 2, z + 1, facing(Blocks.STONECUTTER, Direction.EAST));
     }
 
-    /** South of the way in: a bed dug before any house, to see what grows. */
+    /** North of the way in: a bed dug before any house, to see what grows. */
     private static void garden(Sculpt s) {
-        int x0 = CX + 8, x1 = CX + 10, z0 = CZ + 4, z1 = CZ + 6;
+        int x0 = CX + 9, x1 = CX + 11, z0 = CZ - 6, z1 = CZ - 5;
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
             s.set(x, F, z, Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7));
             s.set(x, F + 1, z, x == x0 ? Blocks.CARROTS.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7) : x == x1 ? Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 4)
@@ -342,8 +400,8 @@ public final class HubKeepers {
         }
         for (int x = x0; x <= x1; x++) for (int z : new int[] {z0 - 1, z1 + 1}) s.set(x, F + 1, z, facing(Blocks.SPRUCE_TRAPDOOR, z < z0 ? Direction.SOUTH : Direction.NORTH).setValue(BlockStateProperties.OPEN, true));
         for (int z = z0; z <= z1; z++) s.set(x1 + 1, F + 1, z, facing(Blocks.SPRUCE_TRAPDOOR, Direction.WEST).setValue(BlockStateProperties.OPEN, true));
-        s.set(x0 - 1, F + 1, z0, Blocks.COMPOSTER);
-        s.set(x0 - 1, F + 1, z1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        s.set(x1 + 1, F + 1, z0 - 1, Blocks.COMPOSTER);
+        s.set(x1, F + 1, z1 + 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
     }
 
     // ---- The court -----------------------------------------------------------------------------
@@ -382,20 +440,38 @@ public final class HubKeepers {
         }
     }
 
-    /** A cherry at the far end of the table, leaning over it, high enough to walk under, with lamps in its arms. */
+    /** A cherry at the far end of the table, leaning over it: a few rising limbs, each with a cloud of its own, and strands that hang. */
     private static void tree(Sculpt s) {
         BlockState leaf = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        Vec3 foot = new Vec3(CX - 4.5, F + 1, CZ + 2.5), fork = new Vec3(CX - 3.8, F + 5.5, CZ + 1.6);
-        Garden.limb(s, Blocks.CHERRY_LOG, foot, fork, 0);
+        Vec3 foot = new Vec3(CX - 4.5, F + 1, CZ + 2.5), knee = new Vec3(CX - 4.5, F + 3, CZ + 2.3), fork = new Vec3(CX - 3.5, F + 4.6, CZ + 1.5);
+        Garden.limb(s, Blocks.CHERRY_LOG, foot, knee, 0);
+        Garden.limb(s, Blocks.CHERRY_LOG, knee, fork, 0);
+        // Its feet.
+        s.set(CX - 6, F + 1, CZ + 2, Blocks.CHERRY_WOOD);
         s.set(CX - 5, F + 1, CZ + 3, Blocks.CHERRY_WOOD);
-        double[][] arms = {{-0.5, 9, 0.3, 3.3, 2}, {-5, 8.5, -0.5, 2.7, 1.7}, {-3, 10, 1.5, 2.8, 2}, {1.8, 8.6, -0.8, 2, 1.4}};
-        for (double[] a : arms) {
+        // Where each limb ends, and how wide and high its cloud is.
+        double[][] limbs = {{0.8, 7.2, -0.8, 2.7, 1.6}, {-6.5, 7.4, -1.2, 2.5, 1.5}, {-4.5, 7, 4.8, 2.4, 1.4}, {-2.2, 8.6, 0.8, 2.8, 1.7}};
+        for (double[] a : limbs) {
             Vec3 end = new Vec3(CX + a[0], F + a[1], CZ + a[2]);
-            Garden.limb(s, Blocks.CHERRY_LOG, fork, end, -0.2);
-            Garden.cushion(s, end.x, end.y, end.z, a[3], a[4], leaf, leaf, 0, 0.14);
+            Garden.limb(s, Blocks.CHERRY_LOG, fork, end, -0.3);
+            Garden.cushion(s, end.x, end.y, end.z, a[3], a[4], leaf, leaf, 0, 0.3);
+        }
+        // Little clouds between, so that the edge is broken.
+        for (double[] a : new double[][] {{2.5, 6.6, 1.5, 1.6}, {-1, 7, -3.2, 1.7}, {-7, 6.6, 2, 1.5}, {0, 7.4, 3, 1.8}}) {
+            Garden.cushion(s, CX + a[0], F + a[1], CZ + a[2], a[3], 1, leaf, leaf, 0, 0.3);
+        }
+        // Strands that hang from the undersides, never low enough to walk into.
+        for (int x = CX - 10; x <= CX + 5; x++) for (int z = CZ - 5; z <= CZ + 8; z++) {
+            if (s.roll(x, F, z, 1631) > 0.22) continue;
+            for (int y = F + 6; y <= F + 8; y++) {
+                if (!s.v.at(x, y, z).is(Blocks.CHERRY_LEAVES) || !s.v.isAir(x, y - 1, z)) continue;
+                int down = 1 + (int) (s.roll(x, y, z, 1632) * 2);
+                for (int k = 1; k <= down && y - k >= F + 4 && s.v.isAir(x, y - k, z); k++) s.set(x, y - k, z, leaf);
+                break;
+            }
         }
         // Lamps on chains from whatever hangs over these spots.
-        for (int[] at : new int[][] {{-1, -1}, {1, 1}, {-5, -1}, {-2, 2}}) {
+        for (int[] at : new int[][] {{-1, -1}, {1, 1}, {-6, -2}, {-2, 3}}) {
             int x = CX + at[0], z = CZ + at[1], y = F + 5;
             while (y < F + 11 && s.v.isAir(x, y, z)) y++;
             if (y >= F + 11) continue;
