@@ -186,6 +186,7 @@ public final class MechanicalKeyboard extends MeleeWeapon {
             }
             Set<Integer> struck = new HashSet<>();
             Lingering.start(player, "key_smash", FLIGHT + 1, age -> {
+                if (!player.getMainHandItem().is(weapon)) return false;
                 if (age >= FLIGHT) {
                     for (int i = 0; i < KEYS; i++) {
                         Vec3 floor = Kit.ground(player, from.add(ways[i].scale(far[i])));

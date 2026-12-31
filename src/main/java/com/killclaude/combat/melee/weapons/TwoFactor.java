@@ -175,7 +175,10 @@ public final class TwoFactor extends MeleeWeapon {
                 double r = CLAP_REACH * i / 3;
                 Fx.slash(level, Palette.TEAL, -1, origin.add(0, 0.5, 0), ahead, r, CLAP_ARC, Fx.Way.FROM_RIGHT, false, 6 + i * 2);
             }
-            for (LivingEntity target : KitTargeting.cone(player, CLAP_REACH, CLAP_ARC)) {
+            // Where the wave is, not where its maker has got to or looks by now.
+            for (LivingEntity target : Kit.around(player, origin, CLAP_REACH)) {
+                Vec3 to = target.position().subtract(origin).multiply(1, 0, 1);
+                if (to.length() > target.getBbWidth() / 2 + 0.8 && to.normalize().dot(ahead) < Math.cos(Math.toRadians(CLAP_ARC / 2 + 5))) continue;
                 Kit.hurt(player, weapon, target, CLAP, 0.3, 0.1, 3);
                 Kit.stun(player, target, CLAP_STUN);
                 Fx.sprite(level, Palette.TEAL, Fx.art(TwoFactor.this, "check"), target.getBoundingBox().getCenter().add(0, target.getBbHeight() * 0.6, 0), 0.4, 0.5, 9);

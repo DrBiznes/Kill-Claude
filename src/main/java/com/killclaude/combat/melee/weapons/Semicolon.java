@@ -21,6 +21,8 @@ import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Common dagger: quick stabs, and a hop to somebody's back. No magic. */
@@ -92,7 +94,10 @@ public final class Semicolon extends MeleeWeapon {
             Vec3 from = player.position(), away = KitTargeting.away(player, target);
             Vec3 behind = target.position().add(away.scale(target.getBbWidth() / 2 + 0.9));
             // Where there is no room behind, the stab is made from where one stands.
-            if (player.serverLevel().noCollision(player, player.getBoundingBox().move(behind.subtract(from)))) {
+            Vec3 middle = target.getBoundingBox().getCenter();
+            boolean wall = player.level().clip(new ClipContext(middle, new Vec3(behind.x, middle.y, behind.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
+                    .getType() != HitResult.Type.MISS;
+            if (!wall && player.serverLevel().noCollision(player, player.getBoundingBox().move(behind.subtract(from)))) {
                 float yaw = (float) Math.toDegrees(Math.atan2(away.x, -away.z));
                 player.teleportTo(player.serverLevel(), behind.x, behind.y, behind.z, yaw, player.getXRot());
                 Fx.thrust(player.serverLevel(), com.killclaude.combat.melee.kit.Palette.STEEL, from.add(0, 1, 0), behind.add(0, 1, 0), 6);

@@ -34,6 +34,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -270,14 +273,19 @@ public final class FiveNines extends MeleeWeapon {
 
         private static void bolster(ServerPlayer player, boolean on) {
             StatSheet sheet = Combat.api().stats(player);
+            AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
             if (on) {
                 sheet.setModifier(BOLSTER, Stat.ATTACK_SPEED, StatSheet.Op.MULTIPLY, 1 + FASTER);
                 sheet.setModifier(BOLSTER, Stat.DAMAGE_REDUCTION, StatSheet.Op.ADD, STOPPED);
-                Kit.walk(player, FASTER);
+                // Its own walk, not the kit's: ending the banner must not take away another weapon's slowing.
+                if (speed != null) {
+                    speed.removeModifier(BOLSTER);
+                    speed.addTransientModifier(new AttributeModifier(BOLSTER, FASTER, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                }
                 if (player.tickCount % 10 == 0) Fx.orbit(player, Palette.STORM, 0.8, 0.25, 4, 11);
             } else {
                 sheet.removeModifiers(BOLSTER);
-                Kit.walkAsUsual(player);
+                if (speed != null) speed.removeModifier(BOLSTER);
             }
         }
 

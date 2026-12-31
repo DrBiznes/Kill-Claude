@@ -200,7 +200,6 @@ public final class Observer extends MeleeWeapon {
             Vec3 middle = player.position();
             Vec3 eye = middle.add(ahead.scale(11)).add(0, 6.2, 0);
             List<LivingEntity> seen = new ArrayList<>();
-            watched.put(player.getUUID(), seen);
             KitFx.sound(player, SoundEvents.ENDER_EYE_DEATH, 1, 0.6f);
             KitFx.sound(player, SoundEvents.BEACON_ACTIVATE, 1, 0.5f);
             Lingering.start(player, KEY, OPEN, age -> {
@@ -225,6 +224,8 @@ public final class Observer extends MeleeWeapon {
                 }
                 return true;
             }, () -> watched.remove(player.getUUID()));
+            // After the start: it ends an eye that is still open, and that end forgets whom it watched.
+            watched.put(player.getUUID(), seen);
         }
 
         private static void look(ServerPlayer player, Vec3 middle, List<LivingEntity> seen) {

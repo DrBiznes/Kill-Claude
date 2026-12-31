@@ -38,7 +38,7 @@ public final class Tether extends MeleeWeapon {
     public static final int SWEEP_TICKS = 10, LAST_TICKS = 14, RECHARGE = 140, MISSED = 10;
     /** The rope flies, then the whirl; a zip takes no longer than {@link #ZIP_MOST}. */
     public static final int THROW = 3, WHIRL = 17, ZIP_MOST = 14;
-    private static final double ZIP = 1.15;
+    private static final double ZIP = 1.15, DRAG = 0.55, DRAG_UP = 0.2;
 
     @Override
     public String id() {
@@ -61,7 +61,7 @@ public final class Tether extends MeleeWeapon {
         return Chain.of(LooseHits.CUT, 1.55,
                 Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
                 Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
-                Hit.sweep(REACH + 0.5, ARC + 25, LAST, LAST_TICKS, Move.CUT_BOTH).way(Hit.Way.FROM_RIGHT).lands(3).push(-0.55, 0.2).hitStop(4));
+                Hit.sweep(REACH + 0.5, ARC + 25, LAST, LAST_TICKS, Move.CUT_BOTH).way(Hit.Way.FROM_RIGHT).lands(3).push(0, 0).hitStop(4));
     }
 
     @Override
@@ -208,7 +208,13 @@ public final class Tether extends MeleeWeapon {
 
         @Override
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
-            for (LivingEntity target : targets) Fx.burst(player.serverLevel(), Palette.TEAL, target.getBoundingBox().getCenter(), 5, 0.8, 8);
+            for (LivingEntity target : targets) {
+                Fx.burst(player.serverLevel(), Palette.TEAL, target.getBoundingBox().getCenter(), 5, 0.8, 8);
+                if (hit.damage != LAST || !Kit.isLight(target) || !target.isAlive()) continue;
+                Vec3 in = KitTargeting.away(player, target).scale(-DRAG);
+                target.setDeltaMovement(in.x, DRAG_UP, in.z);
+                target.hurtMarked = true;
+            }
         }
     }
 }

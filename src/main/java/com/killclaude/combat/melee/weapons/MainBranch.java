@@ -193,8 +193,9 @@ public final class MainBranch extends MeleeWeapon {
             for (int side = 1; side >= -1; side -= 2) {
                 Vec3 want = from.add(ahead.scale(AHEAD)).add(left.scale(ASIDE * side));
                 var hit = player.level().clip(new ClipContext(from, want, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-                Vec3 at = hit.getType() == HitResult.Type.MISS ? want : hit.getLocation().subtract(want.subtract(from).normalize().scale(2));
-                if (at.distanceTo(from) > room + 3) {
+                // Two blocks short of what is in the way, and never back past where one looks from.
+                Vec3 at = hit.getType() == HitResult.Type.MISS ? want : from.add(want.subtract(from).normalize().scale(Math.max(0, hit.getLocation().distanceTo(from) - 2)));
+                if (best == null || at.distanceTo(from) > room + 3) {
                     room = at.distanceTo(from);
                     best = at;
                 }

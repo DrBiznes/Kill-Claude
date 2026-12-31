@@ -46,6 +46,8 @@ public class MeleeItem extends ActionItem {
         @Nullable Hit coming;
         int landsAt;
         Special.@Nullable Use use;
+        /** The weapon the use is of. */
+        @Nullable MeleeItem used;
     }
 
     /** One for each player, whichever weapon it is: changing weapons must not skip a recovery. */
@@ -108,7 +110,9 @@ public class MeleeItem extends ActionItem {
     }
 
     static void forget(ServerPlayer player) {
-        STATES.remove(player.getUUID());
+        // Before the hands-off of the input path, which no longer finds the use after this: whatever it did to the player goes here.
+        State s = STATES.remove(player.getUUID());
+        if (s != null && s.use != null && s.used != null) s.used.special.end(player);
         for (var weapon : MeleeModule.ALL) weapon.get().special.forget(player);
     }
 
@@ -174,6 +178,7 @@ public class MeleeItem extends ActionItem {
         // A blow that has begun is finished first.
         if (s.use != null || s.coming != null || !ready(player)) return;
         s.use = new Special.Use();
+        s.used = this;
         s.use.way = KitTargeting.horizontalLook(player);
         s.step = 0;
         s.wantedUntil = -1;
