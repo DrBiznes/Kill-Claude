@@ -37,7 +37,7 @@ final class Springboard implements Idea {
     @Override
     public View view() {
         Vec3 edge = PlaySpots.of(Building.TRAMPOLINE, 3, PlaySpots.Place.EDGE).getLast().feet();
-        return new View(edge.add(4.2, -0.4, 3.6), edge.add(0.3, -0.9, 0));
+        return new View(edge.add(4.8, 1.2, 1.4), edge.add(-0.4, -0.2, 0));
     }
 
     @Override

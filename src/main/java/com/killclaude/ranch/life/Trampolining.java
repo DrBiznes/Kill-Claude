@@ -40,7 +40,7 @@ final class Trampolining implements Idea {
     @Override
     public View view() {
         Vec3 mat = PlaySpots.of(Building.TRAMPOLINE, 3, PlaySpots.Place.BOUNCE).getLast().feet();
-        return new View(mat.add(3, 1.8, 3.4), mat.add(-1.2, 1.5, -0.4));
+        return new View(mat.add(0.6, 2.6, 4.8), mat.add(-1.1, 1.4, -0.8));
     }
 
     @Override

@@ -33,7 +33,7 @@ final class Fling implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.SEESAW.add(-0.6, 2.2, 5.6), HubRanch.SEESAW.add(0, 1.7, 0));
+        return new View(HubRanch.SEESAW.add(0.6, 2.8, 3.8), HubRanch.SEESAW.add(0, 1.6, 0));
     }
 
     @Override

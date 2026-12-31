@@ -35,7 +35,7 @@ final class PoolSlide implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(-8.6, 3.2, 16), HubRanch.MIDDLE.add(-11.8, 1.9, 11.4));
+        return new View(HubRanch.MIDDLE.add(-7, 4.4, 4.4), HubRanch.MIDDLE.add(-11.2, 2.2, 9.6));
     }
 
     @Override

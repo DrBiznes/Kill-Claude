@@ -149,7 +149,7 @@ public final class Swing {
 
         @Override
         public View view() {
-            return new View(SPOT.add(-3.9, 2.3, 4.2), SPOT.add(0.3, 1.5, 0));
+            return new View(SPOT.add(-2.4, 2.6, 4.6), SPOT.add(0.2, 1.4, 0));
         }
 
         @Override

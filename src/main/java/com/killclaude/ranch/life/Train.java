@@ -55,7 +55,7 @@ final class Train implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(-0.6, 2.4, 15.2), HubRanch.MIDDLE.add(-2.2, 0.9, 20));
+        return new View(HubRanch.MIDDLE.add(-2.2, 2.6, 17.6), HubRanch.MIDDLE.add(-2.2, 0.8, 20.6));
     }
 
     @Override
