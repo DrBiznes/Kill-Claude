@@ -68,6 +68,11 @@ public abstract class MeleeWeapon {
         return null;
     }
 
+    /** A second one in the other hand while that is empty, its model {@code item/<id>_off}. */
+    public boolean twin() {
+        return false;
+    }
+
     /** False for a skill that hurts nobody by itself, such as one that only guards. Tests ask. */
     public boolean skillDealsDamage() {
         return true;

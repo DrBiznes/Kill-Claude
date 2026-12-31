@@ -196,4 +196,25 @@ public final class Fx {
     public static void gloom(ServerLevel level, Palette c, Vec3 middle, double radius, int ticks) {
         send(level, Shape.GLOOM, c, -1, middle, Vec3.ZERO, radius, ticks, 0, "");
     }
+
+    // --- turning drawings --------------------------------------------------------------------------
+
+    /**
+     * A drawing that tumbles round and round on its way from one point to another, leaning back towards where it came from so that
+     * the thrower sees its face: a thrown blade. {@code half} is from its middle to its end. It turns by the world's clock, so a flight
+     * sent in short pieces does not jerk. It arrives a tick
+     * before {@code ticks} are up and stays there: to take a tick on the way, give 2.
+     */
+    public static void spin(ServerLevel level, Palette c, String art, Vec3 from, Vec3 to, double half, int ticks) {
+        send(level, Shape.SPIN, c, -1, from, to, half, ticks, 0, art);
+    }
+
+    /**
+     * {@code count} upright drawings, {@code tall} blocks each, that circle somebody at {@code radius}, their middles {@code height} above
+     * the feet. Their places go by the world's clock: send it again every few ticks and it goes on, stop and it is gone.
+     */
+    public static void circle(Entity round, Palette c, String art, double radius, double height, double tall, int count, int ticks) {
+        send((ServerLevel) round.level(), Shape.CIRCLE, c, round.getId(), round.position(), new Vec3(0, height, 0), radius, ticks,
+                count | (int) Math.round(tall * 16) << 8, art);
+    }
 }

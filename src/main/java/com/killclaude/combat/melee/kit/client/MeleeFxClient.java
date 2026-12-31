@@ -114,6 +114,9 @@ public final class MeleeFxClient {
             case STORM -> storm(p, t, part);
             case GLOOM -> {}
             case HAND -> PhantomHand.draw(V, p, t);
+            // There one tick before its time is up, and stays: sent in pieces, the next one takes over without a gap.
+            case SPIN -> spin(p, Math.min(1, t / Math.max(1, p.ticks() - 1)), partial, 1);
+            case CIRCLE -> circle(p, owner == null ? p.a() : owner.getPosition(partial), partial, alpha);
         }
     }
 
@@ -497,6 +500,58 @@ public final class MeleeFxClient {
             if (y < 0) return;
             V.box(base.add(x.scale(left + (x0 + x1) * pixel / 2)).add(high.scale(y)), x.scale((x1 - x0) * pixel / 2), high.scale(pixel / 2), deep.scale(Math.min(0.14, pixel * 0.7)), rgb, alpha);
         });
+    }
+
+    // --- turning drawings --------------------------------------------------------------------------
+
+    /** A drawing about its own middle, {@code x} to its right and {@code up} to its top. */
+    private static void standing(PixelArt art, Palette c, Vec3 middle, Vec3 x, Vec3 up, double pixel, float alpha) {
+        Vec3 deep = x.cross(up).normalize().scale(Math.min(0.07, pixel * 0.6));
+        double left = -art.width() * pixel / 2, top = art.height() * pixel / 2;
+        runs(art, c, (x0, x1, row, rgb) -> V.box(middle.add(x.scale(left + (x0 + x1) * pixel / 2)).add(up.scale(top - (row + 0.5) * pixel)),
+                x.scale((x1 - x0) * pixel / 2), up.scale(pixel / 2), deep, rgb, alpha));
+    }
+
+    private static void spin(MeleeFxPayload p, float part, float partial, float alpha) {
+        PixelArt art = art(p.art());
+        Vec3 way = p.b().subtract(p.a());
+        if (art == null || way.lengthSqr() < 1e-6) return;
+        Vec3 flat = new Vec3(way.x, 0, way.z);
+        Vec3 ahead = flat.lengthSqr() < 1e-6 ? Z : flat.normalize();
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x), back = ahead.add(0, 0.8, 0).normalize();
+        float now = level.getGameTime() % 24000 + partial;
+        double pixel = p.size() * 2 / art.height();
+        // Itself, and two fainter ones behind it.
+        for (int i = 2; i >= 0; i--) {
+            double at = Math.max(0, part - i * 0.09);
+            double turn = Math.floor((now - i * 0.7) * 3) * Math.PI / 4;
+            Vec3 x = side.scale(Math.cos(turn)).add(back.scale(Math.sin(turn))), up = back.scale(Math.cos(turn)).subtract(side.scale(Math.sin(turn)));
+            standing(art, p.palette(), p.a().lerp(p.b(), at), x, up, pixel, i == 0 ? 1 : 0.5f - i * 0.15f);
+        }
+    }
+
+    private static void circle(MeleeFxPayload p, Vec3 foot, float partial, float alpha) {
+        PixelArt art = art(p.art());
+        if (art == null) return;
+        Palette c = p.palette();
+        int n = Math.max(1, p.variant() & 255);
+        double tall = (p.variant() >> 8) / 16.0, pixel = tall / art.height();
+        float now = level.getGameTime() % 24000 + partial;
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n + now * 0.2;
+            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a)), along = new Vec3(-out.z, 0, out.x);
+            Vec3 at = foot.add(p.b()).add(out.scale(p.size())).add(0, (i % 2 == 0 ? 0.14 : -0.14), 0);
+            // Point first, the way it goes: leaned well over, flat side to whoever stands in the middle.
+            Vec3 up = Y.scale(Math.cos(0.9)).add(along.scale(Math.sin(0.9)));
+            Vec3 x = along.scale(Math.cos(0.9)).subtract(Y.scale(Math.sin(0.9)));
+            standing(art, c, at, x, up, pixel, 1);
+            // Where it has been: a trail of square drops that fall.
+            for (int k = 1; k <= 4; k++) {
+                double b = a - k * 0.11;
+                double fall = ((now * 0.09 + k * 0.31 + i * 0.57) % 1) * 0.5;
+                V.cube(foot.add(p.b()).add(Math.cos(b) * p.size(), -0.15 - fall * k * 0.3, Math.sin(b) * p.size()), 0.075 - k * 0.012, k < 3 ? c.body : c.edge, 1);
+            }
+        }
     }
 
     // --- the whole arena ---------------------------------------------------------------------------

@@ -149,6 +149,11 @@ public final class MeleeHandClient {
 
     static final ModelResourceLocation SHIFT = ModelResourceLocation.standalone(KcIds.id("item/shift"));
 
+    /** The other hand's model of a twin weapon of the kit. */
+    static ModelResourceLocation off(String id) {
+        return ModelResourceLocation.standalone(KcIds.id("item/" + id + "_off"));
+    }
+
     private static final Hand MAIN = new Hand(), OTHER = new Hand();
     /** Where a weapon carries the player, and for how many ticks more. */
     private static Vec3 glide = Vec3.ZERO;
@@ -283,22 +288,32 @@ public final class MeleeHandClient {
         }, weapons.toArray(Item[]::new));
     }
 
-    /** Whether somebody holds the two swords with the other hand free. With something in it, the second sword isn't shown. */
+    /** Whether somebody holds a pair with the other hand free. With something in it, the second one isn't shown. */
     static boolean second(LivingEntity holder) {
-        return (holder.getMainHandItem().is(MeleeModule.TAB_AND_SHIFT.get()) || paired(holder.getMainHandItem())) && holder.getOffhandItem().isEmpty();
+        return holder.getOffhandItem().isEmpty() && hasOther(holder.getMainHandItem());
     }
 
-    /** A kit weapon worn on both fists ({@code MeleeWeapon.pair}): the second one is the same model. */
-    private static boolean paired(ItemStack stack) {
-        if (!(stack.getItem() instanceof MeleeItem weapon)) return false;
-        var spec = com.killclaude.combat.melee.kit.MeleeWeapons.get(weapon.id().getPath());
-        return spec != null && spec.pair();
+    /** A sword with another sword ({@link #other}), or a weapon worn on both fists ({@code MeleeWeapon.pair}). */
+    private static boolean hasOther(ItemStack stack) {
+        var weapon = kit(stack);
+        return other(stack) != null || weapon != null && weapon.pair();
+    }
+
+    private static @Nullable com.killclaude.combat.melee.kit.MeleeWeapon kit(ItemStack stack) {
+        return stack.getItem() instanceof MeleeItem item ? com.killclaude.combat.melee.kit.MeleeWeapons.get(item.id().getPath()) : null;
+    }
+
+    /** The other one of a pair where it has a model of its own, or null: alone, or both alike. */
+    private static @Nullable ModelResourceLocation other(ItemStack stack) {
+        if (stack.is(MeleeModule.TAB_AND_SHIFT.get())) return SHIFT;
+        var weapon = kit(stack);
+        return weapon != null && weapon.twin() ? off(weapon.id()) : null;
     }
 
     /** The second sword in your own hand. */
     static void onHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player)) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player) || !hasOther(event.getItemStack())) return;
         HumanoidArm arm = player.getMainArm().getOpposite();
         boolean left = arm == HumanoidArm.LEFT;
         PoseStack pose = event.getPoseStack();
@@ -313,10 +328,11 @@ public final class MeleeHandClient {
         transform(pose, player, player.getMainArm(), MAIN, stack, player.tickCount + partial, equip);
     }
 
-    /** Shift. The item's own model is Tab. */
+    /** The second of a pair. The item's own model is the first. */
     static void drawSecond(ItemStack stack, ItemDisplayContext where, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
-        var model = paired(stack) ? mc.getItemRenderer().getModel(stack, mc.level, null, 0) : mc.getModelManager().getModel(SHIFT);
+        ModelResourceLocation own = other(stack);
+        var model = own != null ? mc.getModelManager().getModel(own) : mc.getItemRenderer().getModel(stack, mc.level, null, 0);
         mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
     }
 
