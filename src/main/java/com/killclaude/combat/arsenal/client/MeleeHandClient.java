@@ -149,6 +149,11 @@ public final class MeleeHandClient {
 
     static final ModelResourceLocation SHIFT = ModelResourceLocation.standalone(KcIds.id("item/shift"));
 
+    /** The other hand's model of a twin weapon of the kit. */
+    static ModelResourceLocation off(String id) {
+        return ModelResourceLocation.standalone(KcIds.id("item/" + id + "_off"));
+    }
+
     private static final Hand MAIN = new Hand(), OTHER = new Hand();
     /** Where a weapon carries the player, and for how many ticks more. */
     private static Vec3 glide = Vec3.ZERO;
@@ -283,15 +288,23 @@ public final class MeleeHandClient {
         }, weapons.toArray(Item[]::new));
     }
 
-    /** Whether somebody holds the two swords with the other hand free. With something in it, the second sword isn't shown. */
+    /** Whether somebody holds a pair with the other hand free. With something in it, the second one isn't shown. */
     static boolean second(LivingEntity holder) {
-        return holder.getMainHandItem().is(MeleeModule.TAB_AND_SHIFT.get()) && holder.getOffhandItem().isEmpty();
+        return holder.getOffhandItem().isEmpty() && other(holder.getMainHandItem()) != null;
+    }
+
+    /** The model of the other one of a pair, or null for a weapon that is alone. */
+    private static @Nullable ModelResourceLocation other(ItemStack stack) {
+        if (stack.is(MeleeModule.TAB_AND_SHIFT.get())) return SHIFT;
+        if (!(stack.getItem() instanceof MeleeItem item)) return null;
+        var weapon = com.killclaude.combat.melee.kit.MeleeWeapons.get(item.id().getPath());
+        return weapon != null && weapon.twin() ? off(weapon.id()) : null;
     }
 
     /** The second sword in your own hand. */
     static void onHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player) || !event.getItemStack().is(MeleeModule.TAB_AND_SHIFT.get())) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player) || other(event.getItemStack()) == null) return;
         HumanoidArm arm = player.getMainArm().getOpposite();
         boolean left = arm == HumanoidArm.LEFT;
         PoseStack pose = event.getPoseStack();
@@ -306,10 +319,10 @@ public final class MeleeHandClient {
         transform(pose, player, player.getMainArm(), MAIN, stack, player.tickCount + partial, equip);
     }
 
-    /** Shift. The item's own model is Tab. */
+    /** The second of a pair. The item's own model is the first. */
     static void drawSecond(ItemStack stack, ItemDisplayContext where, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
-        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(SHIFT));
+        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(java.util.Objects.requireNonNull(other(stack))));
     }
 
     private static void transform(PoseStack pose, LocalPlayer player, HumanoidArm arm, @Nullable Hand hand, ItemStack stack, float now, float equip) {

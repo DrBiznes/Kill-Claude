@@ -29,6 +29,8 @@ public final class ArsenalClient {
         com.killclaude.combat.melee.kit.client.MeleeFxClient.init();
         modBus.addListener(MeleeHandClient::register);
         modBus.addListener((ModelEvent.RegisterAdditional event) -> event.register(MeleeHandClient.SHIFT));
+        modBus.addListener((ModelEvent.RegisterAdditional event) -> com.killclaude.combat.melee.kit.MeleeWeapons.all().stream()
+                .filter(com.killclaude.combat.melee.kit.MeleeWeapon::twin).forEach(w -> event.register(MeleeHandClient.off(w.id()))));
         modBus.addListener((EntityRenderersEvent.AddLayers event) -> {
             for (PlayerSkin.Model skin : event.getSkins()) {
                 if (event.getSkin(skin) instanceof PlayerRenderer renderer) {

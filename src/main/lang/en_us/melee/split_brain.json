@@ -1,0 +1,7 @@
+{
+  "item.killclaude.split_brain": "Split Brain",
+  "item.killclaude.split_brain.desc": "A forked blade. LMB: 3 cuts for 16, then one for 22 that your shadow repeats for 8.",
+  "item.killclaude.split_brain.more": "RMB splits you: shadows strike everyone within 22 blocks, 10 a blow, up to 5 blows each.",
+  "item.killclaude.split_brain.big": "Then both halves rise as giants and cross their blades: 70 to all within 22. Every 18 seconds.",
+  "killclaude.achievement.split_brain": "Of Two Minds"
+}
