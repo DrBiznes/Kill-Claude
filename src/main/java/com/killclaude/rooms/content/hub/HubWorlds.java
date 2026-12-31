@@ -43,7 +43,7 @@ public final class HubWorlds {
     /** How far out the room reaches, the wall, and the shaft. */
     private static final double ROOM = 10.5, WALL = 11.5, SHAFT = 4.5;
     /** The middle of the rings: on the line of the mail tube, which passes here ({@code Homestead.TUBES}). */
-    private static final double RING_X = CX + 0.5, RING_Y = 137.2, RING_Z = CZ + 0.5, RING = 8;
+    private static final double RING_X = CX + 0.5, RING_Y = 137.2, RING_Z = CZ + 0.5;
     /** The course of the deck at the dome's top, and how far out the skylight in it reaches. */
     private static final int DECK = EAVE + 4;
     private static final double SKYLIGHT = 3.5;
@@ -125,7 +125,7 @@ public final class HubWorlds {
                 .camera("shop_north", CX + 2, F + 2.4, CZ + 6.5, CX - 2, F + 1.5, CZ - 9).camera("shop_south", CX + 2, F + 2.4, CZ - 5.5, CX - 2, F + 1.5, CZ + 9)
                 .camera("shop_roof", CX - 24, F + 24, CZ + 24, CX, F + 9, CZ).camera("shop_rings", CX - 7, F + 13, CZ + 30, CX + 0.5, F + 13, CZ)
                 .camera("shop_square", CX + 27, F + 3, CZ + 6, CX, F + 9, CZ).camera("shop_down", CX - 6.5, F + 3.4, CZ - 2.5, CX + 5, LOW, CZ + 2)
-                .camera("shop_tube", RING_X, RING_Y, CZ + 19, RING_X, RING_Y - 0.6, CZ).camera("shop_light", CX + 24, F + 9, CZ + 27, CX, F + 9, CZ).camera("shop_far", CX - 40, F + 9, CZ + 10, CX, F + 10, CZ)
+                .camera("shop_tube", RING_X, RING_Y, CZ + 19, RING_X, RING_Y - 0.6, CZ).camera("shop_light", CX + 16, F + 13, CZ + 25, CX, F + 9, CZ).camera("shop_far", CX - 40, F + 9, CZ + 10, CX, F + 10, CZ)
                 .camera("shop_door", CX - 20, F + 1.7, CZ + 4, CX - 10, F + 4, CZ).camera("shop_dig", CX - 4.5, LOW + 3.4, CZ + 5, CX - 7.5, LOW + 1.6, CZ - 0.5).camera("shop_below", CX + 2.5, LOW + 3.6, CZ + 6, CX - 5, LOW + 1.5, CZ - 3);
     }
 
@@ -202,8 +202,7 @@ public final class HubWorlds {
     }
 
     /**
-     * West and east: a porch of two arches, the outer one wider than the door behind it, a lantern in each of its corners, and
-     * on top the sign of the trade, a small gold ring.
+     * West and east: a porch of two arches, the outer one wider than the door behind it, and a lantern in each of its corners.
      */
     private static void door(Sculpt s, int side) {
         int x = CX + side * 11, out = x + side;
@@ -229,7 +228,6 @@ public final class HubWorlds {
             s.set(out, G, CZ + dz, Town.PAVING);
             s.set(out + side, G, CZ + dz, Town.PAVING);
         }
-        for (int[] p : new int[][] {{5, 0}, {6, -1}, {6, 1}, {7, 0}}) s.set(out, F + p[0], CZ + p[1], Blocks.GOLD_BLOCK);
     }
 
     // ---- Floors and the shaft ------------------------------------------------------------------
@@ -388,64 +386,47 @@ public final class HubWorlds {
     // ---- The rings -----------------------------------------------------------------------------
 
     /**
-     * One armillary sphere round the tube: three great rings about one middle, each in a plane of its own, and four arms that
-     * rise from the deck to cradle them.
+     * Three rings on pivots, one in the other, round the tube. Seen along the tube each is a plain circle; the middle one leans
+     * back and the inner one is turned, by moving each course or column a little further along the tube, so that they stay round.
+     * The middle one is dark: three of gold are one heap from the road.
      */
     private static void rings(Sculpt s, boolean before) {
-        // Each is told by the way it faces: across the tube, turned from it, and tipped as well. None leans further from the tube.
-        ring(s, new Vec3(0, 0, 1), 0, 0);
-        ring(s, new Vec3(1, 0, 1), before ? 62 : 0, before ? 86 : 0);
-        ring(s, new Vec3(-0.45, 0.52, 0.72), 0, 0);
-        int top = (int) Math.floor(RING_Y + RING);
-        clear(s, new BlockPos(CX, top + 1, CZ), Blocks.GOLD_BLOCK.defaultBlockState());
-        clear(s, new BlockPos(CX, top + 2, CZ), Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
-        for (int turn : new int[] {45, 135, 225, 315}) {
-            double x = Math.cos(Math.toRadians(turn)), z = Math.sin(Math.toRadians(turn));
-            List<Vec3> arm = new ArrayList<>();
-            // A quarter round, a block outside the rings.
-            for (double y = DECK + 1.5; y <= 134.6; y += 0.1) {
-                double r = Math.sqrt(81 - (RING_Y - y) * (RING_Y - y));
-                arm.add(new Vec3(RING_X + x * r, y, RING_Z + z * r));
+        ring(s, 9, 0, 0, Blocks.GOLD_BLOCK, false);
+        ring(s, 7, 0, LEAN, Blocks.POLISHED_BLACKSTONE, before);
+        ring(s, 5.6, LEAN, 0, Blocks.GOLD_BLOCK, false);
+        int y = (int) RING_Y;
+        for (int side : new int[] {-1, 1}) {
+            // What they turn on: the middle one at its sides, the inner one above and below.
+            for (int d = 7; d <= 9; d++) clear(s, new BlockPos(CX + side * d, y, CZ), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+            for (int d = 6; d <= 9; d++) if (y + side * d > DECK) clear(s, new BlockPos(CX, y + side * d, CZ), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+            // The feet of the outer one, on the deck.
+            for (int dx = 5; dx <= 7; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    int x = CX + side * dx;
+                    if (!s.v.isAir(x, DECK + 1, CZ + dz)) continue;
+                    s.set(x, DECK + 1, CZ + dz, dz == 0 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : stairs(Blocks.POLISHED_BLACKSTONE_STAIRS, dz < 0 ? Direction.SOUTH : Direction.NORTH, false));
+                    if (s.v.isAir(x, DECK, CZ + dz)) s.set(x, DECK, CZ + dz, Blocks.POLISHED_BLACKSTONE);
+                }
             }
-            List<BlockPos> run = curve(arm);
-            for (int i = 0; i < run.size(); i++) clear(s, run.get(i), (i == run.size() - 1 ? Blocks.GOLD_BLOCK : Blocks.POLISHED_BLACKSTONE).defaultBlockState());
-            // Its foot on the deck.
-            BlockPos foot = run.getFirst();
-            s.set(foot.getX(), DECK + 1, foot.getZ(), Blocks.CHISELED_POLISHED_BLACKSTONE);
         }
+        clear(s, new BlockPos(CX, y + 10, CZ), Blocks.GOLD_BLOCK.defaultBlockState());
+        clear(s, new BlockPos(CX, y + 11, CZ), Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
     }
 
-    /**
-     * A ring about the middle of the sphere, seen face on from {@code facing}. From {@code from} to {@code to} degrees of the
-     * way round it, counted from level over the top, it is missing. What would be under the deck is not there.
-     */
-    private static void ring(Sculpt s, Vec3 facing, int from, int to) {
-        Vec3 n = facing.normalize(), u = new Vec3(0, 1, 0).cross(n).normalize(), v = n.cross(u);
-        List<Vec3> way = new ArrayList<>();
-        for (int i = 0; i <= 2880; i++) {
-            double t = Math.toRadians(i / 8.0);
-            way.add(new Vec3(RING_X, RING_Y, RING_Z).add(u.scale(RING * Math.cos(t))).add(v.scale(RING * Math.sin(t))));
-        }
-        for (BlockPos p : curve(way)) {
-            Vec3 out = Vec3.atCenterOf(p).subtract(RING_X, RING_Y, RING_Z);
-            double round = (Math.toDegrees(Math.atan2(out.dot(v), out.dot(u))) + 360) % 360;
-            if (p.getY() <= DECK || round >= from && round < to) continue;
-            // A dark joint every eighth of the way.
-            boolean joint = Math.abs((round + 22.5) % 45 - 22.5) < 2.5;
-            clear(s, p, (joint ? Blocks.POLISHED_BLACKSTONE : Blocks.GOLD_BLOCK).defaultBlockState());
-        }
-    }
+    /** How far a slanted ring goes along the tube with each block. */
+    private static final double LEAN = 0.7;
 
-    /** The blocks along a way, one thick: where two touch by an edge anyway, the corner between them is left out. */
-    private static List<BlockPos> curve(List<Vec3> way) {
-        List<BlockPos> run = new ArrayList<>();
-        for (Vec3 at : way) {
-            BlockPos p = BlockPos.containing(at);
-            if (!run.isEmpty() && run.getLast().equals(p)) continue;
-            if (run.size() > 1 && run.get(run.size() - 2).distSqr(p) <= 2) run.removeLast();
-            run.add(p);
+    /** @param turned along the tube for each block sideways, {@code leant} for each block up, {@code gap} a piece is missing */
+    private static void ring(Sculpt s, double r, double turned, double leant, Block of, boolean gap) {
+        int far = (int) Math.ceil(r);
+        for (int dx = -far; dx <= far; dx++) {
+            for (int dy = -far; dy <= far; dy++) {
+                int y = (int) RING_Y + dy;
+                if (Math.abs(Math.hypot(dx, dy) - r) > 0.55 || y <= DECK || gap && dx > 1 && dx < 5 && dy > 0) continue;
+                double mid = dx * turned + dy * leant, wide = turned + leant > 0 ? 0.85 : 0.5;
+                for (int dz = -far; dz <= far; dz++) if (Math.abs(dz - mid) <= wide) clear(s, new BlockPos(CX + dx, y, CZ + dz), of.defaultBlockState());
+            }
         }
-        return run;
     }
 
     /** A block of the sphere, which has to leave the mail tube four blocks round its line. */
