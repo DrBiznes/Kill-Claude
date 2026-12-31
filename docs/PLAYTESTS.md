@@ -14,6 +14,14 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-31, on the sleds
+
+| james | What was done | State |
+|---|---|---|
+| "you are invulnerable when on a sled [...] the challenge is then just staying on the track" | A rider takes no damage, on every ride. Snowballs still knock the sled back | **Waiting** |
+| "improve the you get reset back to the start if you fail and fall off the track for The LIghthouse"; the floating courses are fine | A Lighthouse sled that stands on anything but ice, or is beside or under the track, is put back after 0.6 s, a little before where it left, as on the floating courses. Not to the very top | **Waiting** |
+| "a few more barrels to unlock the lift and the trapdoor [...] open for shorter amount of time" | Five barrels, was three. The hatch stays open 2 s, was 3 | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

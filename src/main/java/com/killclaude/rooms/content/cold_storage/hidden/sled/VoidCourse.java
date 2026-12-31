@@ -1,8 +1,5 @@
 package com.killclaude.rooms.content.cold_storage.hidden.sled;
 
-import com.killclaude.KcIds;
-import com.killclaude.combat.Combat;
-import com.killclaude.combat.DamageEvent;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Tokens;
 import com.killclaude.physics.PhysicsRegistry;
@@ -212,8 +209,7 @@ public final class VoidCourse {
             });
             open.put(leg, run);
             if (!leg.balls.isEmpty()) {
-                balls.put(leg, new Snowballs(site.level, run, owner(leg), leg.balls,
-                        player -> Combat.api().damage(DamageEvent.of(null, player, KcIds.id("snowball"), DamageEvent.Kind.STATUS, 2).noCrit().hitStop(0))));
+                balls.put(leg, new Snowballs(site.level, run, owner(leg), leg.balls));
             }
             for (int i = 0; i < leg.coins.size(); i++) {
                 String id = leg.id + "_" + i;

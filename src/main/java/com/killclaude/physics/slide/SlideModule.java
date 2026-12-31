@@ -3,14 +3,17 @@ package com.killclaude.physics.slide;
 import com.killclaude.KillClaude;
 import com.killclaude.physics.SableBridge;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -51,6 +54,10 @@ public final class SlideModule {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         SableBridge.onPrePhysicsTick(FreeSled::physics);
+        // Nothing hurts whoever sits on a sled: a ride's only danger is leaving the ice (james, 2026-12-31).
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (LivingIncomingDamageEvent event) -> {
+            if (event.getEntity().getVehicle() instanceof SledSeatEntity && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
                 FreeSled.tick(level);

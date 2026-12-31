@@ -53,7 +53,7 @@ final class LighthouseRobot {
         look(live, new Vec3(92, 65, -22), pictures, "2_lever");
         long began = on(() -> live.level.getGameTime());
         int seen = 0, pulls = 0;
-        for (int i = 0; i < 1200 && on(works::caught) < 3; i++) {
+        for (int i = 0; i < 2400 && on(works::caught) < Lighthouse.Works.NEEDED; i++) {
             waitTicks(2);
             List<Vec3> kegs = on(works::kegs);
             int caught = on(works::caught);
@@ -63,13 +63,13 @@ final class LighthouseRobot {
                 log("  barrel {} caught after {} ticks", caught, on(() -> live.level.getGameTime()) - began);
                 if (pictures) quick("lighthouse_3_caught_" + caught);
             }
-            if (kegs.stream().anyMatch(at -> at.y < 69 && at.z > -26 && at.z < -20)) {
+            if (kegs.stream().anyMatch(at -> at.y < 69 && at.z > -22 && at.z < -17)) {
                 pulls++;
                 act(() -> RunSelfTest.click(live, Lighthouse.LEVER));
                 waitTicks(30);
             }
         }
-        check(on(works::caught) == 3, "the counterweight has " + on(works::caught) + " barrels after " + pulls + " pulls");
+        check(on(works::caught) == Lighthouse.Works.NEEDED, "the counterweight has " + on(works::caught) + " barrels after " + pulls + " pulls");
         log("  the hoist is free after {} ticks", on(() -> live.level.getGameTime()) - began);
 
         until("the hoist at the bottom", 1200, () -> {
@@ -105,6 +105,10 @@ final class LighthouseRobot {
         FreeSled sled = on(() -> run.sleds().getFirst());
         act(() -> live.run.teleport(me(), sled.position(live.level).add(0, 1.1, 0), 90));
         until("a seat on the sled", 60, () -> sled.riders().contains(me()));
+        // Nothing hurts a rider.
+        float health = on(() -> me().getHealth());
+        act(() -> me().hurt(me().damageSources().magic(), 4));
+        check(on(() -> me().getHealth()) == health, "a rider was hurt");
         PlaygroundSelfTest.aimAt = () -> run.chute.at(Math.min(run.chute.length(), run.along(sled) + 16));
         long began = on(() -> live.level.getGameTime());
         double fastest = 0;

@@ -7,12 +7,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
@@ -34,7 +32,6 @@ public final class Snowballs {
     private final SledRun run;
     private final String owner;
     private final List<Double> places;
-    private final Consumer<ServerPlayer> hurts;
     private final Map<Integer, Integer> ready = new HashMap<>();
     private final List<Ball> balls = new ArrayList<>();
     private int t;
@@ -53,16 +50,12 @@ public final class Snowballs {
         }
     }
 
-    /**
-     * @param places how far along a sled is when the next one drops
-     * @param hurts  told who sat on a sled that hit one
-     */
-    public Snowballs(ServerLevel level, SledRun run, String owner, List<Double> places, Consumer<ServerPlayer> hurts) {
+    /** @param places how far along a sled is when the next one drops */
+    public Snowballs(ServerLevel level, SledRun run, String owner, List<Double> places) {
         this.level = level;
         this.run = run;
         this.owner = owner + "/balls";
         this.places = List.copyOf(places);
-        this.hurts = hurts;
     }
 
     public int count() {
@@ -106,7 +99,6 @@ public final class Snowballs {
         for (FreeSled sled : run.sleds()) {
             if (sled.position(level).add(0, 1, 0).distanceTo(at) > REACH + 2) continue;
             SableBridge.addVelocity(level, sled.id, SableBridge.velocity(level, sled.id).scale(-BRAKES).add(0, 2, 0));
-            sled.riders().forEach(hurts);
             return burst(ball, at);
         }
         if (t - ball.born > LIVES || at.y < chute.at(ball.along).y - 8 || ball.along > chute.length() - 30 || chute.kind(ball.along + 6) == Chute.Kind.GAP) return burst(ball, at);
@@ -118,7 +110,7 @@ public final class Snowballs {
         SableBridge.roll(level, ball.id, more, new Vec3(0, 1, 0).cross(wanted).scale(1 / REACH));
         if (t % 4 == 0) {
             level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y - 1.5, at.z, 6, 1, 0.3, 1, 0.05);
-            // Red is for what hurts on a ride: a ring of it goes along under the ball, on the ice where it will be.
+            // Red is for trouble on a ride: a ring of it goes along under the ball, on the ice where it will be.
             for (int i = 0; i < 12; i++) {
                 double a = i * Math.PI / 6 + t * 0.2;
                 level.sendParticles(DANGER, at.x + Math.cos(a) * 2.4, at.y - 2.1, at.z + Math.sin(a) * 2.4, 1, 0, 0, 0, 0);

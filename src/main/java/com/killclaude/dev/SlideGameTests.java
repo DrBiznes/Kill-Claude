@@ -38,6 +38,7 @@ public final class SlideGameTests {
         chute.build(1, 8, (pos, state) -> level.setBlock(pos, state, 2));
         FreeSled sled = FreeSled.launch(level, BlockPos.containing(chute.at(6).add(0, 6, 0)), chute.at(6), chute.yaw(6), owner);
         double[] along = {6}, fastest = {0}, worst = {0}, air = {0};
+        int[] strayed = {0, 0};
         int[] done = {0};
         for (int t = 20; t < ticks; t++) {
             int now = t;
@@ -51,6 +52,9 @@ public final class SlideGameTests {
                 worst[0] = Math.max(worst[0], Math.abs(off));
                 if (sled.runnersDown() == 0) air[0]++;
                 sled.robot(SlideRobot.hands(chute, along[0], at, sled.nose(level), v));
+                // A sled that rides it properly must never be taken for one that has come off (SledRun.strict).
+                strayed[0] = com.killclaude.physics.slide.SledRun.offTheIce(level, chute, at, along[0], sled.runnersDown()) ? strayed[0] + 1 : 0;
+                strayed[1] = Math.max(strayed[1], strayed[0]);
                 if (now % 20 == 0) KillClaude.LOGGER.info("[slide] {}: along {} off {} over {} speed {} runners {} tilt {}", now, r(along[0]), r(off), r(at.y - chute.height(along[0], off)), r(speed), sled.runnersDown(), r(SableBridge.tilt(level, sled.id)));
                 if (along[0] > chute.length() - 12) {
                     done[0] = now;
@@ -63,6 +67,7 @@ public final class SlideGameTests {
             load(level, room, false);
             helper.assertTrue(done[0] > 0, "it is stuck at " + along[0] + " of " + chute.length());
             helper.assertTrue(fastest[0] > 10, "it is slow: " + fastest[0]);
+            helper.assertTrue(strayed[1] <= 6, "it counted as off the ice for " + strayed[1] + " ticks");
             helper.succeed();
         });
     }

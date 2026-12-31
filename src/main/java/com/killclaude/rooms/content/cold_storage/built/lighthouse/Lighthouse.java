@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Lighthouse, the branch in and on the mountain (docs/layers/cold_storage/README.md §4a). In at the boathouse, up through the
- * cooperage while barrels come down its ramps, and three of those barrels in the counterweight bring the hoist to the top. After a
+ * cooperage while barrels come down its ramps, and five of those barrels in the counterweight bring the hoist to the top. After a
  * fight under the lamp there is one way down, {@link Slide}, and it ends beside the boathouse, where the wool's cage opens.
  */
 public final class Lighthouse {
@@ -74,7 +74,8 @@ public final class Lighthouse {
     /** How fast the hoist goes, blocks a second, and how long it stands empty at the top before it comes back. */
     private static final double HOIST_SPEED = 7;
     private static final int HOIST_WAITS = 60;
-    private static final List<BlockPos> TILES = List.of(new BlockPos(90, 69, Z1 + 1), new BlockPos(92, 69, Z1 + 1), new BlockPos(94, 69, Z1 + 1));
+    private static final List<BlockPos> TILES = List.of(new BlockPos(90, 69, Z1 + 1), new BlockPos(91, 69, Z1 + 1), new BlockPos(92, 69, Z1 + 1),
+            new BlockPos(93, 69, Z1 + 1), new BlockPos(94, 69, Z1 + 1));
     /** Where a ride is over: the end of the ice, on the shore. */
     private static final AABB LANDED = box(58, 60, -36, 70, 66, -23);
 
@@ -310,7 +311,9 @@ public final class Lighthouse {
 
     /** The barrels, the counterweight, the sleds, and whether anyone has come down. */
     public static final class Works extends Show {
-        private static final int EVERY = 70, OPEN = 60, MOST = 6, LIES = 50;
+        /** How many barrels the hoist takes: a lamp for each. */
+        public static final int NEEDED = TILES.size();
+        private static final int EVERY = 70, OPEN = 40, MOST = 6, LIES = 50;
         private static final Map<LiveSite, Works> ALL = new java.util.WeakHashMap<>();
 
         /** To the tick each last moved in. */
@@ -433,7 +436,7 @@ public final class Lighthouse {
 
         private void another() {
             caught++;
-            BlockPos lies = new BlockPos(LANE0 + 1 + caught, LOW - 3, -11);
+            BlockPos lies = new BlockPos(LANE0 - 1 + caught, LOW - 3, -11);
             site.set(lies, Blocks.BARREL.defaultBlockState());
             site.set(TILES.get(caught - 1), BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.ON));
             site.sound(TILES.get(1), SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 2, 0.7f + 0.25f * caught);
@@ -513,7 +516,7 @@ public final class Lighthouse {
             Vec3 top = site.site.world(Slide.CHUTE.at(6));
             if (site.playersHere().stream().noneMatch(p -> p.position().distanceTo(top) < 80)) return;
             sleds = true;
-            SledRun.open(site.level, Slide.CHUTE.moved(Vec3.atLowerCornerOf(site.site.origin)), 4, SLEDS, List.of());
+            SledRun.open(site.level, Slide.CHUTE.moved(Vec3.atLowerCornerOf(site.site.origin)), 4, SLEDS, List.of()).strict();
         }
 
         private void landed() {
