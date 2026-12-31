@@ -330,6 +330,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `ranch_kitchen.py` | The ranch's kitchen and garden (batch R3): `ranch_stove`, `ranch_pot`, `ranch_dishes`, `dock_rod`, `ranch_fish`, `harvest_basket` |
 | `ranch_sewing.py` | The ranch's sewing room (batch R4): `ranch_sewing_machine`, `ranch_loom`, `ranch_dye_pot`, `ranch_mirror` |
 | `ranch_clothes.py` | Pets' clothes (batch R4): `clothes_ice_wings`, `clothes_leaf_cape`, `clothes_quill_cap` |
+| `ranch_life.py` | What the pets play and work with (batch L): `ranch_ball`, `ranch_drum`, `ranch_banner`, `ranch_cup`, `ranch_referee`, `ranch_guitar`, `ranch_crate`, `ranch_roof_patch`, `ranch_rod`. `--pet` draws each on a pet |
 | `ranch_blockbench.py` | Nothing by itself: takes the ranch's models through Blockbench, one after the other. Validates, draws and exports them, and touches no other tab |
 
 **What code has to know**
@@ -376,6 +377,13 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The mirror** (`ranch_mirror`): 1.38 wide, 1.62 with the hat, 0.56 deep. The hat hangs on the post at the right hand of whoever looks in, so it stays while the glass tilts, and wobbles after it. `glint` is a bone under `glass`, seen from 3.4 to 4.3 s of `idle`.
 - **The clothes** (`clothes_ice_wings`, `clothes_leaf_cape`, `clothes_quill_cap`): show one of `plain`, `fine`, `grand`. A bone's name can stand in a model only once, so everything under them ends in the look: `wing_left_fine`, `tip_left_fine`, `row_1_grand`, `quill_plain`. The animations move all three looks alike. What takes the dye hangs on bones whose names start with `dye_`, pale gray, so an undyed piece needs a colour too: ice `A6D6EA`, leaves `7AA84A`, felt `465894`. Each has one glow mask, and only `grand` has anything in it; on `dye_` bones it is white and wants the same tint. Left is the pet's own left (−X in Blockbench).
   - Wings: 23 × 14.5 × 2.7 px. Cape: the rows hang on each other, `row_3` under `row_2` under `row_1`; the collar of petals stands 2.5 px over the body. Cap: 11 × 11 × 10 px, quill at the right, tassel at the left.
+- **Ranch life's props** (batch L): a pet that holds one stands behind it, at +Z, and looks the same way. All stand with y 0 at their foot, the tie excepted, so a `Prop`, which is placed by its middle, has to be let down by half the height.
+  - `ranch_ball`: 11.5 px round, the bone `ball` turns about 5.75 up. `ranch_cup`: 0.5 wide with its ears. `ranch_crate`: 0.55 high when heaped, `load_1` apples, `load_2` carrots, `load_3` empty but for straw and a core.
+  - `ranch_drum`: 0.7 wide and deep with the sticks and the strap (`strap`), which reach back to the pet. `beat`: left at 0.1 and 0.5 s, right at 0.3 and 0.7.
+  - `ranch_banner`: the poles stand 12.1 px to each side, their red grips 3 to 6 px up, and no animation moves them. The cloth is not tied to them: if code tilts a pole, tilt the cloth too, or turn the whole model.
+  - `ranch_referee`: the origin goes on the pet's front, 3 px up (0, 3, −3 on the body). The tie is 0.4 × 0.2, the whistle hangs 5 px below. `blow`: at the mouth from 0.2 to 0.6 s.
+  - `ranch_guitar`: lies on its back, strings up, neck to the front. Turned by yaw −76 and roll 38 it sits across a pet. `ranch_roof_patch`: lies flat, outside up; `nailed` lands at 0.1, 0.3 and 0.5 s.
+  - `ranch_rod`: upright. `rod` turns about the grip, 4 px up. It bends at `bend` and `bend_2`, and `tip`, 22.2 px up, hangs on those: take the line's start from the bone, not from a number. The jerks of `bite` are at 0.1, 0.3 and 0.5 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
