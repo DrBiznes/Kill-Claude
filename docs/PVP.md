@@ -153,7 +153,7 @@ won or lost, so friends don't have to trade wins. The trophy board counts wins. 
 
 ## 8. When, and in what order
 
-james's order of 2026-12-29 puts the main game first. **Open:** whether PvP waits for it. Until james says, nothing here is built.
+**Decided** (james, 2026-12-31): PvP waits until much later. Nothing here is built, and nobody starts on it until james says. The slices below are the order when it starts.
 
 | Slice | What | Done when |
 |---|---|---|
@@ -171,5 +171,4 @@ Each slice gets a playground button. A robot can check rounds and rules; only pe
 |---|---|
 | Is **Red Team** the name, and a boat the way there? | Yes |
 | Are **Duel and Crate Fight** the right two to open with? | Yes |
-| Does PvP wait for the main game? | Yes |
 | Does a lost connection pause a match instead of ending it? | It ends |

@@ -74,7 +74,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **Layer 1 revisions:** tools stay in their branch, secrets reached with movement items. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c) | COMBAT §2.7, ROOMS §2d |
 | **Sound:** old direct sound calls moved to names of ours (S4), then the director's moments (S5) | [SOUND.md](SOUND.md) |
 | **Unlocks:** the memorial wall | [UNLOCKS.md](UNLOCKS.md), [HUB.md](HUB.md) §4c |
-| **PvP, "Red Team":** designed, nothing built, not started until james says when | [PVP.md](PVP.md) |
+| **PvP, "Red Team":** designed, nothing built. **Much later** (**Decided**, james, 2026-12-31) | [PVP.md](PVP.md) |
 | **The hub:** its remaining people, errands and clothes for the pets (paused by james, 2026-12-27, until they say so) | [HUB_PEOPLE.md](HUB_PEOPLE.md) |
 | **A first-time setup beyond 0.2.3's:** brightness, the view, language once we have a second | [HUD_AND_UI.md](HUD_AND_UI.md) §6e |
 
@@ -223,7 +223,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 | **The next two sets:** The Stockyard, The Cannery? (**Proposed**, §3b) | Yes |
-| **PvP:** its name, the two opening modes, and whether it waits for the main game ([PVP.md](PVP.md) §9) | Red Team; Duel and Crate Fight; it waits |
+| **PvP,** when it is taken up: its name and the two opening modes ([PVP.md](PVP.md) §9) | Red Team; Duel and Crate Fight |
 
 ## 6. Open, for a playtest to answer
 
