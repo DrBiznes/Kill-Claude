@@ -128,7 +128,7 @@
       }
     },
     "fire": {
-      "animation_length": 0.18,
+      "animation_length": 0.2,
       "bones": {
         "right_arm": {
           "rotation": {
@@ -171,15 +171,15 @@
                 0
               ]
             },
-            "0.036": {
+            "0.04": {
               "vector": [
-                1.5,
+                2,
                 0,
                 0
               ],
               "easing": "easeInOutSine"
             },
-            "0.18": {
+            "0.2": {
               "vector": [
                 0,
                 0,
@@ -196,7 +196,7 @@
                 0
               ]
             },
-            "0.036": {
+            "0.04": {
               "vector": [
                 0,
                 0,
@@ -204,7 +204,61 @@
               ],
               "easing": "easeInOutSine"
             },
-            "0.18": {
+            "0.2": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "horn_top": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.04": {
+              "vector": [
+                0,
+                0.3,
+                1.4
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "horn_low": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.09": {
+              "vector": [
+                0,
+                -0.3,
+                1.4
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.2": {
               "vector": [
                 0,
                 0,
@@ -346,16 +400,16 @@
             },
             "0.495": {
               "vector": [
-                0,
-                -12,
+                -4,
+                -10,
                 3
               ],
               "easing": "easeInOutSine"
             },
             "0.75": {
               "vector": [
-                0,
-                -12,
+                -4,
+                -10,
                 3
               ],
               "easing": "easeInOutSine"

@@ -128,7 +128,7 @@
       }
     },
     "fire": {
-      "animation_length": 0.45,
+      "animation_length": 0.5,
       "bones": {
         "right_arm": {
           "rotation": {
@@ -171,15 +171,15 @@
                 0
               ]
             },
-            "0.09": {
+            "0.1": {
               "vector": [
-                16,
+                14,
                 0,
                 0
               ],
               "easing": "easeInOutSine"
             },
-            "0.45": {
+            "0.5": {
               "vector": [
                 0,
                 0,
@@ -196,15 +196,58 @@
                 0
               ]
             },
-            "0.09": {
+            "0.1": {
               "vector": [
                 0,
                 0,
-                3
+                2.6
               ],
               "easing": "easeInOutSine"
             },
-            "0.45": {
+            "0.5": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "door": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.06": {
+              "vector": [
+                0,
+                105,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.22": {
+              "vector": [
+                0,
+                92,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.4": {
+              "vector": [
+                0,
+                -6,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.5": {
               "vector": [
                 0,
                 0,
@@ -347,16 +390,16 @@
             "0.66": {
               "vector": [
                 0,
-                -12,
-                3
+                -7,
+                -2
               ],
               "easing": "easeInOutSine"
             },
             "1": {
               "vector": [
                 0,
-                -12,
-                3
+                -7,
+                -2
               ],
               "easing": "easeInOutSine"
             },
@@ -445,6 +488,49 @@
               "easing": "easeInOutSine"
             },
             "1.86": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        },
+        "door": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.3": {
+              "vector": [
+                0,
+                100,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "1.4": {
+              "vector": [
+                0,
+                100,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "1.7": {
+              "vector": [
+                0,
+                -8,
+                0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "2": {
               "vector": [
                 0,
                 0,

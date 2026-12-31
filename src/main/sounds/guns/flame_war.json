@@ -3,10 +3,44 @@
     "subtitle": "killclaude.subtitle.gun.flame_war.shoot",
     "sounds": [
       {
-        "name": "irons_artifice:item.clockwork_rifle.shoot",
+        "name": "minecraft:entity.blaze.shoot",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:entity.blaze.shoot",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:entity.blaze.shoot",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.85
+      }
+    ]
+  },
+  "gun.flame_war.capitals": {
+    "subtitle": "killclaude.subtitle.gun.flame_war.capitals",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.shoot",
         "type": "event",
         "volume": 1,
-        "pitch": 1
+        "pitch": 0.7
+      }
+    ]
+  },
+  "gun.flame_war.impact": {
+    "subtitle": "killclaude.subtitle.gun.flame_war.impact",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.2
       }
     ]
   }

@@ -6,7 +6,7 @@
         "name": "irons_artifice:item.flintlock.shoot",
         "type": "event",
         "volume": 1,
-        "pitch": 1
+        "pitch": 1.25
       }
     ]
   }

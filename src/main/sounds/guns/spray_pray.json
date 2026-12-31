@@ -3,10 +3,16 @@
     "subtitle": "killclaude.subtitle.gun.spray_pray.shoot",
     "sounds": [
       {
-        "name": "irons_artifice:item.clockwork_rifle.shoot",
+        "name": "minecraft:entity.player.splash.high_speed",
         "type": "event",
-        "volume": 1,
-        "pitch": 1
+        "volume": 0.5,
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:entity.player.splash.high_speed",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.9
       }
     ]
   }

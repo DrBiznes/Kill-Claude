@@ -15,4 +15,7 @@ public final class FlameWarTuning {
     public static final double BLOWBACK = 0.05;
     /** Ticks between two shots. */
     public static final int FIRE_DELAY = 4;
+    /** Every so many shots one is in capitals and does so many times the damage. The rest pays for it ({@code power()}). */
+    public static final int CAPITALS_EVERY = 10;
+    public static final double CAPITALS_DAMAGE = 2.0;
 }

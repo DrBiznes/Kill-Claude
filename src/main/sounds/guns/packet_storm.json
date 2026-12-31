@@ -6,7 +6,29 @@
         "name": "irons_artifice:item.blunderbuss.shoot",
         "type": "event",
         "volume": 1,
-        "pitch": 1
+        "pitch": 1.15
+      }
+    ]
+  },
+  "gun.packet_storm.express": {
+    "subtitle": "killclaude.subtitle.gun.packet_storm.express",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.thunder",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.packet_storm.impact": {
+    "subtitle": "killclaude.subtitle.gun.packet_storm.impact",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
       }
     ]
   }
