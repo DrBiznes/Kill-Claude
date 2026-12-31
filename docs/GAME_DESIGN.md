@@ -272,7 +272,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).
 - **Co-op:** enemy health and numbers scale with the party. Puzzles work alone.
-- **Between runs:** challenges unlock items, weapons, classes, branches and worlds into the pool. Never raw stats. Claude remembers you.
+- **Between runs:** challenges unlock items, weapons, classes, branches and worlds into the pool. Never raw stats, with one exception (**Decided**, james, 2026-12-31): the ranch's small boosts from food and play things ([RANCH.md](RANCH.md) §6). Claude remembers you.
 
 ## 4. Open questions
 

@@ -28,7 +28,7 @@ base package `com.killclaude`.
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
-| The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
+| The Subagents and the ranch | `docs/SUBAGENTS.md`, `docs/RANCH.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
 | Menus, HUD, invites, voice | `docs/HUD_AND_UI.md`, `docs/LOBBY.md`, `docs/VOICE.md` |
 | Camera, player moves | `docs/CAMERA.md`, `docs/MOTION.md` |

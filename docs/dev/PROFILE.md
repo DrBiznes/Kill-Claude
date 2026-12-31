@@ -27,7 +27,7 @@ public static final ProfilePart<Tracks> PART = new ProfilePart<>("tracks", 1, Tr
 2. **The data comes from somebody else's computer.** Your record's constructor puts numbers back into their range and drops ids that make no sense (`ProfilePart.isId`). Don't throw there: a part that can't be read is locked, not repaired.
 3. **Keep ids you don't know,** if they look like ids. They may be from a newer build.
 4. **The change is a function of the old value and nothing else.** It can run later (the profile is still on its way, or the player is away) and again (the connection was lost). So add to what you are given (`n -> n + 1`) instead of setting a number you worked out earlier, and take the time or a random number before you call.
-5. **Only what a run was not balanced on.** Never raw power (GAME_DESIGN). The Subagents that fight are the one exception, by james ([SUBAGENTS](../SUBAGENTS.md) §2).
+5. **Only what a run was not balanced on.** Never raw power (GAME_DESIGN). The exceptions, by james: the Subagents that fight ([SUBAGENTS](../SUBAGENTS.md) §2) and the ranch's small boosts ([RANCH](../RANCH.md) §6).
 6. **At most 24 KiB for a part.** A change that would go over is refused, with an error in the log.
 7. **Raise the version when the shape changes,** and give the part an `Upgrade`. The id never changes.
 8. **What differs between players is drawn on each one's own screen,** with `MyProfile`. The hub is one place with up to four players in it.

@@ -53,6 +53,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Achievements: their names, the toast, the chat line and the list | [ACHIEVEMENTS.md](ACHIEVEMENTS.md) |
 | Claude himself coming along in a run: what he does there, and how other code reaches him | [FOLLOWER.md](FOLLOWER.md) |
 | The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
+| The ranch between runs: food, play things, clothes, ranch life, the ranch in a party | [RANCH.md](RANCH.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
 | The camera: tilt, shakes, the view over the shoulder, films | [CAMERA.md](CAMERA.md) |

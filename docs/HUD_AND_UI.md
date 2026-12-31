@@ -316,7 +316,7 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
 - Playground: **Swap screen** on the page ITEMS. Each press offers something else.
 
-## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
+## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [RANCH.md](RANCH.md) §8)
 
 One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
 - **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
