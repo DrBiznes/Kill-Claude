@@ -130,6 +130,7 @@ public final class MeleeModule {
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
         Lingering.init();
+        com.killclaude.combat.melee.kit.Guard.init();
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").optional().playToClient(MeleeFxPayload.TYPE, MeleeFxPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> MeleeFxPayload.onClient.accept(payload))));
         Stasis.init(modBus);
