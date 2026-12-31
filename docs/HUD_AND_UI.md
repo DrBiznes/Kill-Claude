@@ -327,6 +327,11 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **Skins:** a row for each kind, a column for each skin, and the paints. A click on one you have turns to it.
 - **The tailor's bench,** upstairs in the ranch house, opens the same screen at a page without a tab: a row for each outfit, its cloth and crests, and its three pieces.
 - **The kitchen** (`ranch/food/client/KitchenScreen`) has a screen of its own, opened at the stove and built the same way. **Left:** the meals and treats, a star on what you can cook now, the level it needs on what you can't. **Middle:** the picked dish, what it needs and all you have. **Right:** what it gives (for the feast, the two you pick), whom it is for, the button, and what waits for your next run, each with an x that turns it into ingredients again. A friend's offer appears under it with *Take it* and *Keep mine*.
+- **The sewing room's screen** (`ranch/sewing/client/SewingScreen`) is the same panel with its own four tabs, one for each thing in the room: **Outfits, Hats and scarves, Dye pot, Mirror**.
+  - **Left, on every tab:** one of yours on a turntable, wearing whatever the mouse is on. Arrows go to the next one.
+  - **Outfits:** a chip for each world with its cloth and crests, then a row for each piece and a column for each tier. Green edge: can be sewn now. Lit: the tier you have. A price is green where there is enough. The mouse on a column's name dresses the pet in the whole tier.
+  - **Hats and scarves:** the same chips pick the cloth. **Dye pot:** what it has on, sixteen colours, *Wash*, and the three paints. **Mirror:** every piece there is; the ones not yours are dark, and can be tried on.
+  - **Foot:** the room's level and what the next one adds.
 - **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
 - **Holograms** (`ranch/client/Holo`): the ranch's one style for what floats in the world. A see-through slate panel with a clay line under it, the title in the display font, small gray rows, and icons with a number. It turns to you, stays as big on the screen up to 8 blocks away, and fades out from 11 to 16. What isn't built yet is a faint clay outline.
 

@@ -1,7 +1,9 @@
 package com.killclaude.ranch.life;
 
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.Outfit;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentSkin;
 import java.util.Optional;
@@ -58,6 +60,8 @@ public final class HomePet extends SubagentEntity {
     private @Nullable Meadow meadow;
     private Shares.Who who;
     private Herd.One one;
+    /** What it has on, as well sewn and in the colours as its owner has them. */
+    private Outfit wears;
     /** What it is doing, or null. Only {@link Activity} and {@link Meadow} change it. */
     @Nullable Activity doing;
     /** Whether it should be in bed, and whether it lies there. */
@@ -80,14 +84,14 @@ public final class HomePet extends SubagentEntity {
         super(type, level);
     }
 
-    static HomePet make(Meadow meadow, Shares.Who who, Herd.One one, Vec3 at) {
+    static HomePet make(Meadow meadow, Shares.Who who, Herd.One one, Gear gear, Vec3 at) {
         HomePet pet = new HomePet(LifeModule.PET.get(), meadow.level);
         pet.meadow = meadow;
         pet.who = who;
         pet.entityData.set(WHOSE, Optional.of(who.owner()));
         pet.moveTo(at.x, at.y, at.z, pet.random.nextFloat() * 360, 0);
         pet.yBodyRot = pet.yHeadRot = pet.getYRot();
-        pet.wear(one);
+        pet.wear(one, gear);
         return pet;
     }
 
@@ -128,8 +132,10 @@ public final class HomePet extends SubagentEntity {
     }
 
     /** What it is painted with, wears and is called can change while it is here. */
-    void wear(Herd.One now) {
-        if (now.equals(one)) return;
+    void wear(Herd.One now, Gear gear) {
+        Outfit outfit = gear.outfit(now);
+        if (now.equals(one) && outfit.equals(wears)) return;
+        wears = outfit;
         boolean opened = one != null && one.wrapped() && !now.wrapped();
         one = now;
         entityData.set(WRAPPED, now.wrapped());
@@ -138,7 +144,7 @@ public final class HomePet extends SubagentEntity {
             return;
         }
         look(now.isA(), now.look());
-        wear(now.outfit());
+        wear(outfit);
         if (opened) {
             hop(0.42);
             say(Component.translatable("killclaude.ranch.opened"));

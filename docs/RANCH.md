@@ -99,7 +99,15 @@ The ball, seesaw and barrel stay as free toys without a stat.
 
 - **Five sets, one for each world,** as built (Gardener, Sandcastle, Deputy, Snowbound, Scribe), each a hat, a scarf and a back piece. Pieces mix freely.
 - **Three tiers** to each piece. **Plain** (cloth), **Fine** (cloth and a crest): more detail. **Grand** (more cloth and a crest), which needs sewing room 3: it glows, and **a full Grand set changes how the pet's ability looks** (frost on a Snowbound Rocket). The change is for everybody's eyes and changes nothing else.
-- **Costs** for Plain: hat 5 cloth, scarf 2, back 4. A crest moves from today's hat to the Fine tier.
+- **What each step costs.** A piece is raised, never bought anew:
+
+| | Hat | Scarf | Back | Whole outfit |
+|---|---|---|---|---|
+| **Plain** | 5 cloth | 2 | 4 | 11 cloth |
+| **Fine** | 3 cloth, 1 crest | 1, 1 crest | 2, 1 crest | 6 cloth, 3 crests |
+| **Grand** | 5 cloth, 1 crest | 2, 1 crest | 4, 1 crest | 11 cloth, 3 crests |
+
+- **The sums** (**Claude's call,** first guesses): one outfit up to Grand is 28 cloth and 6 crests of its world. All five are 140 and 30, and the twelve plain pieces 24 more. A won run crosses four of the five worlds and pays about 10 to 12 cloth and 4 crests, so everything is **about 14 won runs**. An average run of a layer and a half pays under 4 cloth. A first Plain outfit takes about four won runs, or one world finished with all its wools three or four times.
 - **The sewing room** (timber 5 for level 2, 9 for level 3): level 1 makes hats and scarves, level 2 back pieces and Fine, level 3 Grand. The kitchen's levels cost the same.
 - **Plain clothes:** the twelve shop pieces can be sewn for 2 cloth of any world.
 - **Dyes:** dye flowers colour a piece, any number of times. Each pet keeps its own colours.
@@ -193,7 +201,7 @@ Done with step 1.
 
 | In 0.2.4 | With this design |
 |---|---|
-| Meadow, barn, ranch house, grounds, gate, dummy, tailor's bench | Buildings stay. The bench stands upstairs in the house, where the sewing room goes |
+| Meadow, barn, ranch house, grounds, gate, dummy, tailor's bench | Buildings stay. The bench gave way to the sewing room upstairs in the house |
 | Errands, their board, shopping, digging finds, postcards | **Removed.** Shop clothes anybody has stay theirs |
 | Album board, wardrobe hooks, paint pots, name-tag desk | Removed from the meadow, into the book and sewing room |
 | Trampoline and campfire dig finds | Trampoline becomes the yard. Campfire stands there for everybody |
@@ -211,6 +219,7 @@ Each step is a pull request that works alone and has a playground button (board 
 2. **Play things:** build and upgrade, the four boosts, in the run and at the dummy.
 3. **Garden and kitchen:** growing, cooking, meals and treats. **Built, awaiting playtest** (§12b).
 4. **Sewing room:** tiers, dyes, plain clothes, the Grand set's look.
+4. **Sewing room:** tiers, dyes, plain clothes, the Grand set's look. **Built, awaiting playtest** (§15).
 5. **Multiplayer:** §7, with two real games.
 6. **Life** (§9), beside all of the above.
 
@@ -231,7 +240,6 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 - **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
 - **The first visit** began with two steps, book and take. The name tag and the dummy left it. Step 2 added build. The others come with their systems.
 - **The book** has the pages Pets, Ranch, Wanted and Skins. On Pets, each pet has Ability, Clothes and Skin. Clothes shows only what you own. The Ranch page shows everything of §4 and §5 as *Soon*.
-- **The tailor's page** has no tab. The bench upstairs in the house opens it, until step 4.
 - **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
 - **The first visit** began with two steps, book and take. The name tag and the dummy left it. The others come with their systems.
 - **Holograms** (`ranch/client/Holo`): a panel and an outline. Over a pet you look at: name, kind and skin, and what it wears.
@@ -318,3 +326,26 @@ The code is `ranch/food`. **Checked by tests and robots, seen by no person.** Ev
 - A treat stays on the table when no pet comes along.
 - **The heart** comes full. **The Hotfix** starts with its extra charge, and refills to it. **The Tokens** are a tenth more of all you get, but nothing on what is only given back. **Hunger:** a fifth less of everything that makes one hungry (`mixin/HungerMixin`).
 - The live director reads what each player ate, when he plans and when he is spoken to.
+## 15. Step 4, as built
+
+The code is `ranch/sewing`; what a pet has on stays in `subagent` (`Clothes`, `Gear`, `Outfit`, `ClothesCut`). **Checked by tests, pictures and robots, seen by no person.** Everything here is **Claude's call**.
+
+- **The room** is upstairs west in the house (`rooms/content/hub/RanchSewing`): loom and sewing machine and dye pot along the west wall, the mirror at the south wall. They stand in the same four places at every level. They are Blockbench models (`client/RoomThings`) over unseen blocks, which stop one and take the click. Whoever is near sees them at work: the machine sews when a piece is made or raised, the loom weaves for a plain one in the colour of its cloth, the pot stirs when it is opened and keeps the last dye's colour, the mirror tilts.
+- **A click on one opens the sewing room's screen** at its tab (HUD_AND_UI §2m): machine for outfits, loom for the plain hats and scarves, pot for dyes and paints, mirror for all there is to wear. The pet on the left turns, wearing what the mouse is on, before anything is paid.
+- **Your own room's level** decides what you can sew, whoever's hub you stand in. The room you see is the host's (§7).
+- **Old profiles:** a piece already made stays. A hat had cost a crest, so it is Fine. Scarves and back pieces are Plain. What was bought in the old shop is as good as sewn.
+- **Dyes** belong to a pet and a place on it, not to the piece: a red hat place stays red when another hat goes on. Same colour again, nothing on there, or washing takes no flower.
+- **Paid once:** the screen says which tier a piece should have after, and which colour, so a click that comes twice finds it done.
+- **Look** (`ranch/sewing/look`): a class for each outfit, whole blocks shrunk to boxes, no client code. A box can take the dye, glow, and move. `./gradlew clothesViews [-Pclothes=gardener,...]` draws every tier from the front, the side and behind in under a minute, without a game. **Three pieces are models instead** (`Wardrobe.model`, drawn by `client/Cast`): the Ice Wings, the Leaf Cape and the Quill Cap. Those sheets leave them out; the robot `sewmodels` has them.
+- **Everybody sees it:** tier and dye travel in one number beside the pet's skin, also with what it turns into.
+- **A whole Grand outfit** (`client/GrandLook`) adds one theme to all ten abilities: a trail, a burst where a thing appears and goes, a ring for Search, a quiet sound and a mild tint. It watches the pets on each client and no ability knows of it. At most 36 new particles a tick, nothing beyond 48 blocks, and none of the warning colours (SUBAGENTS §2b).
+
+| Outfit | Theme |
+|---|---|
+| Gardener | Cherry petals and leaf green |
+| Sandcastle | Falling sand and shell white |
+| Deputy | Dust and straw |
+| Snowbound | Snowflakes |
+| Scribe | Black ink, ivory, and letters |
+
+- **Nothing here gives a boost.** A test compares the boost sheet with and without the best clothes.

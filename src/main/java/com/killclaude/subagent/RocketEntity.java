@@ -39,7 +39,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
     private static final ResourceLocation SOURCE = KcIds.id("subagent_rocket");
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(0.90f, 0.08f, 0.10f), 1.5f);
 
-    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> LOOK = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.LONG);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID ownerId;
@@ -56,7 +56,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
     }
 
     /** Public for tests. */
-    public static RocketEntity launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way, int look, Sheet has) {
+    public static RocketEntity launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way, long look, Sheet has) {
         RocketEntity rocket = new RocketEntity(SubagentModule.ROCKET.get(), owner.level());
         rocket.ownerId = owner.getUUID();
         rocket.entityData.set(LOOK, look);
@@ -125,11 +125,11 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(LOOK, 0);
+        builder.define(LOOK, 0L);
     }
 
     @Override
-    public int look() {
+    public long look() {
         return entityData.get(LOOK);
     }
 

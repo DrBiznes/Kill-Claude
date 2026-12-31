@@ -244,6 +244,12 @@ public final class PlaygroundSelfTest {
             Map.entry("ropes", RopeScript::ropes),
             // The Subagents: each at its work, on the shoulder, knocked out and back.
             Map.entry("subagents", SubagentScript::subagents),
+            // The ranch's sewing room: a click on each thing in it, pieces made, raised and dyed as the screen asks for it, and every page.
+            Map.entry("sewing", SewingScript::sewing),
+            // The rack with every piece in every tier, and each whole Grand outfit on four abilities.
+            Map.entry("grand", SewingScript::grand),
+            // What was made in Blockbench for it: the room at each level, and the three pieces of clothing in every tier.
+            Map.entry("sewmodels", SewingScript::models),
             // The ranch: a full one, taking one along with a real click, what floats over it, and home again.
             Map.entry("ranch", RanchScript::ranch),
             // The four play things at each level, all of them or one alone.

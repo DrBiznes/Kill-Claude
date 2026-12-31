@@ -33,9 +33,5 @@
   "killclaude.gear.crest.cold_storage": "Cold Storage crest",
   "killclaude.gear.world.fine_print": "Fine Print",
   "killclaude.gear.scrap.fine_print": "Fine Print cloth",
-  "killclaude.gear.crest.fine_print": "Fine Print crest",
-  "killclaude.gear.count": "Cloth %s · Crests %s",
-  "killclaude.gear.cost": "%s × %s",
-  "killclaude.gear.made": "Sewn: %s",
-  "killclaude.gear.whole": "The whole %s outfit! Wear all three and see."
+  "killclaude.gear.crest.fine_print": "Fine Print crest"
 }

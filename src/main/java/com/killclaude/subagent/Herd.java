@@ -373,7 +373,7 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
     }
 
     /** Puts it on, or takes it off if it has it on. */
-    static void dress(ServerPlayer player, String key, Clothes piece) {
+    public static void dress(ServerPlayer player, String key, Clothes piece) {
         Profiles.change(player, PART, herd -> herd.each(key, one -> one.dressed(piece)));
     }
 

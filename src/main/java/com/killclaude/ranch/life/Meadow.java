@@ -5,6 +5,7 @@ import com.killclaude.meta.Profiles;
 import com.killclaude.ranch.Building;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.rooms.content.hub.RanchSites;
+import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Subagents;
 import java.util.ArrayList;
@@ -58,6 +59,7 @@ public final class Meadow {
     private int[] stands = {};
 
     private Map<UUID, Herd> herds = Map.of();
+    private Map<UUID, Gear> gears = Map.of();
     private final Set<Shares.Who> first = new HashSet<>();
     /** The one with each player, and where it was last. */
     private final Map<UUID, With> with = new HashMap<>();
@@ -229,12 +231,14 @@ public final class Meadow {
     private void settle(List<ServerPlayer> present) {
         boolean changed = ticks % 40 == 0 || !opened;
         Map<UUID, Herd> now = Shares.map();
+        Map<UUID, Gear> gear = new HashMap<>();
         for (ServerPlayer player : present) {
             if (!Profiles.ready(player)) continue;
             Herd herd = Profiles.get(player, Herd.PART);
             now.put(player.getUUID(), herd);
             // A profile is replaced whole, so another object is another herd.
-            changed |= herds.get(player.getUUID()) != herd;
+            gear.put(player.getUUID(), Profiles.get(player, Gear.PART));
+            changed |= herds.get(player.getUUID()) != herd || gears.get(player.getUUID()) != gear.get(player.getUUID());
             changed |= along(player, herd);
         }
         changed |= now.size() != herds.size();
@@ -243,6 +247,7 @@ public final class Meadow {
             changed |= shift();
         }
         herds = now;
+        gears = gear;
         if (changed) house();
     }
 
@@ -298,9 +303,9 @@ public final class Meadow {
             if (pet == null) {
                 With was = with.get(who.owner());
                 boolean back = was != null && was.key.equals(who.key()) && was.at != null;
-                add(HomePet.make(this, who, one, back && free(was.at) ? was.at : opened ? world(HubRanch.DOOR).add(random.nextDouble() - 0.5, 0, random.nextDouble() * 2 - 1) : spot(null)), opened);
+                add(HomePet.make(this, who, one, gears.get(who.owner()), back && free(was.at) ? was.at : opened ? world(HubRanch.DOOR).add(random.nextDouble() - 0.5, 0, random.nextDouble() * 2 - 1) : spot(null)), opened);
             } else {
-                pet.wear(one);
+                pet.wear(one, gears.get(who.owner()));
                 if (pet.nap) getUp(pet);
             }
         }
@@ -309,13 +314,13 @@ public final class Meadow {
             Herd.One one = herds.get(who.owner()).get(who.key());
             if (pet == null) {
                 int bed = bed();
-                pet = HomePet.make(this, who, one, bedAt(bed));
+                pet = HomePet.make(this, who, one, gears.get(who.owner()), bedAt(bed));
                 pet.nap = true;
                 pet.bed = bed;
                 add(pet, false);
                 pet.lie(bedAt(bed), 90);
             } else {
-                pet.wear(one);
+                pet.wear(one, gears.get(who.owner()));
                 pet.nap = true;
                 if (pet.bed < 0) pet.bed = bed();
             }

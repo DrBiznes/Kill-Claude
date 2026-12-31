@@ -6,6 +6,7 @@ import com.killclaude.net.RanchPayload;
 import com.killclaude.ranch.life.HomePet;
 import com.killclaude.ranch.life.LifeModule;
 import com.killclaude.ranch.life.Prop;
+import com.killclaude.ranch.sewing.SewingSpot;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
 import com.killclaude.subagent.LostEntity;
@@ -61,7 +62,7 @@ public final class SubagentClient {
         if (!event.isUseItem() || event.isCanceled() || game.player == null) return;
         SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof HomePet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
         BlockPos thing = game.hitResult instanceof BlockHitResult hit && Lost.isThing(game.level, hit.getBlockPos()) ? hit.getBlockPos() : null;
-        BlockHitResult book = game.hitResult instanceof BlockHitResult hit && (Ranch.bookAt(game.level, hit.getBlockPos()) || Ranch.benchAt(game.level, hit.getBlockPos())) ? hit : null;
+        BlockHitResult book = game.hitResult instanceof BlockHitResult hit && (Ranch.bookAt(game.level, hit.getBlockPos()) || SewingSpot.of(game.level, hit.getBlockPos()) != null) ? hit : null;
         // The rancher too: whoever holds a weapon would otherwise never get his book.
         ResidentEntity rancher = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof ResidentEntity one && one.skin().startsWith(RanchBook.RANCHER) ? one : null;
         Prop prop = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Prop one ? one : null;

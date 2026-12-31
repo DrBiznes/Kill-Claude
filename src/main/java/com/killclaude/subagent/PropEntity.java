@@ -25,7 +25,7 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Quaternionf> TURNED = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.QUATERNION);
     private static final EntityDataAccessor<Float> BIG = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> LOOK = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.LONG);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), OPENS = RawAnimation.begin().thenPlay("spawn").thenLoop("idle");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -38,7 +38,7 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     }
 
     /** Puts one into the world, in the {@link Shape#lookOf look} of the pet it comes from. */
-    static <T extends PropEntity> T spawn(EntityType<T> type, ServerPlayer owner, Vec3 at, int life, int look) {
+    static <T extends PropEntity> T spawn(EntityType<T> type, ServerPlayer owner, Vec3 at, int life, long look) {
         T prop = type.create(owner.level());
         PropEntity made = prop;
         made.life = life;
@@ -80,13 +80,13 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER, -1);
-        builder.define(LOOK, 0);
         builder.define(BIG, 1f);
+        builder.define(LOOK, 0L);
         builder.define(TURNED, new Quaternionf());
     }
 
     @Override
-    public int look() {
+    public long look() {
         return entityData.get(LOOK);
     }
 

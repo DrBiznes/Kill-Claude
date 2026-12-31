@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public final class RanchBookScreen extends HubScreen {
     private static final ResourceLocation SKIN = KcIds.id("textures/entity/claude/rancher.png");
     private static final int TAB_HIGH = 12, TAB_GAP = 2;
-    /** The tabs, by id, in their order. The tailor's page has none. */
+    /** The tabs, by id, in their order. */
     private static final List<String> TABS = List.of(RanchBook.PETS, RanchBook.RANCH, "wanted", "skins");
 
     private final Map<String, BookPage> pages = new LinkedHashMap<>();
@@ -37,7 +37,6 @@ public final class RanchBookScreen extends HubScreen {
         pages.put(RanchBook.RANCH, new RanchPage(this));
         pages.put("wanted", new WantedPage(this));
         pages.put("skins", new SkinsPage(this));
-        pages.put(RanchBook.TAILOR, new TailorPage(this));
         open = pages.containsKey(page) ? page : RanchBook.PETS;
     }
 

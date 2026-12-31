@@ -44,7 +44,7 @@ public class VendingEntity extends PropEntity {
     }
 
     /** @param from the lower of the two blocks, both free */
-    static @Nullable VendingEntity drop(ServerPlayer owner, BlockPos from, int look, Sheet has) {
+    static @Nullable VendingEntity drop(ServerPlayer owner, BlockPos from, long look, Sheet has) {
         ServerLevel level = owner.serverLevel();
         if (!level.getBlockState(from).isAir() || !level.getBlockState(from.above()).isAir()) return null;
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

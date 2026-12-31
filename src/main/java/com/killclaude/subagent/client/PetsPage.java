@@ -258,7 +258,7 @@ class PetsPage extends BookPage {
     private static List<Clothes> owned(Clothes.Slot slot) {
         Herd herd = herd();
         Gear gear = MyProfile.get(Gear.PART);
-        return Stream.of(Clothes.values()).filter(piece -> piece.slot() == slot && (piece.set() == null ? herd.has(piece) : gear.has(piece))).toList();
+        return Stream.of(Clothes.values()).filter(piece -> piece.slot() == slot && Ranch.owns(herd, gear, piece)).toList();
     }
 
     static boolean worn(Herd.One one, Clothes piece) {

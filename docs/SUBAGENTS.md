@@ -193,7 +193,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 ### 5b. Clothes and outfits
 
-[RANCH.md](RANCH.md) §5. The five outfits, cloth and crests are built (`GearSet`, `Gear`, paid by `ranch/Materials`); tiers, dyes and the sewing room are not.
+[RANCH.md](RANCH.md) §5. **Built, awaiting playtest:** five outfits in three tiers, twelve plain pieces, dyes for each pet, all from the ranch's sewing room (RANCH §15). Looks only. `Outfit` is what one wears, `ClothesCut` how it is sewn and dyed; whatever a pet turns into carries both (`Shape`). A whole Grand outfit gives its ability a theme (`GrandLook`), which keeps to §2b: a new ability gets it by itself if its shape is a `Dressed`.
 
 ## 6. The ranch
 

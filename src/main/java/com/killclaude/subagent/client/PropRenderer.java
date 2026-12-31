@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.ranch.sewing.client.GrandLook;
 import com.killclaude.subagent.PropEntity;
 import com.killclaude.subagent.SubagentProps;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.util.Color;
 
 /**
  * The Subagents' props. The fireball and the shield stay with their owner as they are drawn, not where the server last had them, and the
@@ -27,6 +29,11 @@ final class PropRenderer<T extends PropEntity> extends GeoEntityRenderer<T> {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_" + shape)));
         this.skins = new ShapeSkins(shape);
         if (fit != null) addRenderLayer(new ClothesLayer<>(this, prop -> fit));
+    }
+
+    @Override
+    public Color getRenderColor(T prop, float partialTick, int light) {
+        return Color.ofOpaque(GrandLook.tint(prop));
     }
 
     @Override
