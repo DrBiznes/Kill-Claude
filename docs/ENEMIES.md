@@ -325,6 +325,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `drifter.py` | The Drifters, The Frontier's locals, and their ten hats |
 | `own_guns.py pea_shooter` | The Pea Shooter, a gun like the others of that script |
 | `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
+| `ranch_kit.py` | Nothing by itself: what the ranch's models are built from. Materials, round shapes, moves, and with `--look` pictures of a model without Blockbench |
+| `ranch_play.py` | The ranch's play things (batch R): `ranch_engine`, `ranch_cart`, `ranch_car` |
+| `ranch_blockbench.py` | Nothing by itself: takes the ranch's models through Blockbench, one after the other. Validates, draws and exports them, and touches no other tab |
 
 **What code has to know**
 
@@ -346,6 +349,12 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The Drifters** (`drifter.py`): the townsfolk's bones and moves, and `roll` 0.8, a loop to follow `hide` with while they get away (one turn is 2.6 blocks). **Code shows one `hat_` bone and hides the rest:** `sheriff`, `bonnet`, `bowler`, `ten_gallon`, and the gang's `boss`, `battered`, `flat_cap`, `straw`, `narrow`, `fisher`. Paints `drifter_1` straw, `_2` brown, `_3` sage, `_4` lint. Loops of their own, with what they hold: `polish` (`hold_star`, `hold_rag`), `measure` (`hold_tape`), `read` (`hold_book`), `write` (`hold_book`, `hold_pencil`), `sleep`, `wait` (`hold_case`), `whittle` (`hold_knife`).
 - **The six Keepers** (`keeper_looks.py`): `keeper_terraces` (sun hat with a tulip), `keeper_sandbox` (bucket), `keeper_cold_storage` (scarf), `keeper_cache` (diving mask and snorkel), `keeper_fine_print` (nightcap), `keeper_frontier` (cowboy hat). Geometry and texture each, 64 × 64, **no glow mask**, as the Keeper has none that glows. Every bone of the Keeper is there unchanged, and `keeper.animation.json` drives them all. The new bone is `worn`, under `body`; the scarf's end is `worn_end` and the nightcap's tail `worn_tail`, if code ever wants to swing them.
 - **The Outliner** (`outliner.py`, 0.7 × 1.9): `telegraph_draw` 2.5 runs on the spot with its point on the floor; the code moves it, either way round. `sharpen` is a loop of 2 s.
+
+**The ranch's models.** All in `entity`, geometry, animations and textures. Origin on the floor in the middle, front −Z. No glow mask unless it says so. **A bone that code turns or shows has no keys in any animation.**
+
+- **The engine** (`ranch_engine`, 1.0 × 1.6 × 1.7): the origin is on the rails. Smoke leaves 25.7 px up and 7.5 px before the middle. `wheel_1` and `wheel_2` turn by minus for forward. The bone `rods` goes round once in `move`, which is one turn of the wheels and 1.57 blocks: set the wheels to −360° × time ÷ 0.8 there, or the rods leave their pins. `whistle` is steam from 0.05 to 0.5 s, out of the cab's roof and not the funnel. It blinks, and has a mouth for the whistle.
+- **The car** (`ranch_car`, 1.0 × 0.9, 1.3 long, 1.57 with its couplings, which go into those of the next car): textures `ranch_car` (red), `ranch_car_cream`, `ranch_car_teal`. A lantern swings behind.
+- **The cart** (`ranch_cart`, 1.05 × 0.8, as long as the car): lever and flag stick out over the 0.8, the flag to 1.7. In `move` the handle behind the lever is down at 0.2 s and the one before it at 0.6 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
