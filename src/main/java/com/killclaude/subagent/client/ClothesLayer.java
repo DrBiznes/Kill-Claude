@@ -30,7 +30,7 @@ final class ClothesLayer extends GeoRenderLayer<SubagentEntity> {
     @Override
     public void render(PoseStack pose, SubagentEntity pet, BakedGeoModel model, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, float partialTick, int light, int overlay) {
         Clothes hat = pet.hat(), scarf = pet.scarf();
-        if (body == null || pet.wrapped() || hat == null && scarf == null) return;
+        if (body == null || pet.wrapped() || pet.isInvisible() || hat == null && scarf == null) return;
         PoseStack own = new PoseStack();
         own.last().pose().set(body.pose());
         own.last().normal().set(body.normal());
@@ -41,14 +41,16 @@ final class ClothesLayer extends GeoRenderLayer<SubagentEntity> {
         }
     }
 
-    /** On top of whatever its kind has on its head. A Wizard takes its own hat off. */
+    /** On top of whatever its kind has on its head. The Storm takes its own hat off. */
     static double top(SubagentKind kind) {
         return switch (kind) {
-            case FETCH, DISTRACT, WIZARD -> 10;
-            case TORCH, MEDIC -> 13;
-            case SCOUT -> 15;
-            case ROCKET -> 16;
-            case CARRY -> 17;
+            case STORM -> 10;
+            case SAWBLADE -> 12;
+            case ROCKET, DRAGON -> 13;
+            case DELIVERY, PARRY, SEARCH -> 14;
+            case FORK -> 16;
+            case BLACK_HOLE -> 18;
+            case SPROUT -> 27;
         };
     }
 }

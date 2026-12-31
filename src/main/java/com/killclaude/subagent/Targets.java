@@ -45,6 +45,35 @@ final class Targets {
                 .min(Comparator.comparingDouble(pet::distanceToSqr)).orElse(null);
     }
 
+    /** How far beside a line still counts as on it. */
+    static final double WIDE = 0.3;
+
+    /** Where a player's look ends: on a wall, or this far off. */
+    static Vec3 lookEnd(ServerPlayer owner, double range) {
+        Vec3 eye = owner.getEyePosition();
+        return owner.level().clip(new net.minecraft.world.level.ClipContext(eye, eye.add(owner.getLookAngle().scale(range)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, owner)).getLocation();
+    }
+
+    /** The first enemy on a line that can be hurt now. */
+    static @Nullable LivingEntity onLine(ServerPlayer owner, Vec3 from, Vec3 to) {
+        return owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1),
+                        e -> open(owner, e) && (e.getBoundingBox().inflate(WIDE).contains(from) || e.getBoundingBox().inflate(WIDE).clip(from, to).isPresent()))
+                .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+    }
+
+    /** The enemy a player's crosshair is on, or null. */
+    static @Nullable LivingEntity aimed(ServerPlayer owner, double range) {
+        return onLine(owner, owner.getEyePosition(), lookEnd(owner, range));
+    }
+
+    /** The enemy the crosshair is on, or else the nearest one to its owner that they can see. */
+    static @Nullable LivingEntity aimedOrNear(ServerPlayer owner, double range) {
+        LivingEntity aimed = aimed(owner, range);
+        return aimed != null ? aimed : near(owner, owner.position(), range).stream().filter(owner::hasLineOfSight)
+                .min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
+    }
+
     static List<LivingEntity> near(ServerPlayer owner, Vec3 at, double range) {
         return owner.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(range),
                 e -> open(owner, e) && e.getBoundingBox().distanceToSqr(at) <= range * range);

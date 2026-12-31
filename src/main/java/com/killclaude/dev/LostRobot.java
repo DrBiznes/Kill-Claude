@@ -36,7 +36,7 @@ final class LostRobot {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
         // Somebody has to be at home for the errands (after).
         act(() -> {
-            if (Profiles.get(me(), Herd.PART).all().isEmpty()) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.FETCH, skin);
+            if (Profiles.get(me(), Herd.PART).all().isEmpty()) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.BLACK_HOLE, skin);
         });
         before = herd();
         helped = false;

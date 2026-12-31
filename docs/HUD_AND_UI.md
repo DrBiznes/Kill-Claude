@@ -115,7 +115,7 @@ far goals are gone; the bar and the maps are the waypoints. With a single goal t
 **Shops are on the maps only** (**Decided**, james, same playtest). Each shop of the level is one stall icon on the minimap and the big map, never on the bar and never in the world. On the
 minimap it shows once it is on the map: it is not held at the edge like a goal. (`SiteLoot.marks`, `LocatorPayload.FLAG_MAP_ONLY`.)
 
-**A Site Map adds what you haven't opened** (item, COMBAT_AND_ITEMS §3): the six nearest chests you haven't opened and shrines nobody has used, hidden ones too, on your bar and your maps. Only yours.
+**A Search adds what is left to take** (a Subagent, [SUBAGENTS.md](SUBAGENTS.md) §2): each time it is called, the three nearest chests its owner hasn't opened and shrines nobody has used, hidden ones too, on the bar and the maps of the whole party. A chest goes from yours when you open it.
 They never count as "the one goal" whose distance always shows, and the minimap shows them once they are on it (`FLAG_FIND`). Weapon shrines are not in it yet.
 
 **How to read it.**

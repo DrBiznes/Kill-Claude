@@ -50,8 +50,6 @@ public enum Passive {
     BACKPROP("backprop", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
     /** Opens a whole row of the pack, once: {@link PackRules}. */
     SWAP_SPACE("swap_space", Tier.RARE, Stacking.LINEAR, Set.of()),
-    /** Puts chests you haven't opened and shrines nobody has used on the locator bar and the maps: {@code SiteLoot.marks}. Once. */
-    SITE_MAP("site_map", Tier.RARE, Stacking.LINEAR, Set.of()),
     /** Each makes one sort of weapon likelier wherever one is rolled: {@code WeaponLoot.pulls}. */
     CLOSE_READING("close_reading", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.MELEE)),
     BULLET_POINTS("bullet_points", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.GUN)),
@@ -211,7 +209,7 @@ public enum Passive {
             case LAST_TOKEN, FLUSH -> player.getInventory().contains(GunKit::isGun);
             case RECURSION -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
             // A second one opens nothing.
-            case SWAP_SPACE, SITE_MAP -> player.getInventory().countItem(ItemModule.item(this)) == 0;
+            case SWAP_SPACE -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
         };
     }

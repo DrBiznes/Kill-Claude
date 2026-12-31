@@ -84,7 +84,7 @@ public final class PhysicsDamage {
         for (SableBridge.Body body : SableBridge.bodies(level)) {
             double least = minSpeed(body);
             if (body.velocity().lengthSqr() < least * least) continue;
-            if (body.pinned() || KinematicMover.isPlatform(level, body.id())) continue;
+            if (body.pinned() || KinematicMover.isPlatform(level, body.id()) || SableBridge.harmless(body.id())) continue;
             Credit credit = CREDITS.get(body.id());
             if (credit != null && credit.until < now) credit = null;
             // Still flying or rolling from that push, however long the ramp.

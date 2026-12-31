@@ -1,23 +1,27 @@
 package com.killclaude.subagent;
 
 import java.util.Locale;
-import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
-/** What a Subagent does. The model has gear for each in bones named {@code gear_<id>}. Add new ones at the end: the number goes over the network. */
+/**
+ * What a Subagent does when its owner presses F (docs/SUBAGENTS.md §2). The model has gear for each in bones named {@code gear_<id>}. Add new
+ * ones at the end: the number goes over the network.
+ */
 public enum SubagentKind {
-    FETCH(FetchJob::new), CARRY(pet -> Job.NONE), DISTRACT(DistractJob::new), SCOUT(ScoutJob::new), TORCH(TorchJob::new), ROCKET(RocketJob::new),
-    WIZARD(WizardJob::new), MEDIC(MedicJob::new);
+    FORK(ForkSwarm::new), ROCKET(RocketBarrage::new), STORM(StormBolt::new), DRAGON(DragonRide::new), BLACK_HOLE(BlackHole::new),
+    DELIVERY(DeliveryDrop::new), SAWBLADE(SawbladeThrow::new), PARRY(ParryGuard::new), SPROUT(SproutBloom::new), SEARCH(SearchPing::new);
 
-    private final Function<SubagentEntity, Job> job;
+    private final Supplier<Ability> ability;
 
-    SubagentKind(Function<SubagentEntity, Job> job) {
-        this.job = job;
+    SubagentKind(Supplier<Ability> ability) {
+        this.ability = ability;
     }
 
-    Job job(SubagentEntity pet) {
-        return job.apply(pet);
+    /** A new one for each body, so it may remember things. */
+    Ability ability() {
+        return ability.get();
     }
 
     public String id() {
@@ -28,9 +32,9 @@ public enum SubagentKind {
         return Component.translatable("killclaude.subagent." + id());
     }
 
-    /** One in ten that are found is one of these. */
+    /** One in ten that are found is one of these, until finding is redone (docs/SUBAGENTS.md §7, step 5). */
     public boolean rare() {
-        return ordinal() >= SCOUT.ordinal();
+        return this == FORK || this == ROCKET || this == STORM || this == DRAGON || this == SPROUT;
     }
 
     /** Null for a kind of another build. */
