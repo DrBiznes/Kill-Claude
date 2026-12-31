@@ -14,11 +14,15 @@ public final class RanchModule {
     private RanchModule() {}
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(KcNetwork.VERSION).playToServer(Builder.Buy.TYPE, Builder.Buy.CODEC, (payload, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) Builder.clicked(player, payload);
-        }));
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> {
+            event.registrar(KcNetwork.VERSION).playToServer(Builder.Buy.TYPE, Builder.Buy.CODEC, (payload, ctx) -> {
+                if (ctx.player() instanceof ServerPlayer player) Builder.clicked(player, payload);
+            });
+            RanchLook.register(event.registrar(KcNetwork.VERSION));
+        });
         Materials.init();
         Boosts.init(NeoForge.EVENT_BUS);
+        RanchLook.init(NeoForge.EVENT_BUS);
         PlayModule.init(modBus);
         FoodModule.init(modBus);
         SewingModule.init(modBus);

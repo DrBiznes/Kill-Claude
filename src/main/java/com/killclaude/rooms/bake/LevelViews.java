@@ -1,6 +1,7 @@
 package com.killclaude.rooms.bake;
 
 import com.killclaude.KillClaude;
+import com.killclaude.ranch.RanchLook;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -31,12 +32,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Quick pictures of a sculpted level without a game: {@code gradlew levelViews -Plevel=<id> [-Pviews=<camera>,...]}. A ray
+ * Quick pictures of a sculpted level without a game: {@code gradlew levelViews -Plevel=<id> [-Pviews=<camera>,...] [-Pranch=<1 to 3>]}. A ray
  * for every pixel, real textures, sun and shadow; signs and entities are missing. It also runs the level's checks. For
- * shaping a level; {@code roomShots} is what it really looks like (ROOM_KIT §9c).
+ * shaping a level; {@code -Pranch} shows the hub with everything on the ranch at that level; {@code roomShots} is what it really looks like (ROOM_KIT §9c).
  */
 public final class LevelViews implements DataProvider {
     public static final String LEVEL = System.getProperty("killclaude.views.level", "");
+    /** 0 for the hub as it is built, without what the host adds to the ranch. */
+    private static final int RANCH = Integer.getInteger("killclaude.views.ranch", 0);
     private static final String ONLY = System.getProperty("killclaude.views.only", "");
     private static final Path OUT = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "views");
     /** Where the textures are: ours, and the folder with the game's own. Both set by the Gradle run. */
@@ -66,6 +69,7 @@ public final class LevelViews implements DataProvider {
     public CompletableFuture<?> run(CachedOutput cache) {
         return CompletableFuture.runAsync(() -> {
             Site site = Levels.get(LEVEL).join();
+            if (RANCH > 0) RanchLook.paintOn(site, RANCH);
             List<String> problems = LevelChecks.run(site);
             KillClaude.LOGGER.info("[levelViews] {}: {} problems", LEVEL, problems.size());
             problems.forEach(p -> KillClaude.LOGGER.warn("[levelViews] {}", p));
@@ -80,7 +84,7 @@ public final class LevelViews implements DataProvider {
                 far = camera.name().startsWith("map") ? 4000 : 520;
                 BufferedImage image = render(camera.eye(), camera.look(), camera.fov());
                 try {
-                    Path file = OUT.resolve(LEVEL).resolve(camera.name() + ".png");
+                    Path file = OUT.resolve(RANCH > 0 ? LEVEL + "_ranch_" + RANCH : LEVEL).resolve(camera.name() + ".png");
                     Files.createDirectories(file.getParent());
                     ImageIO.write(image, "png", file.toFile());
                 } catch (IOException e) {

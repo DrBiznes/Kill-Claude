@@ -4,6 +4,7 @@ import static com.killclaude.rooms.sculpt.Sculpt.facing;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 
+import com.killclaude.ranch.Building;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The ranch (docs/SUBAGENTS.md §6 and §6b): an open meadow with a rail fence round it, the rancher's desk by the way in and the tailor's bench at the back.
  * The barn stands on its east side ({@link RanchBarn}), the ranch house on a knoll behind it ({@link RanchHouse}), and the
- * windmill, pond, orchard and fields round about ({@link RanchGrounds}). Who lives here and the toys differ for each
+ * windmill, pond, orchard and fields round about ({@link RanchGrounds}, {@link RanchGarden}). What is built on the meadow has its spot in {@link RanchSites}. Who lives here and the toys differ for each
  * player, so their own game draws those ({@code subagent/client/Ranch*}). All positions are level coordinates.
  */
 public final class HubRanch {
@@ -43,13 +44,13 @@ public final class HubRanch {
     public static final Vec3 DOOR = new Vec3(RanchBarn.X0 - 3.5, F, CZ + 0.5);
 
     /** The seesaw's middle: its plank lies along x. The barrel rolls along z from here. */
-    public static final Vec3 SEESAW = new Vec3(CX - 1.5, F, CZ - 9.5);
-    public static final Vec3 BARREL = new Vec3(CX + 1.5, F, CZ + 10.5);
-    public static final double SEESAW_HALF = 2.4, BARREL_HALF = 5;
-    public static final Vec3 BALL = new Vec3(CX - 7.5, F, CZ + 3.5);
+    public static final Vec3 SEESAW = new Vec3(CX - 1.5, F, CZ - 17.5);
+    public static final Vec3 BARREL = new Vec3(CX + 1.5, F, CZ + 8.5);
+    public static final double SEESAW_HALF = 2.4, BARREL_HALF = 4;
+    public static final Vec3 BALL = new Vec3(CX - 4.5, F, CZ - 4.5);
 
     /** The campfire, with its ring of stones round it. */
-    private static final BlockPos FIRE = new BlockPos(CX - 3, F, CZ + 6);
+    static final BlockPos FIRE = new BlockPos(CX - 3, F, CZ + 6);
 
     /** Where the training dummy stands, on the ground. Three blocks round it are flat and empty. */
     public static final Vec3 DUMMY = new Vec3(CX + 9.5, F, CZ + 9.5);
@@ -60,21 +61,6 @@ public final class HubRanch {
     /** The rancher's desk, left of the way in: his book lies open on it, and he stands beside it. A click on the book is a click on him. */
     private static final int DX = CX - 12, DZ = CZ - 5;
     public static final BlockPos BOOK = new BlockPos(DX, F, DZ);
-
-    /** Where nobody runs, seen from above. */
-    public static final List<AABB> TAKEN = List.of(
-            new AABB(RanchBarn.X0 - 2, F, CZ - 10, RanchBarn.X1 + 2, F + 16, CZ + 11),
-            new AABB(DX - 2, F, DZ - 1, DX + 3, F + 5, DZ + 2),
-            new AABB(BENCH.getX() - 3, F, BENCH.getZ() - 2, BENCH.getX() + 4, F + 6, BENCH.getZ() + 3),
-            new AABB(FIRE.getX() - 1, F, FIRE.getZ() - 1, FIRE.getX() + 2, F + 3, FIRE.getZ() + 2),
-            new AABB(DUMMY.x - 2, F, DUMMY.z - 2, DUMMY.x + 2, F + 3, DUMMY.z + 2),
-            // The four flag posts round the training yard.
-            flag(-4, -4), flag(4, -4), flag(-4, 4), flag(4, 4));
-
-    private static AABB flag(int dx, int dz) {
-        int x = (int) Math.floor(DUMMY.x) + dx, z = (int) Math.floor(DUMMY.z) + dz;
-        return new AABB(x - 0.2, F, z - 0.2, x + 1.2, F + 4, z + 1.2);
-    }
 
     /** Beds of hay in the barn for whoever is having a nap. */
     public static final List<Vec3> BEDS = beds();
@@ -100,16 +86,17 @@ public final class HubRanch {
         tailor(s);
         Lodge.path(s, CX - 25, CZ + 0.5, CX - 17, CZ + 0.5, G, 2.4);
         Lodge.path(s, CX - 17, CZ + 0.5, RanchBarn.X0 - 1, CZ + 0.5, G, 2.2);
-        // The way across the meadow to the tailor.
-        Lodge.path(s, CX + 6, CZ + 0.5, CX + 11, CZ - 14, G, 1.4);
+        // The way up to the house, past the tailor. It leaves the sparring stage its ground.
+        Lodge.path(s, CX + 13.5, CZ + 0.5, CX + 14, CZ - 13, G, 1.4);
         // Trodden where they play.
-        Lodge.lawn(s, PLOT, (x, z) -> x < RanchBarn.X0 && Math.abs(z - CZ) < 3 || Math.hypot(x - BALL.x, z - BALL.z) < 3 || Math.abs(x - SEESAW.x) < 4 && Math.abs(z - SEESAW.z) < 1.6 || Math.abs(x - BARREL.x) < 1.6 && Math.abs(z - BARREL.z) < 6);
+        Lodge.lawn(s, PLOT, (x, z) -> x < RanchBarn.X0 && Math.abs(z - CZ) < 3 || Math.hypot(x - BALL.x, z - BALL.z) < 3 || Math.abs(x - SEESAW.x) < 4 && Math.abs(z - SEESAW.z) < 1.6 || Math.abs(x - BARREL.x) < 1.6 && Math.abs(z - BARREL.z) < BARREL_HALF + 1);
         // Mown, or nobody would see them in the grass.
+        List<AABB> taken = RanchSites.taken(Building::first);
         for (int x = CX - 20; x <= CX + 20; x++) for (int z = CZ - 20; z <= CZ + 20; z++) {
             if (!meadow(x, z, 1) || s.v.isAir(x, F, z) || !s.v.at(x, F, z).canBeReplaced() && !(s.v.at(x, F, z).getBlock() instanceof BushBlock)) continue;
             // None before the desk and the bench, where it would catch the click.
             int px = x, pz = z;
-            if (s.roll(x, F, z, 1421) > 0.07 || TAKEN.stream().anyMatch(box -> box.inflate(1).contains(px + 0.5, F + 0.5, pz + 0.5))) s.set(x, F, z, Sculpt.AIR);
+            if (s.roll(x, F, z, 1421) > 0.07 || taken.stream().anyMatch(box -> box.inflate(1).contains(px + 0.5, F + 0.5, pz + 0.5))) s.set(x, F, z, Sculpt.AIR);
         }
         s.sign(CX - 18, F, CZ + 4, Direction.WEST, "killclaude.ranch.sign", 4, "key.use", "key.sneak");
         site.labels.put("rancher", Site.mid(DX + 2, F, DZ + 1));
@@ -130,11 +117,15 @@ public final class HubRanch {
                 .camera("ranch_dummy", CX + 1, F + 4, CZ + 2, CX + 11, F + 1, CZ + 11)
                 .camera("ranch_bench", CX + 8, F + 2.4, CZ - 9, CX + 11.5, F + 1.4, CZ - 16).camera("ranch_desk", CX - 7, F + 2.4, CZ + 2, CX - 12, F + 1.4, CZ - 5)
                 .camera("ranch_fire", CX - 9, F + 3, CZ + 1, CX - 2.5, F, CZ + 6.5).camera("ranch_north", CX - 4, F + 5, CZ + 5, CX - 4, F + 1, CZ - 16)
-                .camera("ranch_south", CX, F + 6, CZ - 4, CX, F, CZ + 17);
+                .camera("ranch_south", CX, F + 6, CZ - 4, CX, F, CZ + 17).camera("ranch_meadow", CX - 0.5, F + 46, CZ + 22, CX, F, CZ + 1);
+        // One before each spot, for whoever builds on it.
+        List<RanchSites.Spot> spots = new ArrayList<>(List.of(RanchSites.FLOWER_BED));
+        for (Building one : new Building[] {Building.TRAMPOLINE, Building.SPARRING_STAGE, Building.SWIMMING_POOL}) spots.add(RanchSites.of(one));
+        for (RanchSites.Spot spot : spots) site.camera("ranch_site_" + spot.id(), spot.before(8).add(3, 5, 0), spot.middle().add(0, 1, 0), 70);
     }
 
     /** Whether this column is inside the fence, at least {@code in} blocks. */
-    private static boolean meadow(int x, int z, double in) {
+    static boolean meadow(int x, int z, double in) {
         int dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
         return Math.max(dx, dz) <= FENCE - in && dx + dz <= CORNER - in;
     }

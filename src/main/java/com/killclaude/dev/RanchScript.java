@@ -9,9 +9,11 @@ import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.ranch.Builder;
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
+import com.killclaude.ranch.RanchLook;
 import com.killclaude.ranch.client.Holo;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.rooms.content.hub.RanchSites;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
@@ -35,6 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -60,10 +63,11 @@ final class RanchScript {
         then(400, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 8, RanchLife.seen.toString()));
         then(120, p -> {});
         // The toys, the bench at the back, the barn and the fire, each from where one would stand.
-        see(new Vec3(-8, 3.5, -1), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);
-        see(new Vec3(-4, 2.5, 8), HubRanch.BARREL.subtract(HubRanch.MIDDLE), 100);
-        see(new Vec3(-13, 2.5, 7), HubRanch.BALL.subtract(HubRanch.MIDDLE), 80);
-        see(new Vec3(7, 1.9, -9), new Vec3(11, 1, -16), 40);
+        see(new Vec3(-7, 3.5, -10), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);
+        see(new Vec3(-4, 2.5, 2), HubRanch.BARREL.subtract(HubRanch.MIDDLE), 100);
+        see(new Vec3(-10, 2.5, 1), HubRanch.BALL.subtract(HubRanch.MIDDLE), 80);
+        see(new Vec3(8, 1.9, -9), new Vec3(11, 1, -16), 40);
+        see(new Vec3(12, 9, 3), new Vec3(14, 0, -14), 40);
         see(new Vec3(21, 2, 0), new Vec3(30, 0.5, -4), 40);
         see(new Vec3(-9, 1.9, 11), new Vec3(-3, 0, 6), 40);
         see(new Vec3(-3, 1.9, -6), new Vec3(-9, 1, -15), 40);
@@ -72,6 +76,7 @@ final class RanchScript {
         see(new Vec3(-2, 1.9, -5), new Vec3(-8, 0.8, -9), 60);
         see(new Vec3(3, 1.9, 0), new Vec3(-8, 0.8, -9), 40);
         then(0, p -> sample = false);
+        grows();
         then(5, p -> check("somebody plays", RanchLife.seen.playing() > 0, RanchLife.seen.toString()));
         see(new Vec3(-20, 7, 9), new Vec3(0, 0, 0), 60);
         // One is taken along by a real click.
@@ -296,6 +301,27 @@ final class RanchScript {
             then(5, p -> screen(null));
             then(40, Playground::enter);
             PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        }
+    }
+
+    /** A play thing that nobody has built yet, on its own spot: a deck that is higher with each level. The meadow changes for the client that stands there. */
+    private static void grows() {
+        Building one = Building.TRAMPOLINE;
+        if (RanchLook.painted(one)) return;
+        then(0, p -> RanchLook.paint(one, (s, spot, level) -> {
+            var b = spot.box();
+            s.box(b.minX(), spot.feet(), b.minZ(), b.maxX(), spot.feet() + level - 1, b.maxZ(), Blocks.BIRCH_PLANKS);
+            s.box(b.minX(), spot.feet() + level, b.minZ(), b.maxX(), spot.feet() + level, b.maxZ(), Blocks.SPRUCE_FENCE);
+            s.clear(b.minX() + 1, spot.feet() + level, b.minZ() + 1, b.maxX() - 1, spot.feet() + level, b.maxZ());
+        }));
+        Vec3 middle = RanchSites.of(one).middle().subtract(HubRanch.MIDDLE), eye = RanchSites.of(one).before(8).subtract(HubRanch.MIDDLE).add(4, 4, 0);
+        for (int level : new int[] {1, 3, 0}) {
+            then(0, p -> Profiles.change(p, Built.PART, built -> built.at(one, level)));
+            // The first of them comes while one looks at it.
+            see(eye, middle, 14);
+            then(40, p -> check("level " + level + " stands on the meadow", RanchLook.level(p.serverLevel(), one) == level && RanchLife.stands(one) == level
+                    && RanchLife.sees(world(middle.add(0, level - 0.5, 0)), Blocks.BIRCH_PLANKS) == level > 0,
+                    RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
         }
     }
 

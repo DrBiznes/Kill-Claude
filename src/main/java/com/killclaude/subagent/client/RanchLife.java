@@ -1,8 +1,11 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.meta.client.MyProfile;
+import com.killclaude.ranch.Building;
+import com.killclaude.ranch.RanchLook;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.rooms.content.hub.RanchSites;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.SubagentEntity;
 import java.util.ArrayList;
@@ -24,6 +27,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -72,6 +76,18 @@ public final class RanchLife {
 
     public static volatile Seen seen = new Seen(0, 0, 0, List.of());
 
+    /** For robots: what this client was told stands there. */
+    public static int stands(Building building) {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level == null ? -1 : RanchLook.level(level, building);
+    }
+
+    /** For robots: whether this client has that block there, in the world's coordinates. */
+    public static boolean sees(Vec3 at, Block block) {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level != null && level.getBlockState(BlockPos.containing(at)).is(block);
+    }
+
     private static Seen look() {
         Predicate<RanchPet> naps = p -> p.doing == RanchPet.Doing.NAP, plays = p -> p.seated || p.doing == RanchPet.Doing.BALL;
         return new Seen(HOME.size(), (int) HOME.values().stream().filter(naps).count(), (int) HOME.values().stream().filter(plays).count(),
@@ -99,6 +115,7 @@ public final class RanchLife {
             if (!near) return;
         }
         RandomSource random = level.random;
+        makeRoom(level);
         settle(level, player);
         TOYS.tick(level, player, HOME.values());
         greet(player, random);
@@ -168,9 +185,30 @@ public final class RanchLife {
 
     // ---- What they are up to ----------------------------------------------------------------------------
 
+    /** Where nobody runs, with what the host has built. */
+    private static List<AABB> taken = List.of();
+
+    static List<AABB> taken() {
+        return taken;
+    }
+
+    /** Something was built, maybe where somebody was standing. */
+    private static void makeRoom(ClientLevel level) {
+        List<AABB> now = RanchSites.taken(one -> RanchLook.level(level, one));
+        if (now.equals(taken)) return;
+        taken = now;
+        for (RanchPet pet : HOME.values()) {
+            if (pet.doing != RanchPet.Doing.ROAM && pet.doing != RanchPet.Doing.GREET || taken.stream().noneMatch(box -> box.move(world(Vec3.ZERO)).contains(pet.position().add(0, 0.5, 0)))) continue;
+            pet.puff();
+            pet.stop();
+            pet.setPos(spot(level.random, null));
+            pet.puff();
+        }
+    }
+
     private static boolean free(Vec3 world) {
         Vec3 at = world.subtract(world(Vec3.ZERO));
-        return Math.hypot(at.x - HubRanch.MIDDLE.x, at.z - HubRanch.MIDDLE.z) < HubRanch.RUN && HubRanch.TAKEN.stream().noneMatch(box -> box.contains(at.x, HubRanch.MIDDLE.y + 0.5, at.z));
+        return Math.hypot(at.x - HubRanch.MIDDLE.x, at.z - HubRanch.MIDDLE.z) < HubRanch.RUN && taken.stream().noneMatch(box -> box.contains(at.x, HubRanch.MIDDLE.y + 0.5, at.z));
     }
 
     /** Somewhere on the meadow, with nothing in between if somebody wants to walk there. */
@@ -181,7 +219,7 @@ public final class RanchLife {
             at = world(HubRanch.MIDDLE).add(Math.cos(a) * r, 0, Math.sin(a) * r);
             if (!free(at)) continue;
             Vec3 b = at.subtract(origin).add(0, 0.5, 0), c = from == null ? b : from.subtract(origin).add(0, 0.5, 0);
-            if (from == null || HubRanch.TAKEN.stream().allMatch(box -> box.inflate(0.4, 2, 0.4).clip(c, b).isEmpty())) return at;
+            if (from == null || taken.stream().allMatch(box -> box.inflate(0.4, 2, 0.4).clip(c, b).isEmpty())) return at;
         }
         return at;
     }

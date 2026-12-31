@@ -285,6 +285,8 @@ neoForge {
             systemProperty 'killclaude.views.level', (project.findProperty('level') ?: '').toString()
             systemProperty 'killclaude.views.resources', file('src/main/resources').getAbsolutePath()
             systemProperty 'killclaude.views.game', file('build/moddev/artifacts').getAbsolutePath()
+            // With everything on the hub's ranch at that level: -Pranch=<1 to 3>
+            systemProperty 'killclaude.views.ranch', (project.findProperty('ranch') ?: '0').toString()
             systemProperty 'killclaude.views.only', (project.findProperty('views') ?: '').toString()
             systemProperty 'killclaude.bake.layer', (project.findProperty('layer') ?: '').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
@@ -466,7 +468,7 @@ tasks.register('roomBake') {
 
 tasks.register('levelViews') {
     group = 'kill claude'
-    description = 'Quick ray-traced pictures of a level, and its checks: -Plevel=<id> [-Pviews=<camera>,...] -> build/room-review/views.'
+    description = 'Quick ray-traced pictures of a level, and its checks: -Plevel=<id> [-Pviews=<camera>,...] [-Pranch=<1 to 3>] -> build/room-review/views.'
     dependsOn 'runData'
 }
 
