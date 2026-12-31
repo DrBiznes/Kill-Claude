@@ -109,7 +109,7 @@ public final class LevelViews implements DataProvider {
         v.forEachSection((key, states) -> {
             int bx = SectionPos.x(key) << 4, by = SectionPos.y(key) << 4, bz = SectionPos.z(key) << 4;
             for (int i = 0; i < 4096; i++) {
-                if (states[i] == null || states[i].isAir() || states[i].is(net.minecraft.world.level.block.Blocks.LIGHT) || states[i].is(com.killclaude.rooms.text.TextModule.BLOCK.get()) || states[i].is(com.killclaude.world.miniature.WorldTables.BLOCK.get())) continue;
+                if (states[i] == null || states[i].isAir() || states[i].is(net.minecraft.world.level.block.Blocks.LIGHT) || states[i].is(net.minecraft.world.level.block.Blocks.BARRIER) || states[i].is(com.killclaude.rooms.text.TextModule.BLOCK.get()) || states[i].is(com.killclaude.world.miniature.WorldTables.BLOCK.get())) continue;
                 char id = ids.computeIfAbsent(states[i], state -> {
                     paints.add(paint(state));
                     return (char) (paints.size() - 1);

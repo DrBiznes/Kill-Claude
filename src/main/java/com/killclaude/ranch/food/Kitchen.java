@@ -119,14 +119,31 @@ public final class Kitchen {
         }
     }
 
+    /** S2C: somebody has just cooked, for whoever stands near enough to watch. */
+    public record Cooking() implements CustomPacketPayload {
+        public static final Type<Cooking> TYPE = new Type<>(KcIds.id("ranch_kitchen_cooking"));
+        public static final StreamCodec<FriendlyByteBuf, Cooking> CODEC = StreamCodec.unit(new Cooking());
+
+        @Override
+        public Type<Cooking> type() {
+            return TYPE;
+        }
+    }
+
+    /** How near one sees the stove and its pot at work. */
+    private static final double WATCHED = 32;
+
     /** Wired by {@code client/FoodClient}. */
     public static volatile Consumer<Table> onTable = table -> {};
+    /** Wired by {@code client/KitchenArt}. */
+    public static volatile Runnable onCooking = () -> {};
 
     /** By who they are for, the oldest first. */
     private static final Map<UUID, List<Offer>> OFFERED = new HashMap<>();
 
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(Table.TYPE, Table.CODEC, (payload, ctx) -> onTable.accept(payload));
+        registrar.playToClient(Cooking.TYPE, Cooking.CODEC, (payload, ctx) -> onCooking.run());
         registrar.playToServer(Do.TYPE, Do.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) did(player, payload);
         });
@@ -291,6 +308,9 @@ public final class Kitchen {
         Vec3 pot = Vec3.atCenterOf(HubLayout.LAND.world(RanchKitchen.STOVE.getFirst())).add(0, 0.9, 0);
         player.serverLevel().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pot.x, pot.y, pot.z, 5, 0.15, 0.1, 0.15, 0.008);
         player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, pot.x, pot.y, pot.z, 8, 0.4, 0.3, 0.4, 0);
+        for (ServerPlayer one : player.serverLevel().players()) {
+            if (one.position().distanceTo(pot) < WATCHED) KcNetwork.sendToPlayer(one, new Cooking());
+        }
     }
 
     private static void sound(ServerPlayer player, SoundEvent sound, float pitch) {

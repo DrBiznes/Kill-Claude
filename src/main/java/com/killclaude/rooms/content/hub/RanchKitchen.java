@@ -29,8 +29,13 @@ public final class RanchKitchen {
     /** The row of the long table, between its two benches. */
     private static final int TABLE = 6;
 
-    /** A click on any of these opens the kitchen's screen, at every level. The first is where one cooks: the block under the pot. */
-    public static final List<BlockPos> STOVE = List.of(at(3, 1, 1), at(2, 1, 1), at(3, 2, 1));
+    /**
+     * Unseen blocks where the stove's model and its pot stand: a click on any of them opens the kitchen's screen, at every level. The first is
+     * where one cooks: the block under the pot.
+     */
+    public static final List<BlockPos> STOVE = List.of(at(3, 1, 1), at(2, 1, 1), at(3, 2, 1), at(2, 2, 1));
+    /** The floor under the middle of the stove's model, far enough from the wall for the widest one's back. */
+    public static final Vec3 STOVE_FLOOR = new Vec3(X0 + 3, H + 1, Z0 + 1 + 8.6 / 16);
     /** On the long table: where the player's own meal and their pet's treat stand while they wait. Nothing is built there. */
     public static final Vec3 MEAL = new Vec3(X0 + 4.5, H + 2, Z0 + TABLE + 0.5), TREAT = new Vec3(X0 + 5.5, H + 2, Z0 + TABLE + 0.5);
 
@@ -40,9 +45,7 @@ public final class RanchKitchen {
         for (int x : new int[] {3, 6}) set(s, x, 1, TABLE, Blocks.SPRUCE_FENCE);
         set(s, 3, 2, TABLE, Blocks.LANTERN);
 
-        set(s, 2, 1, 1, Blocks.COBBLESTONE);
-        set(s, 3, 1, 1, lit(Blocks.SMOKER));
-        pot(s);
+        stove(s);
         set(s, 1, 1, 1, facing(Blocks.BARREL, Direction.UP));
         set(s, 1, 2, 1, Blocks.POTTED_DEAD_BUSH);
         set(s, 1, 1, 2, water());
@@ -67,10 +70,8 @@ public final class RanchKitchen {
 
     private static void proper(Sculpt s) {
         range(s, Blocks.BRICKS, Blocks.BRICK_STAIRS, Blocks.BRICK_WALL);
-        set(s, 2, 1, 1, lit(Blocks.FURNACE));
-        set(s, 3, 1, 1, lit(Blocks.FURNACE));
-        pot(s);
-        set(s, 2, 3, 2, Lodge.HANGING);
+        stove(s);
+        set(s, 1, 3, 2, Lodge.HANGING);
 
         // Counters with stone tops, and the basin.
         set(s, 1, 1, 2, water());
@@ -116,10 +117,8 @@ public final class RanchKitchen {
     private static void feast(Sculpt s) {
         range(s, Blocks.BRICKS, Blocks.WAXED_CUT_COPPER_STAIRS, Blocks.BRICK_WALL);
         for (int x = 1; x <= 4; x++) set(s, x, 4, 1, Blocks.WAXED_COPPER_BLOCK);
-        set(s, 2, 1, 1, lit(Blocks.BLAST_FURNACE));
-        set(s, 3, 1, 1, lit(Blocks.SMOKER));
-        pot(s);
-        set(s, 2, 3, 2, Lodge.HANGING);
+        stove(s);
+        set(s, 1, 3, 2, Lodge.HANGING);
         // Tiles beside the fires.
         for (int y = 2; y <= 3; y++) set(s, 4, y, 1, Blocks.WAXED_CHISELED_COPPER);
 
@@ -181,8 +180,13 @@ public final class RanchKitchen {
         set(s, x, 1, z, stairs(stair, wall, true));
     }
 
-    private static void pot(Sculpt s) {
-        set(s, 3, 2, 1, water());
+    private static void stove(Sculpt s) {
+        for (BlockPos one : STOVE) s.set(one.getX(), one.getY(), one.getZ(), Blocks.BARRIER);
+    }
+
+    /** Where the pot stands on the stove of that level: over its eastern hob. */
+    public static Vec3 potAt(int level) {
+        return STOVE_FLOOR.add((level == 1 ? 4.5 : 9) / 16, 1.25, 3.0 / 16);
     }
 
     /** Over one's head, on a chain from the ceiling. */
@@ -197,10 +201,6 @@ public final class RanchKitchen {
 
     private static BlockState water() {
         return Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3);
-    }
-
-    private static BlockState lit(Block stove) {
-        return facing(stove, Direction.SOUTH).setValue(BlockStateProperties.LIT, true);
     }
 
     private static BlockState candles(int how) {

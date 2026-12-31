@@ -41,6 +41,7 @@ public final class FoodClient {
         };
         GardenArt.init(NeoForge.EVENT_BUS);
         TableArt.init();
+        KitchenArt.init();
     }
 
     /** Before anything in the hand takes the button for itself, as with everything else at the ranch. */
