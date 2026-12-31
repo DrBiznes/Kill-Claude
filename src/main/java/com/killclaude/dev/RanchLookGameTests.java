@@ -58,7 +58,10 @@ public final class RanchLookGameTests {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
             for (RanchSites.Spot spot : all) {
                 if (spot.id().equals(Building.KITCHEN.id()) || spot.id().equals(Building.SEWING_ROOM.id())) continue;
+                // The flower bed is planted from the start (RanchGarden): only its ground is still asked for.
+                boolean planted = spot == RanchSites.FLOWER_BED;
                 each(spot, (x, y, z) -> {
+                    if (y > g && planted) return;
                     if (y > g) check(helper, site.volume.isOpen(x, y, z), site.id + ": " + site.volume.at(x, y, z) + " stands on " + spot.id() + " at " + x + " " + y + " " + z);
                     // One more under it, or a pool would run out.
                     else check(helper, site.volume.isFull(x, y, z) && site.volume.isFull(x, y - 1, z), site.id + ": no ground under " + spot.id() + " at " + x + " " + y + " " + z);
