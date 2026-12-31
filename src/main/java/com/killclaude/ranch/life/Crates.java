@@ -33,7 +33,7 @@ final class Crates implements Idea {
 
     @Override
     public View view() {
-        return new View(LINE.add(0.6, 3.3, -4.6), LINE.add(-2.0, 0.9, 0));
+        return new View(LINE.add(0.7, 2.6, -2.9), LINE.add(-0.2, 0.9, 0.4));
     }
 
     @Override

@@ -29,7 +29,7 @@ final class Fishing implements Idea {
 
     @Override
     public View view() {
-        return new View(RanchSpots.DOCK.add(4.6, 2.4, 1.2), RanchSpots.DOCK.add(-0.3, 0.4, -0.3));
+        return new View(RanchSpots.DOCK.add(-2.8, 1.9, 2.6), RanchSpots.DOCK.add(0, 0.4, -0.3));
     }
 
     @Override

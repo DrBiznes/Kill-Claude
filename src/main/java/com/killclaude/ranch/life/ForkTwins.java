@@ -34,7 +34,7 @@ final class ForkTwins implements Idea {
 
     @Override
     public View view() {
-        return Stunt.look(new Vec3(-7, 2, -3.9), new Vec3(-7, 0.45, 0.3));
+        return Stunt.look(new Vec3(-7, 1.7, -2.8), new Vec3(-7, 0.5, 0.3));
     }
 
     @Override

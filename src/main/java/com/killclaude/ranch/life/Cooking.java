@@ -1,5 +1,7 @@
 package com.killclaude.ranch.life;
 
+import com.killclaude.ranch.Building;
+import com.killclaude.rooms.content.hub.RanchKitchen;
 import com.killclaude.rooms.content.hub.RanchSpots;
 import com.killclaude.subagent.SubagentKind;
 import java.util.List;
@@ -12,12 +14,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Soup, in the kitchen of the ranch house: one stirs on a crate with a spoon taller than itself, one brings what goes in and throws it from ever
+ * Soup, on the stove in the kitchen of the ranch house: one stirs from a barrel with a spoon taller than itself, one brings what goes in and throws it from ever
  * farther away, one tastes it, thinks, and either loves it or falls over.
  */
 final class Cooking implements Idea {
-    /** The middle of the cauldron's block, at the floor: one block west of the kitchen's spot. */
-    private static final Vec3 POT = RanchSpots.KITCHEN.add(-1, 0, 0);
+    /** The floor under the pot of the kitchen's stove, as near as a view needs it. */
+    private static final Vec3 UNDER = new Vec3(RanchKitchen.STOVE_FLOOR.x + 0.5, RanchSpots.KITCHEN.y, RanchKitchen.STOVE_FLOOR.z + 0.2);
 
     @Override
     public String id() {
@@ -36,7 +38,7 @@ final class Cooking implements Idea {
 
     @Override
     public View view() {
-        return new View(POT.add(2.9, 2.5, 4.1), POT.add(1.5, 0.7, 0.4));
+        return new View(UNDER.add(1.6, 2.4, 3.0), UNDER.add(0.2, 1.2, 0.3));
     }
 
     @Override
@@ -50,11 +52,13 @@ final class Cooking implements Idea {
         private static final Item[] IN = {Items.CARROT, Items.BEETROOT, Items.COD, Items.LEATHER_BOOTS};
         /** How far from the pot each of them is thrown from. */
         private static final double[] FROM = {1.8, 2.5, 3.3, 4.2};
-        private static final double STOOL = 0.45;
+        /** How high the barrels of the stirrer and the taster are, and the rim of the pot over the floor. */
+        private static final double STOOL = 1.15, STEP = 0.9, RIM = 1.75;
         private static final int ROUND = 62, THROW = 34, FLIGHT = 18;
 
         private final HomePet stir, bring, taste;
-        private final Vec3 pot, stoolTop, tasting, waits;
+        /** The floor under the pot, and the pot's mouth. */
+        private final Vec3 pot, mouth, stoolTop, tasting, waits;
         private Prop handle, paddle, flying;
         private final boolean loved;
         private Vec3 thrown;
@@ -65,23 +69,26 @@ final class Cooking implements Idea {
             stir = three.get(0);
             bring = three.get(1);
             taste = three.get(2);
-            pot = meadow.world(POT);
-            stoolTop = pot.add(0.95, STOOL, -0.05);
-            tasting = pot.add(0, 1.0, 1.0);
-            waits = pot.add(0.85, 0, 1.25);
+            Vec3 over = meadow.world(RanchKitchen.potAt(Math.max(1, meadow.stands(Building.KITCHEN))));
+            pot = new Vec3(over.x, meadow.world(UNDER).y, over.z);
+            mouth = pot.add(0, RIM, 0);
+            stoolTop = pot.add(-0.75, STOOL, 0.55);
+            tasting = pot.add(0.75, STEP, 0.55);
+            waits = pot.add(1.3, 0, 1.3);
             loved = random.nextBoolean();
         }
 
         private Vec3 line(double far) {
-            return pot.add(far, 0, 1.3);
+            return pot.add(far - 1.2, 0, 2.5);
         }
 
         @Override
         protected boolean work() {
             if (step == 0) {
-                boolean a = post(stir, stoolTop.add(0, -STOOL, 0), 90, 420), b = post(bring, line(FROM[0]), 110, 420), c = post(taste, waits, 135, 420);
+                boolean a = post(stir, stoolTop.add(0, -STOOL, 0), yaw(stoolTop, mouth), 420), b = post(bring, line(FROM[0]), 110, 420), c = post(taste, waits, 135, 420);
                 if (a && b && c) {
                     prop(stoolTop.add(0, -STOOL / 2, 0)).block(Blocks.BARREL).size(0.5, STOOL, 0.5);
+                    prop(tasting.add(0, -STEP / 2, 0)).block(Blocks.BARREL).size(0.5, STEP, 0.5);
                     handle = prop(pot).block(Blocks.STRIPPED_SPRUCE_LOG);
                     paddle = prop(pot).block(Blocks.SPRUCE_PLANKS);
                     stir.say("life.cook_start");
@@ -99,14 +106,16 @@ final class Cooking implements Idea {
         /** The one on the crate, its spoon, and what comes out of the pot. */
         private void pot() {
             boolean still = step == 3;
-            stir.hold(stoolTop, 90);
+            float facing = yaw(stoolTop, mouth);
+            stir.hold(stoolTop, facing);
             stir.loop(still ? "" : "stir");
             double a = still ? 0.8 : age * 2 * Math.PI / 20;
-            Vec3 down = pot.add(Math.cos(a) * 0.2, 0.75, Math.sin(a) * 0.2), up = stoolTop.add(-0.36 + Math.cos(a) * 0.07, 1.25, Math.sin(a) * 0.12);
+            Vec3 down = mouth.add(Math.cos(a) * 0.14, -0.2, Math.sin(a) * 0.14);
+            Vec3 up = ahead(stoolTop, facing, 0.34, 1.05, 0).add(Math.cos(a) * 0.08, 0, Math.sin(a) * 0.08);
             beam(handle, down, up, 0.11);
             paddle.to(down.add(0, 0.14, 0)).size(0.09, 0.34, 0.28).turn(90, 0, 0);
-            if (age % 4 == 0) puff(ParticleTypes.BUBBLE_POP, pot.add(0, 0.98, 0), 2, 0.18, 0);
-            if (age % 7 == 0) meadow.level.sendParticles(ParticleTypes.WHITE_SMOKE, pot.x, pot.y + 1.1, pot.z, 1, 0.15, 0.05, 0.15, 0.01);
+            if (age % 4 == 0) puff(ParticleTypes.BUBBLE_POP, mouth, 2, 0.14, 0);
+            if (age % 7 == 0) meadow.level.sendParticles(ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y + 0.15, mouth.z, 1, 0.12, 0.05, 0.12, 0.01);
             if (age % 30 == 0 && !still) sound(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, pot, 0.35f, 1.3f);
         }
 
@@ -128,10 +137,10 @@ final class Cooking implements Idea {
             }
             if (flying != null && !flying.isRemoved()) {
                 double fly = Math.min(1, (t - (THROW - 4)) / (double) FLIGHT);
-                flying.to(bow(thrown, pot.add(0, 0.9, 0), 0.5 + n * 0.22, fly)).turn(90, 0, fly * 540);
+                flying.to(bow(thrown, mouth, 0.3 + n * 0.12, fly)).turn(90, 0, fly * 540);
                 if (fly >= 1) {
                     flying.discard();
-                    puff(ParticleTypes.SPLASH, pot.add(0, 1.05, 0), 30, 0.2, 0);
+                    puff(ParticleTypes.SPLASH, mouth.add(0, 0.1, 0), 30, 0.18, 0);
                     sound(SoundEvents.GENERIC_SPLASH, pot, 0.4f, 1.4f);
                     // The longer the throw, the more it is worth.
                     if (n == IN.length - 1) bring.act("flip");
@@ -152,7 +161,7 @@ final class Cooking implements Idea {
                 sound(SoundEvents.GENERIC_DRINK, tasting, 0.7f, 1.2f);
             }
             // Turned to the others, for a long think.
-            if (since > 50) taste.hold(tasting, -105 + (since > 70 && since < 84 ? 40 : 0));
+            if (since > 50) taste.hold(tasting, -40 + (since > 70 && since < 84 ? 40 : 0));
             if (since == 54) taste.act("shrug");
             if (since >= 100) next(3);
         }
@@ -160,7 +169,7 @@ final class Cooking implements Idea {
         private void verdict() {
             bring.hold(line(FROM[IN.length - 1]), yaw(line(FROM[IN.length - 1]), pot));
             if (loved) {
-                taste.hold(tasting, -100);
+                taste.hold(tasting, -35);
                 if (since == 0) {
                     taste.loop("cheer");
                     taste.say("life.cook_love");
@@ -170,7 +179,7 @@ final class Cooking implements Idea {
                 if (since == 16) bring.loop("cheer");
                 if (since == 22) stir.act("bow");
             } else {
-                Vec3 floor = pot.add(1.9, 0, 0.75);
+                Vec3 floor = pot.add(1.9, 0, 1.6);
                 if (since == 0) {
                     taste.act("knocked");
                     taste.leap(floor, 0.9, 12, null);

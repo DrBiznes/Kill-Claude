@@ -38,7 +38,7 @@ final class Modelling implements Idea {
 
     @Override
     public View view() {
-        return new View(STOOL.add(3.9, 1.3, 0.2), STOOL.add(0, 0.75, -0.1));
+        return new View(STOOL.add(2.6, 1.2, 0.2), STOOL.add(0, 0.7, -0.15));
     }
 
     @Override
