@@ -226,9 +226,15 @@ public final class RanchFoodGameTests {
         check(helper, of(late).meal().isPresent(), "eaten before they came");
         check(helper, Meals.add(late, Sheet.NONE, run).equals(sheet) && of(late).meal().isEmpty(), "whoever comes late");
         check(helper, Meals.add(ann, Sheet.NONE, null).equals(Sheet.NONE), "still at the table");
+        check(helper, Meals.moreAway(ann.getUUID(), run, 100) == 0, "a tenth without the cake");
         // Together with everything that is built it stays under the cap.
         check(helper, Meals.add(late, Sheet.NONE.plus(Boost.PUNCH, 10), run).punch() == 25, "with the play things");
         check(helper, Boosts.of(ann).equals(Sheet.NONE), "outside of a run");
+        // Whoever had Carrot Cake and is away while the party is paid has the tenth too.
+        UUID third = UUID.randomUUID();
+        Profiles.change(ann, Pantry.PART, old -> old.serve(Plate.of(Dish.CAKE, List.of())));
+        Meals.add(ann, Sheet.NONE, third);
+        check(helper, Meals.moreAway(ann.getUUID(), third, 100) == 10, "no tenth for whoever is away");
         for (ServerPlayer one : List.of(ann, late)) TestKit.leave(one);
         helper.succeed();
     }
@@ -305,6 +311,8 @@ public final class RanchFoodGameTests {
         }
         for (boolean after : new boolean[] {false, true}) {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
+            AABB pond = RanchGarden.water();
+            for (long trap : site.traps) if (pond.contains(Vec3.atCenterOf(BlockPos.of(trap)))) bad.add(site.id + ": no way out of the pond at " + BlockPos.of(trap).toShortString());
             for (Ingredient one : Ingredient.values()) for (List<BlockPos> patch : RanchGarden.patches(one)) for (BlockPos at : patch) {
                 if (!site.volume.isOpen(at.getX(), at.getY(), at.getZ())) bad.add(site.id + ": " + one + " is inside " + site.volume.at(at.getX(), at.getY(), at.getZ()) + " at " + at.toShortString());
                 if (one != Ingredient.FISH && !RanchGarden.bed(one).contains(Vec3.atCenterOf(at))) bad.add(one + " can't be clicked at " + at.toShortString());

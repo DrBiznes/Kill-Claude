@@ -83,6 +83,7 @@ final class GardenScript {
         picks(Ingredient.APPLE, new Vec3(CX + 1.5, F + 1, CZ + 28.5), new Vec3(CX - 0.5, F + 2.5, CZ + 28.5));
         picks(Ingredient.DYE_FLOWER, new Vec3(CX + 8.5, F, CZ + 24.5), new Vec3(CX + 6.5, F, CZ + 24.5));
         cast();
+        swimsOut();
         then(0, p -> Minecraft.getInstance().options.hideGui = false);
         then(20, p -> Profiles.change(p, Pantry.PART, x -> before));
         then(20, Playground::enter);
@@ -134,16 +135,33 @@ final class GardenScript {
         shot("picked_" + what.id());
     }
 
+    /** Put under the dock, holding forward to one side and then to the other: the planks are over its head and it has to get out from under them. */
+    private static void swimsOut() {
+        for (int[] way : new int[][] {{-1, 30}, {1, 30}, {-1, 34}, {1, 34}}) {
+            Vec3 under = new Vec3(CX + 10.5, G - 2, CZ + way[1] + 0.5);
+            stand(under, under.add(way[0] * 8, 1.62, 0), false);
+            then(10, p -> PlaygroundSelfTest.walk = "w");
+            then(60, p -> PlaygroundSelfTest.walk = "");
+            then(5, p -> {
+                Vec3 at = p.position().subtract(HubLayout.LAND.world(Vec3.ZERO));
+                check("out from under the dock, " + (way[0] < 0 ? "west" : "east") + " at " + way[1], Math.abs(at.x - (CX + 10.5)) > 2.5, at.toString());
+            });
+        }
+        shot("swam_out");
+    }
+
     private static void cast() {
         Vec3 water = new Vec3(CX + 10.5, G - 0.1, CZ + 39.5);
         stand(new Vec3(CX + 10.5, F, CZ + 34.6), water, false);
         then(30, p -> {});
         click(p -> HubLayout.LAND.world(water));
-        then(5, p -> {});
+        then(8, p -> {});
         shot("cast_flying");
+        then(8, p -> {});
+        shot("cast_waiting");
         then(4, p -> {});
         shot("cast_dip");
-        then(3, p -> {});
+        then(10, p -> {});
         shot("cast_catch");
         then(40, p -> {});
         then(10, p -> {

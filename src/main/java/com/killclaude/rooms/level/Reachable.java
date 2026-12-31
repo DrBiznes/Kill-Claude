@@ -28,6 +28,7 @@ public final class Reachable {
     /** One more than the widest level gap: 4 for everyone, 15 for someone chaining double jumps with any number of Tail Calls (combat/Momentum). */
     public static final int EVERYONE = 5, FASTEST = 16;
     private static final int FALL_EXTRA = 5;
+    private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     private final Site site;
     private final Volume v;
@@ -213,6 +214,10 @@ public final class Reachable {
             for (BlockPos to : routes.getOrDefault(at, List.of())) add(to.asLong(), at, queue);
             if (ladder(ax, ay, az) || wet(ax, ay, az)) {
                 for (int dy = -1; dy <= 1; dy += 2) if (standable(ax, ay + dy, az)) add(BlockPos.asLong(ax, ay + dy, az), at, queue);
+            }
+            // Swimming along under something that keeps one from the surface, as planks and lily pads do.
+            if (wet(ax, ay, az)) {
+                for (int[] by : SIDES) if (wet(ax + by[0], ay, az + by[1]) && standable(ax + by[0], ay, az + by[1])) add(BlockPos.asLong(ax + by[0], ay, az + by[1]), at, queue);
             }
             int widest = far(-MAX_DROP);
             for (int dx = -widest; dx <= widest; dx++) {

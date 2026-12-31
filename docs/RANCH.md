@@ -309,7 +309,10 @@ The code is `ranch/food`. **Checked by tests and robots, seen by no person.** Ev
 - **A new garden has one of everything ripe,** so that the first visit can pick and cook at once.
 
 **Picking**
-- One click on a bed takes everything ripe on it. For fish you look at the water from the dock and cast.
+- One click on a bed takes everything ripe on it. For fish you look at the water from the dock and cast. From behind, the crosshair is where the line goes.
+- **While the line is out, clicks do nothing else**, so what is in the hand can't carry anybody off the dock.
+- **The rod stands in a stand** in the corner of the dock (`dock_rod`). It swings round to where you aimed, and the line and the fish are yours alone, like the crops.
+- **The harvest basket** is on the porch just west of the front door: what your pantry has is in it, and it hops the next time you see it with more.
 - The blocks are the same for all: young plants. What is ripe, each player's own game draws on them (`client/GardenArt`).
 
 **Cooking** (`Kitchen`, `Dish`, `Perk`, `Plate`)
@@ -319,13 +322,13 @@ The code is `ranch/food`. **Checked by tests and robots, seen by no person.** Ev
 
 **What it looks like**
 - **The kitchen** (`RanchKitchen`): level 1 is a farmhouse corner with barrels and drying herbs, level 2 a brick range with a dresser, level 3 a copper kitchen with banners and a chandelier. The host's level stands there for everybody.
-- The stove, its pot and the dishes are models (`client/KitchenArt`, `TableArt`). Unseen blocks under the stove take the click. Everybody near sees it cook. Your own dishes stand on the long table, and only you see them.
+- The stove, its pot and the dishes are models (`client/KitchenArt`, `TableArt`). Unseen blocks under the stove take the click. Everybody near sees it cook. Your own dishes stand on the long table, and only you see them. After a run that ate one, the empty dish stays.
 
 **In a run** (`Meals`)
 - What waits is used up when a run that counts begins for that player, and goes into their boost sheet (§12). Practice only ever looks.
 - The run's id is noted with it, so the same run asked again gives the same dishes. **A run that broke down before its first save gives them back** with the next one.
 - A treat stays on the table when no pet comes along.
-- **The heart** comes full. **The Hotfix** starts with its extra charge, and refills to it. **The Tokens** are a tenth more of all you get, but nothing on what is only given back. **Hunger:** a fifth less of everything that makes one hungry (`mixin/HungerMixin`).
+- **The heart** comes full. **The Hotfix** starts with its extra charge, and refills to it. **The Tokens** are a tenth more of all you get, but nothing on what is only given back. Somebody who lost the connection has the tenth too, on what the party is paid while they are away. **Hunger:** a fifth less of everything that makes one hungry (`mixin/HungerMixin`).
 - The live director reads what each player ate, when he plans and when he is spoken to.
 ## 15. Step 4, as built
 

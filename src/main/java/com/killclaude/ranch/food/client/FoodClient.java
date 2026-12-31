@@ -1,5 +1,6 @@
 package com.killclaude.ranch.food.client;
 
+import com.killclaude.camera.client.CameraClient;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.ranch.food.Garden;
 import com.killclaude.ranch.food.Ingredient;
@@ -9,6 +10,7 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.RanchGarden;
 import com.killclaude.subagent.Ranch;
 import java.util.List;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -42,6 +44,7 @@ public final class FoodClient {
         GardenArt.init(NeoForge.EVENT_BUS);
         TableArt.init();
         KitchenArt.init();
+        BasketArt.init();
     }
 
     /** Before anything in the hand takes the button for itself, as with everything else at the ranch. */
@@ -49,19 +52,28 @@ public final class FoodClient {
         Minecraft game = Minecraft.getInstance();
         LocalPlayer player = game.player;
         if (!event.isUseItem() || event.isCanceled() || player == null || player.isSpectator() || !Ranch.at(player)) return;
+        // While the line is out a click does nothing else: what is in the hand would carry one off the dock.
+        if (GardenArt.casting()) {
+            swallow(event);
+            return;
+        }
         BlockHitResult stove = game.hitResult instanceof BlockHitResult hit && Kitchen.stoveAt(game.level, hit.getBlockPos()) ? hit : null;
         Vec3 water = stove == null ? cast(player) : null;
         Ingredient ripe = stove != null ? null : water != null ? Ingredient.FISH : aimed();
         if (stove == null && ripe == null) return;
-        event.setCanceled(true);
-        event.setSwingHand(false);
+        swallow(event);
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
-        // The weapons read the button itself, so for them this press is over.
-        event.getKeyMapping().setDown(false);
         player.swing(InteractionHand.MAIN_HAND);
         if (stove != null) game.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, stove);
         else if (ripe == Ingredient.FISH) GardenArt.cast(water);
         else PacketDistributor.sendToServer(new Garden.Pick(ripe));
+    }
+
+    private static void swallow(InputEvent.InteractionKeyMappingTriggered event) {
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        // The weapons read the button itself, so for them this press is over.
+        if (event.getHand() == InteractionHand.MAIN_HAND) event.getKeyMapping().setDown(false);
     }
 
     /** What is ripe under the crosshair, or null. Fish are not picked but caught, see {@link #cast}. */
@@ -78,8 +90,15 @@ public final class FoodClient {
     /** Where on the water a cast would land, from the dock, or null if there is no fish to be had. */
     static @Nullable Vec3 cast(LocalPlayer player) {
         if (MyProfile.get(Pantry.PART).ripe(Ingredient.FISH) == 0 || !Garden.near(player, Ingredient.FISH) || GardenArt.casting()) return null;
-        Vec3 eye = player.getEyePosition(), to = eye.add(player.getViewVector(1).scale(CAST));
-        BlockHitResult hit = player.level().clip(new ClipContext(eye, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
+        Vec3 eye = player.getEyePosition(), from = eye, way = player.getViewVector(1);
+        if (CameraClient.shoulder()) {
+            // From behind, the crosshair is the camera's. The player's look is turned onto what lies under the water there, and would cross the surface somewhere else.
+            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+            way = new Vec3(camera.getLookVector());
+            from = camera.getPosition().add(way.scale(Math.max(0, eye.subtract(camera.getPosition()).dot(way))));
+        }
+        Vec3 to = from.add(way.scale(CAST));
+        BlockHitResult hit = player.level().clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
         AABB water = RanchGarden.water().move(HubLayout.LAND.world(Vec3.ZERO));
         return hit.getType() == HitResult.Type.BLOCK && !player.level().getFluidState(hit.getBlockPos()).isEmpty() && water.contains(hit.getLocation()) ? hit.getLocation() : null;
     }

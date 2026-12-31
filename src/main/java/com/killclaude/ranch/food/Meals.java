@@ -132,11 +132,20 @@ public final class Meals {
 
     /** With that sheet: for tests. */
     public static int more(ServerPlayer player, Sheet sheet, int tokens) {
-        if (tokens <= 0 || !sheet.has(Perk.TOKENS.id())) return 0;
-        double owed = OWED.getOrDefault(player.getUUID(), 0.0) + tokens * RanchTuning.MEAL_TOKENS;
+        return tokens <= 0 || !sheet.has(Perk.TOKENS.id()) ? 0 : tenth(player.getUUID(), tokens);
+    }
+
+    /** The same for somebody of the run who isn't there while the party is paid: what waits for them has the tenth too. */
+    public static int moreAway(UUID player, UUID run, int tokens) {
+        boolean fed = Profiles.get(player, Pantry.PART).run(run).meal().filter(plate -> plate.perks().contains(Perk.TOKENS)).isPresent();
+        return tokens <= 0 || !fed ? 0 : tenth(player, tokens);
+    }
+
+    private static int tenth(UUID player, int tokens) {
+        double owed = OWED.getOrDefault(player, 0.0) + tokens * RanchTuning.MEAL_TOKENS;
         // A tenth ten times is one.
         int whole = (int) (owed + 1e-6);
-        OWED.put(player.getUUID(), owed - whole);
+        OWED.put(player, owed - whole);
         return whole;
     }
 

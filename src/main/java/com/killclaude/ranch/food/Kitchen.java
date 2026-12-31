@@ -32,6 +32,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.neoforged.neoforge.common.util.TriState;
+import com.killclaude.rooms.content.hub.RanchSites;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -169,6 +172,10 @@ public final class Kitchen {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        // The kitchen's barrels are furniture, in creative too.
+        BlockPos at = event.getPos().subtract(BlockPos.containing(HubLayout.LAND.world(Vec3.ZERO)));
+        if (HubLayout.of(event.getLevel()) == HubLayout.LAND && RanchSites.of(Building.KITCHEN).has(at.getX(), at.getY(), at.getZ())
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof BarrelBlock) event.setUseBlock(TriState.FALSE);
         if (!stoveAt(event.getLevel(), event.getPos())) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);

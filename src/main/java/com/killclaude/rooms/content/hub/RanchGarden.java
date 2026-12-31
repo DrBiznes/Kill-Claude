@@ -16,7 +16,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -63,6 +62,9 @@ public final class RanchGarden {
             case DYE_FLOWER -> AABB.of(RanchSites.FLOWER_BED.box());
         };
     }
+
+    /** Where the rod stands in the corner of the dock, its front to the water. */
+    public static final Vec3 ROD = new Vec3(CX + 9.5, F, CZ + 35.5);
 
     /** Over which the hologram floats. */
     public static Vec3 panel(Ingredient what) {
@@ -264,12 +266,12 @@ public final class RanchGarden {
             s.set(x, F, z, Blocks.SPRUCE_FENCE);
             s.set(x, F + 1, z, Blocks.LANTERN);
         }
-        // Somewhere to sit, a bucket, a creel and a spare rod on its rest.
+        // Somewhere to sit, a bucket and a creel.
         s.set(CX + 8, F, CZ + 34, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
         s.set(CX + 12, F, CZ + 34, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
         s.set(CX + 11, F, CZ + 32, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
-        s.set(CX + 9, F, CZ + 35, Blocks.SPRUCE_FENCE);
-        s.set(CX + 9, F + 1, CZ + 35, Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.SOUTH));
+        // The rod in its stand is a model each player's game draws (ranch/food/client/GardenCast): here only what keeps one out of it.
+        s.box(CX + 9, F, CZ + 35, CX + 9, F + 1, CZ + 35, Blocks.BARRIER.defaultBlockState());
         // Lily pads and reeds. Nothing floats where one casts from the end of the dock.
         for (int x = CX + 2; x <= CX + 22; x++) for (int z = CZ + 27; z <= CZ + 46; z++) {
             double r = s.roll(x, G, z, 1460);

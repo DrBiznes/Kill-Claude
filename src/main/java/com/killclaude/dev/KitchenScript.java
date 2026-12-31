@@ -38,7 +38,7 @@ final class KitchenScript {
         then(1, p -> PlaygroundSelfTest.holdUse = true);
         // Long enough for a client that draws two pictures a second.
         then(15, p -> PlaygroundSelfTest.holdUse = false);
-        then(60, p -> check("a click on the stove opens the kitchen", Minecraft.getInstance().screen instanceof KitchenScreen, String.valueOf(Minecraft.getInstance().screen)));
+        then(60, p -> check("a click on the stove opens the kitchen", Minecraft.getInstance().screen instanceof KitchenScreen, Minecraft.getInstance().screen + ", at " + p.position() + " with the crosshair on " + PlaygroundSelfTest.crosshair));
         shown(Dish.LOAF, List.of());
         cook();
         then(40, p -> check("a loaf is cooked with the screen's button", waits(p, false, Dish.LOAF) && pantry(p).count(Ingredient.WHEAT) == 18, pantry(p) + ""));

@@ -33,6 +33,11 @@ public final class Profiles {
         return of(player.getUUID()).get(part);
     }
 
+    /** Also of someone whose connection dropped, as {@link #change(UUID, ProfilePart, UnaryOperator)}. */
+    public static <T> T get(UUID player, ProfilePart<T> part) {
+        return of(player).get(part);
+    }
+
     public static <T> void change(ServerPlayer player, ProfilePart<T> part, UnaryOperator<T> how) {
         change(player.getUUID(), part, how);
     }

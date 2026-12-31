@@ -39,6 +39,9 @@ public final class RanchKitchen {
     /** On the long table: where the player's own meal and their pet's treat stand while they wait. Nothing is built there. */
     public static final Vec3 MEAL = new Vec3(X0 + 4.5, H + 2, Z0 + TABLE + 0.5), TREAT = new Vec3(X0 + 5.5, H + 2, Z0 + TABLE + 0.5);
 
+    /** On the porch just west of the front door: the floor under the middle of the harvest basket. */
+    public static final Vec3 BASKET = new Vec3(X0 + 5.5, H + 1, RanchHouse.Z1 + 1.5);
+
     /** Level 1: a cobbled stove under the window, barrels, a basin, herbs to dry and the bare table. */
     static void build(Sculpt s) {
         table(s, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_STAIRS);

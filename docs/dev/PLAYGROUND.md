@@ -424,7 +424,7 @@ the button that leads to The Terraces.
 
 **The sewing room only.** `KC_SELFTEST_ONLY='sewing'` clicks each of its four things, sews, raises and dyes, and shows every tab with the mouse on something. `grand` looks at the rack from both sides and has each whole Grand outfit use four abilities at the dummy. `sewmodels` looks at the room at each level, its four things at work, and the three pieces of clothing that are models.
 
-**The kitchen only.** `KC_SELFTEST_ONLY='kitchen'` clicks the stove, cooks and swaps dishes with the screen's own button, and shows the screen in all its states. About three minutes. `garden` picks a ripe bed and catches a fish, both with real clicks.
+**The kitchen only.** `KC_SELFTEST_ONLY='kitchen'` clicks the stove, cooks and swaps dishes with the screen's own button, and shows the screen in all its states. About three minutes. `garden` picks every ripe bed and catches a fish with real clicks, then swims out from under the dock with the real keys. `KC_SELFTEST_BEHIND=1` does both from behind.
 
 **The play things only.** `KC_SELFTEST_ONLY='play'` photographs all four at each level; `play_trampoline`, `play_stage`, `play_pool` and `play_railway` are one each. `play_use` plays on them: bounces, climbs, slides, dives, rings the bell, rides the train.
 
