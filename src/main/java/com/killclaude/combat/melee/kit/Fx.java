@@ -138,6 +138,11 @@ public final class Fx {
         send(level, Shape.FLY, c, -1, from, to, half, ticks, 0, art);
     }
 
+    /** A drawing that flies as {@link #fly} does, with no tail of cubes behind it: for many small things at once. */
+    public static void toss(ServerLevel level, Palette c, Vec3 from, Vec3 to, double half, int ticks, String art) {
+        send(level, Shape.FLY, c, -1, from, to, half, ticks, 1, art);
+    }
+
     // --- drawings --------------------------------------------------------------------------------
 
     /** The name of a drawing of a weapon's {@link MeleeWeapon#art()}, as the effects want it. */

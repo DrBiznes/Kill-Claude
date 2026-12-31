@@ -402,7 +402,7 @@ public final class MeleeFxClient {
         Palette c = p.palette();
         Vec3 at = p.a().lerp(p.b(), part);
         PixelArt art = art(p.art());
-        for (int i = 3; i >= 1; i--) {
+        for (int i = p.variant() == 0 ? 3 : 0; i >= 1; i--) {
             Vec3 behind = p.a().lerp(p.b(), Math.max(0, part - i * 0.07));
             V.cube(behind, p.size() * (0.55 - i * 0.12), i == 1 ? c.body : c.edge, 1 - i * 0.2f);
         }
