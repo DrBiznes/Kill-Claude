@@ -3,6 +3,7 @@ package com.killclaude.ranch.play.client;
 import com.killclaude.KillClaude;
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.RanchLook;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.play.Pads;
 import com.killclaude.ranch.play.PlaySpots;
 import com.killclaude.ranch.play.Pool;

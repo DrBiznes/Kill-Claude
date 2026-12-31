@@ -3,6 +3,7 @@ package com.killclaude.ranch.food.client;
 import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.ranch.client.Holo;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.food.Dish;
 import com.killclaude.ranch.food.Kitchen;
 import com.killclaude.ranch.food.Pantry;
@@ -23,7 +24,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * The player's own waiting meal and their pet's treat on the long table, in their own game only, and what floats over them and over the
@@ -34,9 +34,8 @@ final class TableArt {
 
     /** How far off the dishes are still drawn, and from where one reads about them. */
     private static final double SEEN = 24, READ = 4, AIM = 0.6;
-    private static final RawAnimation SERVE = RawAnimation.begin().thenPlay("serve").thenLoop("idle");
 
-    private static final Prop[] DISHES = {new Prop("ranch_dishes", false), new Prop("ranch_dishes", false)};
+    private static final RanchModel[] DISHES = {new RanchModel("ranch_dishes").blend(2), new RanchModel("ranch_dishes").blend(2)};
     /** What was seen on each plate last: nothing before the first look, so that what waits already is not served again. */
     private static final Plate[] WAS = new Plate[2];
     private static boolean looked;
@@ -73,16 +72,17 @@ final class TableArt {
 
     private static void dish(RenderLevelStageEvent event, boolean forPet, @Nullable Plate plate) {
         int i = forPet ? 1 : 0;
-        Prop prop = DISHES[i];
+        RanchModel dish = DISHES[i];
         if (!Objects.equals(plate, WAS[i])) {
-            prop.plays(looked ? SERVE : Prop.IDLE).restart();
+            if (looked) dish.play("serve");
+            else dish.restart();
             WAS[i] = plate;
         }
         if (plate == null) return;
         String food = plate.isA().id(), under = forPet ? "tin" : "plate";
         List<String> left = Stream.of(Dish.values()).map(Dish::id).filter(id -> !id.equals(food)).toList();
-        prop.shows(bone -> !left.contains(bone) && (!bone.equals("plate") && !bone.equals("tin") || bone.equals(under)) && (!forPet || !bone.equals("steam")))
-                .draw(event, place(forPet), place(forPet).add(0, 0.5, 0));
+        dish.hide(bone -> left.contains(bone) || (bone.equals("plate") || bone.equals("tin")) && !bone.equals(under) || forPet && bone.equals("steam"))
+                .draw(event, place(forPet), 180, place(forPet).add(0, 0.5, 0));
     }
 
     /** What the dish under the crosshair is and gives: one panel at a time, so that two never cover each other. */

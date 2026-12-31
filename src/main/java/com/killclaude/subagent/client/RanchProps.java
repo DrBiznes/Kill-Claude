@@ -1,7 +1,7 @@
 package com.killclaude.subagent.client;
 
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.life.Prop;
-import com.killclaude.ranch.play.client.RanchModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;

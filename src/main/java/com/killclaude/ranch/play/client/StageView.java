@@ -2,6 +2,7 @@ package com.killclaude.ranch.play.client;
 
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.RanchLook;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.play.Stage;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;

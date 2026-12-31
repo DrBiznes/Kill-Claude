@@ -1,5 +1,6 @@
 package com.killclaude.ranch.sewing.client;
 
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.sewing.Sewing;
 import com.killclaude.ranch.sewing.SewingSpot;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -27,8 +28,10 @@ final class RoomThings {
     /** What is in the pot and on the loom before anybody has used them. */
     private static final int WATER = 0x5AA9C7, LINEN = 0xE8DDC4;
 
-    private static final Map<SewingSpot, Cast> THINGS = new EnumMap<>(Map.of(SewingSpot.MACHINE, new Cast("ranch_sewing_machine", "idle").can("sew", 2), SewingSpot.LOOM, new Cast("ranch_loom", "idle").can("weave", 2),
-            SewingSpot.POT, new Cast("ranch_dye_pot", "idle").can("stir", 3).can("dip", 1), SewingSpot.MIRROR, new Cast("ranch_mirror", "idle").can("tilt", 1)));
+    private static final Map<SewingSpot, RanchModel> THINGS = new EnumMap<>(Map.of(SewingSpot.MACHINE, new RanchModel("ranch_sewing_machine").blend(2), SewingSpot.LOOM, new RanchModel("ranch_loom").blend(2),
+            SewingSpot.POT, new RanchModel("ranch_dye_pot").blend(2), SewingSpot.MIRROR, new RanchModel("ranch_mirror").blend(2)));
+    /** How often each does its part when it is used once. */
+    private static final Map<String, Integer> TIMES = Map.of("sew", 2, "weave", 2, "stir", 3);
     private static int dye = WATER, cloth = LINEN;
 
     static void init(IEventBus bus) {
@@ -43,7 +46,7 @@ final class RoomThings {
     static void used(Sewing.Used used) {
         if (used.colour() != 0 && used.spot() == SewingSpot.POT) dye = used.colour();
         if (used.colour() != 0 && used.spot() == SewingSpot.LOOM) cloth = used.colour();
-        THINGS.get(used.spot()).play(used.how());
+        THINGS.get(used.spot()).play(used.how(), TIMES.getOrDefault(used.how(), 1));
     }
 
     private static void render(RenderLevelStageEvent event) {
@@ -61,11 +64,11 @@ final class RoomThings {
             pose.translate(at.getX() + 0.5 - eye.x, at.getY() - eye.y, at.getZ() + 0.5 - eye.z);
             // The models look north. The mirror does too, and the rest looks east, into the room.
             if (spot != SewingSpot.MIRROR) pose.mulPose(Axis.YP.rotationDegrees(-90));
-            THINGS.get(spot).draw(pose, buffers, bone -> false, bone -> switch (spot) {
+            THINGS.get(spot).tint(bone -> switch (spot) {
                 case POT -> bone.equals("dye") || bone.equals("drips") || bone.startsWith("bubble") ? dye : 0;
                 case LOOM -> bone.equals("cloth") ? cloth : 0;
                 default -> 0;
-            }, LevelRenderer.getLightColor(level, at), partial);
+            }).draw(pose, buffers, LevelRenderer.getLightColor(level, at), partial);
             pose.popPose();
         }
         buffers.endBatch();

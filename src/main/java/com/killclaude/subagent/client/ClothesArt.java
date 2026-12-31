@@ -1,6 +1,6 @@
 package com.killclaude.subagent.client;
 
-import com.killclaude.ranch.sewing.client.Cast;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.sewing.look.ClothesPart;
 import com.killclaude.ranch.sewing.look.Wardrobe;
 import com.killclaude.subagent.Clothes;
@@ -22,7 +22,7 @@ final class ClothesArt {
     private ClothesArt() {}
 
     /** Those that are models: at rest, and while their wearer flies. */
-    private static final Map<Clothes, Cast> RESTING = new EnumMap<>(Clothes.class), FLYING = new EnumMap<>(Clothes.class);
+    private static final Map<Clothes, RanchModel> RESTING = new EnumMap<>(Clothes.class), FLYING = new EnumMap<>(Clothes.class);
 
     /** @param age ticks, for what moves */
     static void worn(PoseStack pose, MultiBufferSource buffers, Clothes piece, ClothesTier tier, @Nullable DyeColor dye, boolean flies, float age, int light) {
@@ -41,9 +41,9 @@ final class ClothesArt {
         // A hat has nothing it does in flight.
         boolean beats = flies && piece.slot() == Clothes.Slot.BACK;
         int colour = dye == null ? model.colour() : dye.getTextureDiffuseColor();
-        (beats ? FLYING : RESTING).computeIfAbsent(piece, p -> new Cast(model.name(), beats ? "fly" : "idle")).draw(pose, buffers,
-                bone -> !bone.equals(tier.id()) && Stream.of(ClothesTier.values()).anyMatch(other -> bone.equals(other.id())), bone -> bone.startsWith("dye_") ? colour : 0, light,
-                Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        (beats ? FLYING : RESTING).computeIfAbsent(piece, p -> new RanchModel(model.name()).blend(2).loop(beats ? "fly" : "idle"))
+                .hide(bone -> !bone.equals(tier.id()) && Stream.of(ClothesTier.values()).anyMatch(other -> bone.equals(other.id())))
+                .tint(bone -> bone.startsWith("dye_") ? colour : 0).draw(pose, buffers, light, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         return true;
     }
 

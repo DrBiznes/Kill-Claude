@@ -1,6 +1,7 @@
 package com.killclaude.ranch.play.client;
 
 import com.killclaude.ranch.Building;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.play.PlaySpots;
 import com.killclaude.ranch.play.Rail;
 import com.killclaude.ranch.play.RailCarEntity;

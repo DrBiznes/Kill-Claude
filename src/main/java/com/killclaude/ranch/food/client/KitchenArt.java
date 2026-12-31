@@ -2,6 +2,7 @@ package com.killclaude.ranch.food.client;
 
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.RanchLook;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.food.Kitchen;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.RanchKitchen;
@@ -10,7 +11,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import software.bernie.geckolib.animation.RawAnimation;
 
 /** The stove of the kitchen as the host's level has it, with the pot on it, for everybody, and what the two do when somebody cooks. */
 final class KitchenArt {
@@ -19,9 +19,8 @@ final class KitchenArt {
     private static final double SEEN = 64;
     /** Ticks after somebody cooked: the stove's puffs and the pot's stirring end, and then the lid's jump. */
     private static final int COOKED = 48, DONE = COOKED + 12;
-    private static final RawAnimation COOK = RawAnimation.begin().thenPlay("cook"), STIR = RawAnimation.begin().thenLoop("stir"), LID = RawAnimation.begin().thenPlay("done");
 
-    private static final Prop STOVE = new Prop("ranch_stove", true), POT = new Prop("ranch_pot", true);
+    private static final RanchModel STOVE = new RanchModel("ranch_stove").blend(2), POT = new RanchModel("ranch_pot").blend(2);
     private static long cookedAt = -DONE;
 
     static void init() {
@@ -30,8 +29,8 @@ final class KitchenArt {
             Minecraft game = Minecraft.getInstance();
             if (game.level == null) return;
             cookedAt = game.level.getGameTime();
-            STOVE.restart();
-            POT.restart();
+            STOVE.loop("cook").restart();
+            POT.loop("stir").restart();
         };
     }
 
@@ -46,7 +45,7 @@ final class KitchenArt {
         boolean busy = since >= 0 && since < COOKED;
         // The stove's blocks have no light of their own to give: that of the room before it.
         Vec3 before = floor.add(0, 0.5, 1);
-        STOVE.shows(bone -> !bone.startsWith("level_") || bone.equals("level_" + level)).plays(busy ? COOK : Prop.IDLE).draw(event, floor, before);
-        POT.plays(busy ? STIR : since >= 0 && since < DONE ? LID : Prop.IDLE).draw(event, HubLayout.LAND.world(RanchKitchen.potAt(level)), before);
+        STOVE.hide(bone -> bone.startsWith("level_") && !bone.equals("level_" + level)).loop(busy ? "cook" : "idle").draw(event, floor, 180, before);
+        POT.loop(busy ? "stir" : since >= 0 && since < DONE ? "done" : "idle").draw(event, HubLayout.LAND.world(RanchKitchen.potAt(level)), 180, before);
     }
 }
