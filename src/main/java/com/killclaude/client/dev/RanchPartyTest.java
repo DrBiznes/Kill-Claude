@@ -137,10 +137,14 @@ public final class RanchPartyTest {
                 shot(mc, "both");
             });
             case 3 -> when(mc, "sees the guest pat one of theirs, and nobody taken", () -> Hands.petted > patted, () -> {
-                if (!with(mc, mc.player.getUUID()).isEmpty()) finish(mc, "FAIL: the guest took one of the host's along");
+                check(mc, with(mc, mc.player.getUUID()).isEmpty(), "the guest took one of the host's along");
+                say(mc, "host:patted");
             });
-            case 4 -> when(mc, "sees the guest take one of their own", () -> !with(mc, guest).isEmpty() && Meadows.all().stream().allMatch(meadow -> meadow.pet(new Shares.Who(guest, with(mc, guest))) == null), () -> {});
-            case 5 -> when(mc, "sees the ball the guest kicked roll", () -> toy(mc).distanceTo(ball) > 0.5, () -> shot(mc, "ball"));
+            case 4 -> when(mc, "sees the guest take one of their own", () -> !with(mc, guest).isEmpty() && Meadows.all().stream().allMatch(meadow -> meadow.pet(new Shares.Who(guest, with(mc, guest))) == null), () -> say(mc, "host:took"));
+            case 5 -> when(mc, "sees the ball the guest kicked roll", () -> toy(mc).distanceTo(ball) > 0.5, () -> {
+                shot(mc, "ball");
+                say(mc, "host:ball");
+            });
             // ---- Whose levels
             case 6 -> {
                 press("ranch/all_built");
@@ -267,17 +271,17 @@ public final class RanchPartyTest {
             }
             case 1 -> when(mc, "goes to the ranch", () -> inPlayground(mc) && mc.level.players().size() == 2, () -> press("ranch/many"));
             case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> shot(mc, "both"));
+            // Again until the host has seen it: a pet may have walked off while the game stalled.
             // Without sneaking: it would be taken along if it were theirs.
-            case 3 -> clicking(mc, "clicked one of the host's", false);
-            case 4 -> {
-                if (++settled > 60) next("lets the host look");
-            }
-            case 5 -> clicking(mc, "clicked one of their own", true);
+            case 3 -> clicking(mc, "clicked one of the host's", false, "host:patted");
+            case 4 -> next("on to their own");
+            case 5 -> clicking(mc, "clicked one of their own", true, "host:took");
             case 6 -> {
-                if (settled++ == 0) {
+                if (HEARD.contains("host:ball")) next("kicked the ball");
+                else if (settled++ % 100 == 0) {
                     Vec3 at = toy(mc);
                     mc.player.connection.sendCommand("tp @s %.2f %.2f %.2f".formatted(at.x + 0.3, at.y, at.z + 0.3));
-                } else if (settled > 100) next("kicked the ball");
+                }
             }
             // ---- Whose levels
             case 7 -> when(mc, "hears that the host has built", () -> heard("host:built") != null, () -> {
@@ -369,15 +373,17 @@ public final class RanchPartyTest {
         return MyProfile.get(Pantry.PART).meal().filter(plate -> plate.isA() == dish).isPresent();
     }
 
-    /** Goes to one of them and clicks it with the empty hand, as the use key does. */
-    private static void clicking(Minecraft mc, String what, boolean mine) {
+    /** Goes to one of them and clicks it with the empty hand, as the use key does, until the host says it has seen it. */
+    private static void clicking(Minecraft mc, String what, boolean mine, String until) {
+        if (HEARD.contains(until)) {
+            next(what);
+            return;
+        }
         HomePet pet = pets(mc).stream().filter(one -> one.of(mc.player) == mine && one.seen() == HomePet.Seen.UP).min(Comparator.comparingDouble(one -> one.distanceToSqr(mc.player))).orElse(null);
         if (pet == null) return;
-        if (settled++ % 20 == 0) mc.player.connection.sendCommand("tp @s %.2f %.2f %.2f".formatted(pet.getX(), pet.getY() + 0.1, pet.getZ() + 1.4));
-        else if (settled % 20 == 8 && pet.distanceTo(mc.player) < 3) {
-            mc.gameMode.interact(mc.player, pet, InteractionHand.MAIN_HAND);
-            next(what);
-        }
+        // Far enough apart that two clicks are never a double pat, which picks it up.
+        if (settled++ % 100 == 0) mc.player.connection.sendCommand("tp @s %.2f %.2f %.2f".formatted(pet.getX(), pet.getY() + 0.1, pet.getZ() + 1.4));
+        else if (settled % 100 == 10 && pet.distanceTo(mc.player) < 3) mc.gameMode.interact(mc.player, pet, InteractionHand.MAIN_HAND);
     }
 
     // ---- Both -----------------------------------------------------------------------------------
