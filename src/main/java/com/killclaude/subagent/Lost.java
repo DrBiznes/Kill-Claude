@@ -163,7 +163,7 @@ public final class Lost {
         BlockState state = level.getBlockState(at);
         boolean round = state.is(Blocks.POTTED_CORNFLOWER) || state.is(Blocks.FLOWER_POT) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.NOTE_BLOCK);
         // Only while it still sits there: one that walks with the party makes nothing of what it passes.
-        return round && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(6), LostEntity::isPickable).isEmpty()
+        return round && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(6), body -> !body.helpedAlready()).isEmpty()
                 || state.is(Blocks.BARREL) && level.getBlockState(at.below()).is(Blocks.BIRCH_FENCE);
     }
 

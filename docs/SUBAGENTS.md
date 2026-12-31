@@ -116,7 +116,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
   - A world nobody wrote down there gets flowers, a letter or waiting by seed. A new world should get a task of its own.
 - **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.
 - **Corners are authored:** `site.lost(id, feet, letterbox)`. The run fills one or none and mows the grass round it. A new layer needs three or more, away from fights, paths and the monument. `LevelChecks` tests that everything about them can be reached. A layer without any counts for nobody.
-- **Helped, it comes along** (`Lost.Here#follow`). It keeps within a few blocks of whoever in the main area is nearest and pops to their side from further than 20. It goes into no branch: it is gone while nobody is in the main area and back beside the first who returns. Nothing can hurt it, and no crosshair or blade stops at it.
+- **Helped, it comes along** (`Lost.Here#follow`). It keeps within a few blocks of whoever in the main area is nearest and pops to their side from further than 20. It goes into no branch: it is gone while nobody is in the main area and back beside the first who returns. Nothing can hurt it. It can be clicked only while no enemy is near, so that in a fight no crosshair or blade stops at it.
 - **Who decides:** one corner for the whole party. If anybody in it is owed one (`Herd.without`), there is one, otherwise the seed says. A layer that had one nobody helped doesn't count as one without.
 - **At the ranch** a new one carries a bundle, first in line on the meadow. Click it, and it unpacks: only then its name and its skin show, and the album has it.
 - **The director** hears that it was helped (`Happening.HELPED`). With 2.0 he also hears every use (§8a).

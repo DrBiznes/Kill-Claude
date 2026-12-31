@@ -103,15 +103,20 @@ final class LostScript {
         then(80, p -> check(id + " follows to the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
         // A second click borrows it, and a third gives it back.
         if (id.equals("count")) {
-            click(() -> Lost.state().body().position().add(0, 0.35, 0), 1.8);
-            then(60, p -> check("it is lent", Subagents.body(p) != null, String.valueOf(Subagents.body(p))));
-            then(60, p -> {});
             // It walks, so a miss gets another go.
-            for (int go = 0; go < 3; go++) click(q -> Lost.state().body().position().add(0, 0.35, 0), 1.8, q -> there() && Subagents.body(q) != null);
-            then(40, p -> check("it is given back", Subagents.body(p) == null, String.valueOf(Subagents.body(p))));
+            for (int go = 0; go < 3; go++) click(q -> Lost.state().body().position().add(0, 0.35, 0), 1.8, q -> there() && !borrowed(q));
+            then(60, p -> check("it is lent", borrowed(p), String.valueOf(Subagents.body(p))));
+            then(60, p -> {});
+            for (int go = 0; go < 3; go++) click(q -> Lost.state().body().position().add(0, 0.35, 0), 1.8, q -> there() && borrowed(q));
+            then(40, p -> check("it is given back", !borrowed(p), String.valueOf(Subagents.body(p))));
         }
         then(5, p -> RunManager.quit());
         then(300, p -> {});
+    }
+
+    /** The lost kind is one the player doesn't own, so only a loan puts it at their side. */
+    private static boolean borrowed(ServerPlayer p) {
+        return there() && Subagents.body(p) != null && Subagents.body(p).kind() == Lost.state().body().kind();
     }
 
     private static boolean there() {
