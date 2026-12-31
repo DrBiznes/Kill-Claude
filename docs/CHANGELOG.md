@@ -19,7 +19,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.5
-- **Magic styles:** staffs and tomes are held their own way; a tome floats beside you, open.
+- **Magic styles:** wand, staff and tome each cast their own way; a tome floats open.
+- **Staffs:** two casts, then a bigger third; their big spells wind up first.
+- **Ember Wand** is now the Ember Staff.
+- **All three styles** in one button on the magic board. *(playground)*
 - **Tomes:** spellbooks have no charges now; a basic attack, and the big spell recharges.
 - **Hop Count:** a new wand of bouncing marbles, in place of the Prompt Wand.
 - **Wand tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare.

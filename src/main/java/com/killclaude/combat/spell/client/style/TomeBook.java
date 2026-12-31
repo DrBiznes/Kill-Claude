@@ -1,5 +1,6 @@
 package com.killclaude.combat.spell.client.style;
 
+import com.killclaude.KcIds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
@@ -12,10 +13,11 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,7 +26,9 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 
 /**
  * The open book that floats beside whoever holds a tome, in others' eyes and in your own. It goes with the main hand, not
- * the off hand, which may hold a wool. A cast turns its pages. It is the enchanting table's book, the same for every tome.
+ * the off hand, which may hold a wool. A cast turns its pages. It is shaped as the enchanting table's book, in the tome's own
+ * colours ({@code textures/entity/tome/<id>.png}, from {@code art/items/spell_models.py}). The item itself is not drawn in the
+ * hand: its model says so.
  */
 final class TomeBook {
     private TomeBook() {}
@@ -33,32 +37,35 @@ final class TomeBook {
     private static final float TURN = 8;
 
     private static BookModel model;
-    /** By entity id: the game time of the last cast. */
-    private static final Map<Integer, Long> CAST = new HashMap<>();
+    /** By the tome's id: its own texture, or the plain one for a tome nobody has painted. */
+    private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
 
     static void tick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            CAST.clear();
-            return;
-        }
-        for (AbstractClientPlayer player : mc.level.players()) {
-            if (player.swinging && player.swingTime == 0 && MagicStyles.style(player).equals("tome")) CAST.put(player.getId(), mc.level.getGameTime());
-        }
+        if (Minecraft.getInstance().level == null) CastClock.clear();
+    }
+
+    private static ResourceLocation texture(AbstractClientPlayer player) {
+        String id = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).getPath();
+        return TEXTURES.computeIfAbsent(id, name -> {
+            ResourceLocation own = KcIds.id("textures/entity/tome/" + name + ".png");
+            return Minecraft.getInstance().getResourceManager().getResource(own).isPresent() ? own : KcIds.id("textures/entity/tome/plain.png");
+        });
     }
 
     /** The book about its own middle, its pages toward +x and its head up. */
     private static void draw(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float partialTick) {
         if (model == null) model = new BookModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.BOOK));
         float time = player.tickCount + partialTick;
-        Long cast = CAST.get(player.getId());
-        float turned = cast == null ? 1 : Mth.clamp((player.level().getGameTime() - cast + partialTick) / TURN, 0, 1);
+        CastClock.Cast cast = CastClock.of(player);
+        boolean lasts = cast != null && (cast.pose().equals("channel") || cast.pose().equals("sustain") && cast.age(player, partialTick) < 76);
+        // A leaf per cast; while something is kept up they keep turning.
+        float turned = cast == null ? 1 : lasts ? cast.age(player, partialTick) % TURN / TURN : Mth.clamp(cast.age(player, partialTick) / TURN, 0, 1);
         // A loose leaf that stirs, and goes right over when something is cast.
         float stirs = 0.12f + 0.04f * Mth.sin(time * 0.09f);
         float one = turned < 1 ? 1 - turned : stirs;
         float other = turned < 1 ? Mth.clamp(1 - turned * 0.6f - stirs, 0, 1) : 1 - stirs;
         model.setupAnim(time, one, other, 1.15f);
-        model.renderToBuffer(pose, EnchantTableRenderer.BOOK_LOCATION.buffer(buffers, RenderType::entitySolid), light, OverlayTexture.NO_OVERLAY);
+        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entitySolid(texture(player))), light, OverlayTexture.NO_OVERLAY);
     }
 
     private static float bob(AbstractClientPlayer player, float partialTick) {
@@ -73,9 +80,10 @@ final class TomeBook {
         float side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        pose.translate(side * 0.5f, -0.36f + bob(player, event.getPartialTick()) - event.getEquipProgress() * 0.6f, -0.86f);
+        pose.translate(side * 0.56f, -0.24f + bob(player, event.getPartialTick()) - event.getEquipProgress() * 0.6f, -0.95f);
+        FirstPerson.apply(pose, player, "tome", side, event.getPartialTick());
         pose.mulPose(Axis.YP.rotationDegrees(-90 - side * 18));
-        pose.mulPose(Axis.ZP.rotationDegrees(52));
+        pose.mulPose(Axis.ZP.rotationDegrees(68));
         pose.scale(0.55f, 0.55f, 0.55f);
         draw(pose, event.getMultiBufferSource(), event.getPackedLight(), player, event.getPartialTick());
         pose.popPose();

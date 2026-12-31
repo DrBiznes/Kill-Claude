@@ -27,10 +27,10 @@ The off hand model never matters to a tome: a wool may be in it.
 | Style | Spells |
 |---|---|
 | Wand | Spark Wand (C), Hop Count (C), Callback (C), Frost Wand (U), Stack Overflow (R) |
-| Staff | Extended Thinking (C), Heavy Load (U), Ember Wand (R), Spin Lock (R), Floating Point (L), Cutting Edge (L) |
+| Staff | Extended Thinking (C), Heavy Load (U), Ember Staff (R), Spin Lock (R), Floating Point (L), Cutting Edge (L) |
 | Tome | Bubble Sort (U), Dark Mode (R), Book of Garbage Collection (R), Overclock (L), Book of Full Attention (L) |
 
-Ids never change, so saved runs keep working. A moved spell keeps its numbers. "Ember Wand" may be renamed to fit its style in the restyle step.
+Ids never change, so saved runs keep working. A moved spell keeps its numbers. "Ember Wand" is the Ember Staff since the restyle.
 
 **The two old books get an LMB and lose their charges:**
 

@@ -17,6 +17,7 @@ import com.mojang.math.Axis;
 import com.zigythebird.playeranim.animation.PlayerAnimManager;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
+import com.zigythebird.playeranim.animation.layered.modifier.MirrorIfLeftHandModifier;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.Animation;
@@ -90,9 +91,19 @@ public final class MotionClient {
         if (mc.level != null && mc.level.getEntity(payload.player()) instanceof AbstractClientPlayer player) play(player, payload.motion(), payload.ticks());
     }
 
+    /** Told of every move the server names, the empty one too: magic draws your own view from them (combat/spell/client/style). */
+    public static Heard heard = (player, motion, ticks) -> {};
+
+    public interface Heard {
+        void heard(AbstractClientPlayer player, String motion, int ticks);
+    }
+
     public static void play(AbstractClientPlayer player, String motion, int ticks) {
+        heard.heard(player, motion, ticks);
         if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, MOVE) instanceof PlayerAnimationController layer)) return;
-        layer.removeModifierIf(modifier -> modifier instanceof SpeedModifier);
+        layer.removeModifierIf(modifier -> modifier instanceof SpeedModifier || modifier instanceof MirrorIfLeftHandModifier);
+        // A cast is drawn right-handed; whoever casts with the left gets it the other way round.
+        if (motion.startsWith("magic_")) layer.addModifierLast(new MirrorIfLeftHandModifier());
         if (motion.isEmpty()) {
             rest(layer);
             return;

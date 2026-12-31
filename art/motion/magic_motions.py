@@ -1,7 +1,7 @@
 """The three magic styles (docs/MAGIC.md §6), part of player_motions.py.
 
 Named magic_<style>_<pose>[_<move>], by style and never by spell, so a new spell needs none of its own.
-So far only the *_idle stances and magic_tome_hidden are played (combat/spell/client/style/MagicStyles).
+The idle stances are the client's (combat/spell/client/style/MagicStyles); the server names every cast (combat/spell/SpellItem).
 
   wand  8 ticks a flick, 14 for the big one. One hand.
   staff  12 a swing, 16 a finisher that strikes at 4, 40 a big one that strikes at 20. Both hands.
@@ -72,9 +72,6 @@ def magic(blow, sway):
     out["magic_tome_idle"] = sway(56,
         left_arm=((-34, -20, -8), (4, 2, 0), 0),
         right_arm=((-8, 0, 6), (2, 0, 1), 0.25))
-    # The book is not held: it floats beside them (combat/spell/client/style/TomeBook), so what is in the hand is not drawn.
-    # On its own, over whatever the arms do. Only the right hand's: a wool stays in the left.
-    out["magic_tome_hidden"] = {"loop": True, "animation_length": 1, "bones": {"right_item": {"scale": [0, 0, 0]}}}
     out["magic_tome_basic_1"] = blow(5, 10,
         waist={0: (0, -12, 0), 2: (5, 16, 0), 5: (3, 10, 0)},
         left_arm={0: (-74, 46, 0), 2: (-98, -26, 0), 5: (-90, -20, 0)},

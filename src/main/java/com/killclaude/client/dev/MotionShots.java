@@ -4,6 +4,9 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.reply.ReplyModule;
+import com.killclaude.combat.spell.staff.Staffs;
+import com.killclaude.combat.spell.tome.Tomes;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.motion.client.MotionClient;
@@ -75,10 +78,18 @@ public final class MotionShots {
         figures = new RemotePlayer[MOMENTS];
         for (int i = 0; i < MOMENTS; i++) {
             RemotePlayer figure = figures[i] = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(new byte[] {4}), "Motion"));
-            ItemStack held = name.startsWith("reply") ? new ItemStack(ReplyModule.REPLY_ALL.get()) : name.startsWith("blade") ? new ItemStack(KitRegistry.BLADE.get()) : name.startsWith("chain_") ? new ItemStack(chained(name)) : ItemStack.EMPTY;
+            ItemStack held = name.startsWith("reply") ? new ItemStack(ReplyModule.REPLY_ALL.get()) : name.startsWith("blade") ? new ItemStack(KitRegistry.BLADE.get()) : name.startsWith("chain_") ? new ItemStack(chained(name)) : name.startsWith("magic_") ? new ItemStack(cast(name)) : ItemStack.EMPTY;
             figure.setItemSlot(EquipmentSlot.MAINHAND, held);
             MotionClient.hold(figure, animation, animation.length() * i / (MOMENTS - 1));
         }
+    }
+
+    /** A spell of the pose's style, one that makes that move. */
+    private static Item cast(String name) {
+        if (name.startsWith("magic_wand")) return Wands.SPARK_WAND.get();
+        if (name.startsWith("magic_tome")) return Tomes.BOOK_OF_FULL_ATTENTION.get();
+        return (name.endsWith("lift") ? Staffs.HEAVY_LOAD : name.endsWith("spin") ? Staffs.SPIN_LOCK : name.endsWith("sweep") ? Staffs.CUTTING_EDGE
+                : name.endsWith("slam") ? Staffs.FLOATING_POINT : name.endsWith("thrust") ? Staffs.EMBER_WAND : Staffs.EXTENDED_THINKING).get();
     }
 
     private static Item chained(String name) {

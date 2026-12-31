@@ -402,7 +402,9 @@ weapon class. It is also how companions come in.
 Our own magic, with **no mana** (**Decided**, james, 2026-12-27). A spell should look like the biggest thing in the room.
 Few spells, a lot of work in each. Numbers and how effects are drawn: [MAGIC.md](MAGIC.md).
 
-To cast, you switch to a spell item and press a button. There are three kinds:
+**Three styles you feel apart** (**Decided**, james, 2026-12-31; how each moves is Claude's call). A **wand** flicks from one hand at full speed. A **staff** takes both: two casts and a finisher, or a held charge, and its big spell winds up for half a second. A **tome** floats open beside you while your other hand directs it.
+
+To cast, you switch to a spell item and press a button:
 
 | Kind | Buttons | Recharge | Role |
 |---|---|---|---|
@@ -412,7 +414,7 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 | Spell item | Kind | School | What it does |
 |---|---|---|---|
 | **Spark Wand** | Wand | Shock | Seeking sparks. Big spell: **Thunderstrike**, lightning where you aim that jumps on through the crowd. Wand set |
-| **Ember Wand** | Staff | Ignite | Fireballs that burst and burn. Big spell: **Meteor** |
+| **Ember Staff** | Staff | Ignite | Two fireballs and a great one; they burst and burn. Big spell: **Meteor** |
 | **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
 | **Book of Garbage Collection** | Tome | Void | Motes that drift in on enemies. Big spell: a black hole that drags them together, swallows their shots, then bursts |
 | **Book of Full Attention** | Tome | None | A thin ray while held. Big spell: a huge beam that follows your look for three seconds |
@@ -896,15 +898,15 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
 | **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A gun for close up. Load Balancer is its Rare (§3f) |
 | **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | Return Call is its Rare (§3f) |
-| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
-| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | First Impression is its Common (§3f) |
+| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Staff, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Staff, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
+| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Staff's meteor | First Impression is its Common (§3f) |
 | **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A second weapon. Jump Table, Hang Time and Terminal Velocity fill the rest (§3f) |
 | **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | Exception Handler fills it (§3f) |
 | **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | Package Manager (§3f) |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
-- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), Ember Staff's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
 - **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.

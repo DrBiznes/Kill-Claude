@@ -11071,19 +11071,6 @@
     "left_arm": "waist"
    }
   },
-  "magic_tome_hidden": {
-   "loop": true,
-   "animation_length": 1,
-   "bones": {
-    "right_item": {
-     "scale": [
-      0,
-      0,
-      0
-     ]
-    }
-   }
-  },
   "magic_tome_basic_1": {
    "loop": false,
    "animation_length": 0.5,

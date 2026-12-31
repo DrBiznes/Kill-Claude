@@ -40,7 +40,7 @@ public final class EmberWand extends StaffSpell {
     public static final double PYRE_DAMAGE = 36;
     public static final double PYRE_SPLASH = 14;
     public static final double PYRE_SPLASH_RADIUS = 3.5;
-    // Meteor (Ember Wand)
+    // Meteor (Ember Staff)
     public static final int METEOR_RECHARGE = 200;
     public static final double METEOR_RADIUS = 5;
     /** At the middle; half as much at the edge. */
