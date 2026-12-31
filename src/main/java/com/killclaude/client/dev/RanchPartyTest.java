@@ -37,8 +37,10 @@ import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Ranch;
 import com.killclaude.world.Playground;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +94,10 @@ public final class RanchPartyTest {
     /** What either game has said in chat, without the {@link #SAYS}. */
     private static final Set<String> HEARD = new HashSet<>();
     private static int hostScraps;
+    /** Buttons of the playground still to press. */
+    private static final Deque<String> BUTTONS = new ArrayDeque<>();
+    /** Ticks until the next one may be. */
+    private static int pressing;
     /** Ticks on the title screen, after having left. */
     private static int away;
 
@@ -112,7 +118,12 @@ public final class RanchPartyTest {
         if (++ticks > TIMEOUT || step > 1 && ticks - moved > STALLED) finish(mc, "FAIL: stuck at step " + step + ", screen " + mc.screen + ", " + (mc.level == null ? "no world" : "sees " + counts(mc) + ", " + built(mc)) + ", heard " + HEARD);
         else if (mc.getOverlay() == null && mc.screen instanceof AccessibilityOnboardingScreen) mc.screen.onClose();
         else if (ROLE.equals("guest") && step > 0 && step != 20 && mc.screen instanceof DisconnectedScreen) finish(mc, "FAIL: thrown out at step " + step);
-        else if (ROLE.equals("host")) host(mc);
+        else if (pressing > 0) pressing--;
+        else if (!BUTTONS.isEmpty()) {
+            // One at a time: from away it goes back to the playground first, and only the last one asked for is kept.
+            PacketDistributor.sendToServer(new PressPayload(BUTTONS.poll()));
+            pressing = 100;
+        } else if (ROLE.equals("host")) host(mc);
         else guest(mc);
     }
 
@@ -148,9 +159,10 @@ public final class RanchPartyTest {
             });
             // ---- Whose levels
             case 6 -> {
+                // The last one leaves them at the ranch.
+                press("ranch/sewing_3");
                 press("ranch/all_built");
                 press("ranch/kitchen3");
-                press("ranch/sewing_3");
                 next("builds everything");
             }
             case 7 -> when(mc, "sees all of it stand", () -> allStand(mc) && looks(mc) != 0, () -> say(mc, "host:built " + looks(mc)));
@@ -286,7 +298,7 @@ public final class RanchPartyTest {
             }
             // ---- Whose levels
             case 7 -> when(mc, "hears that the host has built", () -> heard("host:built") != null, () -> {
-                for (String key : List.of("none_built", "kitchen1", "sewing_1", "rich", "bosses")) press("ranch/" + key);
+                for (String key : List.of("kitchen1", "sewing_1", "rich", "bosses", "none_built")) press("ranch/" + key);
             });
             case 8 -> when(mc, "has own levels, and sees the host's stand", () -> {
                 Built mine = MyProfile.get(Built.PART);
@@ -298,10 +310,14 @@ public final class RanchPartyTest {
                 say(mc, "guest:levels");
             });
             // ---- The garden
-            case 10 -> when(mc, "hears that the host's garden is grown", () -> HEARD.contains("host:garden"), () -> press("ranch/garden_new"));
+            case 10 -> when(mc, "hears that the host's garden is grown", () -> HEARD.contains("host:garden"), () -> {
+                press("ranch/garden_new");
+                // Back to the ranch.
+                press("ranch/none_built");
+            });
             case 11 -> {
                 Pantry mine = MyProfile.get(Pantry.PART);
-                if (mine.ripe(Ingredient.CARROT) == 1 && mine.count(Ingredient.CARROT) == 0) {
+                if (mine.ripe(Ingredient.CARROT) == 1 && mine.count(Ingredient.CARROT) == 0 && Ranch.at(mc.player)) {
                     Vec3 bed = HubLayout.LAND.world(RanchGarden.bed(Ingredient.CARROT).getCenter());
                     if (settled % 40 == 0) mc.player.connection.sendCommand("tp @s %.2f %.2f %.2f 0 30".formatted(bed.x, bed.y + 1, bed.z - 1.5));
                     else if (settled % 40 == 20 && Garden.near(mc.player, Ingredient.CARROT)) PacketDistributor.sendToServer(new Garden.Pick(Ingredient.CARROT));
@@ -463,7 +479,7 @@ public final class RanchPartyTest {
     }
 
     private static void press(String key) {
-        PacketDistributor.sendToServer(new PressPayload(key));
+        BUTTONS.add(key);
     }
 
     /** Once it has been so for a while. */
