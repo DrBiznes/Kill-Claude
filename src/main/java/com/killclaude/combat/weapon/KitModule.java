@@ -66,4 +66,9 @@ public final class KitModule {
     private static void forget(PlayerEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) KitServer.forget(player);
     }
+
+    /** The Blade's rising slash is ready at once (sudo). */
+    public static void readyRising(net.minecraft.server.level.ServerPlayer player) {
+        KitServer.readyRising(player);
+    }
 }

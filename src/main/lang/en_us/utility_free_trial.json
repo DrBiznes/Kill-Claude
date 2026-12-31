@@ -1,5 +1,11 @@
 {
   "item.killclaude.free_trial": "Free Trial",
   "item.killclaude.free_trial.desc": "Lends you a Legendary weapon for 10 seconds.",
-  "item.killclaude.free_trial.more": "Then it expires."
+  "item.killclaude.free_trial.more": "Then it expires.",
+  "killclaude.free_trial.sub": "Free for %s seconds",
+  "killclaude.free_trial.timer": "Trial %s",
+  "killclaude.free_trial.over": "Your free trial has expired.",
+  "killclaude.free_trial.already": "One trial at a time.",
+  "killclaude.free_trial.lore": "On loan. Expires.",
+  "killclaude.free_trial.shrine": "A trial version can't be changed."
 }

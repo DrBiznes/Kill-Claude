@@ -146,12 +146,14 @@ public final class PackRules {
      * and empties (the monument). No screen shows it (<b>Decided</b>, james, 2026-12-30).
      */
     public static boolean isLocked(Player player, int slot) {
-        return slot == Inventory.SLOT_OFFHAND && apply(player);
+        // Nor what a Free Trial lends, which stays in the hand's row.
+        return apply(player) && (slot == Inventory.SLOT_OFFHAND || com.killclaude.utility.freetrial.Loans.isLoan(player.getInventory().getItem(slot)));
     }
 
     private static boolean fits(Inventory inventory, int slot, ItemStack stack) {
         if (slot == Inventory.SLOT_OFFHAND || isWool(stack)) return slot == Inventory.SLOT_OFFHAND && isWool(stack);
         if (isHand(slot)) return ItemKind.of(stack).inHand;
+        if (com.killclaude.utility.freetrial.Loans.isLoan(stack)) return false;
         if (isRow(slot)) return ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory);
         return isForAmmo(slot) ? ItemKind.of(stack) == ItemKind.AMMO : ItemKind.of(stack).inPack;
     }

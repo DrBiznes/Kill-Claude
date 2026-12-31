@@ -253,6 +253,22 @@ public final class Chests implements SavePart {
         return tier == null ? -1 : tier.ordinal();
     }
 
+    /** @param hidden one that no shaft of light shows @param at its middle, in the world */
+    public record Unopened(Vec3 at, boolean hidden) {}
+
+    /** Every chest in this player's world that still has something for them to open, for Grep (utility/grep). */
+    public static List<Unopened> unopened(ServerPlayer player) {
+        List<Unopened> out = new ArrayList<>();
+        for (Chests chests : ALL) {
+            if (chests.host.level() != player.level() || !chests.host.party().contains(player)) continue;
+            for (Spot spot : chests.spots.values()) {
+                if (chests.host.had(spot, player.getUUID()) || chests.gone(spot, player.getUUID())) continue;
+                out.add(new Unopened(SableBridge.toWorld(player.level(), Vec3.atCenterOf(spot.pos())), !spot.shines()));
+            }
+        }
+        return out;
+    }
+
     // ---- Opening and taking ---------------------------------------------------------------------
 
     static void clicked(ServerPlayer player, ChestUsePayload click) {

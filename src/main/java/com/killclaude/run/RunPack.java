@@ -23,7 +23,9 @@ public record RunPack(ListTag inventory, int selected, RunItems.Kept items, Set<
     /** Copies, and takes nothing away. */
     public static RunPack of(ServerPlayer player) {
         Inventory inventory = player.getInventory();
-        return new RunPack(inventory.save(new ListTag()), inventory.selected, RunItems.keep(player), Set.of(), player.getHealth());
+        // A Free Trial's loan is never part of it.
+        ListTag saved = com.killclaude.utility.freetrial.Loans.unlent(inventory.save(new ListTag()), player.registryAccess());
+        return new RunPack(saved, inventory.selected, RunItems.keep(player), Set.of(), player.getHealth());
     }
 
     public RunPack paid(int tokens) {

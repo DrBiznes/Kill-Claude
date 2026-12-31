@@ -150,7 +150,8 @@ public final class WeaponLoot {
         int weapons = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (isWeapon(stack)) weapons++;
+            // What a Free Trial lends is not theirs.
+            if (isWeapon(stack) && !com.killclaude.utility.freetrial.Loans.isLoan(stack)) weapons++;
         }
         return weapons;
     }

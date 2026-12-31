@@ -1,21 +1,21 @@
-"""The icon of sudo, a placeholder: a chip with a mark."""
+"""The icon of sudo: a root terminal under a crown."""
 from sprite import item
 
 item("sudo", [
     "................",
-    "................",
-    "...kkkkkkkkkk...",
+    "...k...kk...k...",
+    "..kYk.kYYk.kYk..",
+    "..kyYkYyyYkYyk..",
+    "..kyyyyyyyyyyk..",
+    "..kyyrrttrryyk..",
     "..kkkkkkkkkkkk..",
-    "..kkkkkkkkkkkk..",
-    "..kkkkkkkkkkkk..",
-    "..kkkykyykykkk..",
-    "..kkkyyyyyykkk..",
-    "..kkkyYYYYykkk..",
-    "..kkkyyyyyykkk..",
-    "..kkkkkkkkkkkk..",
-    "..kkkkkkkkkkkk..",
-    "..kkkkkkkkkkkk..",
-    "...kkkkkkkkkk...",
-    "................",
-    "................",
+    ".kgggggggggggggk",
+    ".kSSSSSSSSSSSSgk",
+    ".kStSSSSSSSSSSgk",
+    ".kSStSSSSSSSSSgk",
+    ".kSSStSSSSSSSSgk",
+    ".kSStSSSSSSSSSgk",
+    ".kStSSTTTTSSSSgk",
+    ".kSSSSSSSSSSSSgk",
+    "..kkkkkkkkkkkkk.",
 ])
