@@ -57,7 +57,7 @@ Entity ids: `<gun>_<what>`, so that no two are the same.
 - `GunLadder` gives every gun its step, by tier and colour. The 21 on Iron's Arms' frames get their whole look from it (`pool(...)` in `GunBuilds`). `GunGlowLayer` does the model.
 - **Colour.** Each gun has its own (`OwnGun.colour`). Teal is only a small accent now, or everything is grey and teal again.
 - **It must stay readable.** Effects are at the muzzle, at the hit and behind the shooter's aim, never over the crosshair. Three people may have the same gun: nothing fills the room for longer than a second, except a Legendary's payoff.
-- **Both views.** One plays from behind by default, and with V from one's own eyes. A tall or wide gun hides the right half of the screen there: keep the top near y 7 and the width within 6.
+- **Both views.** One plays from behind by default, and with V from one's own eyes. A tall or wide gun hides the right half of the screen there: keep the top near y 7 and the width within 6. Our guns are also drawn smaller in one's own eyes: a new one gets its number in `FIRST_PERSON` in `art/scripts/guns/gun_kit.py`.
 
 ## 4. The kit
 
