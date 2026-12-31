@@ -255,3 +255,22 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 | Show a panel or an outline | `Holo.panel(event, at, panel)`, `Holo.outline(event, boxes, colour)` at the stage `AFTER_ENTITIES` |
 
 Play things own `ranch/play` and `ranch_play.json`, garden and kitchen `ranch/food` and `ranch_food.json`, the sewing room `ranch/sewing` and `ranch_sewing.json`.
+
+## 13. Step 2, as built
+
+The code is `ranch/play`, the painters are `RanchTrampoline`, `RanchStage`, `RanchPool` and `RanchRailway` in `rooms/content/hub`. **No person has seen it.** Everything here is **Claude's call**. What the boosts do in each ability: [SUBAGENTS.md](SUBAGENTS.md) §2d.
+
+| Play thing | What a person does there |
+|---|---|
+| **Trampoline yard** | Hold jump and each bounce goes higher: about five blocks, about ten on the big mat of level 3. A ladder leads to springboards at 5 and 10 |
+| **Sparring stage** | Hitting another player in the ring shoves them and hurts nobody. From level 2 a click on the bell starts a bout; at level 3 the straw crowd cheers |
+| **Swimming pool** | From level 2 a slide: stand on its top, sneak to get off. At level 3 diving boards at 6 and 11. The higher the dive, the bigger the splash. The ways up are scaffolding |
+| **Little railway** | Click a car to sit in it, sneak to get off. It stops at its halt and whistles for whoever is on the line. It collides with nobody |
+
+- **Where the train is** follows from the level and the game's time alone (`RailLine`), so every player and pet sees it in the same place and nothing is sent. The cars are simple entities, not Sable bodies.
+- **Bouncing** happens in the player's own game, as every jump does (`client/Bouncing`). The server tells the others.
+- **For pets** (`PlaySpots`): each place to wait, watch, climb, bounce, dive, fight, float and sit, at each level. `Bouncing.pushed`, `PoolView.splash` and `StageView.cheer` make the thing answer to a pet. `Rail.taken` says which seats people have.
+- **Models** are drawn without an entity by `client/RanchModel`. The mats and boards are barriers in blocks, so `levelViews` shows them black.
+- **The tunnels are open on the inner side:** the cars fill the belt there.
+- **The training yard's four flags** moved one block inwards, out of the train's way.
+- **What a floor of the pool, a rail or a post may not do** is in the tests `Ranch*GameTests` and `PlayGameTests`.
