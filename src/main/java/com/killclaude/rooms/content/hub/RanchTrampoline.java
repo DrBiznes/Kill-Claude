@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The trampoline yard (docs/RANCH.md §4): one trampoline, three in a row, a springboard tower. A mat is only a barrier in blocks: the
- * cloth that sags on it, and the springs, pennants and flags, are drawn by {@code ranch/play/client/TrampolineView}.
+ * mat that sags on it (with its frame and springs) and the springboards are models, drawn by {@code ranch/play/client/TrampolineView}.
  */
 public final class RanchTrampoline {
     private RanchTrampoline() {}
@@ -44,7 +44,9 @@ public final class RanchTrampoline {
     public static List<Vec3> strings(int level) {
         return switch (level) {
             case 2 -> List.of(point(-11, 4.45, -13.5), point(-3, 4.45, -13.5));
-            case 3 -> List.of(point(-2.5, 4.45, -13), point(-2.5, 4.45, -8));
+            // Down the east side of the mat, and two more along the back of the tower.
+            case 3 -> List.of(point(-2.5, 4.45, -13), point(-2.5, 4.45, -8), point(-12.06, 9, -13.5), point(-12.06, 9, -7.5),
+                    point(-12.06, 12, -13.5), point(-12.06, 12, -7.5));
             default -> List.of();
         };
     }
@@ -244,6 +246,7 @@ public final class RanchTrampoline {
         legs(s);
         deck(s, LOW, -10);
         deck(s, HIGH, -12);
+        board(s);
         ladder(s);
         roof(s);
         foot(s);
@@ -289,10 +292,10 @@ public final class RanchTrampoline {
             fill(s, x, F + 1, z, x, stout, z, Blocks.STRIPPED_SPRUCE_LOG);
             fill(s, x, stout + 1, z, x, F + 12, z, Blocks.SPRUCE_FENCE);
         }
-        // A red board crosswise on the west side, up to the first floor.
+        // Red braces crosswise on the west side, up to the first floor.
         for (int k = 0; k < 4; k++) {
             put(s, -12, F + k, -13 + k, stairs(Blocks.MANGROVE_STAIRS, Direction.SOUTH, false));
-            if (k < 3) put(s, -12, F + k, -12 + k, stairs(Blocks.MANGROVE_STAIRS, Direction.NORTH, true));
+            put(s, -12, F + k, -9 - k, stairs(Blocks.MANGROVE_STAIRS, Direction.NORTH, false));
         }
         put(s, -11, LOW - 1, -14, slab(Blocks.SPRUCE_SLAB, true));
         for (int y : new int[] {LOW - 1, HIGH - 1}) for (int x : new int[] {-12, -10}) {
@@ -314,9 +317,17 @@ public final class RanchTrampoline {
             if (z != board) put(s, -10, floor + 1, z, Blocks.SPRUCE_FENCE);
         }
         put(s, -11, floor + 1, -14, Blocks.SPRUCE_FENCE);
-        // The springboard is drawn, its walking side level with this floor, on a bracket.
+        // The springboard is a model, its walking side level with this floor, over a bracket.
         for (int x = -9; x <= -8; x++) put(s, x, floor, board, Blocks.BARRIER);
         put(s, -9, floor - 1, board, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST, true));
+    }
+
+    /** A painted board over the lower rail on the west side: red with a white cross, as the barn's doors. */
+    private static void board(Sculpt s) {
+        for (int k = 0; k <= 2; k++) for (int n = 0; n <= 4; n++) {
+            boolean cross = n == k * 2 || n == 4 - k * 2;
+            put(s, -12, LOW + 2 + k, -13 + n, cross ? Blocks.SMOOTH_QUARTZ : Blocks.MANGROVE_PLANKS);
+        }
     }
 
     private static void ladder(Sculpt s) {
