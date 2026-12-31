@@ -9,11 +9,12 @@ import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -27,7 +28,7 @@ public final class RanchPool {
     private static final int CX = RanchLand.CX, CZ = RanchLand.CZ, G = RanchLand.G, F = G + 1;
 
     /** The pool's water, both ends included, from the meadow's middle block: {@link #BED} to {@link #TOP} over F, three deep. */
-    public static final int WEST = -12, EAST = -7, NORTH = 5, SOUTH = 11;
+    private static final int WEST = -12, EAST = -7, NORTH = 5, SOUTH = 11;
     private static final int BED = -3, TOP = -1;
 
     /** What level 1 looks like, in a few boxes, for the hologram while nothing stands there. In level coordinates. */
@@ -35,7 +36,7 @@ public final class RanchPool {
             new AABB(CX - 12, F, CZ + 6, CX - 7, F + 1, CZ + 11),
             new AABB(CX - 13, F, CZ + 8, CX - 12, F + 5, CZ + 9),
             new AABB(CX - 12, F + 4, CZ + 8, CX - 9, F + 5, CZ + 9),
-            new AABB(CX - 12, F, CZ + 12, CX - 7, F + 2, CZ + 13));
+            new AABB(CX - 11, F, CZ + 12, CX - 6, F + 2, CZ + 13));
 
     public static void paint(Sculpt s, RanchSites.Spot spot, int level) {
         for (int x = -14; x <= -6; x++) for (int z = 4; z <= 12; z++) for (int k = 0; k <= 15; k++) set(s, x, k, z, Sculpt.AIR);
@@ -76,35 +77,35 @@ public final class RanchPool {
             set(s, x, 0, z, Blocks.WATER);
         }
         for (int i = -1; i <= 1; i++) {
-            Block stave = i == 0 ? Blocks.STRIPPED_WARPED_HYPHAE : Blocks.STRIPPED_BIRCH_WOOD;
+            Block stave = Blocks.STRIPPED_BIRCH_WOOD;
             set(s, -10 + i, 0, 6, stave);
             set(s, -10 + i, 0, 10, stave);
             set(s, -12, 0, 8 + i, stave);
             set(s, -8, 0, 8 + i, stave);
         }
-        // Rounded at the corners.
-        set(s, -12, 0, 6, stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.EAST, false));
-        set(s, -8, 0, 6, stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.WEST, false));
-        set(s, -12, 0, 10, stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.EAST, false));
-        set(s, -8, 0, 10, stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.WEST, false));
-        // Hoops' catches round the outside, teal and white by turns.
+        // Rounded at the corners in teal.
+        set(s, -12, 0, 6, stairs(Blocks.WARPED_STAIRS, Direction.EAST, false));
+        set(s, -8, 0, 6, stairs(Blocks.WARPED_STAIRS, Direction.WEST, false));
+        set(s, -12, 0, 10, stairs(Blocks.WARPED_STAIRS, Direction.EAST, false));
+        set(s, -8, 0, 10, stairs(Blocks.WARPED_STAIRS, Direction.WEST, false));
+        // A copper hoop's clasp in the middle of each side, between two teal ones.
         for (int i = -1; i <= 1; i++) {
-            Block clasp = i == 0 ? Blocks.BIRCH_TRAPDOOR : Blocks.WARPED_TRAPDOOR;
+            Block clasp = i == 0 ? Blocks.WAXED_COPPER_TRAPDOOR : Blocks.WARPED_TRAPDOOR;
             set(s, -13, 0, 8 + i, leaf(clasp, Direction.WEST));
             set(s, -7, 0, 8 + i, leaf(clasp, Direction.EAST));
             set(s, -10 + i, 0, 11, leaf(clasp, Direction.SOUTH));
         }
         // The step, at the north.
-        for (int x = -11; x <= -9; x++) set(s, x, 0, 5, stairs(x == -10 ? Blocks.SMOOTH_QUARTZ_STAIRS : Blocks.WARPED_STAIRS, Direction.SOUTH, false));
+        for (int x = -11; x <= -9; x++) set(s, x, 0, 5, stairs(x == -10 ? Blocks.WARPED_STAIRS : Blocks.SMOOTH_QUARTZ_STAIRS, Direction.SOUTH, false));
         shower(s);
-        towels(s, 12, -12);
-        duck(s, -6, 8);
+        towels(s, 12, -11);
+        duck(s, -13, 11);
         set(s, -14, 0, 4, Blocks.HAY_BLOCK);
         set(s, -14, 1, 4, Blocks.LANTERN);
         set(s, -6, 0, 4, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        set(s, -6, 1, 4, Blocks.POTTED_DANDELION);
-        // A stool with a towel on it, and a step stool of a slab.
-        set(s, -14, 0, 7, stairs(Blocks.WARPED_STAIRS, Direction.WEST, false));
+        set(s, -6, 1, 4, Blocks.YELLOW_CARPET);
+        // A towel left out on the grass.
+        set(s, -14, 0, 7, Blocks.CYAN_CARPET);
         set(s, -14, 0, 8, Blocks.YELLOW_CARPET);
     }
 
@@ -178,7 +179,7 @@ public final class RanchPool {
     private static Block coping(int x, int z) {
         boolean corner = (x == WEST - 1 || x == EAST + 1) && (z == NORTH - 1 || z == SOUTH + 1);
         if (corner) return Blocks.CHISELED_QUARTZ_BLOCK;
-        return (x + z) % 3 == 0 ? Blocks.CYAN_TERRACOTTA : Blocks.SMOOTH_QUARTZ;
+        return (x + z) % 3 == 0 ? Blocks.CYAN_CONCRETE : Blocks.SMOOTH_QUARTZ;
     }
 
     /** Boards along the west side, flush with the lawn. */
@@ -189,72 +190,87 @@ public final class RanchPool {
     /** Lamps, a parasol, loungers and towels. */
     private static void poolside(Sculpt s) {
         for (int x : new int[] {-14, -6}) {
-            column(s, x, 0, 2, 4, Blocks.SPRUCE_FENCE);
+            set(s, x, 0, 4, Blocks.SMOOTH_QUARTZ_SLAB);
+            column(s, x, 1, 2, 4, Blocks.BIRCH_FENCE);
             set(s, x, 3, 4, Blocks.LANTERN);
-            set(s, x, 4, 4, Blocks.YELLOW_CARPET);
         }
-        column(s, -6, 0, 2, 9, Blocks.BIRCH_FENCE);
-        set(s, -6, 3, 9, Blocks.YELLOW_WOOL);
-        set(s, -6, 4, 9, Blocks.YELLOW_CARPET);
-        set(s, -6, 3, 8, Blocks.WHITE_CARPET);
-        set(s, -6, 3, 10, Blocks.WHITE_CARPET);
-        set(s, -7, 3, 9, Blocks.WHITE_CARPET);
-        set(s, -6, 0, 6, Blocks.SPRUCE_FENCE);
+        parasol(s, -6, 9);
+        set(s, -6, 0, 6, Blocks.BIRCH_FENCE);
         set(s, -6, 1, 6, Blocks.CYAN_CARPET);
         set(s, -6, 0, 7, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        set(s, -6, 1, 7, Blocks.POTTED_DANDELION);
+        set(s, -6, 1, 7, Blocks.YELLOW_CARPET);
         for (int z : new int[] {5, 8}) {
             set(s, -14, 0, z, stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.NORTH, false));
-            set(s, -14, 0, z + 1, slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+            set(s, -14, 0, z + 1, slab(Blocks.BAMBOO_SLAB, false));
         }
-        set(s, -14, 0, 7, Blocks.YELLOW_CARPET);
-        set(s, -14, 0, 10, Blocks.CYAN_CARPET);
+        set(s, -14, 0, 7, Blocks.CYAN_CARPET);
+        set(s, -14, 0, 10, Blocks.YELLOW_CARPET);
+    }
+
+    /** A post with a canopy whose edges hang a little lower than its middle. */
+    private static void parasol(Sculpt s, int x, int z) {
+        column(s, x, 0, 2, z, Blocks.BIRCH_FENCE);
+        set(s, x, 3, z, slab(Blocks.BAMBOO_SLAB, false));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (x + side.getStepX() > -6) continue;
+            Block cloth = side.getAxis() == Direction.Axis.X ? Blocks.BIRCH_TRAPDOOR : Blocks.BAMBOO_TRAPDOOR;
+            set(s, x + side.getStepX(), 2, z + side.getStepZ(), facing(cloth, side).setValue(BlockStateProperties.HALF, Half.TOP));
+        }
     }
 
     /**
-     * The slide's platform in the south-west, its floor's top five up, with a little copper roof, the ladder on its east side and posts under
+     * The slide's platform in the south-west, its floor's top five up, with a little striped roof, the way up on its east side and posts under
      * the chute. The chute itself is drawn.
      */
     private static void slide(Sculpt s) {
         for (int x = -14; x <= -13; x++) for (int z = 11; z <= 12; z++) set(s, x, 4, z, x == -13 ? Blocks.STRIPPED_BIRCH_WOOD : Blocks.WARPED_PLANKS);
-        for (int[] leg : new int[][] {{-14, 11}, {-14, 12}, {-13, 11}, {-13, 12}}) column(s, leg[0], 0, 3, leg[1], Blocks.STRIPPED_SPRUCE_LOG);
+        column(s, -14, 0, 3, 12, Blocks.SPRUCE_FENCE);
+        column(s, -14, 0, 3, 11, Blocks.CHAIN);
+        column(s, -13, 0, 3, 12, Blocks.STRIPPED_SPRUCE_LOG);
         for (int x = -14; x <= -13; x++) set(s, x, 3, 10, stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.SOUTH, true));
-        set(s, -14, 1, 10, Blocks.SPRUCE_FENCE);
-        set(s, -14, 0, 10, Blocks.SPRUCE_FENCE);
-        for (int k = 0; k <= 4; k++) set(s, -12, k, 12, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST));
+        climb(s, -12, 4);
         // The posts that carry the chute.
         column(s, -13, 0, 2, 9, Blocks.SPRUCE_FENCE);
         set(s, -13, 0, 7, Blocks.SPRUCE_FENCE);
-        // Rails that take no room, and the roof on the far corner's posts.
-        set(s, -14, 5, 11, leaf(Blocks.BIRCH_TRAPDOOR, Direction.EAST));
-        set(s, -13, 5, 12, leaf(Blocks.BIRCH_TRAPDOOR, Direction.NORTH));
+        // Rails that take no room, and a striped roof on two thin posts on the far side.
+        set(s, -14, 5, 11, leaf(Blocks.WARPED_TRAPDOOR, Direction.EAST));
+        set(s, -13, 5, 12, leaf(Blocks.WARPED_TRAPDOOR, Direction.NORTH));
         column(s, -14, 5, 7, 12, Blocks.BIRCH_FENCE);
+        column(s, -14, 6, 7, 11, Blocks.CHAIN);
         set(s, -13, 7, 12, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST, true));
-        set(s, -14, 7, 11, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, true));
         for (int x = -14; x <= -13; x++) {
-            set(s, x, 8, 10, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.SOUTH, false));
-            set(s, x, 8, 11, Blocks.WAXED_CUT_COPPER);
-            set(s, x, 9, 11, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
-            set(s, x, 8, 12, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.NORTH, false));
+            Block stair = x == -14 ? Blocks.WARPED_STAIRS : Blocks.SMOOTH_QUARTZ_STAIRS;
+            set(s, x, 8, 10, stairs(stair, Direction.SOUTH, false));
+            set(s, x, 8, 11, x == -14 ? Blocks.WARPED_PLANKS : Blocks.SMOOTH_QUARTZ);
+            set(s, x, 8, 12, stairs(stair, Direction.NORTH, false));
+            set(s, x, 9, 11, slab(Blocks.BAMBOO_SLAB, false));
         }
         set(s, -13, 7, 10, Lodge.HANGING);
-        set(s, -14, 10, 11, Blocks.SPRUCE_FENCE);
+        set(s, -14, 10, 11, Blocks.BIRCH_FENCE);
         set(s, -14, 11, 11, Blocks.YELLOW_CARPET);
+    }
+
+    /**
+     * The way up, on the south wall: scaffolding, which one climbs with the jump key, comes down by sneaking, and can stand on at its top.
+     * A ladder's top is too thin for that.
+     */
+    private static void climb(Sculpt s, int x, int top) {
+        for (int k = 0; k <= top; k++) set(s, x, k, 12, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
     }
 
     // ---- The diving tower --------------------------------------------------------------------------
 
     /**
-     * On legs on the south wall, a platform six up and one eleven up, each with its board to the north, a ladder on the east and a striped
+     * On legs on the south wall, a platform six up and one eleven up, each with its board to the north, the way up on the east and a striped
      * roof with a flag.
      */
     private static void tower(Sculpt s) {
         for (int x : new int[] {-10, -7}) {
             column(s, x, 0, 9, 12, Blocks.STRIPPED_SPRUCE_LOG);
-            set(s, x, 3, 12, Blocks.SMOOTH_QUARTZ);
+            set(s, x, 3, 12, Blocks.YELLOW_WOOL);
             set(s, x, 8, 12, Blocks.SMOOTH_QUARTZ);
         }
-        // The way off the ladder at the lower platform, through the eastern leg.
+        // The way off at the lower platform, through the eastern leg.
         column(s, -7, 6, 7, 12, Blocks.AIR);
         for (int x = -9; x <= -8; x++) {
             set(s, x, 3, 12, Blocks.SPRUCE_FENCE);
@@ -281,7 +297,7 @@ public final class RanchPool {
             set(s, -10, 5, z, Blocks.BARRIER);
             set(s, -8, 10, z, Blocks.BARRIER);
         }
-        for (int k = 0; k <= 10; k++) set(s, -6, k, 12, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST));
+        climb(s, -6, 10);
         roof(s);
         set(s, -9, 4, 12, Lodge.HANGING);
         set(s, -9, 9, 12, Lodge.HANGING);
@@ -293,7 +309,7 @@ public final class RanchPool {
         for (int x = x0; x <= x1; x++) for (int z = 11; z <= 12; z++) set(s, x, k, z, x == x0 || x == x1 ? Blocks.WARPED_PLANKS : Blocks.STRIPPED_BIRCH_WOOD);
     }
 
-    /** A gable in stripes of teal and white on the two posts that are out of the ladder's way, with a yellow flag. */
+    /** A gable in stripes of teal and white on the two posts that are out of the climber's way, with a yellow flag. */
     private static void roof(Sculpt s) {
         column(s, -10, 11, 13, 12, Blocks.BIRCH_FENCE);
         column(s, -7, 11, 13, 11, Blocks.BIRCH_FENCE);
@@ -305,5 +321,8 @@ public final class RanchPool {
         set(s, -10, 13, 11, Lodge.HANGING);
         set(s, -9, 15, 12, Blocks.BIRCH_FENCE);
         set(s, -8, 15, 12, Blocks.YELLOW_WOOL);
+        set(s, -7, 15, 12, Blocks.WHITE_WOOL);
+        // Little pennants under the lower platform, over the water.
+        for (int x = -9; x <= -8; x++) set(s, x, 4, 11, leaf(x == -9 ? Blocks.BAMBOO_TRAPDOOR : Blocks.WARPED_TRAPDOOR, Direction.NORTH).setValue(BlockStateProperties.HALF, Half.TOP));
     }
 }
