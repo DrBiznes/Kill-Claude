@@ -8,6 +8,7 @@ import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitModule;
+import com.killclaude.rooms.content.frontier.FrontierModule;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import java.util.HashMap;
@@ -88,7 +89,8 @@ public final class Sudo {
     /** Every tick while it lasts, so that a gun or a wand picked up meanwhile has it too. */
     private static void keep(ServerPlayer player) {
         for (ItemStack stack : player.getInventory().items) {
-            if (GunKit.isGun(stack)) {
+            // The shooting gallery's lent gun keeps its reload: it is part of that game's score.
+            if (GunKit.isGun(stack) && !stack.is(FrontierModule.PEA_SHOOTER.get())) {
                 if (GunKit.loaded(stack) < GunKit.magazineCapacity(stack)) GunKit.fill(stack);
             } else if (stack.getItem() instanceof SpellItems.WandItem) {
                 stack.remove(SpellModule.RECHARGE.get());
