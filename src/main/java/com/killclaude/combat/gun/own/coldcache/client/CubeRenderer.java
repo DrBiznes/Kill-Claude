@@ -19,7 +19,7 @@ final class CubeRenderer extends ModelShotRenderer<CubeShot> {
     protected void draw(CubeShot shot, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
         pose.mulPose(Axis.XP.rotationDegrees(age * 27));
         pose.mulPose(Axis.YP.rotationDegrees(age * 19 + shot.getId() * 40));
-        pose.scale(2.4f, 2.4f, 2.4f);
+        pose.scale(3.6f, 3.6f, 3.6f);
         model.draw(pose, buffers, LightTexture.FULL_BRIGHT);
     }
 }

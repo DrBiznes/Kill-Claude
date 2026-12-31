@@ -221,12 +221,26 @@ def picture(path, img):
     img.save(path)
 
 
+# How big each gun is drawn in one's own eyes. Ours are wider than Iron's Arms' (4 to 9 units against 2 or 3) and hid the right of the screen at full size.
+FIRST_PERSON = {"beam_search": 0.74, "breaking_change": 0.76, "cold_cache": 0.88, "duck_launcher": 0.7, "edge_case": 0.62, "flame_war": 0.72,
+                "full_stop": 0.7, "garbage_collector": 0.72, "hello_world": 0.76, "kernel_panic": 0.74, "long_context": 0.66, "not_found": 0.72,
+                "packet_storm": 0.68, "popup_blocker": 0.72, "ship_it": 0.64, "spray_pray": 0.74, "token_stream": 0.8, "uplink": 0.68}
+
+
+def display(name):
+    """The item model: Iron's Arms' own way of holding a gun, smaller in first person where `FIRST_PERSON` says so."""
+    model = {"parent": "irons_artifice:item/gun_display"}
+    if name in FIRST_PERSON:
+        model["display"] = {"firstperson_righthand": {"rotation": [0, 0, 8], "translation": [-1, 0, -2], "scale": [FIRST_PERSON[name]] * 3}}
+    return model
+
+
 def save(name, bones, sockets, animations, detail=1, size=SIZE):
     """Writes all files of a gun."""
     geo, img, shine = build(name, bones, sockets, size, detail)
     write(ASSETS / f"geo/item/{name}.geo.json", geo)
     write(ASSETS / f"animations/item/{name}.animation.json", animations)
-    write(ASSETS / f"models/item/{name}.json", {"parent": "irons_artifice:item/gun_display"})
+    write(ASSETS / f"models/item/{name}.json", display(name))
     picture(ASSETS / f"textures/item/{name}.png", img)
     picture(ASSETS / f"textures/item/{name}_glowmask.png", shine)
 

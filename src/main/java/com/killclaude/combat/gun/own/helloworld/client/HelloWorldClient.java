@@ -12,6 +12,6 @@ public final class HelloWorldClient extends OwnGunClient {
 
     @Override
     protected void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        draw(event, HelloWorld.TOAST, c -> new ModelShotRenderer<>(c, HelloWorld.GUN, "toast", 2.4f, 26));
+        draw(event, HelloWorld.TOAST, c -> new ModelShotRenderer<>(c, HelloWorld.GUN, "toast", 3.6f, 26));
     }
 }

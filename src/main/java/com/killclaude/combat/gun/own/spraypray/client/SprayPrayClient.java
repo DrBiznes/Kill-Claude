@@ -12,6 +12,6 @@ public final class SprayPrayClient extends OwnGunClient {
 
     @Override
     protected void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        draw(event, SprayPray.DROP, c -> new ModelShotRenderer<>(c, SprayPray.GUN, "drop", 2.2f, 0));
+        draw(event, SprayPray.DROP, c -> new ModelShotRenderer<>(c, SprayPray.GUN, "drop", 3.6f, 0));
     }
 }
