@@ -74,7 +74,7 @@ final class DragonRide implements Ability {
         }
         if (ticks == 0) {
             pet.setInvisible(true);
-            ball = PropEntity.spawn(SubagentProps.FIREBALL.get(), owner, owner.position(), TICKS + 20);
+            ball = PropEntity.spawn(SubagentProps.FIREBALL.get(), owner, owner.position(), TICKS + 20, Shape.lookOf(pet));
             ball.carry(owner, pet, FASTER);
             last = owner.position();
             KitFx.sound(level, last, SoundEvents.ENDER_DRAGON_GROWL, 0.6f, 1.5f);

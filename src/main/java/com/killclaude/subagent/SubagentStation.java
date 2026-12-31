@@ -13,6 +13,8 @@ import com.killclaude.playground.StationButton;
 import com.killclaude.world.ArenaSpawner;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +36,8 @@ public final class SubagentStation extends BasicStation {
 
     /** What the next one called looks like, and the one that is here at once. */
     private static SubagentSkin skin = SubagentSkin.CLAY;
+    /** What the next one wears: 0 is nothing, then one world's outfit. */
+    private static int outfit;
 
     public SubagentStation() {
         super("subagents", "SUBAGENTS", District.PLOTS, 9, Blocks.TERRACOTTA);
@@ -48,6 +52,10 @@ public final class SubagentStation extends BasicStation {
                     skin = SubagentSkin.byNumber(skin.ordinal() + 1);
                     Subagents.paint(player, skin);
                 }),
+                StationButton.toggle("dress", "Next outfit", () -> outfit == 0 ? "nothing" : GearSet.values()[outfit - 1].name().toLowerCase(Locale.ROOT), player -> {
+                    outfit = (outfit + 1) % (GearSet.values().length + 1);
+                    Subagents.dress(player, wears());
+                }),
                 StationButton.action("use", "Use it", "as F does", Subagents::use),
                 StationButton.action("ready", "Ready again", "no wait", Subagents::ready),
                 StationButton.action("home", "Send it home", "", Subagents::sendHome),
@@ -60,7 +68,17 @@ public final class SubagentStation extends BasicStation {
     }
 
     private static StationButton call(SubagentKind kind) {
-        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "", player -> Subagents.call(player, kind, skin));
+        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "", player -> Subagents.call(player, kind, skin, wears(), null));
+    }
+
+    private static Outfit wears() {
+        if (outfit == 0) return Outfit.NONE;
+        GearSet set = GearSet.values()[outfit - 1];
+        return new Outfit(piece(set, Clothes.Slot.HAT), piece(set, Clothes.Slot.SCARF), piece(set, Clothes.Slot.BACK), "");
+    }
+
+    private static Clothes piece(GearSet set, Clothes.Slot slot) {
+        return Stream.of(Clothes.values()).filter(c -> c.set() == set && c.slot() == slot).findFirst().orElseThrow();
     }
 
     private Vec3 spot(double x, double z) {

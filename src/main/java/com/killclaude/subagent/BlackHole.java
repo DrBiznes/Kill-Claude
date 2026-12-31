@@ -94,7 +94,7 @@ final class BlackHole implements Ability {
         }
         if (ticks == 0) {
             pet.setInvisible(true);
-            ball = PropEntity.spawn(SubagentProps.BLACK_HOLE.get(), owner, middle.add(0, -0.6, 0), TICKS + 2);
+            ball = PropEntity.spawn(SubagentProps.BLACK_HOLE.get(), owner, middle.add(0, -0.6, 0), TICKS + 2, Shape.lookOf(pet));
             KitFx.sound(level, middle, SoundEvents.PORTAL_TRIGGER, 0.35f, 1.6f);
         }
         pull(owner);

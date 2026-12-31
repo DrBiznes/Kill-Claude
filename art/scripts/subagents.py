@@ -3,7 +3,8 @@ the models of what they turn into (§2b) and the badge of each kind beside the h
 
     python3 art/scripts/subagents.py      needs Pillow
 
-Writes art/models/subagent.bbmodel, the geometry, the animations and textures/entity/subagent/<skin>.png. It exports what Blockbench would
+Writes art/models/subagent.bbmodel, the geometry, the animations, textures/entity/subagent/<skin>.png and, for what
+each turns into, textures/entity/subagent/<shape>/<skin>.png: the part of a shape that is the pet wears its skin. It exports what Blockbench would
 (--check compares that with what Blockbench made of the Token), so it runs without it. Edit this script, not its output.
 Same space and signs as crew_models.py. The renderer hides every bone named gear_<kind> or gear_<kind>_<n> but the pet's own, and "hurt"
 while it is up. What only shows during an animation (a mouth, eyelids) rests inside the body and is brought out by it.
@@ -71,9 +72,40 @@ def face(skin,out=False):
         else: grid(im,1,1,["........",".#....#.",".#....#.","........","..####.."],{'#':eye})
     return p
 
+# ---- What on a shape is the pet: painted in its skin, the rest keeps the colour of its kind -----------------------------
+def coat(skin,w,hh,part):
+    """A piece of this skin, pattern and all."""
+    # The patterns need two rows at least.
+    im=Image.new('RGBA',(max(2,w),max(2,hh)),h(SKINS[skin][0])); deco(skin,part)(im); return im.crop((0,0,w,hh))
+def wear_skin(skin,part):
+    def p(im): im.paste(coat(skin,*im.size,part),(0,0))
+    return p
+def big_face(skin,rim=None):
+    """Its face at any size, in its skin; rim: a colour for the edge, where the shape needs one to stay what it is."""
+    eye=h('FFF1DC') if skin in DARK else S1
+    def p(im):
+        W,H=im.size; im.paste(coat(skin,W,H,'front'),(0,0))
+        # Nothing of the pattern around the eyes and the mouth.
+        for y in range(1,H-1):
+            for x in range(1,W-1): im.putpixel((x,y),h(SKINS[skin][0]))
+        ew,eh=max(1,W//6),max(1,H//3); left=max(1,round(W*.2))
+        for at in (left,W-left-ew):
+            for y in range(eh):
+                for x in range(ew): im.putpixel((at+x,max(1,H//6)+y),eye)
+        mw=max(2,round(W*.4))
+        for x in range(mw): im.putpixel(((W-mw)//2+x,H-1-max(1,H//6)),eye)
+        if rim:
+            for x in range(W): im.putpixel((x,0),h(rim)); im.putpixel((x,H-1),h(rim))
+            for y in range(H): im.putpixel((0,y),h(rim)); im.putpixel((W-1,y),h(rim))
+    return p
+def head(skin,x,y,z,w,hh,d,rim=None):
+    """Its own head, looking out of a shape towards -z."""
+    sides={f:wear_skin(skin,f) for f in('up','down','east','west','south')}
+    return Cube((x,y,z),(w,hh,d),'skin',{**sides,'north':big_face(skin,rim)})
+
 # ---- The model ---------------------------------------------------------------------------------------------------------
 def subagent(skin='clay'):
-    b,l,d,f=SKINS[skin]; m('skin',b,l,d); m('feet',f,f,f)
+    b,l,d,f=SKINS[skin]; skin_of(skin)
     sides={x:deco(skin,x) for x in ('up','east','west','south')}
     B=[Bone('root',None,Z),Bone('rig','root',Z),Bone('body','rig',(0,3,0),[Cube((-5,3,-3),(10,7,7),'skin',{**sides,'north':face(skin)})]),
        Bone('arm_left','body',(-5,7,0),[Cube((-7,5,-1),(2,2,2),'skin')]),Bone('arm_right','body',(5,7,0),[Cube((5,5,-1),(2,2,2),'skin')])]
@@ -365,13 +397,13 @@ def flat(x,y,z,w,hh,colour):
         for i in range(im.size[0]):
             for j in range(im.size[1]): im.putpixel((i,j),h(colour))
     return Cube((x,y,z-.05),(w,hh,0),'black',{'north':fill},['north'])
-def rocket():
-    return top()+[P('rig','root',Z,Cube((-1,1,-3),(2,2,5),'ivory'),Cube((-1,1,-5),(2,2,2),'red'),Cube((-2,1,1),(4,2,1),'red'),Cube((-1,0,1),(2,4,1),'red'),Cube((-1,1,2),(2,2,2),'paleyellow'))]
-def cloud():
+def rocket(skin):
+    return top()+[P('rig','root',Z,Cube((-1,1,-3),(2,2,5),'skin',{f:wear_skin(skin,f) for f in('up','down','east','west')}),Cube((-1,1,-5),(2,2,2),'red'),Cube((-2,1,1),(4,2,1),'red'),Cube((-1,0,1),(2,4,1),'red'),Cube((-1,1,2),(2,2,2),'paleyellow'))]
+def cloud(skin):
     return top()+[P('rig','root',Z),P('cloud','rig',(0,9,0),
         Cube((-12,2,-7),(24,12,14),'cloud'),Cube((-17,3,-5),(8,8,10),'cloud'),Cube((9,3,-5),(8,8,10),'cloud'),Cube((-9,11,-5),(12,8,11),'cloud'),Cube((2,11,-4),(9,6,9),'cloud'),
-        Cube((-10,0,-5),(20,3,10),'clouddark'),flat(-6,7,-7,3,4,'1F1E1D'),flat(3,7,-7,3,4,'1F1E1D'),flat(-3,4,-7,6,1,'1F1E1D'))]
-def fireball():
+        Cube((-10,0,-5),(20,3,10),'clouddark'),head(skin,-7,3,-9,14,10,2))]
+def fireball(skin):
     def swirl(im):
         W,H=im.size
         for y in range(H):
@@ -379,36 +411,37 @@ def fireball():
                 t=math.hypot(x+.5-W/2,y+.5-H/2)-math.atan2(y+.5-H/2,x+.5-W/2)*2.4
                 im.putpixel((x,y),h('FFF6D0') if t%7.5<2 else h('FFE27A') if t%7.5<3.8 else h('F5C531'))
     all6={f:swirl for f in('up','down','north','south','east','west')}
-    def facep(im):
-        for y in range(im.size[1]):
-            for x in range(im.size[0]): im.putpixel((x,y),h('FFF6D0') if x in(0,11) or y in(0,11) else h('FFE9A0'))
-        grid(im,0,0,['............','............','..##....##..','..##....##..','..##....##..','............','............','...#....#...','....####....'],{'#':h('1F1E1D')})
-    ball=[Cube((-8,2,-8),(16,16,16),'gold',all6),Cube((-6,4,-10),(12,12,2),'gold',{**all6,'north':facep}),Cube((-6,4,8),(12,12,2),'gold',all6),
+    # Whoever rides it sees it from behind: the back of its head is there, in the same pale rim.
+    def back_of_head(im):
+        W,H=im.size; im.paste(coat(skin,W,H,'back'),(0,0))
+        for x in range(W): im.putpixel((x,0),h('FFF6D0')); im.putpixel((x,H-1),h('FFF6D0'))
+        for y in range(H): im.putpixel((0,y),h('FFF6D0')); im.putpixel((W-1,y),h('FFF6D0'))
+    ball=[Cube((-8,2,-8),(16,16,16),'gold',all6),head(skin,-6,4,-10,12,12,2,'FFF6D0'),Cube((-6,4,8),(12,12,2),'skin',{**all6,'south':back_of_head}),
           Cube((-10,4,-6),(2,12,12),'gold',all6),Cube((8,4,-6),(2,12,12),'gold',all6),Cube((-6,18,-6),(12,2,12),'gold',all6),Cube((-6,0,-6),(12,2,12),'gold',all6)]
     return top()+[P('rig','root',Z),P('ball','rig',(0,10,0),*ball),
         P('horns','ball',(0,18,-4),Cube((-7,19,-6),(3,4,3),'cream'),Cube((4,19,-6),(3,4,3),'cream')),
         P('embers','rig',(0,10,0),Cube((-14,9,-1),(3,3,3),'gold'),Cube((11,11,0),(3,3,3),'cream'),Cube((-1,22,3),(2,2,2),'cream'),Cube((-6,3,11),(4,4,4),'gold'),Cube((3,11,12),(3,3,3),'cream'),Cube((-1,8,16),(2,2,2),'gold'))]
-def black_hole():
+def black_hole(skin):
     def core(im):
         W,H=im.size
         for y in range(H):
             for x in range(W): im.putpixel((x,y),h('5A1F45') if x in(0,W-1) or y in(0,H-1) else h('0B0A0F') if (x*3+y*5)%17 else h('2E1A3A'))
     all6={f:core for f in('up','down','north','south','east','west')}
     ball=[Cube((-7,3,-7),(14,14,14),'black',all6),Cube((-5,5,-9),(10,10,2),'black',all6),Cube((-5,5,7),(10,10,2),'black',all6),Cube((-9,5,-5),(2,10,10),'black',all6),
-          Cube((7,5,-5),(2,10,10),'black',all6),Cube((-5,17,-5),(10,2,10),'black',all6),Cube((-5,1,-5),(10,2,10),'black',all6)]
+          Cube((7,5,-5),(2,10,10),'black',all6),Cube((-5,17,-5),(10,2,10),'black',all6),Cube((-5,1,-5),(10,2,10),'black',all6),
+          head(skin,-4,6,-10,8,7,1,'F47FB7')]
     def halo(im): radial(im,lambda r,a,x,y: None if r>1 or r<.62 else h('FFB3D6') if r>.9 else h('F47FB7') if r>.8 else h('0B0A0F'))
     rim=[Cube((-12,-2,0),(24,24,0),'pink',{'north':halo,'south':halo},['north','south']),Cube((0,-2,-12),(0,24,24),'pink',{'east':halo,'west':halo},['east','west'])]
     ring=[Cube((-15,9,-15),(30,1,3),'pink'),Cube((-15,9,12),(30,1,3),'pink'),Cube((-15,9,-12),(3,1,24),'pink'),Cube((12,9,-12),(3,1,24),'pink')]
     return top()+[P('rig','root',Z),P('ball','rig',(0,10,0),*ball),P('halo','rig',(0,10,0),*rim),P('tilt','rig',(0,10,0),rot=(14,0,-16)),P('ring','tilt',(0,10,0),*ring),
         P('dust','rig',(0,10,0),Cube((-13,14,-4),(2,2,2),'pink'),Cube((11,4,5),(2,2,2),'pink'),Cube((5,18,9),(1,1,1),'ivory'),Cube((-9,2,8),(1,1,1),'ivory'))]
-def vending():
+def vending(skin):
     def front(im):
         W,H=im.size
         for y in range(H):
             for x in range(W): im.putpixel((x,y),h('7FDDB8'))
         for x in range(W): im.putpixel((x,0),h('BDF5DE')); im.putpixel((x,H-1),h('3F8F74'))
-        # The face up top, the shelves in the window, the slot below.
-        grid(im,2,2,['..##....##..','..##....##..','..##....##..','............','....####....'],{'#':h('1F1E1D')})
+        # The shelves in the window and the slot below. The face up top is the pet's own head.
         for y in range(9,23):
             for x in range(2,11): im.putpixel((x,y),h('1B2B2A'))
         for row in(10,15,19):
@@ -418,31 +451,31 @@ def vending():
         for y in range(24,28):
             for x in range(3,13): im.putpixel((x,y),h('17332B'))
     def stripes(im):
+        band=coat(skin,im.size[0],3,'stripe')
         for x in range(im.size[0]):
-            for y in(4,5,6): im.putpixel((x,y),h('F4F1EA'))
+            for y in(4,5,6): im.putpixel((x,y),band.getpixel((x,y-4)))
     return top()+[P('rig','root',Z),P('machine','rig',Z,Cube((-8,1,-7),(16,30,14),'mint',{'north':front,'east':stripes,'west':stripes}),
-        Cube((-8,31,-7),(16,2,14),'dmint'),Cube((-7,0,-6),(3,1,3),'black'),Cube((4,0,-6),(3,1,3),'black'),Cube((-7,0,3),(3,1,3),'black'),Cube((4,0,3),(3,1,3),'black'))]
-def can():
+        Cube((-8,31,-7),(16,2,14),'dmint'),head(skin,-6,23,-8,12,8,1),Cube((-7,0,-6),(3,1,3),'black'),Cube((4,0,-6),(3,1,3),'black'),Cube((-7,0,3),(3,1,3),'black'),Cube((4,0,3),(3,1,3),'black'))]
+def can(skin):
     def label(im):
+        band=coat(skin,*im.size,'label')
         for x in range(im.size[0]):
-            for y in range(im.size[1]): im.putpixel((x,y),h('F4F1EA') if y in(1,4) else h('7FDDB8'))
+            for y in range(im.size[1]): im.putpixel((x,y),band.getpixel((x,y)) if y in(1,4) else h('7FDDB8'))
     def front(im):
-        label(im); grid(im,1,2,['#..#'],{'#':h('1F1E1D')})
+        big_face(skin)(im)
+        for x in range(im.size[0]): im.putpixel((x,0),h('7FDDB8')); im.putpixel((x,im.size[1]-1),h('7FDDB8'))
     return top()+[P('rig','root',Z),P('can','rig',(0,4,0),Cube((-3,1,-3),(6,6,6),'mint',{'north':front,'south':label,'east':label,'west':label}),
         Cube((-2,7,-2),(4,1,4),'silver'),Cube((-2,0,-2),(4,1,4),'silver'),Cube((-1,8,-1),(2,1,1),'steel'))]
-def saw():
-    def hub(im):
-        for x in range(im.size[0]):
-            for y in range(im.size[1]): im.putpixel((x,y),h('D3DAE0') if y else h('F1F5F8'))
-        grid(im,1,1,['##..##','##..##','##..##','......','.####.'],{'#':h('1F1E1D')})
+def saw(skin):
     def cap(im): radial(im,lambda r,a,x,y: h('4A4F57') if r<.45 else h('9BA3AB'))
     blades=[Cube((-11,y,-11),(22,0,22),'silver',{'up':blade,'down':blade},['up','down']) for y in(1.75,4.25)]
     # Something to see of it from the side, where the flat blade is nothing.
     body_=[Cube((-8,2,-4),(16,2,8),'steel'),Cube((-4,2,-8),(8,2,4),'steel'),Cube((-4,2,4),(8,2,4),'steel')]
-    return top()+[P('rig','root',Z),P('disc','rig',(0,3,0),*blades,*body_,Cube((-4,0,-4),(8,7,8),'silver',{**{f:hub for f in('north','south','east','west')},'up':cap}))]
-def shield():
+    return top()+[P('rig','root',Z),P('disc','rig',(0,3,0),*blades,*body_,Cube((-4,0,-4),(8,7,8),'skin',{**{f:big_face(skin) for f in('north','south','east','west')},'up':cap}))]
+def shield(skin):
     def hexes(im):
         W,H=im.size; cx,cy=W/2,H/2
+        rim=coat(skin,W,H,'rim')
         # A hexagon with its points to the sides, out of cells; the cells are holes, so that the hit is seen coming.
         centres=[(c*6,r*6+(3 if c%2 else 0)) for c in range(-3,4) for r in range(-3,4)]
         for y in range(H):
@@ -450,17 +483,18 @@ def shield():
                 px,py=x+.5-cx,y+.5-cy; f=max(abs(px)/(W/2)+abs(py)/(H/2)*.5,abs(py)/(H/2))
                 d=sorted(math.hypot(px-a,py-b) for a,b in centres)
                 col=None
-                if f<=1: col=h('F4F1EA') if f>.91 else h('2C9C96') if f>.78 else (h('55C4BC') if d[1]-d[0]<1.1 else None)
+                if f<=1: col=rim.getpixel((x,y)) if f>.84 else h('2C9C96') if f>.74 else (h('55C4BC') if d[1]-d[0]<1.1 else None)
                 im.putpixel((x,y),col or CLEAR)
     return top()+[P('rig','root',Z),P('pane','rig',(0,13,0),Cube((-9,5,0),(18,16,0),'teal',{'north':hexes,'south':hexes},['north','south']))]
-def flower():
+def flower(skin):
     def petal(im):
+        heart=coat(skin,*im.size,'heart')
         W,H=im.size
         for y in range(H):
             for x in range(W):
                 dx=abs(x+.5-W/2)/(W/2); t=y/H
                 wide=1.0 if .2<t<.65 else .35+t*3.2 if t<=.2 else 1-(t-.65)*1.6
-                col=None if dx>wide else h('FFB3D6') if dx>wide-.25 or y<2 else h('F47FB7') if dx>.14 or t>.7 else h('FFE0EF')
+                col=None if dx>wide else h('FFB3D6') if dx>wide-.25 or y<2 else h('F47FB7') if dx>.3 or t>.75 else heart.getpixel((x,y))
                 im.putpixel((x,y),col or CLEAR)
     B=top()+[P('rig','root',Z),P('base','rig',Z,Cube((-7,0,-7),(14,1,14),'leaf'),Cube((-15,0,-3),(8,1,6),'leaf'),Cube((7,0,-3),(8,1,6),'leaf'),Cube((-3,0,7),(6,1,8),'leaf'))]
     # Petals stand round the middle, where the pet sits, and fall wide open so that it is seen.
@@ -556,15 +590,20 @@ def write(name,bones,an,box,tex,size):
     (ROOT/f'art/models/{name}.bbmodel').write_text(json.dumps(with_turns(bbmodel(name,bones,an,box,(tex,),size),bones)),newline='\n')
     (ASSETS/f'geo/entity/{name}.geo.json').write_text(json.dumps(geo(name,bones,box,size),indent='\t')+'\n',newline='\n')
     (ASSETS/f'animations/entity/{name}.animation.json').write_text(json.dumps(animations(an),indent='\t')+'\n',newline='\n')
+def skin_of(skin):
+    """The stuff the pet is made of, from now on."""
+    b,l,d,f=SKINS[skin]; m('skin',b,l,d); m('feet',f,f,f)
 def pet(skin):
     """The model in one skin, laid out and painted."""
     bones=subagent(skin); body=next(b for b in bones if b.n=='body').c[0]
     layout(bones,SIZE,((body,BODY_UV),)); return bones,paint_on(bones,SIZE)
 def main():
     for name,(build,box) in PROPS.items():
-        bones=build(); size=fit(bones); tex=paint_on(bones,size)
-        tex.save(ASSETS/f'textures/entity/{name}.png')
-        write(name,bones,prop_anims(name),box,tex,size)
+        folder=ASSETS/'textures/entity/subagent'/name.removeprefix('subagent_'); folder.mkdir(parents=True,exist_ok=True)
+        for skin in SKINS:
+            skin_of(skin); bones=build(skin); size=fit(bones); tex=paint_on(bones,size)
+            tex.save(folder/f'{skin}.png',optimize=True)
+            if skin=='clay': write(name,bones,prop_anims(name),box,tex,size)
     badges()
     (ASSETS/'textures/entity/subagent').mkdir(parents=True,exist_ok=True); box=[3,3,1]
     for skin in SKINS:

@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** One of the four the Fork splits into: the pet itself at half the size. {@link ForkSwarm} moves it and does its shooting. Never saved. */
+/** One of the four the Fork splits into: the pet itself at half the size, in its skin and clothes. {@link ForkSwarm} moves it and does its shooting. Never saved. */
 public class ForkEntity extends SubagentEntity {
     private @Nullable SubagentEntity whole;
 
@@ -19,6 +19,8 @@ public class ForkEntity extends SubagentEntity {
     void of(SubagentEntity pet) {
         whole = pet;
         look(pet.kind(), pet.skin());
+        // Without the name tag: four of them over one fight is too much to read.
+        wear(new Outfit(pet.hat(), pet.scarf(), pet.back(), ""));
         pose(Mode.FLY);
         getAttribute(Attributes.SCALE).setBaseValue(0.5);
     }

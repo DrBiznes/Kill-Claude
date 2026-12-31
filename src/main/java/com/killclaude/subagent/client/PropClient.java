@@ -27,12 +27,18 @@ final class PropClient {
 
     static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
-            event.registerEntityRenderer(SubagentProps.SHIELD.get(), context -> new PropRenderer<>(context, "subagent_shield"));
-            event.registerEntityRenderer(SubagentProps.BLACK_HOLE.get(), context -> new PropRenderer<>(context, "subagent_black_hole"));
-            event.registerEntityRenderer(SubagentProps.FLOWER.get(), context -> new PropRenderer<>(context, "subagent_flower"));
-            event.registerEntityRenderer(SubagentProps.FIREBALL.get(), context -> new PropRenderer<>(context, "subagent_fireball"));
-            event.registerEntityRenderer(SubagentProps.VENDING.get(), context -> new PropRenderer<>(context, "subagent_vending"));
-            event.registerEntityRenderer(SubagentProps.CAN.get(), context -> new PropRenderer<>(context, "subagent_can"));
+            // The pane stays bare, and the flower has its pet sitting in it, dressed: clothes on either would only be in the way.
+            event.registerEntityRenderer(SubagentProps.SHIELD.get(), context -> new PropRenderer<>(context, "shield", null));
+            event.registerEntityRenderer(SubagentProps.FLOWER.get(), context -> new PropRenderer<>(context, "flower", null));
+            // No back piece: the disc round the ball would cut through it.
+            event.registerEntityRenderer(SubagentProps.BLACK_HOLE.get(), context -> new PropRenderer<>(context, "black_hole",
+                    new ClothesLayer.Fit("ball", ClothesLayer.Spot.at(19, 0, 1.5f), ClothesLayer.Spot.collar(3.5, 8, -9, 9, 1.4f), null)));
+            event.registerEntityRenderer(SubagentProps.FIREBALL.get(), context -> new PropRenderer<>(context, "fireball",
+                    new ClothesLayer.Fit("ball", ClothesLayer.Spot.at(20, 0, 1.3f), ClothesLayer.Spot.collar(2.5, 10, -10, 10, 1f), ClothesLayer.Spot.at(3, 10, 0.9f))));
+            event.registerEntityRenderer(SubagentProps.VENDING.get(), context -> new PropRenderer<>(context, "vending",
+                    new ClothesLayer.Fit("machine", ClothesLayer.Spot.at(33, 0, 1.6f), ClothesLayer.Spot.collar(21, 8, -7, 7, 1.5f), ClothesLayer.Spot.at(10, 7, 1.6f))));
+            event.registerEntityRenderer(SubagentProps.CAN.get(), context -> new PropRenderer<>(context, "can",
+                    new ClothesLayer.Fit("can", ClothesLayer.Spot.at(8, 0, 0.55f), null, null)));
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> tick(Minecraft.getInstance()));
         // Before the camera turns the input to where it looks.

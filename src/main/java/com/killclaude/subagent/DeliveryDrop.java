@@ -59,7 +59,7 @@ final class DeliveryDrop implements Ability {
     @Override
     public boolean tick(SubagentEntity pet, ServerPlayer owner) {
         if (--ticks > 0) return true;
-        if (from != null) VendingEntity.drop(owner, from);
+        if (from != null) VendingEntity.drop(owner, from, Shape.lookOf(pet));
         from = null;
         return false;
     }

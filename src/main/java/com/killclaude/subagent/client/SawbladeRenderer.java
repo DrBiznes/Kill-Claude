@@ -5,13 +5,21 @@ import com.killclaude.subagent.SawbladeEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /** The Sawblade's saw, spinning upright with its face to the thrower. */
 final class SawbladeRenderer extends GeoEntityRenderer<SawbladeEntity> {
+    private static final ShapeSkins SKINS = new ShapeSkins("saw");
+
     SawbladeRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_saw")));
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(SawbladeEntity saw) {
+        return SKINS.of(saw.skin());
     }
 
     @Override

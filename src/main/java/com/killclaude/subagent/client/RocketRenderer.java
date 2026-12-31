@@ -5,14 +5,22 @@ import com.killclaude.subagent.RocketEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /** The Rocket's rocket, nose first. */
 final class RocketRenderer extends GeoEntityRenderer<RocketEntity> {
+    private static final ShapeSkins SKINS = new ShapeSkins("rocket");
+
     RocketRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_rocket")));
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(RocketEntity rocket) {
+        return SKINS.of(rocket.skin());
     }
 
     @Override

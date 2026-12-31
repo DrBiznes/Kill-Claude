@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -20,9 +21,18 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 final class StormCloudRenderer extends GeoEntityRenderer<StormCloudEntity> {
     private static final int DIM_TICKS = 8;
     private static final double DIM_NEAR = 32;
+    private static final ShapeSkins SKINS = new ShapeSkins("cloud");
+    private static final ClothesLayer.Fit FIT = new ClothesLayer.Fit("cloud", ClothesLayer.Spot.at(19, 0, 1.7f),
+            ClothesLayer.Spot.collar(1.5, 11, -6, 7, 1.5f), ClothesLayer.Spot.at(3, 7, 1.5f));
 
     StormCloudRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_cloud")));
+        addRenderLayer(new ClothesLayer<>(this, cloud -> FIT));
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(StormCloudEntity cloud) {
+        return SKINS.of(cloud.skin());
     }
 
     @Override

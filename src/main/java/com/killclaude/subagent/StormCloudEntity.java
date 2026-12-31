@@ -17,9 +17,11 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** The thundercloud a Storm turns into. Only a thing to look at: {@link StormBolt} moves it and drops the bolt. Never saved. */
-public class StormCloudEntity extends Entity implements GeoEntity, PlayerAlly {
+public class StormCloudEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     /** The tick of its age when the bolt fell, or 0 before. */
     private static final EntityDataAccessor<Integer> STRUCK = SynchedEntityData.defineId(StormCloudEntity.class, EntityDataSerializers.INT);
+
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(StormCloudEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable SubagentEntity pet;
@@ -31,6 +33,7 @@ public class StormCloudEntity extends Entity implements GeoEntity, PlayerAlly {
 
     void of(SubagentEntity pet) {
         this.pet = pet;
+        entityData.set(LOOK, Shape.lookOf(pet));
     }
 
     void strike() {
@@ -51,6 +54,12 @@ public class StormCloudEntity extends Entity implements GeoEntity, PlayerAlly {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STRUCK, 0);
+        builder.define(LOOK, 0);
+    }
+
+    @Override
+    public int look() {
+        return entityData.get(LOOK);
     }
 
     @Override

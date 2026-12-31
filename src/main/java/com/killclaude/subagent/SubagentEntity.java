@@ -52,7 +52,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * <p>It is its owner's equipment (docs/SUBAGENTS.md §1): where there can be a fight it flies beside them and does one thing when they press
  * F, its {@link Ability}. At the ranch it walks.
  */
-public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEntity {
+public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEntity, Dressed {
     /** FLY wherever there can be a fight (docs/SUBAGENTS.md §3). WALK and RIDE at the ranch, DOWN only for those that live there. */
     public enum Mode { WALK, RIDE, DOWN, FLY }
 
@@ -113,14 +113,17 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
     }
 
+    @Override
     public @Nullable Clothes hat() {
         return piece(HAT);
     }
 
+    @Override
     public @Nullable Clothes scarf() {
         return piece(SCARF);
     }
 
+    @Override
     public @Nullable Clothes back() {
         return piece(BACK);
     }
@@ -170,6 +173,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return SubagentKind.byNumber(entityData.get(KIND));
     }
 
+    @Override
     public SubagentSkin skin() {
         return SubagentSkin.byNumber(entityData.get(SKIN));
     }

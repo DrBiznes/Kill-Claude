@@ -41,7 +41,7 @@ public class VendingEntity extends PropEntity {
     }
 
     /** @param from the lower of the two blocks, both free */
-    static @Nullable VendingEntity drop(ServerPlayer owner, BlockPos from) {
+    static @Nullable VendingEntity drop(ServerPlayer owner, BlockPos from, int look) {
         ServerLevel level = owner.serverLevel();
         if (!level.getBlockState(from).isAir() || !level.getBlockState(from.above()).isAir()) return null;
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -58,7 +58,7 @@ public class VendingEntity extends PropEntity {
         SableBridge.pressNothing(id, true);
         SableBridge.harmless(id, true);
         SableBridge.addVelocity(level, id, new Vec3(0, -8, 0));
-        VendingEntity machine = PropEntity.spawn(SubagentProps.VENDING.get(), owner, Vec3.atBottomCenterOf(from).add(0, 1, 0), STAYS);
+        VendingEntity machine = PropEntity.spawn(SubagentProps.VENDING.get(), owner, Vec3.atBottomCenterOf(from).add(0, 1, 0), STAYS, look);
         machine.body = id;
         KitFx.sound(level, machine.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 0.6f);
         return machine;
@@ -109,7 +109,7 @@ public class VendingEntity extends PropEntity {
         if (owner == null) return;
         Vec3 to = owner.position().subtract(info.position()).multiply(1, 0, 1).normalize();
         Vec3 from = info.position().add(to.scale(0.8));
-        CanEntity can = PropEntity.spawn(SubagentProps.CAN.get(), owner, from, CanEntity.STAYS);
+        CanEntity can = PropEntity.spawn(SubagentProps.CAN.get(), owner, from, CanEntity.STAYS, look());
         can.setDeltaMovement(to.scale(0.14).add((cans - 2) * 0.05, 0.25, (cans - 2) * -0.05));
         KitFx.sound(level, from, SoundEvents.DISPENSER_DISPENSE, 0.8f, 1.2f);
     }

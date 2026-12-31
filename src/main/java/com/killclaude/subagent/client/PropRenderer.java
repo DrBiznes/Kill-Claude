@@ -7,9 +7,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -18,8 +20,18 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
  * vending machine turns as its body does, about its middle.
  */
 final class PropRenderer<T extends PropEntity> extends GeoEntityRenderer<T> {
-    PropRenderer(EntityRendererProvider.Context context, String name) {
-        super(context, new DefaultedEntityGeoModel<>(KcIds.id(name)));
+    private final ShapeSkins skins;
+
+    /** @param shape the model is subagent_&lt;shape&gt;; fit: where the pet's clothes sit on it, or null if nowhere */
+    PropRenderer(EntityRendererProvider.Context context, String shape, ClothesLayer.@Nullable Fit fit) {
+        super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_" + shape)));
+        this.skins = new ShapeSkins(shape);
+        if (fit != null) addRenderLayer(new ClothesLayer<>(this, prop -> fit));
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(T prop) {
+        return skins.of(prop.skin());
     }
 
     @Override
@@ -49,11 +61,10 @@ final class PropRenderer<T extends PropEntity> extends GeoEntityRenderer<T> {
         Entity owner = prop.level().getEntity(prop.ownerId());
         boolean follows = owner != null && (prop.getType() == SubagentProps.FIREBALL.get() || prop.getType() == SubagentProps.SHIELD.get());
         float facing = follows ? owner.getViewYRot(partialTick) : Mth.rotLerp(partialTick, prop.yRotO, prop.getYRot());
-        // The flower opens towards its owner. It and the shield are smaller than modelled, so that they are seen past.
-        if (prop.getType() == SubagentProps.FLOWER.get()) {
-            facing += 180;
-            pose.scale(0.6f, 0.6f, 0.6f);
-        }
+        // The flower opens towards its owner, and what has a face looks at them.
+        if (prop.getType() == SubagentProps.FLOWER.get() || prop.getType() == SubagentProps.BLACK_HOLE.get() || prop.getType() == SubagentProps.CAN.get()) facing += 180;
+        // It and the shield are smaller than modelled, so that they are seen past.
+        if (prop.getType() == SubagentProps.FLOWER.get()) pose.scale(0.6f, 0.6f, 0.6f);
         if (prop.getType() == SubagentProps.SHIELD.get()) pose.scale(0.55f, 0.55f, 0.55f);
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing));
     }
