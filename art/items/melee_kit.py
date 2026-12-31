@@ -22,7 +22,8 @@ CHERRY = {"X": (232, 72, 80), "x": (196, 40, 54), "z": (146, 26, 42), "j": (72, 
 STEEL = {"a": (148, 160, 174), "A": (212, 222, 232)}
 NIGHT = {"f": (9, 11, 16), "d": (20, 23, 32), "D": (46, 53, 68)}
 SILVER = {"v": (138, 150, 172), "V": (202, 212, 226), "M": (244, 248, 255)}
-COLOURS = {**CHERRY, **STEEL, **NIGHT, **SILVER, **INK, **TEAL, **BRASS, **LEATHER, **CLAY, **CREAM, **STONE}
+HOP = {"y": (31, 138, 60), "Y": (140, 242, 90), "u": (244, 255, 224)}
+COLOURS = {**HOP, **CHERRY, **STEEL, **NIGHT, **SILVER, **INK, **TEAL, **BRASS, **LEATHER, **CLAY, **CREAM, **STONE}
 GLOWS = set("tw")
 # Where a drawing lies: which axis runs right, which runs down, which is its thickness, and their directions.
 PLANES = {"side": ((2, 1), (1, -1), 0), "front": ((0, -1), (1, -1), 2), "top": ((0, 1), (2, 1), 1)}

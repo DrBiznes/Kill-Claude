@@ -56,11 +56,11 @@ final class SideScript {
         sees("side", "on the strip");
         then(1, player -> check("the pointer is there at once", PlaygroundSelfTest.pointerNow != null, String.valueOf(PlaygroundSelfTest.pointerNow)));
 
-        // The Prompt Wand flies straight. The Spark Wand turns towards whoever is nearest, which says nothing about aim.
+        // Floating Point's ball flies straight. The Spark Wand turns towards whoever is nearest, which says nothing about aim.
         for (String weapon : new String[] {"token_stream", "wand"}) {
             press(buttons, "side_range/targets", 20);
             then(20, player -> {
-                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.PROMPT_WAND.get()) : GunBuilds.create(weapon));
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.FLOATING_POINT.get()) : GunBuilds.create(weapon));
                 player.getInventory().selected = 0;
                 player.connection.send(new ClientboundSetCarriedItemPacket(0));
             });

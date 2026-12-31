@@ -20,7 +20,7 @@ final class BoltFx {
     private static Palette palette(SpellBoltEntity bolt) {
         return Palette.of(switch (bolt.kind()) {
             case SPARK, STACK -> School.SHOCK;
-            case PROMPT -> School.LIGHT;
+            case HOP -> School.HOP;
             case EMBER -> School.FIRE;
             case FROST -> School.FROST;
             case ROCK -> School.EARTH;
@@ -48,7 +48,7 @@ final class BoltFx {
         Vec3 back = bolt.getDeltaMovement().scale(-0.12);
         switch (bolt.kind()) {
             case SPARK, STACK -> FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.05), 0.12, 8, c.core(), c.body());
-            case PROMPT -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.02), 0.1, 6, c.core(), c.body());
+            case HOP -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.01), 0.07, 9, c.core(), c.body());
             case EMBER -> {
                 for (int i = 0; i < 3; i++) {
                     Vec3 from = at.add(FxSparks.any().scale(0.12)).add(bolt.getDeltaMovement().scale(-i / 3.0));
@@ -99,10 +99,13 @@ final class BoltFx {
         float age = bolt.tickCount + partial;
         double tail = Math.min(age, 3) * bolt.getDeltaMovement().length() * 0.55 * k * k;
         switch (bolt.kind()) {
-            case PROMPT -> {
-                // A bright dash, like the cursor of a prompt.
-                if (dir.lengthSqr() > 0) g.strip(Layer.ADD, Cell.BEAM, at.add(dir.scale(0.3 * k)), at.subtract(dir.scale(tail + 0.5 * k)), 0.12 * k, 0.05 * k, c.core(), 0.95f, c.body(), 0);
-                g.sprite(Layer.ADD, Cell.GLOW, at, 0.45 * k, 0, c.body(), 0.8f);
+            case HOP -> {
+                // A glass marble with a shine on it, and a short tail that shows the way it hops.
+                double r = 0.2 * Math.max(k, 0.3);
+                if (dir.lengthSqr() > 0) g.strip(Layer.ADD, Cell.BEAM, at, at.subtract(dir.scale(tail * 0.8)), r * 0.7, r * 0.15, c.body(), 0.7f, c.body(), 0);
+                g.ball(at, r, c.edge());
+                g.sprite(Layer.ADD, Cell.WAVE, at, r * 1.15, 0, c.body(), 1);
+                g.sprite(Layer.ALPHA, Cell.WHITE, at.add(g.left.scale(r * 0.4)).add(g.up.scale(r * 0.4)), Math.max(0.025, r * 0.28), 0, c.core(), 1);
             }
             case SPARK, STACK -> {
                 Vec3 end = at.subtract(dir.scale(tail + 0.2 * k));

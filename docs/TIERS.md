@@ -50,7 +50,7 @@ of one tier do about the same, "so one starting kit doesnt feel overpowered". Th
 | Legendary | 64 | 45 |
 
 - **Ranged does 70% of melee.** It is paid for in safety: a blade has to stand where the shots are. Before this the guns did 6 to 27 a second and the wands about 18, against 40 to 56 for melee, which is why the Blade set felt so strong.
-- **A wand whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Wand).
+- **A wand whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Wand, Bubble Sort, Overclock).
 - **A step is about 15%,** and Legendary is 60% over Common. Before, Legendary melee was 40% over Common.
 - **Everything is within a tenth of its number,** and tests fail if it isn't (`MeleeGameTests.chainsKeepToTheirTier`, `WeaponGameTests.rangedKeepsToItsTier`). The numbers are in `combat/loot/TierPower`.
 - **Guns on Iron's Arms' frames** are multiplied up to it (`combat/gun/GunPower`, table in [m1b/arsenal.md](m1b/arsenal.md) §2d). A plain frame does 28, and a build's modifiers add to that, so pool guns sit at or above their tier's number.
@@ -67,8 +67,9 @@ of one tier do about the same, "so one starting kit doesnt feel overpowered". Th
 So a weapon kept up to date at the shrine stays where it was, and an old favourite has to be updated or replaced. A v3 Common does more than a v1 Rare.
 
 **The gaps the numbers showed,** and what filled them: every kind had a weapon in every tier except wands, with no Common but the starting one and no Legendary. Someone who starts with the wand gets half
-their weapons as wands (§3), so in those two tiers they never did. **Prompt Wand** (Common) and **Stack Overflow** (Legendary) are new ([MAGIC.md](MAGIC.md) §2). Thrown weapons still have no Rare or Legendary;
+their weapons as wands (§3), so in those two tiers they never did. **Prompt Wand** (Common, now Hop Count) and **Stack Overflow** (then Legendary) are new ([MAGIC.md](MAGIC.md) §2). Thrown weapons still have no Rare or Legendary;
 nobody starts with one, so that waits.
+**A wand's tier follows how impressive it looks** (**Decided**, james, 2026-12-31): the plain ones are low, the biggest spectacles are Legendary. The starting wand stays Common.
 **Rare had one wand,** Dark Mode, so whoever started with the wand saw it again and again (james, 2026-12-29). Seven more wands came that day, three of them Rare: [MAGIC.md](MAGIC.md) §2.
 
 **Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
@@ -313,7 +314,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start | **Breaking Change**, **Full Stop**, **Kernel Panic**, **Beam Search**, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404**, **Ship It**, **Uplink** |
 | Melee | **Blade**, **Pointer**, **Backslash**, **Brute Force**, Gauntlets | **Tab and Shift**, **Git Pull**, **Cron Job**, **Ping** | **Legacy Code**, **Ban Hammer**, **Force Quit**, **Daisy Chain** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
-| Wands | **Spark Wand**, **Prompt Wand**, **Callback** | **Ember Wand**, **Frost Wand**, **Heavy Load**, **Bubble Sort**, **Extended Thinking**, *Echo Wand* | **Dark Mode**, **Floating Point**, **Overclock**, **Spin Lock**, *Static Wand* | **Stack Overflow**, **Cutting Edge** |
+| Wands | **Spark Wand**, **Hop Count**, **Callback**, **Extended Thinking** | **Frost Wand**, **Heavy Load**, **Bubble Sort**, *Echo Wand* | **Ember Wand**, **Dark Mode**, **Spin Lock**, **Stack Overflow**, *Static Wand* | **Floating Point**, **Overclock**, **Cutting Edge** |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
@@ -353,7 +354,7 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Bullet Points |
-| Wand | A wand, or helps one | Spark Wand, Prompt Wand, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
+| Wand | A wand, or helps one | Spark Wand, Hop Count, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |

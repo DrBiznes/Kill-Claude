@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * @param ticks  how long the shape lasts, for shapes whose length the server decides
  */
 public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec3 b, float size, int ticks) implements CustomPacketPayload {
-    public enum School { SHOCK, FIRE, FROST, VOID, LIGHT, EARTH, NIGHT }
+    public enum School { SHOCK, FIRE, FROST, VOID, LIGHT, EARTH, NIGHT, HOP }
 
     public enum Shape {
         /** A rune circle at the caster's hand for {@code ticks}, {@code size} wide. */

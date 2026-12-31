@@ -17,6 +17,7 @@ import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
 import com.killclaude.physics.Push;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.sound.KcSounds;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -224,10 +226,10 @@ public final class Spells {
                 fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), 0.9, 0);
                 KitFx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
             }
-            case PROMPT -> {
-                hit(owner, target, SpellModule.PROMPT_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.PROMPT_DAMAGE, bolt, push, true, 1);
-                fx(level, Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
-                KitFx.sound(level, at, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 1.6f);
+            case HOP -> {
+                hit(owner, target, SpellModule.HOP_COUNT.getId(), DamageEvent.Kind.RANGED, bolt.damageNow(), bolt, push, true, 1);
+                fx(level, Shape.HIT, School.HOP, owner, at, bolt.getDeltaMovement().normalize(), 0.6 + 0.15 * bolt.hops(), 0);
+                KitFx.sound(level, at, KcSounds.HOP_HIT.get(), 0.6f, 0.9f + 0.15f * bolt.hops());
             }
             case STACK -> {
                 fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.5, 0);
@@ -257,7 +259,7 @@ public final class Spells {
                 fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 1.1, 0);
                 KitFx.sound(owner.serverLevel(), at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.7f, 1.3f);
             }
-            case PROMPT -> fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
+            case HOP -> fx(owner.serverLevel(), Shape.HIT, School.HOP, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
             case STACK -> fx(owner.serverLevel(), Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.35, 0);
             case ECHO -> fx(owner.serverLevel(), Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
         }
@@ -294,34 +296,34 @@ public final class Spells {
         KitFx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
     }
 
-    /** Prompt Wand: one bolt, straight where you look. */
-    static void prompt(ServerPlayer p) {
-        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.PROMPT, p.getLookAngle(), SpellTuning.PROMPT_SPEED, SpellTuning.WAND_BOLT_LIFE);
-        fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), 0.25, 0);
-        KitFx.sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 1.2f);
+    /** Hop Count: one marble, thrown a little upwards. */
+    static void hop(ServerPlayer p) {
+        marble(p, p.getLookAngle());
+        fx(p.serverLevel(), Shape.HIT, School.HOP, p, HAND, p.getLookAngle(), 0.2, 0);
+        KitFx.sound(p, KcSounds.HOP_CAST.get(), 0.45f, 0.9f + 0.2f * p.getRandom().nextFloat());
     }
 
-    /** Completion: after a breath, a lance along your look through everyone on it, as far as the first wall. */
-    static void lance(ServerPlayer p) {
+    private static void marble(ServerPlayer p, Vec3 way) {
+        SpellBoltEntity bolt = SpellBoltEntity.fire(p, SpellBoltEntity.Kind.HOP, way, SpellTuning.HOP_SPEED, SpellTuning.HOP_LIFE);
+        bolt.setDeltaMovement(bolt.getDeltaMovement().add(0, SpellTuning.HOP_LIFT, 0));
+    }
+
+    /** A marble came off a floor or a wall. Its click goes up a step with every bounce. */
+    static void hopped(ServerPlayer p, Vec3 at, Direction face, int hops) {
+        fx(p.serverLevel(), Shape.HIT, School.HOP, p, at, Vec3.atLowerCornerOf(face.getNormal()).scale(-1), 0.3 + 0.1 * hops, 0);
+        KitFx.sound(p.serverLevel(), at, KcSounds.HOP_BOUNCE.get(), 0.6f, 0.8f + 0.2f * hops);
+    }
+
+    /** Flood: a handful of marbles, one right after the other, each where you look just then. */
+    static void flood(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
-        fx(level, Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 1.0, SpellTuning.LANCE_DELAY + 4);
-        KitFx.sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6f, 1.9f);
-        DelayedHits.later(SpellTuning.LANCE_DELAY, () -> {
-            if (gone(p, level)) return;
-            Vec3 eye = p.getEyePosition(), look = p.getLookAngle(), far = eye.add(look.scale(SpellTuning.LANCE_RANGE));
-            BlockHitResult wall = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-            Vec3 end = wall.getType() == HitResult.Type.MISS ? far : SableBridge.toWorld(level, wall.getLocation());
-            Vec3 from = eye.add(look.scale(0.8)).subtract(0, 0.2, 0);
-            fx(level, Shape.STREAK, School.LIGHT, p, from, end, 1.0, 10);
-            fx(level, Shape.ARC, School.LIGHT, null, from, end, 1.2, 8);
-            fx(level, Shape.HIT, School.LIGHT, p, end, look, 1.2, 0);
-            KitFx.sound(p, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.7f, 1.7f);
-            if (wall.getType() != HitResult.Type.MISS) LooseHits.shot(level, wall, look, LooseHits.STRIKE, p);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(SpellTuning.LANCE_HALF_WIDTH + 1), e -> KitTargeting.isValidTarget(p, e))) {
-                if (e.getBoundingBox().inflate(SpellTuning.LANCE_HALF_WIDTH).clip(eye, end).isEmpty()) continue;
-                fx(level, Shape.HIT, School.LIGHT, p, center(e), look, 0.9, 0);
-                areaHit(p, e, SpellModule.PROMPT_WAND.getId(), SpellTuning.LANCE_DAMAGE, look.scale(0.4).add(0, 0.15, 0), 3, 0.6);
-            }
+        fx(level, Shape.CAST, School.HOP, p, p.position(), Vec3.ZERO, 1.0, SpellTuning.FLOOD_EVERY * SpellTuning.FLOOD_FAN.length);
+        KitFx.sound(p, KcSounds.HOP_FLOOD.get(), 0.8f, 1.0f);
+        DelayedHits.repeat(SpellTuning.FLOOD_EVERY, SpellTuning.FLOOD_FAN.length, i -> {
+            if (gone(p, level)) return false;
+            marble(p, p.getLookAngle().yRot((float) Math.toRadians(SpellTuning.FLOOD_FAN[i])));
+            KitFx.sound(p, KcSounds.HOP_CAST.get(), 0.4f, 0.8f + 0.1f * i);
+            return true;
         });
     }
 

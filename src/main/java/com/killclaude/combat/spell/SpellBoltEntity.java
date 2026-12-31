@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK, FLOAT, CRESCENT, DISC, BIG_DISC, BUBBLE, BIG_BUBBLE, ARROW, GREAT_ARROW, GUST }
+    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, HOP, STACK, FLOAT, CRESCENT, DISC, BIG_DISC, BUBBLE, BIG_BUBBLE, ARROW, GREAT_ARROW, GUST }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
 
@@ -47,11 +47,22 @@ public class SpellBoltEntity extends Entity {
     private final java.util.Set<Integer> cut = new java.util.HashSet<>();
     /** A ring on its way back to its caster. */
     private boolean returning;
+    /** How often a marble has bounced. */
+    private int hops;
+
+    int hops() {
+        return hops;
+    }
+
     /** What an arrow does, which depends on how long it was drawn. */
     private double power;
 
     void power(double damage) {
         power = damage;
+    }
+
+    double damageNow() {
+        return damage();
     }
 
     double power() {
@@ -108,7 +119,7 @@ public class SpellBoltEntity extends Entity {
             case ECHO -> SpellTuning.ECHO_DAMAGE;
             case ROCK -> SpellTuning.ROCK_DAMAGE;
             case NIGHT -> SpellTuning.NIGHT_DAMAGE;
-            case PROMPT -> SpellTuning.PROMPT_DAMAGE;
+            case HOP -> SpellTuning.HOP_DAMAGE * (1 + SpellTuning.HOP_BONUS * hops);
             case STACK -> SpellTuning.STACK_DAMAGE;
             case FLOAT -> SpellTuning.FLOAT_DAMAGE;
             case CRESCENT -> SpellTuning.CRESCENT_DAMAGE;
@@ -153,6 +164,7 @@ public class SpellBoltEntity extends Entity {
         Vec3 vel = getDeltaMovement();
         if (kind() == Kind.SPARK || kind() == Kind.STACK) vel = seek(owner, vel, SpellTuning.SPARK_TURN);
         if (kind() == Kind.NIGHT) vel = seek(owner, vel, SpellTuning.NIGHT_TURN);
+        if (kind() == Kind.HOP) vel = vel.add(0, -SpellTuning.HOP_GRAVITY, 0);
         boolean ring = kind() == Kind.DISC || kind() == Kind.BIG_DISC;
         if (ring) {
             if (!returning && age >= SpellTuning.DISC_OUT) turnBack();
@@ -225,11 +237,34 @@ public class SpellBoltEntity extends Entity {
         }
         if (block.getType() != HitResult.Type.MISS) {
             LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(damage()), owner);
+            // A moving body's faces are turned its own way, so a marble only bounces off the world itself.
+            if (kind() == Kind.HOP && hops < SpellTuning.HOP_MOST && end.distanceToSqr(block.getLocation()) < 1e-6) {
+                bounce(owner, block, vel);
+                return;
+            }
             Spells.boltHitBlock(owner, this, end);
             discard();
             return;
         }
         setPos(to.x, to.y, to.z);
+    }
+
+    /** Off the face it met: the speed into it comes back out, and off a floor never too little to hop again. */
+    private void bounce(ServerPlayer owner, BlockHitResult block, Vec3 vel) {
+        hops++;
+        var face = block.getDirection();
+        Vec3 out = switch (face.getAxis()) {
+            case X -> new Vec3(-vel.x, vel.y, vel.z);
+            case Y -> new Vec3(vel.x, -vel.y, vel.z);
+            case Z -> new Vec3(vel.x, vel.y, -vel.z);
+        };
+        out = out.scale(SpellTuning.HOP_KEEPS);
+        if (face == net.minecraft.core.Direction.UP) out = new Vec3(out.x, Math.max(out.y, SpellTuning.HOP_RISE), out.z);
+        Vec3 at = block.getLocation().add(face.getStepX() * 0.15, face.getStepY() * 0.15, face.getStepZ() * 0.15);
+        setPos(at);
+        setDeltaMovement(out);
+        hasImpulse = true;
+        Spells.hopped(owner, at, face, hops);
     }
 
     private void turnBack() {

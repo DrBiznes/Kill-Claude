@@ -31,6 +31,9 @@ public final class KcSounds {
     /** The same warning for the same kind of attack: something comes down, along a line, out of the air, or out of itself. */
     public static final DeferredHolder<SoundEvent, SoundEvent> WARN_SLAM = sound("warn.slam"), WARN_LINE = sound("warn.line"), WARN_THROW = sound("warn.throw"), WARN_BLAST = sound("warn.blast");
 
+    /** Hop Count: soft throws and glassy clicks, no beeps. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOP_CAST = sound("wand.hop.cast"), HOP_BOUNCE = sound("wand.hop.bounce"), HOP_HIT = sound("wand.hop.hit"), HOP_FLOOD = sound("wand.hop.flood");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_NAME = sound("boss.name"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
 
     /** An achievement's toast: two soft notes, the second a fifth up (docs/SOUND.md §4). Played twice, once for each note. */

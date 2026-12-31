@@ -86,6 +86,8 @@ public final class FxCanvas {
                 case LIGHT -> new Palette(0xFFFFFF, 0x7DFFEA, 0x11A79C, Cell.RUNE_LIGHT);
                 // Sand and stone, well away from the enemies' orange.
                 case EARTH -> new Palette(0xFFF6DE, 0xD8C08A, 0x57493A, Cell.RUNE_LIGHT);
+                // Green glass, which no other wand and no enemy warning uses.
+                case HOP -> new Palette(0xF4FFE0, 0x8CF25A, 0x1F8A3C, Cell.RUNE_LIGHT);
                 // Black with a silver rim, never purple.
                 case NIGHT -> new Palette(0xF6F8FC, 0xB4BECC, 0x0B0E15, Cell.RUNE_VOID);
             };

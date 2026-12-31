@@ -80,7 +80,7 @@ public final class SpellItems {
 
     // --- Wands ----------------------------------------------------------------------------------
 
-    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC, PROMPT, STACK_OVERFLOW, FLOATING_POINT, OVERCLOCK, CUTTING_EDGE, CALLBACK, BUBBLE_SORT, EXTENDED_THINKING, SPIN_LOCK }
+    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC, HOP, STACK_OVERFLOW, FLOATING_POINT, OVERCLOCK, CUTTING_EDGE, CALLBACK, BUBBLE_SORT, EXTENDED_THINKING, SPIN_LOCK }
 
     /**
      * LMB is unlimited casts on a short cooldown, and holding it keeps casting. RMB is the wand's big
@@ -115,7 +115,7 @@ public final class SpellItems {
                 case HEAVY_LOAD -> { Spells.rock(player); attackCooldown(player, SpellTuning.ROCK_COOLDOWN); }
                 case DARK_MODE -> { Spells.night(player); attackCooldown(player, SpellTuning.NIGHT_COOLDOWN); }
                 case ECHO -> { Spells.echo(player); attackCooldown(player, SpellTuning.ECHO_COOLDOWN); }
-                case PROMPT -> { Spells.prompt(player); attackCooldown(player, SpellTuning.PROMPT_COOLDOWN); }
+                case HOP -> { Spells.hop(player); attackCooldown(player, SpellTuning.HOP_COOLDOWN); }
                 case STACK_OVERFLOW -> { Spells.stack(player); attackCooldown(player, SpellTuning.STACK_COOLDOWN); }
                 case CALLBACK -> { Spells.disc(player); attackCooldown(player, SpellTuning.DISC_COOLDOWN); }
                 case BUBBLE_SORT -> { Spells.bubble(player); attackCooldown(player, SpellTuning.BUBBLE_COOLDOWN); }
@@ -146,7 +146,7 @@ public final class SpellItems {
                 case FROST -> SpellTuning.WAVE_RECHARGE;
                 case HEAVY_LOAD -> SpellTuning.LOAD_RECHARGE;
                 case DARK_MODE -> SpellTuning.MOON_RECHARGE;
-                case PROMPT -> SpellTuning.LANCE_RECHARGE;
+                case HOP -> SpellTuning.FLOOD_RECHARGE;
                 case STACK_OVERFLOW -> SpellTuning.OVERFLOW_RECHARGE;
                 case CALLBACK -> SpellTuning.PROMISE_RECHARGE;
                 case BUBBLE_SORT -> SpellTuning.BIGO_RECHARGE;
@@ -170,7 +170,7 @@ public final class SpellItems {
                 case FROST -> Spells.iceWave(player);
                 case HEAVY_LOAD -> Spells.heavyLoad(player);
                 case DARK_MODE -> Spells.moon(player);
-                case PROMPT -> Spells.lance(player);
+                case HOP -> Spells.flood(player);
                 case STACK_OVERFLOW -> Spells.overflow(player);
                 case CALLBACK -> Spells.promise(player);
                 case BUBBLE_SORT -> Spells.bigO(player);

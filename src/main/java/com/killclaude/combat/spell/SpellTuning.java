@@ -24,8 +24,8 @@ public final class SpellTuning {
 
     // Ember Wand (Ignite)
     public static final int EMBER_COOLDOWN = 16;
-    public static final double EMBER_DAMAGE = 17;
-    public static final double EMBER_SPLASH = 7;
+    public static final double EMBER_DAMAGE = 20;
+    public static final double EMBER_SPLASH = 8;
     public static final double EMBER_SPLASH_RADIUS = 2.5;
     public static final int EMBER_BURN_TICKS = 3;
     public static final double EMBER_BURN_DAMAGE = 1;
@@ -58,7 +58,7 @@ public final class SpellTuning {
     public static final double METEOR_HEIGHT = 22;
     public static final double METEOR_RADIUS = 5;
     /** At the middle; half as much at the edge. */
-    public static final double METEOR_DAMAGE = 38;
+    public static final double METEOR_DAMAGE = 44;
 
     // Ice Wave (Frost Wand)
     public static final int WAVE_RECHARGE = 150;
@@ -103,21 +103,29 @@ public final class SpellTuning {
     public static final double MOON_BURST_RADIUS = 5;
     public static final double MOON_BURST_DAMAGE = 46;
 
-    // Prompt Wand: a plain straight bolt
-    public static final int PROMPT_COOLDOWN = 7;
-    public static final double PROMPT_DAMAGE = 8;
-    public static final double PROMPT_SPEED = 2.4;
+    // Hop Count (Common): a marble of light that bounces off floors and walls, and hits harder for every bounce
+    public static final int HOP_COOLDOWN = 9;
+    public static final double HOP_DAMAGE = 10;
+    public static final double HOP_SPEED = 1.3;
+    /** Blocks per tick it falls faster every tick, and the little lift it is thrown with. */
+    public static final double HOP_GRAVITY = 0.04, HOP_LIFT = 0.08;
+    public static final int HOP_LIFE = 50;
+    /** Bounces it has; the next thing it touches after these ends it. */
+    public static final int HOP_MOST = 3;
+    /** More damage for each bounce behind it. */
+    public static final double HOP_BONUS = 0.25;
+    /** How much speed a bounce keeps, and the least it comes up off a floor with. */
+    public static final double HOP_KEEPS = 0.85, HOP_RISE = 0.28;
 
-    // Its big spell, Completion: a lance through everyone on the line
-    public static final int LANCE_RECHARGE = 120;
-    public static final int LANCE_DELAY = 4;
-    public static final double LANCE_RANGE = 28;
-    public static final double LANCE_HALF_WIDTH = 0.7;
-    public static final double LANCE_DAMAGE = 30;
+    // Its big spell, Flood: a handful of marbles, one right after the other
+    public static final int FLOOD_RECHARGE = 120;
+    public static final int FLOOD_EVERY = 2;
+    /** Degrees off the look for each marble of the handful, in the order they go. */
+    public static final double[] FLOOD_FAN = {0, -8, 8, -4, 4, 0};
 
     // Stack Overflow: every cast in a row sends one spark more
     public static final int STACK_COOLDOWN = 10;
-    public static final double STACK_DAMAGE = 3.5;
+    public static final double STACK_DAMAGE = 3;
     public static final int STACK_MOST = 5;
     /** The row ends when nothing was cast for this long. */
     public static final int STACK_GAP = 30;
@@ -131,13 +139,13 @@ public final class SpellTuning {
     public static final int OVERFLOW_DELAY = 7;
     public static final double OVERFLOW_RADIUS = 16;
     public static final int OVERFLOW_MOST = 8;
-    public static final double OVERFLOW_DAMAGE = 36;
+    public static final double OVERFLOW_DAMAGE = 30;
     /** With nobody near it comes down where you aim, on whoever stands this close. */
     public static final double OVERFLOW_LONE_RADIUS = 3.5;
 
-    // Floating Point (Rare): a ball of weight that throws whom it hits into the air
+    // Floating Point (Legendary): a ball of weight that throws whom it hits into the air
     public static final int FLOAT_COOLDOWN = 10;
-    public static final double FLOAT_DAMAGE = 16;
+    public static final double FLOAT_DAMAGE = 19;
     public static final double FLOAT_SPEED = 1.5;
     /** Blocks per tick upward for whoever it hits, unless they are heavy. */
     public static final double FLOAT_TOSS = 0.45;
@@ -148,11 +156,11 @@ public final class SpellTuning {
     public static final double ROUND_RADIUS = 6;
     /** How high they are held over the floor. */
     public static final double ROUND_HEIGHT = 3;
-    public static final double ROUND_DAMAGE = 60;
+    public static final double ROUND_DAMAGE = 70;
 
-    // Overclock (Rare): a stream of fire for as long as you hold it
+    // Overclock (Legendary): a stream of fire for as long as you hold it
     public static final int BREATH_COOLDOWN = 4;
-    public static final double BREATH_DAMAGE = 5;
+    public static final double BREATH_DAMAGE = 6;
     public static final double BREATH_RANGE = 7.5;
     /** Half the stream's width at your hand, and how much wider it gets with every block. */
     public static final double BREATH_NARROW = 0.6, BREATH_WIDENS = 0.3;
@@ -167,7 +175,7 @@ public final class SpellTuning {
     public static final double RUNAWAY_STEP = 2.6;
     public static final int RUNAWAY_EVERY = 5;
     public static final double RUNAWAY_HEIGHT = 5;
-    public static final double RUNAWAY_DAMAGE = 44;
+    public static final double RUNAWAY_DAMAGE = 56;
 
     // Cutting Edge (Legendary): a wide crescent of light that goes through everyone
     public static final int CRESCENT_COOLDOWN = 12;
@@ -217,18 +225,18 @@ public final class SpellTuning {
     public static final double BIGO_RADIUS = 5;
     public static final double BIGO_DAMAGE = 50;
 
-    // Extended Thinking (Uncommon): hold to draw an arrow of light, let go to loose it
+    // Extended Thinking (Common): hold to draw an arrow of light, let go to loose it
     /** Ticks to a full draw. A full one goes through everyone. */
     public static final int THINK_FULL = 30;
     public static final int THINK_COOLDOWN = 6;
-    public static final double THINK_LEAST = 8;
-    public static final double THINK_DAMAGE = 54;
+    public static final double THINK_LEAST = 7;
+    public static final double THINK_DAMAGE = 46;
     public static final double THINK_SPEED = 2.6;
     public static final double THINK_HALF_WIDTH = 0.5;
 
     // Its big spell, Conclusion: three full arrows at once, without the wait
     public static final int CONCLUSION_RECHARGE = 200;
-    public static final double CONCLUSION_DAMAGE = 30;
+    public static final double CONCLUSION_DAMAGE = 27;
     public static final double CONCLUSION_FAN = 12;
 
     // Spin Lock (Rare): blades of wind at short range that shove

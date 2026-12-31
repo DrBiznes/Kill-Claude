@@ -42,8 +42,8 @@ final class SpellScript {
         cast("heavy load", com.killclaude.combat.spell.SpellModule.HEAVY_LOAD.get(), true, 1, 44);
         cast("night", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), false, 24, 24);
         cast("moon", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), true, 1, 84);
-        cast("prompt", com.killclaude.combat.spell.SpellModule.PROMPT_WAND.get(), false, 20, 16);
-        cast("completion", com.killclaude.combat.spell.SpellModule.PROMPT_WAND.get(), true, 1, 24);
+        cast("hop", com.killclaude.combat.spell.SpellModule.HOP_COUNT.get(), false, 20, 16);
+        cast("flood", com.killclaude.combat.spell.SpellModule.HOP_COUNT.get(), true, 1, 30);
         cast("stack", com.killclaude.combat.spell.SpellModule.STACK_OVERFLOW.get(), false, 40, 20);
         cast("overflow", com.killclaude.combat.spell.SpellModule.STACK_OVERFLOW.get(), true, 1, 30);
         cast("rings", com.killclaude.combat.spell.SpellModule.CALLBACK.get(), false, 30, 20);

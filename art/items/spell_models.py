@@ -99,13 +99,6 @@ def wands():
         e += [box(8 + s * 3.1, 17, 8, 1.1, 7, 1.5, "steel"), box(8 + s * 2.7, 20.8, 8, 1.5, 1.1, 1.3, "brass"), box(8 + s * 2.0, 17.6, 8, 0.9, 0.5, 0.5, "shock")]
     save("spark_wand", e + gem(17.6, 2.3, "shock"), WAND)
 
-    # Prompt: an ivory rod with the cursor of a prompt for a head: an angle bracket of brass and a bar of light after it.
-    e = shaft("ivory", "brass", 13)
-    e += [box(8, 13.4, 8, 3, 1, 2, "brass")]
-    e += [box(5.6, 18.6, 8, 1.2, 3.6, 1.4, "brass", ("z", -45)), box(5.6, 16.2, 8, 1.2, 3.6, 1.4, "brass", ("z", 45))]
-    e += [box(9.8, 15.4, 8, 3.6, 1.1, 1.4, "light"), box(9.8, 15.4, 8, 3.0, 0.7, 1.9, "light")]
-    save("prompt_wand", e, WAND)
-
     # Stack Overflow: plates stacked on a steel rod, each wider than the one below, and the top ones sliding off.
     e = shaft("steel", "brass", 12)
     for i in range(5):
@@ -242,6 +235,17 @@ def bubble_sort():
     w.write(WAND, credit="art/items/spell_models.py")
 
 
+def hop_count():
+    """A wooden rod with a brass cup, a marble of green glass sitting in it, and two small ones already hopping off."""
+    w = Weapon("hop_count")
+    _rod(w, "lL", "gG", "cC")
+    _head(w, "G.......G\ng.......g\nbg.....gb\n.bgGGGgb.\n...bgb...", {"*": 3.4}, 17.5, glows=())
+    w.ball((8, 19.8, 8), ("YYuY\nyYYu\nyyYY\nyyyY", "YYYY\nyYYY\nyyYY\nyyyY", "YYuu\nYYYu\nyYYY\nyyYY"), glows=frozenset("yYu"))
+    w.ball((12.5, 25, 8), ("Yu\nyY", "YY\nyY", "Yu\nYY"), glows=frozenset("yYu"))
+    w.ball((5.5, 28.5, 8), ("u", "Y", "Y"), glows=frozenset("yYu"))
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
 def extended_thinking():
     """A short bow of brass across a wooden rod, and an arrow of light drawn on it, longer than the wand is wide."""
     w = Weapon("extended_thinking")
@@ -367,7 +371,7 @@ texture()
 wands()
 heavy_load()
 dark_mode()
-for wand in (callback, bubble_sort, extended_thinking, spin_lock, floating_point, overclock, cutting_edge):
+for wand in (hop_count, callback, bubble_sort, extended_thinking, spin_lock, floating_point, overclock, cutting_edge):
     wand()
 books()
 for name, (glyph, ink, bright) in GLYPHS.items():

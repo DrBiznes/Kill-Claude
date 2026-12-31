@@ -91,7 +91,7 @@ public final class Facts {
         WEAPONS.put("daisy_chain", "a sword of links on a chain, long narrow sweeps, can lash one enemy and have the hit jump on to five more nearby");
         WEAPONS.put("heavy_load", "wand, throws rocks out of the floor and now and then a whole piece of the ground");
         WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");
-        WEAPONS.put("prompt_wand", "wand, plain straight bolts, and a lance through everyone in a line");
+        WEAPONS.put("hop_count", "wand, marbles of light that bounce off floors and walls and hit harder for it, and a handful of them at once");
         WEAPONS.put("stack_overflow", "wand, each cast in a row sends one more seeking spark up to five, and lightning on everyone near");
         WEAPONS.put("callback", "wand, rings of light that fly out and come back through everyone, and three big ones at once");
         WEAPONS.put("bubble_sort", "wand, slow bubbles that burst on whatever they touch, and one huge bubble that carries light enemies off and bursts");
