@@ -32,8 +32,12 @@ public final class Films {
     /** Who was shown a boss coming in, and which. Nothing hurts them until it is up. */
     private static final Map<UUID, BossEntity> WATCHING = new ConcurrentHashMap<>();
 
-    /** Between two layers: the first of a party is gone after this many ticks, the others one by one after them, and then the screen closes. */
-    private static final int LEAVE_TICKS = 30, APART_TICKS = 4, CLOSE_TICKS = 14;
+    /**
+     * Between two layers: the first of a party begins to come apart after {@link #START_TICKS}, the others {@link #APART_TICKS} after one
+     * another. One takes {@link #DISSOLVE_TICKS} to come apart from the top down, a cube {@link #FLIGHT_TICKS} to fly into the model. The
+     * screen is shut {@link #CLOSE_TICKS} after the last cube of the last of them is in, and then the party is moved.
+     */
+    public static final int START_TICKS = 18, APART_TICKS = 4, DISSOLVE_TICKS = 16, FLIGHT_TICKS = 14, CLOSE_TICKS = 14;
     /** Nothing hurts them from the first spark until they have looked around on the other side. */
     private static final int LANDING_TICKS = 60;
 
@@ -69,11 +73,11 @@ public final class Films {
      */
     public static int leave(Collection<ServerPlayer> party) {
         List<ServerPlayer> players = List.copyOf(party);
-        int all = LEAVE_TICKS + APART_TICKS * Math.max(0, players.size() - 1) + CLOSE_TICKS;
+        int all = START_TICKS + APART_TICKS * Math.max(0, players.size() - 1) + DISSOLVE_TICKS + FLIGHT_TICKS + CLOSE_TICKS;
         for (int i = 0; i < players.size(); i++) {
             ServerPlayer goes = players.get(i);
             CROSSING.put(goes.getUUID(), goes.server.getTickCount() + all + LANDING_TICKS);
-            FilmPayload payload = new FilmPayload(Kind.LEAVE, goes.getId(), (LEAVE_TICKS + APART_TICKS * i) * 1000 + all);
+            FilmPayload payload = new FilmPayload(Kind.LEAVE, goes.getId(), (START_TICKS + APART_TICKS * i) * 1000 + all);
             for (ServerPlayer sees : players) if (sees.connection != null && sees.connection.hasChannel(payload)) KcNetwork.sendToPlayer(sees, payload);
         }
         return all;
