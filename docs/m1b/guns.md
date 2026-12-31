@@ -29,7 +29,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 
 | File | Job |
 |---|---|
-| `ArtificeBridge`, `OwnGuns`, `OwnModifiers` | **The only three classes that import Iron's Arms.** The last two register Token Stream and our modifiers on its API ([arsenal.md](arsenal.md) §2a, §2b). The bridge does the rest: damage conversion, aim clamp, starter ammo, gun triggers, G gating, test hooks |
+| `ArtificeBridge`, `OwnModifiers`, `own/**` | **The only code that imports Iron's Arms**, with `GunGlowLayer` on the client. The last two register Token Stream and our modifiers on its API ([arsenal.md](arsenal.md) §2a, §2b). The bridge does the rest: damage conversion, aim clamp, starter ammo, gun triggers, G gating, test hooks |
 | `GunKit` | Gun, bullet and modifier stacks by id; starter flag. No Iron's Arms types in its signatures |
 | `GunTuning` | Ids and numbers below |
 | `GunModule` | Wiring; the `killclaude:starter` data component |

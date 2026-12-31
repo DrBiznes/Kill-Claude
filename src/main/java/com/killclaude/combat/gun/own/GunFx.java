@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -53,6 +54,12 @@ public final class GunFx {
 
     static void init(IEventBus modBus) {
         PARTICLES.register(modBus);
+    }
+
+    /** About where the muzzle of a gun held in the right hand is. What is drawn from the eyes themselves fills the whole screen of the one who shoots. */
+    public static Vec3 muzzle(LivingEntity shooter) {
+        Vec3 ahead = shooter.getLookAngle(), right = Vec3.directionFromRotation(0, shooter.getYRot() + 90);
+        return shooter.getEyePosition().add(ahead.scale(1.2)).add(right.scale(0.35)).add(0, -0.25, 0);
     }
 
     // --- Pictures -------------------------------------------------------------------------------------

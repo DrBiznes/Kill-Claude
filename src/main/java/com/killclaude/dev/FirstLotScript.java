@@ -122,16 +122,22 @@ final class FirstLotScript {
         then(1, player -> closeUp = true);
         for (String gun : System.getenv("KC_GUNS") != null ? System.getenv("KC_GUNS").split(",") : com.killclaude.combat.gun.own.OwnGuns.ALL.stream().map(com.killclaude.combat.gun.own.OwnGun::id).toArray(String[]::new)) {
             then(30, player -> crowd(player, GunBuilds.create(gun)));
+            then(1, player -> com.killclaude.combat.gun.GunKit.bullets(64).forEach(player.getInventory()::add));
             shots(20, 3);
             then(10, player -> hurt(gun));
             then(12, player -> com.killclaude.combat.gun.ArtificeBridge.reloadForTest(player));
-            then(30, player -> {});
-            then(20, player -> {
-                crowd(player, GunBuilds.create(gun));
-                frontCamera = true;
-            });
-            shots(6, 3);
-            then(1, player -> frontCamera = false);
+            then(60, player -> {});
+            // From in front and from behind, as everybody else sees it and as one plays. The enemies stand back, or they would stand in the camera.
+            for (boolean front : new boolean[] {true, false}) {
+                then(20, player -> {
+                    crowd(player, GunBuilds.create(gun));
+                    CROWD.forEach(e -> e.setPos(e.position().add(0, 0, 5)));
+                    frontCamera = front;
+                    backCamera = !front;
+                });
+                shots(6, 3);
+                then(1, player -> frontCamera = backCamera = false);
+            }
         }
         // What they shoot, side by side, with time standing still.
         then(20, player -> {

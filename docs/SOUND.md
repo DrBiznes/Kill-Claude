@@ -259,6 +259,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 - **So this thread changes how things sound without touching anyone's code.** The helper is `sound/KcSounds`: one line there, an entry in `sounds.json` that points at a Minecraft sound that is roughly right, and a subtitle
   `killclaude.subtitle.<name>`. Done; the sound thread makes it good. So far the jukebox, the enemies' voices, the warnings and a boss's entrance and rescue are in it. The full list of names is S2.
 - Old calls are moved over one package at a time, agreed with the thread that owns it.
+- **Where they stand:** `src/main/sounds/sounds.json`, and a gun's own in `src/main/sounds/guns/<gun>.json`. The build joins all files there into the one Minecraft reads.
 - Every name has a subtitle in `src/main/lang/en_us/`. Players who can't hear get the telegraphs too.
 - **Warnings by kind** for new attacks: `KcSounds.WARN_SLAM` (it comes down), `WARN_LINE`, `WARN_THROW`, `WARN_BLAST`. Three layer 3 bosses use them. The others still call the Minecraft sound directly, often the same one.
 - Our own recordings: none for now. If a sound can't be built from Minecraft's, say so and ask james.

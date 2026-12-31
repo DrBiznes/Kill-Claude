@@ -4,16 +4,21 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.own.OwnGun;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +29,17 @@ public final class GunDraw {
     private GunDraw() {}
 
     private static final Map<ResourceLocation, Integer> FRAMES = new HashMap<>();
+
+    /** Minecraft's glowing eyes add their light too, but they don't know clear: a soft edge would be a square. */
+    private static final class Light extends RenderStateShard {
+        static final Function<ResourceLocation, RenderType> OF = Util.memoize(texture -> RenderType.create("killclaude_gun_light", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
+                RenderType.CompositeState.builder().setShaderState(RENDERTYPE_EYES_SHADER).setTextureState(new TextureStateShard(texture, false, false))
+                        .setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false)));
+
+        private Light() {
+            super("", () -> {}, () -> {});
+        }
+    }
 
     /** {@code textures/gun/<gun>/<name>.png}. */
     public static ResourceLocation texture(OwnGun gun, String name) {
@@ -47,9 +63,9 @@ public final class GunDraw {
         });
     }
 
-    /** Adds light: energy and fire. Fade it by its colour, not by its alpha. */
+    /** Adds light: energy and fire. On a bright floor it goes white, so what has to keep its colour there needs a {@link #solid} under it. */
     public static VertexConsumer lit(MultiBufferSource buffers, ResourceLocation texture) {
-        return buffers.getBuffer(RenderType.eyes(texture));
+        return buffers.getBuffer(Light.OF.apply(texture));
     }
 
     /** Covers what is behind it: paper, smoke, ink. */

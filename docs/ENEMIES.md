@@ -256,7 +256,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 
 ## 7. Models without Blockbench
 
-For shapes of up to about ten boxes. A Python script in `art/scripts/` writes the geometry, the animations, the texture and the glowmask, as `token_stream.py` does for the gun. Commit
+For shapes of up to about ten boxes. A Python script in `art/scripts/` writes the geometry, the animations, the texture and the glowmask, as the scripts in `art/scripts/guns` do for our guns. Commit
 the script; edit it, not its output. Technical rules, palette and fixed animation names are as in [m1/models.md](m1/models.md) and [§8](#8-the-blockbench-queue).
 Look at it in the game client from the front, the side and 20 blocks away.
 
@@ -323,7 +323,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `player_piano.py`, `stamp_mill.py`, `mail_hook.py` | The bosses of Last Call, Short Fuse and The Heist |
 | `mail_sack.py` | The Heist's mail sack |
 | `drifter.py` | The Drifters, The Frontier's locals, and their ten hats |
-| `own_guns.py pea_shooter` | The Pea Shooter, a gun like the others of that script |
+| `guns/pea_shooter.py` | The Pea Shooter, made like the guns of a run |
 | `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
 
 **What code has to know**
@@ -403,7 +403,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
     - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
     - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
-17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). **Done** (2026-12-28): `art/scripts/own_guns.py`, seen in the game by a robot. What was asked for:
+17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). **Done** (2026-12-28): `art/scripts/guns`, seen in the game by a robot. What was asked for:
     - **Rubber Duck Launcher** (`duck_launcher`): a toy that somebody took seriously. A wide short barrel of bright yellow, a clear drum with six ducks looking out, a teal collar at the muzzle.
     - **Pop-Up Blocker** (`popup_blocker`): office grey plastic with a small old monitor on top that faces the player. The magazine is a stack of windows with teal title bars.
     - **404** (`not_found`): an elegant pistol with pieces missing. Parts of the slide hang in the air where the rest should be, with teal edges. A Legendary, so it should look wrong on purpose.
@@ -438,6 +438,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Force Quit** (`force_quit`, Rare): a great axe of 2.6 blocks. The blade is a window's corner with the cross of its close button cut clean through, glowing.
     - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
     - **Delivered 2026-12-29,** the `_stand_in` helper is gone. Hand heights are the stand-ins' except Daisy Chain, whose leather is at −4 to −13 (hand at −11, third person 0.95), so that five links fit above it. Cron Job's blade is 22 pixels to the north and Force Quit's 16, the widest of the melee weapons. Not yet seen in the game's `held` run.
+21. **The five Legendary guns, a last pass** ([m1b/gun_rework.md](m1b/gun_rework.md)). Claude's call, 2026-12-31. For a local session with Blockbench, once their scripts in `art/scripts/guns` have made them: **Edge Case** (`edge_case`), **Long Context**
+    (`long_context`), **404** (`not_found`), **Ship It** (`ship_it`) and **Uplink** (`uplink`). Shape and texture up to Iron's Arms' own, `living` and `reload` by hand. Bone and animation names stay, also `charge_1` and on. After that the `.bbmodel` in `art/models` is the source and the script goes.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
