@@ -18,6 +18,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.5
+- **The ranch:** wools and bosses pay timber and cloth. Errands are gone, and the rancher's book does everything.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

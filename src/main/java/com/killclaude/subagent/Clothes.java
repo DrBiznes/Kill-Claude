@@ -58,12 +58,12 @@ public enum Clothes {
         return slot == HAT;
     }
 
-    /** The shop's hats or scarves, as they lie in the wardrobe from left to right. */
+    /** The plain hats or scarves, which belong to no outfit. They came from the shop. */
     public static Clothes[] all(boolean hats) {
         return Stream.of(values()).filter(piece -> piece.set == null && piece.hat() == hats).toArray(Clothes[]::new);
     }
 
-    /** Everything the errands can bring. */
+    /** All of the plain ones. */
     public static Clothes[] shop() {
         return Stream.of(values()).filter(piece -> piece.set == null).toArray(Clothes[]::new);
     }

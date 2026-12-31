@@ -148,8 +148,10 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         if (atRanch(pet)) {
             if (pet instanceof RanchPet home && !home.says().isEmpty()) return;
             pose.pushPose();
-            pose.translate(0, 1.05 + (pet.hat() == null ? 0 : ClothesLayer.top(pet.kind()) / 16 - 0.2), 0);
-            Holo.panel(pose, buffers, Math.sqrt(entityRenderDispatcher.distanceToSqr(pet)), about(pet));
+            // Up as one sees it, and not in the world: whoever looks down at one at their feet would have it over the edge of the screen.
+            double half = ClothesLayer.top(pet.kind()) / 32;
+            pose.translate(0, half, 0);
+            Holo.panel(pose, buffers, Math.sqrt(entityRenderDispatcher.distanceToSqr(pet)), half + (pet.hat() == null ? 0.25 : 0.5), about(pet));
             pose.popPose();
             return;
         }

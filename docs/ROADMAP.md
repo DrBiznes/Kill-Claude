@@ -26,7 +26,7 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
-**The ranch is being redesigned** (**Decided**, james, 2026-12-31): food, play things that raise all pets, outfits for looks. The plan and its build order: [RANCH.md](RANCH.md). Nothing of it is built.
+**The ranch is being redesigned** (**Decided**, james, 2026-12-31): food, play things that raise all pets, outfits for looks. The plan and its build order: [RANCH.md](RANCH.md). Step 1 of 6 is built and awaits a playtest.
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
@@ -75,7 +75,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **Layer 1 revisions:** tools stay in their branch, secrets reached with movement items. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c) | COMBAT §2.7, ROOMS §2d |
 | **Sound:** old direct sound calls moved to names of ours (S4), then the director's moments (S5) | [SOUND.md](SOUND.md) |
 | **Unlocks:** the memorial wall | [UNLOCKS.md](UNLOCKS.md), [HUB.md](HUB.md) §4c |
-| **The hub:** its remaining people, errands and clothes for the pets (paused by james, 2026-12-27, until they say so) | [HUB_PEOPLE.md](HUB_PEOPLE.md) |
+| **The hub:** its remaining people (paused by james, 2026-12-27, until they say so) | [HUB_PEOPLE.md](HUB_PEOPLE.md) |
 | **A first-time setup beyond 0.2.3's:** brightness, the view, language once we have a second | [HUD_AND_UI.md](HUD_AND_UI.md) §6e |
 
 ### Into `main`

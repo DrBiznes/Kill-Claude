@@ -2,7 +2,7 @@
 
 The place between runs where the Subagents live. You grow food, cook, sew, and build things for them to play on. The pets as equipment in a run, their skins and their quests are in [SUBAGENTS.md](SUBAGENTS.md).
 
-**Status: planned, nothing of it is built.** The ranch in the game today is the older one (§10).
+**Status: step 1 of §11 is built** (materials, what is built, the boost sheet, the book) and no person has seen it. **The rest is planned:** nothing can be built yet, nothing grows, and no boost does anything. What step 1 decided: §12.
 
 **Decided** (james, 2026-12-31): the whole design of §1 to §5 and that every player needs a say in how it works in a party. **Claude's call** until played: every name, number, recipe and rule not marked Decided, and the multiplayer rules of §7.
 
@@ -35,7 +35,8 @@ Everyone in the party gets the same, in runs that count. Each thing is paid once
 
 - **Cloth and timber are apart** so that a hat never costs you an upgrade.
 - **Building levels are gated by how many layer bosses you have ever beaten**, not paid for with crests: level 2 needs 1, level 3 needs 4. Crests are spent on clothes only.
-- **Cloth is today's scrap** under a new name. Scraps and crests people already have carry over.
+- **Cloth is the old scrap** under a new name. Scraps and crests people already had carry over.
+- **A world without an outfit** pays timber alone. The stages of the ending pay nothing.
 
 ## 3. Food
 
@@ -169,9 +170,11 @@ The ball, seesaw and barrel stay as free toys without a stat.
 
 Nothing here earns anything or changes a run.
 
-## 10. What is there today, and what happens to it
+## 10. What was there in 0.2.4, and what became of it
 
-| Today | With this design |
+Done with step 1, but for the bench, which moves with step 4.
+
+| In 0.2.4 | With this design |
 |---|---|
 | Meadow, barn, ranch house, grounds, gate, dummy, tailor's bench | Buildings stay. The bench moves into the sewing room |
 | Errands, their board, shopping, digging finds, postcards | **Removed.** Shop clothes anybody has stay theirs |
@@ -185,7 +188,7 @@ Nothing here earns anything or changes a run.
 
 Each step is a pull request that works alone and has a playground button (board RANCH).
 
-1. **The ground rules:** materials paid in runs, the profile parts, the book's Ranch page. Errands and the old boards go.
+1. **The ground rules:** materials paid in runs, the profile parts, the book's Ranch page. Errands and the old boards go. **Built, awaiting playtest** (§12).
 2. **Play things:** build and upgrade, the four boosts, in the run and at the dummy.
 3. **Garden and kitchen:** growing, cooking, meals and treats.
 4. **Sewing room:** tiers, dyes, plain clothes, the Grand set's look.
@@ -195,3 +198,30 @@ Each step is a pull request that works alone and has a playground button (board 
 **Models** for play things, the sewing machine, kitchen things and clothing tiers go to the Blockbench queue (ENEMIES §8). Build on stand-ins first.
 
 **Open for james:** nothing. The numbers wait for a playtest.
+
+## 12. Step 1, as built
+
+The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, seen by no person.** Everything here is **Claude's call**.
+
+- **Paid** (`Materials`, numbers in `RanchTuning`) the moment a wool is taken or a layer's last boss falls, with one line in chat. Whoever lost the connection has it when they are back. Each profile part keeps a `Receipt` of what its last run paid. A run is not saved inside a branch, so without it a wool could be taken, the game quit, and the wool taken again.
+- **What is built** (`Building`, `Built`) lies in one profile part with the timber, so a purchase is one change. Only the next level is sold, so a click that comes twice buys once. "Layer bosses ever beaten" counts the same boss each time.
+- **The boost sheet** (`Boosts`, `Sheet`) is worked out once for each player and run, and saved with the run. The caps of §6 are enforced in `Sheet`, whatever adds to it.
+- **The pantry** (`food/Pantry`) and its five ingredients exist. Nothing fills it.
+- **The book** has the pages Pets, Ranch, Wanted and Skins. On Pets, each pet has Ability, Clothes and Skin. Clothes shows only what you own. The Ranch page shows everything of §4 and §5 as *Soon*.
+- **The tailor's page** has no tab. The bench at the back of the meadow opens it, until step 4.
+- **A parcel nobody had taken yet** is opened silently: clothes are its owner's, the rest is gone.
+- **The first visit** has two steps, book and take. The name tag and the dummy left it. The others come with their systems.
+- **Holograms** (`ranch/client/Holo`): a panel and an outline. Over a pet you look at: name, kind and skin, and what it wears.
+
+**For the next steps:**
+
+| To | Do this |
+|---|---|
+| Put something on sale | `Building.X.openUp()` in the module's `init` |
+| Read a player's boost in a run | `Boosts.of(player).times(Boost.PUNCH)`. For the dummy `Boosts.atRanch(player)` |
+| Give a boost | `Boosts.source(...)`. It gets the run's id: note a used-up meal with it, or a game that broke down before the first save eats it twice |
+| Add a step of the first visit | `RanchBook.teach(Step.X)`, and the texts `killclaude.ranch.lesson.<step>` and `killclaude.ranch.book.says.lesson.<step>` |
+| Add playground buttons | `RanchStation.more(...)` in the module's `init` |
+| Show a panel or an outline | `Holo.panel(event, at, panel)`, `Holo.outline(event, boxes, colour)` at the stage `AFTER_ENTITIES` |
+
+Play things own `ranch/play` and `ranch_play.json`, garden and kitchen `ranch/food` and `ranch_food.json`, the sewing room `ranch/sewing` and `ranch_sewing.json`.

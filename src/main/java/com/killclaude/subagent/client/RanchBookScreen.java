@@ -29,6 +29,7 @@ public final class RanchBookScreen extends HubScreen {
     private final Map<String, BookPage> pages = new LinkedHashMap<>();
     private final PetsPage pets;
     private String open;
+    private boolean still;
 
     RanchBookScreen(String page) {
         super(Component.translatable("killclaude.ranch.book.title"));
@@ -50,9 +51,10 @@ public final class RanchBookScreen extends HubScreen {
         open = RanchBook.PETS;
     }
 
-    /** For the robot: that page, and which of the three things about a pet. */
+    /** For the robot: that page, and which of the three things about a pet, as if the mouse were nowhere. */
     public void turn(String page, int about) {
         open = page;
+        still = true;
         pets.about(about);
         tick();
     }
@@ -121,6 +123,7 @@ public final class RanchBookScreen extends HubScreen {
 
     @Override
     protected void draw(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (still) mouseX = mouseY = -1;
         int wide = tabWide();
         for (int i = 0; i < TABS.size(); i++) {
             int tx = x + PAD + i * (wide + TAB_GAP);

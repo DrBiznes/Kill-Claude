@@ -6,6 +6,8 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.meta.Profiles;
 import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.ranch.Builder;
+import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
 import com.killclaude.ranch.client.Holo;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -37,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /** The ranch with a real client, for {@link PlaygroundSelfTest}: who is at home, one taken along, painted and brought back. */
@@ -53,7 +56,8 @@ final class RanchScript {
         BlockPos front = buttons.get("ranch/many").buttonPos();
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/many", 440);
-        then(260, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 8, RanchLife.seen.toString()));
+        // The hub is still being made when the robot is the first to go there.
+        then(400, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 8, RanchLife.seen.toString()));
         then(120, p -> {});
         // The toys, the bench at the back, the barn and the fire, each from where one would stand.
         see(new Vec3(-8, 3.5, -1), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);
@@ -276,7 +280,19 @@ final class RanchScript {
                 press(buttons, "ranch/bosses", 20);
             }
             press(buttons, "ranch/page", 440);
-            then(100, p -> check("the Ranch page is open", Minecraft.getInstance().screen instanceof RanchBookScreen, String.valueOf(Minecraft.getInstance().screen)));
+            page(RanchBook.RANCH, 0);
+            if (rich) {
+                // As it will be once these are on sale. The game closes after this, so nobody finds them open.
+                then(0, p -> {
+                    for (Building one : new Building[] {Building.TRAMPOLINE, Building.SPARRING_STAGE, Building.KITCHEN}) one.openUp();
+                });
+                for (int level = 1; level <= Building.TOP; level++) {
+                    int next = level;
+                    then(40, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), next))));
+                }
+                then(5, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), 3))));
+                then(40, p -> check("built to the top for nineteen timber", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 3 && Profiles.get(p, Built.PART).timber() == 44, Profiles.get(p, Built.PART) + ""));
+            }
             then(5, p -> screen(null));
             then(40, Playground::enter);
             PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);

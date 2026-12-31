@@ -86,13 +86,14 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Sculpting (`sculpt`), layer styles (`style`), building blocks (`building`), a level's life in a run (`level`), the worlds (`content/<world>`: land, layer class, branches in `built/` and `hidden/`; `content/parked`), chests (`chest`), shrines (`shrine`), combat room sets (`sets`), the floor final bosses share (`finale`). `kit`, `shell`, `def`, `bake`: old test rooms, don't build with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
-| `subagent` | The pets that follow a player: who has which, their body, a job for each kind |
-| `follower` | Claude himself in a run: comes along, looks at what is wrong, never fights |
+| `subagent` | The pets: who has which, their body, their abilities |
+| `ranch` | What runs pay for it, what is built, food, sewing, boosts |
+| `follower` | Claude himself in a run: comes along, never fights |
 | `physics` | Sable bridge (the only place that imports Sable), bodies per room, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | The live director: what he sees, decides and plays, the stand-in (`docs/dev/DIRECTOR_HARNESS.md`). `ai/model`: the connection to Claude and others, the host's key, the money |
-| `stats` | What happened in each run, for balancing, and the report made from many |
+| `stats` | What happened in each run, and the report made from many |
 | `sound` | Music: the one list of songs, what plays when, the jukebox; water and air; `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
 | `credits` | The credits, after a win and on the main menu |

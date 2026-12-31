@@ -5,7 +5,7 @@ The pets of the ranch: small helpers you find in runs, keep, and take along one 
 **This page is the plan for 2.0.** Its ten kinds, finding and the ranch are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. It is planned, not built; the older ranch with its errands is what the game has today. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. Its first step is built, the rest is planned. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 
@@ -159,7 +159,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **Dragon.** A stove by the cocoa hut and four beacons along the high street, to the east. The wind comes from the north: 5.5 s of lull, then 3 s of gust. Full, the flame lasts 2.5 s of gust in the open and grows again behind a wall (7 blocks to the north) or under a roof (6 up). Seven board windbreaks stand along the way, with boards on the ground where it is safe. The flame rides beside the carrier's right hand, shrinks as it weakens, and leans and streams south when the wind has it. A line over the hotbar shows its strength and which of the four it is: out of the wind, open, a gust is coming, the wind has it. Walking up lights a beacon. A flame gone out is had again by walking up to any fire that burns.
 - **Storm.** The whaler's three masts, each the same way up: a ladder to the first yard, a plank out to a post, its ladder to the second yard, a plank back and a ladder to the mast head, where a click on the copper raises the rod. A drop of more than 4 blocks sets the climber back on the last boards, unhurt, and ends the flourish. A raised rod gives 12 s of slow falling for the way down. The lost one sits on the deck by the gangway.
 
-**Sprout and the wanted board** (built, no person has played or seen them). Sprout: garden steps on the south-east lawn of The Terraces (`SproutGarden`), a cistern, three troughs and a dry bed. Each sluice has a lever (the gate takes the click too) and can be shut again; water reaches as far as the sluices are open from the top, and all three make the bed bloom. The 45 s of the flourish run between the first and the last of the three open sluices, so shutting and opening them again is another try. It is likely shorter than 2 minutes. The board is a fourth tab in the rancher's book, over the whole page; **Wanted** again takes the choice back.
+**Sprout and the wanted board** (built, no person has played or seen them). Sprout: garden steps on the south-east lawn of The Terraces (`SproutGarden`), a cistern, three troughs and a dry bed. Each sluice has a lever (the gate takes the click too) and can be shut again; water reaches as far as the sluices are open from the top, and all three make the bed bloom. The 45 s of the flourish run between the first and the last of the three open sluices, so shutting and opening them again is another try. It is likely shorter than 2 minutes. The board is the page Wanted of the rancher's book; **Wanted** again takes the choice back.
 
 ## 5. Skins
 
@@ -170,11 +170,11 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 ### 5b. Clothes and outfits
 
-[RANCH.md](RANCH.md) §5. The five outfits, the scraps and crests are built (`GearSet`, `Gear`, `Carving`); tiers, dyes and the sewing room are not.
+[RANCH.md](RANCH.md) §5. The five outfits, cloth and crests are built (`GearSet`, `Gear`, paid by `ranch/Materials`); tiers, dyes and the sewing room are not.
 
 ## 6. The ranch
 
-[RANCH.md](RANCH.md): what you do there, what your pets do there, and how it works in a party. It replaces the errands, boards, wardrobe and toys of the ranch built in 0.2.4 (RANCH §10). The meadow, barn, house and grounds stay (`HubRanch`, `RanchBarn`, `RanchHouse`, `RanchGrounds`, `RanchLand`).
+[RANCH.md](RANCH.md): what you do there, what your pets do there, and how it works in a party. The errands, boards and wardrobe of 0.2.4 are gone (RANCH §10). The meadow, barn, house and grounds stay (`HubRanch`, `RanchBarn`, `RanchHouse`, `RanchGrounds`, `RanchLand`).
 
 ## 7. How 2.0 gets built
 
@@ -198,9 +198,9 @@ Each step is a pull request that works alone and has a button on the playground'
 - **A new kind** is one line in `SubagentKind`, its ability, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
 - **The model** comes from `art/scripts/subagents.py`, which paints the skins (each shape once per skin, `textures/entity/subagent/<shape>/`) and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
-- **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model. The wardrobe has a hook for each, so `HubRanch#HATS` grows with it.
+- **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model.
 - **A new world** gets an outfit and its cloth and crest ([RANCH](RANCH.md) §2, §5).
-- **Tests:** `SubagentGameTests`, `RanchGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `errands` (goes with RANCH step 1) and `lost`. `runRunSelfTest` helps every lost one it meets and counts what came home. With 2.0 the robot presses F in every fight, and the playtest stats count calls and their damage for each kind ([dev/PLAYTEST_STATS](dev/PLAYTEST_STATS.md)).
+- **Tests:** `SubagentGameTests`, `RanchGameTests`, `RanchBuildGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `book`, `materials` and `lost`. `runRunSelfTest` helps every lost one it meets, and counts what came home and the timber paid. With 2.0 the robot presses F in every fight, and the playtest stats count calls and their damage for each kind ([dev/PLAYTEST_STATS](dev/PLAYTEST_STATS.md)).
 
 ### 8a. The director (**Proposed**)
 
