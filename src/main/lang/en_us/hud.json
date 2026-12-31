@@ -30,6 +30,8 @@
   "killclaude.hud.layout.part.voice": "Your voice",
   "killclaude.hud.layout.part.items": "Item tiles",
   "killclaude.hud.layout.picked": "%1$s, %2$s%%",
+  "killclaude.hud.layout.hide": "Hide",
+  "killclaude.hud.layout.show": "Show panel",
   "killclaude.hud.layout.back": "To back",
   "killclaude.hud.layout.front": "To front",
   "killclaude.hud.layout.reset.one": "Reset",

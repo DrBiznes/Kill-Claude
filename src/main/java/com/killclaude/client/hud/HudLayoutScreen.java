@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
  * Move, size and stack the parts of the HUD (HUD_AND_UI §2n). Each part is a box: drag it, scroll over it to make it bigger or
  * smaller, right-click it to put it back. A click picks it, and then the buttons in the middle and the arrow keys work on it. In a
  * world the real HUD shows under the boxes and follows at once, and the game goes on. Without friends or items to show, made-up
- * ones stand in.
+ * ones stand in. The panel in the middle can be put away (its button, or H).
  */
 public final class HudLayoutScreen extends Screen {
     private final @Nullable Screen parent;
@@ -26,6 +26,9 @@ public final class HudLayoutScreen extends Screen {
     private double carriedX, carriedY;
     /** The one the buttons and the arrow keys work on. */
     private HudLayout.@Nullable Part picked;
+    /** The panel is put away, and only the button that brings it back is left. */
+    private boolean hidden;
+    private @Nullable Button show;
     /** The buttons that need a picked part. */
     private final List<Button> forPicked = new ArrayList<>();
 
@@ -41,7 +44,7 @@ public final class HudLayoutScreen extends Screen {
 
     @Override
     protected void init() {
-        int wide = Math.min(WIDE, width - 16), y = height / 2 - UP + 30, x = width / 2 - wide / 2, half = (wide - 4) / 2;
+        int wide = Math.min(WIDE, width - 16), y = height / 2 - UP + 30, x = width / 2 - wide / 2;
         forPicked.clear();
         int step = (wide + 2) / 6, small = step - 2;
         String[] arrows = {"\u2190", "\u2191", "\u2193", "\u2192"};
@@ -58,12 +61,20 @@ public final class HudLayoutScreen extends Screen {
         onPicked(Component.translatable("killclaude.hud.layout.reset.one"), x + 2 * third + 8, y + 22, wide - 2 * third - 8, HudLayout.Part::reset);
         // Minecraft's own: it sizes everything at once, ours and its.
         addRenderableWidget(minecraft.options.guiScale().createButton(minecraft.options, x, y + 48, wide));
+        addRenderableWidget(Button.builder(Component.translatable("killclaude.hud.layout.hide"), b -> hide(true)).bounds(x, y + 70, third, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("killclaude.hud.layout.reset"), b -> {
             for (HudLayout.Part part : HudLayout.Part.values()) part.reset();
             Minimap.laidOut();
-        }).bounds(x, y + 70, half, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x + wide - half, y + 70, half, 20).build());
+        }).bounds(x + third + 4, y + 70, third, 20).build());
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x + 2 * third + 8, y + 70, wide - 2 * third - 8, 20).build());
+        // In the middle, where no part stands.
+        show = addRenderableWidget(Button.builder(Component.translatable("killclaude.hud.layout.show"), b -> hide(false)).bounds(width / 2 - 45, height / 2 - 30, 90, 20).build());
         pick(picked);
+    }
+
+    private void hide(boolean away) {
+        hidden = away;
+        setFocused(null);
     }
 
     private void onPicked(Component label, int x, int y, int wide, Consumer<HudLayout.Part> does) {
@@ -151,10 +162,14 @@ public final class HudLayoutScreen extends Screen {
         return true;
     }
 
-    /** Arrows move the picked part by a pixel, or ten with Shift. */
+    /** Arrows move the picked part by a pixel, or ten with Shift. H puts the panel away and back. */
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         int byX = key == GLFW.GLFW_KEY_LEFT ? -1 : key == GLFW.GLFW_KEY_RIGHT ? 1 : 0, byY = key == GLFW.GLFW_KEY_UP ? -1 : key == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+        if (key == GLFW.GLFW_KEY_H) {
+            hide(!hidden);
+            return true;
+        }
         if (picked == null || byX == 0 && byY == 0) return super.keyPressed(key, scan, modifiers);
         int far = hasShiftDown() ? 10 : 1;
         nudge(picked, byX * far, byY * far);
@@ -169,7 +184,7 @@ public final class HudLayoutScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // Out of the way while something is carried, so that it can be seen where it goes.
-        for (var child : children()) if (child instanceof AbstractWidget widget) widget.visible = held == null;
+        for (var child : children()) if (child instanceof AbstractWidget widget) widget.visible = held == null && hidden == (widget == show);
         g.pose().pushPose();
         g.pose().translate(0, 0, OVER);
         super.render(g, mouseX, mouseY, partialTick);
@@ -186,7 +201,7 @@ public final class HudLayoutScreen extends Screen {
         samples(g);
         boxes(g, mouseX, mouseY);
         g.pose().popPose();
-        if (held != null) return;
+        if (held != null || hidden) return;
         int wide = Math.min(WIDE, width - 16), x = width / 2 - wide / 2, y = height / 2 - UP;
         Ui.panel(g, x - 8, y - 6, wide + 16, TALL, Ui.EDGE);
         Component what = picked == null ? Component.translatable("killclaude.hud.layout.help.1")
