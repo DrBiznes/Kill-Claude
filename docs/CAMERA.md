@@ -110,7 +110,7 @@ A film starts wherever the camera is and ends in the view the player plays in, f
 | `EntranceFilm`, 2.3 s | Going on from picking a kit (LOBBY §1) | From in front of the party, half a circle round you and over your shoulder into your own view: from the sea to the island. You face the hub already. Can't be skipped: it is the way from the lobby's picture into your eyes |
 | `GateFilm`, 3.4 s | The gate takes the party (HUB §8a) | Steps out of you, shows you before the light, then flies into it as it closes over the screen. If something is in the way, or the gate is far off, it only rises and looks. Can't be skipped |
 | `ArrivalFilm`, 1.7 s | The light opens on the other side | From above and behind into your eyes. You can walk already. Left out under a low ceiling |
-| `LeaveFilm`, 0.9 s and then as long as the light is shut | The party goes on to the next layer (§4d) | Steps out of you, up and behind, so you see yourself go. `ArrivalFilm` brings it back on the other side. Can't be skipped |
+| `LeaveFilm`, 0.9 s and then as long as the screen is black | The party goes on to the next layer (§4d) | Steps out of you to where the party and the Keeper's model are both in view, also under a low roof. `ArrivalFilm` brings it back on the other side. Can't be skipped |
 | `BossFilm`, about 4 s (6 s for The Tutorial) | A boss comes in for the first time | Three parts with cuts between them, different for every boss (§4a) |
 
 - **Nobody pays for a boss's film.** The boss does nothing and can't be hurt until it is up, and nothing at all hurts whoever was shown the film until then (`Films.shielded`). Only players within 64 blocks who aren't watching get it.
@@ -146,20 +146,22 @@ round it (`faceFilm`), and one that is only seen from one side stays as it was p
 
 ## 4d. From one layer to the next
 
-**Decided** (james, 2026-12-31): the beam copied Risk of Rain 2 too closely. The Keeper shows the next world as a little model, the party comes apart **into cubes** and streams into it, the screen goes black while loading, and they are put together again on the other side. The workshop and the Keeper share one model of each world (HUB §4a). Numbers and staging are **Claude's call**. Planned, not built: the game still has the beam.
+**Decided** (james, 2026-12-31): the beam copied Risk of Rain 2 too closely. The Keeper shows the next world as a little model, the party comes apart **into cubes** and streams into it, the screen goes black while loading, and they are put together again on the other side. **What you wear comes apart with you** (james, 2026-12-31). The workshop and the Keeper share one model of each world (HUB §4a). Numbers and staging are **Claude's call**. Built. No person has tried it.
 
-1. **The Keeper is asked twice,** as before. Once the next layer is ready they `unpack` (2 s): a pedestal appears beside them and the next world's model grows on it, 1.5 times its workshop size, with its weather. Nothing hurts the party from the moment the second answer is given until 3 s after they land.
-2. **One after the other they come apart,** 0.2 s apart, top down, into small cubes in the colours of their own skin. The cubes fly in an arc into the model's `intake` point. `LeaveFilm` keeps both the party and the model in view. Everybody sees everybody go, in both views.
-3. **Black closes over your screen** once your last cube is in, shut 0.7 s after the last of the party. Then the server moves the party (`RunManager.cross`).
-4. **On the other side** the black waits until the land is drawn, 1.5 s at most, and opens in 0.9 s with `ArrivalFilm`. Cubes gather and stack feet first, one player after the other. No model or Keeper is needed there. You can walk at once.
-5. **The layer's name** waits for the screen to open, as before (`CameraClient.crossing()`).
+1. **The Keeper is asked twice,** as before. Once the next layer is ready they turn to the party (0.5 s) and `unpack` (2 s): a pedestal appears on their right and the next world's model grows on it, 1.5 times its workshop size, with its weather. Nothing hurts the party from the moment the second answer is given until 3 s after they land.
+2. **One after the other they come apart,** 0.2 s apart, top down, into small cubes. The cubes fly in an arc into the model's `intake` point. Everybody sees everybody go, in both views.
+3. **The cubes have the colours of what they were:** your own skin, every worn item with all its copies, what is in your hands, both swords of Tab and Shift. They are read from what the game draws, so a new item needs nothing. Hats go first and come back last.
+4. **Black closes over your screen** once your last cube is in, shut 0.7 s after the last of the party. Then the server moves the party.
+5. **On the other side** the black waits until the land is drawn, 1.5 s at most, and opens in 0.9 s with `ArrivalFilm`. Cubes gather and stack feet first, one player after the other. No model or Keeper is needed there. You can walk at once.
+6. **The layer's name** waits for the screen to open (`CameraClient.crossing()`).
 
-- **The model is as the player has earned it:** a world never beaten shows `unfinished`, a beaten one `idle`, so two players may see different ones. A world with no model shows the workshop's sheet.
+- **The model is as the player has earned it:** a world never beaten shows `unfinished`, a beaten one `idle`, so two players may see different ones. A world with no model, the ending, shows the workshop's sheet.
+- **Where the model stands:** on the Keeper's right, or their left if only that has room: solid ground, nothing in the way, no liquid. With no room, or between the ending's stages where there is no Keeper, the party leaves without it and the cubes fly to a point ahead.
 - **A stuck load** still opens after 8 s, and a change of dimension forgets all of it.
-- **Sounds** are vanilla: small stone clicks as cubes leave and land, rising and falling in pitch.
+- **Sounds** are vanilla: small stone clicks as cubes leave and land, rising and falling in pitch. Nobody has heard them yet.
 - **Later, Proposed:** on layers 2 and 3 one gray cube goes wrong and corrects itself.
 
-**Who owns what, for the build.** The server says who and when (`camera.Films`, `FilmPayload`). The pedestal and model are an entity, `world/miniature/ShownWorld` (`killclaude:shown_world`, synced world id, `Site.RUN_TAG`, not saved), with `public Vec3 intake()`. The cubes, the black and the films are client code in `camera/client`.
+**In code,** the server says who and when (`camera.Ceremony`, `camera.Films`, `FilmPayload`). The pedestal and model are an entity, `world/miniature/ShownWorld` (`killclaude:shown_world`), which reads the `intake` bone's pivot from the model file. The cubes, the black and the films are in `camera/client`.
 
 ## 5. Options
 
@@ -169,7 +171,7 @@ A screen on the first start that asks for the view among other things is planned
 
 ## 6. Trying it
 
-The playground's **CAMERA** board (Moves) has the view, the camera nearer and farther, and every shake and film on a button, with **To the next layer** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, moves the camera off and back, walks, stands
+The playground's **CAMERA** board (Moves) has the view, the camera nearer and farther, and every shake and film on a button, with **The whole crossing** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, moves the camera off and back, walks, stands
 at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object, `camera_tool` grabs a crate with Tool Use from behind, looks past it and throws it at a mark. `side` is the view from the side (§3b). The entrance and the gate as they really are: `runHubSelfTest`.
 
 **The playground's robot plays through its own eyes** until its script presses V, and keeps nothing it changes. `KC_SELFTEST_BEHIND=1` plays any part of it from behind instead: that is how to check something in both views. The robots that play the hub and whole runs are seen from behind, as a new player is.

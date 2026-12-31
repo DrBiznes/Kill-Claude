@@ -41,7 +41,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **`main` is the trunk:** every branch starts from it and every pull request goes into it.
 
-**Planned, not started:** the new way between layers (james, 2026-12-31): the Keeper's little world and the cubes ([CAMERA.md](CAMERA.md) §4d), and polished miniatures ([HUB.md](HUB.md) §4a).
+**Built, on `claude/pensive-ptolemy-4nubha`, no person has tried it:** the new way between layers (james, 2026-12-31): the Keeper's little world and the cubes ([CAMERA.md](CAMERA.md) §4d), and polished miniatures ([HUB.md](HUB.md) §4a). Still to do: a look in Blockbench at the pedestal, the Keeper's `unpack` and the five miniatures, two real players, the sounds by ear.
 
 **Built, and waiting for a person.** Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
