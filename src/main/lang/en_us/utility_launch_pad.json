@@ -1,5 +1,7 @@
 {
   "item.killclaude.launch_pad": "Launch Pad",
-  "item.killclaude.launch_pad.desc": "Sets down a pad that flings you and enemies into the air.",
-  "item.killclaude.launch_pad.more": "Only while a fight is on."
+  "item.killclaude.launch_pad.desc": "Throws down a pad that flings you and light enemies into the air. Landing doesn't hurt.",
+  "item.killclaude.launch_pad.more": "Only while a fight is on.",
+  "killclaude.launch_pad.no_fight": "Launch Pad only works during a fight.",
+  "killclaude.launch_pad.no_floor": "No floor there for a pad."
 }

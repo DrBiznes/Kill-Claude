@@ -1,4 +1,6 @@
 {
   "item.killclaude.push_to_prod": "Push to Prod",
-  "item.killclaude.push_to_prod.desc": "Marks a spot, and a server rack crashes down on it. It stays for a moment."
+  "item.killclaude.push_to_prod.desc": "Marks a spot, and a server rack crashes down on it. It stays for a moment.",
+  "killclaude.push_to_prod.no_spot": "Look at a spot on the ground.",
+  "killclaude.push_to_prod.no_room": "No room for a server rack there."
 }

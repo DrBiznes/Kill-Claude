@@ -213,6 +213,11 @@ public final class LiveSite {
         return fights.inside(boxes);
     }
 
+    /** Whether a fight that is going on is close to this spot: its middle, or one of its enemies. World coordinates. */
+    public boolean fightNear(Vec3 at, double range) {
+        return fights.near(at, range);
+    }
+
     /** A wave fight outside the authored list: the final exam, a combat shrine. */
     public void fight(Site.Fight fight, Encounter battle, Component title) {
         fights.fight(fight, battle, title);
