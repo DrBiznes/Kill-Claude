@@ -53,8 +53,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnGuns}
- * and {@link OwnModifiers} import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
+ * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnModifiers}
+ * and our own guns ({@code own}) import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
  * those files are what change.
  *
  * <ul>
