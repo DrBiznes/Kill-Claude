@@ -1,0 +1,35 @@
+{
+  "gun.beam_search.shoot": {
+    "subtitle": "killclaude.subtitle.gun.beam_search.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "gun.beam_search.hit": {
+    "subtitle": "killclaude.subtitle.gun.beam_search.hit",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.hit",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "gun.beam_search.fork": {
+    "subtitle": "killclaude.subtitle.gun.beam_search.fork",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.8
+      }
+    ]
+  }
+}

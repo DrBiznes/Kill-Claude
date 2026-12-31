@@ -4,5 +4,8 @@
   "killclaude.gun.beam_search.desc": "A beam. It forks from whom it hits to 3 enemies near them.",
   "killclaude.gun.beam_search.lore": "Keeps the three best guesses. All of them are you.",
   "item.killclaude.beams_modifier": "Beam",
-  "killclaude.modifier.beams": "A beam. It forks to %s more enemies near the one it hits"
+  "killclaude.modifier.beams": "A beam. It forks to %s more enemies near the one it hits",
+  "killclaude.subtitle.gun.beam_search.shoot": "Searchlight hums",
+  "killclaude.subtitle.gun.beam_search.hit": "Beam finds",
+  "killclaude.subtitle.gun.beam_search.fork": "Beam forks"
 }
