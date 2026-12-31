@@ -2,6 +2,7 @@ package com.killclaude.items.client;
 
 import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KcInventoryScreen;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.items.ItemModule;
@@ -9,7 +10,6 @@ import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ItemHud {
     private ItemHud() {}
 
-    /** Width of the vanilla offhand slot, which sits left of the hotbar for a right-handed player. */
+    /** Width of the vanilla offhand slot, which sits left of the hotbar for a right-handed player. The inventory hides it. */
     private static final int OFFHAND_WIDTH = 29;
     private static final int HEIGHT = 22;
     private static final long HOP_MS = 220;
@@ -49,7 +49,7 @@ public final class ItemHud {
         LocalPlayer player = mc.player;
         Component text = Fonts.small(Integer.toString(tokens));
         int right = g.guiWidth() / 2 - 91 - 4;
-        if (player.getMainArm() == HumanoidArm.RIGHT && (!player.getOffhandItem().isEmpty() || mc.screen instanceof InventoryScreen)) right -= OFFHAND_WIDTH;
+        if (player.getMainArm() == HumanoidArm.RIGHT && !player.getOffhandItem().isEmpty() && !(mc.screen instanceof KcInventoryScreen)) right -= OFFHAND_WIDTH;
         // Only the Token and how many: no box (james, b6). An outline keeps the number readable on any ground.
         // A left-handed player's Subagent stands on this side.
         if (player.getMainArm() == HumanoidArm.LEFT) right -= HudLayout.abilityRoom();
