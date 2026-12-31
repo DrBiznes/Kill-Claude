@@ -50,7 +50,7 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent")));
         this.items = context.getItemRenderer();
         this.shadowRadius = 0.3f;
-        addRenderLayer(new ClothesLayer(this));
+        addRenderLayer(new ClothesLayer<>(this, ClothesLayer::pet));
     }
 
     @Override

@@ -64,6 +64,23 @@ Ten kinds (**Decided**, james, 2026-12-30), each one ability, after the equipmen
 
 **Models** (one brief each, for the Blockbench queue, ENEMIES §8): the gear above, one `gear_<id>` set each in `art/scripts/subagents.py`; and as models of their own the thundercloud, the dragon fireball, the black ball, the vending machine with its can, the saw disc, the shield pane and the big flower. The Fork's four are the pet's own model at half size.
 
+**Skin and clothes go along** (james, 2026-12-30): whoever dressed and painted theirs recognises it in the shape. The part of a shape that is the pet wears its skin, the rest keeps the kind's colour; the clothes sit where they can. The Fork's four wear everything but the name tag. Which shape has what is Claude's call:
+
+| Shape | Its skin | Its clothes |
+|---|---|---|
+| Fork's four | all of them | hat, scarf, back |
+| Thundercloud | its head, looking out of the front | hat, scarf, back |
+| Fireball | its face on the front, in a pale rim | hat, scarf, back |
+| Black ball | its face on the front, in a pink rim | hat, scarf |
+| Vending machine | its head up top, the side stripes | hat, scarf, back |
+| Can | its face, the label's bands | hat |
+| Saw | the hub | none: it spins |
+| Rocket | the body between nose and fins | none: too small, and the pet is there, dressed |
+| Parry pane | the rim | none: it must be seen through, and the pet is there, dressed |
+| Flower | the heart of each petal | none: the pet sits in it, dressed |
+
+The dish of Search is gear, so the pet has it all along. Synced with the shape (`subagent/Shape`), for the eye only.
+
 **Both views** (CAMERA §3): seen through your own eyes, the Dragon shows from behind for as long as it lasts, and the Parry's pane stays thin enough to see the hit coming.
 
 ### 2a. What the run can add (**Proposed**)
@@ -233,7 +250,7 @@ Each step is a pull request that works alone and has a button on the playground'
 1. **The key and one ability.** **Built** (0.2.4): F in a run, the face beside the hotbar, flying round you like a drone. A kind is 2.0 once it has an `Ability` in `SubagentKind`: then it flies (`SubagentEntity#soar`), and F is its key (`Subagents#use`, from the swap of hands).
 2. **A first set of nine abilities.** **Built** (0.2.4) and replaced by step 4. The Site Map is gone; `SiteLoot#find` keeps what was found, as run facts.
 3. **The old usage goes.** **Built** (0.2.4): no more jobs, health or being knocked out. What a Carry of an earlier version held in a saved run is put back into its owner's pack when the run goes on.
-4. **The ten** (§2, §2b). **Built, awaiting playtest** (0.2.4): one class for each (`ForkSwarm`, `RocketBarrage`, `StormBolt`, `DragonRide`, `BlackHole`, `DeliveryDrop`, `SawbladeThrow`, `ParryGuard`, `SproutBloom`, `SearchPing`), gear, animations and prop models from `art/scripts/subagents.py`. Playground, board SUBAGENTS: a **Call** button for each, **Small fight**, then F. Tests: `SubagentTestsA`, `SubagentTestsB`. **Not covered by a test:** Search finding something, lifting a ghost, picking up a can, a Storm on a boss. **No person has seen any of it.**
+4. **The ten** (§2, §2b). **Built, awaiting playtest** (0.2.4): one class for each (`ForkSwarm`, `RocketBarrage`, `StormBolt`, `DragonRide`, `BlackHole`, `DeliveryDrop`, `SawbladeThrow`, `ParryGuard`, `SproutBloom`, `SearchPing`), gear, animations and prop models from `art/scripts/subagents.py`. Playground, board SUBAGENTS: a **Call** button for each, **Next skin** and **Next outfit**, **Small fight**, then F. Tests: `SubagentTestsA`, `SubagentTestsB`, `SubagentLookTests`. **Not covered by a test:** Search finding something, lifting a ghost, picking up a can, a Storm on a boss. **No person has seen any of it.**
    Short of §2b: sounds and particles are Minecraft's own; the room doesn't dim or fill out every beat; the Fork's four each wear the whole headset.
    As built: the Dragon bursts early when stopped dead, also against a plain wall. A Parry also stops further hits in the same window, but not burn ticks. A Black Hole or Sprout with nothing to do costs nothing.
 5. **Finding**, the older corner tasks. **Built** (0.2.4), being replaced by the quests of §4.
@@ -246,7 +263,7 @@ Each step is a pull request that works alone and has a button on the playground'
 ## 8. For whoever works on it
 
 - **A new kind** is one line in `SubagentKind`, its ability, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
-- **The model** comes from `art/scripts/subagents.py`, which paints the skins and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
+- **The model** comes from `art/scripts/subagents.py`, which paints the skins (each shape once per skin, `textures/entity/subagent/<shape>/`) and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
 - **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model. The wardrobe has a hook for each, so `HubRanch#HATS` grows with it.
 - **Something new to dig up** is one line in `Find`, its place in `HubRanch#FINDS` and a drawing in `client/RanchFinds`.

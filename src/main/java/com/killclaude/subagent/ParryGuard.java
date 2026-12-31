@@ -98,7 +98,7 @@ final class ParryGuard implements Ability {
         ticks = 0;
         caught = false;
         WINDOWS.put(owner.getUUID(), this);
-        shield = PropEntity.spawn(SubagentProps.SHIELD.get(), owner, front(owner).add(0, -0.45, 0), WINDOW + 2);
+        shield = PropEntity.spawn(SubagentProps.SHIELD.get(), owner, front(owner).add(0, -0.45, 0), WINDOW + 2, Shape.lookOf(pet));
         pet.errand(front(owner));
         pet.play("parry");
         KitFx.sound(pet, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.5f);

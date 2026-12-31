@@ -11,6 +11,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -38,10 +40,12 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * The Sawblade's saw. It flies out in a straight line, and back to whoever threw it, through everything alive: each enemy is cut once on the way
  * out and once on the way back. A wall turns it round early, a floor it skims along. Never saved.
  */
-public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly {
+public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     private static final ResourceLocation SOURCE = KcIds.id("subagent_sawblade");
     private static final DustParticleOptions SILVER = new DustParticleOptions(new Vector3f(0.82f, 0.85f, 0.90f), 0.8f);
     private static final int LIFE = 100;
+
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(SawbladeEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Set<UUID> cut = new HashSet<>();
@@ -55,9 +59,10 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly {
         this.noPhysics = true;
     }
 
-    static SawbladeEntity launch(ServerPlayer owner, Vec3 from, Vec3 way) {
+    static SawbladeEntity launch(ServerPlayer owner, Vec3 from, Vec3 way, int look) {
         SawbladeEntity saw = new SawbladeEntity(SubagentModule.SAW.get(), owner.level());
         saw.ownerId = owner.getUUID();
+        saw.entityData.set(LOOK, look);
         saw.way = way;
         saw.setPos(from);
         // Its face, with the eyes in the middle, is towards whoever throws it.
@@ -130,7 +135,14 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LOOK, 0);
+    }
+
+    @Override
+    public int look() {
+        return entityData.get(LOOK);
+    }
 
     @Override
     public boolean shouldBeSaved() {

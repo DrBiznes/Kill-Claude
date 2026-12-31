@@ -419,7 +419,7 @@ the button that leads to The Terraces.
 
 **A lost one only.** `KC_SELFTEST_ONLY='lost'` does each task with real clicks, meets it at the monument, and unpacks a bundle at the ranch. About five minutes.
 
-**Subagents only.** `KC_SELFTEST_ONLY='subagents'` has each do its work beside a real client, sit on the shoulder, be knocked out and get up, and Carry take a blade by right click. About a minute.
+**Subagents only.** `KC_SELFTEST_ONLY='subagents'` calls each, painted and dressed differently, has it use F beside a real client and takes pictures of what it turns into. About two minutes.
 
 **The Sandbox only.** `KC_SELFTEST_ONLY='sandbox'` has a real client walk from the way in to the castle, fall into the canyon and come back. About a minute and a half.
 

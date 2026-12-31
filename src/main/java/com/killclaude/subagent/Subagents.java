@@ -233,7 +233,8 @@ public final class Subagents {
         if (pet.body != null) pet.body.look(pet.kind, skin);
     }
 
-    static void dress(ServerPlayer player, Outfit wears) {
+    /** For the book, the playground and tests. */
+    public static void dress(ServerPlayer player, Outfit wears) {
         Pet pet = of(player);
         if (pet == null) return;
         pet.wears = wears;

@@ -10,6 +10,8 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -31,9 +33,11 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** The Rocket's rocket. It turns towards its enemy, or the next one if that is gone, and goes off on the first enemy or block. Never saved. */
-public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
+public class RocketEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     private static final ResourceLocation SOURCE = KcIds.id("subagent_rocket");
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(0.90f, 0.08f, 0.10f), 1.5f);
+
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID ownerId;
@@ -45,8 +49,13 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
     }
 
     public static void launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way) {
+        launch(owner, target, from, way, 0);
+    }
+
+    static void launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way, int look) {
         RocketEntity rocket = new RocketEntity(SubagentModule.ROCKET.get(), owner.level());
         rocket.ownerId = owner.getUUID();
+        rocket.entityData.set(LOOK, look);
         rocket.target = target;
         rocket.setPos(from);
         rocket.fly(way.scale(RocketBarrage.SPEED));
@@ -109,7 +118,14 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LOOK, 0);
+    }
+
+    @Override
+    public int look() {
+        return entityData.get(LOOK);
+    }
 
     @Override
     public boolean shouldBeSaved() {

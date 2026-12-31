@@ -52,7 +52,7 @@ final class SawbladeThrow implements Ability {
         if (ticks == WINDUP) {
             Vec3 from = owner.getEyePosition().add(0, -0.25, 0);
             Vec3 way = Targets.lookEnd(owner, RANGE).subtract(from);
-            saw = SawbladeEntity.launch(owner, from, way.lengthSqr() < 0.25 ? owner.getLookAngle() : way.normalize());
+            saw = SawbladeEntity.launch(owner, from, way.lengthSqr() < 0.25 ? owner.getLookAngle() : way.normalize(), Shape.lookOf(pet));
             pet.setInvisible(true);
             KitFx.sound(pet, SoundEvents.TRIDENT_THROW.value(), 0.9f, 1.4f);
             return true;

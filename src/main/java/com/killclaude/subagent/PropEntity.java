@@ -21,9 +21,10 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** A thing a Subagent turns into or brings: only seen, never hit, never saved. It goes after its {@link #life}. */
-public class PropEntity extends Entity implements GeoEntity, PlayerAlly {
+public class PropEntity extends Entity implements GeoEntity, PlayerAlly, Shape {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Quaternionf> TURNED = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(PropEntity.class, EntityDataSerializers.INT);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), OPENS = RawAnimation.begin().thenPlay("spawn").thenLoop("idle");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -35,12 +36,13 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly {
         this.noPhysics = true;
     }
 
-    /** Puts one into the world. */
-    static <T extends PropEntity> T spawn(EntityType<T> type, ServerPlayer owner, Vec3 at, int life) {
+    /** Puts one into the world, in the {@link Shape#lookOf look} of the pet it comes from. */
+    static <T extends PropEntity> T spawn(EntityType<T> type, ServerPlayer owner, Vec3 at, int life, int look) {
         T prop = type.create(owner.level());
         PropEntity made = prop;
         made.life = life;
         made.entityData.set(OWNER, owner.getId());
+        made.entityData.set(LOOK, look);
         prop.moveTo(at.x, at.y, at.z, owner.getYRot(), 0);
         owner.level().addFreshEntity(prop);
         return prop;
@@ -68,7 +70,13 @@ public class PropEntity extends Entity implements GeoEntity, PlayerAlly {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER, -1);
+        builder.define(LOOK, 0);
         builder.define(TURNED, new Quaternionf());
+    }
+
+    @Override
+    public int look() {
+        return entityData.get(LOOK);
     }
 
     @Override

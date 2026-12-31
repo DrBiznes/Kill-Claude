@@ -88,7 +88,7 @@ final class SproutBloom implements Ability {
             ticks++;
             return true;
         }
-        if (ticks == 0) flower = PropEntity.spawn(SubagentProps.FLOWER.get(), owner, spot, TICKS + 5);
+        if (ticks == 0) flower = PropEntity.spawn(SubagentProps.FLOWER.get(), owner, spot, TICKS + 5, Shape.lookOf(pet));
         if (ticks == BLOOMS) lift(owner);
         if (ticks > 0 && ticks % EVERY == 0) {
             for (ServerPlayer one : near(level, spot)) Combat.api().heal(one, HEALS, "subagent_sprout");
