@@ -38,7 +38,7 @@ final class RanchBoard {
     private RanchBoard() {}
 
     /** The face on a skin's texture (art/scripts/subagents.py), as wide and high as it is in pixels. */
-    private static final float FACE_U = 79 / 128f, FACE_V = 7 / 64f, FACE_W = 10 / 128f, FACE_H = 7 / 64f;
+    private static final float FACE_U = 79 / 128f, FACE_V = 7 / 256f, FACE_W = 10 / 128f, FACE_H = 7 / 256f;
     private static final double SEEN_FROM = 28;
     private static final float TITLE = 0.55f, HEADS = 0.3f, LABELS = 1.65f, MARGIN = 0.15f, LETTER = 0.0125f;
     /** How much wider than high a postcard is. */
@@ -104,7 +104,7 @@ final class RanchBoard {
         float faceHigh = high * 0.82f, faceWide = faceHigh * 10 / 7;
         for (int y = 0; y < kinds.length; y++) {
             float top = MARGIN + TITLE + HEADS + high * y + (high - faceHigh) / 2;
-            text(pose, buffers, font, kinds[y].title(), MARGIN + 0.1f, top + faceHigh / 2 - 0.08f, LETTER * 1.6f, kinds[y].rare() ? 0xFFF2B632 : Ui.IVORY, light, false);
+            text(pose, buffers, font, kinds[y].title(), MARGIN + 0.1f, top + faceHigh / 2 - 0.08f, LETTER * 1.6f, Ui.IVORY, light, false);
             for (int x = 0; x < SKINS.size(); x++) {
                 float left = LABELS + MARGIN + wide * (x + 0.5f) - faceWide / 2;
                 boolean own = herd.knows(kinds[y], SKINS.get(x));

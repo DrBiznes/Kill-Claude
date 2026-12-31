@@ -22,7 +22,9 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 | **The sand turtle,** The Playhouse's Hecklers, The Clock Tower's third floor, Load Test's plates, pushing crates | Each world's README | Robots |
 | **Fonts:** display, small and Claude's voice | [HUD_AND_UI.md](HUD_AND_UI.md) §1a | Seen in a client. No person has read a screen in them |
 
-**0.2.4** answers james's notes on 0.2.3, row by row in [PLAYTESTS.md](PLAYTESTS.md): The Heist as a Hookshot branch, Last Call's stockroom and the piano's new waves, the Few-Shot sets, The Express, a monument for each world, a side view that aims, a Magic Lantern that explains itself. Robots have been through them, no person. Subagents 2.0 is built in a session of its own and is not in this yet.
+**0.2.4** answers james's notes on 0.2.3, row by row in [PLAYTESTS.md](PLAYTESTS.md): The Heist as a Hookshot branch, Last Call's stockroom and the piano's new waves, the Few-Shot sets, The Express, a monument for each world, a side view that aims, a Magic Lantern that explains itself. Robots have been through them, no person.
+
+**Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:

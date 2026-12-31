@@ -272,6 +272,14 @@ public final class Hub {
             dummy.post(at, to, post.seconds(), post.yaw());
             level.addFreshEntity(dummy);
         }
+        // The one at the ranch, for what a Subagent can do. It is none of the range's.
+        Vec3 ranch = layout.world(com.killclaude.rooms.content.hub.HubRanch.DUMMY);
+        if (level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(ranch)) && dummies.stream().noneMatch(d -> d.standsFor(ranch))) {
+            PracticeDummy dummy = DUMMY.get().create(level);
+            if (dummy == null) return;
+            dummy.post(ranch, ranch, 1, 90);
+            level.addFreshEntity(dummy);
+        }
     }
 
     private static void spawn(ServerLevel level, String role, Vec3 at, float yaw, ItemStack holds) {

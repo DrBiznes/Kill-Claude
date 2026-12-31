@@ -58,6 +58,27 @@ import org.joml.Vector3d;
 public final class SableBridge {
     private SableBridge() {}
 
+    /** Bodies that hold down no plate, and bodies that hurt nobody just now: the Delivery Subagent's vending machine. Memory only. */
+    private static final java.util.Set<UUID> PRESS_NOTHING = new java.util.HashSet<>(), HARMLESS = new java.util.HashSet<>();
+
+    public static void pressNothing(UUID id, boolean so) {
+        if (so) PRESS_NOTHING.add(id);
+        else PRESS_NOTHING.remove(id);
+    }
+
+    public static boolean pressesNothing(UUID id) {
+        return PRESS_NOTHING.contains(id);
+    }
+
+    public static void harmless(UUID id, boolean so) {
+        if (so) HARMLESS.add(id);
+        else HARMLESS.remove(id);
+    }
+
+    public static boolean harmless(UUID id) {
+        return HARMLESS.contains(id);
+    }
+
     /**
      * Turns the non-air blocks in a box into one loose body. The blocks leave the world.
      *

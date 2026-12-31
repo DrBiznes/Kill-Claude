@@ -9,6 +9,7 @@ import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.run.RunManager;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
+import com.killclaude.subagent.Subagents;
 import com.killclaude.subagent.client.RanchLife;
 import com.killclaude.world.Playground;
 import java.util.Comparator;
@@ -100,8 +101,22 @@ final class LostScript {
             if (there()) p.teleportTo(p.serverLevel(), world(BlockPos.ZERO).getX() + 6.5, world(RunManager.current().hub().site.monument.get(1)).getY(), world(BlockPos.ZERO).getZ() + 11.5, Set.of(), 180, 20);
         });
         then(80, p -> check(id + " follows to the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
+        // A second click borrows it, and a third gives it back.
+        if (id.equals("count")) {
+            // It walks, so a miss gets another go.
+            for (int go = 0; go < 3; go++) click(q -> Lost.state().body().position().add(0, 0.35, 0), 1.8, q -> there() && !borrowed(q));
+            then(60, p -> check("it is lent", borrowed(p), String.valueOf(Subagents.body(p))));
+            then(60, p -> {});
+            for (int go = 0; go < 3; go++) click(q -> Lost.state().body().position().add(0, 0.35, 0), 1.8, q -> there() && borrowed(q));
+            then(40, p -> check("it is given back", !borrowed(p), String.valueOf(Subagents.body(p))));
+        }
         then(5, p -> RunManager.quit());
         then(300, p -> {});
+    }
+
+    /** The lost kind is one the player doesn't own, so only a loan puts it at their side. */
+    private static boolean borrowed(ServerPlayer p) {
+        return there() && Subagents.body(p) != null && Subagents.body(p).kind() == Lost.state().body().kind();
     }
 
     private static boolean there() {

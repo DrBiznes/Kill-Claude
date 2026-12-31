@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 /** Where those at home go while their owner is in a run, and what they can bring from there. */
 public enum Errand {
     /** Clothes. */
-    SHOPPING(Stream.of(Clothes.values()).map(Clothes::id).toList(), "killclaude.clothes."),
+    SHOPPING(Stream.of(Clothes.shop()).map(Clothes::id).toList(), "killclaude.clothes."),
     /** Something for the ranch. */
     DIGGING(Stream.of(Find.values()).map(Find::id).toList(), "killclaude.find."),
     /** A postcard. */

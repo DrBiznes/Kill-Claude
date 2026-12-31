@@ -265,7 +265,7 @@ final class LiveBodies {
             if (!on && sensor.minMass() > 0) {
                 if (loose == null) loose = SableBridge.bodies(level);
                 for (SableBridge.Body body : loose) {
-                    on |= body.mass() >= sensor.minMass() && !body.pinned() && body.box().intersects(box) && !KinematicMover.isPlatform(level, body.id());
+                    on |= body.mass() >= sensor.minMass() && !body.pinned() && body.box().intersects(box) && !KinematicMover.isPlatform(level, body.id()) && !SableBridge.pressesNothing(body.id());
                 }
             }
             if (on && pressed.add(sensor.id())) {

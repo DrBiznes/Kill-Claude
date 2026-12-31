@@ -238,6 +238,11 @@ public final class CameraClient {
         CameraOptions.save();
     }
 
+    /** Something that must be seen from behind for as long as it lasts, whatever the player chose: a Dragon Subagent's fireball. */
+    public static void forceBehind(boolean force) {
+        ShoulderView.INSTANCE.force(force);
+    }
+
     /** Whether the game is played from behind, whatever has the camera just now. */
     public static boolean behind() {
         return ShoulderView.INSTANCE.on();

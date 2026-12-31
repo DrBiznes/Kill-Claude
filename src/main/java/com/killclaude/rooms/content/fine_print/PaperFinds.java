@@ -78,6 +78,7 @@ final class PaperFinds {
     private static final int[][] LOST = {{-112, 104, -122, 112}, {120, 98, 128, 90}, {-34, -78, -44, -72}, {126, 34, 130, 22}, {-128, 34, -132, 24}};
 
     static boolean near(int x, int z) {
+        if (QuestPlaces.near(x, z)) return true;
         for (Spot spot : SPOTS) if (Math.abs(spot.x - x) <= 5 && Math.abs(spot.z - z) <= 5) return true;
         for (int[] at : LOST) if (Math.abs(at[0] - x) <= 5 && Math.abs(at[1] - z) <= 5 || Math.abs(at[2] - x) <= 5 && Math.abs(at[3] - z) <= 5) return true;
         for (Lid lid : LIDS) if (Math.abs(lid.x - x) <= 7 && Math.abs(lid.z - z) <= 9) return true;

@@ -128,6 +128,7 @@ public final class Sandbox {
         handprint(s, land);
         Finds.build(site, land);
         if (!bare) Works.build(site, s);
+        if (!bare) QuestPlaces.build(site, s);
         plants(s, land);
         if (!bare) Ninepins.build(site, s);
         // By the row of castles that he made four of: the thing that makes another of yours.
@@ -241,6 +242,7 @@ public final class Sandbox {
         // The mountain shrine is on the seat, which lies on its own dune.
         for (Plot p : PLOTS) if (!p.id().equals("mountain_shrine")) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, 33, COURT, 2);
+        QuestPlaces.ground(land);
         return land.settle();
     }
 

@@ -268,6 +268,7 @@ public final class Homestead {
         land.terrace(SEA + 8, 0.5, 3, new Lobe(98, 118, 126, 126, 14));
         land.terrace(UPLAND, 0.9, 5, new Lobe(-66, -78, 64, -86, 28));
         land.terrace(HILL, 1.1, 2, Lobe.of(70, -66, 11));
+        RanchLand.hills(land);
         land.ridge(1.35, 10, new double[] {-156, -40, 150}, new double[] {-132, -92, 180}, new double[] {-92, -128, 216}, new double[] {-48, -138, 184}, new double[] {0, -138, 170},
                 new double[] {46, -142, 180}, new double[] {92, -138, 158}, new double[] {132, -116, 164}, new double[] {152, -70, 142});
         land.swells(29, 7, 0.4);
@@ -279,6 +280,7 @@ public final class Homestead {
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 5 ? 3 : 6);
         land.plot(-20, 17, 7, YARD, 5);
         land.plot(-70, 38, 13, YARD - 1, 5);
+        RanchLand.ground(land);
 
         // The strait that makes the light's rock an island, the lake on the high ground and the river out of it.
         land.stream(7, new double[][] {{34, 124, SEA, 12}, {60, 106, SEA, 9}, {88, 91, SEA, 9}, {134, 86, SEA, 9}, {170, 88, SEA, 10}});
@@ -408,6 +410,7 @@ public final class Homestead {
 
     /** Off every plot and out of the way of the tubes. */
     private static boolean clear(int x, int y, int z) {
+        if (RanchLand.cleared(x, z)) return false;
         for (Plot p : PLOTS) if (Math.hypot(x - p.x(), z - p.z()) < p.radius() + (TALL.contains(p.id()) ? 10 : 5)) return false;
         for (List<Vec3> tube : TUBES) {
             for (int i = 0; i + 1 < tube.size(); i++) {

@@ -197,12 +197,6 @@ item("spell_check", [  # a wand that ticks a box
     "................", "............kk..", "...........kVVk.", "..........kVvk..", ".kkkkkkkkkuvk...", ".kwwwwwwkuvkk...",
     ".kwwwwwkuvkwk...", ".kwlwwkuvkwwk...", ".kwllkuvkwwwk...", ".kwwllukwwwwk...", ".kwwwlwwwwwwk...", ".kwwwwwwwwwwk...",
     ".kkkkkkkkkkkk...", "................", "................", "................"])
-item("site_map", [  # a folded map with a chest marked on it and a dotted way there
-    "................", ".kkkk.kkkk.kkkk.", ".kwwwkWWWkwwwwk.", ".kwkwkWWWkwyywk.", ".kwwkkWkWkwyywk.", ".kwwwkkWWkwwwwk.",
-    ".kwwwkWkWkwkwwk.", ".kwwwkWWkkkwwwk.", ".kwwwkWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwwwkWWWkwwwwk.",
-    ".kwwwkWWWkwwwwk.", ".kkkk.kkkk.kkkk.", "................", "................"])
-
-# What keeps you alive.
 item("checksum_ring", [
     "................", "......kk", ".....kCC", ".....kcc", "......kn", "....kkGG", "...kGGkk", "..kGgk..",
     "..kGk...", "..kGk...", "..kgk...", "..kggk..", "...kgskk", "....kkss", "......kk", "................"])

@@ -79,7 +79,7 @@ public final class Garden {
         return block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, ay >= ax && ay >= az ? Direction.Axis.Y : ax > az ? Direction.Axis.X : Direction.Axis.Z);
     }
 
-    static Vec3 limb(Sculpt s, Block wood, Vec3 a, Vec3 b, double sag) {
+    public static Vec3 limb(Sculpt s, Block wood, Vec3 a, Vec3 b, double sag) {
         int steps = (int) Math.ceil(a.distanceTo(b) * 2);
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;
@@ -90,7 +90,7 @@ public final class Garden {
     }
 
     /** A cushion of leaves: domed on top, nearly flat below, with a ragged hem that hangs. */
-    static void cushion(Sculpt s, double cx, double cy, double cz, double r, double h, BlockState main, BlockState other, double mixed, double hem) {
+    public static void cushion(Sculpt s, double cx, double cy, double cz, double r, double h, BlockState main, BlockState other, double mixed, double hem) {
         for (int x = (int) Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
             for (int z = (int) Math.floor(cz - r - 1); z <= cz + r + 1; z++) {
                 double d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz) / r + (Noise.at(s.seed + 11, x / 2.6, cy / 3, z / 2.6) - 0.5) * 0.5;

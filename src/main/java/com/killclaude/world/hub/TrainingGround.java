@@ -201,7 +201,8 @@ public final class TrainingGround {
         int now = player.server.getTickCount();
         Tally old = TALLIES.getOrDefault(player.getUUID(), new Tally(0, 0, now, now));
         TALLIES.put(player.getUUID(), new Tally(old.damage() + event.getNewDamage(), old.hits() + 1, old.first(), now));
-        if (hitBack) dummy.answer(player);
+        // The ranch's dummy never hits back.
+        if (hitBack && !com.killclaude.subagent.Ranch.at(dummy)) dummy.answer(player);
     }
 
     private static void tick(int now, List<ServerPlayer> players) {
@@ -217,10 +218,10 @@ public final class TrainingGround {
             double seconds = Math.max(1, (tally.last() - tally.first()) / 20.0);
             int damage = (int) Math.round(tally.damage()), aSecond = (int) Math.round(tally.damage() / seconds);
             player.displayClientMessage(Component.translatable("killclaude.hub.training.score", tally.hits(), damage, String.format(Locale.ROOT, "%d", aSecond)), true);
-            boolean record = aSecond > best;
-            best = Math.max(best, aSecond);
-            KcNetwork.sendToPlayer(player, new RangePayloads.Score(tally.hits(), damage, aSecond, best));
-            if (!Hub.isHub(player.level())) continue;
+            boolean record = aSecond > best && !com.killclaude.subagent.Ranch.at(player);
+            if (record) best = aSecond;
+            if (!com.killclaude.subagent.Ranch.at(player)) KcNetwork.sendToPlayer(player, new RangePayloads.Score(tally.hits(), damage, aSecond, best));
+            if (!Hub.isHub(player.level()) || com.killclaude.subagent.Ranch.at(player)) continue;
             write(player.serverLevel(), HubRange.BOARD_LAST, "last", player.getDisplayName(), tally.hits(), damage, aSecond);
             if (record) write(player.serverLevel(), HubRange.BOARD_BEST, "best", player.getDisplayName(), tally.hits(), damage, aSecond);
         }

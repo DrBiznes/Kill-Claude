@@ -1224,6 +1224,32 @@ public final class Run {
         revive(p -> true);
     }
 
+    /** Whether a ghost could be stood up by {@link #raise}: never in the finale. */
+    public boolean canRaise(ServerPlayer by) {
+        return has(by) && !stage() && !examStarted && party().stream().anyMatch(this::raisable);
+    }
+
+    private boolean raisable(ServerPlayer player) {
+        return player.isSpectator() && ghosts.contains(player.getUUID()) && !benched.containsKey(player.getUUID());
+    }
+
+    /**
+     * The Sprout Subagent: the ghost nearest to a spot stands up there, where {@code by} is, with half health.
+     *
+     * @return who, or null if there is none
+     */
+    public @Nullable ServerPlayer raise(ServerPlayer by, Vec3 at) {
+        if (!canRaise(by)) return null;
+        ServerPlayer ghost = party().stream().filter(this::raisable).min(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(at))).orElseThrow();
+        LiveSite site = where.getOrDefault(by.getUUID(), hub);
+        puts(ghost, site);
+        site.forgetGround(ghost, at);
+        teleport(ghost, at, by.getYRot());
+        stand(ghost);
+        fellInMain.remove(ghost.getUUID());
+        return ghost;
+    }
+
     private void revive(java.util.function.Predicate<ServerPlayer> who) {
         List<ServerPlayer> all = party();
         ServerPlayer standing = all.stream().filter(p -> !p.isSpectator()).findFirst().orElse(null);

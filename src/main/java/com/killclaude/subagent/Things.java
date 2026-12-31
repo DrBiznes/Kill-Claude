@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,6 +49,12 @@ public record Things(List<String> clothes, List<String> finds, List<String> card
 
     private static List<String> fine(List<String> ids) {
         return List.copyOf(new LinkedHashSet<>(ids.stream().filter(ProfilePart::isId).limit(MAX).toList()));
+    }
+
+    /** With whoever holds a parcel under the key it has now, found by the one it came with ({@link Herd}). */
+    Things renamed(Map<String, Herd.One> now) {
+        if (news.stream().allMatch(one -> !now.containsKey(one.key()) || now.get(one.key()).key().equals(one.key()))) return this;
+        return new Things(clothes, finds, cards, news.stream().map(one -> now.containsKey(one.key()) ? new News(now.get(one.key()).key(), one.errand(), one.what()) : one).toList());
     }
 
     /** Everything there is. */

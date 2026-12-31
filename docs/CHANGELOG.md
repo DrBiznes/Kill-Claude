@@ -46,6 +46,15 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The Snow Globe: the way upstairs opens only after both waves.
 - **HUD Layout:** voice and item tiles move on their own; buttons nudge, resize and stack parts.
 
+- **Subagents are equipment:** yours flies beside you and uses its ability on F.
+- **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Each looks and plays its own way. The Subagents you had become the nearest new kind.
+- The Site Map item is gone.
+- **Lost Subagents** turn up more often, show their kind, and can be borrowed for the run.
+- **Everybody has one:** your first run hands you a Fork.
+- **Quests for Subagents:** each of the nine kinds has a quest of its own, and the rancher's book has a wanted board. Doing a quest again brings another skin.
+- **Outfits:** hunt scraps and crests, sew five world outfits at the tailor's bench. No super rare kinds.
+- **The ranch:** a training dummy, and ability pages in the rancher's book.
+
 ## 0.2.3
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.

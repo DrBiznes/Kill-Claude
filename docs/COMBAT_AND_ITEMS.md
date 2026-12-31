@@ -56,7 +56,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 |---|---|
 | LMB | Use the held item: attack, fire, cast |
 | RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
-| F | Nothing in a run: the off hand is the wool's (§2) |
+| F | In a run it calls your Subagent's ability (**Decided**, james, 2026-12-30): the off hand is the wool's (§2). It stays Minecraft's own key, so it is no keybind of ours ([SUBAGENTS.md](SUBAGENTS.md) §3) |
 | R | Reload the held gun (Iron's Arms binding) |
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
@@ -78,8 +78,8 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Other | The hub's cards | yes | yes |
   | Wool | A branch's wool | **no** | **no** |
 
-  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there, and only the monument takes it out: the inventory shows no off hand and no click reaches it (`PackRules.isLocked`). F does
-  nothing in a run. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
+  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there, and only the monument takes it out: the inventory shows no off hand and no click reaches it (`PackRules.isLocked`). F doesn't move it:
+  in a run it calls the Subagent. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
   the party took it (`Run.handOver`). The monument takes it from either hand. This ends the offhand shield and Mirror Plate as written below until they get another slot.
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
@@ -844,7 +844,6 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
 | Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
 | Rare | Swap Space | **Built.** +2% damage for every different item you carry, and a row of 9 more pack slots. Once (§2) |
-| Rare | Site Map | **Built.** Chests you haven't opened and shrines nobody has used show on your locator bar and maps: the nearest six, hidden ones too. Only yours. Once (**Claude's call** on tier and name, after james asked for a "new high tier item": Rare, because it finds loot and wins no fight) |
 | Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
 | Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |

@@ -153,5 +153,6 @@ public final class PaperBlocks {
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        InkBlotEntity.init(modBus);
     }
 }

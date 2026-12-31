@@ -303,17 +303,46 @@ public final class GrabController {
         ServerLevel level = player.serverLevel();
         SableBridge.Body body = SableBridge.info(level, hold.body);
         if (body == null) return false;
+        hurl(player, level, body);
+        return true;
+    }
+
+    /**
+     * For a helper that throws for a player, the Carry (docs/SUBAGENTS.md §2): the loose body their crosshair is on, or else the nearest
+     * one to them, goes where they look as if they had thrown it, and what it hits is their doing.
+     *
+     * @param range how far from the player a body may be that they don't look at
+     * @return where the body was, or null if there is none to throw
+     */
+    public static @Nullable Vec3 throwFor(ServerPlayer player, double range) {
+        ServerLevel level = player.serverLevel();
+        SableBridge.Body body = aimedAt(level, player);
+        if (body == null || isHeld(body.id()) || tooHeavy(body)) {
+            UUID under = SableBridge.bodyUnder(player);
+            body = null;
+            for (SableBridge.Body other : SableBridge.bodies(level)) {
+                if (!grabbable(level, other) || other.id().equals(under) || isHeld(other.id()) || tooHeavy(other)) continue;
+                double far = other.position().distanceToSqr(player.position());
+                if (far <= range * range && (body == null || far < body.position().distanceToSqr(player.position()))) body = other;
+            }
+        }
+        if (body == null) return null;
+        hurl(player, level, body);
+        return body.position();
+    }
+
+    private static void hurl(ServerPlayer player, ServerLevel level, SableBridge.Body body) {
+        UUID id = body.id();
         double speed = PhysicsTuning.LAUNCH_SPEED / Math.max(1.0, body.mass());
-        Vec3 look = player.getLookAngle(), ends = lookEnds(player, hold.body, PhysicsTuning.LAUNCH_AIM_RANGE, body.box().getYsize() / 2), way = ends.subtract(body.position());
+        Vec3 look = player.getLookAngle(), ends = lookEnds(player, id, PhysicsTuning.LAUNCH_AIM_RANGE, body.box().getYsize() / 2), way = ends.subtract(body.position());
         // What is nearer than the body, or beside it, is not thrown at: then it goes as the look does.
         if (way.lengthSqr() < 9.0 || way.normalize().dot(look) < 0.7) way = look;
         else if (ends.distanceTo(player.getEyePosition()) > PhysicsTuning.LAUNCH_AIM_RANGE - 0.5) way = way.normalize();
         else way = lobbed(level, body.position(), ends, speed, atItsPlace(level, player, ends));
         // Replace the speed it had: a throw goes where you look, whatever the body was doing.
-        SableBridge.steer(level, hold.body, way.scale(speed), 1.0, true, 0.0);
+        SableBridge.steer(level, id, way.scale(speed), 1.0, true, 0.0);
         ToolFx.thrown(level, body.position(), way);
-        PhysicsDamage.credit(level, hold.body, player);
-        return true;
+        PhysicsDamage.credit(level, id, player);
     }
 
     /**

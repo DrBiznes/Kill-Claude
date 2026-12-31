@@ -1,5 +1,6 @@
 package com.killclaude.subagent;
 
+import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.rooms.level.Site;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -18,8 +19,12 @@ import net.minecraft.world.level.Level;
 public final class LostEntity extends SubagentEntity {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(LostEntity.class, EntityDataSerializers.COMPONENT);
 
-    /** Helped, it walks with the party, and no crosshair or blade stops at it. */
+    /** Helped, it walks with the party. */
     private static final EntityDataAccessor<Boolean> HELPED = SynchedEntityData.defineId(LostEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /** No enemy is near: only then a helped one can be clicked, to borrow it, so that in a fight it is in nobody's way. */
+    private static final EntityDataAccessor<Boolean> CALM = SynchedEntityData.defineId(LostEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final double QUIET = 14;
 
     private int quietAt;
     /** Client side: when the line began. */
@@ -35,6 +40,7 @@ public final class LostEntity extends SubagentEntity {
         super.defineSynchedData(builder);
         builder.define(SAYS, Component.empty());
         builder.define(HELPED, false);
+        builder.define(CALM, true);
     }
 
     void helped() {
@@ -60,17 +66,22 @@ public final class LostEntity extends SubagentEntity {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (tickCount == quietAt) entityData.set(SAYS, Component.empty());
+        if (tickCount % 10 == 0) entityData.set(CALM, level().getEntitiesOfClass(KcEnemyEntity.class, getBoundingBox().inflate(QUIET), KcEnemyEntity::isAlive).isEmpty());
     }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) Lost.asked(this, server);
+if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) Lost.asked(this, server);
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override
     public boolean isPickable() {
-        return !entityData.get(HELPED);
+        return !helpedAlready() || entityData.get(CALM);
+    }
+
+    boolean helpedAlready() {
+        return entityData.get(HELPED);
     }
 
     @Override

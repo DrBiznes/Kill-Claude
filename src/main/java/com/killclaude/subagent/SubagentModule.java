@@ -28,11 +28,28 @@ public final class SubagentModule {
             () -> EntityType.Builder.<RocketEntity>of(RocketEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(1)
                     .fireImmune().noSave().noSummon().build("subagent_rocket"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<ForkEntity>> FORK = ENTITIES.register("subagent_fork",
+            () -> EntityType.Builder.<ForkEntity>of(ForkEntity::new, MobCategory.MISC).sized(0.6f, 0.7f).eyeHeight(0.5f)
+                    .clientTrackingRange(6).updateInterval(1).fireImmune().noSave().noSummon().build("subagent_fork"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<StormCloudEntity>> CLOUD = ENTITIES.register("subagent_cloud",
+            () -> EntityType.Builder.<StormCloudEntity>of(StormCloudEntity::new, MobCategory.MISC).sized(1.6f, 0.9f).clientTrackingRange(6)
+                    .updateInterval(1).fireImmune().noSave().noSummon().build("subagent_cloud"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SawbladeEntity>> SAW = ENTITIES.register("subagent_saw",
+            () -> EntityType.Builder.<SawbladeEntity>of(SawbladeEntity::new, MobCategory.MISC).sized(0.8f, 0.3f).clientTrackingRange(6)
+                    .updateInterval(1).fireImmune().noSave().noSummon().build("subagent_saw"));
+
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(SUBAGENT.get(), SubagentEntity.attributes().build()));
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(LOST.get(), SubagentEntity.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(FORK.get(), SubagentEntity.attributes().build()));
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> RanchBook.register(event.registrar(com.killclaude.net.KcNetwork.VERSION)));
+        SubagentProps.init(modBus);
+        DragonRide.init(NeoForge.EVENT_BUS);
+        ParryGuard.init(NeoForge.EVENT_BUS);
+        SproutBloom.init();
         Fights.init();
         Subagents.init(NeoForge.EVENT_BUS);
         Ranch.init(NeoForge.EVENT_BUS);

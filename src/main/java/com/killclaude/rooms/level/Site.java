@@ -703,6 +703,19 @@ public final class Site {
         return this;
     }
 
+    /**
+     * The place of the quest for one kind of Subagent (docs/SUBAGENTS.md §4). {@code home} is where it stands, {@code marks} are
+     * the places the quest needs, in an order that the quest knows.
+     */
+    public record Quest(String id, BlockPos home, List<BlockPos> marks) {}
+
+    public final List<Quest> quests = new java.util.ArrayList<>();
+
+    public Site quest(String id, BlockPos home, BlockPos... marks) {
+        quests.add(new Quest(id, home, List.of(marks)));
+        return this;
+    }
+
     /** A quiet corner for a lost Subagent, and where its letterbox would stand. The run fills one of them, or none. */
     public Site lost(String id, int x, int y, int z, int boxX, int boxY, int boxZ) {
         lost.add(new Lost(id, new BlockPos(x, y, z), new BlockPos(boxX, boxY, boxZ)));

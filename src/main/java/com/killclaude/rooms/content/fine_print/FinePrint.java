@@ -75,6 +75,7 @@ public final class FinePrint {
         // Beside the way up the fold, where the first thing you do is read.
         CopyPressSpot.build(site, s, 9, land.top(9, 86) + 1, 86, Direction.WEST, new CopyPressSpot.Look(PaperBlocks.CARD_PALE.get().defaultBlockState(),
                 PaperBlocks.BAND.get().defaultBlockState(), PaperBlocks.CARD.get().defaultBlockState(), Blocks.BIRCH_FENCE, PaperBlocks.SHADE.get()));
+        QuestPlaces.build(site, s, land);
 
         Plot entry = plot("entry");
         site.arrival("in", 0.5, entry.y() + 1, entry.z() + 0.5, 180);
