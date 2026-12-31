@@ -1,10 +1,10 @@
 package com.killclaude.combat.melee;
 
 import com.killclaude.combat.arsenal.DelayedHits;
-import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapons;
 import com.killclaude.combat.melee.kit.Palette;
@@ -82,22 +82,15 @@ final class MeleeFx {
         };
     }
 
-    /** A line of pixels that shoots out ahead. */
-    static void thrust(ServerPlayer player, double reach) {
-        Fx.thrust(player, Palette.TEAL, reach);
-    }
-
-    /** Once round, in as many ticks as until the next. */
+    /** Two cuts across from each other, going round: one pair in as many ticks as until the next. */
     static void round(ServerPlayer player, double reach, int ticks, double turned) {
         ServerLevel level = player.serverLevel();
-        steps(player, ticks, 24, i -> {
-            double a = Math.toRadians(turned + i * 15);
-            // Two swords, one across from the other.
-            for (int side = -1; side <= 1; side += 2) {
-                Vec3 way = new Vec3(Math.cos(a) * side, 0, Math.sin(a) * side);
-                KitFx.particles(level, KitFx.TEAL, player.position().add(way.scale(reach * 0.88)).add(0, 1 + 0.25 * side, 0), 1, 0.02, 0);
-            }
-        });
+        for (int side = 0; side < 2; side++) {
+            double a = Math.toRadians(turned + side * 180);
+            Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
+            Fx.slash(level, Palette.TEAL, player.getId(), player.position().add(0, 0.8 + 0.35 * side, 0), way, reach, 90, Fx.Way.FROM_LEFT, false, ticks + 2);
+            Fx.burst(level, Palette.TEAL, player.position().add(way.scale(reach * 0.9)).add(0, 0.8 + 0.35 * side, 0), 4, 0.7, 7);
+        }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 1.4f);
     }
 
@@ -145,45 +138,66 @@ final class MeleeFx {
         KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.3f);
     }
 
-    /** The star over the blade: dark, with a rim of light, and everything winds in on it. */
-    static void star(ServerPlayer player, Vec3 star, double reach, double part) {
+    /**
+     * The star over the blade, told once at the start: the edges of the world go black, a maw opens on the floor out to everyone it will
+     * draw in, and a black sun stands in the sky.
+     */
+    static void darkening(ServerPlayer player, Vec3 at, Vec3 ahead, double reach, int ticks) {
         ServerLevel level = player.serverLevel();
-        BigFx.ball(level, star, 0.4 + part * 1.1, BigFx.DARK, 14);
-        BigFx.ring(level, star, 1 + part * 1.6, KitFx.TEAL_BIG, part * 9);
-        BigFx.whirl(level, player.position().add(0, 0.2, 0), reach, part, BigFx.DARK_SMALL);
-        BigFx.whirl(level, player.position().add(0, 0.25, 0), reach * 0.97, part + 0.04, KitFx.TEAL);
+        Fx.gloom(level, Palette.NIGHT, at, 34, ticks + 24);
+        Fx.floorArt(level, Palette.NIGHT, "singularity:maw", Kit.ground(player, at), reach, 7, ticks + 2);
+        Fx.sprite(level, Palette.NIGHT, "singularity:sun", at.add(ahead.scale(18)).add(0, 12, 0), 6, -2, ticks + 6);
+        Fx.storm(level, Palette.NIGHT, Kit.ground(player, at), reach, ticks);
     }
 
-    /** The blade is down and the star with it. */
+    /** The star over the blade: it grows in three beats, and what lies about winds in on it. */
+    static void star(ServerPlayer player, Vec3 star, double reach, int age, int ticks) {
+        ServerLevel level = player.serverLevel();
+        double part = age / (double) ticks;
+        int beat = ticks / 3;
+        if (age % beat == 0 && age / beat < 3) Fx.sprite(level, Palette.NIGHT, "singularity:sun", star, 0.7 + 0.55 * (age / beat), 0.2, beat + 2);
+        if (age % 6 == 0) {
+            double r = reach * (1 - part * 0.8);
+            Fx.orbit(player, Palette.NIGHT, r, 0.5 + part, 10, 8);
+            Fx.orbit(player, Palette.NIGHT, r * 0.55, 1.8 + part * 1.5, 6, 8);
+        }
+        if (age % 4 == 0) {
+            double a = age * 2.3;
+            // Cracks of light that crawl in along the floor.
+            Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
+            double out = reach * (1 - part * 0.7);
+            Fx.bolt(level, Palette.NIGHT, player.position().add(way.scale(out)).add(0, 0.15, 0), player.position().add(way.scale(out * 0.5)).add(0, 0.15, 0), 0.08, 4);
+        }
+    }
+
+    /** The blade is down and the star with it: the floor breaks out to the edge of the maw, and great swords come down all round. */
     static void collapsed(ServerPlayer player, Vec3 at, double radius, double reach) {
         ServerLevel level = player.serverLevel();
-        BigFx.shockwave(level, at.add(0, 0.15, 0), 1, reach, 8, BigFx.TEAL_HUGE);
-        BigFx.shockwave(level, at.add(0, 0.4, 0), 0.5, radius, 5, BigFx.DARK_SMALL);
-        BigFx.pillar(level, at, 14, 0.8, BigFx.TEAL_HUGE);
-        BigFx.ball(level, at.add(0, 1, 0), radius * 0.5, BigFx.DARK, 36);
-        KitFx.particles(level, ParticleTypes.EXPLOSION_EMITTER, at.add(0, 0.5, 0), 1, 0, 0);
+        Vec3 floor = Kit.ground(player, at);
+        Fx.ring(level, Palette.NIGHT, floor, radius, 14);
+        Fx.ring(level, Palette.NIGHT, floor, reach, 20);
+        Fx.burst(level, Palette.NIGHT, floor.add(0, 0.6, 0), 50, radius, 24);
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6 + 0.26;
+            Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
+            Fx.crack(level, Palette.NIGHT, floor.add(way), floor.add(way.scale(reach)), 40);
+            Fx.spikes(level, Palette.NIGHT, floor.add(way.scale(4)), floor.add(way.scale(radius + 1)), i % 2 == 0 ? 1.7 : 0.9, 4, 34);
+            Fx.bolt(level, Palette.NIGHT, at.add(0, 22, 0), floor.add(way.scale(i % 2 == 0 ? radius : reach * 0.8)), 0.22, 9);
+            if (i % 2 == 0) dig(level, floor.add(way.scale(3)), 14);
+        }
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
+            Fx.plane(level, Palette.NIGHT, "singularity:blade", floor.add(way.scale(radius + 3.5)), way.scale(-1), 9, Fx.Motion.FALL, 40);
+        }
         KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.5f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.5f);
         KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 0.9f, 0.6f);
     }
 
     /** Crumbs of whatever the floor is there. */
-    private static void dig(ServerLevel level, Vec3 at, int count) {
+    static void dig(ServerLevel level, Vec3 at, int count) {
         BlockState floor = level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
         if (!floor.isAir()) KitFx.particles(level, new BlockParticleOption(ParticleTypes.BLOCK, floor), at.add(0, 0.2, 0), count, 0.25, 0.15);
-    }
-
-    /** Draws {@code points} over so many ticks, the first of them now. */
-    private static void steps(ServerPlayer player, int ticks, int points, java.util.function.IntConsumer draw) {
-        ServerLevel level = player.serverLevel();
-        for (int t = 0; t < ticks; t++) {
-            int from = t * points / ticks, to = (t + 1) * points / ticks;
-            Runnable part = () -> {
-                if (!player.isAlive() || player.level() != level) return;
-                for (int i = from; i < to; i++) draw.accept(i);
-            };
-            if (t == 0) part.run();
-            else DelayedHits.later(t, part);
-        }
     }
 }

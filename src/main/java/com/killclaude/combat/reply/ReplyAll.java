@@ -5,7 +5,8 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
-import com.killclaude.combat.weapon.BigFx;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyProjectile;
@@ -37,10 +38,10 @@ public final class ReplyAll {
         }
         int[] left = {round ? ReplyTuning.ROUND_REPLIES : ReplyTuning.REPLIES};
         ServerLevel level = player.serverLevel();
+        flourish(player, range, arc, round);
         catchShots(player, range, arc, left);
         DelayedHits.repeat(1, ReplyTuning.CATCH_TICKS - 1, i -> {
             if (!player.isAlive() || player.level() != level) return false;
-            sweep(player, range, arc, i / (ReplyTuning.CATCH_TICKS - 1.0), (i + 1) / (ReplyTuning.CATCH_TICKS - 1.0));
             catchShots(player, range, arc, left);
             return true;
         });
@@ -57,7 +58,8 @@ public final class ReplyAll {
             Vec3 at = shot.getBoundingBox().getCenter();
             LivingEntity sender = ((KcEnemyProjectile) shot).owner();
             shot.discard();
-            KitFx.particles(player.serverLevel(), KitFx.TEAL_BIG, at, 4, 0.1, 0.1);
+            Fx.burst(player.serverLevel(), Palette.TEAL, at, 8, 0.8, 8);
+            Fx.sprite(player.serverLevel(), Palette.TEAL, MAIL, at, 0.3, 0.3, 8);
             KitFx.sound(player.serverLevel(), at, SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
             if (left[0]-- > 0) reply(player, at, sender);
         }
@@ -74,19 +76,17 @@ public final class ReplyAll {
             shot.discard();
             KitFx.sound(level, at, SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
             if (senders.size() >= ReplyTuning.HOLD_MOST) {
-                KitFx.particles(level, KitFx.TEAL_BIG, at, 4, 0.1, 0.1);
+                Fx.burst(level, Palette.TEAL, at, 8, 0.8, 8);
                 continue;
             }
             senders.add(sender);
-            BigFx.line(level, at, middle, KitFx.TEAL, 0.4);
+            Fx.fly(level, Palette.TEAL, at, middle, 0.3, 4, MAIL);
             KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 0.6f + senders.size() * 0.05f);
         }
-        BigFx.ring(level, player.position().add(0, 0.15, 0), ReplyTuning.HOLD_RANGE, KitFx.TEAL_SMALL, age * 0.12);
-        BigFx.ring(level, middle, 2.4, KitFx.TEAL, age * 0.4);
-        for (int i = 0; i < senders.size(); i++) {
-            double a = age * 0.4 + i * Math.PI * 2 / senders.size();
-            KitFx.particles(level, BigFx.TEAL_HUGE, middle.add(Math.cos(a) * 1.6, 0.3 * Math.sin(a * 2), Math.sin(a) * 1.6), 1, 0, 0);
-        }
+        // What it keeps goes round overhead, letter by letter, and rings run out to as far as it reaches.
+        if (!senders.isEmpty()) Fx.orbit(player, Palette.TEAL, MAIL, 2.2, 2.6, senders.size(), 2);
+        if (age % 8 == 1) Fx.ring(level, Palette.TEAL, player.position(), ReplyTuning.HOLD_RANGE, 10);
+        if (age % 10 == 1) Fx.slash(level, Palette.TEAL, player.getId(), middle.add(0, 0.2, 0), KitTargeting.horizontalLook(player), 2.6, 360, Fx.Way.ROUND, false, 10);
         if (age % 8 == 0) KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 0.7f + senders.size() * 0.04f);
     }
 
@@ -95,8 +95,7 @@ public final class ReplyAll {
         ServerLevel level = player.serverLevel();
         Vec3 middle = player.position().add(0, 2.3, 0);
         int count = senders.size();
-        BigFx.shockwave(level, player.position().add(0, 0.15, 0), 1, ReplyTuning.SEND_RADIUS, 5, BigFx.TEAL_HUGE);
-        BigFx.pillar(level, player.position(), 4 + count * 0.4, 1.2, KitFx.TEAL_BIG);
+        flood(player, count);
         KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.8f, 1.5f);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.5f);
         LooseHits.swing(player, ReplyTuning.SEND_RADIUS, 180, LooseHits.BLADE_SPIN);
@@ -133,25 +132,53 @@ public final class ReplyAll {
             Vec3 way = to.getBoundingBox().getCenter().subtract(at[0]);
             boolean there = way.length() <= ReplyTuning.REPLY_SPEED + to.getBbWidth() / 2;
             Vec3 next = there ? at[0].add(way) : at[0].add(out.lerp(way.normalize(), Math.min(1, 0.25 * (i + 1))).normalize().scale(ReplyTuning.REPLY_SPEED));
-            for (int p = 1; p <= 4; p++) KitFx.particles(level, KitFx.TEAL, at[0].lerp(next, p / 4.0), 1, 0, 0);
+            Fx.fly(level, Palette.TEAL, at[0], next, 0.28, 2, MAIL);
             at[0] = next;
             if (!there) return true;
-            KitFx.particles(level, KitFx.TEAL_BIG, next, 6, 0.2, 0.1);
+            Fx.burst(level, Palette.TEAL, next, 10, 1.0, 9);
             KitFx.sound(level, next, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 1.1f);
             Combat.api().damage(DamageEvent.of(player, to, REPLY, DamageEvent.Kind.RANGED, damage).knockback(way.multiply(1, 0, 1).normalize().scale(0.25)).hitStop(1).proc(0.5, 1));
             return false;
         });
     }
 
-    /** The part of the arc between two moments of the swing, 0 to 1, as a line of light at its edge: from the right, as the hand goes. */
-    private static void sweep(ServerPlayer player, double range, double arc, double from, double to) {
-        Vec3 middle = player.position().add(0, 1.1, 0);
-        int points = (int) (arc * (to - from) / 7);
-        for (int p = 0; p < points; p++) {
-            double a = Math.toRadians(player.getYRot() + arc * (0.5 - from - (to - from) * p / points));
-            Vec3 way = new Vec3(-Math.sin(a), 0, Math.cos(a));
-            KitFx.particles(player.serverLevel(), KitFx.TEAL, middle.add(way.scale(range)), 1, 0.03, 0);
-            if (p % 2 == 0) KitFx.particles(player.serverLevel(), KitFx.TEAL_SMALL, middle.add(way.scale(range * 0.8)), 1, 0.03, 0);
+    private static final String MAIL = "reply_all:mail";
+
+    /** A swing's own light: the blade's crescent, a second wider one behind it, and letters that flutter off its edge. */
+    private static void flourish(ServerPlayer player, double range, double arc, boolean round) {
+        ServerLevel level = player.serverLevel();
+        Vec3 ahead = KitTargeting.horizontalLook(player), middle = player.position().add(0, 0.95, 0);
+        Fx.Way way = round ? Fx.Way.ROUND : Fx.Way.FROM_RIGHT;
+        Fx.slash(level, Palette.TEAL, player.getId(), middle, ahead, range, arc, way, true, 9);
+        Fx.slash(level, Palette.TEAL, player.getId(), middle.add(0, -0.35, 0), ahead, range * 1.2, arc, way, false, 12);
+        int letters = round ? 9 : 4;
+        for (int i = 0; i < letters; i++) {
+            double a = Math.toRadians(round ? i * 360.0 / letters : arc * (i / (letters - 1.0) - 0.5));
+            Vec3 out = ahead.yRot((float) a);
+            Fx.fly(level, Palette.TEAL, middle.add(out.scale(range * 0.8)), middle.add(out.scale(range + 1.6)).add(0, -0.3 + (i % 2) * 0.5, 0), 0.2, 8, MAIL);
+        }
+    }
+
+    /** Everything it kept goes out at once: the arena goes dark, the sign stands on the floor and in the air, and it rains letters. */
+    private static void flood(ServerPlayer player, int count) {
+        ServerLevel level = player.serverLevel();
+        Vec3 at = player.position(), ahead = KitTargeting.horizontalLook(player);
+        Fx.gloom(level, Palette.TEAL, at, 34, 44);
+        Fx.floorArt(level, Palette.TEAL, "reply_all:at", at, ReplyTuning.SEND_RADIUS + 3, 4, 40);
+        Fx.sprite(level, Palette.TEAL, "reply_all:at", at.add(ahead.scale(9)).add(0, 7, 0), 3, 2, 34);
+        Fx.ring(level, Palette.TEAL, at, ReplyTuning.SEND_RADIUS, 10);
+        Fx.ring(level, Palette.TEAL, at, 20, 24);
+        for (int i = 0; i < 8; i++) {
+            Vec3 out = new Vec3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4));
+            Fx.pillar(level, Palette.TEAL, at.add(out.scale(ReplyTuning.SEND_RADIUS)), 0.3, 5 + count * 0.3, 20);
+            Fx.bolt(level, Palette.TEAL, at.add(out.scale(ReplyTuning.SEND_RADIUS)).add(0, 14, 0), at.add(out.scale(ReplyTuning.SEND_RADIUS)).add(0, 0.2, 0), 0.18, 8);
+        }
+        var random = player.getRandom();
+        int letters = 50 + 2 * count;
+        for (int i = 0; i < letters; i++) {
+            double a = random.nextDouble() * Math.PI * 2, d = 3 + Math.sqrt(random.nextDouble()) * 17;
+            Vec3 foot = at.add(Math.cos(a) * d, 0.3, Math.sin(a) * d);
+            Fx.fly(level, Palette.TEAL, foot.add(2, 7 + random.nextDouble() * 9, 1), foot, 0.45, 10 + random.nextInt(22), MAIL);
         }
     }
 }

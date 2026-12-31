@@ -123,6 +123,11 @@ public final class Fx {
         send((ServerLevel) round.level(), Shape.ORBIT, c, round.getId(), round.position(), new Vec3(0, height, 0), radius, ticks, count, "");
     }
 
+    /** The same with a drawing in the place of each cube. */
+    public static void orbit(Entity round, Palette c, String art, double radius, double height, int count, int ticks) {
+        send((ServerLevel) round.level(), Shape.ORBIT, c, round.getId(), round.position(), new Vec3(0, height, 0), radius, ticks, count, art);
+    }
+
     /** A cube (or a drawing, by name) that flies from one point to another and is there when {@code ticks} are up. */
     public static void fly(ServerLevel level, Palette c, Vec3 from, Vec3 to, double half, int ticks, String art) {
         send(level, Shape.FLY, c, -1, from, to, half, ticks, 0, art);

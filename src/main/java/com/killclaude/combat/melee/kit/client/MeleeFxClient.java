@@ -364,6 +364,16 @@ public final class MeleeFxClient {
         Palette c = p.palette();
         int n = Math.max(1, p.variant());
         Vec3 middle = foot.add(p.b());
+        PixelArt art = art(p.art());
+        if (art != null) {
+            // Goes by the world's clock, so that one sent again every tick keeps turning.
+            double turn = (level.getGameTime() % 100000 + t - (int) t) * 0.22;
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n + turn;
+                facing(art, c, middle.add(Math.cos(a) * p.size(), 0.25 * Math.sin(a * 2), Math.sin(a) * p.size()), 0.22, alpha);
+            }
+            return;
+        }
         for (int i = 0; i < n; i++) {
             double a = Math.PI * 2 * i / n + t * 0.22;
             Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a)), along = new Vec3(-out.z, 0, out.x);
@@ -396,7 +406,7 @@ public final class MeleeFxClient {
         int colon = name.indexOf(':');
         if (colon < 0) return null;
         MeleeWeapon weapon = MeleeWeapons.get(name.substring(0, colon));
-        return weapon == null ? null : weapon.art().get(name.substring(colon + 1));
+        return weapon == null ? com.killclaude.combat.melee.kit.OldArt.get(name.substring(0, colon), name.substring(colon + 1)) : weapon.art().get(name.substring(colon + 1));
     }
 
     private static int colour(Palette c, char pixel) {

@@ -72,14 +72,26 @@ final class MeleeFxScript {
                 then(14, player -> {});
             }
             then(30, player -> stage(player, id, eyes));
-            then(2, player -> input(player, true, true));
-            int[] at = {4, 6, 8, 12, 20, 30};
-            int last = 0;
+            then(2, player -> {
+                // Somebody for Force Quit to close: set late, a low health (the game caps the highest at 1024).
+                if (id.equals("force_quit")) player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4), e -> e instanceof KcEnemy).forEach(e -> e.setHealth(200));
+                input(player, true, true);
+            });
+            int[] at = {4, 6, 8, 12, 20, 30, 40, 50};
+            // Brute Force has to be held to its fullest.
+            int release = id.equals("brute_force") ? 34 : 20;
+            if (id.equals("reply_all")) {
+                then(1, MeleeFxScript::shootAtPlayer);
+            }
+            int last = id.equals("reply_all") ? 1 : 0;
             for (int tick : at) {
                 String name = id + "_" + view + "_skill" + tick;
                 then(tick - last, player -> PlaygroundSelfTest.shot = name);
-                if (tick == 20) then(1, player -> input(player, true, false));
-                last = tick + (tick == 20 ? 1 : 0);
+                last = tick;
+                if (tick == release || tick < release && release < tick + 10 && release != 20) {
+                    then(release - tick + 1, player -> input(player, true, false));
+                    last = release + 1;
+                }
             }
             then(60, player -> input(player, true, false));
         }
@@ -90,22 +102,34 @@ final class MeleeFxScript {
         var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("killclaude", id));
         player.setGameMode(GameType.ADVENTURE);
         player.setHealth(player.getMaxHealth());
-        player.teleportTo(player.serverLevel(), STAND.x, STAND.y, STAND.z, 0f, 0f);
+        // Ping, Git Pull and Hard Fork want open floor between them and whom they are used on.
+        double back = id.equals("ping") || id.equals("git_pull") || id.equals("hard_fork") ? 9 : 0;
+        player.teleportTo(player.serverLevel(), STAND.x, STAND.y, STAND.z - back, 0f, 0f);
         player.getInventory().clearContent();
         player.getInventory().setItem(0, new ItemStack(item));
         player.getInventory().selected = 0;
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         player.getCooldowns().removeCooldown(item);
-        look(player, STAND.add(0, 0.9, 5));
+        look(player, STAND.add(0, 0.9, back > 0 ? -1.5 : 5));
         PlaygroundSelfTest.ourView = !eyes;
         backCamera = !eyes;
-        for (double[] at : new double[][] {{-1.1, 2.6}, {1.1, 2.8}, {0, 5}, {-2.5, 9}, {2.5, 10}}) {
+        double[][] stand = back > 0 ? new double[][] {{0, -1.5}, {-2.5, 9}, {2.5, 10}} : new double[][] {{-1.1, 2.6}, {1.1, 2.8}, {0, 5}, {-2.5, 9}, {2.5, 10}};
+        for (double[] at : stand) {
             Mob enemy = EnemyEntities.TOKEN.get().create(player.serverLevel());
             enemy.moveTo(STAND.x + at[0], STAND.y, STAND.z + at[1], 180, 0);
             enemy.setNoAi(true);
             enemy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(5000);
             enemy.setHealth(5000);
             player.serverLevel().addFreshEntity(enemy);
+        }
+    }
+
+    /** Shots that stand about the player, for Reply All to keep and send back. */
+    private static void shootAtPlayer(ServerPlayer player) {
+        LivingEntity sender = player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(20), e -> e instanceof KcEnemy).stream().findFirst().orElse(null);
+        for (int i = 0; i < 8; i++) {
+            Vec3 at = player.position().add(Math.cos(i * 0.785) * 3, 1.5, Math.sin(i * 0.785) * 3);
+            com.killclaude.enemy.EnemyProjectiles.spawn(player.serverLevel(), sender, at, new Vec3(0, 0, -1), 0, com.killclaude.combat.ProjectileColor.ORANGE, 0, com.killclaude.KcIds.id("test"), 100);
         }
     }
 
