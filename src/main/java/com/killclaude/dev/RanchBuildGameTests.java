@@ -140,7 +140,7 @@ public final class RanchBuildGameTests {
         check(helper, again(Built.PART, built).equals(built) && built.level(Building.TRAMPOLINE) == 3 && built.level(Building.SEWING_ROOM) == 1 && built.level(Building.RAILWAY) == 0, "kept: " + built);
         // A change made up for later runs on another profile than the one it was looked at with.
         check(helper, Built.NONE.buy(Building.TRAMPOLINE, 1, 9).equals(Built.NONE), "paid with timber that isn't there");
-        // Nothing is on sale in step 1, whatever a client sends.
+        // What nobody has made yet isn't on sale, whatever a client sends.
         for (Building building : Building.values()) {
             if (building.open()) continue;
             Builder.clicked(player, new Builder.Buy(building.id(), built.level(building) + 1));
@@ -202,9 +202,9 @@ public final class RanchBuildGameTests {
 
         Gear gear = read(Gear.PART, "{scraps:{terraces:4,sandbox:1},crests:{terraces:1},made:[\"vine_scarf\"]}");
         check(helper, gear.scraps(GearSet.GARDENER) == 4 && gear.scraps(GearSet.of("sandbox")) == 1 && gear.crests(GearSet.GARDENER) == 1 && gear.has(Clothes.VINE_SCARF), "cloth: " + gear);
-        // All four steps of 0.2.4: he has been here, so he isn't welcomed again.
+        // All four steps of 0.2.4: he has been here, so he isn't welcomed again. What came since is new to him.
         int lesson = RanchBook.LESSON.codec().parse(NbtOps.INSTANCE, IntTag.valueOf(63)).getOrThrow();
-        check(helper, RanchBook.has(lesson, RanchBook.Step.WELCOMED) && RanchBook.shown().stream().allMatch(step -> RanchBook.has(lesson, step)), "the first visit: " + lesson);
+        check(helper, RanchBook.has(lesson, RanchBook.Step.WELCOMED) && RanchBook.has(lesson, RanchBook.Step.BOOK) && RanchBook.has(lesson, RanchBook.Step.TAKE), "the first visit: " + lesson);
         // Levels, buildings and food of a later build stay in.
         Built built = read(Built.PART, "{timber:12,levels:{railway:7,ferris_wheel:2}}");
         check(helper, built.level(Building.RAILWAY) == 3 && again(Built.PART, built).levels().equals(Map.of("railway", 7, "ferris_wheel", 2)), "a later build's: " + built);

@@ -86,8 +86,9 @@ public final class Meals {
         return sheet;
     }
 
-    private static boolean has(ServerPlayer player, Perk perk) {
-        return CombatZones.isCombatZone(player) && Boosts.of(player).has(perk.id());
+    /** What counts for this player where they are now. */
+    private static Sheet now(ServerPlayer player) {
+        return CombatZones.isCombatZone(player) ? Boosts.of(player) : Sheet.NONE;
     }
 
     /**
@@ -96,7 +97,12 @@ public final class Meals {
      * @param back they come back into a run with what they had, and their health is set next
      */
     public static void apply(ServerPlayer player, boolean back) {
-        boolean heart = has(player, Perk.HEART);
+        apply(player, now(player), back);
+    }
+
+    /** With that sheet: for tests. */
+    public static void apply(ServerPlayer player, Sheet sheet, boolean back) {
+        boolean heart = sheet.has(Perk.HEART.id());
         if (heart && (back || !HEARTY.contains(player.getUUID()))) {
             Combat.api().stats(player).setModifier(SOURCE, Stat.MAX_HEALTH, StatSheet.Op.ADD, RanchTuning.MEAL_HEALTH);
             HEARTY.add(player.getUUID());
@@ -105,9 +111,12 @@ public final class Meals {
                 Combat.api().syncMaxHealth(player);
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + (float) RanchTuning.MEAL_HEALTH));
             }
-        } else if (!heart && HEARTY.remove(player.getUUID())) Combat.api().stats(player).removeModifiers(SOURCE);
-        ((Hunger) player.getFoodData()).killclaude$drain(has(player, Perk.HUNGER) ? 1 - (float) RanchTuning.MEAL_HUNGER : 1);
-        Hotfix.extra(player, has(player, Perk.HOTFIX) ? RanchTuning.MEAL_CHARGES : 0);
+        } else if (!heart && HEARTY.remove(player.getUUID())) {
+            Combat.api().stats(player).removeModifiers(SOURCE);
+            Combat.api().syncMaxHealth(player);
+        }
+        ((Hunger) player.getFoodData()).killclaude$drain(sheet.has(Perk.HUNGER.id()) ? 1 - (float) RanchTuning.MEAL_HUNGER : 1);
+        Hotfix.extra(player, sheet.has(Perk.HOTFIX.id()) ? RanchTuning.MEAL_CHARGES : 0);
     }
 
     /** What {@code mixin/HungerMixin} adds to a player's food bar. */
@@ -118,7 +127,12 @@ public final class Meals {
 
     /** How many Tokens come on top of these, whole ones. The rest is kept for the next. */
     public static int more(ServerPlayer player, int tokens) {
-        if (tokens <= 0 || !has(player, Perk.TOKENS)) return 0;
+        return more(player, now(player), tokens);
+    }
+
+    /** With that sheet: for tests. */
+    public static int more(ServerPlayer player, Sheet sheet, int tokens) {
+        if (tokens <= 0 || !sheet.has(Perk.TOKENS.id())) return 0;
         double owed = OWED.getOrDefault(player.getUUID(), 0.0) + tokens * RanchTuning.MEAL_TOKENS;
         // A tenth ten times is one.
         int whole = (int) (owed + 1e-6);

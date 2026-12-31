@@ -494,7 +494,7 @@ public final class Watcher {
             if (weapon || ItemTiers.of(stack) != null) (weapon ? weapons : items).merge(Referee.plain(stack.getHoverName().getString(), 40), stack.getCount(), Integer::sum);
         }
         return new Situation.Person(seen.tag, seen.name, Math.round(player.getHealth()), Math.round(player.getMaxHealth()), com.killclaude.items.Tokens.balance(player),
-                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site, seen.betsWon, seen.betsLost);
+                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site, seen.betsWon, seen.betsLost, com.killclaude.ranch.food.Meals.ate(player));
     }
 
     private static List<String> counted(Map<String, Integer> things) {

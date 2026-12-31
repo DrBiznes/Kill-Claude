@@ -35,9 +35,10 @@ public record Situation(int layer, Act.Voice voice, String map, long seed, int s
      * @param gear  weapons and items by name, with a count
      * @param style how they fight, or empty
      * @param needs what they are short of
+     * @param ate   the meal they had at the ranch before the run and what it does, or empty
      */
     public record Person(String tag, String name, int health, int maxHealth, int tokens, List<String> weapons, List<String> items, String style,
-            List<String> needs, int downs, boolean out, String where, int betsWon, int betsLost) {}
+            List<String> needs, int downs, boolean out, String where, int betsWon, int betsLost, String ate) {}
 
     /** Lines of the talk that a remark and an answer get. */
     private static final int SAID = 4, TALKED = 8;
@@ -70,6 +71,7 @@ public record Situation(int layer, Act.Voice voice, String map, long seed, int s
                 .append(", ").append(p.tokens()).append(" Tokens, in ").append(p.where()).append(". Weapons: ").append(or(p.weapons(), "none")).append('.');
         if (all) line.append(" Items: ").append(or(p.items(), "none")).append('.');
         if (all && !p.style().isEmpty()) line.append(" Kills: ").append(p.style()).append('.');
+        if (all && !p.ate().isEmpty()) line.append(" Ate before the run: ").append(p.ate()).append('.');
         if (!p.needs().isEmpty()) line.append(" Short of ").append(String.join(", ", p.needs())).append('.');
         if (p.downs() > 0) line.append(" Down ").append(p.downs()).append(p.downs() == 1 ? " time." : " times.");
         if (all && p.betsWon() + p.betsLost() > 0) line.append(" Bets against you: won ").append(p.betsWon()).append(", lost ").append(p.betsLost()).append('.');
