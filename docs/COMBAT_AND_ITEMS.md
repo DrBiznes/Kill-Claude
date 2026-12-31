@@ -347,10 +347,10 @@ the three starting weapons are Common, and the revolver and the wand do 70% of t
 | **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
 | **Backslash** | Melee | Common, built 2026-12-29. A sabre: three quick cuts. RMB: a wide cut and a leap back |
 | **Brute Force** | Melee | Common, built 2026-12-29. A club: two slow blows. RMB held: a blow that grows from 40 to 100 |
-| **Cron Job** | Melee | Rare, built 2026-12-29. A scythe with wide sweeps. RMB: a sweep that repeats four times at the same place |
+| **Cron Job** | Melee | Rare, reworked 2026-12-31. A scythe with wide sweeps that bleed. RMB: a job booked on a spot, where ghost scythes reap five times |
 | **Ping** | Melee | Uncommon, built 2026-12-29. A rapier: fast thin thrusts. RMB: to a far enemy, one hit, and back |
 | **Force Quit** | Melee | Uncommon, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
-| **Daisy Chain** | Melee | Rare, built 2026-12-29. A blade on a chain, long and narrow. RMB: a lash that jumps from enemy to enemy |
+| **Daisy Chain** | Melee | Rare, reworked 2026-12-31. A blade on a chain, long and narrow, that shocks. RMB: strings a group together and yanks it into a heap |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
 | **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |

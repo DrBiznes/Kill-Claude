@@ -1,7 +1,7 @@
 # Polearms in files of their own
 
-Made 2026-12-31 (Claude's call, awaiting playtest). The kit and its rules: [../melee-kit.md](../melee-kit.md). Git Pull, Cron Job and Reply All are in
-[../arsenal.md](../arsenal.md).
+Made 2026-12-31 (Claude's call, awaiting playtest). The kit and its rules: [../melee-kit.md](../melee-kit.md). Git Pull and Reply All are in
+[../arsenal.md](../arsenal.md), Cron Job in [rework_cron_job.md](rework_cron_job.md).
 
 ## Heap Dump (Common)
 

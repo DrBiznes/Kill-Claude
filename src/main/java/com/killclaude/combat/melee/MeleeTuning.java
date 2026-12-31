@@ -102,13 +102,6 @@ public final class MeleeTuning {
     /** Until it is at its fullest, and how long one can keep it there. */
     public static final int BRUTE_FULL = 30, BRUTE_HOLD = 60, BRUTE_RECHARGE = 120;
 
-    // Cron Job, a scythe: wide sweeps, and what it did once it does again on time.
-    public static final double SCYTHE_DAMAGE = 33, SCYTHE_ROUND_DAMAGE = 45, SCYTHE_REACH = 4.6, SCYTHE_ARC = 170;
-    public static final int SCYTHE_TICKS = 12, SCYTHE_ROUND_TICKS = 17;
-    public static final double CRON_DAMAGE = 35, CRON_RADIUS = 5;
-    /** After the first, so many more, one every so many ticks. */
-    public static final int CRON_RUNS = 4, CRON_EVERY = 30, CRON_RECHARGE = 280;
-
     // Ping, a rapier: quick and thin, and there and back before anyone has answered.
     public static final double RAPIER_DAMAGE = 13, RAPIER_LONG_DAMAGE = 22, RAPIER_REACH = 4.5, RAPIER_LONG_REACH = 5.2, RAPIER_WIDTH = 1;
     public static final int RAPIER_TICKS = 6, RAPIER_LONG_TICKS = 9;
@@ -121,11 +114,4 @@ public final class MeleeTuning {
     /** Whoever has this part of their health or less takes it so many times over. */
     public static final double QUIT_DAMAGE = 68, QUIT_BELOW = 0.35, QUIT_TIMES = 3, QUIT_REACH = 4.5, QUIT_ARC = 70;
     public static final int QUIT_LANDS = 8, QUIT_RECHARGE = 200, QUIT_AGAIN = 30;
-
-    // Daisy Chain, a sword of links on a chain: far and narrow, and from one to the next.
-    public static final double LINK_DAMAGE = 36, LINK_LAST_DAMAGE = 52, LINK_REACH = 6.5, LINK_ARC = 70, LINK_LAST_ARC = 100;
-    public static final int LINK_TICKS = 13, LINK_LAST_TICKS = 20;
-    public static final double LASH_DAMAGE = 50, LASH_REACH = 12, LASH_WIDTH = 1.2, LASH_JUMP = 6;
-    /** How many more after the first, one every so many ticks. */
-    public static final int LASH_LINKS = 5, LASH_EVERY = 2, LASH_RECHARGE = 160, LASH_MISSED = 30;
 }

@@ -85,10 +85,8 @@ public final class Facts {
         WEAPONS.put("hard_fork", "a great trident, long thrusts, can throw it at the sky so it lands as big as a tower where they look and splits the ground into four cracks");
         WEAPONS.put("backslash", "a sabre, three quick cuts, can cut wide and leap back out of reach");
         WEAPONS.put("brute_force", "a club, two slow blows, can hold a blow back until it does more than twice as much");
-        WEAPONS.put("cron_job", "a scythe, wide sweeps, can set a sweep to repeat four times at one spot whether they stay there or not");
         WEAPONS.put("ping", "a rapier, fast thin thrusts, can dart to an enemy up to fourteen blocks off, hit it and be back where they stood");
         WEAPONS.put("force_quit", "a great axe, slow heavy blows, one blow does triple to enemies at a third of their health or less and is ready again at once after a kill");
-        WEAPONS.put("daisy_chain", "a sword of links on a chain, long narrow sweeps, can lash one enemy and have the hit jump on to five more nearby");
         for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) WEAPONS.put(weapon.id(), weapon.fact());
         WEAPONS.put("heavy_load", "wand, throws rocks out of the floor and now and then a whole piece of the ground");
         WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");

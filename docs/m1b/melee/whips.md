@@ -1,7 +1,7 @@
 # Whips
 
-The family that reaches far and narrow. All three are **Claude's call**, awaiting playtest. Daisy Chain (Rare, a blade on a chain) is the fourth; its rework is
-not part of this. Every hit of the chain is a whip of square pieces that snaps out of the hand (`Fx.lash`, `kit/client/LashFx`): the tip lags behind, leaves a
+The family that reaches far and narrow. All three are **Claude's call**, awaiting playtest. Daisy Chain (Rare, a blade on a chain) is the fourth:
+[rework_daisy_chain.md](rework_daisy_chain.md). Every hit of the chain is a whip of square pieces that snaps out of the hand (`Fx.lash`, `kit/client/LashFx`): the tip lags behind, leaves a
 stair of squares where it has been and cracks as a star.
 
 | | LMB | On one enemy | RMB |
