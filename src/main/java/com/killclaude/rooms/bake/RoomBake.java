@@ -57,6 +57,10 @@ public final class RoomBake implements DataProvider {
     private RoomBake(PackOutput output) {}
 
     public static void gather(GatherDataEvent event) {
+        if (!ClothesViews.WHICH.isEmpty()) {
+            event.getGenerator().addProvider(true, new ClothesViews());
+            return;
+        }
         if (!LevelViews.LEVEL.isEmpty()) {
             event.getGenerator().addProvider(event.includeServer(), new LevelViews());
             return;

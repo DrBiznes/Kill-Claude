@@ -55,7 +55,7 @@ public final class HubRanch {
     /** Where the training dummy stands, on the ground. Three blocks round it are flat and empty. */
     public static final Vec3 DUMMY = new Vec3(CX + 9.5, F, CZ + 9.5);
 
-    /** The tailor's bench, where outfits are sewn: a click opens it. It stands upstairs in the ranch house, where the sewing room goes ({@link RanchSewing}). */
+    /** The loom in the sewing room, upstairs in the ranch house. It and the other three things there are in {@link RanchSewing}. */
     public static final BlockPos BENCH = new BlockPos(RanchHouse.X0 + 1, RanchHouse.UP + 1, RanchHouse.RIDGE + 3);
 
     /** The rancher's desk, left of the way in: his book lies open on it, and he stands beside it. A click on the book is a click on him. */
@@ -114,7 +114,12 @@ public final class HubRanch {
                 .camera("ranch_house_up", CX + 19, F + 12, CZ - 31, CX + 32, F + 11, CZ - 37)
                 .camera("ranch_mill", CX + 14, F + 6, CZ + 18, CX + 37, F + 12, CZ + 31).camera("ranch_pond", CX + 22, F + 7, CZ + 24, CX + 8, F - 2, CZ + 42)
                 .camera("ranch_dummy", CX + 1, F + 4, CZ + 2, CX + 11, F + 1, CZ + 11)
-                .camera("ranch_bench", RanchHouse.X0 + 5.5, RanchHouse.UP + 2.6, RanchHouse.RIDGE + 1.5, RanchHouse.X0 + 1.5, RanchHouse.UP + 1.5, RanchHouse.RIDGE + 3).camera("ranch_desk", CX - 7, F + 2.4, CZ + 2, CX - 12, F + 1.4, CZ - 5)
+                .camera("ranch_bench", RanchHouse.X0 + 5.5, RanchHouse.UP + 2.6, RanchHouse.RIDGE + 1.5, RanchHouse.X0 + 1.5, RanchHouse.UP + 1.5, RanchHouse.RIDGE + 3)
+                // The sewing room: the west wall, the mirror's corner, and the north end by the stair.
+                .camera("ranch_sewing", RanchHouse.X0 + 9.5, RanchHouse.UP + 3.4, RanchHouse.RIDGE + 0.5, RanchHouse.X0 + 1, RanchHouse.UP + 2, RanchHouse.RIDGE + 0.5)
+                .camera("ranch_sewing_mirror", RanchHouse.X0 + 2.5, RanchHouse.UP + 3, RanchHouse.RIDGE - 2.5, RanchHouse.X0 + 5, RanchHouse.UP + 1.8, RanchHouse.Z1 - 1)
+                .camera("ranch_sewing_pot", RanchHouse.X0 + 5.5, RanchHouse.UP + 3, RanchHouse.RIDGE + 3.5, RanchHouse.X0 + 1.5, RanchHouse.UP + 1.5, RanchHouse.RIDGE - 3.5)
+                .camera("ranch_desk", CX - 7, F + 2.4, CZ + 2, CX - 12, F + 1.4, CZ - 5)
                 .camera("ranch_fire", CX - 9, F + 3, CZ + 1, CX - 2.5, F, CZ + 6.5).camera("ranch_north", CX - 4, F + 5, CZ + 5, CX - 4, F + 1, CZ - 16)
                 .camera("ranch_south", CX, F + 6, CZ - 4, CX, F, CZ + 17).camera("ranch_meadow", CX - 0.5, F + 46, CZ + 22, CX, F, CZ + 1);
         // One before each spot, for whoever builds on it.

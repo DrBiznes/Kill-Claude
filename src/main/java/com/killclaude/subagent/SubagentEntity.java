@@ -5,6 +5,7 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -62,6 +64,10 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private static final EntityDataAccessor<Byte> HAT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SCARF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> BACK = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    /** How that is sewn and dyed, a {@link ClothesCut}. */
+    private static final EntityDataAccessor<Integer> CUT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
+    /** In the middle of its ability, for whoever draws it. */
+    private static final EntityDataAccessor<Boolean> BUSY = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
@@ -106,11 +112,27 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         entityData.set(SKIN, (byte) skin.ordinal());
     }
 
-    protected void wear(Outfit outfit) {
+    public void wear(Outfit outfit) {
         entityData.set(HAT, (byte) (outfit.hat() == null ? 0 : outfit.hat().ordinal() + 1));
         entityData.set(SCARF, (byte) (outfit.scarf() == null ? 0 : outfit.scarf().ordinal() + 1));
         entityData.set(BACK, (byte) (outfit.back() == null ? 0 : outfit.back().ordinal() + 1));
+        cut(outfit.cut());
         setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
+    }
+
+    /** Also on a client alone, for one that no server knows. */
+    public void cut(ClothesCut cut) {
+        entityData.set(CUT, cut.bits());
+    }
+
+    @Override
+    public ClothesCut cut() {
+        return new ClothesCut(entityData.get(CUT));
+    }
+
+    /** On both sides: whether it is doing its one thing right now. */
+    public boolean busy() {
+        return entityData.get(BUSY);
     }
 
     /** What is written on its name tag, or empty. */
@@ -167,6 +189,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         builder.define(HAT, (byte) 0);
         builder.define(SCARF, (byte) 0);
         builder.define(BACK, (byte) 0);
+        builder.define(CUT, 0);
+        builder.define(BUSY, false);
         builder.define(HELD, ItemStack.EMPTY);
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
@@ -263,8 +287,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         if (set == null || isInvisible() || tickCount % 8 != 0) return;
         ParticleOptions what = switch (set) {
             case GARDENER -> ParticleTypes.CHERRY_LEAVES;
-            case SANDCASTLE -> ParticleTypes.WAX_ON;
-            case DEPUTY -> ParticleTypes.FLAME;
+            case SANDCASTLE -> new DustParticleOptions(new Vector3f(0.93f, 0.87f, 0.68f), 0.7f);
+            // Straw, and not a flame: orange is a shot that is coming.
+            case DEPUTY -> new DustParticleOptions(new Vector3f(0.80f, 0.66f, 0.38f), 0.7f);
             case SNOWBOUND -> ParticleTypes.SNOWFLAKE;
             case SCRIBE -> ParticleTypes.ENCHANT;
         };
@@ -371,6 +396,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             return 0;
         }
         using = true;
+        entityData.set(BUSY, true);
         return ability.waitTicks();
     }
 
@@ -381,6 +407,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private void letGo() {
         if (using && ability != null) ability.drop();
         using = tight = false;
+        entityData.set(BUSY, false);
         errand = null;
         // A Dragon, a Black Hole and others hide it for as long as they last.
         setInvisible(false);

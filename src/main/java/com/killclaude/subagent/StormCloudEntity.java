@@ -21,7 +21,7 @@ public class StormCloudEntity extends Entity implements GeoEntity, PlayerAlly, S
     /** The tick of its age when the bolt fell, or 0 before. */
     private static final EntityDataAccessor<Integer> STRUCK = SynchedEntityData.defineId(StormCloudEntity.class, EntityDataSerializers.INT);
 
-    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(StormCloudEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> LOOK = SynchedEntityData.defineId(StormCloudEntity.class, EntityDataSerializers.LONG);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable SubagentEntity pet;
@@ -54,11 +54,11 @@ public class StormCloudEntity extends Entity implements GeoEntity, PlayerAlly, S
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STRUCK, 0);
-        builder.define(LOOK, 0);
+        builder.define(LOOK, 0L);
     }
 
     @Override
-    public int look() {
+    public long look() {
         return entityData.get(LOOK);
     }
 

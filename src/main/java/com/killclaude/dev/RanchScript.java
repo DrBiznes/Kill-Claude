@@ -15,7 +15,6 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.rooms.content.hub.RanchSites;
 import com.killclaude.subagent.Clothes;
-import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.SubagentEntity;
@@ -196,48 +195,7 @@ final class RanchScript {
         }
         then(30, p -> check("a pat takes nobody along", body(p) == null && herd(p).with().isEmpty() && RanchLife.petted > 0, herd(p).with() + ", petted " + RanchLife.petted));
         then(5, p -> PlaygroundSelfTest.holdSneak = false);
-        tailor(buttons);
         leave();
-    }
-
-    /** The tailor's bench: a whole outfit made and put on, and what it looks like from all round. */
-    private static void tailor(Map<String, PlacedButton> buttons) {
-        BlockPos front = buttons.get("ranch/tailor").buttonPos();
-        then(5, Playground::enter);
-        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
-        press(buttons, "ranch/tailor", 440);
-        then(200, p -> {});
-        then(5, p -> {
-            p.setGameMode(GameType.ADVENTURE);
-            Vec3 bench = Vec3.atBottomCenterOf(HubLayout.LAND.world(HubRanch.BENCH));
-            p.teleportTo(p.serverLevel(), bench.x + 1.9, bench.y, bench.z, Set.of(), 90, 30);
-        });
-        click(p -> Vec3.atCenterOf(HubLayout.LAND.world(HubRanch.BENCH)));
-        then(20, p -> check("a click on the bench opens the book", Minecraft.getInstance().screen instanceof RanchBookScreen, String.valueOf(Minecraft.getInstance().screen)));
-        then(60, p -> {});
-        for (GearSet set : GearSet.values()) {
-            then(20, p -> {
-                String key = herd(p).all().getFirst().key();
-                RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, key, ""));
-                for (Clothes piece : set.pieces()) {
-                    RanchBook.did(p, new RanchBook.Do(RanchBook.Action.CRAFT, key, piece.id()));
-                    Herd.One one = herd(p).all().getFirst();
-                    if (!piece.id().equals(one.hat()) && !piece.id().equals(one.scarf()) && !piece.id().equals(one.back())) RanchBook.did(p, new RanchBook.Do(RanchBook.Action.WEAR, key, piece.id()));
-                }
-            });
-            then(40, p -> check("the whole " + set + " outfit is made and on", body(p) != null && body(p).back() != null && body(p).hat() != null && body(p).scarf() != null, herd(p).all().getFirst() + ""));
-            // The page first, then the pet itself from the front and from behind.
-            then(40, p -> screen(null));
-            // Then the pet itself: it comes up to whoever stands in the open and looks at them.
-            then(10, p -> {
-                p.setGameMode(GameType.ADVENTURE);
-                Vec3 open = world(Vec3.ZERO);
-                p.teleportTo(p.serverLevel(), open.x, open.y, open.z, Set.of(), 0, 35);
-            });
-            for (int i = 0; i < 30; i++) then(3, p -> aim(p, q -> body(q) == null ? null : body(q).position().add(0, 0.3, 0)));
-            then(5, p -> RanchBook.open(p, RanchBook.TAILOR));
-        }
-        then(40, p -> screen(null));
     }
 
     private static com.killclaude.world.hub.people.ResidentEntity rancher(ServerPlayer p) {

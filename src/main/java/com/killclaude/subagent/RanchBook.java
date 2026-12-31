@@ -35,10 +35,10 @@ public final class RanchBook {
     private static final double HEARD = 16;
 
     /** What the book can do to one of yours. */
-    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PET, CRAFT, WANT }
+    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PET, WANT }
 
-    /** Its pages, for {@link Open}. The tailor's is no tab: only the bench opens it, until the sewing room is there. */
-    public static final String PETS = "pets", RANCH = "ranch", TAILOR = "tailor";
+    /** Its pages, for {@link Open}. */
+    public static final String PETS = "pets", RANCH = "ranch";
 
     /**
      * What a player has had of the ranch's lesson. The first two are his, the others the player's, in the order they are shown. A step that
@@ -165,11 +165,6 @@ public final class RanchBook {
         }
         Herd herd = Profiles.get(player, Herd.PART);
         Herd.One one = herd.get(payload.key());
-        if (payload.action() == Action.CRAFT) {
-            Clothes piece = Clothes.byId(payload.what());
-            if (piece != null && piece.set() != null) Ranch.craft(player, one == null || one.isA() == null || one.wrapped() ? null : one, piece);
-            return;
-        }
         // A new one opens its bundle on the meadow, where everybody sees it.
         if (one == null || one.isA() == null || one.wrapped()) return;
         switch (payload.action()) {
@@ -189,7 +184,7 @@ public final class RanchBook {
                 if (body == null || !one.key().equals(herd.with()) || !Ranch.at(body)) return;
                 body.petted(one.trick());
             }
-            case HOME, CRAFT, WANT -> {}
+            case HOME, WANT -> {}
         }
     }
 

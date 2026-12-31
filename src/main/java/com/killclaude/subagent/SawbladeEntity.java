@@ -45,7 +45,7 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
     private static final DustParticleOptions SILVER = new DustParticleOptions(new Vector3f(0.82f, 0.85f, 0.90f), 0.8f);
     private static final int LIFE = 100;
 
-    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(SawbladeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> LOOK = SynchedEntityData.defineId(SawbladeEntity.class, EntityDataSerializers.LONG);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Set<UUID> cut = new HashSet<>();
@@ -59,7 +59,7 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
         this.noPhysics = true;
     }
 
-    static SawbladeEntity launch(ServerPlayer owner, Vec3 from, Vec3 way, int look) {
+    static SawbladeEntity launch(ServerPlayer owner, Vec3 from, Vec3 way, long look) {
         SawbladeEntity saw = new SawbladeEntity(SubagentModule.SAW.get(), owner.level());
         saw.ownerId = owner.getUUID();
         saw.entityData.set(LOOK, look);
@@ -136,11 +136,11 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(LOOK, 0);
+        builder.define(LOOK, 0L);
     }
 
     @Override
-    public int look() {
+    public long look() {
         return entityData.get(LOOK);
     }
 

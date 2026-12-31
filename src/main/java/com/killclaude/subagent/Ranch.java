@@ -133,7 +133,7 @@ public final class Ranch {
         Herd herd = Profiles.get(player, Herd.PART);
         Herd.One one = herd.get(herd.with());
         if (one != null && one.isA() != null && Subagents.of(player) == null) {
-            Subagents.call(player, one.isA(), one.look(), one.outfit(), null);
+            Subagents.call(player, one.isA(), one.look(), outfit(player, one), null);
             Subagents.trick(player, one.trick());
         }
     }
@@ -161,11 +161,10 @@ public final class Ranch {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        boolean book = bookAt(event.getLevel(), event.getPos());
-        if (!book && !benchAt(event.getLevel(), event.getPos())) return;
+        if (!bookAt(event.getLevel(), event.getPos())) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) RanchBook.open(player, book ? RanchBook.PETS : RanchBook.TAILOR);
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) RanchBook.open(player);
     }
 
     /** This one is painted, or washed if it is that already. */
@@ -189,52 +188,50 @@ public final class Ranch {
         return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.BOOK));
     }
 
-    /** On both sides: whether the tailor's bench stands there. */
-    public static boolean benchAt(Level level, BlockPos at) {
-        return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.BENCH));
+    private static Outfit outfit(ServerPlayer player, Herd.One one) {
+        return Profiles.get(player, Gear.PART).outfit(one);
+    }
+
+    /** The one that is along shows what its owner's profile says it wears, if it is this one. */
+    private static void redress(ServerPlayer player, String key) {
+        Herd herd = Profiles.get(player, Herd.PART);
+        if (key.equals(herd.with())) redress(player);
+    }
+
+    /** For the sewing room: something about their clothes has changed. */
+    public static void redress(ServerPlayer player) {
+        Herd herd = Profiles.get(player, Herd.PART);
+        Herd.One one = herd.get(herd.with());
+        Subagents.Pet pet = Subagents.of(player);
+        if (one != null && pet != null && !pet.borrowed) Subagents.dress(player, outfit(player, one));
     }
 
     /** This one puts it on, or takes it off again. The book offers only what its owner has. */
-    static void dress(ServerPlayer player, Herd.One one, Clothes piece) {
-        Herd herd = Profiles.get(player, Herd.PART);
+    public static void dress(ServerPlayer player, Herd.One one, Clothes piece) {
         if (owns(player, piece)) {
             Herd.dress(player, one.key(), piece);
             Outfit now = Profiles.get(player, Herd.PART).get(one.key()).outfit();
-            if (one.key().equals(herd.with())) Subagents.dress(player, now);
-            boolean on = switch (piece.slot()) {
-                case HAT -> now.hat();
-                case SCARF -> now.scarf();
-                case BACK -> now.back();
-            } == piece;
+            redress(player, one.key());
+            boolean on = now.piece(piece.slot()) == piece;
             tell(player, Component.translatable(on ? "killclaude.ranch.clothes.on" : "killclaude.ranch.clothes.off", called(one), piece.title()));
             player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8f, on ? 1.3f : 0.9f);
         }
     }
 
-    /** A piece from the shop, or one they made. */
     private static boolean owns(ServerPlayer player, Clothes piece) {
-        return piece.set() == null ? Profiles.get(player, Herd.PART).has(piece) : Profiles.get(player, Gear.PART).has(piece);
+        return owns(Profiles.get(player, Herd.PART), Profiles.get(player, Gear.PART), piece);
     }
 
-    /** Made at the tailor's bench, and put on the one picked, if there is one. */
-    static void craft(ServerPlayer player, Herd.@Nullable One one, Clothes piece) {
-        if (!Profiles.get(player, Gear.PART).canMake(piece)) return;
-        Profiles.change(player, Gear.PART, gear -> gear.make(piece));
-        boolean set = piece.set().pieces().stream().allMatch(Profiles.get(player, Gear.PART)::has);
-        player.level().playSound(null, player.blockPosition(), set ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.PLAYERS, 0.8f, 1.1f);
-        tell(player, set ? Component.translatable("killclaude.gear.whole", piece.set().title()) : Component.translatable("killclaude.gear.made", piece.title()));
-        if (one != null && switch (piece.slot()) {
-            case HAT -> one.hat();
-            case SCARF -> one.scarf();
-            case BACK -> one.back();
-        } != piece.id()) dress(player, one, piece);
+    /** Sewn by its owner, or brought from the shop while there was one. */
+    public static boolean owns(Herd herd, Gear gear, Clothes piece) {
+        return gear.has(piece) || piece.set() == null && herd.has(piece);
     }
 
     static void name(ServerPlayer player, Herd.One one, String typed) {
         if (!at(player)) return;
         String name = Outfit.clean(typed);
         Herd.name(player, one.key(), name);
-        if (one.key().equals(Profiles.get(player, Herd.PART).with())) Subagents.dress(player, Profiles.get(player, Herd.PART).get(one.key()).outfit());
+        redress(player, one.key());
         tell(player, name.isEmpty() ? Component.translatable("killclaude.ranch.tag.off", one.isA().title()) : Component.translatable("killclaude.ranch.tag.on", one.isA().title(), name));
         player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 0.7f, 1.2f);
     }
@@ -273,7 +270,7 @@ public final class Ranch {
         // Where it stood, if that is a place it can stand on.
         boolean near = from != null && at(player.level(), from) && from.closerThan(player.position(), REACH)
                 && player.level().noCollision(SubagentModule.SUBAGENT.get().getDimensions().makeBoundingBox(from.add(0, 0.05, 0)));
-        Subagents.call(player, one.isA(), one.look(), one.outfit(), near ? from : null);
+        Subagents.call(player, one.isA(), one.look(), outfit(player, one), near ? from : null);
         Subagents.trick(player, one.trick());
         RanchBook.learned(player, RanchBook.Step.TAKE);
     }

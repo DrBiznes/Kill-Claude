@@ -20,7 +20,7 @@ public class ForkEntity extends SubagentEntity {
         whole = pet;
         look(pet.kind(), pet.skin());
         // Without the name tag: four of them over one fight is too much to read.
-        wear(new Outfit(pet.hat(), pet.scarf(), pet.back(), ""));
+        wear(new Outfit(pet.hat(), pet.scarf(), pet.back(), "", pet.cut()));
         pose(Mode.FLY);
         getAttribute(Attributes.SCALE).setBaseValue(0.5);
     }

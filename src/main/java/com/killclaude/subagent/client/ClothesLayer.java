@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.subagent.Clothes;
+import com.killclaude.subagent.ClothesCut;
 import com.killclaude.subagent.Dressed;
 import com.killclaude.subagent.ForkEntity;
 import com.killclaude.subagent.SubagentEntity;
@@ -69,19 +70,24 @@ final class ClothesLayer<T extends Entity & GeoAnimatable & Dressed> extends Geo
         own.last().normal().set(body.normal());
         if (scarf != null && on.scarf() != null) {
             at(own, on.scarf());
-            ClothesArt.scarf(own, buffers, scarf, light);
+            worn(own, buffers, pet, scarf, partialTick, light);
             own.popPose();
         }
         if (back != null && on.back() != null) {
             at(own, on.back());
-            ClothesArt.back(own, buffers, back, light);
+            worn(own, buffers, pet, back, partialTick, light);
             own.popPose();
         }
         if (hat != null && on.hat() != null) {
             at(own, on.hat());
-            ClothesArt.hat(own, buffers, hat, pet.tickCount + partialTick, light);
+            worn(own, buffers, pet, hat, partialTick, light);
             own.popPose();
         }
+    }
+
+    private static void worn(PoseStack pose, MultiBufferSource buffers, Entity pet, Clothes piece, float partialTick, int light) {
+        ClothesCut cut = ((Dressed) pet).cut();
+        ClothesArt.worn(pose, buffers, piece, cut.tier(piece.slot()), cut.dye(piece.slot()), pet.tickCount + partialTick, light);
     }
 
     private static void at(PoseStack pose, Spot spot) {

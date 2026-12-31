@@ -59,7 +59,7 @@ public final class RanchStation extends BasicStation {
                 StationButton.action("everything", "Everything there is", "pets, clothes, tricks", player -> {
                     fill(player, 20, true);
                     Herd.allClothes(player.getUUID());
-                    for (GearSet set : GearSet.values()) for (Clothes piece : set.pieces()) Profiles.change(player, Gear.PART, gear -> gear.carved(set, GearSet.scraps(piece), GearSet.crests(piece)).make(piece));
+                    for (GearSet set : GearSet.values()) for (Clothes piece : set.pieces()) Profiles.change(player, Gear.PART, gear -> gear.given(piece, ClothesTier.GRAND));
                     Herd.dressAll(player.getUUID());
                     Herd.seasoned(player.getUUID());
                     OddPlaces.visit(player, "ranch", true);
@@ -85,12 +85,6 @@ public final class RanchStation extends BasicStation {
                 StationButton.action("page", "The book's Ranch page", "what can be built", player -> {
                     if (Profiles.get(player, Herd.PART).all().isEmpty()) fill(player, 3, false);
                     OddPlaces.visit(player, "ranch", true, there -> RanchBook.open(there, RanchBook.RANCH));
-                }),
-                StationButton.action("tailor", "Cloth for the tailor", "bench: up in the house", player -> {
-                    fill(player, 3, false);
-                    Profiles.change(player, Gear.PART, gear -> Gear.NONE);
-                    for (GearSet set : GearSet.values()) Profiles.change(player, Gear.PART, gear -> gear.carved(set, 11, 1));
-                    OddPlaces.visit(player, "ranch", true);
                 }),
                 StationButton.action("before", "The first hub", "twenty pets", player -> {
                     fill(player, 20, true);
@@ -121,8 +115,8 @@ public final class RanchStation extends BasicStation {
         Materials.pay(player.server, UUID.randomUUID(), Set.of(player.getUUID()), what, set.world(), pay);
     }
 
-    /** Each kind in turn, each time in another skin. */
-    private static void fill(ServerPlayer player, int count, boolean paints) {
+    /** This many at home in place of any others, each kind in turn, each time in another skin. */
+    public static void fill(ServerPlayer player, int count, boolean paints) {
         Subagents.sendHome(player);
         Profiles.change(player, Herd.PART, old -> Herd.NONE);
         for (int i = 0; i < count; i++) {

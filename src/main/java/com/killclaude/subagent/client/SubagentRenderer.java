@@ -3,9 +3,11 @@ package com.killclaude.subagent.client;
 import com.killclaude.KcIds;
 import com.killclaude.client.SpeechBubble;
 import com.killclaude.client.hud.Ui;
+import com.killclaude.meta.client.MyProfile;
 import com.killclaude.ranch.client.Holo;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ForkEntity;
+import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.LostEntity;
 import com.killclaude.subagent.Outfit;
@@ -88,6 +90,8 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
     public void preRender(PoseStack pose, SubagentEntity pet, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
             boolean isReRender, float partialTick, int light, int overlay, int colour) {
         super.preRender(pose, pet, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+        // No server knows those at home, so how their clothes are sewn and dyed comes from their owner's profile.
+        if (pet instanceof RanchPet home && !isReRender) home.cut(MyProfile.get(Gear.PART).cut(home.key(), new Outfit(home.hat(), home.scarf(), home.back(), "")).cut());
         // The model is shared, so every bone is set for every pet.
         String own = GEAR + pet.kind().id();
         model.getBone("body").ifPresent(body -> {

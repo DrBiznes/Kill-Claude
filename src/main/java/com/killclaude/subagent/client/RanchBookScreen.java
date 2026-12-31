@@ -37,7 +37,6 @@ public final class RanchBookScreen extends HubScreen {
         pages.put(RanchBook.RANCH, new RanchPage(this));
         pages.put("wanted", new WantedPage(this));
         pages.put("skins", new SkinsPage(this));
-        pages.put(RanchBook.TAILOR, new TailorPage(this));
         open = pages.containsKey(page) ? page : RanchBook.PETS;
     }
 

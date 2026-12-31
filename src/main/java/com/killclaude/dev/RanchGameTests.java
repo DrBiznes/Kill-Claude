@@ -151,7 +151,7 @@ public final class RanchGameTests {
         helper.succeed();
     }
 
-    /** What is carved buys a set: the hat wants the crest too, nothing is made twice or for free, and it is all kept. */
+    /** What an outfit is. What it costs is in {@link SewingGameTests}. */
     @GameTest(template = "empty")
     public static void outfitsAreMade(GameTestHelper helper) {
         for (GearSet set : GearSet.values()) {
@@ -159,15 +159,6 @@ public final class RanchGameTests {
             check(helper, com.killclaude.layout.Layers.find(set.world()) != null, "no world " + set.world());
         }
         Clothes hat = Clothes.FLOWER_CROWN, scarf = Clothes.VINE_SCARF;
-        Gear gear = Gear.NONE.carved(GearSet.GARDENER, 7, 0);
-        check(helper, !gear.canMake(hat) && gear.make(hat).equals(gear), "a hat without its crest");
-        gear = gear.make(scarf);
-        check(helper, gear.has(scarf) && gear.scraps(GearSet.GARDENER) == 5 && !gear.canMake(scarf), "after the scarf " + gear);
-        gear = gear.carved(GearSet.GARDENER, 0, 1).make(hat);
-        check(helper, gear.has(hat) && gear.scraps(GearSet.GARDENER) == 0 && gear.crests(GearSet.GARDENER) == 0, "after the hat " + gear);
-        check(helper, !gear.canMake(Clothes.BUCKET_HELM) && !Gear.NONE.canMake(Clothes.STRAW), "something from nothing");
-        Tag tag = Gear.PART.codec().encodeStart(NbtOps.INSTANCE, gear).getOrThrow();
-        check(helper, Gear.PART.codec().parse(NbtOps.INSTANCE, tag).getOrThrow().equals(gear), "it comes back as something else");
         for (Clothes piece : Clothes.shop()) check(helper, piece.set() == null && piece.slot() != Clothes.Slot.BACK, "the shop sells " + piece);
         check(helper, Outfit.clean("  §4A\nvery long name indeed ").equals("4Avery long name"), Outfit.clean("  §4A\nvery long name indeed "));
         check(helper, new Herd.One("black_hole", "clay", "", false, "", "", "", 2, 9, "", 0).wins() == 2, "more wins than runs");

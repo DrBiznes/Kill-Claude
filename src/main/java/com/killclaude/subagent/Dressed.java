@@ -11,4 +11,7 @@ public interface Dressed {
     @Nullable Clothes scarf();
 
     @Nullable Clothes back();
+
+    /** How what it wears is sewn and dyed. */
+    ClothesCut cut();
 }
