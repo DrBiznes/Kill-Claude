@@ -111,6 +111,11 @@ public final class Stage {
         return true;
     }
 
+    /** The crowd cheers for a bout of the pets'. */
+    public static void cheer(ServerLevel level, int ticks) {
+        if (HubLayout.of(level) == HubLayout.LAND) tell(level, ticks, false);
+    }
+
     private static boolean tell(ServerLevel level, int ticks, boolean rung) {
         Vec3 bell = Vec3.atCenterOf(HubLayout.LAND.world(BELL));
         for (ServerPlayer player : level.players()) if (player.position().closerThan(bell, HEARS)) KcNetwork.sendToPlayer(player, new Cheer(ticks, rung));

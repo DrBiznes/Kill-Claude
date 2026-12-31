@@ -418,6 +418,11 @@ public final class HomePet extends SubagentEntity {
         return lost;
     }
 
+    /** Whether it is in bed or on its way there, for tests. */
+    public boolean nap() {
+        return nap;
+    }
+
     /** For {@link Meadow}: the state everybody sees. */
     void show() {
         byte now = (byte) (lies ? Seen.NAP : doing != null ? Seen.BUSY : Seen.UP).ordinal();

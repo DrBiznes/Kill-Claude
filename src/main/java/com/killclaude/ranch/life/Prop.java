@@ -39,6 +39,9 @@ public final class Prop extends Entity {
     private static final EntityDataAccessor<String> PLAY = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.STRING);
     /** From here to where its line ends, nought for no line. */
     private static final EntityDataAccessor<Vector3f> LINE = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.VECTOR3);
+    /** The pet that has it, or -1, and how far before it and over its feet it is and how it is turned to it. */
+    private static final EntityDataAccessor<Integer> HOLDER = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> HOLD = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Boolean> TOUCH = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.BOOLEAN);
 
     /** On the client: how it was turned and how big it was at the last tick, and is at this one. */
@@ -71,6 +74,8 @@ public final class Prop extends Entity {
         builder.define(PLAY, "");
         builder.define(LINE, new Vector3f());
         builder.define(TOUCH, false);
+        builder.define(HOLDER, -1);
+        builder.define(HOLD, new Vector3f());
     }
 
     /** As a block, one block big until {@link #size}. */
@@ -128,7 +133,21 @@ public final class Prop extends Entity {
 
     /** Before that pet, which looks the same way as the model does then. In blocks from the middle of its feet. Say it each tick. */
     public Prop held(HomePet pet, double before, double up, double yaw, double pitch, double roll) {
-        return to(pet.position().add(Vec3.directionFromRotation(0, pet.getYRot()).scale(before)).add(0, up, 0)).turn(pet.getYRot() + yaw, pitch, roll);
+        to(pet.position().add(Vec3.directionFromRotation(0, pet.getYRot()).scale(before)).add(0, up, 0)).turn(pet.getYRot() + yaw, pitch, roll);
+        entityData.set(HOLD, new Vector3f((float) before, (float) up, (float) yaw));
+        entityData.set(HOLDER, pet.getId());
+        return this;
+    }
+
+    /** On the client: who holds it, or null. A pet is drawn a little behind where the server has it, and what it holds has to be there too. */
+    public @Nullable HomePet holder() {
+        int id = entityData.get(HOLDER);
+        return id >= 0 && level().getEntity(id) instanceof HomePet pet ? pet : null;
+    }
+
+    /** Before it, over its feet, and turned to it in degrees. */
+    public Vector3f hold() {
+        return entityData.get(HOLD);
     }
 
     /** How often as long, high and wide it is along its own x, y and z. */
@@ -150,6 +169,7 @@ public final class Prop extends Entity {
     /** Its middle is there now. Say it each tick for one that moves. */
     public Prop to(Vec3 middle) {
         setPos(middle);
+        entityData.set(HOLDER, -1);
         return this;
     }
 

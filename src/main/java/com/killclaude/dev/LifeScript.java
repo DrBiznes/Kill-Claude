@@ -52,13 +52,12 @@ final class LifeScript {
         // The hub is still being made when the robot is the first to go there.
         RunScripts.until("the ranch", 1600, p -> meadow(p) != null);
         then(60, p -> {
-            // The same light for everything.
-            p.server.overworld().setDayTime(6000);
             p.setGameMode(GameType.SPECTATOR);
             Minecraft.getInstance().options.hideGui = true;
         });
         for (Idea idea : ideas) {
             then(30, p -> {
+                // The same light for everything, also for the last of many.
                 p.server.overworld().setDayTime(6000);
                 look(p, idea.view());
             });

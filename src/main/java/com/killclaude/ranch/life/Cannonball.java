@@ -35,12 +35,14 @@ final class Cannonball implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(-6, 4.5, -0.3), HubRanch.MIDDLE.add(-8.6, 3.6, 8.8));
+        return new View(HubRanch.MIDDLE.add(-7, 4.4, 2.8), HubRanch.MIDDLE.add(-9.2, 3.6, 8.6));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
         if (free.size() < 5 || PoolSide.level(meadow) < 3 || !meadow.open("pool.boards")) return null;
+        // Not while a person stands up there and thinks about it.
+        for (PlaySpots.Spot edge : PoolSide.spots(meadow, PlaySpots.Place.EDGE)) if (YardSpots.people(meadow, meadow.world(edge.feet()), 3, 4)) return null;
         return new Running(meadow, free.subList(0, 5));
     }
 
@@ -226,6 +228,7 @@ final class Cannonball implements Idea {
             one.to(Now.FALLING);
             if (!once.isEmpty()) pet.act(once);
             pet.loop(loop);
+            YardSpots.pushed(meadow, edge(one), 0.8);
             Vec3 in = water(one);
             pet.leap(in, high, ticks, down -> {
                 one.to(Now.SWIMMING);

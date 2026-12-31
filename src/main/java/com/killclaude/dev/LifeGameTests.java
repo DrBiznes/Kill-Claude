@@ -134,8 +134,12 @@ public final class LifeGameTests {
 
     /** One at a time: a test that failed has not closed its own. */
     static Meadow meadow(ServerLevel level, int built) {
+        return meadow(level, one -> one.boost() == null ? one.first() : built);
+    }
+
+    static Meadow meadow(ServerLevel level, java.util.function.ToIntFunction<Building> built) {
         if (open != null) open.close();
-        return open = new Meadow(level, land().world(Vec3.ZERO), one -> one.boost() == null ? one.first() : built);
+        return open = new Meadow(level, land().world(Vec3.ZERO), built);
     }
 
     static List<HomePet> of(Meadow meadow, ServerPlayer player) {

@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.ranch.client.RanchModel;
+import com.killclaude.ranch.life.HomePet;
 import com.killclaude.ranch.life.Prop;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,7 +17,9 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -40,9 +43,25 @@ final class RanchProps extends EntityRenderer<Prop> {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 
+    /** In its holder's hands as that one is drawn in this frame, or null. */
+    private static @Nullable Vec3 held(Prop prop, float part) {
+        HomePet pet = prop.holder();
+        if (pet == null) return null;
+        Vector3f hold = prop.hold();
+        return pet.getPosition(part).add(Vec3.directionFromRotation(0, Mth.rotLerp(part, pet.yBodyRotO, pet.yBodyRot)).scale(hold.x)).add(0, hold.y, 0);
+    }
+
+    @Override
+    public Vec3 getRenderOffset(Prop prop, float part) {
+        Vec3 held = held(prop, part);
+        return held == null ? super.getRenderOffset(prop, part) : held.subtract(prop.getPosition(part));
+    }
+
     @Override
     public void render(Prop prop, float yaw, float part, PoseStack pose, MultiBufferSource buffers, int light) {
         Vector3f turn = prop.turned(part), size = prop.sized(part);
+        HomePet pet = prop.holder();
+        if (pet != null) turn.y = Mth.rotLerp(part, pet.yBodyRotO, pet.yBodyRot) + prop.hold().z;
         if (!prop.model().isEmpty()) {
             model(prop, turn, size, part, pose, buffers, light);
             return;
@@ -95,6 +114,9 @@ final class RanchProps extends EntityRenderer<Prop> {
         pose.popPose();
         Vector3f line = prop.line();
         if (line == null || drawn.tip == null) return;
+        // It ends at a place in the world, wherever the hands are drawn.
+        Vec3 held = held(prop, part);
+        if (held != null) line = new Vector3f(line).add(prop.position().subtract(held).toVector3f());
         // Where the bone hangs on: its matrix alone gives where the model's foot would be if it belonged to that bone.
         GeoBone bone = drawn.tip;
         Vector3f tip = bone.getModelSpaceMatrix().transformPosition(new Vector3f(bone.getPivotX(), bone.getPivotY(), bone.getPivotZ()).div(16));

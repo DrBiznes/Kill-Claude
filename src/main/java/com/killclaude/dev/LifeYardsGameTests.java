@@ -8,6 +8,7 @@ import com.killclaude.ranch.life.Activity;
 import com.killclaude.ranch.life.HomePet;
 import com.killclaude.ranch.life.Meadow;
 import com.killclaude.ranch.play.PlaySpots;
+import com.killclaude.rooms.content.hub.HubRanch;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -42,9 +43,10 @@ public final class LifeYardsGameTests {
         Set<HomePet> high = new HashSet<>();
         play(helper, "trampoline", built, 1300, meadow -> {
             double mat = meadow.world(PlaySpots.of(Building.TRAMPOLINE, built, PlaySpots.Place.BOUNCE).getFirst().feet()).y;
-            meadow.pets().forEach(pet -> {
+            // The others may be up there on something else.
+            meadow.going().stream().filter(one -> one.id().equals("trampoline")).forEach(one -> one.cast().forEach(pet -> {
                 if (pet.getY() > mat + 4) high.add(pet);
-            });
+            }));
         }, meadow -> check(helper, high.size() == jumpers, high.size() + " went high, of " + jumpers));
     }
 
@@ -109,7 +111,11 @@ public final class LifeYardsGameTests {
                 return activity.over();
             }, id + " was not over after " + most + " ticks", () -> {
                 then.accept(meadow);
-                for (HomePet pet : cast) check(helper, !pet.propped() && !pet.leaping() && pet.loop().isEmpty(), id + " left " + pet.one().key() + " as it was");
+                for (HomePet pet : cast) {
+                    check(helper, !pet.propped() && !pet.leaping() && pet.loop().isEmpty(), id + " left " + pet.one().key() + " as it was");
+                    Vec3 at = meadow.local(pet.position()).subtract(HubRanch.MIDDLE);
+                    check(helper, at.y < 0.6, id + " left " + pet.one().key() + " at " + at);
+                }
                 meadow.close();
                 TestKit.leave(player);
                 helper.succeed();

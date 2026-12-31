@@ -92,6 +92,11 @@ public final class Seesaw {
         return stood >= ASKING;
     }
 
+    /** They have stood there for so long that whoever has time will have to do. */
+    boolean patient() {
+        return stood >= ASKING * 5;
+    }
+
     /** The end a player came down on from above just now, or -1. */
     int landed() {
         return landed;
