@@ -125,12 +125,12 @@ The rest is **Claude's call.**
 2. **Muted, natural blocks.** Stone, deepslate, timber, plaster, brick, terracotta. **One accent each,** used sparingly. No concrete, no neon glass, no glowing blocks as walls, no big flat field of one color.
 3. **One big idea,** told by the silhouette. The rest is quiet and well made: walls with depth, a base, a middle and a top, eaves that stand out, windows with sills.
 4. **Scale:** ordinary walls 6 to 9 high. A roof or tower ends below 23 over the square (y 143), except the workshop's rings.
-5. **No copper.** Here it is the mail's color: tube stations, posts, the post office.
+5. **No copper.** Here it is the mail's color: tube stations, posts, the post office. **One exception** (**Decided**, james, 2026-12-31): the workshop's rings are copper "to match the mail tubes", since the tube goes through them.
 6. **It belongs to its ground:** steps, a path to the door, a few plants at the foot. Nothing floats, no blank back wall.
 
 | Place | Its one idea | Walls | Roof | Accent |
 |---|---|---|---|---|
-| **The workshop** | A round observatory with three rings on pivots over its dome, gold, dark and gold, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Gold, on the rings |
+| **The workshop** | A round observatory with three rings on pivots over its dome, copper, dark and copper, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Copper, on the rings only |
 | **The great hall** | A longhouse whose steep roof comes down almost to the ground | White plaster between dark oak timbers | Dark shingles | Red banners |
 | **The museum** | A museum of natural history: a long front with two towers and a grand door on the square | Cream sandstone with bands of slate blue-gray | Slate, with a glass ridge over the main hall | Moss green, at doors and windows |
 | **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |

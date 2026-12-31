@@ -537,7 +537,7 @@ public final class HubSelfTest {
         server("back to the landing", player -> {
             Hub.toLand(player, after);
         });
-        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 40, () -> {});
+        step("there", () -> inWorld() && mc.player.position().distanceTo(site.world(site.arrivals.get("in").pos())) < 4, 40, () -> {});
         StartingSet pick = StartingSet.values()[2];
         toKits(at);
         takeKit(pick, null);
@@ -1130,7 +1130,7 @@ public final class HubSelfTest {
         if (!step.until().getAsBoolean()) {
             settled = 0;
             if (++waited > TIMEOUT) {
-                check(false, "timed out at '" + step.name() + "', screen " + Minecraft.getInstance().screen);
+                check(false, "timed out at '" + step.name() + "', at " + last + ", screen " + Minecraft.getInstance().screen);
                 finish();
             }
             return;

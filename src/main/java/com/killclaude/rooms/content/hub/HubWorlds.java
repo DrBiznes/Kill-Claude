@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The workshop (docs/HUB.md §2f, §4a): Claude's drawing office for the worlds, a round observatory. Under a low dome, three gold
+ * The workshop (docs/HUB.md §2f, §4a): Claude's drawing office for the worlds, a round observatory. Under a low dome, three
  * rings stand round the mail tube, which runs through them. Inside, worktables stand against flat bays round the wall, on two
  * floors with a shaft between them, and he has not finished digging. On the wall behind a table hangs the wool of that world's
  * branches, which each player's own game draws ({@code world/miniature/client}).
@@ -378,7 +378,7 @@ public final class HubWorlds {
         for (int x = CX + 6; x <= CX + 10; x++) s.set(x, EAVE, CZ, Town.TRIM.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         int[][] tube = {{5, 1}, {6, 1}, {6, 2}, {7, 2}, {8, 2}, {8, 3}, {9, 3}, {9, 4}, {10, 4}, {10, 5}, {11, 5}, {11, 6}};
         for (int i = 0; i < tube.length; i++) {
-            s.set(CX + tube[i][0], EAVE + tube[i][1], CZ, i == tube.length - 3 ? Blocks.GOLD_BLOCK : Blocks.POLISHED_BLACKSTONE);
+            s.set(CX + tube[i][0], EAVE + tube[i][1], CZ, i == tube.length - 3 ? Blocks.WAXED_COPPER_BLOCK : Blocks.POLISHED_BLACKSTONE);
         }
         s.set(CX + 12, EAVE + 6, CZ, Blocks.TINTED_GLASS);
     }
@@ -388,12 +388,12 @@ public final class HubWorlds {
     /**
      * Three rings on pivots, one in the other, round the tube. Seen along the tube each is a plain circle; the middle one leans
      * back and the inner one is turned, by moving each course or column a little further along the tube, so that they stay round.
-     * The middle one is dark: three of gold are one heap from the road.
+     * Copper, as the tube's own rings (james). The middle one is dark: three of one color are one heap from the road.
      */
     private static void rings(Sculpt s, boolean before) {
-        ring(s, 9, 0, 0, Blocks.GOLD_BLOCK, false);
+        ring(s, 9, 0, 0, Blocks.WAXED_COPPER_BLOCK, false);
         ring(s, 7, 0, LEAN, Blocks.POLISHED_BLACKSTONE, before);
-        ring(s, 5.6, LEAN, 0, Blocks.GOLD_BLOCK, false);
+        ring(s, 5.6, LEAN, 0, Blocks.WAXED_COPPER_BLOCK, false);
         int y = (int) RING_Y;
         for (int side : new int[] {-1, 1}) {
             // What they turn on: the middle one at its sides, the inner one above and below.
@@ -409,7 +409,7 @@ public final class HubWorlds {
                 }
             }
         }
-        clear(s, new BlockPos(CX, y + 10, CZ), Blocks.GOLD_BLOCK.defaultBlockState());
+        clear(s, new BlockPos(CX, y + 10, CZ), Blocks.WAXED_COPPER_BLOCK.defaultBlockState());
         clear(s, new BlockPos(CX, y + 11, CZ), Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
     }
 
