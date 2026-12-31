@@ -163,7 +163,8 @@ public final class HubRanch {
     }
 
     private static void cameras(Site site) {
-        site.camera("ranch_out", CX - 30, F + 13, CZ + 24, CX + 16, F + 3, CZ - 8).camera("ranch_in", CX - 17, F + 2, CZ + 1, CX + 22, F + 6, CZ - 2)
+        site.camera("ranch_corner", CX - 18, F + 1, CZ + 24, CX - 11, F - 1, CZ + 17).camera("ranch_fence_below", CX - 25, F - 0.5, CZ + 23, CX - 12, F, CZ + 14).camera("ranch_creek", CX + 26, F, CZ + 66, CX + 18, F - 3, CZ + 43).camera("ranch_field", CX + 17, F + 8, CZ + 10, CX + 31, F, CZ + 25).camera("ranch_corner_up", CX - 26, F + 14, CZ + 26, CX - 14, F - 1, CZ + 14)
+                .camera("ranch_out", CX - 30, F + 13, CZ + 24, CX + 16, F + 3, CZ - 8).camera("ranch_in", CX - 17, F + 2, CZ + 1, CX + 22, F + 6, CZ - 2)
                 .camera("ranch_approach", CX - 34, F + 3, CZ + 2, CX + 10, F + 5, CZ - 2)
                 .camera("ranch_aerial", CX - 30, F + 44, CZ + 44, CX + 14, F, CZ - 4).camera("ranch_back", CX + 70, F + 30, CZ + 46, CX + 16, F + 3, CZ - 4)
                 .camera("ranch_barn", RanchBarn.X0 + 1.5, F + 3, CZ + 0.5, RanchBarn.X1, F + 3, CZ + 0.5).camera("ranch_loft", RanchBarn.X0 + 9.5, F + 7.6, CZ + 6.5, RanchBarn.X0 + 2, F + 6, CZ - 4)
@@ -194,6 +195,8 @@ public final class HubRanch {
                 int dx = x - CX, dz = z - CZ;
                 if (!edge || dx < 0 && Math.abs(dz) <= 3 || dx >= 13 && dz >= -15 && dz <= -12 || dx >= 12 && dz >= 14 && dz <= 17) continue;
                 boolean post = Math.floorMod(x + z, 5) == 0 || Math.floorMod(x - z, 9) == 0;
+                // Where the land falls away from the meadow's edge, it is banked up under the fence.
+                for (int y = G; y > G - 8 && !s.v.isFull(x, y, z); y--) s.set(x, y, z, y == G ? Blocks.GRASS_BLOCK : Blocks.DIRT);
                 s.set(x, F, z, post ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_FENCE);
                 if (post) s.set(x, F + 1, z, Math.floorMod(x + z, 15) == 0 ? Blocks.LANTERN : Blocks.SPRUCE_SLAB);
             }

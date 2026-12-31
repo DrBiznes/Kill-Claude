@@ -136,6 +136,7 @@ public final class HubMuseum {
                 .camera("mus_hall", CX + 3.5, F + 6.7, Z1 - 1.5, CX - 1, F + 7.5, CZ - 3).camera("mus_up", CX + 0.5, F + 6.7, Z1 - 1.5, CX + 0.5, F + 8, Z0)
                 .camera("mus_gallery", CX - 6.5, G + 3, CZ + 7.5, CX + 6, G + 1, CZ - 5).camera("mus_north", CX + 10.5, G + 3.2, Z0 + 2.5, CX + 17, G + 1, CZ + 5)
                 .camera("mus_wing_west", CX - 9.5, F + 3.6, Z0 + 1.5, CX - 17, F + 2, CZ + 4).camera("mus_wing_east", CX + 9.5, F + 3.6, Z1 - 1.5, CX + 17, F + 2, CZ - 5)
+                .camera("mus_steps", CX - 9, F + 5, Z1 + 16, CX + 1, F - 1, Z1 + 6).camera("mus_steps_side", CX + 10, F + 1, Z1 + 9, CX, F - 1, Z1 + 6)
                 .camera("mus_west", CX - 4, F + 3, CZ, CX - 15, F + 2.5, CZ + 1).camera("mus_east", CX + 15.5, F + 3.4, Z0 + 1.5, CX + 16, F + 2, Z1);
     }
 
@@ -700,12 +701,8 @@ public final class HubMuseum {
                 if (s.roll(CX + side * dx, F, Z1 + 2, 4104) < 0.5) s.set(CX + side * dx, F + 1, Z1 + 2, Blocks.FLOWERING_AZALEA);
             }
         }
-        // The way to the harbor road: paving, and steps where the land drops.
+        // The way to the harbor road. Where the land drops, the road has its own slabs: stairs on top of them overlapped.
         for (int x = CX - 2; x <= CX + 2; x++) for (int z = Z1 + 1; z <= Z1 + 3; z++) s.set(x, F, z, Town.PAVING);
-        for (int x = CX - 1; x <= CX + 1; x++) for (int z = Z1 + 4; z <= Z1 + 11; z++) {
-            int y = s.top(x, z, F, F - 6), up = s.top(x, z - 1, F, F - 6);
-            if (y != Integer.MIN_VALUE && up == y + 1) s.set(x, y + 1, z, stairs(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false));
-        }
         // Lawn over the rest of the flat ground.
         for (int x = CX - 20; x <= CX + 20; x++) for (int z = CZ - 11; z <= CZ + 12; z++) {
             BlockState there = s.v.at(x, F, z);
