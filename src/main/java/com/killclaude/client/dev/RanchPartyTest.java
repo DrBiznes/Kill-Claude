@@ -94,6 +94,8 @@ public final class RanchPartyTest {
     /** What either game has said in chat, without the {@link #SAYS}. */
     private static final Set<String> HEARD = new HashSet<>();
     private static int hostScraps;
+    /** Pets there are to see with both there, those that nap too. */
+    private static int both;
     /** Buttons of the playground still to press. */
     private static final Deque<String> BUTTONS = new ArrayDeque<>();
     /** Ticks until the next one may be. */
@@ -146,6 +148,7 @@ public final class RanchPartyTest {
             case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> {
                 guest = mc.level.players().stream().map(Entity::getUUID).filter(id -> !id.equals(mc.player.getUUID())).findFirst().orElseThrow();
                 ball = toy(mc);
+                both = pets(mc).size();
                 shot(mc, "both");
             });
             case 3 -> when(mc, "sees the guest pat one of theirs, and nobody taken", () -> Hands.petted > patted, () -> {
@@ -222,7 +225,7 @@ public final class RanchPartyTest {
                 shot(mc, "alone");
             });
             case 18 -> when(mc, "sees the guest come back", () -> mc.getSingleplayerServer().getPlayerList().getPlayerCount() == 2 && server(mc, guest) != null && Profiles.ready(server(mc, guest)), () -> say(mc, "host:back " + looks(mc)));
-            case 19 -> when(mc, "shares the places again", () -> HEARD.contains("guest:again") && shared(mc) && pets(mc).size() == 16, () -> {
+            case 19 -> when(mc, "shares the places again", () -> HEARD.contains("guest:again") && shared(mc) && pets(mc).size() == both, () -> {
                 // ---- A run together
                 var server = mc.getSingleplayerServer();
                 UUID own = mc.player.getUUID();
@@ -283,7 +286,10 @@ public final class RanchPartyTest {
                 }
             }
             case 1 -> when(mc, "goes to the ranch", () -> inPlayground(mc) && mc.level.players().size() == 2, () -> press("ranch/many"));
-            case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> shot(mc, "both"));
+            case 2 -> when(mc, "sees eight of each up", () -> shared(mc), () -> {
+                both = pets(mc).size();
+                shot(mc, "both");
+            });
             // Again until the host has seen it: a pet may have walked off while the game stalled.
             // Without sneaking: it would be taken along if it were theirs.
             case 3 -> clicking(mc, "clicked one of the host's", false, "host:patted");
@@ -363,7 +369,7 @@ public final class RanchPartyTest {
                 check(mc, mine.level(Building.TRAMPOLINE) == 0 && MyProfile.get(Pantry.PART).meal().isEmpty(), "the playground's copy came back: " + mine);
                 press("ranch/many");
             });
-            case 22 -> when(mc, "sees eight of each up again, the host's ranch and nothing twice", () -> shared(mc) && pets(mc).size() == 16 && Ranch.at(mc.player) && allStand(mc)
+            case 22 -> when(mc, "sees eight of each up again, the host's ranch and nothing twice", () -> shared(mc) && pets(mc).size() == both && Ranch.at(mc.player) && allStand(mc)
                     && Integer.toString(looks(mc)).equals(heard("host:back")), () -> {
                 shot(mc, "back");
                 say(mc, "guest:again");
