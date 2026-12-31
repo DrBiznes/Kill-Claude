@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -99,6 +100,10 @@ public final class FoodClient {
         }
         Vec3 to = from.add(way.scale(CAST));
         BlockHitResult hit = player.level().clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
+        // The unseen block that keeps one out of the rod's stand is in the way of the camera, which looks over that shoulder: on through it.
+        for (int i = 0; i < 20 && hit.getType() == HitResult.Type.BLOCK && player.level().getBlockState(hit.getBlockPos()).is(Blocks.BARRIER); i++) {
+            hit = player.level().clip(new ClipContext(hit.getLocation().add(way.scale(0.1)), to, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
+        }
         AABB water = RanchGarden.water().move(HubLayout.LAND.world(Vec3.ZERO));
         return hit.getType() == HitResult.Type.BLOCK && !player.level().getFluidState(hit.getBlockPos()).isEmpty() && water.contains(hit.getLocation()) ? hit.getLocation() : null;
     }

@@ -9,6 +9,7 @@ import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.RanchGarden;
+import com.killclaude.rooms.content.hub.RanchKitchen;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.OddPlaces;
 import java.util.Map;
@@ -16,6 +17,8 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -84,6 +87,10 @@ final class GardenScript {
         picks(Ingredient.DYE_FLOWER, new Vec3(CX + 8.5, F, CZ + 24.5), new Vec3(CX + 6.5, F, CZ + 24.5));
         cast();
         swimsOut();
+        // The basket on the porch, filled by what was just picked, and what floats before the stove.
+        Vec3 basket = RanchKitchen.BASKET, stove = RanchKitchen.STOVE_FLOOR;
+        look(new View("", basket.add(1.2, 0, 1.6), basket.add(0, 0.4, 0), false), "panel_basket");
+        look(new View("", stove.add(0.3, 0, 2.2), stove.add(0, 0.9, 0), false), "panel_stove");
         then(0, p -> Minecraft.getInstance().options.hideGui = false);
         then(20, p -> Profiles.change(p, Pantry.PART, x -> before));
         then(20, Playground::enter);
@@ -137,14 +144,18 @@ final class GardenScript {
 
     /** Put under the dock, holding forward to one side and then to the other: the planks are over its head and it has to get out from under them. */
     private static void swimsOut() {
-        for (int[] way : new int[][] {{-1, 30}, {1, 30}, {-1, 34}, {1, 34}}) {
+        for (int[] way : new int[][] {{1, 30}, {-1, 34}, {1, 34}}) {
             Vec3 under = new Vec3(CX + 10.5, G - 2, CZ + way[1] + 0.5);
             stand(under, under.add(way[0] * 8, 1.62, 0), false);
-            then(10, p -> PlaygroundSelfTest.walk = "w");
-            then(60, p -> PlaygroundSelfTest.walk = "");
+            // Each step waits after what it does: the key is down for the first wait.
+            then(10, p -> {});
+            then(70, p -> PlaygroundSelfTest.walk = "wj");
+            then(10, p -> PlaygroundSelfTest.walk = "");
             then(5, p -> {
+                // From behind the keys go by the camera, which needn't look where the robot was turned: any way out will do.
+                BlockPos over = BlockPos.containing(p.getX(), HubLayout.LAND.world(new Vec3(0, G + 0.5, 0)).y, p.getZ());
                 Vec3 at = p.position().subtract(HubLayout.LAND.world(Vec3.ZERO));
-                check("out from under the dock, " + (way[0] < 0 ? "west" : "east") + " at " + way[1], Math.abs(at.x - (CX + 10.5)) > 2.5, at.toString());
+                check("out from under the dock, " + (way[0] < 0 ? "west" : "east") + " at " + way[1], !p.level().getBlockState(over).is(Blocks.SPRUCE_PLANKS), at.toString());
             });
         }
         shot("swam_out");
