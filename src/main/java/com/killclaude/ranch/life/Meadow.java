@@ -606,8 +606,11 @@ public final class Meadow {
             return;
         }
         if (pet.doing != null || pet.leaping()) return;
-        if (pet.lost()) pet.go(spot(pet.position()), HomePet.WALK);
-        if (pet.lost()) pet.pop(spot(null));
+        if (pet.lost()) {
+            // On a play thing or a roof there may be no way down at all.
+            if (free(pet.position())) pet.go(spot(pet.position()), HomePet.WALK);
+            else pet.pop(spot(null));
+        }
         if (pet.going()) return;
         if (--pet.rest > 0) {
             if (pet.rest % 2 == 0) for (ServerPlayer player : level.players()) if (pet.distanceToSqr(player) < 25 && !player.isSpectator()) {

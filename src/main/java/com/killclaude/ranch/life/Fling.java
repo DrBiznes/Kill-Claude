@@ -33,13 +33,14 @@ final class Fling implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.SEESAW.add(-1, 2.6, 8.5), HubRanch.SEESAW.add(0, 2.4, 0));
+        return new View(HubRanch.SEESAW.add(-0.6, 2.2, 5.6), HubRanch.SEESAW.add(0, 1.7, 0));
     }
 
     @Override
     public @Nullable Activity begin(Meadow meadow, List<HomePet> free) {
         boolean somebody = meadow.seesaw.stands() >= 0;
-        if (free.size() < (somebody ? 1 : JUMPERS + 1) || !meadow.open(Seesaw.PLACE)) return null;
+        // One alone throws nobody far, so they wait a while until three have time.
+        if (free.size() < (!somebody ? JUMPERS + 1 : meadow.seesaw.patient() ? 1 : JUMPERS) || !meadow.open(Seesaw.PLACE)) return null;
         return new Running(meadow, free, somebody ? meadow.seesaw.stands() : 0, somebody);
     }
 

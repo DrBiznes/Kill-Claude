@@ -2,6 +2,7 @@ package com.killclaude.ranch.life;
 
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.play.PlaySpots;
+import com.killclaude.ranch.play.Stage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -9,12 +10,14 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
  * A sporting bout on the sparring stage: three short rounds with a referee and a crowd, a count, and the winner carried round the ring on two
- * heads. It is a game, and the one who lost claps.
+ * heads, with the cup. It is a game, and the one who lost claps. Then they all climb out again.
  */
 final class Bout implements Idea {
     @Override
@@ -40,12 +43,12 @@ final class Bout implements Idea {
     @Override
     public View view() {
         Vec3 referee = PlaySpots.of(Building.SPARRING_STAGE, 3, PlaySpots.Place.REFEREE).getFirst().feet();
-        return new View(referee.add(0.4, 2.2, 6.5), referee.add(0, 0.4, 2.1));
+        return new View(referee.add(0.6, 2.2, 6), referee.add(0, 0.5, 1.9));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
-        if (free.size() < 5 || !meadow.open("stage")) return null;
+        if (free.size() < 5 || !meadow.open("stage") || people(meadow) > 0) return null;
         return new Running(meadow, free);
     }
 
@@ -57,7 +60,13 @@ final class Bout implements Idea {
     private static final int LAP = 150;
     private static final int[] COLOURS = {0xE8533F, 0xF2C230, 0x4FA8E8, 0x6CC45A, 0xC77BE0};
 
-    private enum Step { ENTER, ROUNDS, COUNT, PARADE }
+    private enum Step { ENTER, ROUNDS, COUNT, PARADE, LEAVE }
+
+    /** How many people are in the ring. */
+    private static int people(Meadow meadow) {
+        AABB ring = Stage.RING.move(meadow.world(Vec3.ZERO));
+        return (int) meadow.level.players().stream().filter(player -> !player.isSpectator() && ring.contains(player.position())).count();
+    }
 
     private static final class Running extends Activity {
         /** One who has to get to its place: over the ground to {@code foot}, then up in a bow. */
@@ -84,6 +93,8 @@ final class Bout implements Idea {
         private final double[] back = new double[2], lunge = new double[2];
         private double angle = Math.PI;
         private Vec3 lost = Vec3.ZERO, start = Vec3.ZERO;
+        private final Prop tie;
+        private @Nullable Prop cup;
 
         Running(Meadow meadow, List<HomePet> free) {
             super(meadow);
@@ -112,6 +123,7 @@ final class Bout implements Idea {
                 Vec3 to = (seats.isEmpty() ? watch : seats).get(order[i]);
                 ways.add(new Way(pet, new Vec3(to.x, ground, before), to));
             }
+            tie = prop(referee.position()).model("ranch_referee");
         }
 
         @Override
@@ -123,10 +135,17 @@ final class Bout implements Idea {
                 case COUNT -> count();
                 case PARADE -> {
                     parade();
-                    if (t > LAP + 60) return false;
+                    if (t > LAP + 70) leave();
+                }
+                case LEAVE -> {
+                    if (climbOut()) return false;
                 }
             }
-            if (step != Step.ENTER) watchers();
+            tie.held(referee, 0.32, 0.36, 0, 0, 0);
+            if (step == Step.LEAVE || step == Step.ENTER) return age < 1500;
+            // Two people want to spar, and this is where one does that.
+            if (people(meadow) >= 2) leave();
+            else watchers();
             return age < 1500;
         }
 
@@ -150,6 +169,27 @@ final class Bout implements Idea {
             one.loop("guard");
             two.loop("guard");
             next(Step.ROUNDS);
+        }
+
+        private void leave() {
+            next(Step.LEAVE);
+            if (cup != null) cup.discard();
+            cup = null;
+            for (Way way : ways) way.pet.loop("");
+        }
+
+        /** Over the ropes and off the benches the way they came, one after the other: nobody finds a way out of there on foot. @return whether all are down */
+        private boolean climbOut() {
+            boolean all = t > ways.size() * 5;
+            for (int i = 0; i < ways.size(); i++) {
+                Way way = ways.get(i);
+                if (t == 1 + i * 5) way.pet.leap(way.foot, 1.5, 20, down -> {
+                    down.puff(2);
+                    down.facing(0);
+                });
+                all &= !way.pet.leaping();
+            }
+            return all;
         }
 
         private HomePet fighter(int i) {
@@ -223,6 +263,7 @@ final class Bout implements Idea {
 
         private void whistle() {
             referee.act("whistle");
+            tie.play("blow");
             YardSpots.sound(meadow, referee.position(), SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.6f, 1.9);
         }
 
@@ -246,6 +287,7 @@ final class Bout implements Idea {
                 whistle();
                 won.loop("cheer");
                 crowd.forEach(pet -> pet.loop("cheer"));
+                Stage.cheer(meadow.level, 170 + LAP / 2);
             }
             if (t == 8 + 3 * COUNT + 18) {
                 won.say("life.bout.won");
@@ -283,7 +325,11 @@ final class Bout implements Idea {
                 won.hold(start, 0);
                 return;
             }
-            if (t == 24) won.leap(first.add(0, 0.75, 0), 0.9, 16, p -> p.hold(first.add(0, 0.75, 0), 0));
+            if (t == 24) {
+                won.leap(first.add(0, 0.75, 0), 0.9, 16, p -> p.hold(first.add(0, 0.75, 0), 0));
+                cup = prop(start).model("ranch_cup");
+            }
+            if (cup != null) cup.held(won, 0, 0.95, 0, 0, 0);
             if (t < 40) {
                 left.hold(first.add(0.36, 0, 0), 0);
                 right.hold(first.add(-0.36, 0, 0), 0);
@@ -334,6 +380,11 @@ final class Bout implements Idea {
             crowd.remove(i);
             ways.remove(3 + i);
             return true;
+        }
+
+        @Override
+        protected void end() {
+            cast.forEach(pet -> YardSpots.ground(meadow, pet));
         }
     }
 }

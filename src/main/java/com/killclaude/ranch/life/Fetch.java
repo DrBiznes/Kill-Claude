@@ -36,7 +36,7 @@ final class Fetch implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(-9, 1.9, 0.5), HubRanch.MIDDLE.add(-5, 0.6, -3.5));
+        return new View(HubRanch.MIDDLE.add(-8.4, 1.9, -0.6), HubRanch.MIDDLE.add(-5, 0.5, -4));
     }
 
     /** Whoever stands on the meadow and would be good at throwing. */

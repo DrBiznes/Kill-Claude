@@ -37,12 +37,14 @@ final class Springboard implements Idea {
     @Override
     public View view() {
         Vec3 edge = PlaySpots.of(Building.TRAMPOLINE, 3, PlaySpots.Place.EDGE).getLast().feet();
-        return new View(edge.add(5.6, -7, 9.4), edge.add(0.6, -5.2, 0.7));
+        return new View(edge.add(4.2, -0.4, 3.6), edge.add(0.3, -0.9, 0));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
         if (free.size() < 3 || !meadow.open("trampoline")) return null;
+        // Not while a person climbs or bounces there.
+        if (YardSpots.people(meadow, YardSpots.of(meadow, Building.TRAMPOLINE, PlaySpots.Place.BOUNCE).getFirst(), 4.5, 14)) return null;
         return new Running(meadow, free);
     }
 
@@ -195,6 +197,7 @@ final class Springboard implements Idea {
                 if (run >= 1) {
                     jumper.loop("roll");
                     YardSpots.sound(meadow, edge, SoundEvents.BAMBOO_WOOD_HIT, 0.7f, 0.8);
+                    YardSpots.pushed(meadow, edge, 0.8);
                     jumper.leap(mat, 0.8, 30, p -> p.hold(mat, 0));
                     next(Step.FALL);
                 }
@@ -202,6 +205,7 @@ final class Springboard implements Idea {
         }
 
         private void thud(double pitch) {
+            YardSpots.pushed(meadow, mat, 1.1 * pitch);
             meadow.level.sendParticles(ParticleTypes.POOF, mat.x, mat.y + 0.05, mat.z, 8, 0.5, 0, 0.5, 0.02);
             YardSpots.sound(meadow, mat, SoundEvents.SLIME_BLOCK_FALL, 0.7f, 0.6 * pitch);
         }
@@ -214,6 +218,11 @@ final class Springboard implements Idea {
         @Override
         protected boolean without(HomePet gone) {
             return crowd.remove(gone);
+        }
+
+        @Override
+        protected void end() {
+            cast.forEach(pet -> YardSpots.ground(meadow, pet));
         }
     }
 }

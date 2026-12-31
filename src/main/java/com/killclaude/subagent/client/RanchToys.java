@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.physics.toys.ToysModule;
+import com.killclaude.ranch.client.RanchModel;
 import com.killclaude.ranch.life.Ball;
 import com.killclaude.ranch.life.Barrel;
 import com.killclaude.ranch.life.Seesaw;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
-/** Draws the ball, the seesaw and the barrel of the ranch, out of blocks. */
+/** Draws the ball of the ranch, and out of blocks its seesaw and barrel. */
 final class RanchToys extends EntityRenderer<Toy> {
     /** How each ball has rolled: only its way comes from the server. */
     private static final Map<Toy, Roll> ROLLS = new WeakHashMap<>();
@@ -34,6 +35,7 @@ final class RanchToys extends EntityRenderer<Toy> {
     private static final class Roll {
         private Vec3 at;
         private final Quaternionf turn = new Quaternionf();
+        private final RanchModel model = new RanchModel("ranch_ball");
     }
 
     RanchToys(EntityRendererProvider.Context context) {
@@ -78,14 +80,9 @@ final class RanchToys extends EntityRenderer<Toy> {
         double far = went.length();
         if (held == null && far > 1.0e-4 && far < 2) roll.turn.premul(new Quaternionf().rotateAxis((float) (far / Ball.SIZE), (float) (went.z / far), 0, (float) (-went.x / far)));
         pose.mulPose(roll.turn);
-        // As round as blocks get.
-        double l = Ball.SIZE * 2, m = l * 0.72, s = l * 0.44;
-        box(pose, buffers, Blocks.ORANGE_WOOL, l, s, s, light);
-        box(pose, buffers, Blocks.WHITE_WOOL, s, l, s, light);
-        box(pose, buffers, Blocks.ORANGE_WOOL, s, s, l, light);
-        box(pose, buffers, Blocks.WHITE_WOOL, l * 0.9, m * 0.9, m * 0.9, light);
-        box(pose, buffers, Blocks.ORANGE_WOOL, m * 0.9, l * 0.9, m * 0.9, light);
-        box(pose, buffers, Blocks.WHITE_WOOL, m * 0.9, m * 0.9, l * 0.9, light);
+        // The model stands on its lowest point, and it turns about its middle.
+        pose.translate(0, -Ball.SIZE, 0);
+        roll.model.draw(pose, buffers, light, part);
     }
 
     private static void seesaw(Toy toy, float part, PoseStack pose, MultiBufferSource buffers, int light) {

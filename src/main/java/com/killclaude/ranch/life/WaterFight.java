@@ -34,12 +34,12 @@ final class WaterFight implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(-7.6, 3.5, 2), HubRanch.MIDDLE.add(-9.2, -0.2, 8.4));
+        return new View(HubRanch.MIDDLE.add(-8.4, 2.7, 3.7), HubRanch.MIDDLE.add(-9.3, -0.2, 8));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
-        List<PlaySpots.Spot> spots = PoolSide.spots(meadow, PlaySpots.Place.FLOAT);
+        List<PlaySpots.Spot> spots = PoolSide.floats(meadow);
         if (free.size() < 4 || spots.size() < 4 || !meadow.open(PoolSide.FLOATS)) return null;
         return new Running(meadow, free.subList(0, 4), spots);
     }

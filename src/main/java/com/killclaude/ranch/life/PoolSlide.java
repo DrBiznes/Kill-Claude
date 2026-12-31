@@ -2,6 +2,7 @@ package com.killclaude.ranch.life;
 
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.play.PlaySpots;
+import com.killclaude.ranch.play.PoolSlideEntity;
 import com.killclaude.rooms.content.hub.HubRanch;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,7 @@ final class PoolSlide implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(-6, 5, 16.8), HubRanch.MIDDLE.add(-10.3, 1.4, 9.8));
+        return new View(HubRanch.MIDDLE.add(-8.6, 3.2, 16), HubRanch.MIDDLE.add(-11.8, 1.9, 11.4));
     }
 
     @Override
@@ -128,10 +129,16 @@ final class PoolSlide implements Idea {
             if (queue.isEmpty() || pusher != null) return;
             Slider next = queue.getFirst();
             boolean clear = all.stream().noneMatch(one -> one.now == Now.CLIMBING || one.now == Now.SEATING || one.now == Now.SITTING);
-            if (clear && next.pet.there(place(0), 0.6)) {
+            if (clear && next.pet.there(place(0), 0.6) && !people()) {
                 queue.removeFirst();
                 next.to(Now.CLIMBING);
             }
+        }
+
+        /** Whether somebody is on their way up or down it. They go first. */
+        private boolean people() {
+            if (YardSpots.people(meadow, foot, 1, 7)) return true;
+            return meadow.level.players().stream().anyMatch(player -> player.getVehicle() instanceof PoolSlideEntity);
         }
 
         /** The last one jumps to the front, is told off, and goes back where it came from. */

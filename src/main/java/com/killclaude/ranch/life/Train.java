@@ -2,11 +2,13 @@ package com.killclaude.ranch.life;
 
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.play.PlaySpots;
+import com.killclaude.ranch.play.Rail;
 import com.killclaude.ranch.play.RailLine;
 import com.killclaude.rooms.content.hub.HubRanch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -53,27 +55,31 @@ final class Train implements Idea {
 
     @Override
     public View view() {
-        return new View(HubRanch.MIDDLE.add(1.5, 3.5, 13.5), HubRanch.MIDDLE.add(-1.5, 0.5, 20));
+        return new View(HubRanch.MIDDLE.add(-0.6, 2.4, 15.2), HubRanch.MIDDLE.add(-2.2, 0.9, 20));
     }
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
         int level = meadow.stands(Building.RAILWAY);
-        int many = Math.min(Math.min(free.size(), MOST), PlaySpots.seats(level));
+        List<Integer> seats = IntStream.range(0, PlaySpots.seats(level)).filter(seat -> !Rail.taken(meadow.level, seat)).boxed().toList();
+        int many = Math.min(Math.min(free.size(), MOST), seats.size());
         if (many < 2 || !meadow.open("train")) return null;
-        return new Running(meadow, level, free.subList(0, many));
+        return new Running(meadow, level, free.subList(0, many), seats);
     }
 
     private enum Now { COMING, PLATFORM, GETTING_ON, ABOARD, GETTING_OFF, FALLING, RUNNING, DONE }
 
     private static final class Rider {
         final HomePet pet;
-        final int seat;
+        /** Its place in the row, and its seat, which it may have to change. */
+        final int place;
+        int seat;
         Now now = Now.COMING;
         int since;
 
-        Rider(HomePet pet, int seat) {
+        Rider(HomePet pet, int place, int seat) {
             this.pet = pet;
+            this.place = place;
             this.seat = seat;
         }
 
@@ -96,14 +102,14 @@ final class Train implements Idea {
         private int waved = -100;
         private Vec3 waveAt;
 
-        Running(Meadow meadow, int level, List<HomePet> with) {
+        Running(Meadow meadow, int level, List<HomePet> with, List<Integer> seats) {
             super(meadow);
             this.level = level;
             line = RailLine.of(level);
             hold("train");
             for (HomePet pet : with) {
                 join(pet);
-                riders.add(new Rider(pet, riders.size()));
+                riders.add(new Rider(pet, riders.size(), seats.get(riders.size())));
             }
         }
 
@@ -162,9 +168,10 @@ final class Train implements Idea {
         private void ride(Rider one) {
             HomePet pet = one.pet;
             one.since++;
+            if ((one.now == Now.ABOARD || one.now == Now.PLATFORM) && (age + one.place) % 5 == 0 && Rail.taken(meadow.level, one.seat)) makeRoom(one);
             switch (one.now) {
                 case COMING -> {
-                    Vec3 spot = platform(one.seat), ground = meadow.floor(new Vec3(spot.x, meadow.world(HubRanch.MIDDLE).y, spot.z - 0.9));
+                    Vec3 spot = platform(one.place), ground = meadow.floor(new Vec3(spot.x, meadow.world(HubRanch.MIDDLE).y, spot.z - 0.9));
                     if (pet.leaping()) return;
                     if (pet.propped()) one.to(Now.PLATFORM);
                     else if (pet.gone(ground, HomePet.RUN)) pet.leap(spot, 0.6, 8, up -> {
@@ -176,10 +183,10 @@ final class Train implements Idea {
                     // Looking down the line for it.
                     pet.loop("");
                     double hop = random.nextInt(40) == 0 ? 0.15 : 0;
-                    pet.hold(platform(one.seat).add(0, hop, 0), one.since / 40 % 2 == 0 ? 0 : -70);
+                    pet.hold(platform(one.place).add(0, hop, 0), one.since / 40 % 2 == 0 ? 0 : -70);
                 }
                 case GETTING_ON -> {
-                    if (one.since == 1 + one.seat * 4) {
+                    if (one.since == 1 + one.place * 4) {
                         pet.leap(seat(one, HOP), 1.1, HOP, on -> {
                             one.to(Now.ABOARD);
                             on.hold(seat(one, 0), carYaw(one));
@@ -190,7 +197,7 @@ final class Train implements Idea {
                 case ABOARD -> {
                     pet.loop(one.seat == 0 ? "steer" : "sit");
                     float yaw = carYaw(one);
-                    int turn = age - waved - one.seat * 6;
+                    int turn = age - waved - one.place * 6;
                     if (waveAt != null && turn >= 0 && turn < 24) {
                         if (turn == 0) pet.act("wave");
                         // As far round to them as one can in a seat.
@@ -198,15 +205,8 @@ final class Train implements Idea {
                         yaw += Math.clamp(net.minecraft.util.Mth.wrapDegrees(to - yaw), -80, 80);
                     }
                     pet.hold(seat(one, 0), yaw);
-                    if (over > 0 && age > over + 6 + one.seat * 5) {
-                        one.to(Now.GETTING_OFF);
-                        pet.loop("");
-                        Vec3 to = meadow.floor(new Vec3(platform(one.seat).x, meadow.world(HubRanch.MIDDLE).y, platform(one.seat).z - 0.9));
-                        pet.leap(to, 1.2, 14, off -> {
-                            one.to(Now.DONE);
-                            off.facing(0);
-                            off.act("clap");
-                        });
+                    if (over > 0 && age > over + 6 + one.place * 5) {
+                        getOff(one, meadow.floor(new Vec3(platform(one.place).x, meadow.world(HubRanch.MIDDLE).y, platform(one.place).z - 0.9)), "clap");
                     }
                 }
                 case FALLING -> {
@@ -214,9 +214,38 @@ final class Train implements Idea {
                     if (one.since == 4) pet.say("life.fell");
                     if (one.since > 30) one.to(Now.RUNNING);
                 }
-                case RUNNING -> catchUp(one);
+                case RUNNING -> {
+                    // The others are back already: it was a good walk.
+                    if (over > 0) {
+                        pet.stop();
+                        pet.act("shrug");
+                        one.to(Now.DONE);
+                    } else catchUp(one);
+                }
                 case GETTING_OFF, DONE -> {}
             }
+        }
+
+        private void getOff(Rider one, Vec3 to, String then) {
+            one.to(Now.GETTING_OFF);
+            one.pet.loop("");
+            one.pet.leap(to, 1.2, 14, off -> {
+                one.to(Now.DONE);
+                off.facing(0);
+                off.act(then);
+            });
+        }
+
+        /** A person sits there now. It takes another seat, and if there is none it gets off. */
+        private void makeRoom(Rider one) {
+            for (int seat = PlaySpots.seats(level) - 1; seat >= 0; seat--) {
+                int free = seat;
+                if (riders.stream().anyMatch(other -> other.seat == free && other.now != Now.DONE && other.now != Now.GETTING_OFF) || Rail.taken(meadow.level, free)) continue;
+                one.seat = free;
+                return;
+            }
+            Vec3 here = one.pet.position();
+            getOff(one, meadow.floor(one.now == Now.PLATFORM ? new Vec3(here.x, meadow.world(HubRanch.MIDDLE).y, here.z - 0.9) : inward(here, 2.2)), "shrug");
         }
 
         /** Out of the tunnel without the train. */
@@ -260,7 +289,7 @@ final class Train implements Idea {
             Vec3 then = seat(one, HOP);
             if (Math.hypot(then.x - pass.x, then.z - pass.z) > 1) return;
             one.to(Now.GETTING_ON);
-            one.since = one.seat * 4 + 1;
+            one.since = one.place * 4 + 1;
             pet.leap(then, 1.6, HOP, on -> {
                 one.to(Now.ABOARD);
                 on.hold(seat(one, 0), carYaw(one));

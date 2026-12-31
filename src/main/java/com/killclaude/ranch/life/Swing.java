@@ -149,7 +149,7 @@ public final class Swing {
 
         @Override
         public View view() {
-            return new View(SPOT.add(-4.4, 2.6, 5), SPOT.add(0.4, 1.6, 0));
+            return new View(SPOT.add(-3.9, 2.3, 4.2), SPOT.add(0.3, 1.5, 0));
         }
 
         @Override
@@ -195,7 +195,8 @@ public final class Swing {
                 push(sits, at, fast);
             }
             was = fast.z;
-            if (turn > Ride.TURN * 2 && !people.isEmpty() && rider == null) return false;
+            // It only pushed people, and they have gone or had enough.
+            if (rider == null && turn > (people.isEmpty() ? 60 : Ride.TURN * 2)) return false;
             turn++;
             return turns < Ride.TURNS;
         }

@@ -39,8 +39,8 @@ final class Trampolining implements Idea {
 
     @Override
     public View view() {
-        Vec3 at = PlaySpots.of(Building.TRAMPOLINE, 3, PlaySpots.Place.QUEUE).getFirst().feet().add(3, 1.8, -2.4);
-        return new View(at.add(1.5, 0.8, 6), at);
+        Vec3 mat = PlaySpots.of(Building.TRAMPOLINE, 3, PlaySpots.Place.BOUNCE).getLast().feet();
+        return new View(mat.add(3, 1.8, 3.4), mat.add(-1.2, 1.5, -0.4));
     }
 
     @Override
@@ -77,7 +77,7 @@ final class Trampolining implements Idea {
         private final Set<HomePet> had = new HashSet<>();
         private final Map<HomePet, Integer> cheers = new HashMap<>();
         private final List<Vec3> queue, watch, mats;
-        private int started, ending;
+        private int started, ending, waited;
 
         Running(Meadow meadow, List<HomePet> free) {
             super(meadow);
@@ -115,7 +115,19 @@ final class Trampolining implements Idea {
                 }
                 return ending < 55;
             }
-            return age < 1400;
+            // People have all the mats, and seem to like it there.
+            waited = turns.isEmpty() && free() == null ? waited + 1 : 0;
+            return waited < 300 && age < 1400;
+        }
+
+        /** A mat with nobody on it, pet or person, or null. */
+        private Vec3 free() {
+            for (Vec3 mat : mats) if (turns.stream().noneMatch(turn -> turn.mat.equals(mat)) && !people(mat)) return mat;
+            return null;
+        }
+
+        private boolean people(Vec3 mat) {
+            return YardSpots.people(meadow, mat, 1.5, 9);
         }
 
         private void queue() {
@@ -123,7 +135,7 @@ final class Trampolining implements Idea {
                 HomePet pet = line.get(i);
                 if (!pet.gone(queue.get(i), pet.from(queue.get(i)) > 3 ? HomePet.RUN : HomePet.WALK)) continue;
                 look(pet);
-                Vec3 mat = had.contains(pet) ? null : mats.stream().filter(m -> turns.stream().noneMatch(t -> t.mat.equals(m))).findFirst().orElse(null);
+                Vec3 mat = had.contains(pet) ? null : free();
                 // The second waits until the first is well up, so that they don't go in step.
                 if (mat == null || turns.stream().anyMatch(t -> t.bounces < 2 && !t.off)) continue;
                 line.remove(i--);
@@ -162,6 +174,11 @@ final class Trampolining implements Idea {
             pet.hold(turn.mat, 0);
             if (turn.bounces > 0) {
                 landing(turn);
+                // Somebody wants to bounce here themselves: they make room.
+                if (turn.bounces < HIGH.length && people(turn.mat)) {
+                    off(turn);
+                    return;
+                }
                 if (turn.bounces == HIGH.length) {
                     if (turn.clumsy) {
                         pet.loop("");
@@ -178,6 +195,7 @@ final class Trampolining implements Idea {
             else pet.act(TRICK[turn.bounces]);
             turn.bounces++;
             turn.since = 0;
+            YardSpots.pushed(meadow, turn.mat, 0.4 + high * 0.1);
             YardSpots.sound(meadow, turn.mat, SoundEvents.SLIME_BLOCK_FALL, 0.45f, 0.65 + high * 0.19);
             pet.leap(turn.mat, high, ticks(high), p -> p.hold(turn.mat, 0));
         }
@@ -233,6 +251,11 @@ final class Trampolining implements Idea {
             cheers.remove(gone);
             turns.removeIf(turn -> turn.pet == gone);
             return line.size() + turns.size() >= 2;
+        }
+
+        @Override
+        protected void end() {
+            cast.forEach(pet -> YardSpots.ground(meadow, pet));
         }
     }
 }

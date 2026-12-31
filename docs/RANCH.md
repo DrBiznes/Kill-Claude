@@ -282,6 +282,9 @@ In `ranch/life`, on the server, seen by everybody. A **meadow** (`Meadow`) exist
 - **Things** are `prop(...)`: a block or an item of any size, turned any way, and clickable with `onTouch`. They go when the activity does.
 - **Models:** `prop(foot).model("ranch_drum")` is one of ours. It stands on its position and turns about its foot. `loop` and `play` are its animations, `load(1)` what lies in the crate, `line` hangs a thread from the rod's tip, and `held(pet, before, up, yaw, pitch, roll)` puts it before a pet. How each is held: `LifeScript`, the page `props`, which `scripts/life-shots.sh props` films.
 - **It ends at any moment:** somebody takes a pet along, leaves, builds, or the hub unloads. Pets, places and props are put back by themselves. Whatever else it did, a body of Sable's or a block, `end()` has to undo.
+- **People come first on the play things.** Pets don't begin where a person is (`YardSpots.people`, `PoolSide.floats`, `Rail.taken`), and one whose mat or seat a person takes gives it up. A bout ends when two people climb into the ring.
+- **The things answer to pets as to people:** `YardSpots.pushed` bends a mat or a board, `Stage.cheer` sets off the straw crowd.
+- **From a tower, a ring or the water nobody finds a way down.** The last thing an idea does is to bring everybody to the ground, and its `end()` does the same with a puff (`YardSpots.ground`, `PoolSide.dry`). `LifePlayGameTests` breaks each of these games off at eight moments.
 - **Animations** are written in `art/scripts/subagents.py`, `home()`. One that is played once is listed in `Moves` too.
 - **Look at it:** `scripts/life-shots.sh <idea>,<idea>` films each from its `view()` and lays the pictures on a sheet in `run/life`. `moves0` to `moves4` show the animations.
 

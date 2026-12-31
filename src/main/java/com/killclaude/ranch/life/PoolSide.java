@@ -33,6 +33,11 @@ final class PoolSide {
         return PlaySpots.of(Building.SWIMMING_POOL, level(meadow), place);
     }
 
+    /** The places in the water where no person is. */
+    static List<PlaySpots.Spot> floats(Meadow meadow) {
+        return spots(meadow, PlaySpots.Place.FLOAT).stream().filter(spot -> !YardSpots.people(meadow, meadow.world(spot.feet()), 1, 2)).toList();
+    }
+
     /** How high the water stands. */
     static double surface(Meadow meadow) {
         return meadow.world(HubRanch.MIDDLE).y + (level(meadow) == 1 ? PlaySpots.TUB : PlaySpots.WATER);
