@@ -77,7 +77,7 @@ public final class WoolStand {
                 s.set(px, feet + 3, pz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
             }
         }
-        s.hangingSign(x, feet + 3, z, front, "killclaude.sign.take_wool", 4, "key.use");
+        s.hangingSign(x, feet + 3, z, front, "killclaude.sign.take_wool", 4, "key.attack");
     }
 
     /** The fence of the same wood as a stripped log. */

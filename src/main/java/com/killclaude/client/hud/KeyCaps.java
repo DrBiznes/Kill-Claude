@@ -5,6 +5,7 @@ import com.killclaude.items.ItemText;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -32,6 +33,32 @@ public final class KeyCaps {
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
             "SHIFT", "CTRL", "ALT", "SPACE", "TAB", "ESC", "ENTER", "CAPS", "BKSP", "DEL", "INS", "HOME", "END", "PGUP", "PGDN",
             "↑", "↓", "←", "→", "MOUSE_LEFT", "MOUSE_RIGHT", "MOUSE_MIDDLE", "MOUSE_4", "MOUSE_5");
+
+    /**
+     * Buttons in a line that the server handles as plain words, such as a hint Claude says: written "[use]", "[attack]" or "[sneak]"
+     * and swapped for this player's cap where the line is shown. The character stands in our own fonts, in the colour of the line.
+     */
+    public static String fill(String line) {
+        if (line.indexOf('[') < 0) return line;
+        var options = Minecraft.getInstance().options;
+        return line.replace("[use]", plain(options.keyUse)).replace("[attack]", plain(options.keyAttack)).replace("[sneak]", plain(options.keyShift));
+    }
+
+    /** The same for a whole message, whose colours and clicks stay as they were. */
+    public static Component fill(Component message) {
+        String all = message.getString();
+        if (fill(all).equals(all)) return message;
+        MutableComponent out = Component.empty();
+        message.visit((style, part) -> {
+            out.append(Component.literal(fill(part)).withStyle(style));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return out;
+    }
+
+    private static String plain(KeyMapping key) {
+        return of(key).getString();
+    }
 
     /** Once, on the client: keybinds in any text, and the LMB, RMB, SNEAK and JUMP of item texts, are drawn as caps. */
     public static void init() {

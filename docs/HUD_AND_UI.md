@@ -58,6 +58,7 @@ the rule from the first playtest that everything must look vanilla.
 | Where the text is made | How to name a button |
 |---|---|
 | **Common code and lang files** | A `%s` in the line, filled with `Component.keybind("key.use")`. Every client draws the cap of its own binding |
+| **Lines the server handles as plain words:** puzzle hints and boss answers, which Claude says and the model reads | `[use]`, `[attack]` or `[sneak]` in the lang line. `KeyCaps.fill` swaps them for the cap where the line is shown: Claude's box, the chat and speech bubbles. Another button needs a token there first |
 | **Client code** | `KeyCaps.of(keyMapping)`, put into the line the same way |
 | **Item texts** (COMBAT §3b) | Keep writing `LMB` and `RMB`: `ItemText` turns them into the caps of attack and use. The tests of the texts, and what the AI is told about an item, still read words |
 

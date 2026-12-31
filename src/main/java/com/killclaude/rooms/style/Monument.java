@@ -84,7 +84,7 @@ public final class Monument {
 
         Map<BlockPos, BlockState> sun = sun(s, cx, feet, cz);
         for (int i = 0; i < 4; i++) lamp(s, cx + (i % 2 == 0 ? -6 : 5), feet, cz + (i < 2 ? -6 : 5));
-        s.sign(cx + 2, feet, cz + 8, Direction.SOUTH, "killclaude.sign.monument", 4, "key.use");
+        s.sign(cx + 2, feet, cz + 8, Direction.SOUTH, "killclaude.sign.monument", 4, "key.attack");
         site.dial = new Site.Dial(new Vec3(cx, feet + 4.5, cz), sockets, List.copyOf(marks), sun);
     }
 

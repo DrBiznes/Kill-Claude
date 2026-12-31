@@ -101,6 +101,8 @@ public final class HudClient {
         bus.addListener(ViewportEvent.ComputeCameraAngles.class, ImpactFx::onCameraAngles);
         bus.addListener(ViewportEvent.ComputeFov.class, ImpactFx::onComputeFov);
         bus.addListener(ClientChatReceivedEvent.System.class, HudClient::shortMessage);
+        // Claude's hints in the chat name buttons too.
+        bus.addListener(ClientChatReceivedEvent.System.class, e -> e.setMessage(KeyCaps.fill(e.getMessage())));
         bus.addListener(ClientTickEvent.Pre.class, e -> ImpactFx.preTick());
         bus.addListener(ClientTickEvent.Post.class, e -> postTick());
         bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
