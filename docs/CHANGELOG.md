@@ -19,6 +19,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.4
+**Playing and watching**
+- **Sit out at the gate:** Claude's start menu has Spectate, and Play instead to come back.
+- **More than four:** the kit screen shows who plays and who watches, and the host can swap them.
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
 - **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.

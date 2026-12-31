@@ -525,7 +525,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Pick a starting kit** at the kit stalls on the landing: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
 - **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude at the gate (§8a).
-- **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
+- **Only watch** by **Spectate** in the start screen, or by clicking the bench beside the gate, and play again the same way ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
 - **Talk.** Nobody explains the plot (STORY §2b).
 - **Meet your friends** at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). The invite itself is in [LOBBY.md](LOBBY.md).
 - Nothing hurts you for good, you never get hungry, and furniture can't be used, only doors.

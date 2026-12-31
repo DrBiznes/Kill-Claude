@@ -46,10 +46,10 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 **Watching** (james, 2026-12-28: "maybe a spectator mode if you join mid run", "a spectator mode you can turn on in the hub"; the rest is **Claude's call**)
 
 - **Who joins while a run is going watches it.** At the end they are in the hub with everybody else and play the next one. Who was in the run and lost the connection comes back as a player.
-- **Who only wants to watch** clicks the bench beside the hub's gate, and clicks it again to play. The run doesn't wait for them in the gate, and they come along when it starts.
+- **Who only wants to watch** says so in Claude's start menu at the gate (**Spectate**, and **Play instead** to come back; there with four or fewer in the game) or clicks the bench beside the gate, and clicks it again to play. The run doesn't wait for them in the gate, and they come along when it starts.
 - **You fly freely near the party,** at most 48 blocks from the player you follow, and go wherever they go. Click a player to see through their eyes, and sneak to let go. The pause menu has **Back to the hub**; you can go back in by joining again.
 - **Watchers count for nothing:** no difficulty, loot, doors, votes or locked fights, and a run whose players are all dead is over.
-- **A fifth player watches,** because the levels hold four.
+- **A fifth player watches,** because the levels hold four. With more than four in the game, the party's screen swaps who plays and who watches ([LOBBY.md](LOBBY.md) §1).
 - What you had in the hub is kept, as for a player in a run.
 
 **Saving** (**Decided**): the main area saves as you go. Quitting in a branch, a shrine fight or the finale goes back to just before it. That someone can quit a losing fight and do the branch again is allowed.

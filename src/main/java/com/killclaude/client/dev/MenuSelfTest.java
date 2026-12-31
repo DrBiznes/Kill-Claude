@@ -491,7 +491,7 @@ public final class MenuSelfTest {
                         mc.level.addEntity(body);
                         MADE_UP.add(body);
                     }
-                    LobbyClient.pretend(party, host ? com.killclaude.net.LobbyPayload.Go.PLAY : com.killclaude.net.LobbyPayload.Go.WAIT, host ? (InviteLink.State) state[3] : null, (boolean) state[4]);
+                    LobbyClient.pretend(party, party.size() == 4 ? java.util.List.of("Margaret", "Alan", "Barbara", "Claude_Shannon16") : java.util.List.of(), host ? com.killclaude.net.LobbyPayload.Go.PLAY : com.killclaude.net.LobbyPayload.Go.WAIT, host ? (InviteLink.State) state[3] : null, (boolean) state[4]);
                     pointAt(4, 4);
                 });
                 step("look at it", there, 12, () -> shot(at + state[0]));

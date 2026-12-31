@@ -287,6 +287,7 @@ with her smile beside whoever stands there ([HUB.md](HUB.md) §2e). The sky and 
 - **The dock,** from left to right, is what you do, in the order you do it: the **kits** as a column of buttons (icon, name; the one you have gets an ivory edge and a star, not grey, because grey means "you can't press this");
   **what that kit is,** in a sentence, with every item it starts with beside it, each with its own tooltip; and **Play**, the one main action, the biggest button with the biggest word.
   Friends read *Waiting for host* on it until the host has gone in, late ones *Watch the run*.
+- **The seats, only with more than four in the game:** a strip across the top, in the sky: a row of names who play, a row who watch, and **Sit out** / **Take a seat** at its end. The host clicks a name to move it. Nothing of it covers a body.
 - **Voice chat** is a small button under Play, only with company and with Simple Voice Chat installed. It opens our voice menu ([VOICE.md](VOICE.md)).
 - **Few words** (james, 2026-12-30: "less writing and recommendation text on our setup screens, more utilitarian"). No title, no captions, no line that explains a button.
 - **The chat** stands over the party's heads on the left, on the sky: under them it would lie on the plates.
@@ -302,7 +303,7 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 
 ## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
 
-- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right.
+- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right. With four or fewer in the game a third stands between them: **Spectate**, or **Play instead** for whoever watches.
 - **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the cap of the key to press (§1b). It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 

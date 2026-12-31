@@ -13,20 +13,24 @@ connects the friends to it, directly where their networks allow. In a party you 
    or from the postmaster, whose office is a few steps along the quay ([HUB_PEOPLE.md](HUB_PEOPLE.md) §4).
 3. **Friends:** Join a friend on the main menu ([HUD_AND_UI.md](HUD_AND_UI.md) §6). A code in their clipboard is already filled in; otherwise they paste it.
    The screen says what the connection is doing, and they appear in the row.
-4. Everyone picks one of three kits. It shows in their hand and on their plate. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
-5. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
+4. **Seats.** Four play; everybody else watches ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)), and gets this same screen without a place in the row.
+   **With more than four in the game,** a strip across the top says who plays and who watches (james, 2026-12-31: only then). Anybody gives up their own seat or takes a free one,
+   and the host clicks a name to move it. With four or fewer there is no strip, and whoever just wants to watch says so at the gate. A watcher always has **Take a seat**.
+5. Everyone picks one of three kits. It shows in their hand and on their plate. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
+6. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
    presses **Play** for themselves, and nobody waits for anybody (**Decided**, james, 2026-12-28). Being ready is asked at the gate, before a run.
-6. **Play changes nothing but the view:** you face the hub already, so the camera comes half a circle round you, from the sea to the island, and over your shoulder into your own view ([CAMERA.md](CAMERA.md) §4), and you walk off.
+7. **Play changes nothing but the view:** you face the hub already, so the camera comes half a circle round you, from the sea to the island, and over your shoulder into your own view ([CAMERA.md](CAMERA.md) §4), and you walk off.
    No loading, nobody is moved, and those who still pick stay where they stand.
-7. **Whoever joins later** gets the same screen and can press Play at once. While a run is on the button reads **Watch the run**:
+8. **Whoever joins later** gets the same screen and can press Play at once. While a run is on the button reads **Watch the run**:
    they watch it, and play the next one with what they picked ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
-8. **Straight into the hub, without the screen,** go those who lost the connection to a run and are taken back to it, and whoever only watches.
-9. **If the host starts a run while somebody is still picking,** they are waited for like everybody else, and come along when the gate opens.
+9. **Straight into the hub, without the screen,** go those who lost the connection to a run and are taken back to it, and nobody else.
+10. **If the host starts a run while somebody is still picking,** they are waited for like everybody else, and come along when the gate opens.
 
 Decisions:
 
 - **A real place in the hub, not a stage of its own** (**Decided**, user, 2026-12-26), so that the invite runs straight into the game.
-- **Up to four players**, because the levels are. A fifth can come in and watch.
+- **Up to four players**, because the levels are. Eight people in all, which is Minecraft's own limit for an opened world, and enough for four against four
+  (**Decided**, james, 2026-12-31).
 - **Nobody walks around in the hub before the host does** (**Decided**, james, 2026-12-28).
 - **The row has four places, and you keep yours** (**Claude's call**, 2026-12-30). A party fills them from the middle: the host left of the middle, the first friend right of it, then the two outside.
   Nobody is moved when somebody comes or goes, and the empty places are where the screen shows that friends can come. It replaces a row that was centred again every time.

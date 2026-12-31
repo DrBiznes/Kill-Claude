@@ -31,20 +31,24 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The server's side of the lobby (docs/LOBBY.md): who picks at the hub's way in, where they stand, and letting them
- * go: first whoever hosts, then each of the others when they like. Server thread only.
+ * go: first whoever hosts, then each of the others when they like. Who has one of the four seats stands in the row; whoever
+ * watches gets the same screen without a place in it, and can take a seat there ({@link Watchers}). Server thread only.
  */
 public final class Lobby {
     private Lobby() {}
 
-    /** The levels are built for up to four. Whoever comes after that watches ({@link Watchers}). */
+    /** The levels are built for up to four: so many seats. Whoever comes after that watches ({@link Watchers}). */
     public static final int MAX_PARTY = 4;
+
+    /** Seats and watchers together: what Minecraft lets into an opened world, and enough for four against four. */
+    public static final int MAX_PEOPLE = 8;
 
     /** In the order they arrived. */
     private static final Set<UUID> LINEUP = new LinkedHashSet<>();
     /** Which place in the row each has. They keep it, so nobody moves when somebody comes or goes. */
     private static final Map<UUID, Integer> PLACES = new HashMap<>();
-    /** What the buttons said last: whether there is a run to watch. */
-    private static boolean watchable;
+    /** What the screens were told last, to tell them again when it is no longer so. */
+    private static Object told;
 
     public static void init() {
         Home.onArrive(Home.Door.LOBBY, Lobby::arrive);
@@ -60,8 +64,10 @@ public final class Lobby {
         });
         bus.addListener((ServerTickEvent.Post event) -> {
             if (LINEUP.isEmpty()) return;
+            // Seats change here, at the bench, by command and as people come and go.
+            if (seat(event.getServer())) lineUp(event.getServer());
             holdStill(event.getServer());
-            if (watchable != runIsOn()) sync(event.getServer());
+            if (!state(event.getServer()).equals(told)) sync(event.getServer());
         });
         bus.addListener((LivingIncomingDamageEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && LINEUP.contains(player.getUUID())) event.setCanceled(true);
@@ -80,9 +86,8 @@ public final class Lobby {
     private static boolean arrive(ServerPlayer player) {
         if (!player.connection.isAcceptingMessages()) return true;  // just turned away
         if (!Hub.enter(player)) return false;
-        // A fifth, or somebody who only watches: straight into the hub.
-        if (Watchers.chose(player.getUUID())) return true;
-        if (LINEUP.add(player.getUUID())) PLACES.put(player.getUUID(), freePlace());
+        LINEUP.add(player.getUUID());
+        seat(player.server);
         lineUp(player.server);
         sync(player.server);
         return true;
@@ -106,6 +111,13 @@ public final class Lobby {
                 // They hold its items from now on, so the lineup shows who plays what.
                 Loadouts.choose(player, set);
             }
+            case SIT, WATCH -> {
+                ServerPlayer whom = player.server.getPlayerList().getPlayer(payload.who());
+                // Your own seat is yours to choose; somebody else's only for whoever hosts.
+                if (whom == null || whom != player && !isHost(player)) return;
+                Watchers.choose(whom, payload.action() == LobbyActionPayload.Action.WATCH);
+                if (seat(player.server)) lineUp(player.server);
+            }
             case PLAY -> {
                 if (!isHost(player) && !open(player.server)) return;
                 go(player);
@@ -120,9 +132,11 @@ public final class Lobby {
         // Asked before they leave the row, because a dedicated server's host is the first in it.
         boolean host = isHost(player);
         if (!LINEUP.remove(player.getUUID())) return;
-        PLACES.remove(player.getUUID());
+        boolean placed = PLACES.remove(player.getUUID()) != null;
         if (host) Home.setDoor(Home.Door.HUB);
-        player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), LobbyStage.GO_YAW, 0);
+        // Whoever watches had no place in the row, and sets off from its middle.
+        Vec3 from = placed ? player.position() : LobbyStage.spot(LobbyStage.ALONE);
+        player.teleportTo(player.serverLevel(), from.x, from.y, from.z, Set.of(), LobbyStage.GO_YAW, 0);
         KcNetwork.sendToPlayer(player, LobbyPayload.CLOSED);
         lineUp(player.server);
         sync(player.server);
@@ -160,6 +174,25 @@ public final class Lobby {
         return RunManager.busy() && !RunManager.held();
     }
 
+    /** Gives a place in the row to whoever has a seat and takes it from whoever watches. True if anybody's changed. */
+    private static boolean seat(MinecraftServer server) {
+        boolean changed = false;
+        for (ServerPlayer player : lineup(server)) {
+            UUID id = player.getUUID();
+            if (Watchers.chose(id)) changed |= PLACES.remove(id) != null;
+            else if (!PLACES.containsKey(id)) {
+                PLACES.put(id, freePlace());
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** Those in the row. */
+    private static List<ServerPlayer> seated(MinecraftServer server) {
+        return lineup(server).stream().filter(p -> PLACES.containsKey(p.getUUID())).toList();
+    }
+
     /** The first place nobody has, from the middle outwards. A fifth would stand beside the row. */
     private static int freePlace() {
         for (int n = 0; n < LobbyStage.PLACES; n++) if (!PLACES.containsValue(LobbyStage.order(n))) return LobbyStage.order(n);
@@ -173,7 +206,13 @@ public final class Lobby {
     }
 
     private static void lineUp(MinecraftServer server) {
+        // Whoever watches waits behind the camera, in nobody's way: their place in the row may be somebody else's now.
         for (ServerPlayer player : lineup(server)) {
+            if (PLACES.containsKey(player.getUUID())) continue;
+            Vec3 spot = LobbyStage.BEHIND;
+            player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, Set.of(), LobbyStage.GO_YAW, 0);
+        }
+        for (ServerPlayer player : seated(server)) {
             Vec3 spot = LobbyStage.spot(place(player));
             player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, Set.of(), LobbyStage.WAIT_YAW, 0);
             // A teleport turns the body only; the head is what the others are shown.
@@ -183,7 +222,7 @@ public final class Lobby {
 
     /** The client keeps its own player still; this catches pushes and anything else that moves or turns one, such as what a game sends while it joins. */
     private static void holdStill(MinecraftServer server) {
-        for (ServerPlayer player : lineup(server)) {
+        for (ServerPlayer player : seated(server)) {
             if (player.position().distanceToSqr(LobbyStage.spot(place(player))) > 0.01 || Mth.degreesDifferenceAbs(player.getYRot(), LobbyStage.WAIT_YAW) > 1) {
                 lineUp(server);
                 sync(server);
@@ -192,12 +231,22 @@ public final class Lobby {
         }
     }
 
+    private static List<LobbyPayload.Person> everyone(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().stream()
+                .map(p -> new LobbyPayload.Person(p.getUUID(), p.getGameProfile().getName(), !Watchers.chose(p.getUUID()), isHost(p))).toList();
+    }
+
+    /** What the screens show that can change without anybody pressing a button on them. */
+    private static Object state(MinecraftServer server) {
+        return List.of(everyone(server), runIsOn(), open(server));
+    }
+
     private static void sync(MinecraftServer server) {
-        watchable = runIsOn();
-        List<ServerPlayer> players = lineup(server);
+        told = state(server);
         List<LobbyPayload.Member> members = new ArrayList<>();
-        for (ServerPlayer player : players) members.add(new LobbyPayload.Member(player.getUUID(), player.getGameProfile().getName(), Loadouts.get(player).id(), isHost(player), place(player)));
-        LobbyPayload.Go others = !open(server) ? LobbyPayload.Go.WAIT : watchable ? LobbyPayload.Go.WATCH : LobbyPayload.Go.PLAY;
-        for (ServerPlayer player : players) KcNetwork.sendToPlayer(player, new LobbyPayload(members, isHost(player) ? LobbyPayload.Go.PLAY : others));
+        for (ServerPlayer player : seated(server)) members.add(new LobbyPayload.Member(player.getUUID(), player.getGameProfile().getName(), Loadouts.get(player).id(), isHost(player), place(player)));
+        List<LobbyPayload.Person> everyone = everyone(server);
+        LobbyPayload.Go others = !open(server) ? LobbyPayload.Go.WAIT : runIsOn() ? LobbyPayload.Go.WATCH : LobbyPayload.Go.PLAY;
+        for (ServerPlayer player : lineup(server)) KcNetwork.sendToPlayer(player, new LobbyPayload(members, everyone, isHost(player) ? LobbyPayload.Go.PLAY : others));
     }
 }

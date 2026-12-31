@@ -75,7 +75,7 @@ final class KcPauseScreen extends PauseScreen {
         if (invite) {
             boolean open = InviteLink.state() == InviteLink.State.OPEN;
             FloorPlan.Room room = room("invite", x, y, ROOMS - players, low, Component.translatable("killclaude.lobby.invite." + (open ? "copy" : "open")), "mail", LobbyClient::invite).iconRight();
-            int free = Lobby.MAX_PARTY - RunPanel.party();
+            int free = Lobby.MAX_PEOPLE - minecraft.player.connection.getOnlinePlayers().size();
             if (open && free > 0) room.tip(Component.translatable(free == 1 ? "killclaude.pause.place" : "killclaude.pause.places", free));
         }
         if (players > 0) room("players", x + ROOMS - players, y, players, low, Component.translatable("killclaude.pause.players"), "party", b -> minecraft.setScreen(new SocialInteractionsScreen(this))).iconRight();
