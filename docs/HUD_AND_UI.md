@@ -323,9 +323,8 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **Pets, left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, a star for the one that comes along, a bundle for a new one. Kinds you don't have are greyed and can be picked.
 - **Pets, middle:** the one you picked as it is in the world, turning its head to the mouse. The mouse on it shows its record.
 - **Pets, right:** three small tabs and two buttons. **Ability** is text. **Clothes** has the pieces you own, by where they are worn. **Skin** has this kind in every skin, and the three paints. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
-- **Ranch** (`ranch/client/RanchPage`): what you hold on top, then a card for each building with its level, what the next one gives, and its price. What can't be built yet says *Soon*.
+- **Ranch** (`ranch/client/RanchPage`): what you hold on top, then a card for each building with its level, what the next one gives, and its price.
 - **Skins:** a row for each kind, a column for each skin, and the paints. A click on one you have turns to it.
-- **The tailor's bench,** upstairs in the ranch house, opens the same screen at a page without a tab: a row for each outfit, its cloth and crests, and its three pieces.
 - **The kitchen** (`ranch/food/client/KitchenScreen`) has a screen of its own, opened at the stove and built the same way. **Left:** the meals and treats, a star on what you can cook now, the level it needs on what you can't. **Middle:** the picked dish, what it needs and all you have. **Right:** what it gives (for the feast, the two you pick), whom it is for, the button, and what waits for your next run, each with an x that turns it into ingredients again. A friend's offer appears under it with *Take it* and *Keep mine*.
 - **The sewing room's screen** (`ranch/sewing/client/SewingScreen`) is the same panel with its own four tabs, one for each thing in the room: **Outfits, Hats and scarves, Dye pot, Mirror**.
   - **Left, on every tab:** one of yours on a turntable, wearing whatever the mouse is on. Arrows go to the next one.

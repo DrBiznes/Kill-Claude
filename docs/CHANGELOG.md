@@ -18,12 +18,12 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
-## 0.2.5
-- **The ranch:** wools and bosses pay timber. Build trampolines, a sparring stage, a pool and a railway, which make your pets stronger. No more errands.
-- **The ranch:** wools and bosses pay timber and cloth. Errands are gone, and the rancher's book does everything.
-- **Ranch life:** everybody sees everybody's pets at home, and they have far more to do there.
-- **Garden and kitchen:** branches make your garden grow. Cook one meal and one treat for each run.
-- **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes for each Subagent.
+## 0.2.6
+- **The ranch:** wools and bosses pay timber and cloth. Errands are gone.
+- **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.
+- **Garden and kitchen:** branches make your garden grow. Cook a meal and a treat for runs.
+- **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
+- **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
 
 ## 0.2.4
 **Subagents 2.0**
