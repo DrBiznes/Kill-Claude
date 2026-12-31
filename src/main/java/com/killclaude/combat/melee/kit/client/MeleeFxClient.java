@@ -430,6 +430,9 @@ public final class MeleeFxClient {
             case 'e' -> c.edge;
             case 'k' -> 0x0B0E15;
             case 'w' -> 0xFFFFFF;
+            // Plain stone, for what is carved: light and dark.
+            case 'g' -> 0x969CA3;
+            case 'd' -> 0x454B52;
             default -> -1;
         };
     }

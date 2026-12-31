@@ -80,7 +80,7 @@ final class Ban implements Special {
         }
         if (use.age == BAN_FALLS) {
             // At a slant and gone soon after it lands, so that it doesn't stand as a wall in front of whoever called it.
-            Fx.plane(level, RED, GAVEL, use.before, use.way.scale(-1).yRot(GAVEL_SLANT), 5, Fx.Motion.FALL, BAN_LANDS - BAN_FALLS + 5);
+            Fx.plane(level, RED, GAVEL, use.before, use.way.scale(-1).yRot(GAVEL_SLANT), 5, Fx.Motion.FALL, BAN_LANDS - BAN_FALLS + 3);
             KitFx.sound(level, use.before, SoundEvents.MACE_SMASH_AIR, 1.5f, 0.5f);
         }
         if (use.age < BAN_LANDS) return true;

@@ -138,6 +138,11 @@ public final class DaisyChain extends MeleeWeapon {
         boolean last = hit.way == Hit.Way.BOTH;
         if (hit.way != Hit.Way.FROM_LEFT) Fx.lash(player, Palette.DAISY, Fx.Lash.DAISY, Fx.Stroke.FROM_RIGHT, ahead, hit.reach, hit.width + 40, last, 12);
         if (hit.way != Hit.Way.FROM_RIGHT) Fx.lash(player, Palette.DAISY, Fx.Lash.DAISY, Fx.Stroke.FROM_LEFT, ahead, hit.reach, hit.width + 40, last, 12);
+        // The blade's own path, broad and bright: the chain alone ends off to the side, and from behind is a few small pixels.
+        // Broad, with a green one under it: white and yellow alone are lost on a white floor.
+        Fx.slash(player, Palette.DAISY, hit.reach * 0.85, hit.width + 30, Fx.way(hit.way), true);
+        Vec3 under = player.position().add(0, player.getBbHeight() * 0.55 - Math.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8 - 0.35, 0);
+        Fx.slash(level, Palette.LEAF, player.getId(), under, ahead, hit.reach * 0.68, hit.width + 30, Fx.way(hit.way), true, 10);
         for (int side = -1; side <= 1; side += last ? 1 : 2) {
             Vec3 end = player.position().add(ahead.yRot((float) Math.toRadians(side * hit.width / 2)).scale(hit.reach * 0.92)).add(0, 1.0, 0);
             Fx.burst(level, Palette.DAISY, end, last ? 12 : 6, last ? 1.5 : 1.0, 12);
@@ -278,7 +283,7 @@ public final class DaisyChain extends MeleeWeapon {
                     // None right in front of one's own eyes.
                     if (at.distanceToSqr(player.getEyePosition()) > 9) Fx.hover(level, Palette.DAISY, Fx.art(me, "daisy"), at.add(0, 0.1, 0), 0.27, 4, -1);
                 }
-                if (blooms) Fx.hover(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 0.85, 0), 0.65, 4, target.getId());
+                if (blooms) Fx.hover(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 1.35, 0), 0.5, 4, target.getId());
                 last = next;
             }
         }
@@ -293,7 +298,7 @@ public final class DaisyChain extends MeleeWeapon {
                 if (!target.isAlive()) continue;
                 Vec3 at = target.getBoundingBox().getCenter();
                 Fx.bolt(level, Palette.DAISY, at, heap.add(0, 1, 0), 0.18, 9);
-                Fx.sprite(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 0.9, 0), 0.9, 1.2, 14);
+                Fx.sprite(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 1.7, 0), 0.7, 1.2, 14);
                 Fx.burst(level, Palette.DAISY, at, 20, 2.0, 15);
                 Kit.hurt(player, weapon, target, YANK, 0, 0.15, 4);
             }
@@ -317,7 +322,8 @@ public final class DaisyChain extends MeleeWeapon {
 
         private static Vec3 hand(ServerPlayer player) {
             Vec3 ahead = KitTargeting.horizontalLook(player);
-            return player.position().add(ahead.scale(0.6)).add(new Vec3(-ahead.z, 0, ahead.x).scale(0.42)).add(0, player.getBbHeight() * 0.55, 0);
+            // Well out in front: nearer, its links are great faded squares in one's own eyes.
+            return player.position().add(ahead.scale(1.5)).add(new Vec3(-ahead.z, 0, ahead.x).scale(0.55)).add(0, player.getBbHeight() * 0.45, 0);
         }
     }
 }

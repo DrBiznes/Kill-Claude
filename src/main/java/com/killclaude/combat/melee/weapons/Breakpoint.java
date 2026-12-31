@@ -71,10 +71,11 @@ public final class Breakpoint extends MeleeWeapon {
         Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
         Vec3 tip = player.position().add(ahead.scale(hit.reach)).add(0, 0.9, 0);
         for (int side : new int[] {1}) {
-            Vec3 from = player.position().add(ahead.scale(2.0)).add(right.scale(side * 1.2)).add(0, 0.7, 0);
-            Fx.thrust(level, Palette.TEAL, from, tip.add(right.scale(side * 1.0)).add(0, -0.2, 0), 8);
+            // Long and wide of the body, or from behind it hides it.
+            Vec3 from = player.position().add(ahead.scale(0.6)).add(right.scale(side * 1.6)).add(0, 1.0, 0);
+            Fx.thrust(level, Palette.TEAL, from, tip.add(ahead.scale(0.4)).add(right.scale(side * 1.35)), 8);
         }
-        Fx.burst(level, Palette.TEAL, tip, 4, 0.6, 10);
+        Fx.burst(level, Palette.TEAL, tip, 7, 0.9, 10);
         return false;
     }
 
