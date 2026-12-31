@@ -335,7 +335,7 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
         setPos(to);
         mode(Mode.HELD);
         playSound(SoundEvents.BUNDLE_INSERT, 1.4f, 0.9f);
-        player.displayClientMessage(Component.translatable("killclaude.heist.sack.held"), true);
+        player.displayClientMessage(Component.translatable("killclaude.heist.sack.held", Component.keybind("key.attack"), Component.keybind("key.use")), true);
     }
 
     /** A ring where it would come down, for whoever holds it. */
