@@ -4,8 +4,12 @@ import static com.killclaude.combat.gun.own.breakingchange.BreakingChangeTuning.
 import static com.killclaude.dev.TestKit.check;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.own.GunTests;
+import com.killclaude.dev.GunRange;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -29,5 +33,26 @@ public final class BreakingChangeGameTests {
         Vec3 ground = BreakingChange.kick(Vec3.ZERO, new Vec3(0, 0, -1), true);
         check(helper, Math.abs(ground.z - KICK_GROUND) < 1e-6 && ground.y == 0, "on the ground: " + ground);
         helper.succeed();
+    }
+
+    /** The cracks hurt whoever stands beside the target once, and add nothing to the target. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void theGroundCracks(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(32, 100, -10), 3);
+        IronGolem beside = GunRange.golem(range, 2, 3), far = GunRange.golem(range, 0, 10);
+        GunTests.hold(range, BreakingChange.GUN);
+        helper.runAtTickTime(8, () -> {
+            range.reset();
+            check(helper, range.fire(), "it did not fire");
+        });
+        helper.runAtTickTime(20, () -> {
+            check(helper, Math.abs(GunTests.hurt(beside) - FRACTURE_DAMAGE) < 0.3, "the cracks did " + GunTests.hurt(beside));
+            check(helper, GunTests.hurt(far) == 0, "somebody seven blocks behind lost " + GunTests.hurt(far));
+            check(helper, range.dealt() > 5 * FRACTURE_DAMAGE - 1, "the target lost only " + range.dealt());
+            beside.discard();
+            far.discard();
+            range.done(helper);
+        });
     }
 }
