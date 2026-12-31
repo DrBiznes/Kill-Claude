@@ -64,6 +64,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The hub: the museum path, the ranch fence, the windmill's slope and the creek are tidied, and no tree blocks the red bridge. The waterfall bridge is gone.
 - **(fix)** The rancher's lesson panel shows only beside him.
 - **(fix)** Claude's house: the back console shows your use key, and the library has an enchanting table.
+- **(fix)** Load Test: the last room's lift comes down flush with the floor.
 
 ## 0.2.3
 **The hub**

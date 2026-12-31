@@ -177,7 +177,8 @@ public final class LoadTest {
         Halls.heldPlate(site, s, "plate_low", 13, 2, 153);
         Halls.platform(s, hall, Sdf.box(-24, 8, 172, 24, 8, 184), 9);
         s.box(-20, 4, 172, 20, 7, 180, (x, y, z, seed, depth) -> z == 172 && Math.floorMod(x, 5) == 0 ? s.look.beam : s.look.base.at(x, y, z, seed, depth));
-        Halls.lift(site, s, "exam_lift", -3, 167, 3, 171, 4, 5, 1.6, 4);
+        // Flush with the floor at the bottom, so a crate goes on without catching.
+        Halls.lift(site, s, "exam_lift", -3, 167, 3, 171, 4, 0.0, 5, 1.6, 4);
         Halls.heldPlate(site, s, "plate_high", -11, 9, 176);
         Halls.heldDoor(site, "exam_out", Direction.SOUTH, "plate_floor", "plate_low", "plate_high");
         Halls.crate(site, s, "p4_a", -6, 4, 146);
