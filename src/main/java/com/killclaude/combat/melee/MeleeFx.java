@@ -77,8 +77,6 @@ final class MeleeFx {
             case "legacy_code" -> Palette.EARTH;
             case "force_quit" -> Palette.EMBER;
             case "ban_hammer" -> Palette.BLOOD;
-            case "cron_job" -> Palette.GOLD;
-            case "daisy_chain" -> Palette.STORM;
             case "singularity" -> Palette.NIGHT;
             default -> Palette.TEAL;
         };
@@ -109,13 +107,6 @@ final class MeleeFx {
         KitFx.particles(level, ParticleTypes.EXPLOSION, middle.add(0, 0.3, 0), 1, 0, 0);
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
         KitFx.sound(player, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 0.7f);
-    }
-
-    /** The chain of the hook, from the hand to its end. */
-    static void chain(ServerPlayer player, Vec3 to) {
-        Vec3 from = player.getEyePosition().add(0, -0.5, 0).add(player.getLookAngle().scale(0.8)), way = to.subtract(from);
-        int links = (int) Math.max(1, way.length() / 0.45);
-        for (int i = 1; i <= links; i++) KitFx.particles(player.serverLevel(), i == links ? KitFx.TEAL_BIG : KitFx.TEAL_SMALL, from.add(way.scale(i / (double) links)), 1, 0, 0);
     }
 
     /** From below, up and away. */

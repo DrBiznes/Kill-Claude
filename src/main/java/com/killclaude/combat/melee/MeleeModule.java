@@ -72,11 +72,6 @@ public final class MeleeModule {
             Hit.sweep(CLUB_REACH, CLUB_ARC, CLUB_DAMAGE, CLUB_TICKS, Move.SLAB_RIGHT).lands(CLUB_LANDS).push(0.9, 0.2).hitStop(4),
             Hit.sweep(CLUB_REACH, CLUB_DOWN_ARC, CLUB_DOWN_DAMAGE, CLUB_DOWN_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(CLUB_DOWN_LANDS).push(0.5, 0.5).hitStop(5).landing(Move.SLAB_DOWN)), new Charge());
 
-    public static final DeferredItem<MeleeItem> CRON_JOB = weapon("cron_job", Tier.RARE, Chain.of(LooseHits.POLE, 0.9,
-            Hit.sweep(SCYTHE_REACH, SCYTHE_ARC, SCYTHE_DAMAGE, SCYTHE_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.35, 0.1).hitStop(3),
-            Hit.sweep(SCYTHE_REACH, SCYTHE_ARC, SCYTHE_DAMAGE, SCYTHE_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.35, 0.1).hitStop(3),
-            Hit.sweep(SCYTHE_REACH, ROUND_ARC, SCYTHE_ROUND_DAMAGE, SCYTHE_ROUND_TICKS, Move.POLE_ROUND).push(0.7, 0.2).hitStop(3)), new Schedule());
-
     public static final DeferredItem<MeleeItem> PING = weapon("ping", Tier.UNCOMMON, Chain.of(LooseHits.THRUST, 1.7,
             rapier(), rapier(), rapier(),
             Hit.thrust(RAPIER_LONG_REACH, RAPIER_WIDTH, RAPIER_LONG_DAMAGE, RAPIER_LONG_TICKS, Move.LONG_THRUST).push(0.6, 0.1).step(0.3).hitStop(3)), new Echo());
@@ -86,15 +81,10 @@ public final class MeleeModule {
             Hit.sweep(AXE_REACH, AXE_ARC, AXE_DAMAGE, AXE_TICKS, Move.SLAB_LEFT).way(Hit.Way.FROM_LEFT).lands(AXE_LANDS).push(0.9, 0.2).hitStop(5),
             Hit.sweep(AXE_REACH, AXE_DOWN_ARC, AXE_DOWN_DAMAGE, AXE_DOWN_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(AXE_DOWN_LANDS).push(0.5, 0.5).hitStop(6).landing(Move.SLAB_DOWN)), new Quit());
 
-    public static final DeferredItem<MeleeItem> DAISY_CHAIN = weapon("daisy_chain", Tier.RARE, Chain.of(LooseHits.POLE, 1.25,
-            Hit.sweep(LINK_REACH, LINK_ARC, LINK_DAMAGE, LINK_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.3, 0.1).hitStop(3),
-            Hit.sweep(LINK_REACH, LINK_ARC, LINK_DAMAGE, LINK_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
-            Hit.sweep(LINK_REACH, LINK_LAST_ARC, LINK_LAST_DAMAGE, LINK_LAST_TICKS, Move.POLE_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4)), new Lash());
-
     /** Those above, then those with files of their own ({@code weapons}, {@link com.killclaude.combat.melee.kit.MeleeWeapon}). */
     public static final List<DeferredItem<MeleeItem>> ALL = java.util.stream.Stream.concat(
             java.util.stream.Stream.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY, SINGULARITY, HARD_FORK,
-                    BACKSLASH, BRUTE_FORCE, CRON_JOB, PING, FORCE_QUIT, DAISY_CHAIN),
+                    BACKSLASH, BRUTE_FORCE, PING, FORCE_QUIT),
             MeleeWeapons.all().stream().map(w -> weapon(w.id(), w.tier(), w.chain(), w.special()))).toList();
 
     /** The one of this id, or null. */

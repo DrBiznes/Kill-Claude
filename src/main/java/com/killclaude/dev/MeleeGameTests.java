@@ -280,25 +280,6 @@ public final class MeleeGameTests {
     }
 
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "melee_cron", timeoutTicks = 200)
-    public static void cronJobRunsOnTime(GameTestHelper helper) {
-        Stage s = stage(helper, MeleeModule.CRON_JOB.get());
-        LivingEntity near = target(s, 3, 3), far = target(s, 0, 8);
-        helper.onEachTick(() -> {
-            still(near, far);
-            s.tick();
-        });
-        helper.runAtTickTime(5, () -> tap(s, true));
-        helper.runAtTickTime(10, () -> lost(s, near, MeleeTuning.CRON_DAMAGE, "the first sweep"));
-        helper.runAtTickTime(5 + MeleeTuning.CRON_EVERY + 5, () -> lost(s, near, 2 * MeleeTuning.CRON_DAMAGE, "the second, on time"));
-        helper.runAtTickTime(5 + MeleeTuning.CRON_EVERY * MeleeTuning.CRON_RUNS + 20, () -> {
-            lost(s, near, (1 + MeleeTuning.CRON_RUNS) * MeleeTuning.CRON_DAMAGE, "all of them");
-            lost(s, far, 0, "the one out of reach");
-            done(s, near, far);
-        });
-    }
-
-    @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "melee_ping", timeoutTicks = 80)
     public static void pingReachesFar(GameTestHelper helper) {
         Stage s = stage(helper, MeleeModule.PING.get());
@@ -330,25 +311,6 @@ public final class MeleeGameTests {
             lost(s, well, MeleeTuning.QUIT_DAMAGE, "the one in good health");
             lost(s, weak, 700 + MeleeTuning.QUIT_DAMAGE * MeleeTuning.QUIT_TIMES, "the one at less than a third");
             done(s, well, weak);
-        });
-    }
-
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "melee_lash", timeoutTicks = 80)
-    public static void daisyChainJumpsOn(GameTestHelper helper) {
-        Stage s = stage(helper, MeleeModule.DAISY_CHAIN.get());
-        LivingEntity first = target(s, 0, 8), second = target(s, 3, 10), third = target(s, 6, 11), away = target(s, -10, 0);
-        helper.onEachTick(() -> {
-            still(first, second, third, away);
-            s.tick();
-        });
-        helper.runAtTickTime(5, () -> tap(s, true));
-        helper.runAtTickTime(25, () -> {
-            lost(s, first, MeleeTuning.LASH_DAMAGE, "the one it was aimed at");
-            lost(s, second, MeleeTuning.LASH_DAMAGE, "the next");
-            lost(s, third, MeleeTuning.LASH_DAMAGE, "the one after");
-            lost(s, away, 0, "the one too far for a link");
-            done(s, first, second, third, away);
         });
     }
 
