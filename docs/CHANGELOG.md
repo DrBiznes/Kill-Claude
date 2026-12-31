@@ -55,6 +55,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **First-time setup** fits every screen and tests your microphone.
 
 **Fixes**
+- **(fix)** A lost run's screen says what killed you, not that your things are safe.
 - **(fix)** Hosting a game shows an invite code again.
 - **(fix)** The Claudes in the hub answer when you hold a weapon.
 - **(fix)** The Skater and The Snow Globe: the keys work at once and say when to use them.

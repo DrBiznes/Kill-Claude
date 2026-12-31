@@ -71,6 +71,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -164,6 +167,8 @@ public final class Run {
     /** Downed and not brought back yet. Not the same as being a spectator, which anyone testing can switch to. */
     @NotSaved("in the packs")
     private final Set<UUID> ghosts = new HashSet<>();
+    /** What last killed each of them, for the screen a lost run ends on. */
+    private final Map<UUID, Component> killers = new java.util.HashMap<>();
     @NotSaved("they start over")
     private final Countdowns countdowns = new Countdowns();
     /** The branch on the main area's own map that the party is in, or null. */
@@ -1270,8 +1275,18 @@ public final class Run {
         tell(new RunEvent.Up(player.getUUID(), placeOf(player)));
     }
 
+    /** What to tell somebody about their death: whoever did it, else how. Null where there is nothing worth saying. */
+    public static @Nullable Component killedBy(ServerPlayer player, DamageSource source) {
+        net.minecraft.world.entity.Entity by = source.getEntity();
+        if (by != null && by != player) return Component.translatable("killclaude.run.killed.by", by.getDisplayName());
+        String how = source.is(DamageTypeTags.IS_FALL) ? "fall" : source.is(DamageTypeTags.IS_FIRE) ? "fire"
+                : source.is(DamageTypeTags.IS_DROWNING) ? "drown" : source.is(DamageTypeTags.IS_EXPLOSION) ? "explosion"
+                : source.is(DamageTypeTags.IS_FREEZING) ? "cold" : source.is(DamageTypes.FELL_OUT_OF_WORLD) ? "void" : null;
+        return how == null ? null : Component.translatable("killclaude.run.killed." + how);
+    }
+
     /** Lethal damage. The caller has already cancelled the death. */
-    void down(ServerPlayer player) {
+    void down(ServerPlayer player, DamageSource source) {
         player.setHealth(1);
         player.removeAllEffects();
         player.clearFire();
@@ -1286,6 +1301,9 @@ public final class Run {
             return;
         }
         ghosts.add(player.getUUID());
+        Component killer = killedBy(player, source);
+        if (killer != null) killers.put(player.getUUID(), killer);
+        else killers.remove(player.getUUID());
         tell(new RunEvent.Down(player.getUUID(), placeOf(player)));
         // In the ending they wait until it calls reviveAll.
         if (where.get(player.getUUID()) == hub && building == null && !stage()) {
@@ -1620,8 +1638,11 @@ public final class Run {
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : audience()) {
             // Their own banner (client/hud/RunOver), not a title: it stays until the way out. A layer passed is a line at the top (client/hud/Passed).
+            // Under a loss, what killed them. Whoever never went down, as a watcher, gets the verdict alone.
+            Component killer = killers.get(player.getUUID());
+            List<Component> under = how != Outcome.WIPED ? List.of(Component.translatable(key + ".sub")) : killer == null ? List.of() : List.of(killer);
             if (how != Outcome.QUIT) KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(),
-                    how == Outcome.NEXT ? Component.translatable("killclaude.run.passed.layer", world().title()) : Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
+                    how == Outcome.NEXT ? Component.translatable("killclaude.run.passed.layer", world().title()) : Component.translatable(key), under));
             level.playSound(null, player.blockPosition(), how == Outcome.WON || how == Outcome.NEXT ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.WITHER_DEATH,
                     SoundSource.PLAYERS, 0.5f, 1f);
         }

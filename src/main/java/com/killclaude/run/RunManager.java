@@ -647,7 +647,7 @@ public final class RunManager {
     private static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().dimension() != KcIds.RUN) return;
         event.setCanceled(true);
-        if (current != null && current.has(player)) current.down(player);
+        if (current != null && current.has(player)) current.down(player, event.getSource());
         else player.setHealth(player.getMaxHealth());
     }
 
