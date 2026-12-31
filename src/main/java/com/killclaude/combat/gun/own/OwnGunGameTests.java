@@ -69,7 +69,7 @@ public final class OwnGunGameTests {
                 if (!both.isEmpty()) wrong.add("living and idle both move " + both);
             }
         }
-        for (String file : new String[] {"textures/item/" + id + ".png", "textures/item/" + id + "_glowmask.png", "models/item/" + id + ".json"}) if (!there(ASSETS + file)) wrong.add("no " + file);
+        for (String file : new String[] {"textures/item/" + id + ".png", "textures/item/" + id + "_glowmask.png", "models/item/" + id + ".json", "models/item/" + gun.modifier() + "_modifier.json"}) if (!there(ASSETS + file)) wrong.add("no " + file);
         if (gun.tier() == Tier.LEGENDARY && !gun.moves()) wrong.add("a Legendary that does not move");
         if (!there("/" + gun.getClass().getPackageName().replace('.', '/') + "/client/" + gun.getClass().getSimpleName() + "Client.class")) wrong.add("no client class");
         for (String key : new String[] {"item.killclaude." + id, "item.killclaude." + gun.modifier() + "_modifier", "killclaude.modifier." + gun.modifier(), "killclaude.gun." + id, "killclaude.gun." + id + ".desc", "killclaude.gun." + id + ".lore"})

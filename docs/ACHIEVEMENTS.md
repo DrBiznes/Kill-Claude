@@ -66,7 +66,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Second Opinion | Defeat 2 bosses | Final Answer |
 | Merge Ready | Finish 4 branches | Pull Request |
 | Low Latency | Defeat 40 enemies from 20 blocks away or more | Edge Network |
-| Hot Take | Defeat 30 enemies while they are on fire | Flame War |
+| Thread Locked | Defeat 30 enemies while they are on fire | Flame War |
 | Rate Limited | Defeat 30 enemies while they are slowed | Freeze Frame |
 | Unplanned Downtime | Go down 5 times | Ghost in the Machine |
 | While True | Finish 10 runs. Losing counts | Infinite Loop |

@@ -120,7 +120,7 @@ final class FirstLotScript {
     static void ownGuns(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        for (String gun : System.getenv("KC_GUNS") != null ? System.getenv("KC_GUNS").split(",") : new String[] {"duck_launcher", "popup_blocker", "not_found", "kernel_panic", "beam_search", "ship_it", "uplink"}) {
+        for (String gun : System.getenv("KC_GUNS") != null ? System.getenv("KC_GUNS").split(",") : com.killclaude.combat.gun.own.OwnGuns.ALL.stream().map(com.killclaude.combat.gun.own.OwnGun::id).toArray(String[]::new)) {
             then(30, player -> crowd(player, GunBuilds.create(gun)));
             shots(20, 3);
             then(10, player -> hurt(gun));
