@@ -87,7 +87,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `subagent` | The pets: who has which, their body, their abilities |
-| `ranch` | What runs pay for it, what is built, food, sewing, boosts |
+| `ranch` | What runs pay, what is built, food, sewing |
 | `follower` | Claude himself in a run: comes along, never fights |
 | `physics` | Sable bridge (the only place that imports Sable), bodies per room, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
