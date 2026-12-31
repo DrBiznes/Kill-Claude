@@ -149,7 +149,6 @@ public final class RanchSewing {
         gildedMirror(s);
         mannequin(s, X0 + 3, Blocks.GREEN_WOOL);
         mannequin(s, X0 + 7, Blocks.LIGHT_BLUE_WOOL);
-        canopy(s);
     }
 
     /** A tall frame round the loom: white warp strung from its beam, and the cloth woven half way up in stripes. The window shows between. */
@@ -206,13 +205,6 @@ public final class RanchSewing {
         s.set(x, Y, SOUTH, Blocks.DARK_OAK_FENCE);
         s.set(x, Y + 1, SOUTH, cloth);
         s.set(x, Y + 2, SOUTH, candles(Blocks.CANDLE, 1, true));
-    }
-
-    /** A canopy stretched under the rafters from wall to wall over the ridge, striped in the colours of the five worlds. */
-    private static void canopy(Sculpt s) {
-        Block[] stripes = {Blocks.GREEN_WOOL, Blocks.GREEN_WOOL, Blocks.YELLOW_WOOL, Blocks.YELLOW_WOOL, Blocks.RED_WOOL,
-                Blocks.LIGHT_BLUE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.WHITE_WOOL, Blocks.WHITE_WOOL};
-        for (int z = NORTH; z <= SOUTH; z++) for (int x = X0 + 2; x <= X0 + 3; x++) s.set(x, RanchHouse.roofY(z) - 2, z, stripes[z - NORTH]);
     }
 
     // ---- Pieces -----------------------------------------------------------------------------------
