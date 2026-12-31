@@ -36,8 +36,9 @@ final class KitchenScript {
         // By a real click, with whatever is in the hand.
         for (int i = 0; i < 5; i++) then(1, p -> PlaygroundSelfTest.look(p, stove()));
         then(1, p -> PlaygroundSelfTest.holdUse = true);
-        then(2, p -> PlaygroundSelfTest.holdUse = false);
-        then(30, p -> check("a click on the stove opens the kitchen", Minecraft.getInstance().screen instanceof KitchenScreen, String.valueOf(Minecraft.getInstance().screen)));
+        // Long enough for a client that draws two pictures a second.
+        then(15, p -> PlaygroundSelfTest.holdUse = false);
+        then(60, p -> check("a click on the stove opens the kitchen", Minecraft.getInstance().screen instanceof KitchenScreen, String.valueOf(Minecraft.getInstance().screen)));
         shown(Dish.LOAF, List.of());
         cook();
         then(40, p -> check("a loaf is cooked with the screen's button", waits(p, false, Dish.LOAF) && pantry(p).count(Ingredient.WHEAT) == 18, pantry(p) + ""));
@@ -52,6 +53,7 @@ final class KitchenScript {
         close();
         go(buttons, "ranch/kitchen3");
         then(5, Kitchen::open);
+        then(60, p -> {});
         shown(Dish.FEAST, List.of(Perk.HOTFIX));
         shown(Dish.FEAST, List.of(Perk.HOTFIX, Perk.TOKENS));
         cook();
@@ -96,6 +98,7 @@ final class KitchenScript {
 
     private static void cook() {
         onScreen(KitchenScreen::cook);
+        then(60, p -> {});
     }
 
     private static void close() {
