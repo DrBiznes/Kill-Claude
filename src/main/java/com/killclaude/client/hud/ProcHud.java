@@ -83,7 +83,30 @@ final class ProcHud {
         introduced = null;
     }
 
-    /** @param top where the party's frames end */
+    /** Under the voice, or in a place of their own once they are moved and while the layout screen is open. */
+    static int top(int underFrames, int underVoice) {
+        if (HudLayout.Part.ITEMS.changed() || Minecraft.getInstance().screen instanceof HudLayoutScreen) return HudLayout.ITEMS_TOP;
+        // The voice may have been moved away, and then they close the gap.
+        return HudLayout.Part.VOICE.changed() ? underFrames : underVoice;
+    }
+
+    static boolean empty() {
+        return Arrays.stream(TILES).allMatch(tile -> tile == null || gone(tile, Util.getMillis()));
+    }
+
+    /** A few tiles for the layout screen, to have something to move. */
+    static void sample(GuiGraphics g, int top) {
+        Passive[] all = Passive.values();
+        for (int i = 0; i < Math.min(11, all.length); i++) {
+            ItemStack icon = new ItemStack(ItemModule.item(all[i]));
+            g.pose().pushPose();
+            g.pose().translate(LEFT + 5 + i % COLUMNS * STEP, top + 5 + i / COLUMNS * STEP, 0);
+            Ui.place(g, icon, Ui.rarity(icon));
+            g.pose().popPose();
+        }
+    }
+
+    /** @param top where the tiles start */
     static void render(GuiGraphics g, Minecraft mc, int top) {
         long now = Util.getMillis();
         int rows = 0;
