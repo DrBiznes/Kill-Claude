@@ -173,6 +173,7 @@ final class RanchScript {
         arrive(p -> com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP && RanchLife.stands(one) == Building.TOP), 1200);
         then(100, p -> {});
         then(0, p -> check("all four stand", com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP), ""));
+        then(0, p -> listen());
         // The big mat, with the jump key held.
         stand(new Vec3(-5.5, 1.1, -10.5), 180, 35);
         then(0, p -> PlaygroundSelfTest.walk = "j");
@@ -186,6 +187,12 @@ final class RanchScript {
         highest(140);
         then(0, p -> PlaygroundSelfTest.walk = "");
         after(10, p -> check("up the ladder to the high springboard", most > 9.9, "it went " + most));
+        // A real bounce on the low springboard, a jump held on its end.
+        stand(new Vec3(-7.6, 5.1, -9.5), -90, 40);
+        then(0, p -> PlaygroundSelfTest.walk = "j");
+        highest(30);
+        then(0, p -> check("the low springboard throws up too", most > 5.8, "it went " + most));
+        then(0, p -> PlaygroundSelfTest.walk = "");
         // Onto the slide.
         stand(new Vec3(-12.5, 5.1, 11.4), 180, 25);
         after(8, p -> check("sits on the slide", p.isPassenger(), p.position() + ""));
@@ -193,7 +200,7 @@ final class RanchScript {
         // Off the high board: a step to the north.
         stand(new Vec3(-7.5, 11.1, 9.6), 180, 40);
         then(0, p -> PlaygroundSelfTest.walk = "w");
-        then(14, p -> PlaygroundSelfTest.walk = "");
+        after(14, p -> PlaygroundSelfTest.walk = "");
         after(50, p -> check("a dive ends in the water, unhurt", p.isInWater() && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
         // The bell.
         stand(new Vec3(8, 0, -3.4), -145, 20);
@@ -221,12 +228,58 @@ final class RanchScript {
         // It may be standing at its halt, for six seconds.
         after(220, p -> check("and is taken along", p.isPassenger() && p.position().distanceTo(far) > 5, far + " to " + p.position()));
         then(0, p -> PlaygroundSelfTest.holdSneak = true);
-        then(10, p -> PlaygroundSelfTest.holdSneak = false);
+        after(10, p -> PlaygroundSelfTest.holdSneak = false);
         after(20, p -> check("sneaking gets off", !p.isPassenger(), p.position() + ""));
+        moving();
+        then(0, p -> {
+            for (String one : new String[] {"slime_block.fall", "bamboo_wood.hit", "player.splash", "bell.use", "note_block.bell", "chain.step", "note_block.flute"}) {
+                check("the client was told to play " + one, HEARD.stream().anyMatch(id -> id.contains(one)), "");
+            }
+        });
         leave();
     }
 
     private static Vec3 far = Vec3.ZERO;
+
+    /** The sounds the client was asked to play. Whether they sound right only a person can say. */
+    private static final Set<String> HEARD = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static boolean hearing;
+
+    private static void listen() {
+        HEARD.clear();
+        if (hearing) return;
+        hearing = true;
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.sound.PlaySoundEvent event) -> HEARD.add(event.getOriginalSound().getLocation().toString()));
+    }
+
+    /** What only a moving picture shows: a springboard swinging, and the engine leaving its halt with its whistle and its rods. */
+    private static void moving() {
+        // The low springboard from the side, somebody having just landed on its end.
+        see(new Vec3(-8, 5.2, -5.5), new Vec3(-8, 4, -9.5), 40);
+        then(0, p -> PlaygroundSelfTest.filming = true);
+        then(0, p -> Minecraft.getInstance().execute(() -> com.killclaude.ranch.play.client.Bouncing.pushed(new com.killclaude.ranch.play.Pads.Bounce(-1, Building.TRAMPOLINE, 1,
+                world(new Vec3(-8, 5, -9.5)), 1))));
+        after(20, p -> PlaygroundSelfTest.filming = false);
+        // Beside the engine while it still stands, and then along with it.
+        arrive(p -> {
+            var line = com.killclaude.ranch.play.RailLine.of(Building.TOP);
+            long at = p.level().getGameTime() % line.round();
+            beside(p, 0);
+            return at > com.killclaude.ranch.play.RailLine.STANDS - 30 && at < com.killclaude.ranch.play.RailLine.STANDS - 10;
+        }, 2400);
+        then(0, p -> PlaygroundSelfTest.filming = true);
+        for (int i = 0; i < 70; i++) then(1, p -> beside(p, 0));
+        then(0, p -> PlaygroundSelfTest.filming = false);
+    }
+
+    /** Looking at that car from its side, inside the line. */
+    private static void beside(ServerPlayer p, int number) {
+        var car = com.killclaude.ranch.play.RailLine.of(Building.TOP).car(number, p.level().getGameTime() + 3);
+        Vec3 at = HubLayout.LAND.world(car.feet()), in = world(Vec3.ZERO).subtract(at).multiply(1, 0, 1).normalize();
+        Vec3 eye = at.add(in.scale(2.4)).add(0, 0.9, 0), d = at.add(0, 0.6, 0).subtract(eye);
+        p.setGameMode(GameType.SPECTATOR);
+        p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+    }
 
     /** That many ticks first, then this. {@code then} alone runs its step at once and waits afterwards. */
     private static void after(int ticks, java.util.function.Consumer<ServerPlayer> action) {
