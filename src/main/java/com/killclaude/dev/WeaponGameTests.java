@@ -20,7 +20,8 @@ import com.killclaude.combat.gun.OwnModifiers;
 import com.killclaude.combat.gun.OwnTuning;
 import com.killclaude.combat.loot.TierPower;
 import com.killclaude.combat.loot.WeaponLoot;
-import com.killclaude.combat.spell.SpellTuning;
+import com.killclaude.combat.spell.Spell;
+import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownTuning;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemServer;
@@ -243,22 +244,8 @@ public final class WeaponGameTests {
         int pulses = 1 + OwnTuning.UPLINK_MAGAZINE - (OwnTuning.UPLINK_LOCK + OwnTuning.UPLINK_FIRE_DELAY - 1) / OwnTuning.UPLINK_FIRE_DELAY;
         tier(helper, "uplink", magazine(pulses * OwnTuning.UPLINK_DAMAGE, OwnTuning.UPLINK_MAGAZINE, OwnTuning.UPLINK_FIRE_DELAY, OwnTuning.UPLINK_RELOAD_TICKS), legendary * TierPower.AREA);
 
-        tier(helper, "spark_wand", wand(SpellTuning.SPARK_DAMAGE, SpellTuning.SPARK_COOLDOWN, SpellTuning.STRIKE_DAMAGE, SpellTuning.STRIKE_RECHARGE), common * TierPower.SEEKING);
-        tier(helper, "ember_wand", wand(SpellTuning.EMBER_DAMAGE, SpellTuning.EMBER_COOLDOWN, SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE, rare * TierPower.AREA);
-        tier(helper, "frost_wand", wand(SpellTuning.FROST_SHARDS * SpellTuning.FROST_DAMAGE, SpellTuning.FROST_COOLDOWN, SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE), uncommon);
-        tier(helper, "heavy_load", wand(SpellTuning.ROCK_DAMAGE, SpellTuning.ROCK_COOLDOWN, SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE), uncommon);
-        tier(helper, "dark_mode", wand(SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, SpellTuning.NIGHT_COOLDOWN, SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE), rare);
-        // Hop Count: a straight hit without a bounce, and half of the handful on one enemy.
-        tier(helper, "hop_count", wand(SpellTuning.HOP_DAMAGE, SpellTuning.HOP_COOLDOWN, SpellTuning.FLOOD_FAN.length / 2 * SpellTuning.HOP_DAMAGE, SpellTuning.FLOOD_RECHARGE), common);
-        tier(helper, "callback", wand(2 * SpellTuning.DISC_DAMAGE, SpellTuning.DISC_COOLDOWN, 2 * SpellTuning.PROMISE_DAMAGE, SpellTuning.PROMISE_RECHARGE), common);
-        tier(helper, "bubble_sort", wand(SpellTuning.BUBBLE_DAMAGE, SpellTuning.BUBBLE_COOLDOWN, SpellTuning.BIGO_DAMAGE, SpellTuning.BIGO_RECHARGE), uncommon * TierPower.AREA);
-        // Extended Thinking: one whole arrow after the other, and one of the three of its big spell.
-        tier(helper, "extended_thinking", wand(SpellTuning.THINK_DAMAGE, SpellTuning.THINK_FULL + SpellTuning.THINK_COOLDOWN, SpellTuning.CONCLUSION_DAMAGE, SpellTuning.CONCLUSION_RECHARGE), common);
-        tier(helper, "spin_lock", wand(SpellTuning.GUST_DAMAGE, SpellTuning.GUST_COOLDOWN, SpellTuning.CYCLONE_DAMAGE * (SpellTuning.CYCLONE_TICKS / SpellTuning.CYCLONE_EVERY), SpellTuning.CYCLONE_RECHARGE), rare);
-        tier(helper, "floating_point", wand(SpellTuning.FLOAT_DAMAGE, SpellTuning.FLOAT_COOLDOWN, SpellTuning.ROUND_DAMAGE, SpellTuning.ROUND_RECHARGE), legendary);
-        tier(helper, "overclock", wand(SpellTuning.BREATH_DAMAGE, SpellTuning.BREATH_COOLDOWN, SpellTuning.RUNAWAY_DAMAGE, SpellTuning.RUNAWAY_RECHARGE), legendary * TierPower.AREA);
-        tier(helper, "cutting_edge", wand(SpellTuning.CRESCENT_DAMAGE, SpellTuning.CRESCENT_COOLDOWN, SpellTuning.SWORD_DAMAGE, SpellTuning.SWORD_RECHARGE), legendary);
-        tier(helper, "stack_overflow", wand(SpellTuning.STACK_MOST * SpellTuning.STACK_DAMAGE, SpellTuning.STACK_COOLDOWN, SpellTuning.OVERFLOW_DAMAGE, SpellTuning.OVERFLOW_RECHARGE), rare * TierPower.SEEKING);
+        // Every magic weapon that drops says what it does itself, and how much of its tier's number that should be.
+        for (Spell spell : SpellModule.pool()) tier(helper, spell.id, spell.perSecond(), TierPower.ranged(spell.tier) * spell.share());
 
         tier(helper, "cherry_picks", ThrownTuning.PICK_DAMAGE * 20 / ThrownTuning.PICK_COOLDOWN, common);
         tier(helper, "throw_exception", ThrownTuning.JAVELIN_DAMAGE * 20 / ThrownTuning.JAVELIN_COOLDOWN, uncommon);
@@ -268,10 +255,6 @@ public final class WeaponGameTests {
 
     private static double magazine(double damage, int rounds, int delay, int reload) {
         return damage * 20 / (rounds * delay + reload);
-    }
-
-    private static double wand(double damage, int cooldown, double big, int recharge) {
-        return damage * 20 / cooldown + big * 20 / recharge;
     }
 
     private static void tier(GameTestHelper helper, String weapon, double is, double should) {

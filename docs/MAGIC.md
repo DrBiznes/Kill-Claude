@@ -1,7 +1,8 @@
 # Magic: numbers and code notes
 
 What each spell does, its numbers, and how the effects are drawn. The design intent is in
-[COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.4. Numbers live in `combat/spell/SpellTuning`; change both together.
+[COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.4, the plan for 40 magic weapons in [MAGIC_BRIEFS.md](MAGIC_BRIEFS.md). A spell's numbers live in its own
+file (§3), shared ones and the scrolls' in `combat/spell/SpellTuning`; change code and this page together.
 Written 2026-12-27. Checked by robots and screenshots only: how it feels and sounds awaits playtest two.
 
 ## 1. What we decided
@@ -11,12 +12,13 @@ Written 2026-12-27. Checked by robots and screenshots only: how it feels and sou
 | Our own magic, not Iron's Spells 'n Spellbooks. Why: [research/IRONS_MODS.md](research/IRONS_MODS.md) §3 | **Decided** (james left the choice open and leaned this way) |
 | No mana. What we want from Iron's is big effects and cool spells | **Decided**, 2026-12-27 |
 | Few spells with a lot of work in each | **Decided**, 2026-12-27 |
-| Every wand has a big spell on RMB with its own recharge | Claude's call |
+| Three styles, wand, staff and tome, and no charges on any of them ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §2) | **Decided**, 2026-12-31 |
+| Every magic weapon has a big spell on RMB with its own recharge | Claude's call |
 | Player magic may use fire, ice and lightning colours (§4) | Claude's call |
 
 ## 2. The pool
 
-20 ticks are one second. Damage is before stats and crits. For scale: Token 12 HP, Cursor 40, Spinner 80.
+Every one of them is one kind of loot, magic. The style of each is in [MAGIC_BRIEFS](MAGIC_BRIEFS.md) §3. 20 ticks are one second. Damage is before stats and crits. For scale: Token 12 HP, Cursor 40, Spinner 80.
 
 | Item | Rarity | LMB, hold to repeat | RMB, the big spell |
 |---|---|---|---|
@@ -55,10 +57,12 @@ Stack Overflow 33 at five sparks, Overclock 36 (area), Spin Lock 38, Floating Po
 Heavy Load and Dark Mode are of 2026-12-28, Stack Overflow of 2026-12-29 and Hop Count of 2026-12-31; all four are Claude's call and wait for a playtest.
 
 
-| Book | Rarity | Charges | What it does |
+**The two books are tomes** (**Decided**, james, 2026-12-31: no charges; the LMB and the numbers are Claude's call, not played).
+
+| Tome | Rarity | LMB | RMB, the big spell |
 |---|---|---|---|
-| **Book of Garbage Collection** | Rare | 2 | Black hole for 3 s: drags in enemies within 8, swallows shots within 3.5, 2 every 0.5 s, then bursts for 20 in 5 |
-| **Book of Full Attention** | Epic (Legendary) | 1 | A beam for 3 s that follows your look, 48 blocks, through every enemy: 5 every 3 ticks. Deletes shots it touches. You move at 50%. Putting the book away ends it |
+| **Book of Garbage Collection** | Rare | 3 motes of void, 5 each, every 10 ticks. They circle out from you for 0.7 s, then drift in on the nearest enemy within 18. A mote counts as half a hit for items | **Black hole**, 14 s. After 0.6 s, for 3 s: drags in enemies within 8, swallows shots within 3.5, 2 every 0.5 s, then bursts for 20 in 5 |
+| **Book of Full Attention** | Epic (Legendary) | Held: a thin ray of light, 6 every 3 ticks to the first enemy on it, 32 blocks. You walk at full speed. A pulse counts as 0.35 of a hit for items | **The great beam**, 16 s. After 0.7 s, for 3 s: it follows your look, 48 blocks, through every enemy, 5 every 3 ticks, and deletes shots it touches. You move at 50%; the thin ray waits; putting the book away ends it |
 
 | Scroll (no tier) | In a chest | What it does |
 |---|---|---|
@@ -73,19 +77,37 @@ Pulse, Blink and Snapshot are deleted.
 
 **Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen, and black holes don't drag them.
 
-**Out of the pool:** Echo Wand, Static Wand, Books of Cold Storage, Fork Bomb and Firewall. They still
-exist by id but nothing gives them and no button does. Bring one back only with the same work the others got.
+**Out of the pool:** Echo Wand, Static Wand, and the Books of Cold Storage and Fork Bomb. They still exist by id but nothing gives them and no button does; the books' spell is on RMB (recharges of 20 s and 8 s). They come back reworked ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §4). The **Book of Firewall is retired**: a saved one is a Scroll of Firewall.
 
-## 3. How a wand works in code
+## 3. How a magic weapon works in code
 
-- `SpellItems.WandItem` takes LMB and RMB through the shared action-item path. An offhand shield can't be raised with RMB
-  while a wand with a big spell is held.
-- The recharge is a component on the stack (`SpellModule.RECHARGE`: ready time and total). It runs while you hold something
-  else. The item bar fills and then disappears; a chime plays if the wand is in hand.
-- Cooldown Rate shortens it. Warm Cache takes time off it as well as off the wand's cooldown.
+Everything is in `combat/spell`.
+
+| Piece | Job |
+|---|---|
+| `Spell`, and `WandSpell`, `StaffSpell`, `TomeSpell` | One magic weapon: LMB, RMB, recharge, cooldown, numbers, tier, tags, the director's sentence, what its tooltip says, its damage by the tier measure, how the self-test casts it |
+| `wand/`, `staff/`, `tome/` | One file per spell, and the style's list (`Wands`, `Staffs`, `Tomes`) |
+| `SpellItem`, and `WandItem`, `StaffItem`, `TomeItem` | What the hand does. The base has hold-to-repeat, the big spell and its recharge, the item bar and the tooltip. A staff also has chains that end in a finisher and hold-to-charge; a tome has held rays and arcs |
+| `Magic` | Shared by all spells: hits, aim, who is near, the floor, drawing an effect |
+| `BoltType`, `SpellBoltEntity` | Flying bolts: a spell declares what its bolts do |
+| `Lasting` | What stays in the room, with a limit per caster |
+| `Scrolls`, `ScrollItem`, `Rewind` | The scrolls |
+
+**Adding a spell:**
+
+1. A class in `wand/`, `staff/` or `tome/` extending that style's `Spell` class. Its numbers are constants in it.
+2. One line in that folder's list (`Wands`, `Staffs` or `Tomes`). The item, the loot pool, the playground, the director's facts, the tier and tooltip tests and the self-test all read the list.
+3. A lang file of its own, `src/main/lang/en_us/spell_<id>.json`: `item.killclaude.<id>`, `.desc`, `.big`, and `.more` if needed.
+4. An item model and texture (`art/items/spell_models.py`).
+5. If it needs drawing of its own: a class in `client/<style>/` and one line in that style's `Looks` (`SpellLooks.bolt` for a `BoltType` id, `SpellLooks.effect` for a name the server sends with `Magic.look`). The shapes of `SpellFxPayload` need nothing.
+6. Its row in §2 here, and its row in [TIERS](TIERS.md) §6 and §6a.
+
+**The rules the item follows:**
+
+- The recharge is a component on the stack (`SpellModule.RECHARGE`: ready time and total). It runs while you hold something else. The item bar fills and then disappears; a chime plays if it is in hand. An offhand shield can't be raised with RMB.
+- Cooldown Rate shortens it; Attack Speed shortens a basic attack's cooldown. Warm Cache takes time off both.
 - Big spells are many hits at once, so items that trigger on hits get a 0.3 to 0.6 share of each.
-- Books refill on room clear, as before.
-- Item models, book models and scroll icons come from `art/items/spell_models.py`.
+- `SpellItem.pose` is where every cast passes with what it looks like (basic, finisher, charge, big, channel): the three styles' animations go there.
 
 ## 4. How effects are drawn
 
@@ -93,8 +115,9 @@ exist by id but nothing gives them and no button does. Bring one back only with 
 
 | Class | Job |
 |---|---|
-| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
+| `SpellFx` | One short-lived `SpellEffect` per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
 | `BoltFx` | Bolts in flight. They are drawn leaving the hand and slide onto their true path |
+| `SpellLooks` | What a spell draws of its own, registered per style in `wand/WandLooks`, `staff/StaffLooks`, `tome/TomeLooks` |
 | `FxSparks` | Loose sparks, flames and smoke; follows Minecraft's particle setting |
 | `FxCanvas` | Quads in three layers. SOLID writes depth, ALPHA covers, ADD is light on top |
 
@@ -116,6 +139,6 @@ Rules, learned from the screenshots:
 
 - `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, and throws
   what is thrown, checks the damage and takes close-up screenshots. About two and a half minutes.
-- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `promptAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork` and `scrollsWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
-- **Shared with the melee thread:** `Shape.SWEEP` draws any sword of light in a caster's hand, `Shape.FLOAT`, `PILLARS` and `TORNADO` take a place and a size. Send them with `Spells.fx`. Its `combat/weapon/BigFx` is particles and item models; ours is the canvas.
+- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `hopAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork`, `tomeAttacksWork`, `chainsAndLastingThingsWork`, `oldMagicSavesStillLoad` and `scrollsWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
+- **Shared with the melee thread:** `Shape.SWEEP` draws any sword of light in a caster's hand, `Shape.FLOAT`, `PILLARS` and `TORNADO` take a place and a size. Send them with `Magic.fx`. Its `combat/weapon/BigFx` is particles and item models; ours is the canvas.
 - By hand: playground, weapon range, **MAGIC** board.

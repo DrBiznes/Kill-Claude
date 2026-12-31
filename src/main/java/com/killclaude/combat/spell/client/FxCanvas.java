@@ -167,7 +167,7 @@ public final class FxCanvas {
     }
 
     /** A square lying in the plane of two unit vectors. {@code half} is half its width. */
-    void plane(Layer layer, Cell cell, Vec3 at, Vec3 x, Vec3 y, double half, double turn, int rgb, float alpha) {
+    public void plane(Layer layer, Cell cell, Vec3 at, Vec3 x, Vec3 y, double half, double turn, int rgb, float alpha) {
         if (alpha <= 0.004f) return;
         double c = Math.cos(turn) * half, s = Math.sin(turn) * half;
         Vec3 px = x.scale(c).add(y.scale(s));
@@ -195,7 +195,7 @@ public final class FxCanvas {
     }
 
     /** A plain sphere that writes depth, so that whatever goes round it goes behind it. */
-    void ball(Vec3 at, double r, int rgb) {
+    public void ball(Vec3 at, double r, int rgb) {
         int rows = 8, cols = 14;
         for (int i = 0; i < rows; i++) {
             double a0 = Math.PI * i / rows - Math.PI / 2, a1 = Math.PI * (i + 1) / rows - Math.PI / 2;

@@ -6,6 +6,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.items.ItemModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +48,7 @@ public enum StartingSet {
         return switch (this) {
             case BLADE -> WeaponLoot.Kind.MELEE_THROWN;
             case REVOLVER -> WeaponLoot.Kind.GUN;
-            case WAND -> WeaponLoot.Kind.WAND;
+            case WAND -> WeaponLoot.Kind.MAGIC;
         };
     }
 
@@ -85,7 +86,7 @@ public enum StartingSet {
             case BLADE -> BuiltInRegistries.ITEM.getOptional(KcIds.BLADE).ifPresentOrElse(item -> items.add(GunKit.starter(new ItemStack(item))),
                     () -> KillClaude.LOGGER.warn("Starting item {} is not registered", KcIds.BLADE));
             case REVOLVER -> items.add(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
-            case WAND -> items.add(GunKit.starter(new ItemStack(SpellModule.SPARK_WAND.get())));
+            case WAND -> items.add(GunKit.starter(new ItemStack(Wands.SPARK_WAND.get())));
         }
         items.add(new ItemStack(ItemModule.HOTFIX.get()));
         items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));

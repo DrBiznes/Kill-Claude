@@ -4,6 +4,8 @@ import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.physics.SableBridge;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -27,14 +29,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One projectile type for every bolt-shaped spell. It has no model: the client draws it by
- * {@link Kind} in {@code client/BoltFx}. What a hit does is in {@link Spells}. Stops on the first enemy or block.
- * Never saved.
+ * One projectile type for every bolt-shaped spell. It has no model: the client draws it by its type's id
+ * ({@code client/BoltFx}, or a spell's own {@code BoltLook}). What it does is its {@link BoltType}. Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, HOP, STACK, FLOAT, CRESCENT, DISC, BIG_DISC, BUBBLE, BIG_BUBBLE, ARROW, GREAT_ARROW, GUST }
-
-    private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.STRING);
 
     private @Nullable UUID ownerId;
     private int life = SpellTuning.BOLT_LIFE;
@@ -43,53 +42,22 @@ public class SpellBoltEntity extends Entity {
     /** Ticks it still hangs in the air before it flies where its caster looks then. */
     private int waits;
     private double speed;
-    /** Whom a crescent has gone through already. */
-    private final java.util.Set<Integer> cut = new java.util.HashSet<>();
+    /** Whom a bolt that goes through people has gone through already. */
+    private final Set<Integer> cut = new HashSet<>();
     /** A ring on its way back to its caster. */
     private boolean returning;
     /** How often a marble has bounced. */
     private int hops;
-
-    int hops() {
-        return hops;
-    }
-
-    /** What an arrow does, which depends on how long it was drawn. */
+    /** A number of the spell's own: what an arrow does, or where on its circle a mote started. */
     private double power;
-
-    void power(double damage) {
-        power = damage;
-    }
-
-    double damageNow() {
-        return damage();
-    }
-
-    double power() {
-        return power;
-    }
-
-    /** Half the width of the kinds that go through everybody, or 0 for the others. */
-    private double goesThrough() {
-        return switch (kind()) {
-            case CRESCENT, GUST -> SpellTuning.CRESCENT_HALF_WIDTH;
-            case DISC -> SpellTuning.DISC_HALF_WIDTH;
-            case BIG_DISC -> SpellTuning.PROMISE_HALF_WIDTH;
-            case GREAT_ARROW -> SpellTuning.THINK_HALF_WIDTH;
-            default -> 0;
-        };
-    }
 
     public SpellBoltEntity(EntityType<? extends SpellBoltEntity> type, Level level) {
         super(type, level);
         this.noPhysics = true;
     }
 
-    static SpellBoltEntity fire(ServerPlayer owner, Kind kind, Vec3 direction, double speed, int life) {
-        SpellBoltEntity bolt = new SpellBoltEntity(SpellModule.BOLT_ENTITY.get(), owner.level());
-        bolt.ownerId = owner.getUUID();
-        bolt.casterId = owner.getId();
-        bolt.entityData.set(KIND, (byte) kind.ordinal());
+    public static SpellBoltEntity fire(ServerPlayer owner, BoltType type, Vec3 direction, double speed, int life) {
+        SpellBoltEntity bolt = make(owner, type);
         bolt.life = life;
         Vec3 start = owner.getEyePosition().add(direction.normalize().scale(0.5)).subtract(0, 0.15, 0);
         bolt.setPos(start.x, start.y, start.z);
@@ -99,46 +67,71 @@ public class SpellBoltEntity extends Entity {
     }
 
     /** One that appears somewhere near the caster, waits, and then flies to where they look. */
-    static void wait(ServerPlayer owner, Kind kind, Vec3 start, int ticks, double speed, int life) {
-        SpellBoltEntity bolt = new SpellBoltEntity(SpellModule.BOLT_ENTITY.get(), owner.level());
-        bolt.ownerId = owner.getUUID();
-        bolt.casterId = owner.getId();
-        bolt.entityData.set(KIND, (byte) kind.ordinal());
+    public static SpellBoltEntity wait(ServerPlayer owner, BoltType type, Vec3 start, int ticks, double speed, int life) {
+        SpellBoltEntity bolt = make(owner, type);
         bolt.life = life + ticks;
         bolt.waits = ticks;
         bolt.speed = speed;
         bolt.setPos(start);
         owner.level().addFreshEntity(bolt);
+        return bolt;
     }
 
-    private double damage() {
-        return switch (kind()) {
-            case SPARK -> SpellTuning.SPARK_DAMAGE;
-            case EMBER -> SpellTuning.EMBER_DAMAGE;
-            case FROST -> SpellTuning.FROST_DAMAGE;
-            case ECHO -> SpellTuning.ECHO_DAMAGE;
-            case ROCK -> SpellTuning.ROCK_DAMAGE;
-            case NIGHT -> SpellTuning.NIGHT_DAMAGE;
-            case HOP -> SpellTuning.HOP_DAMAGE * (1 + SpellTuning.HOP_BONUS * hops);
-            case STACK -> SpellTuning.STACK_DAMAGE;
-            case FLOAT -> SpellTuning.FLOAT_DAMAGE;
-            case CRESCENT -> SpellTuning.CRESCENT_DAMAGE;
-            case DISC -> SpellTuning.DISC_DAMAGE;
-            case BIG_DISC -> SpellTuning.PROMISE_DAMAGE;
-            case BUBBLE -> SpellTuning.BUBBLE_DAMAGE;
-            case ARROW, GREAT_ARROW -> power;
-            case GUST -> SpellTuning.GUST_DAMAGE;
-            case FORK, MOON, BIG_BUBBLE -> 0;
-        };
+    private static SpellBoltEntity make(ServerPlayer owner, BoltType type) {
+        SpellBoltEntity bolt = new SpellBoltEntity(SpellModule.BOLT_ENTITY.get(), owner.level());
+        bolt.ownerId = owner.getUUID();
+        bolt.casterId = owner.getId();
+        bolt.entityData.set(TYPE, type.id);
+        return bolt;
     }
 
-    public Kind kind() {
-        return Kind.values()[Math.floorMod(this.entityData.get(KIND), Kind.values().length)];
+    /** The id of its {@link BoltType}; both sides. */
+    public String typeId() {
+        return this.entityData.get(TYPE);
+    }
+
+    /** Null for an id nothing registered. */
+    public @Nullable BoltType type() {
+        return SpellModule.bolt(typeId());
+    }
+
+    public int age() {
+        return age;
+    }
+
+    public int hops() {
+        return hops;
+    }
+
+    public void bounced() {
+        hops++;
+    }
+
+    public double power() {
+        return power;
+    }
+
+    public void power(double value) {
+        power = value;
+    }
+
+    public double damageNow() {
+        BoltType type = type();
+        return type == null ? 0 : type.damage(this);
+    }
+
+    public boolean returning() {
+        return returning;
+    }
+
+    public void turnBack() {
+        returning = true;
+        cut.clear();
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(KIND, (byte) 0);
+        builder.define(TYPE, "");
     }
 
     @Override
@@ -146,67 +139,50 @@ public class SpellBoltEntity extends Entity {
         super.tick();
         if (level().isClientSide) return;
         ServerPlayer owner = owner();
-        if (owner == null || owner.level() != level() || ++age > life) {
-            if (owner != null && kind() == Kind.FORK) Spells.forkBomb(owner, position());
-            if (owner != null && owner.level() == level() && kind() == Kind.MOON) Spells.moonBursts(owner, position());
-            if (owner != null && owner.level() == level() && kind() == Kind.BIG_BUBBLE) Spells.bubbleBursts(owner, position());
-            if (owner != null && owner.level() == level() && kind() == Kind.BUBBLE) Spells.bubblePops(owner, position());
+        BoltType type = type();
+        if (type == null || owner == null || owner.level() != level() || ++age > life) {
+            if (type != null && owner != null && owner.level() == level()) type.expired(owner, this);
             discard();
             return;
         }
         if (waits > 0) {
-            if (kind() == Kind.ROCK) setPos(getX(), getY() + SpellTuning.ROCK_RISE, getZ());
+            if (type.rise() != 0) setPos(getX(), getY() + type.rise(), getZ());
             if (--waits > 0) return;
-            Vec3 way = Spells.aim(owner, SpellTuning.AIM_RANGE).subtract(position());
+            Vec3 way = Magic.aim(owner, SpellTuning.AIM_RANGE).subtract(position());
             // Something right in front of the caster's nose may lie behind it.
             setDeltaMovement((way.dot(owner.getLookAngle()) > 0.5 ? way.normalize() : owner.getLookAngle()).scale(speed));
         }
-        Vec3 vel = getDeltaMovement();
-        if (kind() == Kind.SPARK || kind() == Kind.STACK) vel = seek(owner, vel, SpellTuning.SPARK_TURN);
-        if (kind() == Kind.NIGHT) vel = seek(owner, vel, SpellTuning.NIGHT_TURN);
-        if (kind() == Kind.HOP) vel = vel.add(0, -SpellTuning.HOP_GRAVITY, 0);
-        boolean ring = kind() == Kind.DISC || kind() == Kind.BIG_DISC;
-        if (ring) {
-            if (!returning && age >= SpellTuning.DISC_OUT) turnBack();
-            if (returning) {
-                Vec3 home = owner.getEyePosition().subtract(0, 0.4, 0).subtract(position());
-                if (home.length() < 1.6) {
-                    discard();
-                    return;
-                }
-                vel = home.normalize().scale(SpellTuning.DISC_SPEED);
-            }
-        }
+        Vec3 vel = type.steer(owner, this, getDeltaMovement());
+        if (isRemoved()) return;
         setDeltaMovement(vel);
+        boolean ring = type.ring();
 
         Vec3 from = position();
         Vec3 to = from.add(vel);
         BlockHitResult block = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 end = block.getType() == HitResult.Type.MISS ? to : SableBridge.toWorld(level(), block.getLocation());
 
-        if (kind() == Kind.MOON || kind() == Kind.BIG_BUBBLE) {
+        if (type.passes()) {
             // It goes through everybody, and only a wall stops it.
             setPos(end);
-            if (kind() == Kind.MOON) Spells.moonPasses(owner, end, age);
-            else Spells.bubblePasses(owner, end);
+            type.passing(owner, end, age);
             if (block.getType() == HitResult.Type.MISS) return;
             LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.METEOR, owner);
-            if (kind() == Kind.MOON) Spells.moonBursts(owner, end.subtract(vel.normalize().scale(0.3)));
-            else Spells.bubbleBursts(owner, end.subtract(vel.normalize().scale(0.3)));
+            type.burst(owner, end.subtract(vel.normalize().scale(0.3)));
             discard();
             return;
         }
 
-        double through = goesThrough();
+        double through = type.through();
         if (through > 0) {
             // It goes through everybody once. Only a wall stops it, and a ring on its way home not even that.
             if (ring && returning) end = to;
             AABB wide = getBoundingBox().expandTowards(end.subtract(from)).inflate(through, 0.5, through);
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, wide, e -> KitTargeting.isValidTarget(owner, e))) {
-                if (cut.add(e.getId())) Spells.boltHit(owner, this, e);
+                if (cut.add(e.getId())) type.hit(owner, this, e);
             }
             KitTargeting.SpotHit weak = KitTargeting.spotOnTheWay(owner, level(), from, end, through);
-            if (weak != null && cut.add(weak.target().getId())) Spells.boltHit(owner, this, weak.target());
+            if (weak != null && cut.add(weak.target().getId())) type.hit(owner, this, weak.target());
             if (isRemoved()) return;
             if (ring && returning) {
                 setPos(to);
@@ -214,8 +190,8 @@ public class SpellBoltEntity extends Entity {
             }
             setPos(end);
             if (block.getType() == HitResult.Type.MISS) return;
-            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(damage()), owner);
-            Spells.boltHitBlock(owner, this, end);
+            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(type.damage(this)), owner);
+            type.hitBlock(owner, this, end);
             if (ring) {
                 setPos(end.subtract(vel.normalize().scale(0.4)));
                 turnBack();
@@ -231,49 +207,22 @@ public class SpellBoltEntity extends Entity {
         KitTargeting.SpotHit spot = target != null ? null : KitTargeting.spotOnTheWay(owner, level(), from, end, SpellTuning.BOLT_HIT_INFLATE);
         if (spot != null) target = spot.target();
         if (target != null) {
-            Spells.boltHit(owner, this, target);
+            type.hit(owner, this, target);
             discard();
             return;
         }
         if (block.getType() != HitResult.Type.MISS) {
-            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(damage()), owner);
-            // A moving body's faces are turned its own way, so a marble only bounces off the world itself.
-            if (kind() == Kind.HOP && hops < SpellTuning.HOP_MOST && end.distanceToSqr(block.getLocation()) < 1e-6) {
-                bounce(owner, block, vel);
-                return;
-            }
-            Spells.boltHitBlock(owner, this, end);
+            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(type.damage(this)), owner);
+            if (type.bounce(owner, this, block, end, vel)) return;
+            type.hitBlock(owner, this, end);
             discard();
             return;
         }
         setPos(to.x, to.y, to.z);
     }
 
-    /** Off the face it met: the speed into it comes back out, and off a floor never too little to hop again. */
-    private void bounce(ServerPlayer owner, BlockHitResult block, Vec3 vel) {
-        hops++;
-        var face = block.getDirection();
-        Vec3 out = switch (face.getAxis()) {
-            case X -> new Vec3(-vel.x, vel.y, vel.z);
-            case Y -> new Vec3(vel.x, -vel.y, vel.z);
-            case Z -> new Vec3(vel.x, vel.y, -vel.z);
-        };
-        out = out.scale(SpellTuning.HOP_KEEPS);
-        if (face == net.minecraft.core.Direction.UP) out = new Vec3(out.x, Math.max(out.y, SpellTuning.HOP_RISE), out.z);
-        Vec3 at = block.getLocation().add(face.getStepX() * 0.15, face.getStepY() * 0.15, face.getStepZ() * 0.15);
-        setPos(at);
-        setDeltaMovement(out);
-        hasImpulse = true;
-        Spells.hopped(owner, at, face, hops);
-    }
-
-    private void turnBack() {
-        returning = true;
-        cut.clear();
-    }
-
     /** Turn a little toward the nearest enemy ahead. */
-    private Vec3 seek(ServerPlayer owner, Vec3 vel, double turn) {
+    public Vec3 seek(ServerPlayer owner, Vec3 vel, double turn) {
         Vec3 here = position();
         Vec3 dir = vel.normalize();
         LivingEntity best = null;

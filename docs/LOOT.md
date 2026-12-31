@@ -32,7 +32,7 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 - **Nine of the fourteen are small** (james, 2026-12-30: "too many rare chests on each layer right now", "more common and uncommon items should be received"). Before, half of a layer's chests were weapon, large or golden ones; now five in fourteen are.
 - **Weapons are in weapon chests only** (james, 2026-12-30: "move weapons and utilities out of the normal chest item pool", "we want people mostly collecting the items"). A small, large or golden chest holds passives.
   Every layer has one weapon chest, and in about a third of runs a second one stands where a small chest would (`Economy.SECOND_WEAPON_CHEST`). Never three, and never at a spot of its own.
-  Grenades, scrolls and spellbooks are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
+  Grenades and scrolls are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
 - **Every layer has the same chests, so every layer costs the same to buy out:** 645 Tokens on layer 1, 675 with a second weapon chest. A new map needs no balancing for it.
 - **A Shrine of Chance stands in place of one small chest in two layers out of five** ("Shrines" below), so that layer has thirteen chests.
 - **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck of whoever is there when the layer before is won: it goes along in the save (`Progress.luck`), so the layer deals the same chests whenever it is built again. Layer 1 has none.

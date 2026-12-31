@@ -21,19 +21,18 @@ The rest is Claude's call: change it for a good reason and say why.
 
 | Chest | Tokens on layer 1 | Gives | Never |
 |---|---|---|---|
-| **Small** | 25 | 2: a passive, and a second passive or (1 in 4, while your Hotfix can still take one) an Update. Grade 1 | A weapon, a grenade, a scroll, a book, a Patch |
-| **Weapon** | 55 | 2 weapons, to choose between or to carry both, with ammo for a gun. Grade 2 | A Common weapon, a book, a passive |
+| **Small** | 25 | 2: a passive, and a second passive or (1 in 4, while your Hotfix can still take one) an Update. Grade 1 | A weapon, a grenade, a scroll, a Patch |
+| **Weapon** | 55 | 2 weapons, to choose between or to carry both, with ammo for a gun. Grade 2 | A Common weapon, a passive |
 | **Medical** | 25 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
 | **Large** | 75 | 3 passives. Grade 2 | Anything Common, a weapon |
 | **Golden** | 190 | 4: two Rare or Legendary passives, another passive, a Heart Piece. Grade 3 | Anything Common, a weapon |
-| **Supply** | Free | 3: ammo if you carry a gun, or food, two Patches, and grenades or a scroll. Now and then (12%) a spellbook you lack | A weapon, a passive |
+| **Supply** | Free | 3: ammo if you carry a gun, or food, two Patches, and grenades or a scroll. Now and then (12%) one more scroll | A weapon, a passive |
 | **Big chest** | Free | Three things to choose **one** from: a movement item (Tail Call among them), a Rare or Legendary weapon, a Rare or Legendary passive | |
 
 **Weapons are in the weapon chest and nowhere else, and what you throw or read out is in the supply chests** (**Decided**, james, 2026-12-30: "move weapons and utilities out of the normal chest item pool and instead put them into a separate weapons chest",
 "utilities should move into the restock chests that the director has access to that we place in branches"). The chests for Tokens are for collecting passives. **No Patches in them either** (james, same day: "the patch upgrades can remain in there but not the patch refils that should just be in the supplies chests"):
 a small chest can hold an Update, and Patches come from supply chests, enemies, deliveries and the canteen. **The medical chest keeps its four Patches** (**Claude's call**, ask james: it is bought as healing, and without them it is empty once the Hotfix is at version 5).
-**Claude's call:** "utilities" are grenades, scrolls and spellbooks; two weapons in a weapon chest, since it is the only one; a book only now and then, because it is kept and a branch has several supply chests (`LootTuning.SUPPLY_BOOK`).
-The weapon in the shop, the big chest and a boss's reward never is a book either (`WeaponLoot.FIGHTING`).
+**Claude's call:** "utilities" are grenades and scrolls; two weapons in a weapon chest, since it is the only one. Spellbooks became tomes (james, 2026-12-31: no charges), which drop as magic weapons everywhere a weapon does, so what supply chests had of them (a book, 12%) is now one more scroll (`LootTuning.SUPPLY_SCROLL`): a limited-use spell for a limited-use spell.
 
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
 **Every layer has fourteen for Tokens: nine small, one weapon, one medical, two large and one golden; in a third of runs one of the small ones is a second weapon chest** (since 0.2.2; [LOOT.md](LOOT.md), "Chests"). All of them cost a little less than a layer's three branches and its combat shrine pay,

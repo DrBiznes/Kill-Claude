@@ -11,7 +11,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.melee.MeleeModule;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.enemy.TokenEntity;
 import com.killclaude.playground.BoardLayout.PlacedButton;
@@ -48,7 +48,7 @@ final class CrosshairScript {
         hold("a gun with a scope", GunBuilds.create("long_poll"), false);
         then(1, player -> walk = "u");
         then(16, player -> walk = "");
-        hold("a wand", new ItemStack(SpellModule.SPARK_WAND.get()), true);
+        hold("a wand", new ItemStack(Wands.SPARK_WAND.get()), true);
         then(1, player -> walk = "u");
         then(4, player -> walk = "");
         then(24, player -> {});

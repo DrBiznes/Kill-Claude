@@ -42,7 +42,7 @@ of one tier do about the same, "so one starting kit doesnt feel overpowered". Th
 
 **The measure:** damage a second on one enemy when everything lands, a magazine emptied and reloaded over and over, a big spell cast as often as it comes back. Version 1, no items.
 
-| Tier | Melee | Ranged: guns, wands, thrown |
+| Tier | Melee | Ranged: guns, magic, thrown |
 |---|---|---|
 | Common | 40 | 28 |
 | Uncommon | 46 | 32 |
@@ -50,11 +50,11 @@ of one tier do about the same, "so one starting kit doesnt feel overpowered". Th
 | Legendary | 64 | 45 |
 
 - **Ranged does 70% of melee.** It is paid for in safety: a blade has to stand where the shots are. Before this the guns did 6 to 27 a second and the wands about 18, against 40 to 56 for melee, which is why the Blade set felt so strong.
-- **A wand whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Wand, Bubble Sort, Overclock).
+- **Magic whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow, Book of Garbage Collection). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Wand, Bubble Sort, Overclock).
 - **A step is about 15%,** and Legendary is 60% over Common. Before, Legendary melee was 40% over Common.
 - **Everything is within a tenth of its number,** and tests fail if it isn't (`MeleeGameTests.chainsKeepToTheirTier`, `WeaponGameTests.rangedKeepsToItsTier`). The numbers are in `combat/loot/TierPower`.
 - **Guns on Iron's Arms' frames** are multiplied up to it (`combat/gun/GunPower`, table in [m1b/arsenal.md](m1b/arsenal.md) §2d). A plain frame does 28, and a build's modifiers add to that, so pool guns sit at or above their tier's number.
-- **Not measured this way:** books (charges, not a rate), Reply All (44 by itself, and 18 more for every shot sent back), and what a weapon does to a crowd. Area and reach are what the tricks are for.
+- **Not measured this way:** Reply All (44 by itself, and 18 more for every shot sent back), and what a weapon does to a crowd. Area and reach are what the tricks are for.
 
 **Versions** (COMBAT §2.2a). Each one adds **25%** of the first one's damage, and enemy health follows the difficulty in full (LOOT, "Difficulty"). Together:
 
@@ -96,11 +96,11 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
   one two Rare or better passives. **Weapons are only in weapon chests since 2026-12-30** ([CHESTS.md](CHESTS.md) §2); what this page says of a small, large or golden chest's weapon is how it was. What the roll had below the floor comes up at the floor, on every layer.
 - **More of what you began with** (james, same day: "not guarenteed but more significantly more often"; after b6: a weapon of another sort "should be the exception"). Three in four weapons are of your starting set's sort outright (`LootTuning.KIT_WEAPON`), if their tier has one you don't carry; the rest
-  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, wands 34% to 82% with the wand.
+  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, magic 34% to 82% with the wand (measured when magic weighed 30).
   **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
   Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop has other things for each player, but rolls them for nobody in particular.
 - **Three Commons pull a sort the same way** (james, b6: "like the default chance that's applied when picking a kit but you can stack it with items to really just go for melee or magic or guns").
-  **Close Reading** for melee, **Bullet Points** for guns, **Spell Check** for wands (not books). One makes 25% of your weapons its sort outright (`LootTuning.PULL`), more add less (§5), never past 90%.
+  **Close Reading** for melee, **Bullet Points** for guns, **Spell Check** for magic. One makes 25% of your weapons its sort outright (`LootTuning.PULL`), more add less (§5), never past 90%.
   **The items roll first, and the starting set takes its three quarters of what they leave.** So an item of your own sort adds little (75% outright, 81% with one, 85% with two, never past 97.5%),
   and an item of another sort is the way out of your set: with the Blade, guns are 13% of your weapons, 35% with one Bullet Points, 47% with two, 64% with five. Items that ask for more than every roll share it in proportion.
   They count in chests and at the weapon shrine. **The starting set doesn't count at the shrine, the items do** (**Claude's call:** the shrine is where you go to change sort). A chest the director leans is left alone.
@@ -108,10 +108,10 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Seven Legendary passives are in the game, so the tier has its full share. A locked one counts too (UNLOCKS §1).
-- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Passives share a tier equally.
+- **Kinds within a tier:** guns 45, magic 40, melee and thrown 12. Passives share a tier equally.
   **A kind with one weapon in the tier counts half** (`LootTuning.LONE`, **Claude's call**): Dark Mode is the only Rare wand and was a third of all Rare weapons. Now about a fifth.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
-- **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
+- **Never a weapon you carry.** If you carry all of a tier, you get the tier above.
 - **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
 - **Healing** from a small chest is an Update for your Hotfix, one chest in four, and a passive once it is version 5 (COMBAT §2.9). Patches are in supply chests, not in the chests for Tokens ([CHESTS.md](CHESTS.md) §2).
@@ -314,8 +314,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start | **Breaking Change**, **Full Stop**, **Kernel Panic**, **Beam Search**, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404**, **Ship It**, **Uplink** |
 | Melee | **Blade**, **Pointer**, **Backslash**, **Brute Force**, Gauntlets | **Tab and Shift**, **Git Pull**, **Cron Job**, **Ping** | **Legacy Code**, **Ban Hammer**, **Force Quit**, **Daisy Chain** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
-| Wands | **Spark Wand**, **Hop Count**, **Callback**, **Extended Thinking** | **Frost Wand**, **Heavy Load**, **Bubble Sort**, *Echo Wand* | **Ember Wand**, **Dark Mode**, **Spin Lock**, **Stack Overflow**, *Static Wand* | **Floating Point**, **Overclock**, **Cutting Edge** |
-| Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
+| Magic | **Spark Wand**, **Hop Count**, **Callback**, **Extended Thinking** | **Frost Wand**, **Heavy Load**, **Bubble Sort**, *Echo Wand*, *Fork Bomb* | **Ember Wand**, **Dark Mode**, **Spin Lock**, **Stack Overflow**, **Garbage Collection**, *Static Wand*, *Cold Storage* | **Floating Point**, **Overclock**, **Cutting Edge**, **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
 
@@ -354,8 +353,7 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Bullet Points |
-| Wand | A wand, or helps one | Spark Wand, Hop Count, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
-| Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
+| Magic | A wand, staff or tome, or helps one | Spark Wand, Hop Count, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge, Book of Garbage Collection, Book of Full Attention | Warm Cache, Hot Reload, Spell Check |
 | Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Legacy Code, Ember Wand | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights, Warm Boot Band, Cold Boot Band, Critical Path |

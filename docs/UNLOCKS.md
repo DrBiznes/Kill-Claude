@@ -24,7 +24,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Item | Tier | What to do |
 |---|---|---|
 | Retry | Common | Finish 3 runs. Losing counts |
-| Warm Cache | Common | Defeat 40 enemies with a wand or a spellbook in your hand |
+| Warm Cache | Common | Defeat 40 enemies with a magic weapon in your hand |
 | Lazy Loading | Common | Carry 5 weapons at once in a run |
 | Checksum Ring | Common | Win a fight with two hearts or less left |
 | Gradient Descent | Uncommon | Finish the branch The Drop Tower |
@@ -45,7 +45,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Broadcast Storm | Legendary | Carry 2 Chains of Thought at once |
 | Critical Path | Legendary | Carry 4 High Confidences at once |
 | Reply All | Legendary | Defeat 6 bosses |
-| Full Attention | Legendary | Defeat 150 enemies with a wand or a spellbook in your hand |
+| Full Attention | Legendary | Defeat 150 enemies with a magic weapon in your hand |
 | Long Context | Legendary | Win a run |
 
 **Weapons** (**Decided**, james, 2026-12-28, that more of them are unlocked; which and how is Claude's call):
@@ -74,8 +74,8 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Uplink | Legendary | Defeat 50 enemies while you are in the air |
 | Singularity | Legendary | Defeat 300 enemies with a melee weapon in your hand |
 | Hard Fork | Legendary | Finish 8 branches |
-| Floating Point | Legendary | Defeat 200 enemies with a wand or a spellbook in your hand |
-| Cutting Edge | Legendary | Defeat 300 enemies with a wand or a spellbook in your hand |
+| Floating Point | Legendary | Defeat 200 enemies with a magic weapon in your hand |
+| Cutting Edge | Legendary | Defeat 300 enemies with a magic weapon in your hand |
 
 With the Frost Wand, Long Context, Reply All and Full Attention above that is 28 locked and 33 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
 **New weapons below Legendary stay free until james has played them.** That goes for the Rubber Duck Launcher and Pop-Up Blocker, and for the blades, thrown weapons and wands of the same days. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`).

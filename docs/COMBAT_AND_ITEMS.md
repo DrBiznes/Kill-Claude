@@ -33,7 +33,7 @@ and builds that feel different in the hands, not just in the numbers.
 - **Guns are built on Iron's Arms 'n Artifice.** It is a required dependency. Every gun in a
   run is one we pre-built on its gun and modifier systems. Players never mod guns themselves (§2.2,
   decided 2026-11-30).
-- **Spells are our own** and come as items. There is no spell button: you switch to a wand, spellbook
+- **Spells are our own** and come as items. There is no spell button: you switch to a wand, staff, tome
   or scroll in the hotbar.
 - We do **not** use Iron's Spells 'n Spellbooks.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
@@ -69,9 +69,9 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 
   | Kind | What | Hotbar | Pack |
   |---|---|---|---|
-  | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes | **no** |
+  | Weapon | What you fight with all the time: blades, guns, magic, thrown, summoning | yes | **no** |
   | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes | **no** |
-  | Utility | Stays, with charges or a long recharge: spellbooks | yes | **no** |
+  | Utility | Stays, with charges or a long recharge | yes | **no** |
   | Tool | Opens the way: Hookshot, Tool Use | yes | **no** |
   | Ammo | Bullets | **no** | yes |
   | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
@@ -250,7 +250,7 @@ and the build-craft is which guns suit the passives you have.
 **Decided** (james, 2026-12-28): weapons from later layers are stronger, you can upgrade a favourite, and the shrine that used to reroll guns is where that happens.
 
 **Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 25% of the first one's damage, which is what a layer adds to enemy health, so a weapon you never touch
-falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
+falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Starting weapons have versions too.
 
 **The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a card over it, readable from ten blocks, says what
 you would get and what it **costs**: in gold, red with what you have if you can't pay, and there before you hold anything it takes (james after b6, 2026-12-29: "it should be clear how much the cost is"). The gamble's card also says what the next try will cost. There is no menu.
@@ -260,14 +260,14 @@ The combat and the mountain shrine say "Free" under their names.
 |---|---|---|
 | What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version. Higher 25, 30 and 35% of the time by layer; from Rare to Legendary 2, 5 and 10% ([TIERS](TIERS.md) §3b) |
 | Price on layer 1's scale | 20 Tokens for each version it goes up | 15, 25, 35 Tokens for your first three on that layer. Then 100, 300, 900 |
-| Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
+| Takes | Any weapon, starting ones too | Guns, melee weapons and magic. No starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
 - **Three gambles a layer each, then it is too dear to go on** (**Decided**, james, 2026-12-29: "limited to like three or four tries per person max and then become super cost prohibitive"). The fourth costs half of what a branch pays, the fifth more than a layer does
   (`Economy.REROLL_FAIR`, `REROLL_STEEP`, `REROLL_STEEPER`). Three and not four because every layer has a shrine: that is up to twelve in a run.
 - The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
   is four blows of a hammer on your weapon.
-- Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
+- Someone who gambles a melee weapon or magic and gets a gun gets bullets with it.
 - The numbers, what each machine takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
 
 Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
@@ -325,7 +325,7 @@ Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
-guns, blades (melee), utility (grenades, scrolls, books, shields) and summoner
+guns, blades (melee), utility (grenades, scrolls, shields) and summoner
 (bows were cut, §2.3a, and so were the Chakram and Force Push: **Decided**, james, 2026-12-28).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
 tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
@@ -406,32 +406,31 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 
 | Kind | Buttons | Recharge | Role |
 |---|---|---|---|
-| **Wand** | LMB: a quick attack, unlimited, hold to repeat. RMB: the wand's **big spell** | The big spell comes back in 6 to 10 s, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
-| **Spellbook** | LMB | 1 or 2 charges, back on room clear (item bar) | One huge spell you save for a bad fight |
+| **Wand**, **staff**, **tome** | LMB: the basic attack, unlimited. RMB: the **big spell** ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §2) | The big spell comes back by itself, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
 | **Scroll** | LMB | Single use, stacks to 16 | Cheap panic buttons |
 
 | Spell item | Kind | School | What it does |
 |---|---|---|---|
 | **Spark Wand** | Wand | Shock | Seeking sparks. Big spell: **Thunderstrike**, lightning where you aim that jumps on through the crowd. Wand set |
-| **Ember Wand** | Wand | Ignite | Fireballs that burst and burn. Big spell: **Meteor** |
+| **Ember Wand** | Staff | Ignite | Fireballs that burst and burn. Big spell: **Meteor** |
 | **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
-| **Book of Garbage Collection** | Book, 2 | Void | A black hole drags enemies together, swallows their shots, then bursts |
-| **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
-| **Heavy Load** | Wand | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
-| **Dark Mode** | Wand | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
+| **Book of Garbage Collection** | Tome | Void | Motes that drift in on enemies. Big spell: a black hole that drags them together, swallows their shots, then bursts |
+| **Book of Full Attention** | Tome | None | A thin ray while held. Big spell: a huge beam that follows your look for three seconds |
+| **Heavy Load** | Staff | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
+| **Dark Mode** | Tome | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
 | **Callback** | Wand | Light | A ring that flies out and comes back through everyone. Big spell: three big rings |
-| **Bubble Sort** | Wand | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
-| **Extended Thinking** | Wand | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
-| **Spin Lock** | Wand | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
-| **Floating Point** | Wand | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
-| **Overclock** | Wand | Fire | A stream of fire. Big spell: rings of fire pillars round you |
-| **Cutting Edge** | Wand | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
+| **Bubble Sort** | Tome | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
+| **Extended Thinking** | Staff | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
+| **Spin Lock** | Staff | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
+| **Floating Point** | Staff | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
+| **Overclock** | Tome | Fire | A stream of fire. Big spell: rings of fire pillars round you |
+| **Cutting Edge** | Staff | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
 | **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 | **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
 
 They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
 
-**Later, one at a time and with the same care:** an echo wand whose hits repeat, turrets, decoys, Overclock.
+**Later:** 24 more ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §4).
 
 You never swap items to dodge: jumps, Slam, Wall Kick and Leap are input combos that work whatever is in your hand (§2.5). The Glider is
 something to hold, because that is traversal or a panic button.
@@ -686,7 +685,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 
 | What | Strength |
 |---|---|
-| A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
+| A bullet or a spell's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Reply All: a swing, all the way round | 4, 7 |
 | Pointer: a thrust, the charge | 4, 8 |
@@ -837,7 +836,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Turbo Button | **Built.** +6% movement speed, attack speed and fire rate, up to 21% |
 | Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
 | Common | High Confidence | **Built.** +10% crit chance |
-| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or wands for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
+| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or magic for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
 | Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
 | Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
@@ -849,7 +848,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
 | Uncommon | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
-| Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
+| Common | Warm Cache | Kills take 0.5 s off every magic weapon's cooldown and recharge |
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
 | Uncommon | Chain of Thought | **Built.** 20% chance that a hit jumps on to three more enemies for 60% of its damage |
@@ -870,7 +869,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
-| Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
+| Legendary | Bottomless Context | Big spells come back 25% sooner; scrolls have a 25% chance not to be used up |
 | Uncommon | Warm Boot Band | **Built.** A hit of 25 or more burns everyone within 4 blocks for 300% of it over 3 s. Again after 10 s |
 | Uncommon | Cold Boot Band | **Built.** The same hit sets off an ice blast for 250% of it and slows the enemy. Again after 10 s |
 | Legendary | Fan-Out | **Built.** Webhook, Autocomplete and Orphan Process send three bolts for every one |
@@ -929,7 +928,7 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 |---|---|---|
 | `.desc` | What it does and the number that matters, in whole sentences: at most 110 letters, which is two lines of the box | Above the hotbar while you look at it in a chest, and first on the card |
 | `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
-| `.big` | A wand's RMB spell | The card |
+| `.big` | A magic weapon's RMB spell | The card |
 | `.stack` | What copies add, and of what. "Each copy: +4 bolt damage." or "2 copies: 26% chance. Limit: 90%." | The card |
 
 A gun's short line is `killclaude.gun.<build>.desc`.
@@ -1145,7 +1144,7 @@ Notes on the first wave:
 | Item | Tier | One copy | More copies | For | Trigger or tag |
 |---|---|---|---|---|---|
 | **Last Token** | Rare | The last shot of a magazine does 3 times its damage | 2 times more each | Guns, Sniper | On empty |
-| **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Wands | On cast |
+| **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Magic | On cast |
 | **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks for 8 | +8 each | Guns up close, Payload | On reload, explosion |
 | **Follow-Through** | Uncommon | Every third swing sends a wave 6 blocks ahead of the blade: 6 damage | +6 each | Melee | On swing |
 | **Thermal Throttle** | Uncommon | Slowed and chilled enemies deal 20% less damage to you and take 15% more damage from you | +15% damage taken each; they deal up to 50% less | Frost | On weakness, asks for cold |

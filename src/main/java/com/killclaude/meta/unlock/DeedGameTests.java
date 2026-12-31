@@ -3,7 +3,7 @@ package com.killclaude.meta.unlock;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.melee.MeleeModule;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -36,7 +36,7 @@ public final class DeedGameTests {
         is(helper, player, target, ItemStack.EMPTY, Set.of());
         is(helper, player, target, GunBuilds.create("token_stream"), Set.of(Deed.GUN_KILLS));
         is(helper, player, target, new ItemStack(MeleeModule.POINTER.get()), Set.of(Deed.MELEE_KILLS));
-        is(helper, player, target, new ItemStack(SpellModule.SPARK_WAND.get()), Set.of(Deed.SPELL_KILLS));
+        is(helper, player, target, new ItemStack(Wands.SPARK_WAND.get()), Set.of(Deed.SPELL_KILLS));
         target.moveTo(at.getX() + DeedWatch.FAR + 1, at.getY(), at.getZ());
         is(helper, player, target, ItemStack.EMPTY, Set.of(Deed.FAR_KILLS));
         target.moveTo(at.getX() + 3, at.getY(), at.getZ());

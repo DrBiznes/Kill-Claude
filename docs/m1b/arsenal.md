@@ -355,8 +355,7 @@ We take the feeling and nothing else: the moves, names and models are ours.
 
 ## 5. Spells
 
-Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges
-refill on `ON_ROOM_CLEAR` and from the playground's Refill button, statuses don't exist yet (Frost is vanilla Slowness, burns
+Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, statuses don't exist yet (Frost is vanilla Slowness, burns
 are delayed hits in `combat/arsenal/DelayedHits`).
 
 **Enemies answer back.** They notice players at 48 blocks, but one hurt by a player targets out to 96 for 10 s, so a camp can't
@@ -384,7 +383,7 @@ weapon shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
   - `gunBuildsBake`: all 30 builds bake, with the right modifiers, rarity, build id and a full magazine;
   - `gunModifierLock`: G (through the real packet handler and the mixin) opens for a plain gun outside
     a zone, and stays shut for a build, and for a plain gun inside a zone;
-  - `grenadeExplodes`, `spellsWork` (Spark hits, a book spends and refills a charge, Interrupt
+  - `grenadeExplodes`, `spellsWork` (Spark hits, a tome's big spell recharges, Interrupt
     deletes enemy shots), `startingSets`.
 - Playground self-test: every Start set and Loot button answers `success 1`; no model or texture
   errors in the log.
@@ -435,7 +434,7 @@ Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEA
 so chests get it with no code of their own.
 
 The odds, what happens when you carry a lot, and which supplies come up are in [../TIERS.md](../TIERS.md) §3. For weapons: the tier is rolled first, then the kind
-(guns 45, wands 30, books 13, melee and thrown 12), then an item evenly within the kind.
+(guns 45, magic 40, melee and thrown 12), then an item evenly within the kind.
 
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
 

@@ -1,5 +1,6 @@
 package com.killclaude.dev;
 
+import com.killclaude.combat.spell.wand.Wands;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -18,7 +19,6 @@ import com.killclaude.KillClaude;
 import com.killclaude.camera.Films;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.ending.drive.GuardianRideEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmPayload.Kind;
@@ -253,7 +253,7 @@ final class CameraScript {
         for (String weapon : new String[] {"token_stream", "long_poll", "wand"}) {
             press(buttons, "targets/row", 30);
             then(30, player -> {
-                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.SPARK_WAND.get()) : GunBuilds.create(weapon));
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(Wands.SPARK_WAND.get()) : GunBuilds.create(weapon));
                 player.getInventory().selected = 0;
                 player.connection.send(new ClientboundSetCarriedItemPacket(0));
             });

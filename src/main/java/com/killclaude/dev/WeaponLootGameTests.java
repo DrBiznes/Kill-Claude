@@ -15,6 +15,7 @@ import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponShrine;
 import com.killclaude.combat.loot.WeaponVersions;
+import com.killclaude.combat.spell.staff.Staffs;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponLootModule;
@@ -106,7 +107,7 @@ public final class WeaponLootGameTests {
                 for (ItemStack stack : LootRolls.roll(player, source, 1, i)) {
                     com.killclaude.items.ItemKind kind = com.killclaude.items.ItemKind.of(stack);
                     check(helper, !stack.is(ItemModule.PATCH.get()) && !WeaponLoot.isWeapon(stack) && kind != com.killclaude.items.ItemKind.AMMO && kind != com.killclaude.items.ItemKind.UTILITY
-                            && !(stack.getItem() instanceof com.killclaude.combat.thrown.GrenadeItem) && !(stack.getItem() instanceof com.killclaude.combat.spell.SpellItems.ScrollItem), source + " gave " + stack);
+                            && !(stack.getItem() instanceof com.killclaude.combat.thrown.GrenadeItem) && !(stack.getItem() instanceof com.killclaude.combat.spell.ScrollItem), source + " gave " + stack);
                 }
             }
             List<ItemStack> weapons = LootRolls.roll(player, LootRolls.Source.WEAPON_CHEST, 1, i).stream().filter(WeaponLoot::isWeapon).toList();
@@ -164,7 +165,7 @@ public final class WeaponLootGameTests {
 
         ServerPlayer player = fakePlayer(helper.getLevel());
         player.getInventory().add(GunBuilds.create("hot_path"));
-        player.getInventory().add(new ItemStack(com.killclaude.combat.spell.SpellModule.EMBER_WAND.get()));
+        player.getInventory().add(new ItemStack(Staffs.EMBER_WAND.get()));
         int gunsWithAmmo = 0;
         for (int i = 0; i < 1500; i++) {
             String id = WeaponLoot.pick(player, 1, random, WeaponLoot.WEAPONS).id();
@@ -280,10 +281,10 @@ public final class WeaponLootGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void versionsHitHarder(GameTestHelper helper) {
         ServerPlayer player = fakePlayer(helper.getLevel());
-        ItemStack wand = new ItemStack(com.killclaude.combat.spell.SpellModule.EMBER_WAND.get()), blade = new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get());
+        ItemStack wand = new ItemStack(Staffs.EMBER_WAND.get()), blade = new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, WeaponVersions.set(blade, 3));
         player.getInventory().setItem(9, WeaponVersions.set(wand, 2));
-        var spell = com.killclaude.combat.spell.SpellModule.EMBER_WAND.getId();
+        var spell = Staffs.EMBER_WAND.getId();
         check(helper, near(power(player, com.killclaude.KcIds.ATK_BLADE_COMBO, null), 1 + 2 * LootTuning.VERSION_DAMAGE), "the Blade");
         check(helper, near(power(player, spell, null), 1 + LootTuning.VERSION_DAMAGE), "a wand in the pack");
         check(helper, near(power(player, com.killclaude.KcIds.id("autocomplete"), null), 1), "a passive");
@@ -309,12 +310,12 @@ public final class WeaponLootGameTests {
         for (GunBuild offered : GunBuilds.all()) {
             for (int i = 0; i < 20; i++) {
                 WeaponLoot.Entry got = WeaponLoot.reroll(null, GunBuilds.create(offered), 1 + i % 4, random);
-                check(helper, WeaponLoot.all().contains(got) && got.kind() != WeaponLoot.Kind.BOOK && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
+                check(helper, WeaponLoot.all().contains(got) && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
                 check(helper, got.tier().ordinal() >= offered.tier().ordinal(), offered.id() + " went down to " + got.id());
                 kinds.add(got.kind());
             }
         }
-        check(helper, kinds.containsAll(Set.of(WeaponLoot.Kind.GUN, WeaponLoot.Kind.MELEE_THROWN, WeaponLoot.Kind.WAND)), "it only gives " + kinds);
+        check(helper, kinds.containsAll(Set.of(WeaponLoot.Kind.GUN, WeaponLoot.Kind.MELEE_THROWN, WeaponLoot.Kind.MAGIC)), "it only gives " + kinds);
         helper.succeed();
     }
 

@@ -2,12 +2,17 @@ package com.killclaude.combat.spell.client;
 
 import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.combat.spell.SpellBoltEntity;
-import com.killclaude.combat.spell.SpellItems.SpellbookItem;
-import com.killclaude.combat.spell.SpellItems;
-import com.killclaude.combat.spell.SpellTuning;
+import com.killclaude.combat.spell.SpellItem;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
 import com.killclaude.combat.spell.client.FxCanvas.Palette;
+import com.killclaude.combat.spell.client.staff.StaffLooks;
+import com.killclaude.combat.spell.client.tome.TomeLooks;
+import com.killclaude.combat.spell.client.wand.WandLooks;
+import com.killclaude.combat.spell.staff.CuttingEdge;
+import com.killclaude.combat.spell.staff.FloatingPoint;
+import com.killclaude.combat.spell.staff.SpinLock;
+import com.killclaude.combat.spell.tome.Tomes;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload;
@@ -17,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -49,13 +55,16 @@ public final class SpellFx {
     private static final int MAX = 160;
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
-    private static final List<Effect> LIVE = new ArrayList<>();
+    private static final List<SpellEffect> LIVE = new ArrayList<>();
     private static final FxCanvas CANVAS = new FxCanvas();
     private static ClientLevel level;
 
     public static void init() {
         KcNetwork.onSpellFx = SpellFx::spawn;
-        SpellItems.clientTime = () -> {
+        WandLooks.init();
+        StaffLooks.init();
+        TomeLooks.init();
+        SpellItem.clientTime = () -> {
             ClientLevel now = Minecraft.getInstance().level;
             return now == null ? 0 : now.getGameTime();
         };
@@ -78,11 +87,7 @@ public final class SpellFx {
         }
         if (level == null || mc.isPaused()) return;
         FxSparks.tick();
-        LIVE.removeIf(e -> {
-            if (e.age++ >= e.life) return true;
-            e.tick();
-            return false;
-        });
+        LIVE.removeIf(e -> !e.step());
         for (Entity e : level.entitiesForRendering()) if (e instanceof SpellBoltEntity bolt) BoltFx.tick(bolt);
     }
 
@@ -94,10 +99,10 @@ public final class SpellFx {
         PoseStack pose = new PoseStack();
         pose.translate(-eye.x, -eye.y, -eye.z);
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        for (Effect e : LIVE) e.blocks(pose, buffers, partial);
+        for (SpellEffect e : LIVE) e.blocks(pose, buffers, partial);
         buffers.endBatch();
         CANVAS.begin(event.getCamera());
-        for (Effect e : LIVE) e.draw(CANVAS, partial);
+        for (SpellEffect e : LIVE) e.draw(CANVAS, partial);
         for (Entity e : level.entitiesForRendering()) if (e instanceof SpellBoltEntity bolt) BoltFx.draw(CANVAS, bolt, partial);
         FxSparks.draw(CANVAS, partial);
         CANVAS.end();
@@ -105,6 +110,8 @@ public final class SpellFx {
 
     private static void spawn(SpellFxPayload p) {
         if (Minecraft.getInstance().level == null) return;
+        Function<SpellFxPayload, SpellEffect> own = p.shape() == SpellFxPayload.Shape.CUSTOM ? SpellLooks.effect(p.look()) : null;
+        if (p.shape() == SpellFxPayload.Shape.CUSTOM && own == null) return;
         if (LIVE.size() >= MAX) LIVE.remove(0);
         LIVE.add(switch (p.shape()) {
             case CAST -> new Cast(p);
@@ -126,6 +133,7 @@ public final class SpellFx {
             case PILLARS -> new Pillars(p);
             case SWEEP -> new Sweep(p);
             case TORNADO -> new Twister(p);
+            case CUSTOM -> own.apply(p);
         });
     }
 
@@ -136,7 +144,7 @@ public final class SpellFx {
     }
 
     /** Where a caster's casting hand is on screen, first person or not. Null when they are out of sight. */
-    static Vec3 hand(int caster, float partial) {
+    public static Vec3 hand(int caster, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(caster) instanceof LivingEntity e)) return null;
         Vec3 look = e.getViewVector(partial);
@@ -155,45 +163,16 @@ public final class SpellFx {
         return 1 - t * t * t;
     }
 
-    private abstract static class Effect {
-        final SpellFxPayload p;
-        final Palette c;
-        final long seed = FxSparks.RANDOM.nextInt(1 << 20);
-        int life;
-        int age;
-
-        Effect(SpellFxPayload p, int life) {
-            this(p, life, Palette.of(p.school()));
-        }
-
-        Effect(SpellFxPayload p, int life, Palette c) {
-            this.p = p;
-            this.c = c;
-            this.life = life;
-        }
-
-        float t(float partial) {
-            return Mth.clamp((age + partial) / (life + 1), 0, 1);
-        }
-
-        void tick() {}
-
-        abstract void draw(FxCanvas g, float partial);
-
-        /** What isn't light but blocks of the world. The pose stands at the camera and counts in world coordinates. */
-        void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {}
-    }
-
     // --- casting --------------------------------------------------------------------------------
 
     /** A rune circle and a burst turning against each other in front of the hand, with motes drawn in. */
-    private static final class Cast extends Effect {
+    private static final class Cast extends SpellEffect {
         Cast(SpellFxPayload p) {
             super(p, p.ticks());
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             Vec3 at = hand(p.caster(), 1);
             if (at != null && age < 10) {
                 FxSparks.add(Layer.ADD, Cell.STAR, at.add(FxSparks.any().scale(0.5)), Vec3.ZERO, 0.05, 6, c.core(), c.body()).toward(at);
@@ -201,7 +180,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             Vec3 at = hand(p.caster(), partial);
             if (at == null) return;
             Entity caster = Minecraft.getInstance().level.getEntity(p.caster());
@@ -223,13 +202,13 @@ public final class SpellFx {
     }
 
     /** The rune circle on the floor where a spell will land. */
-    private static final class Mark extends Effect {
+    private static final class Mark extends SpellEffect {
         Mark(SpellFxPayload p) {
             super(p, p.ticks() + 5);
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float in = easeOut((age + partial) / 5f), out = Math.min(1, (life + 1 - age - partial) / 5f);
             Vec3 at = p.a().add(0, 0.05, 0);
             double turn = (age + partial) * 0.05;
@@ -243,7 +222,7 @@ public final class SpellFx {
 
     // --- lightning ------------------------------------------------------------------------------
 
-    private static final class Arc extends Effect {
+    private static final class Arc extends SpellEffect {
         Arc(SpellFxPayload p) {
             super(p, p.ticks());
             for (int i = 0; i < 8; i++) {
@@ -252,7 +231,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             Vec3 from = p.caster() >= 0 ? hand(p.caster(), partial) : p.a();
             if (from == null) return;
             float a = 1 - t(partial) * t(partial);
@@ -262,7 +241,7 @@ public final class SpellFx {
     }
 
     /** Thunderstrike landing. */
-    private static final class Strike extends Effect {
+    private static final class Strike extends SpellEffect {
         Strike(SpellFxPayload p) {
             super(p, p.ticks());
             shake(p.b(), 3.2f, 28, 3);
@@ -279,7 +258,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float t = t(partial), fade = 1 - t * t;
             Vec3 floor = p.b().add(0, 0.06, 0);
             // It strikes twice: a flash, a dip, a second flash.
@@ -306,7 +285,7 @@ public final class SpellFx {
 
     // --- hits and explosions --------------------------------------------------------------------
 
-    private static final class Hit extends Effect {
+    private static final class Hit extends SpellEffect {
         private final boolean atHand;
 
         Hit(SpellFxPayload p) {
@@ -326,7 +305,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             Vec3 at = atHand ? hand(p.caster(), partial) : p.a();
             if (at == null) return;
             float t = t(partial), out = easeOut(t);
@@ -345,7 +324,7 @@ public final class SpellFx {
     }
 
     /** Fireball, meteor impact, and the black hole letting go. */
-    private static final class Blast extends Effect {
+    private static final class Blast extends SpellEffect {
         Blast(SpellFxPayload p) {
             // The dark moon bursts dark.
             super(p, p.size() > 3.5f ? 20 : 12, p.school() == School.NIGHT ? new Palette(0x8E9AAE, 0x3C4658, 0x0B0E15, Cell.RUNE_VOID) : Palette.of(p.school()));
@@ -384,7 +363,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float t = t(partial), out = easeOut(t * 1.5f);
             double r = p.size();
             // The ball: dark rim, body, hot middle, each gone a little sooner than the last.
@@ -408,7 +387,7 @@ public final class SpellFx {
 
     // --- fire -----------------------------------------------------------------------------------
 
-    private static final class Meteor extends Effect {
+    private static final class Meteor extends SpellEffect {
         Meteor(SpellFxPayload p) {
             super(p, p.ticks());
         }
@@ -419,7 +398,7 @@ public final class SpellFx {
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             Vec3 at = at(age);
             Vec3 back = p.a().subtract(p.b()).normalize();
             for (int i = 0; i < 7; i++) {
@@ -432,7 +411,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             Vec3 at = at(age + partial);
             Vec3 back = p.a().subtract(p.b()).normalize();
             double r = p.size(), spin = (age + partial) * 0.35;
@@ -450,7 +429,7 @@ public final class SpellFx {
     // --- earth ----------------------------------------------------------------------------------
 
     /** What the ground is made of there, three by three and two deep: first it rises, then it is thrown. */
-    private static final class Chunk extends Effect {
+    private static final class Chunk extends SpellEffect {
         private record Piece(Vec3 off, BlockState state) {}
 
         private static final Map<Integer, List<Piece>> LIFTED = new HashMap<>();
@@ -486,7 +465,7 @@ public final class SpellFx {
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             Vec3 at = at(age);
             for (int i = 0; i < 3; i++) {
                 FxSparks.add(Layer.ALPHA, Cell.ROCK, at.add(FxSparks.any().scale(1.1)), new Vec3(0, -0.05, 0), FxSparks.range(0.05, 0.12), 16, 0xC9BFAE, 0x6E655A).gravity(0.04);
@@ -495,13 +474,13 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial;
             if (up) g.light(p.a().add(0, 0.2, 0), 1.6 * (1 - time / p.ticks()), c, 0.6f);
         }
 
         @Override
-        void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {
+        protected void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {
             float time = age + partial, t = Mth.clamp(time / p.ticks(), 0, 1);
             Vec3 at = at(time);
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(at));
@@ -525,13 +504,13 @@ public final class SpellFx {
     // --- the firewall ---------------------------------------------------------------------------
 
     /** Bright posts, rows that climb, and see-through in between, so that one still sees whom to shoot. */
-    private static final class Wall extends Effect {
+    private static final class Wall extends SpellEffect {
         Wall(SpellFxPayload p) {
             super(p, p.ticks());
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             Vec3 along = p.b().subtract(p.a());
             for (int i = 0; i < 3; i++) {
                 Vec3 at = p.a().add(along.scale(FxSparks.range(0, 1)));
@@ -540,7 +519,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial, left = life + 1 - time;
             // Up at once, and it flickers before it goes.
             float a = Math.min(1, time / 4) * (left < 24 && (int) (left / 3) % 2 == 0 ? 0.4f : 1);
@@ -567,7 +546,7 @@ public final class SpellFx {
     // --- frost ----------------------------------------------------------------------------------
 
     /** One row of crystals of an Ice Wave. */
-    private static final class Spikes extends Effect {
+    private static final class Spikes extends SpellEffect {
         private record Crystal(Vec3 base, Vec3 tip, double half, int delay) {}
 
         private final List<Crystal> crystals = new ArrayList<>();
@@ -591,7 +570,7 @@ public final class SpellFx {
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             if (age != life - 3) return;
             for (Crystal k : crystals) {
                 for (int i = 0; i < 5; i++) {
@@ -601,7 +580,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial, left = life - 2 - time;
             if (left > 0) {
                 for (Crystal k : crystals) {
@@ -619,14 +598,14 @@ public final class SpellFx {
 
     // --- the books ------------------------------------------------------------------------------
 
-    private static final class Hole extends Effect {
+    private static final class Hole extends SpellEffect {
         Hole(SpellFxPayload p) {
             super(p, p.ticks());
             shake(p.a(), 1.5f, 24, 4);
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             if (age > life - 8) return;
             for (int i = 0; i < 9; i++) {
                 Vec3 out = FxSparks.any();
@@ -636,7 +615,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial;
             float in = easeOut(time / 8f);
             // Swells, then snaps shut just before the burst.
@@ -661,14 +640,14 @@ public final class SpellFx {
         }
     }
 
-    private static final class Beam extends Effect {
+    private static final class Beam extends SpellEffect {
         Beam(SpellFxPayload p) {
             super(p, p.ticks());
         }
 
         private Entity caster() {
             Entity e = Minecraft.getInstance().level.getEntity(p.caster());
-            return e instanceof LivingEntity l && l.isAlive() && l.getMainHandItem().getItem() instanceof SpellbookItem ? e : null;
+            return e instanceof LivingEntity l && l.isAlive() && l.getMainHandItem().is(Tomes.BOOK_OF_FULL_ATTENTION.get()) ? e : null;
         }
 
         private Vec3 end(Entity caster, float partial) {
@@ -679,7 +658,7 @@ public final class SpellFx {
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             Entity caster = caster();
             if (caster == null) {
                 life = Math.min(life, age); // the caster let go of the book: over
@@ -696,7 +675,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             Entity caster = caster();
             Vec3 from = hand(p.caster(), partial);
             if (caster == null || from == null) return;
@@ -736,7 +715,7 @@ public final class SpellFx {
     // --- weight ---------------------------------------------------------------------------------
 
     /** Rounding Error: a circle where nothing weighs anything. Pieces of the floor drift up, hang, and are thrown back down. */
-    private static final class Hover extends Effect {
+    private static final class Hover extends SpellEffect {
         private record Piece(Vec3 at, BlockState state, double high, double spin, float size) {}
 
         private static final int FALL = 3;
@@ -764,7 +743,7 @@ public final class SpellFx {
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             if (age > p.ticks()) return;
             for (int i = 0; i < 5; i++) {
                 double turn = FxSparks.range(0, Math.PI * 2), out = p.size() * Math.sqrt(FxSparks.RANDOM.nextDouble());
@@ -775,7 +754,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial, up = up(time);
             float in = easeOut(time / 6f), out = Mth.clamp((life + 1 - time) / 3f, 0, 1);
             double r = p.size() * in;
@@ -786,7 +765,7 @@ public final class SpellFx {
             // Rings leave the floor one after the other and thin out on the way up.
             for (int i = 0; i < 3; i++) {
                 float k = (time / 14f + i / 3f) % 1;
-                Vec3 at = p.a().add(0, 0.1 + k * (SpellTuning.ROUND_HEIGHT + 2.5), 0);
+                Vec3 at = p.a().add(0, 0.1 + k * (FloatingPoint.ROUND_HEIGHT + 2.5), 0);
                 g.floor(Layer.ALPHA, Cell.WAVE, at, r * (1 - 0.25 * k), 0, c.edge(), (1 - k) * 0.6f * out);
                 g.floor(Layer.ADD, Cell.WAVE, at.add(0, 0.01, 0), r * (1 - 0.25 * k), 0, c.body(), (1 - k) * 0.7f * out);
             }
@@ -794,14 +773,14 @@ public final class SpellFx {
             for (int i = 0; i < 12; i++) {
                 double turn = i * Math.PI / 6 + time * 0.03;
                 Vec3 base = p.a().add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
-                double tall = (SpellTuning.ROUND_HEIGHT + 2.5) * up * (0.6 + 0.4 * Math.sin(i * 1.7 + time * 0.2));
+                double tall = (FloatingPoint.ROUND_HEIGHT + 2.5) * up * (0.6 + 0.4 * Math.sin(i * 1.7 + time * 0.2));
                 g.strip(Layer.ADD, Cell.WHITE, base, base.add(0, tall, 0), 0.04, 0.02, c.body(), 0.8f * out, c.body(), 0);
             }
-            g.light(p.a().add(0, SpellTuning.ROUND_HEIGHT * up, 0), p.size() * 0.5, c, 0.5f * out);
+            g.light(p.a().add(0, FloatingPoint.ROUND_HEIGHT * up, 0), p.size() * 0.5, c, 0.5f * out);
         }
 
         @Override
-        void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {
+        protected void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {
             float time = age + partial, up = up(time);
             if (up <= 0) return;
             for (Piece piece : pieces) {
@@ -821,13 +800,13 @@ public final class SpellFx {
     // --- more fire ------------------------------------------------------------------------------
 
     /** One puff of Overclock's stream. A puff is only what it throws out; the stream is one puff after the other. */
-    private static final class Breath extends Effect {
+    private static final class Breath extends SpellEffect {
         Breath(SpellFxPayload p) {
             super(p, p.ticks());
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             Vec3 from = hand(p.caster(), 1);
             if (from == null || !(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
             Vec3 look = caster.getViewVector(1);
@@ -844,7 +823,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             Vec3 from = hand(p.caster(), partial);
             if (from == null || !(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
             Vec3 look = caster.getViewVector(partial);
@@ -854,7 +833,7 @@ public final class SpellFx {
     }
 
     /** One ring of Thermal Runaway: pillars of fire out of the floor, all at once. */
-    private static final class Pillars extends Effect {
+    private static final class Pillars extends SpellEffect {
         private final List<Vec3> bases = new ArrayList<>();
         private final double tall;
 
@@ -882,7 +861,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial, t = t(partial);
             float rise = easeOut(time / 3f), fade = 1 - t * t;
             // Thick while it breaks out, then it thins to a thread.
@@ -910,7 +889,7 @@ public final class SpellFx {
     // --- wind -----------------------------------------------------------------------------------
 
     /** Cyclone: a funnel of rings, narrow at the floor and wide at the top, that leans as it walks. Arms of wind wind up it. */
-    private static final class Twister extends Effect {
+    private static final class Twister extends SpellEffect {
         private static final int LAYERS = 11;
         private final Vec3 step;
         private Vec3 at, before;
@@ -928,14 +907,14 @@ public final class SpellFx {
 
         /** The middle of the funnel at a height, 0 to 1: the top lags behind and wanders. */
         private Vec3 middle(Vec3 foot, double h, float time) {
-            return foot.add(Math.cos(time * 0.23 + h * 4) * h * 0.9, h * SpellTuning.CYCLONE_TALL, Math.sin(time * 0.19 + h * 4) * h * 0.9).subtract(step.scale(h * 5));
+            return foot.add(Math.cos(time * 0.23 + h * 4) * h * 0.9, h * SpinLock.CYCLONE_TALL, Math.sin(time * 0.19 + h * 4) * h * 0.9).subtract(step.scale(h * 5));
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             before = at;
             if (age >= p.ticks()) return;
-            if (age <= p.b().y) at = com.killclaude.combat.spell.Spells.cycloneStep(level, at, step);
+            if (age <= p.b().y) at = com.killclaude.combat.spell.staff.SpinLock.cycloneStep(level, at, step);
             for (int i = 0; i < 5; i++) {
                 double h = FxSparks.RANDOM.nextDouble(), turn = FxSparks.range(0, Math.PI * 2), r = wide(h);
                 Vec3 from = middle(at, h, age).add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
@@ -950,7 +929,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float time = age + partial;
             float in = easeOut(time / 8f), out = Mth.clamp((life + 1 - time) / 6f, 0, 1), a = in * out;
             Vec3 foot = before.lerp(at, partial);
@@ -985,14 +964,14 @@ public final class SpellFx {
      * Bleeding Edge: a sword of light far bigger than who holds it. It gathers over the right shoulder, then goes
      * round from right to left and leaves a fan of light where it has been. It follows the caster.
      */
-    private static final class Sweep extends Effect {
+    private static final class Sweep extends SpellEffect {
         private static final int AFTER = 7;
         private final int windup;
         private Vec3 dir;
 
         Sweep(SpellFxPayload p) {
             super(p, p.ticks() + AFTER);
-            windup = Math.max(1, p.ticks() - SpellTuning.SWORD_SWING);
+            windup = Math.max(1, p.ticks() - CuttingEdge.SWORD_SWING);
             dir = p.b();
         }
 
@@ -1006,17 +985,17 @@ public final class SpellFx {
 
         /** Which way the blade points when the swing is this far, 0 to 1. */
         private Vec3 swung(double s) {
-            double turn = Math.toRadians(SpellTuning.SWORD_ARC * (0.5 - s));
+            double turn = Math.toRadians(CuttingEdge.SWORD_ARC * (0.5 - s));
             return dir.scale(Math.cos(turn)).add(right().scale(Math.sin(turn))).add(0, 0.28 - 0.4 * s, 0).normalize();
         }
 
         private float swing(float time) {
-            float s = Mth.clamp((time - windup) / SpellTuning.SWORD_SWING, 0, 1);
+            float s = Mth.clamp((time - windup) / CuttingEdge.SWORD_SWING, 0, 1);
             return s * s * (3 - 2 * s);
         }
 
         @Override
-        void tick() {
+        protected void tick() {
             if (!(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
             if (age < windup) {
                 // Until it goes, it turns with whoever holds it.
@@ -1024,7 +1003,7 @@ public final class SpellFx {
                 if (look.lengthSqr() > 1e-4) dir = look.normalize();
             }
             if (age == windup) shake(caster.position(), 3.5f, 24, 5);
-            if (age < windup || age > windup + SpellTuning.SWORD_SWING) return;
+            if (age < windup || age > windup + CuttingEdge.SWORD_SWING) return;
             Vec3 from = origin(caster, 1), blade = swung(swing(age)), left = right().scale(-1);
             for (int i = 0; i < 10; i++) {
                 Vec3 at = from.add(blade.scale(FxSparks.range(1.5, p.size())));
@@ -1034,11 +1013,11 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             if (!(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
             float time = age + partial;
             Vec3 from = origin(caster, partial);
-            float after = Mth.clamp((time - windup - SpellTuning.SWORD_SWING) / AFTER, 0, 1);
+            float after = Mth.clamp((time - windup - CuttingEdge.SWORD_SWING) / AFTER, 0, 1);
             Vec3 blade;
             double length;
             float alpha;
@@ -1093,7 +1072,7 @@ public final class SpellFx {
 
     // --- scrolls --------------------------------------------------------------------------------
 
-    private static final class Ring extends Effect {
+    private static final class Ring extends SpellEffect {
         Ring(SpellFxPayload p) {
             super(p, 9 + (int) (p.size() * 0.5));
             shake(p.a(), 1.2f, 12, 2);
@@ -1104,7 +1083,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float t = t(partial), out = easeOut(t);
             g.floor(Layer.ALPHA, Cell.WAVE, p.a(), p.size() * 1.15 * out, 0, c.edge(), (1 - t) * 0.9f);
             g.floor(Layer.ADD, Cell.WAVE, p.a().add(0, 0.02, 0), p.size() * 1.12 * out, 0, c.core(), 1 - t);
@@ -1119,7 +1098,7 @@ public final class SpellFx {
         }
     }
 
-    private static final class Streak extends Effect {
+    private static final class Streak extends SpellEffect {
         Streak(SpellFxPayload p) {
             super(p, 10);
             Vec3 way = p.b().subtract(p.a());
@@ -1130,7 +1109,7 @@ public final class SpellFx {
         }
 
         @Override
-        void draw(FxCanvas g, float partial) {
+        protected void draw(FxCanvas g, float partial) {
             float a = 1 - t(partial);
             g.strip(Layer.ALPHA, Cell.BEAM, p.a(), p.b(), 0.2, 0.9, c.edge(), 0, c.edge(), a * 0.6f);
             g.strip(Layer.ADD, Cell.BEAM, p.a(), p.b(), 0.1, 0.6, c.body(), 0, c.body(), a);

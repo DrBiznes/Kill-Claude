@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.world.level.block.Blocks;
 
-/** Every wand and book of {@link WeaponLoot}: a new one that can drop is here without a line of code. Scrolls are with the supplies ({@link RegistryStations}). */
+/** Every wand, staff and tome of {@link WeaponLoot}: a new one that can drop is here without a line of code. Scrolls are with the supplies ({@link RegistryStations}). */
 @PlaygroundStation
 public final class MagicStation extends BasicStation {
     public MagicStation() {
@@ -24,5 +24,5 @@ public final class MagicStation extends BasicStation {
                 e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get())).with(e.stack())).toList();
     }
 
-    private static final Set<WeaponLoot.Kind> KINDS = Set.of(WeaponLoot.Kind.WAND, WeaponLoot.Kind.BOOK);
+    private static final Set<WeaponLoot.Kind> KINDS = Set.of(WeaponLoot.Kind.MAGIC);
 }

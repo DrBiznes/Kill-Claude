@@ -443,13 +443,13 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 | Nothing, or anything not named here | Nothing |
 | **A gun** | **Iron's Arms' own crosshair,** with nothing of ours on it: no dot, hit mark or bar (**Decided**, james, 2026-12-28: "get out of the way") |
 | A blade or a whip | An edge on each side |
-| A wand, spellbook or scroll | Four sparks |
+| A magic weapon or scroll | Four sparks |
 | Something to throw | Two rungs below, to aim over |
 | Tool Use | Four corners. Faint with nothing in reach, teal on what it can take (a loose object, or a Stub in the ground), closed in round what it holds. The server says which (`ToolGripPayload`), because only it knows what is loose and light enough |
 | The Hookshot | One pixel. Its marks are on its targets, in the same corners: teal takes you there, **gold** brings it to you, a grey one with a number is too far, small diamonds are the other anchors |
 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
-- **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
+- **A thin bar below** fills while a magic weapon's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
 - **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
 - It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Seen from the side it is the pointer the mouse moves, with four white corners round it and three pips leading to it from your head (`Crosshair.pointer`, [CAMERA.md](CAMERA.md) §3b).
 - F3 still shows Minecraft's axes.

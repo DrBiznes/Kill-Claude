@@ -2,7 +2,7 @@ package com.killclaude.ai;
 
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
-import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.combat.spell.SpellItem;
 import com.killclaude.enemy.Cast;
 import com.killclaude.director.Economy;
 import com.killclaude.enemy.Enemy;
@@ -95,9 +95,9 @@ final class Moves {
         int layer = watcher.run.layer();
         dare(out, purse, layer, "unhurt", who, 20, "Win the next fight without being hurt");
         dare(out, purse, layer, "hurry", who, 10, "Win the next fight within 45 seconds");
-        boolean wand = player.getInventory().contains(s -> s.getItem() instanceof SpellItems.WandItem);
+        boolean wand = player.getInventory().contains(s -> s.getItem() instanceof SpellItem);
         // Only a bet for someone who could do otherwise.
-        if (wand && WeaponLoot.carried(player) > 1) dare(out, purse, layer, "wands_only", who, 30, "Win the next fight with wands alone");
+        if (wand && WeaponLoot.carried(player) > 1) dare(out, purse, layer, "wands_only", who, 30, "Win the next fight with magic alone");
     }
 
     private static void dare(List<Legal> out, Purse purse, int layer, String option, String who, int first, String says) {
@@ -130,9 +130,8 @@ final class Moves {
             String word = switch (kind) {
                 case GUN -> "gun";
                 case MELEE_THROWN -> "melee";
-                case WAND -> "wand";
+                case MAGIC -> "magic";
                 case SUMMON -> "summon";
-                case BOOK -> "book";
             };
             out.add(new Legal(Card.CHEST_NOTE, word + "_" + chest.id(), who, true, 0, "If " + what + " holds a weapon, it is more likely a " + word + " one."));
         }

@@ -6,7 +6,7 @@ import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.reply.ReplyModule;
-import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.combat.spell.Spell;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
@@ -46,26 +46,19 @@ public final class WeaponLoot {
 
     /** What an entry is, and how often that kind is rolled relative to the others. */
     public enum Kind {
-        GUN(45, true, BuildTag.GUN), MELEE_THROWN(12, true, BuildTag.MELEE), WAND(30, true, BuildTag.WAND),
-        SUMMON(8, true, BuildTag.MELEE), BOOK(13, false, BuildTag.BOOK);
+        GUN(45, BuildTag.GUN), MELEE_THROWN(12, BuildTag.MELEE), MAGIC(40, BuildTag.MAGIC), SUMMON(8, BuildTag.MELEE);
 
         final double weight;
-        /** Something you fight with all the time, as opposed to one you use up or save. */
-        final boolean weapon;
         /** The tag every weapon of the kind has. */
         final BuildTag tag;
 
-        Kind(double weight, boolean weapon, BuildTag tag) {
+        Kind(double weight, BuildTag tag) {
             this.weight = weight;
-            this.weapon = weapon;
             this.tag = tag;
         }
     }
 
-    public static final Set<Kind> WEAPONS = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON, Kind.BOOK);
-
-    /** What a weapon chest, a shop or a boss gives: no books, which wait in a branch's supply chests (docs/CHESTS.md §2). */
-    public static final Set<Kind> FIGHTING = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON);
+    public static final Set<Kind> WEAPONS = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.MAGIC, Kind.SUMMON);
 
     /** @param tags what it is: its kind, and what it says for itself (docs/TIERS.md §6a) */
     public record Entry(String id, Kind kind, Tier tier, Set<BuildTag> tags, Supplier<ItemStack> stack) {}
@@ -98,25 +91,10 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(ThrownModule.CHERRY_PICKS.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(ThrownModule.THROW_EXCEPTION.get()));
 
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY, BuildTag.EFFECT), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(SpellModule.HEAVY_LOAD.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.DARK_MODE.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.HOP_COUNT.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.CHANCE), () -> new ItemStack(SpellModule.STACK_OVERFLOW.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(SpellModule.CALLBACK.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(SpellModule.BUBBLE_SORT.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(SpellModule.EXTENDED_THINKING.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.SPIN_LOCK.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FLOATING_POINT.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.OVERCLOCK.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(SpellModule.CUTTING_EDGE.get()));
+        // Every magic weapon that drops, with its own tags (combat/spell/wand/Wands, staff/Staffs, tome/Tomes).
+        for (Spell spell : SpellModule.pool()) add(out, Kind.MAGIC, spell.tags(), () -> new ItemStack(SpellModule.item(spell)));
 
         // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
-
-        add(out, Kind.BOOK, BuildTag.of(BuildTag.AREA), () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
-        add(out, Kind.BOOK, BuildTag.of(BuildTag.AREA, BuildTag.RAPID), () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
 
         entries = List.copyOf(out);
         return entries;
@@ -148,12 +126,12 @@ public final class WeaponLoot {
         return !stack.isEmpty() && (GunKit.isGun(stack) || ids.contains(idOf(stack)));
     }
 
-    /** How many weapons someone carries. Books don't count: they can't carry a fight. */
+    /** How many weapons someone carries. */
     public static int carried(Player player) {
         int weapons = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (isWeapon(stack) && !(stack.getItem() instanceof SpellItems.SpellbookItem)) weapons++;
+            if (isWeapon(stack)) weapons++;
         }
         return weapons;
     }
@@ -176,8 +154,8 @@ public final class WeaponLoot {
         Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST, LootRolls.Source.EXAM));
         chests.removeAll(good);
         for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
-            entry("weapons", grade, chests, FIGHTING, Tier.COMMON);
-            entry("good_weapons", grade, good, FIGHTING, Tier.UNCOMMON);
+            entry("weapons", grade, chests, WEAPONS, Tier.COMMON);
+            entry("good_weapons", grade, good, WEAPONS, Tier.UNCOMMON);
             entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN), Tier.COMMON);
             supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
             supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
@@ -189,16 +167,9 @@ public final class WeaponLoot {
         }
         // A last boss's weapon is a rare event, so a rarer weapon: Uncommon or better on the first layer, Rare or better after it.
         LootRolls.register(new LootRolls.Entry("weapons/boss", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0, EnumSet.of(LootRolls.Source.EXAM),
-                (player, random) -> pick(player, LootOdds.atLeast(LootOdds.layer() <= 1 ? Tier.UNCOMMON : Tier.RARE, LootOdds.WEAPON.roll(LootRolls.MAX_GRADE, held(), Luck.of(player), random)), random, FIGHTING).stack().get(), false));
+                (player, random) -> pick(player, LootOdds.atLeast(LootOdds.layer() <= 1 ? Tier.UNCOMMON : Tier.RARE, LootOdds.WEAPON.roll(LootRolls.MAX_GRADE, held(), Luck.of(player), random)), random, WEAPONS).stack().get(), false));
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
-                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, FIGHTING).stack().get(), false));
-    }
-
-    /** A spellbook this player doesn't carry, for a supply chest, or an empty stack for somebody who has them all. */
-    public static ItemStack book(Player player, RandomSource random) {
-        Set<String> carried = carriedIds(player);
-        List<Entry> books = all().stream().filter(e -> e.kind() == Kind.BOOK && !carried.contains(e.id()) && ItemPool.allows(e.id())).toList();
-        return books.isEmpty() ? ItemStack.EMPTY : WeaponVersions.found(books.get(random.nextInt(books.size())).stack().get());
+                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, WEAPONS).stack().get(), false));
     }
 
     private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {
@@ -219,7 +190,7 @@ public final class WeaponLoot {
     /**
      * One item of these kinds.
      *
-     * @param player who it is for (never a weapon or book they already carry, unless nothing else fits), or null for anyone
+     * @param player who it is for (never a weapon they already carry, unless nothing else fits), or null for anyone
      * @param grade  1 to 3
      */
     public static Entry pick(@Nullable Player player, int grade, RandomSource random, Set<Kind> kinds) {
@@ -228,7 +199,6 @@ public final class WeaponLoot {
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
         Set<String> carried = carriedIds(player), offered = Offered.of(player);
-        boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
         Kind sort = pulled(player, random, true);
         boolean mine = sort != null;
         // Someone who has all of a tier gets the one above, or else one below: finding much should never punish a roll.
@@ -237,7 +207,7 @@ public final class WeaponLoot {
         for (int t = rolled.ordinal(); t < tiers.length; t++) order.add(tiers[t]);
         for (int t = rolled.ordinal() - 1; t >= 0; t--) order.add(tiers[t]);
         for (Tier tier : order) {
-            Predicate<Entry> fits = e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK) && !carried.contains(e.id());
+            Predicate<Entry> fits = e -> e.tier() == tier && kinds.contains(e.kind()) && !carried.contains(e.id());
             // What a chest held before and they left there comes again only when the tier has nothing else for them.
             for (Predicate<Entry> now : List.of(fits.and(e -> !offered.contains(e.id())), fits)) {
                 Entry entry = mine ? draw(random, now.and(e -> e.kind() == sort)) : null;
@@ -361,11 +331,11 @@ public final class WeaponLoot {
     // --- Weapon shrine --------------------------------------------------------------------------------
 
     /** What the shrine takes and gives: anything you can fight with all the time. */
-    public static final Set<Kind> GAMBLED = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON);
+    public static final Set<Kind> GAMBLED = WEAPONS;
 
-    /** The shrine gambles any weapon that isn't a starting one, and no books. */
+    /** The shrine gambles any weapon that isn't a starting one. */
     public static boolean canReroll(ItemStack weapon) {
-        return isWeapon(weapon) && !GunKit.isStarter(weapon) && !(weapon.getItem() instanceof SpellItems.SpellbookItem);
+        return isWeapon(weapon) && !GunKit.isStarter(weapon);
     }
 
     /** A different weapon, of the same tier or one higher (COMBAT §2.2a), and none they carry as long as there is another. */

@@ -11,7 +11,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.DamageResult;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Stat;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.Hearts;
 import com.killclaude.items.ItemModule;
@@ -342,17 +342,17 @@ public final class ItemGameTests {
     public static void killPaysTokensAndCoolsWands(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(0, 86, -10));
         s.give(Passive.WARM_CACHE, 1);
-        s.player.getInventory().add(new ItemStack(SpellModule.ECHO_WAND.get()));
+        s.player.getInventory().add(new ItemStack(Wands.ECHO_WAND.get()));
         s.tick();
-        s.player.getCooldowns().addCooldown(SpellModule.ECHO_WAND.get(), 30);
+        s.player.getCooldowns().addCooldown(Wands.ECHO_WAND.get(), 30);
         LivingEntity cursor = s.enemy(KcIds.CURSOR, new Vec3(0, 1, 3));
         int worth = Tokens.worth(cursor);
         s.check(worth == 1, "a Cursor is worth " + worth);
         s.check(s.hit(cursor, 500).killed(), "the Cursor survived");
         // 30 - 10 = 20 left: over in 21 ticks, still running in 15.
         helper.onEachTick(s::tick);
-        helper.runAtTickTime(15, () -> s.check(s.player.getCooldowns().isOnCooldown(SpellModule.ECHO_WAND.get()), "the cooldown vanished"));
-        helper.runAtTickTime(24, () -> s.check(!s.player.getCooldowns().isOnCooldown(SpellModule.ECHO_WAND.get()), "the wand was not cooled"));
+        helper.runAtTickTime(15, () -> s.check(s.player.getCooldowns().isOnCooldown(Wands.ECHO_WAND.get()), "the cooldown vanished"));
+        helper.runAtTickTime(24, () -> s.check(!s.player.getCooldowns().isOnCooldown(Wands.ECHO_WAND.get()), "the wand was not cooled"));
         helper.runAtTickTime(70, () -> {
             s.check(Tokens.balance(s.player) == worth, "purse holds " + Tokens.balance(s.player));
             s.check(s.player.getInventory().countItem(ItemModule.TOKEN_COIN.get()) == 0, "coins in the inventory");

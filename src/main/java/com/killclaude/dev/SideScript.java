@@ -10,7 +10,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.walk;
 import com.killclaude.camera.SideRangeStation;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.staff.Staffs;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.lab.TargetRange;
@@ -60,7 +60,7 @@ final class SideScript {
         for (String weapon : new String[] {"token_stream", "wand"}) {
             press(buttons, "side_range/targets", 20);
             then(20, player -> {
-                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.FLOATING_POINT.get()) : GunBuilds.create(weapon));
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(Staffs.FLOATING_POINT.get()) : GunBuilds.create(weapon));
                 player.getInventory().selected = 0;
                 player.connection.send(new ClientboundSetCarriedItemPacket(0));
             });

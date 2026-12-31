@@ -135,7 +135,7 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 |---|---|
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
 | `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
-| `combat/spell/**` | Wands, spellbooks, scrolls: `Spells` casts them, `SpellItems` are the items, numbers in `SpellTuning`, effects in `client` ([MAGIC.md](MAGIC.md)) |
+| `combat/spell/**` | Wands, staffs, tomes and scrolls: one file per spell in `wand`, `staff`, `tome`, shared helpers in `Magic`, effects in `client` ([MAGIC.md](MAGIC.md) §3) |
 | `run/kits` | Starting item sets (`StartingSet`). There are no classes (COMBAT §2.1) |
 | `combat/arsenal/**` | Shared input path for our own weapons and spell items (`ActionItem`), delayed-hit queue |
 | `combat/thrown/**` | Grenades |
@@ -154,7 +154,7 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
   in combat zones.
 - **Spell items.**
   - Wands use vanilla `ItemCooldowns`, so the hotbar shows the sweep for free.
-  - Spellbook charges are an item data component shown through the item bar, refilled by `ON_ROOM_CLEAR`.
+  - A magic weapon's recharge is an item data component shown through the item bar.
   - Scrolls are stackable consumables.
   - All casting is server-side on use. Only animations are client-side.
 - **Triggers.** New triggers `ON_SHOT`, `ON_RELOAD`, `ON_EMPTY` come from Iron's Arms events

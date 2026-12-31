@@ -10,6 +10,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.world.Playground;
 import java.util.ArrayList;
@@ -109,7 +110,7 @@ final class HeldScript {
     private static List<ItemStack> all() {
         List<ItemStack> out = new ArrayList<>();
         for (String id : ONLY == null ? WEAPONS : ONLY.split(",")) out.add(new ItemStack(BuiltInRegistries.ITEM.get(KcIds.id(id))));
-        out.add(new ItemStack(com.killclaude.combat.spell.SpellModule.SPARK_WAND.get()));
+        out.add(new ItemStack(Wands.SPARK_WAND.get()));
         out.add(GunBuilds.create("token_stream"));
         return out;
     }
