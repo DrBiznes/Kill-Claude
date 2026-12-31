@@ -5,6 +5,6 @@ final class Talents {
     private Talents() {}
 
     static void init() {
-        Ideas.group("talents", "their abilities, at play");
+        Ideas.group("talents", "their abilities, at play", new ForkTwins(), new RocketRide(), new StormShower(), new DragonMarshmallow(), new BlackHoleTidy());
     }
 }
