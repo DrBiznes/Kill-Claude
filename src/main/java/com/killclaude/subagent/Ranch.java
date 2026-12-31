@@ -93,6 +93,14 @@ public final class Ranch {
         return at(entity.level(), entity.position());
     }
 
+    /** How near the rancher's desk, which he stands beside, his lesson shows. */
+    private static final double LESSON_REACH = 6;
+
+    /** On both sides: whether this one stands by the rancher. */
+    public static boolean byRancher(Entity entity) {
+        return at(entity) && entity.position().distanceTo(Vec3.atBottomCenterOf(HubLayout.LAND.world(HubRanch.BOOK))) < LESSON_REACH;
+    }
+
     /** How near the training dummy F calls the ability instead of doing nothing. */
     private static final double DUMMY_REACH = 20;
 

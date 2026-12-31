@@ -225,7 +225,7 @@ They greet you with a report. Click one to take it along or send it home, withou
 - **Any of yours can be dressed, painted and named from the book,** not only the one that is along.
 - **Claude's line at the top is the help.** It says what the mouse is on, how a missing thing is earned, and for somebody new what to do next.
 - **Two things stay on the meadow,** because they are moments: a new one opens its bundle there, and one that is back from an errand hands its parcel over there.
-- **The first visit.** The rancher turns to whoever comes within 16 blocks for the first time and says one line. While you are at the ranch, three steps stand at the left edge until each was done: open his book, take one along, give one a name tag. A fourth: press F at the dummy.
+- **The first visit.** The rancher turns to whoever comes within 16 blocks for the first time and says one line. While you stand by him (6 blocks of his desk), the steps show at the left edge until each was done: open his book, take one along, give one a name tag. A fourth: press F at the dummy.
 - **Kept** in the profile part `ranch_lesson`, a bit for each step.
 - **Playground:** *First visit* on the board RANCH. *Scraps for the tailor* there fills the bench. Robot: `KC_SELFTEST_ONLY=book`.
 
