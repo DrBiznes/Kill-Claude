@@ -5,8 +5,63 @@
       {
         "name": "irons_artifice:item.musket.shoot",
         "type": "event",
-        "volume": 1,
-        "pitch": 1
+        "volume": 1.0,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "gun.long_context.paper": {
+    "subtitle": "killclaude.subtitle.gun.long_context.paper",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.long_context.read": {
+    "subtitle": "killclaude.subtitle.gun.long_context.read",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gun.long_context.unroll": {
+    "subtitle": "killclaude.subtitle.gun.long_context.unroll",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "gun.long_context.crush": {
+    "subtitle": "killclaude.subtitle.gun.long_context.crush",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "gun.long_context.sealed": {
+    "subtitle": "killclaude.subtitle.gun.long_context.sealed",
+    "sounds": [
+      {
+        "name": "minecraft:ui.cartography_table.take_result",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
       }
     ]
   }
