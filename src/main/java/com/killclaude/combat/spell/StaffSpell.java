@@ -18,6 +18,21 @@ public abstract class StaffSpell extends Spell {
         return "staff";
     }
 
+    /** Ticks a finisher's motion takes before it strikes ({@code art/motion/magic_motions.py}); its cast goes off then. */
+    public static final int FINISHER_LANDS = 4;
+    /** Ticks of wind-up before a staff's big spell. */
+    public static final int WIND_UP = 10;
+
+    @Override
+    public int windUpTicks() {
+        return WIND_UP;
+    }
+
+    /** How it comes down as a finisher and a big spell: "slam", "sweep", "spin", "lift" or "thrust". */
+    public String move() {
+        return "slam";
+    }
+
     // --- chains ---------------------------------------------------------------------------------
 
     /** Casts in the chain, the last of them the finisher. 1 for no chain. */

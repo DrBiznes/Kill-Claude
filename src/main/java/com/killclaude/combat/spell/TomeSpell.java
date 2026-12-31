@@ -23,6 +23,11 @@ public abstract class TomeSpell extends Spell {
         return false;
     }
 
+    /** Its big spell is one the caster keeps up and points at for as long as it lasts. */
+    public boolean sustains() {
+        return false;
+    }
+
     /** Move speed while channelling, as a multiplier. */
     public double channelSpeed() {
         return 1;

@@ -62,6 +62,11 @@ public final class ExtendedThinking extends StaffSpell {
     }
 
     @Override
+    public String move() {
+        return "thrust";
+    }
+
+    @Override
     public boolean charges() {
         return true;
     }
@@ -94,7 +99,7 @@ public final class ExtendedThinking extends StaffSpell {
 
     @Override
     public Demo demo() {
-        return new Demo(32, 12, 16);
+        return new Demo(32, 12, 28);
     }
 
     /** Extended Thinking, while the button is held: the arrow gathers, and a chime says when it is whole. */

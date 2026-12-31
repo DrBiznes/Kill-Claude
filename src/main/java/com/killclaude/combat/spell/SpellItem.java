@@ -3,21 +3,27 @@ package com.killclaude.combat.spell;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.ActionItem;
+import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.ItemText;
+import com.killclaude.motion.Motions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.LongSupplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -41,9 +47,18 @@ public abstract class SpellItem extends ActionItem {
     }
 
     /** What the body does with a cast. */
-    public enum Pose { BASIC, FINISHER, CHARGE, BIG, CHANNEL }
+    public enum Pose { BASIC, FINISHER, CHARGE, RELEASE, BIG, CHANNEL }
+
+    /** Ticks a big spell's motion takes to strike, as drawn ({@code art/motion/magic_motions.py}), and as long as it is. */
+    private static final int BIG_DRAWN_STRIKE = 20, BIG_DRAWN_LENGTH = 40;
 
     private final Spell spell;
+    /** Which of the two basic moves each caster made last. */
+    private final Map<ServerPlayer, Boolean> other = new WeakHashMap<>();
+    /** Who is held in a motion that lasts while a button does: a charge or a channel. */
+    private final Set<ServerPlayer> held = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Until when a big spell's motion has the body, so that a held one does not take it back. */
+    private final Map<ServerPlayer, Long> busy = new WeakHashMap<>();
 
     protected SpellItem(Properties properties, Spell spell) {
         super(properties);
@@ -85,17 +100,76 @@ public abstract class SpellItem extends ActionItem {
     protected final void basic(ServerPlayer player, ItemStack stack) {
         spell.attack(player, stack);
         attackCooldown(player, spell.cooldown());
-        if (!spell.counts(player)) return;
         pose(player, Pose.BASIC);
-        Magic.cast(player);
+        if (spell.counts(player)) Magic.cast(player);
     }
 
     /**
-     * Every cast passes here with what it looks like. For now it is the arm's swing; each style overrides it, and that is where
-     * the body and first-person animations go.
+     * Every cast passes here with what it looks like. The motions go by the style and never by the spell
+     * ({@code art/motion/magic_motions.py}); the client draws your own view from the same names ({@code client/style}).
      */
     protected void pose(ServerPlayer player, Pose pose) {
-        if (pose != Pose.CHARGE && pose != Pose.CHANNEL) player.swing(InteractionHand.MAIN_HAND, true);
+        switch (pose) {
+            case BASIC -> {
+                boolean second = !other.getOrDefault(player, true);
+                other.put(player, second);
+                motion(player, second ? "basic_2" : "basic_1", 0);
+            }
+            case FINISHER -> motion(player, "finisher_" + move(), 0);
+            case RELEASE -> motion(player, "release", 0);
+            case CHARGE -> hold(player, "charge");
+            case CHANNEL -> hold(player, "channel");
+            case BIG -> big(player);
+        }
+    }
+
+    /** Which of a style's heavy moves this spell makes ({@link StaffSpell#move}). */
+    protected String move() {
+        return "";
+    }
+
+    /** The motion for a big spell, sped so that it strikes when the spell goes off. */
+    protected void big(ServerPlayer player) {
+        int strike = spell.windUpTicks() > 0 ? spell.windUpTicks() : BIG_DRAWN_STRIKE / 2;
+        int length = strike * BIG_DRAWN_LENGTH / BIG_DRAWN_STRIKE;
+        String name = move().isEmpty() ? "big" : "big_" + move();
+        // A wand's is short and drawn to its own measure.
+        boolean drawn = spell.style().equals("wand");
+        motion(player, name, drawn ? 0 : length);
+        busy.put(player, player.level().getGameTime() + (drawn ? 14 : length));
+    }
+
+    /** Plays {@code magic_<style>_<pose>} for everyone who sees the caster. @param ticks its length, or 0 as drawn */
+    protected final void motion(ServerPlayer player, String pose, int ticks) {
+        held.remove(player);
+        Motions.play(player, "magic_" + spell.style() + "_" + pose, ticks);
+    }
+
+    /** As {@link #motion}, for one that lasts until {@link #letGo}: sent once, not every tick. */
+    protected final void hold(ServerPlayer player, String pose) {
+        if (held.contains(player) || player.level().getGameTime() < busy.getOrDefault(player, 0L)) return;
+        motion(player, pose, 0);
+        held.add(player);
+    }
+
+    /** Ends a held motion, if one is on. */
+    protected final void letGo(ServerPlayer player) {
+        if (held.remove(player)) Motions.stop(player);
+    }
+
+    /** A motion that has the body until then: a great spell its caster keeps up. */
+    protected final void busyFor(ServerPlayer player, int ticks) {
+        busy.put(player, player.level().getGameTime() + ticks);
+    }
+
+    protected final boolean busy(ServerPlayer player) {
+        return player.level().getGameTime() < busy.getOrDefault(player, 0L);
+    }
+
+    @Override
+    public void deselected(ServerPlayer player) {
+        letGo(player);
+        busy.remove(player);
     }
 
     private void pressBig(ServerPlayer player, ItemStack stack) {
@@ -104,13 +178,25 @@ public abstract class SpellItem extends ActionItem {
             KitFx.sound(player, SoundEvents.DISPENSER_FAIL, 0.4f, 1.6f);
             return;
         }
-        spell.big(player, stack);
+        int windUp = spell.windUpTicks();
+        if (windUp <= 0) spell.big(player, stack);
         double rate = Math.max(0.1, Combat.api().stats(player).get(Stat.COOLDOWN_RATE));
         int total = Math.max(1, (int) Math.round(spell.recharge() / rate));
         stack.set(SpellModule.RECHARGE.get(), new Recharge(player.level().getGameTime() + total, total));
-        if (spell.bigHolds() > 0) player.getCooldowns().addCooldown(this, spell.bigHolds());
+        if (spell.bigHolds() + windUp > 0) player.getCooldowns().addCooldown(this, spell.bigHolds() + windUp);
         pose(player, Pose.BIG);
-        Magic.cast(player);
+        if (windUp <= 0) {
+            Magic.cast(player);
+            return;
+        }
+        // Committed: it goes off where the caster looks by then, unless they are gone.
+        ServerLevel level = player.serverLevel();
+        KitFx.sound(player, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 0.6f, 0.8f);
+        DelayedHits.later(windUp, () -> {
+            if (Magic.gone(player, level)) return;
+            spell.big(player, stack);
+            Magic.cast(player);
+        });
     }
 
     /** Clears the finished recharge, with a chime if it is in hand. */

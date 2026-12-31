@@ -1,7 +1,9 @@
 package com.killclaude.combat.spell;
 
+import com.killclaude.combat.arsenal.DelayedHits;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -37,11 +39,19 @@ public class StaffItem extends SpellItem {
         long now = player.level().getGameTime();
         long[] last = steps.get(player);
         int step = last == null ? 0 : nextStep((int) last[0], now - last[1], staff.chainGap(), staff.chain());
-        staff.step(player, stack, step);
+        boolean finisher = step == staff.chain() - 1;
+        if (finisher) {
+            ServerLevel level = player.serverLevel();
+            DelayedHits.later(StaffSpell.FINISHER_LANDS, () -> {
+                if (!Magic.gone(player, level)) staff.step(player, stack, step);
+            });
+        } else {
+            staff.step(player, stack, step);
+        }
         int ticks = Magic.interval(player, staff.stepCooldown(step));
         player.getCooldowns().addCooldown(this, ticks);
         steps.put(player, new long[] {step, now + ticks});
-        pose(player, step == staff.chain() - 1 ? Pose.FINISHER : Pose.BASIC);
+        pose(player, finisher ? Pose.FINISHER : Pose.BASIC);
         Magic.cast(player);
     }
 
@@ -51,6 +61,8 @@ public class StaffItem extends SpellItem {
             if (primaryTicks > 0 && ready(player)) {
                 staff.charging(player, primaryTicks);
                 pose(player, Pose.CHARGE);
+            } else if (!busy(player)) {
+                letGo(player);
             }
         } else if (primaryTicks > 1) {
             primary(player, stack);
@@ -59,16 +71,19 @@ public class StaffItem extends SpellItem {
 
     @Override
     public void release(ServerPlayer player, ItemStack stack, boolean secondary, int heldTicks) {
-        if (!staff.charges() || secondary || heldTicks <= 0 || !ready(player)) return;
+        if (!staff.charges() || secondary || heldTicks <= 0) return;
+        if (!ready(player)) {
+            letGo(player);
+            return;
+        }
         staff.loose(player, stack, heldTicks);
         attackCooldown(player, staff.cooldown());
-        pose(player, Pose.BASIC);
+        pose(player, Pose.RELEASE);
         Magic.cast(player);
     }
 
-    /** The staff's animations go here: BASIC, FINISHER, CHARGE and BIG. */
     @Override
-    protected void pose(ServerPlayer player, Pose pose) {
-        super.pose(player, pose);
+    protected String move() {
+        return staff.move();
     }
 }

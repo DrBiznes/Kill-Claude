@@ -13,6 +13,8 @@ import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.spell.Lasting;
 import com.killclaude.combat.spell.ScrollItem;
 import com.killclaude.combat.spell.Scrolls;
+import com.killclaude.combat.spell.StaffSpell;
+import com.killclaude.combat.spell.staff.EmberWand;
 import com.killclaude.combat.spell.SpellItem;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.spell.SpellTuning;
@@ -36,6 +38,7 @@ import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.KcEnemyProjectile;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -169,7 +172,7 @@ public final class SpellGameTests {
         cast(helper, s, 5, Staffs.HEAVY_LOAD.get(), false, aim);
         helper.runAtTickTime(35, () -> s.near(hp[0] - target.getHealth(), HeavyLoad.ROCK_DAMAGE, "a rock"));
         cast(helper, s, 40, Staffs.HEAVY_LOAD.get(), true, aim);
-        helper.runAtTickTime(40 + HeavyLoad.LOAD_LIFT + HeavyLoad.LOAD_FLY + 6, () -> {
+        helper.runAtTickTime(40 + StaffSpell.WIND_UP + HeavyLoad.LOAD_LIFT + HeavyLoad.LOAD_FLY + 2, () -> {
             s.check(hp[0] - target.getHealth() > HeavyLoad.LOAD_DAMAGE * 0.6, "the ground did " + (hp[0] - target.getHealth()));
             s.check(beside.getHealth() < hp[1], "the ground missed the one beside");
         });
@@ -257,8 +260,8 @@ public final class SpellGameTests {
             light.teleportTo(target.getX() - 2.5, target.getY(), target.getZ());
             hp[2] = light.getY();
         });
-        helper.runAtTickTime(30 + FloatingPoint.ROUND_HOLD - 4, () -> s.check(!light.isAlive() || light.getY() > hp[2] + 1, "the light one did not float: " + (light.getY() - hp[2])));
-        helper.runAtTickTime(30 + FloatingPoint.ROUND_HOLD + 4, () -> {
+        helper.runAtTickTime(30 + StaffSpell.WIND_UP + FloatingPoint.ROUND_HOLD - 4, () -> s.check(!light.isAlive() || light.getY() > hp[2] + 1, "the light one did not float: " + (light.getY() - hp[2])));
+        helper.runAtTickTime(30 + StaffSpell.WIND_UP + FloatingPoint.ROUND_HOLD + 3, () -> {
             s.near(hp[0] - target.getHealth(), FloatingPoint.ROUND_DAMAGE, "thrown at the floor");
             s.near(hp[1] - beside.getHealth(), FloatingPoint.ROUND_DAMAGE, "thrown at the floor, the one beside");
             s.check(!light.isAlive() || light.getHealth() <= light.getMaxHealth() - FloatingPoint.ROUND_DAMAGE, "the light one was not thrown down: " + light.getHealth());
@@ -276,7 +279,7 @@ public final class SpellGameTests {
         cast(helper, s, 165, Staffs.CUTTING_EDGE.get(), false, aim);
         helper.runAtTickTime(180, () -> s.near(hp[0] - target.getHealth(), CuttingEdge.CRESCENT_DAMAGE, "a crescent"));
         cast(helper, s, 185, Staffs.CUTTING_EDGE.get(), true, aim);
-        helper.runAtTickTime(185 + CuttingEdge.SWORD_WINDUP + CuttingEdge.SWORD_SWING + 3, () -> {
+        helper.runAtTickTime(185 + StaffSpell.WIND_UP + CuttingEdge.SWORD_WINDUP + CuttingEdge.SWORD_SWING + 3, () -> {
             s.near(hp[0] - target.getHealth(), CuttingEdge.SWORD_DAMAGE, "the sword");
             s.near(hp[1] - beside.getHealth(), CuttingEdge.SWORD_DAMAGE, "the sword, on the one beside");
             target.discard();
@@ -333,24 +336,24 @@ public final class SpellGameTests {
             s.near(hp[1] - behind.getHealth(), ExtendedThinking.THINK_DAMAGE, "a whole arrow, through to the one behind");
         });
         cast(helper, s, 155, Staffs.EXTENDED_THINKING.get(), true, aim);
-        helper.runAtTickTime(167, () -> {
+        helper.runAtTickTime(176, () -> {
             s.check(hp[0] - target.getHealth() >= ExtendedThinking.CONCLUSION_DAMAGE, "three arrows did " + (hp[0] - target.getHealth()));
             s.near(hp[1] - behind.getHealth(), ExtendedThinking.CONCLUSION_DAMAGE, "three arrows, on the one behind");
         });
-        cast(helper, s, 170, Staffs.SPIN_LOCK.get(), false, aim);
-        helper.runAtTickTime(182, () -> {
+        cast(helper, s, 178, Staffs.SPIN_LOCK.get(), false, aim);
+        helper.runAtTickTime(190, () -> {
             s.near(hp[0] - target.getHealth(), SpinLock.GUST_DAMAGE, "the wind");
             s.near(hp[1] - behind.getHealth(), 0, "the wind, past its reach");
         });
         LivingEntity[] light = new LivingEntity[1];
-        cast(helper, s, 185, Staffs.SPIN_LOCK.get(), true, () -> {
+        cast(helper, s, 193, Staffs.SPIN_LOCK.get(), true, () -> {
             aim.run();
             light[0] = s.enemy(KcIds.id("cursor"), new Vec3(-2, 1, 5));
             ((Mob) light[0]).setNoAi(false);
             hp[2] = light[0].getY();
         });
-        helper.runAtTickTime(205, () -> s.check(!light[0].isAlive() || light[0].getY() > hp[2] + 0.8, "the whirlwind did not lift the light one: " + (light[0].getY() - hp[2])));
-        helper.runAtTickTime(185 + SpinLock.CYCLONE_TICKS + 6, () -> {
+        helper.runAtTickTime(213 + StaffSpell.WIND_UP, () -> s.check(!light[0].isAlive() || light[0].getY() > hp[2] + 0.8, "the whirlwind did not lift the light one: " + (light[0].getY() - hp[2])));
+        helper.runAtTickTime(193 + StaffSpell.WIND_UP + SpinLock.CYCLONE_TICKS + 6, () -> {
             s.near(hp[0] - target.getHealth(), SpinLock.CYCLONE_DAMAGE * (SpinLock.CYCLONE_TICKS / SpinLock.CYCLONE_EVERY), "the whirlwind");
             light[0].discard();
             target.discard();
@@ -426,6 +429,56 @@ public final class SpellGameTests {
             s.check(Lasting.places(s.player, "test").isEmpty(), "they are still there");
             s.done();
         });
+    }
+
+    /** Every staff's chain: two casts and a finisher, held down, and what the three of them do to whoever they meet. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "spells_chains", timeoutTicks = 420)
+    public static void staffChainsWork(GameTestHelper helper) {
+        Stage s = new Stage(helper, NEW);
+        s.sheetNoCrit();
+        s.cannotDie();
+        LivingEntity target = standing(s, 0, 5);
+        record Chain(SpellItem staff, double first, double finisher) {}
+        List<Chain> chains = List.of(
+                new Chain(Staffs.EMBER_WAND.get(), EmberWand.EMBER_DAMAGE, EmberWand.PYRE_DAMAGE),
+                new Chain(Staffs.HEAVY_LOAD.get(), HeavyLoad.ROCK_DAMAGE, HeavyLoad.BOULDER_DAMAGE),
+                new Chain(Staffs.SPIN_LOCK.get(), SpinLock.GUST_DAMAGE, SpinLock.GALE_DAMAGE),
+                new Chain(Staffs.FLOATING_POINT.get(), FloatingPoint.FLOAT_DAMAGE, FloatingPoint.GREAT_DAMAGE),
+                new Chain(Staffs.CUTTING_EDGE.get(), CuttingEdge.CRESCENT_DAMAGE, CuttingEdge.REAP_DAMAGE));
+        helper.onEachTick(s::tick);
+        int each = 80;
+        for (int n = 0; n < chains.size(); n++) {
+            Chain chain = chains.get(n);
+            StaffSpell spell = (StaffSpell) chain.staff().spell();
+            int start = 5 + n * each, third = spell.stepCooldown(0) + spell.stepCooldown(1);
+            double[] hp = new double[1];
+            cast(helper, s, start, chain.staff(), false, () -> {
+                target.setPos(Vec3.atLowerCornerOf(s.base).add(0.5, 1, 5.5));
+                target.setDeltaMovement(Vec3.ZERO);
+                target.clearFire();
+                s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+                hp[0] = target.getHealth();
+            });
+            // Held until the third cast is out.
+            for (int t = 1; t <= third + 4; t++) {
+                int held = t + 1;
+                helper.runAtTickTime(start + t, () -> {
+                    s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+                    chain.staff().heldTick(s.player, s.player.getMainHandItem(), held, 0);
+                });
+            }
+            helper.runAtTickTime(start + third + 30, () -> {
+                double did = hp[0] - target.getHealth(), least = 2 * chain.first() + chain.finisher();
+                // Fire goes on burning and dug-up floor hits too, so those two may do more.
+                boolean more = spell.id.equals("ember_wand") || spell.id.equals("heavy_load");
+                s.check(did >= least - 0.01 && (more || did <= least + 0.01), spell.id + "'s chain did " + did + ", not " + least);
+                if (spell.id.equals("cutting_edge")) {
+                    target.discard();
+                    s.done();
+                }
+            });
+        }
     }
 
     /** Undo goes back and heals but not through a wall that wasn't there, the firewall stops shots of any colour, and the shower rains. */

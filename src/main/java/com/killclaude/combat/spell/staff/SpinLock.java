@@ -19,6 +19,7 @@ import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
 import com.killclaude.physics.SableBridge;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -35,8 +36,13 @@ import net.minecraft.world.phys.Vec3;
 /** Spin Lock: blades of wind; Cyclone. */
 public final class SpinLock extends StaffSpell {
     // Spin Lock (Rare): blades of wind at short range that shove
-    public static final int GUST_COOLDOWN = 8;
-    public static final double GUST_DAMAGE = 13;
+    public static final int GUST_COOLDOWN = 10;
+    public static final double GUST_DAMAGE = 17;
+    /** The chain's third cast: a blade nearly twice as wide that shoves much harder. */
+    public static final int GALE_COOLDOWN = 18;
+    public static final double GALE_DAMAGE = 28;
+    public static final double GALE_PUSH = 1.0;
+    public static final double GALE_HALF_WIDTH = 2.4;
     public static final double GUST_SPEED = 1.5;
     public static final int GUST_LIFE = 5;
     public static final double GUST_PUSH = 0.45;
@@ -76,6 +82,27 @@ public final class SpinLock extends StaffSpell {
     }
 
     @Override
+    public int chain() {
+        return 3;
+    }
+
+    @Override
+    public void step(ServerPlayer p, ItemStack stack, int step) {
+        if (step == 2) gale(p);
+        else gust(p);
+    }
+
+    @Override
+    public int stepCooldown(int step) {
+        return step == 2 ? GALE_COOLDOWN : GUST_COOLDOWN;
+    }
+
+    @Override
+    public String move() {
+        return "spin";
+    }
+
+    @Override
     public int recharge() {
         return CYCLONE_RECHARGE;
     }
@@ -87,18 +114,30 @@ public final class SpinLock extends StaffSpell {
 
     @Override
     public double perSecond() {
-        return perSecond(GUST_DAMAGE, GUST_COOLDOWN, CYCLONE_DAMAGE * (CYCLONE_TICKS / CYCLONE_EVERY), CYCLONE_RECHARGE);
+        return perSecond(2 * GUST_DAMAGE + GALE_DAMAGE, 2 * GUST_COOLDOWN + GALE_COOLDOWN, CYCLONE_DAMAGE * (CYCLONE_TICKS / CYCLONE_EVERY), CYCLONE_RECHARGE);
+    }
+
+    @Override
+    public Map<String, double[]> says() {
+        return Map.of("desc", new double[] {GUST_DAMAGE, GALE_DAMAGE});
     }
 
     @Override
     public Demo demo() {
-        return new Demo(24, 12, 70);
+        return new Demo(28, 14, 82);
     }
 
     /** Spin Lock: a blade of wind, wide and short-lived, that shoves ({@link SpellBoltEntity}). */
     static void gust(ServerPlayer p) {
         SpellBoltEntity.fire(p, GUST_BOLT, p.getLookAngle(), GUST_SPEED, GUST_LIFE);
         KitFx.sound(p, SoundEvents.BREEZE_SHOOT, 0.6f, 1.3f + p.getRandom().nextFloat() * 0.3f);
+    }
+
+    /** The finisher: one blade as wide as a corridor, that throws back whoever it meets. */
+    static void gale(ServerPlayer p) {
+        SpellBoltEntity.fire(p, GALE_BOLT, p.getLookAngle(), GUST_SPEED, GUST_LIFE + 1);
+        fx(p.serverLevel(), Shape.RING, School.FROST, p, p.position().add(0, 0.2, 0), Vec3.ZERO, 3, 0);
+        KitFx.sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.9f, 1.1f);
     }
 
     /** One step of a whirlwind along the floor: up and down steps, and it stays where a wall or a drop is. The client walks it the same way. */
@@ -158,33 +197,38 @@ public final class SpinLock extends StaffSpell {
 
     @Override
     public List<BoltType> bolts() {
-        return List.of(GUST_BOLT);
+        return List.of(GUST_BOLT, GALE_BOLT);
     }
 
     // --- bolts ----------------------------------------------------------------------------------
 
-    public static final BoltType GUST_BOLT = new BoltType("gust") {
-        @Override
-        public double damage(SpellBoltEntity bolt) {
-            return GUST_DAMAGE;
-        }
+    public static final BoltType GUST_BOLT = wind("gust", GUST_DAMAGE, GUST_PUSH, CuttingEdge.CRESCENT_HALF_WIDTH);
+    public static final BoltType GALE_BOLT = wind("gale", GALE_DAMAGE, GALE_PUSH, GALE_HALF_WIDTH);
 
-        @Override
-        public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
-            ServerLevel level = owner.serverLevel();
-            Vec3 shove = bolt.getDeltaMovement().normalize().scale(heavy(target) ? 0.1 : GUST_PUSH).add(0, 0.15, 0);
-            Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, GUST_DAMAGE, bolt, shove, true, 1);
-            fx(level, Shape.HIT, School.FROST, owner, center(target), bolt.getDeltaMovement().normalize(), 0.7, 0);
-        }
+    private static BoltType wind(String id, double damage, double push, double halfWidth) {
+        return new BoltType(id) {
+            @Override
+            public double damage(SpellBoltEntity bolt) {
+                return damage;
+            }
 
-        @Override
-        public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
-            fx(owner.serverLevel(), Shape.HIT, School.FROST, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
-        }
+            @Override
+            public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
+                ServerLevel level = owner.serverLevel();
+                Vec3 shove = bolt.getDeltaMovement().normalize().scale(heavy(target) ? 0.1 : push).add(0, 0.15, 0);
+                Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, damage, bolt, shove, true, 1);
+                fx(level, Shape.HIT, School.FROST, owner, center(target), bolt.getDeltaMovement().normalize(), 0.7, 0);
+            }
 
-        @Override
-        public double through() {
-            return CuttingEdge.CRESCENT_HALF_WIDTH;
-        }
-    };
+            @Override
+            public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
+                fx(owner.serverLevel(), Shape.HIT, School.FROST, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
+            }
+
+            @Override
+            public double through() {
+                return halfWidth;
+            }
+        };
+    }
 }

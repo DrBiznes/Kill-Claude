@@ -18,10 +18,4 @@ public class WandItem extends SpellItem {
     public void heldTick(ServerPlayer player, ItemStack stack, int primaryTicks, int secondaryTicks) {
         if (primaryTicks > 1) primary(player, stack);
     }
-
-    /** The wand's animations go here: BASIC and BIG. */
-    @Override
-    protected void pose(ServerPlayer player, Pose pose) {
-        super.pose(player, pose);
-    }
 }

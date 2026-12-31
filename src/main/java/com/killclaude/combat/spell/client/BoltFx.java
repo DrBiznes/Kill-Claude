@@ -25,12 +25,12 @@ final class BoltFx {
         return switch (bolt.typeId()) {
             case "spark", "stack" -> School.SHOCK;
             case "hop" -> School.HOP;
-            case "ember" -> School.FIRE;
-            case "frost", "bubble", "big_bubble", "gust" -> School.FROST;
-            case "rock" -> School.EARTH;
+            case "ember", "pyre" -> School.FIRE;
+            case "frost", "bubble", "big_bubble", "gust", "gale" -> School.FROST;
+            case "rock", "boulder" -> School.EARTH;
             case "night", "moon" -> School.NIGHT;
-            case "echo", "fork", "float" -> School.VOID;
-            case "crescent", "disc", "big_disc", "arrow", "great_arrow" -> School.LIGHT;
+            case "echo", "fork", "float", "great_float" -> School.VOID;
+            case "crescent", "reap", "disc", "big_disc", "arrow", "great_arrow" -> School.LIGHT;
             default -> {
                 BoltLook own = SpellLooks.bolt(bolt.typeId());
                 yield own == null ? null : own.school();
@@ -41,7 +41,7 @@ final class BoltFx {
     /** These don't come out of the hand. */
     private static boolean fromHand(SpellBoltEntity bolt) {
         return switch (bolt.typeId()) {
-            case "rock", "night", "moon", "crescent", "gust", "big_bubble" -> false;
+            case "rock", "boulder", "night", "moon", "crescent", "reap", "gust", "gale", "big_bubble" -> false;
             default -> {
                 BoltLook own = SpellLooks.bolt(bolt.typeId());
                 yield own == null || own.fromHand();
@@ -67,8 +67,8 @@ final class BoltFx {
         switch (bolt.typeId()) {
             case "spark", "stack" -> FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.05), 0.12, 8, c.core(), c.body());
             case "hop" -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.01), 0.07, 9, c.core(), c.body());
-            case "ember" -> {
-                for (int i = 0; i < 3; i++) {
+            case "ember", "pyre" -> {
+                for (int i = 0; i < (bolt.typeId().equals("pyre") ? 7 : 3); i++) {
                     Vec3 from = at.add(FxSparks.any().scale(0.12)).add(bolt.getDeltaMovement().scale(-i / 3.0));
                     FxSparks.add(Layer.ALPHA, Cell.flame(i + bolt.tickCount), from, back.add(FxSparks.any().scale(0.03)), 0.3, 7 + i, c.core(), c.edge()).burning(c.body());
                     FxSparks.add(Layer.ADD, Cell.GLOW, from, FxSparks.any().scale(0.07), 0.05, 12, c.core(), 0xFF4A1C).gravity(0.015).streak();
@@ -76,7 +76,7 @@ final class BoltFx {
                 FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back, 0.18, 14, 0x6A3E30, 0x2B2628).grow(2).alpha(0.4f);
             }
             case "frost" -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.5), 0.12, 9, 0xF2FBFF, 0xA8D8F5).grow(1.8).alpha(0.45f);
-            case "rock" -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.5), 0.16, 10, 0xCFC4AE, 0x82786A).grow(2).alpha(0.4f);
+            case "rock", "boulder" -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.5), 0.16, 10, 0xCFC4AE, 0x82786A).grow(2).alpha(0.4f);
             case "night" -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.4), 0.14, 10, c.edge(), 0x2A303C).grow(1.8).alpha(0.7f);
             case "moon" -> {
                 for (int i = 0; i < 4; i++) {
@@ -87,7 +87,7 @@ final class BoltFx {
             }
             case "echo", "fork" -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.03), 0.2, 10, c.core(), c.body());
             // Dust that rises instead of falling.
-            case "float" -> FxSparks.add(Layer.ADD, Cell.GLOW, at.add(FxSparks.any().scale(0.25)), new Vec3(0, 0.06, 0), 0.07, 12, c.core(), c.body()).gravity(-0.01);
+            case "float", "great_float" -> FxSparks.add(Layer.ADD, Cell.GLOW, at.add(FxSparks.any().scale(0.25)), new Vec3(0, 0.06, 0), 0.07, 12, c.core(), c.body()).gravity(-0.01);
             case "disc", "big_disc" -> FxSparks.add(Layer.ADD, Cell.STAR, at.add(FxSparks.any().scale(0.3)), FxSparks.any().scale(0.03), 0.1, 8, c.core(), c.body());
             case "bubble" -> {}
             case "big_bubble" -> {
@@ -97,11 +97,12 @@ final class BoltFx {
             case "great_arrow" -> {
                 for (int i = 0; i < 3; i++) FxSparks.add(Layer.ADD, Cell.STAR, at.add(bolt.getDeltaMovement().scale(-i / 3.0)), FxSparks.any().scale(0.06), 0.14, 10, c.core(), c.body());
             }
-            case "gust" -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at.add(FxSparks.any().scale(0.8)), back.scale(0.5), 0.2, 8, 0xF2FBFF, 0xA8D8F5).grow(1.8).alpha(0.35f);
-            case "crescent" -> {
+            case "gust", "gale" -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at.add(FxSparks.any().scale(0.8)), back.scale(0.5), 0.2, 8, 0xF2FBFF, 0xA8D8F5).grow(1.8).alpha(0.35f);
+            case "crescent", "reap" -> {
                 Vec3[] axes = crescentAxes(bolt);
+                double half = bolt.typeId().equals("reap") ? CuttingEdge.REAP_HALF_WIDTH : CuttingEdge.CRESCENT_HALF_WIDTH;
                 for (int i = -1; i <= 1; i += 2) {
-                    Vec3 end = at.add(axes[0].scale(i * CuttingEdge.CRESCENT_HALF_WIDTH)).add(back.scale(5));
+                    Vec3 end = at.add(axes[0].scale(i * half)).add(back.scale(5));
                     FxSparks.add(Layer.ADD, Cell.STAR, end, FxSparks.any().scale(0.03), 0.12, 9, c.core(), c.body());
                 }
             }
@@ -138,7 +139,9 @@ final class BoltFx {
                 g.light(at, 0.5 * k, c, 1);
                 g.sprite(Layer.ADD, Cell.STAR, at, 0.42 * k, age * 0.9, c.core(), 1);
             }
-            case "ember" -> {
+            case "ember", "pyre" -> {
+                // The finisher's is the same ball, well over half as big again.
+                if (bolt.typeId().equals("pyre")) k *= 1.7;
                 Vec3 end = at.subtract(dir.scale(tail + 0.3 * k));
                 g.strip(Layer.ALPHA, Cell.BEAM, at, end, 0.42 * k, 0.05 * k, c.edge(), 0.85f, c.edge(), 0);
                 g.strip(Layer.ADD, Cell.BEAM, at, end, 0.28 * k, 0.02 * k, c.body(), 0.9f, c.body(), 0);
@@ -152,9 +155,9 @@ final class BoltFx {
                 g.strip(Layer.ALPHA, Cell.BEAM, at, at.subtract(dir.scale(tail + 0.2 * k)), 0.13 * k, 0.02 * k, c.body(), 0.8f, c.edge(), 0);
                 g.sprite(Layer.ADD, Cell.GLOW, at, 0.4 * k, 0, c.edge(), 0.8f);
             }
-            case "rock" -> {
+            case "rock", "boulder" -> {
                 // A tumbling stone of three crossed crystals.
-                double size = 0.42 * k;
+                double size = (bolt.typeId().equals("boulder") ? 0.85 : 0.42) * k;
                 for (int i = 0; i < 3; i++) {
                     Vec3 axis = new Vec3(Math.cos(age * 0.4 + i * 2.1), Math.sin(age * 0.3 + i), Math.sin(age * 0.4 + i * 2.1)).normalize().scale(size);
                     g.crystal(Cell.ROCK, at.subtract(axis), at.add(axis), size * 0.7, 0x6E655A, 0xD2C8B6);
@@ -180,9 +183,9 @@ final class BoltFx {
                 g.sprite(Layer.ADD, Cell.WAVE, at.add(g.left.scale(r * 0.08)).add(g.up.scale(r * 0.08)), r * 1.36, 0, c.body(), 1);
                 g.sprite(Layer.ADD, Cell.WAVE, at, DarkMode.MOON_REACH * (0.6 + 0.4 * (age / 16 % 1)), 0, c.body(), 0.5f * (1 - age / 16 % 1));
             }
-            case "float" -> {
+            case "float", "great_float" -> {
                 // A small dark ball with a ring round it, like something very heavy seen from far off.
-                double r = 0.2 * k, turn = age * 0.5;
+                double r = (bolt.typeId().equals("great_float") ? 0.42 : 0.2) * k, turn = age * 0.5;
                 Vec3 x = new Vec3(Math.cos(turn), 0, Math.sin(turn)), y = new Vec3(-Math.sin(turn) * 0.35, 0.94, Math.cos(turn) * 0.35);
                 g.sprite(Layer.ALPHA, Cell.GLOW, at, r * 3.4, 0, c.edge(), 0.7f);
                 g.plane(Layer.ALPHA, Cell.WAVE, at, x, y, r * 2.7, 0, c.edge(), 0.9f);
@@ -192,8 +195,13 @@ final class BoltFx {
                 if (dir.lengthSqr() > 0) g.strip(Layer.ADD, Cell.BEAM, at, at.subtract(dir.scale(tail)), 0.14 * k, 0.02 * k, c.body(), 0.6f, c.body(), 0);
             }
             case "crescent" -> crescent(g, bolt, at, dir, c, CuttingEdge.CRESCENT_HALF_WIDTH * Mth.clamp(age / 3, 0.25, 1), 0.3 * Math.max(k, 0.35), 1);
+            case "reap" -> crescent(g, bolt, at, dir, c, CuttingEdge.REAP_HALF_WIDTH * Mth.clamp(age / 3, 0.25, 1), 0.5 * Math.max(k, 0.35), 1);
             // Wind: the same shape, pale, and it thins out as it goes.
-            case "gust" -> crescent(g, bolt, at, dir, c, CuttingEdge.CRESCENT_HALF_WIDTH * Mth.clamp(age / 2, 0.3, 1), 0.2 * Math.max(k, 0.35), Mth.clamp(1.15f - age / (SpinLock.GUST_LIFE + 1f), 0, 1));
+            case "gust", "gale" -> {
+                boolean gale = bolt.typeId().equals("gale");
+                crescent(g, bolt, at, dir, c, (gale ? SpinLock.GALE_HALF_WIDTH : CuttingEdge.CRESCENT_HALF_WIDTH) * Mth.clamp(age / 2, 0.3, 1),
+                        (gale ? 0.36 : 0.2) * Math.max(k, 0.35), Mth.clamp(1.15f - age / (SpinLock.GUST_LIFE + (gale ? 2f : 1f)), 0, 1));
+            }
             case "disc", "big_disc" -> {
                 double r = (bolt.typeId().equals("disc") ? 0.55 : 1.05) * Math.max(k, 0.3), turn = age * 0.9;
                 // Flat like a thrown plate, tipped a little so that it shows from behind, and a ring that always faces you.

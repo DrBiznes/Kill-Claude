@@ -33,8 +33,13 @@ import net.minecraft.world.phys.Vec3;
 /** Heavy Load: rocks out of the floor, and a piece of the ground. */
 public final class HeavyLoad extends StaffSpell {
     // Heavy Load: rocks out of the floor
-    public static final int ROCK_COOLDOWN = 14;
-    public static final double ROCK_DAMAGE = 19;
+    public static final int ROCK_COOLDOWN = 17;
+    public static final double ROCK_DAMAGE = 22;
+    /** The chain's third cast: a boulder that bursts. */
+    public static final int BOULDER_COOLDOWN = 25;
+    public static final double BOULDER_DAMAGE = 36;
+    public static final double BOULDER_RADIUS = 2.5;
+    public static final double BOULDER_SPLASH = 14;
     /** How long one rises before it flies, and how fast. */
     public static final int ROCK_RISES = 6;
     public static final double ROCK_RISE = 0.24;
@@ -70,7 +75,27 @@ public final class HeavyLoad extends StaffSpell {
 
     @Override
     public void attack(ServerPlayer p, ItemStack stack) {
-        rock(p);
+        rock(p, ROCK_BOLT);
+    }
+
+    @Override
+    public int chain() {
+        return 3;
+    }
+
+    @Override
+    public void step(ServerPlayer p, ItemStack stack, int step) {
+        rock(p, step == 2 ? BOULDER_BOLT : ROCK_BOLT);
+    }
+
+    @Override
+    public int stepCooldown(int step) {
+        return step == 2 ? BOULDER_COOLDOWN : ROCK_COOLDOWN;
+    }
+
+    @Override
+    public String move() {
+        return "lift";
     }
 
     @Override
@@ -85,26 +110,27 @@ public final class HeavyLoad extends StaffSpell {
 
     @Override
     public double perSecond() {
-        return perSecond(ROCK_DAMAGE, ROCK_COOLDOWN, LOAD_DAMAGE, LOAD_RECHARGE);
+        return perSecond(2 * ROCK_DAMAGE + BOULDER_DAMAGE, 2 * ROCK_COOLDOWN + BOULDER_COOLDOWN, LOAD_DAMAGE, LOAD_RECHARGE);
     }
 
     @Override
     public Demo demo() {
-        return new Demo(24, 24, 44);
+        return new Demo(44, 30, 56);
     }
 
     @Override
     public Map<String, double[]> says() {
-        return Map.of("desc", new double[] {ROCK_DAMAGE}, "big", new double[] {LOAD_DAMAGE, LOAD_RECHARGE / 20.0});
+        return Map.of("desc", new double[] {ROCK_DAMAGE, BOULDER_DAMAGE}, "big", new double[] {LOAD_DAMAGE, LOAD_RECHARGE / 20.0});
     }
 
     /** Heavy Load: a rock breaks out of the floor beside you, and flies to where you look. */
-    static void rock(ServerPlayer p) {
+    static void rock(ServerPlayer p, BoltType type) {
         ServerLevel level = p.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(p), side = new Vec3(-ahead.z, 0, ahead.x).scale(p.getRandom().nextBoolean() ? 1 : -1);
         Vec3 floor = floorUnder(level, p, beside(p, p.position().add(0, 0.6, 0), side.scale(1.2 + 0.5 * p.getRandom().nextDouble()).add(ahead.scale(1.1))));
-        SpellBoltEntity.wait(p, ROCK_BOLT, floor.add(0, 0.2, 0), ROCK_RISES, ROCK_SPEED, SpellTuning.WAND_BOLT_LIFE);
-        dig(level, floor, 14);
+        boolean great = type == BOULDER_BOLT;
+        SpellBoltEntity.wait(p, type, floor.add(0, great ? 0.5 : 0.2, 0), ROCK_RISES, great ? ROCK_SPEED * 0.8 : ROCK_SPEED, SpellTuning.WAND_BOLT_LIFE);
+        dig(level, floor, great ? 30 : 14);
         KitFx.sound(p, SoundEvents.DEEPSLATE_BREAK, 0.9f, 0.8f);
     }
 
@@ -142,7 +168,7 @@ public final class HeavyLoad extends StaffSpell {
 
     @Override
     public List<BoltType> bolts() {
-        return List.of(ROCK_BOLT);
+        return List.of(ROCK_BOLT, BOULDER_BOLT);
     }
 
     // --- bolts ----------------------------------------------------------------------------------
@@ -171,4 +197,39 @@ public final class HeavyLoad extends StaffSpell {
             return ROCK_RISE;
         }
     };
+
+    /** The finisher's: it bursts where it lands and hurts who stands by. */
+    public static final BoltType BOULDER_BOLT = new BoltType("boulder") {
+        @Override
+        public double damage(SpellBoltEntity bolt) {
+            return BOULDER_DAMAGE;
+        }
+
+        @Override
+        public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
+            Vec3 push = push(bolt), at = bolt.position();
+            Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, BOULDER_DAMAGE, bolt, push.scale(5), true, 5);
+            boulderBursts(owner, bolt, at, target);
+        }
+
+        @Override
+        public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
+            boulderBursts(owner, bolt, at, null);
+        }
+
+        @Override
+        public double rise() {
+            return ROCK_RISE;
+        }
+    };
+
+    private static void boulderBursts(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at, LivingEntity except) {
+        ServerLevel level = owner.serverLevel();
+        rockBreaks(level, at, bolt.getDeltaMovement());
+        fx(level, Shape.BLAST, School.EARTH, owner, at, Vec3.ZERO, BOULDER_RADIUS, 0);
+        KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND, 1.0f, 0.8f);
+        for (LivingEntity e : enemiesNear(owner, at, BOULDER_RADIUS)) {
+            if (e != except) areaHit(owner, e, KEY, BOULDER_SPLASH, Vec3.ZERO, 0, 0.5);
+        }
+    }
 }

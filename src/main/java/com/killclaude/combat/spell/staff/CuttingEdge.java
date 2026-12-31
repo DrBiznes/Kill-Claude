@@ -19,6 +19,7 @@ import com.killclaude.net.SpellFxPayload.Shape;
 import com.killclaude.physics.Push;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -32,8 +33,12 @@ import net.minecraft.world.phys.Vec3;
 /** Cutting Edge: crescents of light; Bleeding Edge. */
 public final class CuttingEdge extends StaffSpell {
     // Cutting Edge (Legendary): a wide crescent of light that goes through everyone
-    public static final int CRESCENT_COOLDOWN = 12;
-    public static final double CRESCENT_DAMAGE = 22;
+    public static final int CRESCENT_COOLDOWN = 14;
+    public static final double CRESCENT_DAMAGE = 24;
+    /** The chain's third cast: a crescent nearly twice as wide. */
+    public static final int REAP_COOLDOWN = 24;
+    public static final double REAP_DAMAGE = 46;
+    public static final double REAP_HALF_WIDTH = 2.3;
     public static final double CRESCENT_SPEED = 1.6;
     public static final int CRESCENT_LIFE = 16;
     public static final double CRESCENT_HALF_WIDTH = 1.3;
@@ -71,7 +76,27 @@ public final class CuttingEdge extends StaffSpell {
 
     @Override
     public void attack(ServerPlayer p, ItemStack stack) {
-        crescent(p);
+        crescent(p, CRESCENT_BOLT);
+    }
+
+    @Override
+    public int chain() {
+        return 3;
+    }
+
+    @Override
+    public void step(ServerPlayer p, ItemStack stack, int step) {
+        crescent(p, step == 2 ? REAP_BOLT : CRESCENT_BOLT);
+    }
+
+    @Override
+    public int stepCooldown(int step) {
+        return step == 2 ? REAP_COOLDOWN : CRESCENT_COOLDOWN;
+    }
+
+    @Override
+    public String move() {
+        return "sweep";
     }
 
     @Override
@@ -86,19 +111,25 @@ public final class CuttingEdge extends StaffSpell {
 
     @Override
     public double perSecond() {
-        return perSecond(CRESCENT_DAMAGE, CRESCENT_COOLDOWN, SWORD_DAMAGE, SWORD_RECHARGE);
+        return perSecond(2 * CRESCENT_DAMAGE + REAP_DAMAGE, 2 * CRESCENT_COOLDOWN + REAP_COOLDOWN, SWORD_DAMAGE, SWORD_RECHARGE);
+    }
+
+    @Override
+    public Map<String, double[]> says() {
+        return Map.of("desc", new double[] {CRESCENT_DAMAGE, REAP_DAMAGE});
     }
 
     @Override
     public Demo demo() {
-        return new Demo(24, 20, 30);
+        return new Demo(36, 24, 42);
     }
 
     /** Cutting Edge: a crescent of light as wide as a doorway, through everyone in its way ({@link SpellBoltEntity}). */
-    static void crescent(ServerPlayer p) {
-        SpellBoltEntity.fire(p, CRESCENT_BOLT, p.getLookAngle(), CRESCENT_SPEED, CRESCENT_LIFE);
-        fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), 0.35, 0);
-        KitFx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.3f);
+    static void crescent(ServerPlayer p, BoltType type) {
+        boolean great = type == REAP_BOLT;
+        SpellBoltEntity.fire(p, type, p.getLookAngle(), CRESCENT_SPEED, CRESCENT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), great ? 0.9 : 0.35, 0);
+        KitFx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, great ? 1.3f : 0.8f, great ? 0.7f : 1.3f);
         KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 1.6f);
     }
 
@@ -153,35 +184,40 @@ public final class CuttingEdge extends StaffSpell {
 
     @Override
     public List<BoltType> bolts() {
-        return List.of(CRESCENT_BOLT);
+        return List.of(CRESCENT_BOLT, REAP_BOLT);
     }
 
     // --- bolts ----------------------------------------------------------------------------------
 
-    public static final BoltType CRESCENT_BOLT = new BoltType("crescent") {
-        @Override
-        public double damage(SpellBoltEntity bolt) {
-            return CRESCENT_DAMAGE;
-        }
+    public static final BoltType CRESCENT_BOLT = crescentBolt("crescent", CRESCENT_DAMAGE, CRESCENT_HALF_WIDTH);
+    public static final BoltType REAP_BOLT = crescentBolt("reap", REAP_DAMAGE, REAP_HALF_WIDTH);
 
-        @Override
-        public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
-            ServerLevel level = owner.serverLevel();
-            Vec3 push = push(bolt), at = bolt.position();
-            Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, CRESCENT_DAMAGE, bolt, push.scale(1.5), true, 2);
-            fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), 0.9, 0);
-            KitFx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
-        }
+    private static BoltType crescentBolt(String id, double damage, double halfWidth) {
+        return new BoltType(id) {
+            @Override
+            public double damage(SpellBoltEntity bolt) {
+                return damage;
+            }
 
-        @Override
-        public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
-            fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 1.1, 0);
-            KitFx.sound(owner.serverLevel(), at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.7f, 1.3f);
-        }
+            @Override
+            public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
+                ServerLevel level = owner.serverLevel();
+                Vec3 push = push(bolt), at = bolt.position();
+                Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, damage, bolt, push.scale(1.5), true, 2);
+                fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), 0.9, 0);
+                KitFx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
+            }
 
-        @Override
-        public double through() {
-            return CRESCENT_HALF_WIDTH;
-        }
-    };
+            @Override
+            public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
+                fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 1.1, 0);
+                KitFx.sound(owner.serverLevel(), at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.7f, 1.3f);
+            }
+
+            @Override
+            public double through() {
+                return halfWidth;
+            }
+        };
+    }
 }

@@ -67,6 +67,11 @@ public final class BookOfFullAttention extends TomeSpell {
     }
 
     @Override
+    public boolean sustains() {
+        return true;
+    }
+
+    @Override
     public boolean channels() {
         return true;
     }

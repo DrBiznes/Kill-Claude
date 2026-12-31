@@ -18,6 +18,7 @@ import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
 import com.killclaude.physics.Push;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -31,8 +32,13 @@ import net.minecraft.world.phys.Vec3;
 /** Floating Point: balls of weight; Rounding Error. */
 public final class FloatingPoint extends StaffSpell {
     // Floating Point (Legendary): a ball of weight that throws whom it hits into the air
-    public static final int FLOAT_COOLDOWN = 10;
-    public static final double FLOAT_DAMAGE = 19;
+    public static final int FLOAT_COOLDOWN = 13;
+    public static final double FLOAT_DAMAGE = 23;
+    /** The chain's third cast: a great ball that bursts and throws everyone by into the air. */
+    public static final int GREAT_COOLDOWN = 20;
+    public static final double GREAT_DAMAGE = 42;
+    public static final double GREAT_RADIUS = 3;
+    public static final double GREAT_SPLASH = 16;
     public static final double FLOAT_SPEED = 1.5;
     /** Blocks per tick upward for whoever it hits, unless they are heavy. */
     public static final double FLOAT_TOSS = 0.45;
@@ -67,7 +73,22 @@ public final class FloatingPoint extends StaffSpell {
 
     @Override
     public void attack(ServerPlayer p, ItemStack stack) {
-        weight(p);
+        weight(p, FLOAT_BOLT);
+    }
+
+    @Override
+    public int chain() {
+        return 3;
+    }
+
+    @Override
+    public void step(ServerPlayer p, ItemStack stack, int step) {
+        weight(p, step == 2 ? GREAT_FLOAT_BOLT : FLOAT_BOLT);
+    }
+
+    @Override
+    public int stepCooldown(int step) {
+        return step == 2 ? GREAT_COOLDOWN : FLOAT_COOLDOWN;
     }
 
     @Override
@@ -82,19 +103,25 @@ public final class FloatingPoint extends StaffSpell {
 
     @Override
     public double perSecond() {
-        return perSecond(FLOAT_DAMAGE, FLOAT_COOLDOWN, ROUND_DAMAGE, ROUND_RECHARGE);
+        return perSecond(2 * FLOAT_DAMAGE + GREAT_DAMAGE, 2 * FLOAT_COOLDOWN + GREAT_COOLDOWN, ROUND_DAMAGE, ROUND_RECHARGE);
+    }
+
+    @Override
+    public Map<String, double[]> says() {
+        return Map.of("desc", new double[] {FLOAT_DAMAGE, GREAT_DAMAGE});
     }
 
     @Override
     public Demo demo() {
-        return new Demo(20, 20, 44);
+        return new Demo(34, 24, 56);
     }
 
     /** Floating Point: a small, heavy ball. Whom it hits loses their footing. */
-    static void weight(ServerPlayer p) {
-        SpellBoltEntity.fire(p, FLOAT_BOLT, p.getLookAngle(), FLOAT_SPEED, SpellTuning.WAND_BOLT_LIFE);
-        fx(p.serverLevel(), Shape.HIT, School.VOID, p, HAND, p.getLookAngle(), 0.3, 0);
-        KitFx.sound(p, SoundEvents.SHULKER_SHOOT, 0.5f, 0.6f);
+    static void weight(ServerPlayer p, BoltType type) {
+        boolean great = type == GREAT_FLOAT_BOLT;
+        SpellBoltEntity.fire(p, type, p.getLookAngle(), great ? FLOAT_SPEED * 0.75 : FLOAT_SPEED, SpellTuning.WAND_BOLT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.VOID, p, HAND, p.getLookAngle(), great ? 0.8 : 0.3, 0);
+        KitFx.sound(p, SoundEvents.SHULKER_SHOOT, great ? 0.9f : 0.5f, great ? 0.4f : 0.6f);
     }
 
     /**
@@ -148,7 +175,7 @@ public final class FloatingPoint extends StaffSpell {
 
     @Override
     public List<BoltType> bolts() {
-        return List.of(FLOAT_BOLT);
+        return List.of(FLOAT_BOLT, GREAT_FLOAT_BOLT);
     }
 
     // --- bolts ----------------------------------------------------------------------------------
@@ -176,4 +203,35 @@ public final class FloatingPoint extends StaffSpell {
             fx(owner.serverLevel(), Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
         }
     };
+
+    public static final BoltType GREAT_FLOAT_BOLT = new BoltType("great_float") {
+        @Override
+        public double damage(SpellBoltEntity bolt) {
+            return GREAT_DAMAGE;
+        }
+
+        @Override
+        public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
+            Vec3 at = bolt.position();
+            Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, GREAT_DAMAGE, bolt, heavy(target) ? push(bolt) : new Vec3(0, FLOAT_TOSS, 0), true, 4);
+            target.fallDistance = 0;
+            greatBursts(owner, at, target);
+        }
+
+        @Override
+        public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
+            greatBursts(owner, at, null);
+        }
+    };
+
+    private static void greatBursts(ServerPlayer owner, Vec3 at, LivingEntity except) {
+        ServerLevel level = owner.serverLevel();
+        fx(level, Shape.BLAST, School.VOID, owner, at, Vec3.ZERO, GREAT_RADIUS, 0);
+        KitFx.sound(level, at, SoundEvents.SHULKER_BULLET_HIT, 1.2f, 0.4f);
+        for (LivingEntity e : enemiesNear(owner, at, GREAT_RADIUS)) {
+            if (e == except) continue;
+            areaHit(owner, e, KEY, GREAT_SPLASH, heavy(e) ? Vec3.ZERO : new Vec3(0, FLOAT_TOSS, 0), 0, 0.5);
+            e.fallDistance = 0;
+        }
+    }
 }

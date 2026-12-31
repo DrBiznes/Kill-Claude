@@ -75,6 +75,11 @@ public abstract class Spell {
 
     public void big(ServerPlayer player, ItemStack stack) {}
 
+    /** Ticks between the press and the big spell going off, while the caster winds up for all to see. */
+    public int windUpTicks() {
+        return 0;
+    }
+
     /** Ticks the basic attack waits while the big spell is going. */
     public int bigHolds() {
         return 0;

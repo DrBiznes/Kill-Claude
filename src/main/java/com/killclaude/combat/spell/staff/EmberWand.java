@@ -29,12 +29,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-/** Ember Wand: fireballs; Meteor. */
+/** Ember Staff (its id is still ember_wand): two fireballs and a great one; Meteor. */
 public final class EmberWand extends StaffSpell {
-    public static final int EMBER_COOLDOWN = 16;
+    public static final int EMBER_COOLDOWN = 18;
     public static final double EMBER_DAMAGE = 20;
     public static final double EMBER_SPLASH = 8;
     public static final double EMBER_SPLASH_RADIUS = 2.5;
+    // The chain's third cast
+    public static final int PYRE_COOLDOWN = 24;
+    public static final double PYRE_DAMAGE = 36;
+    public static final double PYRE_SPLASH = 14;
+    public static final double PYRE_SPLASH_RADIUS = 3.5;
     // Meteor (Ember Wand)
     public static final int METEOR_RECHARGE = 200;
     public static final double METEOR_RADIUS = 5;
@@ -64,7 +69,27 @@ public final class EmberWand extends StaffSpell {
 
     @Override
     public void attack(ServerPlayer p, ItemStack stack) {
-        ember(p);
+        ember(p, EMBER_BOLT);
+    }
+
+    @Override
+    public int chain() {
+        return 3;
+    }
+
+    @Override
+    public void step(ServerPlayer p, ItemStack stack, int step) {
+        ember(p, step == 2 ? PYRE_BOLT : EMBER_BOLT);
+    }
+
+    @Override
+    public int stepCooldown(int step) {
+        return step == 2 ? PYRE_COOLDOWN : EMBER_COOLDOWN;
+    }
+
+    @Override
+    public String move() {
+        return "thrust";
     }
 
     @Override
@@ -79,7 +104,7 @@ public final class EmberWand extends StaffSpell {
 
     @Override
     public double perSecond() {
-        return perSecond(EMBER_DAMAGE, EMBER_COOLDOWN, METEOR_DAMAGE, METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE;
+        return perSecond(2 * EMBER_DAMAGE + PYRE_DAMAGE, 2 * EMBER_COOLDOWN + PYRE_COOLDOWN, METEOR_DAMAGE, METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE;
     }
 
     @Override
@@ -89,18 +114,19 @@ public final class EmberWand extends StaffSpell {
 
     @Override
     public Demo demo() {
-        return new Demo(20, 20, 44);
+        return new Demo(44, 24, 56);
     }
 
     @Override
     public Map<String, double[]> says() {
-        return Map.of("desc", new double[] {EMBER_DAMAGE}, "big", new double[] {METEOR_DAMAGE, METEOR_RECHARGE / 20.0});
+        return Map.of("desc", new double[] {EMBER_DAMAGE, PYRE_DAMAGE}, "big", new double[] {METEOR_DAMAGE, METEOR_RECHARGE / 20.0});
     }
 
-    static void ember(ServerPlayer p) {
-        SpellBoltEntity.fire(p, EMBER_BOLT, p.getLookAngle(), SpellTuning.WAND_BOLT_SPEED * 0.85, SpellTuning.WAND_BOLT_LIFE);
-        fx(p.serverLevel(), Shape.HIT, School.FIRE, p, HAND, p.getLookAngle(), 0.35, 0);
-        KitFx.sound(p, SoundEvents.BLAZE_SHOOT, 0.6f, 1.4f);
+    static void ember(ServerPlayer p, BoltType bolt) {
+        boolean great = bolt == PYRE_BOLT;
+        SpellBoltEntity.fire(p, bolt, p.getLookAngle(), SpellTuning.WAND_BOLT_SPEED * (great ? 0.7 : 0.85), SpellTuning.WAND_BOLT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.FIRE, p, HAND, p.getLookAngle(), great ? 0.8 : 0.35, 0);
+        KitFx.sound(p, SoundEvents.BLAZE_SHOOT, great ? 1.0f : 0.6f, great ? 0.8f : 1.4f);
     }
 
     /** Meteor: a burning rock out of the sky, or from just under the ceiling indoors. */
@@ -110,43 +136,49 @@ public final class EmberWand extends StaffSpell {
         Magic.meteor(p, floorUnder(p.serverLevel(), p, aim(p, SpellTuning.AIM_RANGE)), KEY, METEOR_RADIUS, METEOR_DAMAGE, 1);
     }
 
-    private static void emberSplash(ServerPlayer owner, Entity bolt, Vec3 at, LivingEntity except) {
+    private static void emberSplash(ServerPlayer owner, Entity bolt, Vec3 at, LivingEntity except, double radius, double damage) {
         ServerLevel level = owner.serverLevel();
-        fx(level, Shape.BLAST, School.FIRE, owner, at, Vec3.ZERO, EMBER_SPLASH_RADIUS, 0);
+        fx(level, Shape.BLAST, School.FIRE, owner, at, Vec3.ZERO, radius, 0);
         KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.8f, 0.9f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.35f, 1.7f);
-        Push.blast(level, at, EMBER_SPLASH_RADIUS, LooseHits.EMBER, owner);
-        for (LivingEntity e : enemiesNear(owner, at, EMBER_SPLASH_RADIUS)) {
+        Push.blast(level, at, radius, LooseHits.EMBER, owner);
+        for (LivingEntity e : enemiesNear(owner, at, radius)) {
             if (e == except) continue;
-            hit(owner, e, KEY, DamageEvent.Kind.AREA, EMBER_SPLASH, bolt, Vec3.ZERO, false, 0);
+            hit(owner, e, KEY, DamageEvent.Kind.AREA, damage, bolt, Vec3.ZERO, false, 0);
         }
     }
 
     @Override
     public List<BoltType> bolts() {
-        return List.of(EMBER_BOLT);
+        return List.of(EMBER_BOLT, PYRE_BOLT);
     }
 
     // --- bolts ----------------------------------------------------------------------------------
 
-    public static final BoltType EMBER_BOLT = new BoltType("ember") {
-        @Override
-        public double damage(SpellBoltEntity bolt) {
-            return EMBER_DAMAGE;
-        }
+    public static final BoltType EMBER_BOLT = emberBolt("ember", EMBER_DAMAGE, EMBER_SPLASH, EMBER_SPLASH_RADIUS);
+    /** The finisher's: bigger, slower, a wider burst. */
+    public static final BoltType PYRE_BOLT = emberBolt("pyre", PYRE_DAMAGE, PYRE_SPLASH, PYRE_SPLASH_RADIUS);
 
-        @Override
-        public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
-            ServerLevel level = owner.serverLevel();
-            Vec3 push = push(bolt), at = bolt.position();
-            Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, EMBER_DAMAGE, bolt, push, true, 2);
-            emberSplash(owner, bolt, center(target), target);
-            burn(owner, target, KEY);
-        }
+    private static BoltType emberBolt(String id, double direct, double splash, double radius) {
+        return new BoltType(id) {
+            @Override
+            public double damage(SpellBoltEntity bolt) {
+                return direct;
+            }
 
-        @Override
-        public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
-            emberSplash(owner, bolt, at, null);
-        }
-    };
+            @Override
+            public void hit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
+                ServerLevel level = owner.serverLevel();
+                Vec3 push = push(bolt);
+                Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, direct, bolt, push, true, 2);
+                emberSplash(owner, bolt, center(target), target, radius, splash);
+                burn(owner, target, KEY);
+            }
+
+            @Override
+            public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
+                emberSplash(owner, bolt, at, null, radius, splash);
+            }
+        };
+    }
 }
