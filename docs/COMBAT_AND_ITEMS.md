@@ -604,6 +604,9 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 - Holding is the vanilla "use item" duration. Nothing new needs to be networked; the hold point is
   computed on the server.
 
+**Catch: the same button.** What a boss throws to be caught (Jack's return, BOSSES §38) is taken from 5 blocks away and up to 55° beside
+your look, by pressing or holding grab (`GrabController.offer`). Nothing else is caught like that.
+
 **Launch (*return*): LMB while holding.**
 - One impulse, with a 0.6 s cooldown shown on the hotbar as the vanilla item cooldown.
 - **It lands on the crosshair** (**Claude's call,** 0.2.3; james, 2026-12-30: the branch "has some issues with aiming with our third person

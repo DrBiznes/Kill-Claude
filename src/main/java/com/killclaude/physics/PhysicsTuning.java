@@ -25,6 +25,12 @@ public final class PhysicsTuning {
     /** The grip breaks when the body is this far from its hold point (something is in the way) or from the holder. */
     public static final double GRIP_BREAK = 5.0, GRIP_BREAK_HOLDER = 11.0;
 
+    // ---- Tool Use: catching what is thrown to be caught (GrabController.offer) -------------------
+    /** From the eyes to the body's middle. At the edge of the cone that is still less than {@link #GRIP_BREAK} from the hold point. */
+    public static final double CATCH_RANGE = 5.0;
+    /** Cosine of how far beside the look it may be (55 degrees), and how near it is taken whichever way they look. */
+    public static final double CATCH_CONE = 0.57, CATCH_CLOSE = 1.6;
+
     // ---- Tool Use: launch and shove -------------------------------------------------------------
     /** Speed given to a body of mass 1 or less; heavier ones get proportionally less. */
     public static final double LAUNCH_SPEED = 22.0;

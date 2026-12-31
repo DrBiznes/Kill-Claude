@@ -284,6 +284,7 @@ public final class RunSelfTest {
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else if (BOSS.equals("branch/last_call")) LastCallRobot.branch(server);
                     else if (BOSS.equals("buttons/last_call")) LastCallRobot.buttons(server);
+                    else if (BOSS.equals("buttons/toy_chest")) NoonRobot.buttons();
                     else if (BOSS.equals("branch/short_fuse")) ShortFuseRobot.branch(server);
                     else if (BOSS.equals("branch/heist")) HeistRobot.branch(server);
                     else if (BOSS.equals("final/express")) ExpressRobot.fight(server);

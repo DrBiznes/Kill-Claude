@@ -60,7 +60,8 @@ final class HookRobot {
 
     /** A run whose aim it is, and in through its door. */
     static void enter(String id) {
-        start(id);
+        // Not at its boss: whoever starts there has the tool already.
+        start(id, "branch/" + id);
         act(() -> {
             String slot = run.dealt().entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey();
             run.travel(run.hub(), "wing:" + slot, run.party());
@@ -350,8 +351,12 @@ final class HookRobot {
     // ---- Moves ----------------------------------------------------------------------------------
 
     static void start(String id) {
+        start(id, id);
+    }
+
+    private static void start(String id, String at) {
         act(() -> RunSelfTest.server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "terraces", RunSelfTest.SEED, StartingSet.BLADE, id));
+        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "terraces", RunSelfTest.SEED, StartingSet.BLADE, at));
         if (refused != null) throw new RunSelfTest.Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         run = RunManager.current();

@@ -42,6 +42,9 @@ import org.jetbrains.annotations.Nullable;
  * point their look ends on, what it falls on the way included ({@link #lobbed}). So it lands on the crosshair in both views, also while the body
  * still lags behind a turn. With the look on nothing it flies straight.
  *
+ * <p><b>Catching.</b> A body that somebody throws at players to be caught ({@link #offer}) is taken by whoever faces it when it is near, with
+ * the button pressed then or already down. Everything else has to be on the crosshair.
+ *
  * <p><b>Somebody who can be taken hold of</b> ({@link GrabTarget}) is no body and is never carried. A grab on one only tells it.
  *
  * <p>Memory only. Server thread only.
@@ -56,9 +59,13 @@ public final class GrabController {
     /** What each player with the tool in hand was last told ({@link #tell}). */
     private static final Map<UUID, Grip> TOLD = new HashMap<>();
     private static final int TELL_EVERY = 2;
+    /** Bodies on their way to be caught, to the game time that lasts until. */
+    private static final Map<UUID, Long> OFFERS = new HashMap<>();
+    private static final int OFFER_TICKS = 2;
 
     static void clear() {
         HOLDS.clear();
+        OFFERS.clear();
         TOLD.clear();
     }
 
@@ -72,6 +79,50 @@ public final class GrabController {
             if (hold.body.equals(body)) return true;
         }
         return false;
+    }
+
+    /**
+     * This body may be caught in the air. Said again every tick for as long as that is so: it lapses by itself, so nothing is left over
+     * from whoever threw it.
+     */
+    public static void offer(ServerLevel level, UUID body) {
+        OFFERS.put(body, level.getGameTime() + OFFER_TICKS);
+    }
+
+    /** Takes a body out of the hands of everybody who holds it. */
+    public static void drop(ServerLevel level, UUID body) {
+        HOLDS.values().removeIf(hold -> {
+            if (!hold.body.equals(body)) return false;
+            letGo(level.getServer(), hold);
+            return true;
+        });
+    }
+
+    /** The nearest body on offer that this player faces and can reach, or null. */
+    private static @Nullable SableBridge.Body catchable(ServerPlayer player) {
+        if (OFFERS.isEmpty()) return null;
+        ServerLevel level = player.serverLevel();
+        OFFERS.values().removeIf(until -> until < level.getGameTime());
+        Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
+        SableBridge.Body best = null;
+        double nearest = PhysicsTuning.CATCH_RANGE;
+        for (UUID id : OFFERS.keySet()) {
+            SableBridge.Body body = SableBridge.info(level, id);
+            if (body == null || isHeld(id)) continue;
+            Vec3 way = body.position().subtract(eye);
+            double far = way.length();
+            if (far > nearest || far > PhysicsTuning.CATCH_CLOSE && way.dot(look) < far * PhysicsTuning.CATCH_CONE) continue;
+            best = body;
+            nearest = far;
+        }
+        return best;
+    }
+
+    /** With the button already down: takes what is on offer as soon as it is near enough. */
+    static boolean catchNow(ServerPlayer player) {
+        SableBridge.Body body = held(player) == null ? catchable(player) : null;
+        if (body != null) take(player, body);
+        return body != null;
     }
 
     static boolean isHolding(Entity entity, UUID body) {
@@ -100,21 +151,29 @@ public final class GrabController {
     /** Grabs the loose body the player is looking at, within range and in plain sight. */
     public static boolean grab(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        SableBridge.Body body = aimedAt(level, player);
+        SableBridge.Body body = catchable(player);
+        if (body == null) body = aimedAt(level, player);
         if (body == null) {
             GrabTarget target = targetAt(player);
             if (target != null) target.grabbed(player);
             return target != null;
         }
         if (tooHeavy(body)) return false;
+        take(player, body);
+        return true;
+    }
+
+    private static void take(ServerPlayer player, SableBridge.Body body) {
+        ServerLevel level = player.serverLevel();
         release(player);
+        // What is caught in the air stops in the hand: at its speed it would tear itself loose again.
+        if (OFFERS.remove(body.id()) != null) SableBridge.steer(level, body.id(), Vec3.ZERO, 1, true, 1);
         HOLDS.put(player.getUUID(), new Hold(body.id(), level.dimension(), player.getId()));
         AABB blocks = SableBridge.blocks(level, body.id());
         if (blocks != null) {
             Vec3 half = new Vec3(blocks.getXsize() / 2, blocks.getYsize() / 2, blocks.getZsize() / 2);
             announce(level, new ToolHoldPayload(player.getId(), true, body.id(), blocks.getCenter(), half));
         }
-        return true;
     }
 
     /** Everyone in the level draws the beam, so everyone is told. */
@@ -146,6 +205,7 @@ public final class GrabController {
     /** What {@link #grab} would do now, or that it already has. */
     private static Grip grip(ServerPlayer player) {
         if (held(player) != null) return Grip.HELD;
+        if (catchable(player) != null) return Grip.IN_REACH;
         SableBridge.Body body = aimedAt(player.serverLevel(), player);
         if (body == null) return targetAt(player) == null ? Grip.NOTHING : Grip.IN_REACH;
         return tooHeavy(body) ? Grip.NOTHING : Grip.IN_REACH;

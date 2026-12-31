@@ -89,7 +89,7 @@ public final class ToyChest {
         HookBranch.mouths(s, new int[][] {{1, 20, 0}, {1, 42, 1}, {1, 52, 0}, {1, 80, 1}, {1, 90, 0}, {HIGH, 116, 1}, {HIGH, 126, 0}, {HIGH, 170, 1}, {HIGH, 180, 0}, {HIGH, 210, 1}, {HIGH, 218, 0}, {HIGH, 230, 1}});
         HookBranch.asked(site);
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("reach", -7, 7, 21, 4, 4, 38).camera("shelves", -11, 8, 53, 10, 4, 70).camera("shelves_far", -8, 5, 78, 12, 6, 62)
-                .camera("scales", 11, 9, 91, -4, 3, 106).camera("scales_top", -9, 14, 114, 2, 3, 98).camera("umbrella", -3, 13, 127, 1, 11, 145).camera("umbrella_end", 3, 14, 156, 0, 10, 168)
+                .camera("scales", 11, 9, 91, -4, 3, 106).camera("scales_top", -9, 14, 114, 2, 3, 98).camera("umbrella", -3, 13, 127, 1, 11, 145).camera("umbrella_end", 3, 14, 156, 0, 10, 168).camera("umbrella_eyes", 0, 11.6, 130, 0, 10, 136).camera("umbrella_top", 0, 18, 128, 0, 9, 142).camera("umbrella_hole", 1.5, 12, 132.5, 1.5, 5, 134.8)
                 .camera("playroom", -12, 18, 181, 3, 10, 200).camera("porch", -6, 14, 219, 2, 11, 229).camera("chest", -13, 20, 243, 3, 10, 260).camera("wool", 6, 14, 285, -2, 11, 295);
         return site;
     }
@@ -196,20 +196,40 @@ public final class ToyChest {
         HookBranch.words(site, "scales", -7.5, 4.6, 98.5);
     }
 
-    /** It rains marbles. A crate over your head is a roof, and the door at the end wants one anyway. */
+    /** Down to the dark under the marble room, and where in the shaft somebody counts as fallen. */
+    private static final int SHAFT = 13, FALLEN = 5;
+    /** The marbles' stretches of floor, and the holes in them: x0, z0, x1, z1. A straight walk ends in one, and beside each is a way of three blocks or more. */
+    private static final int[][] RAIN = {{132, 140}, {145, 153}, {157, 162}}, HOLES = {{0, 134, 3, 135}, {-5, 137, -3, 139}, {-5, 146, 0, 147}, {1, 150, 5, 151}, {-5, 158, 0, 159}};
+
+    /** It rains marbles. A crate over your head is a roof, and the door at the end wants one anyway. With your eyes up there, you have to know where the floor has holes. */
     private static void umbrella(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-5, HIGH, 126, 5, HIGH + 9, 170, 2), null, HIGH, Space.Bays.STRAIGHT);
-        int[][] zones = {{132, 140}, {145, 153}, {157, 162}};
-        for (int[] z : zones) {
+        for (int[] z : RAIN) {
             s.box(-5, HIGH - 1, z[0], 5, HIGH - 1, z[1], s.look.dark);
             // The holes they come out of.
             for (int x = -4; x <= 4; x += 2) for (int at = z[0]; at <= z[1]; at += 2) s.set(x, HIGH + 10, at, Blocks.BLACK_CONCRETE);
         }
-        Marbles.build(site, java.util.Arrays.stream(zones).map(z -> box(-5, HIGH, z[0], 5, HIGH + 9, z[1])).toList());
+        for (int[] h : HOLES) hole(site, s, h[0], h[1], h[2], h[3]);
+        // Back on the dry strip before it, two steps from its edge.
+        Marbles.build(site, java.util.Arrays.stream(RAIN).map(z -> new Marbles.Stretch(box(-5, HIGH, z[0], 5, HIGH + 9, z[1]), new BlockPos(0, HIGH, z[0] - 2))).toList(), "umbrella_");
         for (int i = 0; i < 4; i++) Halls.crate(site, s, "umbrella_" + i, i % 2 == 0 ? -3 : 3, HIGH, 128 + i / 2 * 2);
         Halls.plate(site, s, "umbrella", 0, HIGH, 166, live -> live.openDoor("umbrella_out"));
         Halls.reset(site, s, "umbrella_", 4, HIGH + 1, 126, Direction.SOUTH);
         HookBranch.words(site, "umbrella", 0.5, HIGH + 3, 129.5);
+    }
+
+    /** A shaft that is black from the floor down, with a white cloth round it: that is what you see of it from the dry floor. You can stand on the cloth. */
+    private static void hole(Site site, Sculpt s, int x0, int z0, int x1, int z1) {
+        int low = HIGH - SHAFT;
+        s.box(Math.max(-5, x0 - 1), HIGH - 1, z0 - 1, Math.min(5, x1 + 1), HIGH - 1, z1 + 1, Blocks.BLACK_CONCRETE);
+        s.box(x0 - 1, low, z0 - 1, x1 + 1, HIGH - 2, z1 + 1, Blocks.BLACK_CONCRETE);
+        for (int x = Math.max(-5, x0 - 1); x <= Math.min(5, x1 + 1); x++) for (int z = z0 - 1; z <= z1 + 1; z++) {
+            boolean over = x >= x0 && x <= x1 && z >= z0 && z <= z1;
+            // Not into the foot of a pier.
+            if (!over && s.v.isAir(x, HIGH, z)) s.set(x, HIGH, z, Blocks.WHITE_CARPET);
+        }
+        s.box(x0, low + 1, z0, x1, HIGH - 1, z1, Sculpt.AIR);
+        site.pits.add(box(x0, low, z0, x1, HIGH - FALLEN, z1));
     }
 
     /** Now throw them. And one that has to be pulled out of the floor first. */
@@ -232,6 +252,8 @@ public final class ToyChest {
         Space.build(s, Sdf.slabRound(-8, HIGH, 218, 8, HIGH + 7, 230, 2), null, HIGH, Space.Bays.STRAIGHT);
         site.supply("porch", -7, HIGH, 224, Direction.EAST);
         site.arrival("boss", 0.5, HIGH, 225.5, 0);
+        // For the playground.
+        site.arrival("umbrella", 0.5, HIGH, 122.5, 0);
     }
 
     private static void lastRoom(Site site, Sculpt s) {

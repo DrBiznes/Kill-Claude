@@ -12,16 +12,20 @@ import static com.killclaude.dev.RunSelfTest.quick;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
+import com.killclaude.KcIds;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.JackEntity;
+import com.killclaude.items.tool.ToolServer;
 import com.killclaude.physics.GrabController;
 import com.killclaude.physics.PhysicsModule;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.content.sandbox.hidden.toy_chest.ToyChestStation;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sun.SunRoom;
+import com.killclaude.run.RunManager;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -192,6 +196,11 @@ final class NoonRobot {
     private static void throwBack(JackEntity boss, boolean win, java.util.Set<String> shots) {
         String round = "r" + on(boss::round);
         if (!on(boss::isOut) && shots.add(round + "_lid")) shot(round + "_lid");
+        if (on(() -> boss.rally().on())) {
+            exchange(boss, round, shots);
+            return;
+        }
+        if (on(() -> boss.rally() == JackEntity.Rally.LOST) && shots.add(round + "_lost")) shot(round + "_lost");
         if (!win || !on(boss::isOut) || on(() -> boss.getEnemyState() != EnemyState.MOVE && boss.getEnemyState() != EnemyState.RECOVER)) return;
         PlaygroundSelfTest.holdForward = false;
         act(() -> me().getInventory().selected = 0);
@@ -203,7 +212,8 @@ final class NoonRobot {
         Vec3 lies = on(() -> local(SableBridge.position(site().level, site().bodyId(crate))));
         // Between it and him: behind it there may be a wall.
         Vec3 away = on(() -> local(boss.position())).subtract(lies).multiply(1, 0, 1).normalize();
-        teleport(new Vec3(lies.x, 10, lies.z).add(away.scale(2.5)));
+        double off = on(() -> local(boss.position())).subtract(lies).horizontalDistance();
+        teleport(new Vec3(lies.x, 10, lies.z).add(away.scale(-2.5)));
         PlaygroundSelfTest.aimAt = () -> {
             UUID id = site().bodyId(crate);
             Vec3 at = id == null ? null : SableBridge.position(site().level, id);
@@ -213,6 +223,8 @@ final class NoonRobot {
         PlaygroundSelfTest.holdUse = true;
         for (int i = 0; i < 20 && !on(() -> site().bodyId(crate) != null && GrabController.isHeld(site().bodyId(crate))); i++) waitTicks(1);
         waitTicks(6);
+        // Room to catch what comes back.
+        if (off < 9) carry(on(() -> local(boss.position())).subtract(away.scale(8)).with(net.minecraft.core.Direction.Axis.Y, 10));
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, 1.2, 0);
         waitTicks(8);
         act(() -> PhysicsModule.TOOL_USE.get().press(me(), me().getMainHandItem(), false));
@@ -221,6 +233,49 @@ final class NoonRobot {
         if (shots.add(round + "_thrown")) shot(round + "_thrown");
         waitTicks(12);
         log("    threw {} from {} at {}: {}", crate, lies, on(() -> local(boss.position())), on(boss::getEnemyState));
+    }
+
+    /** One step of a rally: ready while he has it, the button when it is near, a look at him, and away with it. The very first one is missed. */
+    private static void exchange(JackEntity boss, String round, java.util.Set<String> shots) {
+        JackEntity.Rally now = on(boss::rally);
+        int hits = on(boss::hits);
+        switch (now) {
+            case CAUGHT -> {
+                PlaygroundSelfTest.holdUse = false;
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, 1.2, 0);
+                if (shots.add(round + "_caught_" + hits)) {
+                    waitTicks(10);
+                    shot(round + "_caught_" + hits);
+                }
+            }
+            case FLIES -> {
+                if (shots.contains("missed") || !round.equals("r1")) {
+                    if (shots.add(round + "_flies_" + hits)) shot(round + "_flies_" + hits);
+                    PlaygroundSelfTest.holdUse = on(() -> {
+                        Vec3 at = boss.rallyCrate(1);
+                        return at != null && at.distanceTo(me().getEyePosition()) < 6;
+                    });
+                } else {
+                    waitTicks(8);
+                    shot(round + "_missing");
+                    until("the end of a rally nobody caught", 80, () -> boss.rally() == JackEntity.Rally.LOST);
+                    check(on(boss::hits) == 0, "the count goes on after a miss");
+                    shots.add("missed");
+                    log("    missed one on purpose");
+                }
+            }
+            case HELD -> {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, 1.2, 0);
+                waitTicks(9);
+                if (shots.add(round + "_held_" + hits)) shot(round + "_held_" + hits);
+                log("    caught it, {} ticks left on the clock", on(boss::clock));
+                act(() -> PhysicsModule.TOOL_USE.get().press(me(), me().getMainHandItem(), false));
+                PlaygroundSelfTest.holdUse = false;
+                waitTicks(14);
+                log("    threw it again: {} of {}, {}", on(boss::hits), on(boss::hitsNeeded), on(boss::getEnemyState));
+            }
+            default -> {}
+        }
     }
 
     // ---- High Noon ------------------------------------------------------------------------------
@@ -360,6 +415,37 @@ final class NoonRobot {
         log("  the shade went from door to door in {} s", String.format("%.1f", seconds));
     }
 
+    /** The four buttons of the TOY CHEST page start where they say: gradlew runRunSelfTest -Pboss=buttons/toy_chest. */
+    static void buttons() {
+        act(() -> RunSelfTest.server.tickRateManager().setTickRate(20));
+        for (int button = 0; button <= 3; button++) {
+            int asked = button;
+            act(() -> ToyChestStation.start(me(), asked));
+            until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+            HookRobot.run = RunManager.current();
+            HookRobot.site = on(() -> HookRobot.run.sites().stream().filter(s -> s.site.id.equals("toy_chest")).findFirst().orElseThrow());
+            waitTicks(60);
+            check(on(() -> ToolServer.has(me())), "button " + button + " starts without Tool Use");
+            if (button == 0) {
+                Vec3 at = on(() -> local(me().position()));
+                check(at.z > 120 && at.z < 130 && at.y > 9.9, "the marble room's button leads to " + at);
+            } else {
+                teleport(new Vec3(0.5, 10, 244.5));
+                until("Jack", 800, () -> jack() != null && !jack().entering());
+                check(on(() -> jack().round()) == asked, "button " + button + " starts round " + on(() -> jack().round()));
+            }
+            quick("toy_chest_button_" + button);
+            log("  toy chest: button {} starts where it says", button);
+            act(RunManager::quit);
+            until("the way back", 800, () -> RunManager.current() == null && me().level().dimension() != KcIds.RUN);
+            waitTicks(40);
+        }
+    }
+
+    private static JackEntity jack() {
+        return RunSelfTest.enemies(site().level).stream().filter(JackEntity.class::isInstance).map(JackEntity.class::cast).findFirst().orElse(null);
+    }
+
     // ---- The Toy Chest --------------------------------------------------------------------------
 
     private static void toys() {
@@ -368,6 +454,7 @@ final class NoonRobot {
             RunSelfTest.stand(site(), new BlockPos(-4, 1, 4));
             RunSelfTest.click(site(), new BlockPos(-4, 2, 6));
         });
+        waitTicks(5);
         opens("tool_out");
         act(NoonRobot::holdTool);
 
@@ -534,24 +621,32 @@ final class NoonRobot {
     }
 
     private static void umbrella() {
-        teleport(new Vec3(0.5, 10, 135.5));
-        look(new Vec3(0, 12, 150));
+        teleport(new Vec3(0.5, 10, 131.2));
+        look(new Vec3(0, 10, 138));
+        waitTicks(30);
+        quick("toy_chest_4_holes");
+        teleport(new Vec3(0.5, 10, 149.0));
+        look(new Vec3(0, 12, 165));
         waitTicks(30);
         quick("toy_chest_4_rain");
         double bare = hurt(40);
         check(bare > 4, "40 ticks of marbles cost only " + bare);
+        fallIn();
         teleport(new Vec3(0.5, 10, 127.5));
         waitTicks(20);
         grab("umbrella_2");
-        // Up, and a little ahead: that is where I walk.
-        PlaygroundSelfTest.aimAt = () -> me().getEyePosition().add(0, 10, 1.5);
+        overhead(new Vec3(0.5, 10, 140));
         waitTicks(20);
         act(() -> me().setHealth(me().getMaxHealth()));
         RunSelfTest.immortal = false;
         PlaygroundSelfTest.holdForward = true;
-        until("me in the marbles", 100, () -> local(me().position()).z > 136);
-        quick("toy_chest_4_umbrella");
-        until("me at the far end", 300, () -> local(me().position()).z > 163.5);
+        // Round every hole, always looking up.
+        double[][] way = {{-1, 131}, {-1, 136.4}, {2, 138}, {2.5, 143}, {2.5, 149}, {-1, 149.2}, {-1, 153}, {2.5, 156}, {2.5, 161}, {0.5, 163.6}};
+        for (double[] to : way) {
+            Vec3 there = new Vec3(to[0], 10, to[1]);
+            walkUnder(there);
+            if (to[1] == 136.4) quick("toy_chest_4_umbrella");
+        }
         PlaygroundSelfTest.holdForward = false;
         double under = on(() -> me().getMaxHealth() - me().getHealth());
         RunSelfTest.immortal = true;
@@ -563,6 +658,56 @@ final class NoonRobot {
         opens("umbrella_out");
     }
 
+    /** How far beside the way it wants to go the robot looks, in radians. Straight up, the camera beside its shoulder and its own look differ a lot. */
+    private static volatile double turn;
+
+    /** Looks up, and a little ahead. */
+    private static void overhead(Vec3 to) {
+        Vec3 world = site().site.world(to);
+        PlaygroundSelfTest.aimAt = () -> me().getEyePosition().add(world.subtract(me().position()).multiply(1, 0, 1).normalize().yRot((float) turn).scale(45)).add(0, 300, 0);
+    }
+
+    /** Walks there looking up. As a person does, it sees where it goes and turns until that is right. */
+    private static void walkUnder(Vec3 to) {
+        overhead(to);
+        Vec3 was = on(() -> local(me().position()));
+        int from = RunSelfTest.ticks;
+        while (to.subtract(was).horizontalDistance() > 0.6) {
+            if (RunSelfTest.ticks - from > 160 || was.y < 9.5) throw new RunSelfTest.Failed("on the way to " + to + " with a crate overhead I am at " + was);
+            waitTicks(2);
+            Vec3 now = on(() -> local(me().position())), went = now.subtract(was), way = to.subtract(was);
+            if (went.horizontalDistance() > 0.1) {
+                double off = Math.atan2(way.x, way.z) - Math.atan2(went.x, went.z);
+                turn += 0.4 * Math.atan2(Math.sin(off), Math.cos(off));
+            }
+            was = now;
+        }
+    }
+
+    /** With a crate in hand into the second stretch's first hole: both of us are back on the dry floor before it. */
+    private static void fallIn() {
+        teleport(new Vec3(0.5, 10, 127.5));
+        waitTicks(20);
+        grab("umbrella_3");
+        overhead(new Vec3(0.5, 10, 180));
+        waitTicks(15);
+        carry(new Vec3(-1, 10, 131));
+        carry(new Vec3(-1, 10, 136.6));
+        carry(new Vec3(-1, 10, 147));
+        until("me back from the hole", 100, () -> {
+            Vec3 at = local(me().position());
+            return at.y > 9.9 && Math.abs(at.z - 143.5) < 0.6;
+        });
+        PlaygroundSelfTest.holdUse = false;
+        waitTicks(20);
+        look(new Vec3(-2, 10, 146));
+        waitTicks(4);
+        quick("toy_chest_4_fell");
+        Vec3 crate = on(() -> local(SableBridge.position(site().level, site().bodyId("umbrella_3"))));
+        check(Math.abs(crate.z - 143.5) < 2 && crate.y > 10, "the crate did not come back with me, it is at " + crate);
+        log("  fell down a hole: I am back at {}, the crate at {}", on(() -> local(me().position())), crate);
+    }
+
     private static void throwAt(String crate) {
         LivingEntity enemy = enemy();
         teleport(new Vec3(0.5, 10, 185.5));
@@ -570,7 +715,7 @@ final class NoonRobot {
         grab(crate);
         Vec3 spot = site().site.world(new Vec3(0.5, 10, 194.5));
         double had = on(enemy::getHealth);
-        PlaygroundSelfTest.aimAt = () -> spot.add(0, 1, 0);
+        PlaygroundSelfTest.aimAt = () -> enemy.getBoundingBox().getCenter();
         for (int i = 0; i < 12; i++) {
             act(() -> enemy.teleportTo(spot.x, spot.y, spot.z));
             waitTicks(1);

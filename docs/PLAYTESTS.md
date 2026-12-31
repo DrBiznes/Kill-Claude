@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-31, on The Toy Chest, for 0.2.4
+
+| james said | What was done | Now |
+|---|---|---|
+| "for the section where the marbles are falling from the ceiling can you put a few holes in the ground for people to fall into that way you have to remember where to walk since you will be looking up anyways thats the challenge of this room now" | Five holes in the marble room. A straight walk ends in one, a way round is always open, and whoever falls is back on the dry floor before that stretch with their crate ([NOON_AND_TOYS](layers/sandbox/NOON_AND_TOYS.md) §3) | **Waiting** |
+| Jack is "too easy you just throw the box at him three times we gotta make it a times thing or something else with throwing the box and then him throwing it back and you gotta catch it" | A rally: he throws it back, you catch it and throw again before a clock runs out, two, three and four hits a round ([BOSSES](BOSSES.md) §38) | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

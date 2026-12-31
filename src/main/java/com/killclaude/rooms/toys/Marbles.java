@@ -3,6 +3,7 @@ package com.killclaude.rooms.toys;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.physics.GrabController;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -11,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,7 +26,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Marbles pour from the ceiling on these stretches of floor. Anything loose over your head keeps them off: a crate you hold up is a roof. */
+/**
+ * Marbles pour from the ceiling on these stretches of floor. Anything loose over your head keeps them off: a crate you hold up is a roof.
+ * A stretch may have holes in its floor. Whoever falls down one is put back on dry ground before that stretch, and so is the crate they held.
+ */
 public final class Marbles extends Show {
     public static final ResourceLocation HIT = KcIds.id("marbles");
     private static final double DAMAGE = 2.5;
@@ -33,17 +38,59 @@ public final class Marbles extends Show {
     /** How far over a player's feet a roof may be, and how far off to the side. A little generous: nobody can see what is on top of them. */
     private static final double ROOF_LOW = 1.7, ROOF_HIGH = 5.2, ROOF_WIDE = 0.75;
 
+    /**
+     * @param rain   from the floor to the ceiling they come out of
+     * @param before the block somebody who falls in there is put back on: dry, with floor all round it
+     */
+    public record Stretch(AABB rain, BlockPos before) {}
+
+    /** How deep the holes are, at least, and how far under the floor somebody is falling. */
+    private static final double DEEP = 14, FALLING = 0.5;
+
+    private final List<Stretch> stretches;
     private final List<AABB> zones;
+    /** What the ids of the room's crates begin with. */
+    private final String crates;
     private final Map<UUID, Integer> wet = new HashMap<>();
 
-    private Marbles(LiveSite live, List<AABB> zones) {
+    private Marbles(LiveSite live, List<Stretch> stretches, String crates) {
         super(live);
-        this.zones = zones.stream().map(live.site::world).toList();
+        this.stretches = stretches;
+        this.zones = stretches.stream().map(s -> live.site.world(s.rain())).toList();
+        this.crates = crates;
     }
 
-    /** From the floor to the ceiling they come out of. Level coordinates. */
-    public static void build(Site site, List<AABB> zones) {
-        site.onSetup.add(live -> live.play(new Marbles(live, zones)));
+    /** Level coordinates. */
+    public static void build(Site site, List<Stretch> stretches, String crates) {
+        site.onSetup.add(live -> live.play(new Marbles(live, stretches, crates)));
+    }
+
+    /** The last solid ground in here is under the marbles, and may be the lip they fell from. */
+    private void keep(ServerPlayer player) {
+        for (int i = 0; i < zones.size(); i++) {
+            AABB zone = zones.get(i);
+            Vec3 at = player.position();
+            if (at.x < zone.minX || at.x > zone.maxX || at.z < zone.minZ || at.z > zone.maxZ || at.y > zone.maxY || at.y < zone.minY - DEEP) continue;
+            BlockPos before = stretches.get(i).before();
+            site.safeAt(player, site.site.world(Vec3.atBottomCenterOf(before)));
+            if (at.y < zone.minY - FALLING) bringCrate(player, before);
+            return;
+        }
+    }
+
+    /** Without it they would have to go back for one through every stretch behind them. */
+    private void bringCrate(ServerPlayer player, BlockPos before) {
+        UUID held = GrabController.held(player);
+        if (held == null) return;
+        String id = site.site.bodies.keySet().stream().filter(crate -> crate.startsWith(crates) && held.equals(site.bodyId(crate))).findFirst().orElse(null);
+        if (id == null) return;
+        GrabController.release(player);
+        List<SableBridge.Body> bodies = SableBridge.bodies(site.level);
+        for (int x : new int[] {2, -2, 3, -3, 4, -4}) {
+            // Beside whoever comes back, and not into another one.
+            BlockPos to = site.site.world(before.offset(x, 0, 0));
+            if (bodies.stream().noneMatch(body -> body.box().intersects(new AABB(to))) && site.putBody(id, to)) return;
+        }
     }
 
     @Override
@@ -53,6 +100,7 @@ public final class Marbles extends Show {
         for (AABB zone : zones) pour(zone);
         List<SableBridge.Body> bodies = null;
         for (ServerPlayer player : here) {
+            if (!player.isSpectator()) keep(player);
             if (player.isSpectator() || player.isCreative()) continue;
             boolean under = zones.stream().anyMatch(z -> z.contains(player.position().add(0, 0.1, 0)));
             if (under && bodies == null) bodies = SableBridge.bodies(site.level);
