@@ -6,6 +6,7 @@ import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.ranch.client.Holo;
 import com.killclaude.ranch.life.HomePet;
+import com.killclaude.ranch.life.Toy;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ForkEntity;
 import com.killclaude.subagent.Gear;
@@ -83,6 +84,8 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
     /** Sits on the shoulder as it is drawn in this frame, not where it was at the last tick. */
     @Override
     public Vec3 getRenderOffset(SubagentEntity pet, float partialTick) {
+        Vec3 lifted = pet.getVehicle() instanceof Toy toy ? RanchToys.carried(toy, partialTick) : null;
+        if (lifted != null) return lifted.subtract(pet.getPosition(partialTick));
         Player carrier = carrier(pet);
         return carrier == null ? super.getRenderOffset(pet, partialTick) : SubagentEntity.shoulder(carrier, partialTick).subtract(pet.getPosition(partialTick));
     }

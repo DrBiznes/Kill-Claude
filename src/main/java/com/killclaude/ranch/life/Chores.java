@@ -5,6 +5,6 @@ final class Chores {
     private Chores() {}
 
     static void init() {
-        Ideas.group("chores", "chores");
+        Ideas.group("chores", "chores", new Watering(), new Crates(), new Cooking(), new Modelling(), new Fishing());
     }
 }

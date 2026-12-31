@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,7 +26,10 @@ public final class LifeStation {
         all.add(StationButton.action("life_all", "Life: all at once", "16 pets, 3 minutes", player -> visit(player, meadow -> meadow.everything(20 * 180))));
         for (Ideas.Group group : Ideas.groups()) {
             if (group.ideas().isEmpty()) continue;
-            all.add(StationButton.action("life_" + group.id(), "Life: " + group.what(), group.ideas().size() + " at once", player -> visit(player, meadow -> meadow.force(group.ideas()))));
+            all.add(StationButton.action("life_" + group.id(), "Life: " + group.what(), group.ideas().size() + " at once", player -> visit(player, meadow -> {
+                group.ideas().forEach(idea -> hint(player, idea));
+                meadow.force(group.ideas());
+            })));
         }
         all.add(StationButton.toggle("life_next", "Life: one after the other", () -> StationButton.fit("next: " + StationButton.words(at(next).id()), StationButton.SUB), player -> {
             Idea idea = at(next++);
@@ -46,8 +50,15 @@ public final class LifeStation {
     public static void show(ServerPlayer player, Idea idea) {
         visit(player, meadow -> {
             look(player, meadow, idea.view());
+            hint(player, idea);
             meadow.force(idea.id());
         });
+    }
+
+    /** What there is to click, if it takes a person. */
+    private static void hint(ServerPlayer player, Idea idea) {
+        String says = Games.hint(idea.id());
+        if (!says.isEmpty()) player.sendSystemMessage(Component.literal(says));
     }
 
     /** On a ranch with more pets than there are places, and everything built. */

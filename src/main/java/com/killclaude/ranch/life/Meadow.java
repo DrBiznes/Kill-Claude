@@ -73,6 +73,7 @@ public final class Meadow {
     public final Ball ball;
     public final Seesaw seesaw;
     public final Barrel barrel;
+    public final Swing swing;
 
     private record With(String key, @Nullable Vec3 at) {}
 
@@ -84,6 +85,7 @@ public final class Meadow {
         ball = new Ball(this);
         seesaw = new Seesaw(this);
         barrel = new Barrel(this);
+        swing = new Swing(this);
         rareAt = RARE / 2 + random.nextInt(RARE);
         shiftAt = SHIFT;
     }
@@ -197,6 +199,8 @@ public final class Meadow {
         ball.tick();
         seesaw.tick();
         barrel.tick();
+        swing.tick();
+        if (ticks % 100 == 1) Loose.tidy(level);
         settle(present);
         for (ServerPlayer player : present) greet(player);
         if (ticks % EVERY == 0) invent();
@@ -222,6 +226,8 @@ public final class Meadow {
         ball.remove();
         seesaw.remove();
         barrel.remove();
+        swing.remove();
+        Loose.clear(level);
     }
 
     public boolean closed() {
@@ -340,13 +346,18 @@ public final class Meadow {
 
     private void forget(HomePet pet) {
         pets.remove(pet.who());
-        Activity doing = pet.doing;
-        if (doing != null) {
-            doing.cast.remove(pet);
-            pet.doing = null;
-            if (doing.cast.isEmpty() || !doing.without(pet)) finish(doing);
-        }
+        quit(pet);
         pet.discard();
+    }
+
+    /** It drops what it does. The others go on if they can. */
+    void quit(HomePet pet) {
+        Activity doing = pet.doing;
+        if (doing == null) return;
+        doing.cast.remove(pet);
+        pet.doing = null;
+        if (doing.cast.isEmpty() || !doing.without(pet)) finish(doing);
+        pet.calm();
     }
 
     private int bed() {
@@ -382,6 +393,7 @@ public final class Meadow {
         // The toys are no blocks.
         all.addAll(Seesaw.room());
         all.addAll(Barrel.room());
+        all.addAll(Swing.room());
         taken = List.copyOf(all);
         List.copyOf(going).forEach(this::finish);
         for (HomePet pet : pets.values()) {

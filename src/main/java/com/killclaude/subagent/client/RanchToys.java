@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
 /** Draws the ball, the seesaw and the barrel of the ranch, out of blocks. */
@@ -44,6 +45,19 @@ final class RanchToys extends EntityRenderer<Toy> {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 
+    /** Where whoever holds it has it in this frame, and not at the last tick. */
+    @Override
+    public Vec3 getRenderOffset(Toy toy, float part) {
+        Vec3 at = carried(toy, part);
+        return at == null ? super.getRenderOffset(toy, part) : at.subtract(toy.getPosition(part));
+    }
+
+    /** The same for a pet that sits in it. Null for a toy that nobody carries. */
+    static @Nullable Vec3 carried(Toy toy, float part) {
+        Minecraft game = Minecraft.getInstance();
+        return toy.carried(part, toy.holder() == game.getCameraEntity() && game.options.getCameraType().isFirstPerson());
+    }
+
     @Override
     public void render(Toy toy, float yaw, float part, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
@@ -51,17 +65,18 @@ final class RanchToys extends EntityRenderer<Toy> {
             case BALL -> ball(toy, part, pose, buffers, light);
             case SEESAW -> seesaw(toy, part, pose, buffers, light);
             case BARREL -> barrel(toy, part, pose, buffers, light);
+            case HAND, SEAT -> {}
         }
         pose.popPose();
     }
 
     private static void ball(Toy toy, float part, PoseStack pose, MultiBufferSource buffers, int light) {
-        Vec3 now = toy.getPosition(part);
+        Vec3 held = carried(toy, part), now = held == null ? toy.getPosition(part) : held;
         Roll roll = ROLLS.computeIfAbsent(toy, t -> new Roll());
         Vec3 went = roll.at == null ? Vec3.ZERO : now.subtract(roll.at).multiply(1, 0, 1);
         roll.at = now;
         double far = went.length();
-        if (far > 1.0e-4 && far < 2) roll.turn.premul(new Quaternionf().rotateAxis((float) (far / Ball.SIZE), (float) (went.z / far), 0, (float) (-went.x / far)));
+        if (held == null && far > 1.0e-4 && far < 2) roll.turn.premul(new Quaternionf().rotateAxis((float) (far / Ball.SIZE), (float) (went.z / far), 0, (float) (-went.x / far)));
         pose.mulPose(roll.turn);
         // As round as blocks get.
         double l = Ball.SIZE * 2, m = l * 0.72, s = l * 0.44;

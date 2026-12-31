@@ -22,8 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * Something that belongs to what the pets are doing: a block or an item of any size, turned any way, seen by everybody and in nobody's way. Make it
- * with {@link Activity#prop}: it is gone when the activity is. Its position is its middle.
+ * Something that belongs to what the pets are doing: a block, an item or a model of ours of any size, turned any way, seen by everybody and in nobody's way. Make it
+ * with {@link Activity#prop}: it is gone when the activity is. Its position is its middle, but a {@link #model} stands on it and turns about its foot.
  */
 public final class Prop extends Entity {
     private static final EntityDataAccessor<BlockState> BLOCK = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.BLOCK_STATE);
@@ -31,6 +31,14 @@ public final class Prop extends Entity {
     private static final EntityDataAccessor<Vector3f> SIZE = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.VECTOR3);
     /** Pitch, yaw and roll in degrees. */
     private static final EntityDataAccessor<Vector3f> TURN = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<String> MODEL = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.STRING);
+    /** Which one of its loads is seen, or nothing. */
+    private static final EntityDataAccessor<String> LOAD = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> LOOP = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.STRING);
+    /** What it does once, and before it a number that is another each time. */
+    private static final EntityDataAccessor<String> PLAY = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.STRING);
+    /** From here to where its line ends, nought for no line. */
+    private static final EntityDataAccessor<Vector3f> LINE = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Boolean> TOUCH = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.BOOLEAN);
 
     /** On the client: how it was turned and how big it was at the last tick, and is at this one. */
@@ -57,6 +65,11 @@ public final class Prop extends Entity {
         builder.define(ITEM, ItemStack.EMPTY);
         builder.define(SIZE, new Vector3f(1));
         builder.define(TURN, new Vector3f());
+        builder.define(MODEL, "");
+        builder.define(LOAD, "");
+        builder.define(LOOP, "idle");
+        builder.define(PLAY, "");
+        builder.define(LINE, new Vector3f());
         builder.define(TOUCH, false);
     }
 
@@ -76,6 +89,41 @@ public final class Prop extends Entity {
         entityData.set(BLOCK, Blocks.AIR.defaultBlockState());
         entityData.set(ITEM, stack);
         return this;
+    }
+
+    /** As one of our models, {@code ranch_drum} (docs/ENEMIES.md §8, "The ranch's models"). It stands on its position. */
+    public Prop model(String name) {
+        entityData.set(MODEL, name);
+        return this;
+    }
+
+    /** Which of its bones {@code load_1} and so on is seen: the crate's apples, its carrots, or nothing in it. */
+    public Prop load(int which) {
+        entityData.set(LOAD, "load_" + which);
+        return this;
+    }
+
+    /** What the model does over and over. */
+    public Prop loop(String animation) {
+        entityData.set(LOOP, animation);
+        return this;
+    }
+
+    /** The model does this once. */
+    public Prop play(String animation) {
+        entityData.set(PLAY, tickCount + ":" + animation);
+        return this;
+    }
+
+    /** From the model's bone {@code tip} a thin line hangs to there. Null for none. Say it each tick for one that moves. */
+    public Prop line(@Nullable Vec3 to) {
+        entityData.set(LINE, to == null ? new Vector3f() : to.subtract(position()).toVector3f());
+        return this;
+    }
+
+    /** Before that pet, which looks the same way as the model does then. In blocks from the middle of its feet. Say it each tick. */
+    public Prop held(HomePet pet, double before, double up, double yaw, double pitch, double roll) {
+        return to(pet.position().add(Vec3.directionFromRotation(0, pet.getYRot()).scale(before)).add(0, up, 0)).turn(pet.getYRot() + yaw, pitch, roll);
     }
 
     /** How often as long, high and wide it is along its own x, y and z. */
@@ -113,6 +161,29 @@ public final class Prop extends Entity {
 
     public ItemStack item() {
         return entityData.get(ITEM);
+    }
+
+    /** Its name, or nothing. */
+    public String model() {
+        return entityData.get(MODEL);
+    }
+
+    public String load() {
+        return entityData.get(LOAD);
+    }
+
+    public String loop() {
+        return entityData.get(LOOP);
+    }
+
+    public String play() {
+        return entityData.get(PLAY);
+    }
+
+    /** From where it is, or null without a line. */
+    public @Nullable Vector3f line() {
+        Vector3f line = entityData.get(LINE);
+        return line.lengthSquared() == 0 ? null : line;
     }
 
     public Vector3f turned(float partial) {
