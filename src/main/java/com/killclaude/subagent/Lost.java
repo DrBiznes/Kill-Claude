@@ -93,8 +93,8 @@ public final class Lost {
     }
 
     private static final String FACT = "lost";
-    /** One layer in this many has one, besides those that are owed. */
-    private static final int ONE_IN = 3;
+    /** One layer in this many has one, besides those that are owed: while somebody lacks a kind, and after that. */
+    private static final int ONE_IN_NEW = 2, ONE_IN = 3;
     /** How near somebody has to be for it to be there at all, and to go away again. */
     private static final double THERE = 60, GONE = 80;
     private static final double TALKS = 9, HEARD = 30, BESIDE = 3.5;
@@ -144,6 +144,7 @@ public final class Lost {
             case RunEvent.FinaleBegan finale -> now.away();
             case RunEvent.Over over -> {
                 now.over(over.outcome());
+                now.giveBack();
                 now.away();
                 now = null;
             }
@@ -202,6 +203,10 @@ public final class Lost {
         /** Null for a layer without one. */
         private @Nullable Site.Lost spot;
         private Task task = Task.COUNT;
+        /** The kind it is: its gear shows at once. */
+        private SubagentKind kind = SubagentKind.FORK;
+        /** Who has it as their ability for the rest of the run, or null. */
+        private @Nullable UUID borrower;
 
         // Only for the moment. Whoever comes back to the run starts its task again.
         private @Nullable LostEntity body;
@@ -236,12 +241,13 @@ public final class Lost {
             List<Site.Lost> spots = live().site.lost;
             if (spots.isEmpty()) return;
             Random random = new Random(HashCommon.mix(run.seed() ^ 0x105DL));
-            boolean here = random.nextInt(ONE_IN) == 0 || wanted != null || party.stream().anyMatch(player -> Profiles.get(player, Herd.PART).without() >= Herd.CERTAIN);
+            boolean here = random.nextInt(party.stream().anyMatch(player -> !Profiles.get(player, Herd.PART).everyKind()) ? ONE_IN_NEW : ONE_IN) == 0 || wanted != null || party.stream().anyMatch(player -> Profiles.get(player, Herd.PART).without() >= Herd.CERTAIN);
             Site.Lost at = spots.get(random.nextInt(spots.size()));
             Task any = Task.of(run.world().id(), random);
             if (!here) return;
             spot = at;
             task = wanted != null ? wanted : any;
+            kind = missing(party, random);
             put();
             if (wanted == null) return;
             Vec3 start = Vec3.atBottomCenterOf(live().site.world(spot.letterbox()));
@@ -252,6 +258,21 @@ public final class Lost {
                 live().forgetGround(player, from);
                 run.teleport(player, from, yaw);
             }
+        }
+
+        /** A kind most of the party lacks, or any if nobody lacks one. */
+        private static SubagentKind missing(List<ServerPlayer> party, Random random) {
+            int most = -1;
+            List<SubagentKind> out = new java.util.ArrayList<>();
+            for (SubagentKind one : SubagentKind.values()) {
+                int lack = (int) party.stream().filter(player -> Profiles.get(player, Herd.PART).all().stream().noneMatch(own -> own.isA() == one)).count();
+                if (lack > most) {
+                    most = lack;
+                    out.clear();
+                }
+                if (lack == most) out.add(one);
+            }
+            return out.get(random.nextInt(out.size()));
         }
 
         /** Its things. They stay when it has gone, and clicking them then does nothing. */
@@ -297,6 +318,7 @@ public final class Lost {
 
         void tick() {
             if (!decided) decide();
+            if (borrower != null) keepLent();
             if (spot == null || atEnd || run.finaleBegan()) return;
             boolean helped = helped();
             if (body != null && body.isRemoved()) body = null;
@@ -368,6 +390,7 @@ public final class Lost {
 
         private void arrive(Vec3 at) {
             body = new LostEntity(SubagentModule.LOST.get(), live().level);
+            body.look(kind, SubagentSkin.CLAY);
             body.moveTo(at, 0, 0);
             if (task == Task.LETTER && !began && !helped()) body.showHeld(new ItemStack(Items.PAPER));
             live().level.addFreshEntity(body);
@@ -390,7 +413,7 @@ public final class Lost {
         private void asked(ServerPlayer player) {
             if (leaving > 0 || atEnd) return;
             if (helped()) {
-                body.say(line("home", 1 + body.getRandom().nextInt(3)));
+                lend(player);
                 return;
             }
             boolean first = !began;
@@ -402,6 +425,37 @@ public final class Lost {
             }
             body.say(Component.translatable("killclaude.lost.ask." + task.id()));
             if (task == Task.ECHO && run.ticks() >= sungAt) sing(30);
+        }
+
+        /** Clicked once helped: it is the player's ability for the rest of the run, or goes back. One player at a time. */
+        private void lend(ServerPlayer player) {
+            if (borrower == null) {
+                borrower = player.getUUID();
+                Subagents.lend(player, kind);
+                body.say(Component.translatable("killclaude.lost.lent", kind.title()));
+            } else if (borrower.equals(player.getUUID())) {
+                borrower = null;
+                Subagents.unlend(player);
+                body.say(Component.translatable("killclaude.lost.back"));
+            } else {
+                body.say(Component.translatable("killclaude.lost.taken"));
+            }
+        }
+
+        /** Also after a lost connection or a restart. */
+        private void keepLent() {
+            if (run.ticks() % 20 != 0) return;
+            run.party().stream().filter(player -> player.getUUID().equals(borrower) && !player.isSpectator()).forEach(player -> {
+                Subagents.Pet pet = Subagents.of(player);
+                if (pet == null || !pet.borrowed) Subagents.lend(player, kind);
+            });
+        }
+
+        /** The run is over: whoever had it gets their own back. */
+        private void giveBack() {
+            if (borrower == null) return;
+            run.party().stream().filter(player -> player.getUUID().equals(borrower)).forEach(Subagents::unlend);
+            borrower = null;
         }
 
         private void touched(ServerPlayer player, int number) {
@@ -554,7 +608,7 @@ public final class Lost {
             atEnd = true;
             if (helped()) {
                 String layer = run.world().id();
-                for (UUID player : everybody()) Herd.find(player, run.seed() ^ player.getLeastSignificantBits(), layer);
+                for (UUID player : everybody()) Herd.find(player, run.seed() ^ player.getLeastSignificantBits(), layer, kind);
                 run.say(Component.translatable("killclaude.lost.yours"));
                 run.party().stream().filter(player -> !player.isSpectator()).findFirst().ifPresent(player -> {
                     if (body == null || body.isRemoved()) arrive(SubagentEntity.beside(player));
@@ -588,6 +642,8 @@ public final class Lost {
             if (!decided) return tag;
             tag.putString("Spot", spot == null ? "" : spot.id());
             tag.putString("Task", task.id());
+            tag.putString("Kind", kind.id());
+            if (borrower != null) tag.putUUID("Borrower", borrower);
             return tag;
         }
 
@@ -599,6 +655,9 @@ public final class Lost {
             // A spot of another build: then this layer has none.
             spot = live().site.lost.stream().filter(one -> one.id().equals(at)).findFirst().orElse(null);
             task = what;
+            SubagentKind saved = SubagentKind.byId(tag.getString("Kind"));
+            if (saved != null) kind = saved;
+            if (tag.hasUUID("Borrower")) borrower = tag.getUUID("Borrower");
             decided = true;
         }
     }

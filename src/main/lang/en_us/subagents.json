@@ -105,5 +105,19 @@
   "killclaude.lost.home.3": "Is it far, where you live? I'll bring a list.",
   "killclaude.lost.won": "You did it! I'm coming with you!",
   "killclaude.lost.yours": "A Subagent has moved in at your ranch. Go there and see who it is.",
-  "killclaude.subagent.search.found": "%s more on your map"
+  "killclaude.subagent.search.found": "%s more on your map",
+  "killclaude.subagent.fork.how": "Four small clays swarm the wave for 8 s, then pile back together. Your crosshair's enemy goes first.",
+  "killclaude.subagent.rocket.how": "Twelve homing rockets, 8 damage each, with a small blast. The recoil flings it back.",
+  "killclaude.subagent.storm.how": "A thundercloud drops one bolt: 60 to its mark, 15 around it, and they stand stunned.",
+  "killclaude.subagent.dragon.how": "It swallows you, and you steer a fireball for 4 s. Nothing hurts you inside.",
+  "killclaude.subagent.black_hole.how": "Drags in enemies, loose things and pickups for 4 s, then spits the lot back out.",
+  "killclaude.subagent.delivery.how": "A vending machine falls on your crosshair, 50 damage, then hands out three healing cans.",
+  "killclaude.subagent.sawblade.how": "A saw you throw: 30 on the way out, 30 on the way back.",
+  "killclaude.subagent.parry.how": "A shield for three quarters of a second. A catch gives back most of the wait and charges your next hit.",
+  "killclaude.subagent.sprout.how": "A flower that heals everyone near for 8 s, and once a branch stands up one ghost.",
+  "killclaude.subagent.search.how": "Puts the nearest three unopened chests or shrines on your party's map.",
+  "killclaude.lost.lent": "%s it is. I'm yours until this is over. Click me and you get yours back.",
+  "killclaude.lost.back": "Yours again. I'll just walk.",
+  "killclaude.lost.taken": "Somebody has me already. One at a time.",
+  "killclaude.lost.handout": "Claude hands you a Fork: a small clay that helps. Press F to call it."
 }

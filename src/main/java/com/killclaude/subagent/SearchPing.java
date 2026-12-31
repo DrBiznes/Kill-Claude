@@ -47,7 +47,8 @@ final class SearchPing implements Ability {
     @Override
     public boolean start(SubagentEntity pet, ServerPlayer owner) {
         LiveSite site = site(owner);
-        if (site == null || site.loot().unfound(owner) == 0) return false;
+        // At the ranch there is nothing to find but the dummy.
+        if (!Ranch.at(owner) && (site == null || site.loot().unfound(owner) == 0)) return false;
         ticks = 0;
         found = List.of();
         pet.play("search");
@@ -63,9 +64,10 @@ final class SearchPing implements Ability {
         if (ticks == PULSE) {
             middle = pet.position();
             LiveSite site = site(owner);
-            found = site == null ? List.of() : site.loot().find(owner, FINDS);
+            var dummy = Ranch.at(owner) ? Ranch.dummy(owner) : null;
+            found = dummy != null ? List.of(dummy.position()) : site == null ? List.of() : site.loot().find(owner, FINDS);
             KitFx.sound(pet, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.0f, 0.9f);
-            if (!found.isEmpty()) owner.displayClientMessage(Component.translatable("killclaude.subagent.search.found", found.size()), true);
+            if (!found.isEmpty() && dummy == null) owner.displayClientMessage(Component.translatable("killclaude.subagent.search.found", found.size()), true);
         }
         if (ticks > PULSE && ticks <= PULSE + SWEEP) ring(level, REACH * (ticks - PULSE) / SWEEP);
         for (int i = 0; i < found.size(); i++) {

@@ -3,8 +3,10 @@ package com.killclaude.subagent;
 import com.killclaude.KcIds;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
+import com.killclaude.run.RunManager;
 import com.killclaude.run.save.SavePart;
 import java.util.HashMap;
 import java.util.Map;
@@ -41,6 +43,8 @@ public final class Subagents {
         Outfit wears = Outfit.NONE;
         /** How long until F works again, in ticks, and how long that wait was when it began. */
         int wait, waitOf;
+        /** It is the lost one, lent for the rest of the run ({@link Lost}). */
+        boolean borrowed;
         /** What it shows off with, or null. */
         @Nullable String trick;
         @Nullable SubagentEntity body;
@@ -132,17 +136,46 @@ public final class Subagents {
         away(pet);
     }
 
+    /** The lost one's kind in place of their own, for the rest of the run. The wait carries over, so swapping is no way round it. */
+    static void lend(ServerPlayer player, SubagentKind kind) {
+        Pet old = of(player);
+        call(player, kind, SubagentSkin.CLAY);
+        Pet pet = of(player);
+        pet.borrowed = true;
+        carry(old, pet);
+    }
+
+    /** Their own again, if they had one along. */
+    static void unlend(ServerPlayer player) {
+        Pet old = of(player);
+        if (old == null || !old.borrowed) return;
+        sendHome(player);
+        Ranch.back(player);
+        Pet pet = of(player);
+        if (pet != null) carry(old, pet);
+    }
+
+    private static void carry(@Nullable Pet from, Pet to) {
+        if (from == null || from.wait == 0) return;
+        to.wait = from.wait;
+        to.waitOf = from.waitOf;
+        if (to.body != null) to.body.showWait(to.wait, to.waitOf);
+    }
+
     /**
-     * F, or the playground's button: the one that is along does its one thing, if it is ready and there is something to do.
+     * F, or the playground's button: the one that is along does its one thing, if it is ready and there is something to do. At the
+     * ranch that is only beside the training dummy, and then there is no wait.
      *
      * @return whether the key was this one's, also when it only shook its head. False leaves F to Minecraft.
      */
     public static boolean use(ServerPlayer player) {
         Pet pet = of(player);
         SubagentEntity body = body(player);
-        if (pet == null || body == null || Ranch.at(player)) return false;
+        if (pet == null || body == null) return false;
+        boolean trial = Ranch.at(player);
+        if (trial && Ranch.dummy(player) == null) return false;
         if (body.using()) return true;
-        if (pet.wait > 0) {
+        if (pet.wait > 0 && !trial) {
             body.no();
             tell(player, Component.translatable("killclaude.subagent.waits", pet.title(), (pet.wait + 19) / 20));
             return true;
@@ -153,8 +186,14 @@ public final class Subagents {
             tell(player, Component.translatable("killclaude.subagent.nothing", pet.title()));
             return true;
         }
+        if (trial) {
+            RanchBook.learned(player, RanchBook.Step.DUMMY);
+            return true;
+        }
         pet.wait = pet.waitOf = wait;
         body.showWait(wait, wait);
+        Run run = RunManager.current();
+        if (run != null && run.counts() && run.has(player) && !pet.borrowed) Herd.called(player.getUUID(), pet.kind);
         return true;
     }
 

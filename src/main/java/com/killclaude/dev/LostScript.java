@@ -9,6 +9,7 @@ import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.run.RunManager;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
+import com.killclaude.subagent.Subagents;
 import com.killclaude.subagent.client.RanchLife;
 import com.killclaude.world.Playground;
 import java.util.Comparator;
@@ -100,6 +101,15 @@ final class LostScript {
             if (there()) p.teleportTo(p.serverLevel(), world(BlockPos.ZERO).getX() + 6.5, world(RunManager.current().hub().site.monument.get(1)).getY(), world(BlockPos.ZERO).getZ() + 11.5, Set.of(), 180, 20);
         });
         then(80, p -> check(id + " follows to the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
+        // A second click borrows it, and a third gives it back.
+        if (id.equals("count")) {
+            click(() -> Lost.state().body().position().add(0, 0.35, 0), 1.8);
+            then(60, p -> check("it is lent", Subagents.body(p) != null, String.valueOf(Subagents.body(p))));
+            then(60, p -> {});
+            // It walks, so a miss gets another go.
+            for (int go = 0; go < 3; go++) click(q -> Lost.state().body().position().add(0, 0.35, 0), 1.8, q -> there() && Subagents.body(q) != null);
+            then(40, p -> check("it is given back", Subagents.body(p) == null, String.valueOf(Subagents.body(p))));
+        }
         then(5, p -> RunManager.quit());
         then(300, p -> {});
     }

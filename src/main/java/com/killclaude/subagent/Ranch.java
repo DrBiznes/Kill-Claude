@@ -7,9 +7,11 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.net.RanchPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
+import com.killclaude.run.RunManager;
 import com.killclaude.run.Temperature;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -31,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -67,6 +70,7 @@ public final class Ranch {
         bus.addListener((ServerStoppedEvent event) -> NEW.clear());
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         bus.addListener(EventPriority.HIGH, Ranch::onUseBlock);
+        Carving.init();
         RunEvents.listen((run, event) -> {
             if (!(event instanceof RunEvent.Over over) || !run.counts()) return;
             if (over.outcome() == Run.Outcome.WON) won(run);
@@ -89,7 +93,31 @@ public final class Ranch {
         return at(entity.level(), entity.position());
     }
 
+    /** How near the training dummy F calls the ability instead of doing nothing. */
+    private static final double DUMMY_REACH = 20;
+
+    /** The training dummy on the meadow if this player is near it, else null. */
+    public static @Nullable PracticeDummy dummy(ServerPlayer player) {
+        Vec3 at = HubLayout.LAND.world(HubRanch.DUMMY);
+        if (player.position().distanceTo(at) > DUMMY_REACH) return null;
+        return player.serverLevel().getEntitiesOfClass(PracticeDummy.class, AABB.ofSize(at, 3, 3, 3)).stream().findFirst().orElse(null);
+    }
+
+    /** Everybody starts a run with a key (docs/SUBAGENTS.md §4): whoever owns nobody is handed a Fork in clay. */
+    private static void handOut(Run run) {
+        for (ServerPlayer player : run.party()) {
+            if (!Profiles.ready(player) || player.isSpectator() || !Profiles.get(player, Herd.PART).all().isEmpty()) continue;
+            Herd.give(player.getUUID(), SubagentKind.FORK, SubagentSkin.CLAY);
+            Herd.take(player, new Herd.One(SubagentKind.FORK, SubagentSkin.CLAY).key());
+            back(player);
+            player.sendSystemMessage(Component.translatable("killclaude.lost.handout").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
     private static void tick(MinecraftServer server) {
+        Run run = RunManager.current();
+        // Not again once somebody owns one, so this can look every second.
+        if (run != null && run.counts() && server.getTickCount() % 20 == 0) handOut(run);
         if (!NEW.isEmpty()) NEW.removeIf(id -> {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null || !Profiles.ready(player)) return player == null;
@@ -142,13 +170,14 @@ public final class Ranch {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         int pot = potAt(event.getLevel(), event.getPos());
         Clothes piece = clothesAt(event.getLevel(), event.getPos());
-        boolean tag = tagAt(event.getLevel(), event.getPos()), book = bookAt(event.getLevel(), event.getPos());
+        boolean tag = tagAt(event.getLevel(), event.getPos()), book = bookAt(event.getLevel(), event.getPos()), bench = benchAt(event.getLevel(), event.getPos());
         Errand errand = errandAt(event.getLevel(), event.getPos());
-        if (pot < 0 && piece == null && !tag && !book && errand == null) return;
+        if (pot < 0 && piece == null && !tag && !book && !bench && errand == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) return;
         if (book) RanchBook.open(player);
+        else if (bench) RanchBook.open(player, true);
         else if (errand != null) sendAll(player, errand);
         else if (pot >= 0) paint(player, PAINTS.get(pot));
         else if (piece != null) dress(player, piece);
@@ -219,6 +248,11 @@ public final class Ranch {
         return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.BOOK));
     }
 
+    /** On both sides: whether the tailor's bench stands there. */
+    public static boolean benchAt(Level level, BlockPos at) {
+        return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.BENCH));
+    }
+
     /** The one of their own that is with the player. */
     private static @Nullable Herd.One along(ServerPlayer player) {
         Herd herd = Profiles.get(player, Herd.PART);
@@ -234,7 +268,7 @@ public final class Ranch {
     /** @param one any of theirs, from the book; null if the wardrobe was clicked with nobody along */
     static void dress(ServerPlayer player, Herd.@Nullable One one, Clothes piece) {
         Herd herd = Profiles.get(player, Herd.PART);
-        if (!herd.things().has(piece)) {
+        if (!owns(player, piece)) {
             tell(player, Component.translatable(piece.hat() ? "killclaude.ranch.clothes.none.hat" : "killclaude.ranch.clothes.none.scarf"));
         } else if (one == null) {
             tell(player, Component.translatable("killclaude.ranch.clothes.nobody"));
@@ -242,10 +276,33 @@ public final class Ranch {
             Herd.dress(player, one.key(), piece);
             Outfit now = Profiles.get(player, Herd.PART).get(one.key()).outfit();
             if (one.key().equals(herd.with())) Subagents.dress(player, now);
-            boolean on = (piece.hat() ? now.hat() : now.scarf()) == piece;
+            boolean on = switch (piece.slot()) {
+                case HAT -> now.hat();
+                case SCARF -> now.scarf();
+                case BACK -> now.back();
+            } == piece;
             tell(player, Component.translatable(on ? "killclaude.ranch.clothes.on" : "killclaude.ranch.clothes.off", called(one), piece.title()));
             player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8f, on ? 1.3f : 0.9f);
         }
+    }
+
+    /** A piece from the shop, or one they made. */
+    private static boolean owns(ServerPlayer player, Clothes piece) {
+        return piece.set() == null ? Profiles.get(player, Herd.PART).things().has(piece) : Profiles.get(player, Gear.PART).has(piece);
+    }
+
+    /** Made at the tailor's bench, and put on the one picked, if there is one. */
+    static void craft(ServerPlayer player, Herd.@Nullable One one, Clothes piece) {
+        if (!Profiles.get(player, Gear.PART).canMake(piece)) return;
+        Profiles.change(player, Gear.PART, gear -> gear.make(piece));
+        boolean set = piece.set().pieces().stream().allMatch(Profiles.get(player, Gear.PART)::has);
+        player.level().playSound(null, player.blockPosition(), set ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.PLAYERS, 0.8f, 1.1f);
+        tell(player, set ? Component.translatable("killclaude.gear.whole", piece.set().title()) : Component.translatable("killclaude.gear.made", piece.title()));
+        if (one != null && switch (piece.slot()) {
+            case HAT -> one.hat();
+            case SCARF -> one.scarf();
+            case BACK -> one.back();
+        } != piece.id()) dress(player, one, piece);
     }
 
     static void name(ServerPlayer player, Herd.One one, String typed) {
@@ -329,10 +386,10 @@ public final class Ranch {
         RanchBook.learned(player, RanchBook.Step.TAKE);
     }
 
-    /** A new one opens its bundle, and only now anybody sees what it is. A super rare one is news for everybody. */
+    /** A new one opens its bundle, and only now anybody sees its skin and name. A Legendary skin is news for everybody. */
     private static void unpack(ServerPlayer player, Herd.One one, Vec3 at) {
         Herd.unwrap(player, one.key());
-        boolean rare = one.isA().rare();
+        boolean rare = one.found() == SubagentSkin.STARRY;
         Component name = Component.translatable("killclaude.ranch.name", one.isA().title(), one.look().title()).withStyle(rare ? ChatFormatting.GOLD : ChatFormatting.WHITE);
         title(player, name, Component.translatable("killclaude.subagent." + one.kind() + ".does"));
         if (rare) player.server.getPlayerList().broadcastSystemMessage(Component.translatable("killclaude.ranch.rare", player.getDisplayName(), name), false);

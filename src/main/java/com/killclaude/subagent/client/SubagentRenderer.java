@@ -83,7 +83,7 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
             boolean isReRender, float partialTick, int light, int overlay, int colour) {
         super.preRender(pose, pet, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
         // The model is shared, so every bone is set for every pet.
-        String own = pet.wrapped() ? "none" : GEAR + pet.kind().id();
+        String own = GEAR + pet.kind().id();
         model.getBone("body").ifPresent(body -> {
             dress(body, own, pet.mode() == SubagentEntity.Mode.DOWN);
             // The four of a Fork keep the headset and not the satchel with the small ones in it.

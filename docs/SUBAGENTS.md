@@ -2,10 +2,10 @@
 
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 
-**This page is the plan for 2.0.** The ten kinds of §2 are built and await a playtest (§7, step 4); finding and the ranch are not yet. **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
+**This page is the plan for 2.0.** Its ten kinds, finding and the ranch are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-The ranch, skins, clothes, errands, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+The ranch, skins, clothes, outfits, errands, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 
@@ -13,8 +13,8 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 - **The one that comes along is your equipment** (**Decided**, james), as in Risk of Rain 2: one ability, used with a key, then a wait. One comes along with each player. The others stay at the ranch.
 - **It does nothing by itself** (**Decided**, james: the old usage is scrapped). It follows, talks and waits to be called.
-- **They never get stronger** (**Decided**, james, 2026-12-27): no levels. You collect kinds and skins, not power. What makes an ability stronger is found in the run and gone after it (§2a).
-- **All ten kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james).
+- **They never get stronger** (**Decided**, james, 2026-12-27): no levels. You collect kinds, skins and outfits, not power. What makes an ability stronger is found in the run and gone after it (§2a).
+- **All ten kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james). The long hunt is for outfits (§5b).
 - **It can't be hurt** (**Claude's call**). A pet that is knocked out would be a key that does nothing. It is never lost (**Decided**, james).
 
 ## 2. The kinds
@@ -95,12 +95,12 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **Beat the layer's final boss and it is yours,** even if the run is lost later. It unpacks its bundle at the ranch.
 - Everybody in the party gets one, also who lost the connection. If the run is lost before the final boss, the next one has one for certain.
 
-**What 2.0 changes here** (**Claude's call**):
+**Since 2.0** (**Claude's call**):
 
-- **Everybody starts with one.** The Tutorial hands over a Fork in Clay before the first fight, so that nobody plays without the key.
+- **Everybody starts with one.** Whoever owns none gets a Fork in Clay in the first run that counts, as soon as it begins, so that nobody plays without the key (`Ranch#handOut`).
 - **Its kind shows at once,** by the gear it wears while it walks with you. The skin stays in the bundle until the ranch.
-- **You can try it.** Click the helped one and it is yours for the rest of the run, in place of the one you brought, which goes home. One player at a time; click it again to give it back.
-- **How often:** every second layer until you own all ten kinds, then one in three, and never more than three in a row without. The first run always has one on layer 1.
+- **You can try it.** Click the helped one and it is yours for the rest of the run, in place of the one you brought, which goes home. One player at a time; click it again to give it back. The wait goes over with you, and a borrowed one writes nothing into a record.
+- **How often:** one layer in two while anybody in the party lacks a kind, then one in three, and never more than three in a row without.
 - **Missing kinds come first.** Everybody in the party gets the kind that was found, each in a skin of their own. Whoever has that kind in that skin already gets another kind.
 - **No super rare ones.** A Legendary skin is announced to all instead.
 
@@ -125,9 +125,9 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
 - **Three are earned** as pots of paint for any of them: Gold (win a full run), Wool (finish every branch), Magma (win a full run on Meltdown). An album at the rancher shows what is missing.
-- **Clothes:** a hat and a scarf each, six of both to begin with, and a name tag with up to 16 letters. Whoever owns a piece has it for all of theirs. They wear them in a run too, and everybody sees it. A Wizard takes its own hat off for another.
+- **Clothes:** a hat, a scarf and a piece on the back, and a name tag with up to 16 letters. Six hats and six scarves come from shopping; fifteen more pieces are made (§5b). Whoever owns a piece has it for all of theirs. They wear them in a run too, and everybody sees it. A Wizard takes its own hat off for another.
 - **Errands:** while you play, one of those at home goes somewhere for each branch you finish, up to three. That counts when the run ends, won or lost, and after each layer. They wait at the ranch, hold up a parcel and hand it over when you click them. Three wait at most, and what they bring is always new:
-  - **Shopping** brings a piece of clothing.
+  - **Shopping** brings one of the shop's twelve pieces.
   - **Digging** brings something for the meadow: a trampoline that works, a campfire, a gnome that turns while you look away, a skeleton, crystals, a pinwheel.
   - **Travelling** brings a postcard, four from each world, with a real view of it.
 
@@ -139,7 +139,27 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 **Tricks** (**Built**; `Herd.One#trick`). One that has been along for a whole run waves, and one that has won a run with you spins. It shows its best trick when you take it along, when a fight is won, when it greets you at the ranch, and when you click it in the book. Tricks are for show and change nothing in a fight.
 
-**Its record.** The book writes down for each one how many runs it was along for to their end, how many of those were won, and how many things it brought home (`Herd.One#runs`, `wins`, `errands`). With 2.0, also how often you called it.
+**Its record.** The book writes down for each one how many runs it was along for to their end, how many of those were won, and how many things it brought home (`Herd.One#runs`, `wins`, `errands`). Also how often you called it in runs that count.
+
+### 5b. Outfits and the tailor
+
+**Built, awaiting playtest** (**Claude's call**, from james's ask of 2026-12-31 for "stuff for them to wear monster hunter style" in place of rare kinds). The code is `GearSet`, `Gear`, `Carving`.
+
+- **Five outfits, one for each world,** each a hat, a scarf and a piece for the back:
+
+| Outfit | World | Hat, scarf, back |
+|---|---|---|
+| Gardener | The Terraces | Flower crown, vine scarf, leaf cape |
+| Sandcastle | The Sandbox | Bucket helm, towel, shell pack |
+| Deputy | The Frontier | Sheriff hat, bandana, bedroll |
+| Snowbound | Cold Storage | Fur hood, muffler, ice wings |
+| Scribe | The Fine Print | Quill cap, ribbon, scroll pack |
+
+- **You hunt for the parts.** Each wool brought home gives one **scrap** of that world, to everybody in the party. Each layer's last boss gives one **crest**. Only runs that count, and nothing twice.
+- **The tailor's bench** at the ranch (the loom) opens the book's third tab. A hat costs 5 scraps and 1 crest, a scarf 2 scraps, a back piece 4 scraps. So an outfit is eleven wools and one layer beaten.
+- **A whole outfit** on one of yours gives it a soft stream of particles that everybody sees. It changes nothing in a fight (§1).
+- **Pieces can be mixed.** What is made, any of yours can wear.
+- **Kept** in the profile part `subagent_gear`.
 
 ## 6. The ranch
 
@@ -148,11 +168,11 @@ They greet you with a report. Click one to take it along or send it home, withou
 
 **With 2.0 the ranch is where you choose your key** (**Claude's call**): which ability you take into the run, and in which skin and clothes it is seen doing it.
 
-- **A training dummy on the meadow.** F works at the ranch on the dummy only, so that every kind you own can be tried before a run. It counts the damage and has no wait.
+- **A training dummy on the meadow.** F works at the ranch only beside it, so that every kind you own can be tried before a run. It shows the damage, never hits back, keeps no best score and has no wait.
 - **Those at home exist only in their owner's game** (`client/RanchLife`), and so do the toys, the album and the paint. The server learns of a click and makes the one that comes along.
 - **Toys:** walk into the ball to kick it. Two ride the seesaw, and whoever sits at the other end flies when you step on it. One runs on top of the rolling barrel. Nothing of it can be broken or pushed out.
 - **The album** is a board of faces, one for each kind in each skin. A question mark is one you don't have.
-- **The wardrobe:** click a hat or a scarf with one along, and it wears it. The same again takes it off. The desk at its right end writes name tags.
+- **The wardrobe** has the shop's pieces: click a hat or a scarf with one along, and it wears it. The same again takes it off. The desk at its right end writes name tags.
 - **The postcards** hang on a board of their own.
 - **Paint:** click a pot with one along, and it is painted. The same pot again washes it off. An empty pot says how it is earned.
 
@@ -160,17 +180,28 @@ They greet you with a report. Click one to take it along or send it home, withou
 
 **Built** (james, 2026-12-29: "a ui or tutorial from the rancher claude if you walk into the ranch", "probably most importantly").
 
-- **Click the rancher** and his book opens (`RanchBook`, `client/RanchBookScreen`; its look is HUD_AND_UI §2m). Left, a face for each of yours. Middle, the one you picked. Right, what it does, **Take along** or **Send home**, its name tag, and every hat, scarf and paint: what you own can be clicked, what you don't is a question mark.
-- **With 2.0 the right page is the ability:** its name, what F does, the wait, and a short film of it. A kind you don't own yet is a page too, greyed, so that you know what to look for.
+- **Click the rancher** and his book opens (`RanchBook`, `client/RanchBookScreen`; its look is HUD_AND_UI §2m). Left, a face for each of yours. Middle, the one you picked. Right, **Take along** or **Send home**, its name tag, and three tabs: **Ability**, **Looks** (hats, scarves, paint and errands: what you own can be clicked, what you don't is a question mark) and **Tailor** (§5b).
+- **The Ability tab** says what F does, how to use it well, the wait and how often you have called it. Click the one in the middle and it plays its ability's animation. A kind you don't own yet is a page too, greyed, so that you know what to look for.
 - **Any of yours can be dressed, painted and named from the book,** not only the one that is along.
 - **Claude's line at the top is the help.** It says what the mouse is on, how a missing thing is earned, and for somebody new what to do next.
 - **Two things stay on the meadow,** because they are moments: a new one opens its bundle there, and one that is back from an errand hands its parcel over there.
-- **The first visit.** The rancher turns to whoever comes within 16 blocks for the first time and says one line. While you are at the ranch, three steps stand at the left edge until each was done: open his book, take one along, give one a name tag. With 2.0 a fourth: press F at the dummy.
+- **The first visit.** The rancher turns to whoever comes within 16 blocks for the first time and says one line. While you are at the ranch, three steps stand at the left edge until each was done: open his book, take one along, give one a name tag. A fourth: press F at the dummy.
 - **Kept** in the profile part `ranch_lesson`, a bit for each step.
-- **Playground:** *First visit* on the board RANCH. Robot: `KC_SELFTEST_ONLY=book`.
+- **Playground:** *First visit* on the board RANCH. *Scraps for the tailor* there fills the bench. Robot: `KC_SELFTEST_ONLY=book`.
 
-**What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, paint, album, toys, postcards and errands.
-In the run's save ([dev/SAVING](dev/SAVING.md)), with 2.0: a lost one you have helped, who has taken it, and how long each wait still is.
+**What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, outfits, scraps and crests, paint, album, toys, postcards and errands.
+In the run's save ([dev/SAVING](dev/SAVING.md)), a lost one you have helped, who has taken it, how long each wait still is, and what has already paid scraps.
+
+### 6b. The place
+
+**Claude's call** (james, 2026-12-31: a ranch house and barn that may look unlike the rest of the hub, all out). Built in code, not yet walked by a person.
+
+- **The meadow** stays flat and open where they run, inside an eight-cornered rail fence, with every board on its rim under its own little roof. You come in under an arch with their face on it, between cherry trees.
+- **The barn** closes the east side: red with white trim, a gambrel roof, a cupola and weathervane, a silo, a hayloft up a ladder and six stalls with the hay beds (`RanchBarn`).
+- **The ranch house** stands on a knoll north-east of it: two floors, both furnished, a porch round two sides, a chimney and a green copper roof (`RanchHouse`).
+- **Round about** (`RanchGrounds`): a windmill on a rise, a pond with a dock, willow and bridge, a creek falling to the strait, an orchard, a field and a paddock.
+- **The dummy** has a training yard in the south-east of the meadow. **The tailor's bench** is under the wardrobe's roof.
+- **The land** is shaped for it (`RanchLand`): the knoll, the rise, level ground behind the barn and hills at the back. No tree sprouts there by itself.
 
 ## 7. How 2.0 gets built
 
@@ -182,8 +213,8 @@ Each step is a pull request that works alone and has a button on the playground'
 4. **The ten** (§2, §2b). **Built, awaiting playtest** (0.2.4): one class for each (`ForkSwarm`, `RocketBarrage`, `StormBolt`, `DragonRide`, `BlackHole`, `DeliveryDrop`, `SawbladeThrow`, `ParryGuard`, `SproutBloom`, `SearchPing`), gear, animations and prop models from `art/scripts/subagents.py`. Playground, board SUBAGENTS: a **Call** button for each, **Small fight**, then F. Tests: `SubagentTestsA`, `SubagentTestsB`. **Not covered by a test:** Search finding something, lifting a ghost, picking up a can, a Storm on a boss. **No person has seen any of it.**
    Short of §2b: sounds and particles are Minecraft's own; the room doesn't dim or fill out every beat; the Fork's four each wear the whole headset.
    As built: the Dragon bursts early when stopped dead, also against a plain wall. A Parry also stops further hits in the same window, but not burn ticks. A Black Hole or Sprout with nothing to do costs nothing.
-5. **Finding:** the Tutorial's Fork, the kind shown at once, taking the found one, the new rates, no super rare.
-6. **The ranch:** the dummy, the book's ability page, the fourth step of the first visit, calls in the record. HUD_AND_UI §2m loses its gold edge for a super rare kind.
+5. **Finding** (§4). **Built, awaiting playtest** (0.2.4).
+6. **The ranch** (§5b, §6, §6a). **Built, awaiting playtest** (0.2.4): the dummy, the book's tabs, the fourth step of the first visit, calls in the record, and the outfits in place of super rare kinds.
 7. **Items for it** (§2a), if james says yes to them.
 8. **The director** (§8a).
 
@@ -202,9 +233,3 @@ Each step is a pull request that works alone and has a button on the playground'
 ### 8a. The director (**Proposed**)
 
 He learns who called which kind and what it did, as a `Happening`. That is enough for him to talk about it. Cards for later, each to be written in AI_DIRECTOR when it is built: he calls one by its name tag, he gives it a task of his own so that its wait is longer once, he takes it and the party gets it back in a short side room. None of them takes it away for good.
-
-## 9. What is still as in 1.0, until §7 replaces it
-
-- **Fork, Dragon, Rocket, Storm and Sprout are still super rare:** one find in ten, certain after twelve without (`SubagentKind#rare`). Search is not.
-- **A find is one layer in three,** and its kind shows only at the ranch.
-- **At the ranch they walk,** and climb onto your shoulder when you are off the ground.

@@ -26,8 +26,7 @@ public final class RanchStation extends BasicStation {
                 StationButton.action("bundles", "Three bundles", "to unpack", player -> {
                     fill(player, 0, false);
                     for (int i = 0; i < 3; i++) {
-                        if (i == 2) Herd.rareNext(player.getUUID());
-                        Herd.find(player.getUUID(), player.getRandom().nextLong(), "terraces");
+                        Herd.find(player.getUUID(), player.getRandom().nextLong(), "terraces", null);
                     }
                     OddPlaces.visit(player, "ranch", true);
                 }),
@@ -46,6 +45,12 @@ public final class RanchStation extends BasicStation {
                 StationButton.action("lesson", "First visit", "Claude explains", player -> {
                     fill(player, 3, false);
                     RanchBook.again(player);
+                    OddPlaces.visit(player, "ranch", true);
+                }),
+                StationButton.action("tailor", "Scraps", "for the tailor", player -> {
+                    fill(player, 3, false);
+                    Profiles.change(player, Gear.PART, gear -> Gear.NONE);
+                    for (GearSet set : GearSet.values()) Carving.give(player.getUUID(), set, 11, 1);
                     OddPlaces.visit(player, "ranch", true);
                 }),
                 StationButton.action("before", "The first hub", "twenty", player -> {
