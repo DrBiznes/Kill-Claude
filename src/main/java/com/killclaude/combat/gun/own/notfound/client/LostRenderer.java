@@ -1,18 +1,19 @@
 package com.killclaude.combat.gun.own.notfound.client;
 
+import com.killclaude.combat.gun.own.client.GunModel;
 import com.killclaude.combat.gun.own.notfound.LostShot;
+import com.killclaude.combat.gun.own.notfound.NotFound;
 import com.killclaude.combat.gun.shot.client.ShotRenderer;
-import com.killclaude.enemy.client.KcRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 
-/** The number itself, which faces you and falls apart as it goes. */
+/** The number itself, which faces you and whose rows slip as it goes. */
 final class LostRenderer extends ShotRenderer<LostShot> {
-    private static final String[][] DIGITS = {{"#.#", "#.#", "###", "..#", "..#"}, {"###", "#.#", "#.#", "#.#", "###"}, {"#.#", "#.#", "###", "..#", "..#"}};
+    private final GunModel number = new GunModel(NotFound.GUN, "number");
 
     LostRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -20,17 +21,17 @@ final class LostRenderer extends ShotRenderer<LostShot> {
 
     @Override
     protected void draw(LostShot shot, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
-        if (shot.state() == LostShot.State.GONE) return;
+        if (shot.state() == LostShot.State.GONE || shot.state() == LostShot.State.DELETING) return;
         pose.mulPose(Axis.YP.rotationDegrees(180 - entityRenderDispatcher.camera.getYRot()));
-        VertexConsumer solid = buffers.getBuffer(KcRenderTypes.SOLID);
-        for (int row = 0; row < 5; row++) {
-            // Rows slip sideways, more on the way out.
-            float slip = Mth.sin(row * 2.4f + (int) age * 1.7f) * (shot.state() == LostShot.State.BACK ? 0.2f : 0.5f);
-            for (int digit = 0; digit < 3; digit++) for (int column = 0; column < 3; column++) {
-                if (DIGITS[digit][row].charAt(column) != '#') continue;
-                float x = digit * 4 + column - 5.5f + slip, y = 1.5f - row;
-                box(solid, pose, new float[] {x, y, -0.5f, x + 1, y + 1, 0.5f}, digit == 1 ? 0xB8FFF6 : TEAL, 255);
-            }
-        }
+        float size = shot.state() == LostShot.State.BACK ? 1.25f : 0.8f;
+        pose.scale(size, size, size);
+        number(number, pose, buffers, age, shot.state() == LostShot.State.BACK ? 0.06f : 0.16f);
+    }
+
+    /** @param far how far its rows slip, in blocks */
+    static void number(GunModel model, PoseStack pose, MultiBufferSource buffers, float age, float far) {
+        model.draw(pose, buffers, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, (bone, at) -> {
+            if (bone.startsWith("row_")) at.translate(far * Mth.sin((bone.charAt(4) - '0') * 2.4f + (int) (age * 1.5f) * 1.7f), 0, 0);
+        });
     }
 }
