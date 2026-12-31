@@ -125,6 +125,11 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 ### As built
 
+**Dragon and Storm, Cold Storage** (`DragonQuest`, `StormQuest`, places in `ColdQuests`; no person has played them).
+
+- **Dragon.** A stove by the cocoa hut and four beacons along the high street, to the east. The wind comes from the north: 5.5 s of lull, then 3 s of gust. Full, the flame lasts 2.5 s of gust in the open and grows again behind a wall (7 blocks to the north) or under a roof (6 up). Seven board windbreaks stand along the way, with boards on the ground where it is safe. The flame rides beside the carrier's right hand, shrinks as it weakens, and leans and streams south when the wind has it. A line over the hotbar shows its strength and which of the four it is: out of the wind, open, a gust is coming, the wind has it. Walking up lights a beacon. A flame gone out is had again by walking up to any fire that burns.
+- **Storm.** The whaler's three masts, each the same way up: a ladder to the first yard, a plank out to a post, its ladder to the second yard, a plank back and a ladder to the mast head, where a click on the copper raises the rod. A drop of more than 4 blocks sets the climber back on the last boards, unhurt, and ends the flourish. A raised rod gives 12 s of slow falling for the way down. The lost one sits on the deck by the gangway.
+
 ## 5. Skins, clothes and errands
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.

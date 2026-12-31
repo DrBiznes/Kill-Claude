@@ -143,7 +143,7 @@ final class HarborTown {
     }
 
     /** A point on the whaler, along it, up from its waterline and across, where it lies in the land. */
-    private static Vec3 aboard(double lx, double ly, double lz) {
+    static Vec3 aboard(double lx, double ly, double lz) {
         double roll = Math.toRadians(6), pitch = Math.toRadians(2), ty = ly * Math.cos(roll) - lz * Math.sin(roll), dz = ly * Math.sin(roll) + lz * Math.cos(roll);
         return new Vec3(lx * Math.cos(pitch) + ty * Math.sin(pitch), ColdStorage.LAKE - lx * Math.sin(pitch) + ty * Math.cos(pitch), dz - 60);
     }
@@ -163,7 +163,7 @@ final class HarborTown {
         }
     }
 
-    private static final double[][] MASTS = {{-24, 50}, {0, 56}, {23, 44}};
+    static final double[][] MASTS = {{-24, 50}, {0, 56}, {23, 44}};
 
     private static BlockState whalerBlock(double lx, double ly, double lz) {
         double half = ColdMassing.shipHalfBeam(lx) * 0.72, az = Math.abs(lz);
