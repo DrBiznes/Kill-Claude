@@ -469,7 +469,11 @@ public final class Meadow {
         }
         if (one.of != null) restsUntil.put(one.of, ticks + one.of.rest());
         for (String place : List.copyOf(one.held)) release(one, place);
-        for (HomePet pet : List.copyOf(one.cast)) idle(pet);
+        // Whoever is still held up with nothing under it, on a swing or half way through a jump, is down on the grass at once.
+        for (HomePet pet : List.copyOf(one.cast)) {
+            if ((pet.propped() || pet.leaping()) && level.noCollision(pet, pet.getBoundingBox().move(0, -0.6, 0))) pet.pop(floor(spot(null)));
+            idle(pet);
+        }
         one.cast.clear();
     }
 
