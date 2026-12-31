@@ -19,44 +19,41 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.4
+**Subagents 2.0**
+- **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
+- **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.
+- **Quests:** every other kind has its own quest in a world. Do it again for more skins.
+- **The ranch:** a wanted board, a training dummy, and a tailor who sews five world outfits.
+- **The Site Map is gone.** Search finds chests and shrines now.
+
+**The hub**
+- **The town is rebuilt:** a new workshop, great hall, museum and Keepers' corner, with day and night.
+- **The lighthouse** keeps a log of your runs.
+- **Claude's bell** hangs on his inbox at the gate.
+
 **The Frontier**
-- **The Heist is a Hookshot branch:** hook mail sacks off passing posts and throw them.
-- **The mail run:** a new puzzle in The Heist, over two gaps on the moving train.
-- **The Mail Hook is rebuilt:** fill its claw with a sack, a different way each round. Every attack can be seen coming.
-- **Last Call has a stockroom:** two kegs lift the bar's shutter, and one is locked away. Use Tool Use.
-- **The Player Piano** starts with both tunes, then takes two kegs, then hides under the shutter.
-- **Few-Shot** has a new set and new targets each round, a curtain between them, and its own western rag.
-- **The Express:** the striped buffer moves in every round. More enemies, sparks and bullets.
-- **(fix)** The Derby's last heat: at the ranch gate only the hoops of your own pass show.
-- **(fix)** The train rests on the ground, with no rails under it.
-- **(fix)** The cactus garden and its sign at the start stand on the ground.
+- **The Heist is a Hookshot branch,** with a new puzzle and a rebuilt Mail Hook.
+- **Last Call has a Tool Use puzzle,** and The Player Piano uses it.
+- **Few-Shot** has a new set and new targets each round.
+- **The Express** is harder: the buffer moves every round.
 
-**Other worlds**
-- **Each world has its own monument:** sand pies, a frozen fountain, paper banners, a water tower. The Terraces keeps the sundial.
-- **Seen from the side, the mouse is a pointer:** shots, swings, spells and the Hookshot go where it is.
-- **The Magic Lantern shows what to do:** each shadow has the colour of its plates, and nothing is a race.
-- **Tool Use:** what you carry goes over a one-block step by itself.
+**All worlds**
+- **Chests and shrines are new:** puzzle blocks held shut by Claude's star.
+- **The Copy Press** replaces the trade-in machine and stands in every world.
+- **Each world has its own monument.**
+- **Seen from the side, you aim with the mouse,** and The Magic Lantern shows what to do.
 
-- **(fix)** The first-time setup fills the screen at every resolution.
-- **Microphone:** first-time setup lets you pick it and shows it hearing you.
-- **Garden Shed:** Memory Leak and Autocomplete are sold one at a time.
-- **(fix)** No muted or voice-off badge while you play alone.
-- **(fix)** The Skater: the key over the pond works at once and says when to turn it.
-- **(fix)** The Snow Globe: the camera shakes with each shake, and the key shows its cooldown.
-- **(fix)** The Snow Globe: the way upstairs opens only after both waves.
-- **HUD Layout:** voice and item tiles move on their own; buttons nudge, resize and stack parts.
+**Screens**
+- **Prompts show your own keys** as pictures, and Claude has a new font.
+- **HUD Layout:** more parts to move, resize and stack.
+- **First-time setup** fits every screen and tests your microphone.
 
-- **The hub's town is rebuilt:** new workshop, great hall, museum and Keepers' corner round a town square.
-- **The museum:** room for 50 enemies and 63 bosses.
-- **The stones:** an old stone circle with a hooded Claude. Modifiers come later.
-- **Subagents are equipment:** yours flies beside you and uses its ability on F.
-- **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Each looks and plays its own way. The Subagents you had become the nearest new kind.
-- The Site Map item is gone.
-- **Lost Subagents** turn up more often, show their kind, and can be borrowed for the run.
-- **Everybody has one:** your first run hands you a Fork.
-- **Quests for Subagents:** each of the nine kinds has a quest of its own, and the rancher's book has a wanted board. Doing a quest again brings another skin.
-- **Outfits:** hunt scraps and crests, sew five world outfits at the tailor's bench. No super rare kinds.
-- **The ranch:** a training dummy, and ability pages in the rancher's book.
+**Fixes**
+- **(fix)** Hosting a game shows an invite code again.
+- **(fix)** The Skater and The Snow Globe: the keys work at once and say when to use them.
+- **(fix)** The Derby's last heat shows only your own hoops at the gate.
+- **(fix)** The Frontier's train and cactus garden stand on the ground.
+- **(fix)** Garden Shed sells Memory Leak and Autocomplete one at a time.
 
 ## 0.2.3
 **The hub**
