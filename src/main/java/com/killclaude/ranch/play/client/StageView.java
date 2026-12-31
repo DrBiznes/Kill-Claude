@@ -83,6 +83,12 @@ public final class StageView {
         } else until = Math.max(until, now + ticks);
     }
 
+    /** Whether they cheer now. For the robot. */
+    public static boolean cheering() {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level != null && level.getGameTime() < until && level.getGameTime() >= from;
+    }
+
     private static int stands(ClientLevel level) {
         return level != null && HubLayout.of(level) == HubLayout.LAND ? RanchLook.level(level, Building.SPARRING_STAGE) : 0;
     }

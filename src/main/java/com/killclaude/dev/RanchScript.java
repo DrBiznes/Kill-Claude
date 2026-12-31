@@ -152,6 +152,93 @@ final class RanchScript {
         leave();
     }
 
+    /** The most that happened since it was last asked: how high somebody was, or how far along. */
+    private static double most;
+
+    /**
+     * People on the play things at their best: a held jump on the big mat, down the slide, off the high board into the water, up the ladder, the
+     * stage's bell and round with the train, all with the keys and clicks of a real client.
+     */
+    static void use(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/all_built").buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/all_built", 440);
+        then(200, p -> check("all four stand", com.killclaude.ranch.play.PlayModule.THINGS.stream().allMatch(one -> RanchLook.level(p.serverLevel(), one) == Building.TOP), ""));
+        // The big mat, with the jump key held.
+        stand(new Vec3(-5.5, 1.1, -10.5), 180, 35);
+        then(0, p -> PlaygroundSelfTest.holdJump = true);
+        highest(200);
+        then(0, p -> check("a held jump goes nine blocks up from the big mat", most > 9 && most < 12, "it went " + most));
+        then(0, p -> PlaygroundSelfTest.holdJump = false);
+        then(160, p -> check("and it dies down without it", p.getY() - world(Vec3.ZERO).y < 3 && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
+        // Up the tower's ladder by walking against it.
+        stand(new Vec3(-10.5, 0.1, -7.4), 180, 0);
+        then(0, p -> PlaygroundSelfTest.holdForward = true);
+        highest(140);
+        then(0, p -> PlaygroundSelfTest.holdForward = false);
+        then(10, p -> check("up the ladder to the high springboard", most > 9.9, "it went " + most));
+        // Onto the slide.
+        stand(new Vec3(-12.5, 5.1, 11.4), 180, 25);
+        then(5, p -> check("sits on the slide", p.isPassenger(), p.position() + ""));
+        then(100, p -> check("and is let go in the pool", !p.isPassenger() && p.isInWater(), p.position() + ", on " + p.getVehicle()));
+        // Off the high board: a step to the north.
+        stand(new Vec3(-7.5, 11.1, 9.6), 180, 40);
+        then(0, p -> PlaygroundSelfTest.holdForward = true);
+        then(14, p -> PlaygroundSelfTest.holdForward = false);
+        then(50, p -> check("a dive ends in the water, unhurt", p.isInWater() && p.getHealth() == p.getMaxHealth(), p.position() + ", health " + p.getHealth()));
+        // The bell.
+        stand(new Vec3(8, 0, -3.4), -145, 20);
+        click(p -> HubLayout.LAND.world(Vec3.atCenterOf(com.killclaude.ranch.play.Stage.BELL)));
+        then(10, p -> check("a click rings the bell and the crowd cheers", com.killclaude.ranch.play.client.StageView.cheering(), ""));
+        see(new Vec3(5.5, 2.6, -1), new Vec3(5.5, 2, -10), 60);
+        // The train: wait on the platform till a car comes by, and click it.
+        for (int i = 0; i < 3; i++) {
+            then(1, p -> {
+                if (!p.isPassenger()) p.setGameMode(GameType.ADVENTURE);
+            });
+            for (int k = 0; k < 40; k++) then(8, p -> {
+                PlaygroundSelfTest.holdUse = false;
+                if (p.isPassenger()) return;
+                Vec3 car = car(p);
+                Vec3 in = world(Vec3.ZERO).subtract(car).multiply(1, 0, 1).normalize();
+                // Beside it as it goes: what a person does who runs along.
+                Vec3 to = car.add(in.scale(1.6));
+                p.teleportTo(p.serverLevel(), to.x, to.y + 0.2, to.z, Set.of(), 0, 0);
+                PlaygroundSelfTest.holdUse = aim(p, q -> car(q).add(0, 0.5, 0));
+            });
+        }
+        then(5, p -> check("rides in a car", p.getVehicle() instanceof com.killclaude.ranch.play.RailCarEntity, p.getVehicle() + ""));
+        then(0, p -> far = p.position());
+        then(100, p -> check("and is taken along", p.isPassenger() && p.position().distanceTo(far) > 5, far + " to " + p.position()));
+        then(0, p -> PlaygroundSelfTest.holdSneak = true);
+        then(10, p -> PlaygroundSelfTest.holdSneak = false);
+        then(20, p -> check("sneaking gets off", !p.isPassenger(), p.position() + ""));
+        leave();
+    }
+
+    private static Vec3 far = Vec3.ZERO;
+
+    /** The middle of the train's last car but one, in the world. */
+    private static Vec3 car(ServerPlayer p) {
+        return HubLayout.LAND.world(com.killclaude.ranch.play.RailLine.of(Building.TOP).car(2, p.level().getGameTime() + 2).feet());
+    }
+
+    /** In {@link #most}: the highest the player is over the meadow in so many ticks. */
+    private static void highest(int ticks) {
+        then(0, p -> most = 0);
+        for (int i = 0; i < ticks; i++) then(1, p -> most = Math.max(most, p.getY() - world(Vec3.ZERO).y));
+    }
+
+    private static void stand(Vec3 feet, float yaw, float pitch) {
+        then(5, p -> {
+            PlaygroundSelfTest.closeUp = true;
+            p.stopRiding();
+            p.setGameMode(GameType.ADVENTURE);
+            Vec3 at = world(feet);
+            p.teleportTo(p.serverLevel(), at.x, at.y, at.z, Set.of(), yaw, pitch);
+        });
+    }
+
     private static void leave() {
         then(40, p -> {
             PlaygroundSelfTest.closeUp = false;
