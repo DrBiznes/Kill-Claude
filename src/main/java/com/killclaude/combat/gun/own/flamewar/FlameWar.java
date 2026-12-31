@@ -2,6 +2,7 @@ package com.killclaude.combat.gun.own.flamewar;
 
 import static com.killclaude.combat.gun.own.flamewar.FlameWarTuning.*;
 
+import com.killclaude.combat.gun.own.BulletCostume;
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.GunMods;
 import com.killclaude.combat.gun.own.Charge;

@@ -133,9 +133,9 @@ In the playground: GUNS and RARE GUNS have every gun, GUN TIERS gives a whole ti
 `own_gun_<id>` checks that nothing is missing. If your `.desc` has numbers, `GunTests.says` checks them. Change `fact()` when the gun does something else now; it is what the live director knows.
 Say what you saw in pictures and what nobody has heard or played.
 
-**The ten new ones start as stand-ins:** the model is quick, the shot is still a plain bullet, the numbers are their old frame's.
+**The ten that came from a frame,** built 2026-12-31 and not yet played. Flame War, Packet Storm, Cold Cache, Spray and Pray and Hot Take still shoot real Iron's Arms bullets, slowed to a fifth of their speed, with a flying model over each (`own/BulletCostume`).
 
-| Gun | What it becomes |
+| Gun | What it is |
 |---|---|
 | Edge Case, Legendary | A brass briefcase that unfolds into a gun. Dice bounce and leave lines of light, and the web snaps shut |
 | Long Context, Legendary | A lance fed by a paper scroll. It grows a segment for every enemy it goes through |

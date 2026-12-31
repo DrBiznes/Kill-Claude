@@ -53,10 +53,10 @@ Some have a *signature*, a trick no other gun has. The rest are the everyday fin
 |---|---|---|---|---|
 | Token Stream | Common | **ours**, SMG | **Streaming**: each hit in a row adds 3% damage, up to +75% after 25; the pitch climbs with it. 25 ticks without a hit ends the row | |
 | Hot Path | Uncommon | Six Shooter | **Wildfire**: hits burn (1.5 every half second for 3 s). What dies burning flares: 8 damage within 4 blocks, and it lights its neighbours | Hair Trigger |
-| Breaking Change | Rare | **ours**, shotgun | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Speed you already have is kept | Blackpowder Charge, Lead Core |
+| Breaking Change | Rare | **ours**, shotgun | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Golden cracks in the floor hurt those the pellets missed | |
 | Full Stop | Rare | **ours**, rifle | **Punctuation**: four hits on an enemy in a row, and the fourth does triple damage with a shockwave. A miss starts the count again. Clicks count the row, which goes on through a reload. A kill with the big one fills the magazine | Steel Core |
-| Edge Case | Legendary | **ours**, pistol | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
-| Long Context | Legendary | **ours**, lance | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
+| Edge Case | Legendary | **ours**, pistol | **Bank Shot**: dice bounce, +50% a bounce (up to +150%). The lines they leave snap shut every 6th shot | Hair Trigger |
+| Long Context | Legendary | **ours**, lance | **Long Context**: through everything in line, 40% stronger for each enemy (up to +200%). Every 4th shot a giant scroll follows | Scope |
 
 - **Glow** (`combat/gun/client/GunGlowLayer`): from Uncommon on, a build on an Iron's Arms model is drawn again in a colour of its own over the bright parts of the texture, brighter with its tier.
   The map is made in memory from the installed texture; we still ship none of their files. A Common doesn't glow ([gun_rework.md](gun_rework.md) §3).
@@ -90,7 +90,7 @@ patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 | 15 | Spray and Pray | **ours** | Scattershot, Gas Vent | Uncommon | Auto shotgun |
 | 16 | Bounce Rate | Blackpowder Revolver | Trick Bullet, Antigravity Powder | Uncommon | Ricochets off walls |
 | 17 | Heuristic | Six Shooter | Seeking Powder, Gun Oil | Uncommon | Homing revolver |
-| 20 | Garbage Collector | **ours** | Singularity Charge, Scope, Steel Core | Rare | Gravity well on hit |
+| 20 | Garbage Collector | **ours** | | Rare | Cubes that pull enemies in, a giant bale every third; reloading pulls too |
 | 21 | Spin Up | Clockwork Rifle | Mechanical Accelerator, Hair Trigger, Gas Vent | Rare | Damage ramps while you hold fire |
 | 22 | Ghost in the Machine | Blackpowder Revolver | Soulfire Coin, Trick Bullet, Gun Oil | Rare | Soul coins to shoot for bonus damage |
 | 23 | Packet Storm | **ours** | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
@@ -149,13 +149,13 @@ The numbers and rules are **Claude's call**, and nobody has played them yet.
 |---|---|---|---|---|
 | **Rubber Duck Launcher** (`duck_launcher`) | Common | 18 to everybody within 2.5 blocks | One a click, 0.5 s apart; 6; 1.8 s | A duck in an arc. It bounces twice with a quack and bursts on the third touch, or on the first enemy |
 | **Pop-Up Blocker** (`popup_blocker`) | Uncommon | 5 a window | Automatic, 0.2 s apart; 20; 1.7 s | A window that sticks to whom it hits for 6 s. The fifth closes them all: 20 to everybody within 3 blocks. **Windows of several players count together** |
-| **404** (`not_found`) | Legendary | 35 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine |
+| **404** (`not_found`) | Legendary | 26 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine. Every 4th that finds somebody deletes them: 36 more, and 12 to those within 3.5 blocks |
 
 - **How it works:** Iron's Arms does everything up to the shot, so spread, damage, versions, passives and ammo work as on any gun. One baked modifier says what flies (`ArtificeBridge.OWN_SHOT`). When the
   bullet would enter the world, `ArtificeBridge` leaves it out and puts our own shot there, with the same place, way and damage.
 - **Code:** `combat/gun/shot`. `OwnShot` is the base: whom it may hit, what happens at a wall or an enemy, a hit and a splash. A splash is `AREA`, never crits and counts half for procs.
 - **A new one:** a folder of its own ([gun_rework.md](gun_rework.md) §1).
-- **They look teal** like all that is a player's. Close to your eyes a shot is drawn smaller, or it would hide what you aim at.
+- **Each has colours of its own,** with teal at most as an accent (Claude's call, 2026-12-31). Close to your eyes a shot is drawn smaller, or it would hide what you aim at.
 - **Models:** one script for each in `art/scripts/guns`, on `gun_kit.py`.
 - **Checked** (the `GameTests` in each gun's folder, and `KC_SELFTEST_ONLY=own_guns` in a real client): bounces, the burst, five windows, the 404 behind a wall, the round that comes back, and pictures of each in the hand
   and in flight. **Not checked:** how they feel, how they sound, two real players' windows on one enemy.
@@ -192,18 +192,18 @@ They are made like those of §2c: a shot of our own behind one baked modifier, a
 |---|---|---|---|---|
 | **Kernel Panic** (`kernel_panic`) | Rare | 14, then 22 | One a click, 0.7 s apart; 4; 2 s | A shell in an arc. Where it lands it goes off: 14 within 3 blocks, and they fly up. It lies there, a ring closes on it, and 0.6 s later it goes off again: 22 within 4.5 blocks |
 | **Beam Search** (`beam_search`) | Rare | 10 a pulse | Held, 5 pulses a second; 24; 1.6 s | A beam of 40 blocks that arrives at once. From whom it hits it forks to the 3 nearest others within 7 blocks, 5 each |
-| **Ship It** (`ship_it`) | Legendary | 57, and 4 times 5.7 | One a click, 1 s apart; 2; 2.5 s | A rocket that gets faster as it flies. 57 within 2 blocks of the blast, falling to half at 4.5. Out of the blast come 4 hotfixes: small rockets that go up and out, then each to an enemy within 14 blocks, a different one if there are enough |
-| **Uplink** (`uplink`) | Legendary | 12 a pulse | Held, 5 rounds a second; 20; 2 s | It only points. The first round marks the spot; half a second later a pillar of light comes down on it, a pulse to everybody within 2.5 blocks. Every round after that is another pulse and tells the pillar where you look: it walks there at 14 blocks a second. It goes when the rounds stop |
+| **Ship It** (`ship_it`) | Legendary | 41, and 4 times 4.1 | One a click, 1 s apart; 2; 2.5 s | A crate rocket that gets faster as it flies. 41 within 2 blocks of the blast, falling to half at 4.5. Out come 4 hotfixes to enemies within 14 blocks. Every 4th rocket drops a container on the spot: 90 within 4.5 blocks |
+| **Uplink** (`uplink`) | Legendary | 8 a pulse | Held, 5 rounds a second; 20; 2 s | A satellite comes down. The first round marks the spot; half a second later its pillar of light lands, a pulse to everybody within 2.5 blocks, and follows your aim at 14 blocks a second. Every 20th round it opens to 5 blocks with 9 pulses in one |
 
-- **A second on the one aimed at:** Kernel Panic 30, Ship It 36 and Uplink 36, which is what a blast of their tier should do (80% of 38 and of 45, [../TIERS.md](../TIERS.md) §2a); Beam Search 38. `GunBalanceGameTests` holds them there.
+- **A second on the one aimed at,** payoffs counted: Kernel Panic 30, Ship It 35 and Uplink 36, which is what a blast of their tier should do (80% of 38 and of 45, [../TIERS.md](../TIERS.md) §2a); Beam Search 38. `GunBalanceGameTests` holds them there.
 - **Why these tiers:** Kernel Panic and Beam Search decide where you aim, at the middle of a pack. With Ship It and Uplink you plan the fight round two rockets or round where the pillar stands, and the others see it from across the map.
   COMBAT §2.2 had planned Beam Search as Uncommon; a beam that forks is more than that.
 - **What each is bad at:** Kernel Panic at whoever walks out between the blasts, Beam Search at one enemy alone, Ship It at whoever is still there after two rockets, Uplink at fast enemies, who outrun the pillar.
 - **One tap of Uplink** still brings the pillar down once. Held, the three rounds before it is down only point.
 - **A beam and a pillar are not things that fly.** One `BeamShot` or `PillarShot` stays in the world as long as its rounds come, and each round feeds it (`OwnShot.joins`). The beam is drawn on the client along its shooter's own eyes.
-- **What they look like:** a crashed computer with a fat barrel, a white rifle round a rod of light with a fork at the muzzle, a launch tube in a cardboard sleeve, and a handset with a dish. Each from its script in `art/scripts/guns`.
+- **What they look like,** and how every gun of ours is made: [gun_rework.md](gun_rework.md).
   The big effects are `combat/weapon/BigFx`, which the Legendary melee weapons use too.
-- **Sounds** are the game's own and Iron's Arms', pitched. Nobody has heard them yet.
+- **Sounds** have names of ours and borrow the game's files. Nobody has heard them yet.
 - **Checked** (the `GameTests` in each gun's folder, and `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=own_guns KC_GUNS=kernel_panic,beam_search,ship_it,uplink scripts/cloud-client.sh`): both blasts, the fork, the rocket's blast and all four hotfixes, the pillar's coming down, its pulses and its going. **Not checked:** how they feel and sound, Uplink indoors under a low ceiling, two players' beams on one enemy.
 
 ## 3. Action items (our weapons, spells and grenades)

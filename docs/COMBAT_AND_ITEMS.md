@@ -242,7 +242,7 @@ and the build-craft is which guns suit the passives you have.
 - **Aim.** Iron's Arms trusts the client's fire direction. We clamp it to the server-side look in
   combat zones.
 - **Readability.** Iron's Arms bullets are fast streaks. Enemy projectiles are slow, glowing orbs
-  in the colour language, so they read differently. Our own guns stay teal.
+  in the colour language, so they read differently. Our own guns have colours of their own, with teal as an accent (Claude's call, 2026-12-31).
 
 ### 2.2a Versions and the weapon shrine
 

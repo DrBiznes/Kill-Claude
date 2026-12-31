@@ -1,9 +1,8 @@
-package com.killclaude.combat.gun.own.flamewar;
+package com.killclaude.combat.gun.own;
 
 import static com.killclaude.combat.gun.own.ShotMath.multiply;
 
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.gun.own.OwnGun;
 import com.killclaude.combat.gun.shot.OwnShot;
 import com.killclaude.combat.gun.shot.ShotKind;
 import io.redspace.irons_artifice.data.ShotComponentMap;

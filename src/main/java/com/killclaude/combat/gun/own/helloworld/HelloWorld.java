@@ -7,7 +7,7 @@ import com.killclaude.combat.gun.own.OwnGun;
 import com.killclaude.combat.gun.shot.ShotKind;
 import com.killclaude.combat.gun.shot.ShotModule;
 import net.neoforged.bus.api.IEventBus;
-import com.killclaude.combat.gun.own.flamewar.BulletCostume;
+import com.killclaude.combat.gun.own.BulletCostume;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.Tier;
 import io.redspace.irons_artifice.data.FireMode;
