@@ -35,6 +35,8 @@ final class ShellRenderer extends ShotRenderer<ShellShot> {
             // It turns red on every other beat.
             if ((int) age % 4 < 2) argb = 0xFFFF7A7A;
         } else {
+            // As it leaves it is inside the shooter's own eyes, and would fill them.
+            if (shot.getPosition(partial).distanceToSqr(entityRenderDispatcher.camera.getPosition()) < 2.2) return;
             pose.mulPose(Axis.YP.rotationDegrees(age * 23));
             pose.mulPose(Axis.XP.rotationDegrees(age * 31));
         }

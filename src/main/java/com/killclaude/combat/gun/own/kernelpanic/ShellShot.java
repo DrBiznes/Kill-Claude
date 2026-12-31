@@ -100,9 +100,9 @@ public class ShellShot extends OwnShot {
         GunFx.show(level, GunSprite.kit("ring", 9, 1).growing(wide * 2).tint(0x3A78FF).onFloor(), floor);
         GunFx.show(level, GunSprite.kit("ring", 11, 0.6f).growing(wide * 3).tint(0xBFD8FF).onFloor().glowing(), floor.add(0, 0.05, 0));
         GunFx.show(level, GunSprite.kit("flash", 5, wide * 0.8f).growing(1.6f).tint(0x78A8FF).glowing(), at.add(0, 0.4, 0));
-        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "bsod", 16, 2.4f).growing(1.25f), at.add(0, 1.3, 0));
-        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "glitch", 16, 0.65f), at.add(0, 0.5, 0), 34, 1.2, 0.3);
-        GunFx.show(level, GunSprite.kit("puff", 14, 1.8f).tint(0x161E3C).growing(1.8f), at, 8, 1.3, 0.03);
+        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "bsod", 11, 1.15f).growing(1.2f), at.add(0, 1.8, 0));
+        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "glitch", 13, 0.35f), at.add(0, 0.5, 0), 26, 1.1, 0.18);
+        GunFx.show(level, GunSprite.kit("puff", 11, 1.1f).tint(0x161E3C).growing(1.6f), at, 5, 1.1, 0.03);
         GunFx.shake(owner, KernelPanic.GUN.tier(), 1);
         discard();
     }

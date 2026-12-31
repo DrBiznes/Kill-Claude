@@ -20,6 +20,8 @@ PAINT = {"U": (38, 84, 204), "w": (232, 242, 255), "u": (24, 52, 134), "R": (186
 # The sad face of the blue screen, and the crossed eyes of the red one.
 SAD = (".w...w.", ".......", "..www..", ".w...w.")
 DEAD = ("w.w.w.w", ".w...w.", "w.w.w.w", ".wwwww.")
+BACK_SAD = ("w..w", "....", ".ww.")
+BACK_DEAD = ("w..w", "....", "wwww")
 SIDE = drawn(CASE, PAINT, east=("." * 7,), up=("....", ".gg.", "....", ".gg.", "....", ".gg.", "....", "...."))
 
 PANIC = {
@@ -28,6 +30,8 @@ PANIC = {
         ("bezel_r", [2, 1.8, -7.6], [1, 5, 7], drawn(CASE_DARK, PAINT, east=("ggggggg",) + tuple("g" + "u" * 5 + "g" for _ in range(3)) + ("ggggggg",)), -0.35),
         ("screen_r", [1.95, 2, -7.6], [1, 4, 7], drawn(glow((38, 84, 204)), {"w": (232, 242, 255)}, east=SAD), -0.45),
         ("screen_l", [-2.95, 2, -7.6], [1, 4, 7], drawn(glow((38, 84, 204)), {"w": (232, 242, 255)}, west=SAD), -0.45),
+        # And one at the back, for whoever holds it.
+        ("screen_back", [-2, 3.6, -0.7], [4, 3, 1], drawn(glow((38, 84, 204)), {"w": (232, 242, 255)}, south=BACK_SAD), -0.12),
         ("foot", [-2, 0.8, -8], [4, 1, 8], CASE_DARK, -0.04),
         ("vent", [-1.5, 6.2, -7.5], [3, 1, 2], CASE_DARK, -0.25),
         # The barrel: blued, ribbed, banded in brass, with a blue eye down the bore.
@@ -54,6 +58,7 @@ PANIC = {
     **{"warn_%d" % i: ("gun", [0, 7, -5 + 1.5 * (i - 1)], None, [("warn_light_%d" % i, [-0.5, 6.75, -5.5 + 1.5 * (i - 1)], [1, 1, 1], AMBER_GLOW if i < 3 else RED_GLOW, -0.1)]) for i in range(1, 5)},
     # The red screens of the last shell, a hair in front of the blue ones.
     "panic": ("gun", [0, 4, -4], None, [
+        ("panic_back", [-2, 3.6, -0.66], [4, 3, 1], drawn(glow((208, 44, 50)), {"w": (255, 236, 232)}, south=BACK_DEAD), -0.1),
         ("panic_r", [2.0, 2, -7.6], [1, 4, 7], drawn(glow((208, 44, 50)), {"w": (255, 236, 232)}, east=DEAD), -0.43),
         ("panic_l", [-3.0, 2, -7.6], [1, 4, 7], drawn(glow((208, 44, 50)), {"w": (255, 236, 232)}, west=DEAD), -0.43),
     ]),
