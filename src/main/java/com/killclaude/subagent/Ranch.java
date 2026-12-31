@@ -54,6 +54,8 @@ public final class Ranch {
     public static final List<SubagentSkin> PAINTS = List.of(SubagentSkin.GOLD, SubagentSkin.WOOL, SubagentSkin.MAGMA);
     /** The hand reaches less far than this. */
     private static final double REACH = 8;
+    /** So far up and down it still is the ranch: whoever flies off a springboard stays there. */
+    private static final double HIGH = 24;
 
     /** Came in, and their profile has not arrived yet. */
     private static final Set<UUID> NEW = new HashSet<>();
@@ -78,7 +80,7 @@ public final class Ranch {
     public static boolean at(Level level, Vec3 pos) {
         if (HubLayout.of(level) != HubLayout.LAND) return false;
         Vec3 middle = HubLayout.LAND.world(HubRanch.MIDDLE);
-        return HubRanch.on(pos.x - middle.x + HubRanch.MIDDLE.x, pos.z - middle.z + HubRanch.MIDDLE.z) && Math.abs(pos.y - middle.y) < 12;
+        return HubRanch.on(pos.x - middle.x + HubRanch.MIDDLE.x, pos.z - middle.z + HubRanch.MIDDLE.z) && Math.abs(pos.y - middle.y) < HIGH;
     }
 
     public static boolean at(Entity entity) {

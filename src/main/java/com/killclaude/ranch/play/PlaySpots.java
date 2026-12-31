@@ -58,7 +58,7 @@ public final class PlaySpots {
     private static final float SOUTH = 0, WEST = 90, NORTH = 180, EAST = -90;
 
     /** How high the mats of the trampolines are, and the floor of the ring from level 2 on, and the boards: over the ground. */
-    public static final double MAT = 1.0625, RING = 1, LOW_SPRINGBOARD = 5, HIGH_SPRINGBOARD = 10, LOW_BOARD = 6, HIGH_BOARD = 12, SLIDE = 5;
+    public static final double MAT = 1, RING = 1, LOW_SPRINGBOARD = 5, HIGH_SPRINGBOARD = 10, LOW_BOARD = 6, HIGH_BOARD = 11, SLIDE = 5;
     /** The water's surface, from the ground: in the tub of level 1, and in the pool. The pool is three blocks deep. */
     public static final double TUB = 0.89, WATER = -0.11;
 
