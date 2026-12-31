@@ -113,6 +113,11 @@ public final class MeleeFxClient {
             case PLANE -> plane(p, t, alpha);
             case STORM -> storm(p, t, part);
             case GLOOM -> {}
+            case LASH -> LashFx.draw(V, p, a, t, alpha);
+            case HOVER -> {
+                PixelArt drawing = art(p.art());
+                if (drawing != null) facing(drawing, p.palette(), a, p.size(), 1);
+            }
         }
     }
 

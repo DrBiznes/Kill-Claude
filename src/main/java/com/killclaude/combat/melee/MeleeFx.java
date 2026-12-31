@@ -38,6 +38,8 @@ final class MeleeFx {
         boolean rare = tier.ordinal() >= Tier.RARE.ordinal(), legendary = tier == Tier.LEGENDARY;
         ServerLevel level = player.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(player);
+        MeleeWeapon own = MeleeWeapons.get(weapon.id().getPath());
+        if (own != null && own.drawsSwing(player, hit)) return;
         if (hit.shape == Hit.Shape.THRUST) {
             Fx.thrust(player, c, hit.reach);
             Vec3 tip = player.getEyePosition().add(0, -0.45, 0).add(player.getLookAngle().scale(hit.reach));
