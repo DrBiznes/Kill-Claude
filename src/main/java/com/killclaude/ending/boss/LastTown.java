@@ -158,6 +158,7 @@ public final class LastTown {
         Volume v = site.volume;
         Map<BlockPos, BlockState> stood = new LinkedHashMap<>();
         int r = plot.radius() + 1;
+        if (plot.id().equals(CELLAR)) fill(v, plot, stood);
         for (int y = plot.y(); y < plot.y() + 48; y++) {
             for (int x = plot.x() - r; x <= plot.x() + r; x++) {
                 for (int z = plot.z() - r; z <= plot.z() + r; z++) {
@@ -165,13 +166,34 @@ public final class LastTown {
                     BlockState state = v.get(x, y, z);
                     if (far > r || state == null || state.isAir()) continue;
                     boolean told = v.blockEntities().containsKey(BlockPos.asLong(x, y, z));
-                    if (!told) stood.put(new BlockPos(x, y, z), state);
+                    if (!told) stood.putIfAbsent(new BlockPos(x, y, z), state);
                     if (y == plot.y()) v.set(x, y, z, (Noise.at(816, x / 3.0, 0, z / 3.0) > 0.5 || v.isAir(x, y - 1, z) ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState());
                     else clear(v, x, y, z);
                 }
             }
         }
         site.stages.put("mend_" + plot.id(), new Site.Stage("mend_" + plot.id(), stood));
+    }
+
+    /** The workshop has a floor under its floor (HubWorlds). It comes back with the house; until then nobody falls into it. */
+    private static final String CELLAR = "world_workshop";
+    private static final int CELLAR_DEEP = 9;
+
+    private static void fill(Volume v, Plot plot, Map<BlockPos, BlockState> stood) {
+        int r = plot.radius() + 1;
+        for (int x = plot.x() - r; x <= plot.x() + r; x++) {
+            for (int z = plot.z() - r; z <= plot.z() + r; z++) {
+                if (Math.hypot(x - plot.x(), z - plot.z()) > r) continue;
+                for (int y = plot.y() - CELLAR_DEEP; y <= plot.y(); y++) {
+                    if (!v.isOpen(x, y, z)) continue;
+                    BlockState state = v.get(x, y, z);
+                    boolean told = v.blockEntities().containsKey(BlockPos.asLong(x, y, z));
+                    stood.put(new BlockPos(x, y, z), state == null || told ? Blocks.AIR.defaultBlockState() : state);
+                    clear(v, x, y, z);
+                    v.set(x, y, z, (y == plot.y() ? Blocks.COARSE_DIRT : y > plot.y() - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
+                }
+            }
+        }
     }
 
     // ---- What is only there for a while ------------------------------------------------------------

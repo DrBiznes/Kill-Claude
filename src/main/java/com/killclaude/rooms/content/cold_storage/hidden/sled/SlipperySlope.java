@@ -100,7 +100,7 @@ public final class SlipperySlope {
 
         VoidCourse.lift(site, s, "start_back", -10, HAT, 8, Direction.EAST);
         site.arrival("in", -3.5, HAT, 7.5, 180);
-        s.text(-1, HAT, 5, "killclaude.text.sled");
+        s.text(-1, HAT, 5, "killclaude.text.sled", 4, "key.left", "key.right", "key.forward", "key.back", "key.jump", "key.sneak");
         site.supply("top", 4, HAT, 10, Direction.NORTH);
 
         VoidCourse.bottom(site);

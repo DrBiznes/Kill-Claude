@@ -43,9 +43,14 @@ import org.joml.Vector3f;
  *   <li>It only goes where the table points. Four levers stand at the rim, and throwing one turns the table to face it.</li>
  *   <li>One track ends at a buffer. A charge into the buffer buckles the plough and leaves the firebox door open for 8 s.
  *       A charge down any other track gains nothing, and it comes back sooner.</li>
- *   <li>Round 2: it turns the table a quarter after every attack, and its whistle throws the levers back.</li>
- *   <li>Round 3: the buffer is moved from track to track, and a lamp shows where it goes next.</li>
+ *   <li>Gold under a lever says where the buffer is. The shunter's lamp, and its glow under a lever, say where it goes next.</li>
+ *   <li>Round 1: the table is still. The buffer goes to another track each time the engine has run into it.</li>
+ *   <li>Round 2: it turns the table a quarter after every attack, its whistle throws the levers back, and the buffer rolls a
+ *       track on between every two charges.</li>
+ *   <li>Round 3: one buffer only dents it. It goes through, the spare stands at the lamp at once, and it comes straight back
+ *       for a second charge: that crash opens it.</li>
  * </ul>
+ * The rules, why, and what was checked: docs/layers/frontier/GAMES_AND_FINALE.md, "The Express".
  */
 public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     public static final double HP_PER_ROUND = 110;
@@ -58,7 +63,21 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     private static final double CHARGE_SPEED = 1.3, HALF_WIDE = 1.9;
     private static final float CHARGE_DAMAGE = 6, STEAM_DAMAGE = 4, CINDER_DAMAGE = 3;
     private static final float STEAM_LENGTH = 7.5f, STEAM_HALF = 34, CINDER_RADIUS = 2.4f, WHISTLE_RADIUS = 9;
-    private static final int CINDERS_BURN = 100, SHUNT_EVERY = 300, SHUNT_WARNS = 120;
+    private static final int CINDERS_BURN = 100;
+    /** Round 3, after the first buffer: how long it reels at the rim, and how long it then stands on the table before the warning of its second charge. */
+    public static final int REEL = 60, AGAIN_IN = 70;
+    /** Sparks off the rail while it runs, from round 2: only this far out, so that none ever reaches whoever stands at a lever. */
+    private static final double SPARKS_FROM = 3, SPARKS_TO = 13;
+    private static final float SPARK_DAMAGE = 3;
+    /** Coals a round throws at once. */
+    private static final int MOST_CINDERS = 5;
+
+    /** For the playground: the next one to come in starts in this round. */
+    private static int nextOpensAt;
+
+    public static void nextOpensAt(int round) {
+        nextOpensAt = round;
+    }
 
     enum Attack {
         CHARGE("charge", 40), STEAM("steam", 22), CINDERS("cinders", 20), WHISTLE("whistle", 30);
@@ -77,12 +96,22 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     private static final EntityDataAccessor<Vector3f> DATA_CINDER_A = SynchedEntityData.defineId(ExpressEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> DATA_CINDER_B = SynchedEntityData.defineId(ExpressEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> DATA_CINDER_C = SynchedEntityData.defineId(ExpressEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> DATA_CINDER_D = SynchedEntityData.defineId(ExpressEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> DATA_CINDER_E = SynchedEntityData.defineId(ExpressEntity.class, EntityDataSerializers.VECTOR3);
+    private static final List<EntityDataAccessor<Vector3f>> CINDERS = List.of(DATA_CINDER_A, DATA_CINDER_B, DATA_CINDER_C, DATA_CINDER_D, DATA_CINDER_E);
 
     private @Nullable ExamYard yard;
     private boolean begun;
     /** Where the table points, where it pointed a turn ago, where the buffer stands and where it goes next: 0 north, 1 east, 2 south, 3 west. */
     private int heading, before, buffer, nextBuffer = -1;
-    private int attackIn = 50, restFor, actions, shuntIn;
+    private int attackIn = 50, restFor, actions;
+    /** Round 2: the buffer rolls on to the lamp after its next attack. */
+    private boolean rollDue;
+    /** Round 3: buffers it has gone through since it was last open, and whether it is coming straight back for another charge. */
+    private int dents;
+    private boolean again;
+    /** Set by {@link #openAt}: the round it jumps to once it has come in. */
+    private int opensAt;
     /** The way of the charge that is being run. */
     private int runs;
     private boolean left;
@@ -94,7 +123,7 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     /** It has run into the buffer once: from then on nobody needs to be told. */
     private boolean told;
     private int buffered, sheds;
-    /** The Tokens that came between rounds: they go when it is free. */
+    /** Those that climbed down between rounds and out of the sheds: they go when it is free. */
     private final List<KcEnemyEntity> crew = new ArrayList<>();
 
     public ExpressEntity(EntityType<? extends ExpressEntity> type, Level level) {
@@ -150,6 +179,21 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
         return buffer;
     }
 
+    /** The track the lamp stands at, where the buffer goes next. -1 while it is dark. */
+    public int lamp() {
+        return nextBuffer;
+    }
+
+    /** For tests and the robot: buffers it went through in round 3 since it was last open. */
+    public int dents() {
+        return dents;
+    }
+
+    /** For tests and the playground: once it has come in it is in this round, as if the ones before were lost. */
+    public void openAt(int round) {
+        opensAt = round;
+    }
+
     /** For tests and the robot. */
     public int buffered() {
         return buffered;
@@ -191,9 +235,14 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             int o = (int) RIM + 2 + deep;
             put(stop, out.getStepX() * o + aside.getStepX() * side, up, out.getStepZ() * o + aside.getStepZ() * side, (Math.floorMod(side + up, 2) == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState());
         }
+        feet();
+    }
+
+    /** What each lever stands on: gold where the buffer is, the lamp's glow where it goes next. */
+    private void feet() {
         for (int h = 0; h < 4; h++) {
             BlockPos lever = lever(h);
-            put(stop, lever.getX(), 0, lever.getZ(), (h == buffer ? Blocks.GOLD_BLOCK : Blocks.STRIPPED_SPRUCE_LOG).defaultBlockState());
+            put(stop, lever.getX(), 0, lever.getZ(), (h == buffer ? Blocks.GOLD_BLOCK : h == nextBuffer ? Blocks.SHROOMLIGHT : Blocks.STRIPPED_SPRUCE_LOG).defaultBlockState());
             put(stop, lever.getX(), 1, lever.getZ(), Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR).setValue(LeverBlock.FACING, way(h)));
         }
     }
@@ -201,24 +250,67 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     /** The shunter's lamp, at the end of the track the buffer goes to next. */
     private void setLamp(int at) {
         takeUp(lamp);
-        nextBuffer = at;
+        nextBuffer = at < 0 ? -1 : Math.floorMod(at, 4);
+        if (!stop.isEmpty()) feet();
         if (at < 0) return;
+        at = nextBuffer;
+        playEnemySound(SoundEvents.NOTE_BLOCK_BELL.value(), 2f, 1.4f);
         Direction out = way(at), aside = out.getClockWise();
         int o = (int) RIM + 2, x = out.getStepX() * o + aside.getStepX() * 4, z = out.getStepZ() * o + aside.getStepZ() * 4;
         for (int up = 0; up <= 2; up++) put(lamp, x, up, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
         put(lamp, x, 3, z, Blocks.SHROOMLIGHT.defaultBlockState());
     }
 
-    private void shunt() {
-        if (round() < ROUNDS || isFreed()) return;
-        if (--shuntIn == SHUNT_WARNS) setLamp((buffer + 1 + random.nextInt(3)) % 4);
-        // Never out from under it, and never while it is on its way there.
-        boolean busy = getEnemyState() == EnemyState.STUNNED || getEnemyState() == EnemyState.BREAKING || getEnemyState() == EnemyState.ATTACK && attackKind() == Attack.CHARGE;
-        if (shuntIn > 0 || busy || nextBuffer < 0) return;
+    /** Where the shunter takes the buffer next. Round 1: any other track. Round 2: one on, with the clock. Round 3: a quarter to either side. */
+    private int pickNext() {
+        return Math.floorMod(buffer + switch (round()) {
+            case 1 -> 1 + random.nextInt(3);
+            case 2 -> 1;
+            default -> random.nextBoolean() ? 1 : 3;
+        }, 4);
+    }
+
+    /** The buffer goes to the lamp. In round 3 the lamp lights again at once, a quarter on. */
+    private void rollOn() {
+        if (nextBuffer < 0) return;
+        Vec3 was = end(buffer);
         setBuffer(nextBuffer);
-        setLamp(-1);
-        shuntIn = SHUNT_EVERY;
+        setLamp(round() >= ROUNDS ? pickNext() : -1);
         playEnemySound(SoundEvents.MINECART_RIDING, 2f, 0.8f);
+        if (level() instanceof ServerLevel server) {
+            Vec3 now = end(buffer);
+            server.sendParticles(ParticleTypes.POOF, was.x, was.y + 1.5, was.z, 30, 1.5, 1, 1.5, 0.02);
+            server.sendParticles(ParticleTypes.WAX_ON, now.x, now.y + 1.5, now.z, 30, 1.8, 1.2, 1.8, 0.02);
+        }
+        // Set down where the table points, it would be a crash nobody earned. From round 2 the table is the engine's too, and it turns on.
+        if (round() > 1 && heading == buffer && !again) {
+            turnTable(heading + 1);
+            before = heading;
+        }
+        // Nor does its whistle put the table there by chance.
+        if (before == buffer) before = heading;
+    }
+
+    private Vec3 end(int track) {
+        Direction out = way(track);
+        return middle().add(out.getStepX() * (RIM + 2.5), 0, out.getStepZ() * (RIM + 2.5));
+    }
+
+    /** What a charge that is over does to the buffer, round by round. */
+    private void chargeOver() {
+        if (round() == 2) {
+            setLamp(pickNext());
+            rollDue = true;
+        } else {
+            // Round 1: only a crash lit the lamp. Round 3: it is always lit.
+            rollOn();
+        }
+    }
+
+    /** In round 3 the lamp is never dark: the spare waits there. */
+    private void shunt() {
+        if (isFreed() || round() < ROUNDS || nextBuffer >= 0 || getEnemyState() == EnemyState.BREAKING) return;
+        setLamp(pickNext());
     }
 
     // ---------------------------------------------------------------- the fight
@@ -226,34 +318,57 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     @Override
     protected void startRound(int round) {
         actions = 0;
-        shuntIn = SHUNT_EVERY;
-        // Only its very first charge happens to point at the buffer. Later it has turned away, and in round 3 the buffer has moved as well.
-        if (round == ROUNDS && begun) {
-            setBuffer(buffer + 2);
-            setLamp(-1);
+        rollDue = again = false;
+        dents = 0;
+        if (begun) {
+            // The lamp a crash lit in round 1 is kept: the buffer goes there now. In round 3 it starts across the table.
+            if (round == ROUNDS) setBuffer(buffer + 2);
+            else if (nextBuffer >= 0) setBuffer(nextBuffer);
+            setLamp(round == ROUNDS ? pickNext() : -1);
         }
-        if (round > 1) turnTable(buffer + 1);
-        if (round > 1 && begun) crew(foes().size() > 1 ? 2 : 1);
+        // Only its very first charge happens to point at the buffer. Later it has turned away.
+        if (round > 1) {
+            turnTable(buffer + 1);
+            before = heading;
+        }
+        if (round > 1 && begun) crew(round);
         next(40);
     }
 
-    /** One Token between rounds, two for a party (README §4): they climb down from the cab's far side, by the track with no buffer. */
-    private void crew(int many) {
-        if (!(level() instanceof ServerLevel server)) return;
-        crew.removeIf(token -> !token.isAlive());
+    /** How many of its own may be about at once: one more than the party in round 2, two more in round 3. */
+    private int crewCap() {
+        return Math.max(1, foes().size()) + round() - 1;
+    }
+
+    /**
+     * Who climbs down from the cab's far side when a round begins, by the track across from the buffer: Tokens, one more than
+     * the party, less those still about. In round 3 a Deadlock with them, two for three players or more.
+     */
+    private void crew(int round) {
+        int party = Math.max(1, foes().size()), tokens = Math.max(0, 1 + party - crew()), guns = round < ROUNDS ? 0 : party >= 3 ? 2 : 1;
         Direction out = way(buffer + 2), aside = out.getClockWise();
-        for (int i = 0; i < many; i++) {
-            KcEnemyEntity token = EnemyEntities.TOKEN.get().create(server);
-            if (token == null) continue;
-            Vec3 at = middle().add(out.getStepX() * 15 + aside.getStepX() * (i * 6 - 3), 0, out.getStepZ() * 15 + aside.getStepZ() * (i * 6 - 3));
-            token.moveTo(at.x, at.y, at.z, yawOf(buffer), 0);
-            getTags().forEach(token::addTag);
-            server.addFreshEntity(token);
-            crew.add(token);
+        for (int i = 0; i < tokens; i++) {
+            double off = (i - (tokens - 1) / 2.0) * 4;
+            climbDown(false, middle().add(out.getStepX() * 15 + aside.getStepX() * off, 0, out.getStepZ() * 15 + aside.getStepZ() * off));
+        }
+        for (int i = 0; i < guns; i++) {
+            double off = i * 10 - 5;
+            climbDown(true, middle().add(out.getStepX() * 19 + aside.getStepX() * off, 0, out.getStepZ() * 19 + aside.getStepZ() * off));
         }
     }
 
-    /** For tests and the robot: Tokens of its own that are still about. */
+    private void climbDown(boolean gun, Vec3 at) {
+        if (!(level() instanceof ServerLevel server)) return;
+        KcEnemyEntity mate = gun ? EnemyEntities.DEADLOCK.get().create(server) : EnemyEntities.TOKEN.get().create(server);
+        if (mate == null) return;
+        mate.moveTo(at.x, at.y, at.z, yawOf(buffer), 0);
+        getTags().forEach(mate::addTag);
+        server.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.5, at.z, 10, 0.3, 0.4, 0.3, 0.03);
+        server.addFreshEntity(mate);
+        crew.add(mate);
+    }
+
+    /** For tests and the robot: those of its own that are still about. */
     public int crew() {
         crew.removeIf(token -> !token.isAlive());
         return crew.size();
@@ -289,10 +404,21 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             // Its first charge happens to point at the buffer.
             layRails();
             setBuffer(heading);
+            if (nextOpensAt > 1 && opensAt == 0) opensAt = nextOpensAt;
+            nextOpensAt = 0;
         }
         if (isFreed()) return;
+        if (opensAt > 0 && getEnemyState() != EnemyState.SPAWNING) {
+            int round = Math.min(ROUNDS, opensAt);
+            opensAt = 0;
+            if (round > round()) {
+                prepare(1, round);
+                startRound(round);
+            }
+        }
         shunt();
         burn();
+        lampGlints();
         EnemyState state = getEnemyState();
         boolean running = state == EnemyState.ATTACK && attackKind() == Attack.CHARGE;
         if (!running && !entering() && state != EnemyState.STUNNED && state != EnemyState.BREAKING) turnTo(yawOf(heading), 9);
@@ -340,11 +466,19 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             }
             case RECOVER -> {
                 boolean there = home();
-                if (ticks >= restFor && there) next(new int[] {70, 55, 45}[round() - 1]);
+                // Dented, it smokes: it is coming back for the second buffer.
+                if (again && ticks % 3 == 0 && level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 2.5, getZ(), 3, 1.2, 0.8, 1.2, 0.01);
+                    server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 1.5, getZ(), 2, 1.6, 0.6, 1.6, 0.05);
+                }
+                if (ticks >= restFor && there) next(again ? AGAIN_IN : new int[] {70, 55, 45}[round() - 1]);
             }
             case STUNNED -> {
                 if (ticks == 1) shove(0.4);
-                if (ticks >= STUN_TICKS) rest(30);
+                if (ticks >= STUN_TICKS) {
+                    chargeOver();
+                    rest(30);
+                }
             }
             case YANKED -> enter(EnemyState.STUNNED);
             default -> enter(EnemyState.IDLE);
@@ -357,6 +491,12 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     }
 
     private Attack choose() {
+        if (again) {
+            // Straight back for the second buffer, and its turn starts over from there.
+            again = false;
+            actions = 1;
+            return Attack.CHARGE;
+        }
         actions++;
         if (actions % 3 == 1) return Attack.CHARGE;
         if (round() > 1 && actions % 3 == 0 && before != heading) return Attack.WHISTLE;
@@ -373,9 +513,13 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             Player spared = foes().size() < 2 ? null : foes().stream().min(java.util.Comparator.comparingDouble(foe -> foe.position().subtract(gold).horizontalDistanceSqr())).orElse(null);
             for (Player foe : foes()) if (foe != spared) at.add(foe.position());
             float y = (float) middle().y;
-            for (int i = 0; i < 3; i++) {
-                Vec3 spot = i < at.size() ? at.get(i) : (at.isEmpty() ? middle() : at.get(0)).add(dirOfYaw(random.nextFloat() * 360).scale(4.5 + i));
-                entityData.set(List.of(DATA_CINDER_A, DATA_CINDER_B, DATA_CINDER_C).get(i), new Vector3f((float) spot.x, y, (float) spot.z));
+            // Three in round 1, four in round 2, five in round 3. Those for nobody fall round about, further out each.
+            float turn = random.nextFloat() * 360;
+            for (int i = 0; i < coals(); i++) {
+                Vec3 spot = i < at.size() ? at.get(i) : (at.isEmpty() ? middle() : at.get(0)).add(dirOfYaw(turn + i * 137).scale(4.5 + i));
+                // Those never fall on the gold lever: it can always be thrown.
+                if (i >= at.size() && spot.subtract(gold).horizontalDistance() < CINDER_RADIUS + 2) spot = spot.add(middle().subtract(gold).multiply(1, 0, 1).normalize().scale(CINDER_RADIUS + 2.5));
+                entityData.set(CINDERS.get(i), new Vector3f((float) spot.x, y, (float) spot.z));
             }
         }
         lockTelegraph(yawOf(heading), attack == Attack.CHARGE ? (float) GONE : attack == Attack.STEAM ? STEAM_LENGTH : WHISTLE_RADIUS, middle().y);
@@ -388,9 +532,16 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
         }).value(), 1.6f, 1f);
     }
 
-    /** From round 2 it turns the table a quarter itself after everything but its whistle. */
+    /**
+     * From round 2 it turns the table a quarter itself after everything but its whistle, and past the buffer's track: it never
+     * points itself at that. In round 2 the buffer then rolls on to the lamp, if a charge lit it.
+     */
     private void after(Attack attack) {
-        if (round() > 1 && attack != Attack.WHISTLE) turnTable(heading + 1);
+        if (round() > 1 && attack != Attack.WHISTLE) turnTable(heading + (Math.floorMod(heading + 1, 4) == buffer ? 2 : 1));
+        if (rollDue) {
+            rollDue = false;
+            rollOn();
+        }
         rest(20);
     }
 
@@ -407,14 +558,27 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
                 strike(player, "charge", CHARGE_DAMAGE, off.scale(1.1).add(0, 0.45, 0));
             }
             if (level() instanceof ServerLevel server && ticks % 2 == 0) server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 4.5, getZ(), 2, 0.2, 0.2, 0.2, 0.01);
+            sparks(dir, out, ticks);
             if (runs == buffer && out >= RIM - 2.2) {
-                // Into the buffer: the plough buckles and the firebox door hangs open.
                 told = true;
                 buffered++;
                 playEnemySound(SoundEvents.ANVIL_LAND, 2.5f, 0.5f);
                 playEnemySound(SoundEvents.IRON_GOLEM_DAMAGE, 2f, 0.6f);
                 if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.CLOUD, getX() + dir.x * 2.5, getY() + 1.5, getZ() + dir.z * 2.5, 40, 1.2, 1, 1.2, 0.1);
+                if (round() >= ROUNDS && dents == 0) {
+                    // Round 3: the first buffer only dents it. It goes to splinters, the spare stands at the lamp, and it comes straight back.
+                    dents = 1;
+                    again = true;
+                    playEnemySound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 2.5f, 0.7f);
+                    if (level() instanceof ServerLevel server) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.YELLOW_CONCRETE.defaultBlockState()), getX() + dir.x * 4, getY() + 1.5, getZ() + dir.z * 4, 80, 2, 1.2, 2, 0.2);
+                    rollOn();
+                    rest(REEL);
+                    return;
+                }
+                // Into the buffer: the plough buckles and the firebox door hangs open.
+                dents = 0;
                 enter(EnemyState.STUNNED);
+                if (round() == 1) setLamp(pickNext());
             } else if (out >= GONE) {
                 left = true;
                 sheds++;
@@ -426,9 +590,37 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
         Vec3 back = middle().add(dir.scale(RIM));
         if (out > RIM) setPos(position().add(back.subtract(position()).normalize().scale(0.9)));
         else {
+            // From round 2 somebody has climbed on in the shed, if there is room for one more.
+            if (round() > 1 && crew() < crewCap()) {
+                Vec3 aside = new Vec3(-dir.z, 0, dir.x).scale(random.nextBoolean() ? 4 : -4);
+                climbDown(false, middle().add(dir.scale(RIM - 6)).add(aside));
+            }
+            chargeOver();
             rest(0);
             attackIn = 25;
         }
+    }
+
+    /**
+     * From round 2 the rail throws sparks to both sides while it runs: every fifth of a second in round 2, a little oftener in
+     * round 3. Only over the middle of the table. The charge's two seconds of warning are theirs too: they leave from the white strip.
+     */
+    private void sparks(Vec3 dir, double out, int ticks) {
+        if (round() < 2 || out < SPARKS_FROM || out > SPARKS_TO || ticks % (round() >= ROUNDS ? 3 : 4) != 0 || !(level() instanceof ServerLevel server)) return;
+        Vec3 side = new Vec3(-dir.z, 0, dir.x), from = middle().add(dir.scale(out)).add(0, 1, 0);
+        for (int way = -1; way <= 1; way += 2) {
+            com.killclaude.enemy.EnemyProjectiles.spawn(server, this, from.add(side.scale(way * (HALF_WIDE + 0.4))), side.scale(way), 6, com.killclaude.combat.ProjectileColor.ORANGE, SPARK_DAMAGE, KcIds.id("express_sparks"), 50);
+        }
+    }
+
+    /** The lamp is seen from across the yard, and so is the lever under it. */
+    private void lampGlints() {
+        if (nextBuffer < 0 || tickCount % 10 != 0 || !(level() instanceof ServerLevel server)) return;
+        Direction out = way(nextBuffer), aside = out.getClockWise();
+        Vec3 at = middle().add(out.getStepX() * (RIM + 2) + aside.getStepX() * 4 + 0.5, 4.2, out.getStepZ() * (RIM + 2) + aside.getStepZ() * 4 + 0.5);
+        server.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.15, 0.6, 0.15, 0.01);
+        BlockPos lever = lever(nextBuffer);
+        server.sendParticles(ParticleTypes.WAX_ON, middle().x + lever.getX() + 0.5, middle().y + 1.6, middle().z + lever.getZ() + 0.5, 2, 0.25, 0.3, 0.25, 0);
     }
 
     private void steam() {
@@ -446,8 +638,13 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
         playEnemySound(SoundEvents.FIRE_EXTINGUISH, 1.8f, 0.7f);
     }
 
+    /** Coals at once: three, four, five by round. */
+    private int coals() {
+        return Math.min(MOST_CINDERS, 2 + round());
+    }
+
     private List<Vec3> spots() {
-        return List.of(new Vec3(entityData.get(DATA_CINDER_A)), new Vec3(entityData.get(DATA_CINDER_B)), new Vec3(entityData.get(DATA_CINDER_C)));
+        return CINDERS.subList(0, coals()).stream().map(spot -> new Vec3(entityData.get(spot))).toList();
     }
 
     private void cinders() {
@@ -513,7 +710,18 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             takeUp(stop);
             takeUp(rails);
         }
+        // Gone for good, its own go with it: a fight that was lost leaves nobody on the table.
+        if (!level().isClientSide && reason.shouldDestroy()) {
+            for (KcEnemyEntity mate : crew) if (mate.isAlive()) mate.discard();
+            crew.clear();
+        }
         super.remove(reason);
+    }
+
+    /** Busier than a branch boss's, as every last boss's is (BOSSES §1b). The gate first: a wall that goes round, like its own. */
+    @Override
+    protected @Nullable Barrage.Kit barrageKit() {
+        return Barrage.Kit.of(Barrage.Pattern.GATES, Barrage.Pattern.FANS, Barrage.Pattern.SPIRAL, Barrage.Pattern.RINGS).pace(0.75);
     }
 
     @Override
@@ -562,6 +770,8 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
         builder.define(DATA_CINDER_A, new Vector3f());
         builder.define(DATA_CINDER_B, new Vector3f());
         builder.define(DATA_CINDER_C, new Vector3f());
+        builder.define(DATA_CINDER_D, new Vector3f());
+        builder.define(DATA_CINDER_E, new Vector3f());
     }
 
     @Override

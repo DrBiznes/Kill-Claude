@@ -1,0 +1,1 @@
+{"multipart":[{"apply":{"model":"killclaude:block/shadow"}},{"when":{"up":"true"},"apply":{"model":"killclaude:block/shadow_rose_up"}},{"when":{"down":"true"},"apply":{"model":"killclaude:block/shadow_rose_down"}},{"when":{"east":"true"},"apply":{"model":"killclaude:block/shadow_rose_east"}},{"when":{"west":"true"},"apply":{"model":"killclaude:block/shadow_rose_west"}}]}

@@ -20,6 +20,7 @@ import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
+import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
@@ -56,6 +57,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -95,6 +97,8 @@ public final class RunSelfTest {
     static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
+    /** {@code -Pshow=monuments}: the wools into every other layer's monument by clicking, and the last fight that clears it. */
+    private static final boolean MONUMENTS = "monuments".equals(System.getProperty("killclaude.dev.runSelfTest.show"));
     /** Instead of whole runs: one that is left and opened again at every stage. */
     private static final Temperature TEMPERATURE = Temperature.byId(System.getProperty("killclaude.dev.runSelfTest.temperature", ""));
     /** Which moves the robot has: {@code found} as it goes, {@code none}, {@code all}, or {@code lend} for one lent by each branch and no other. */
@@ -279,6 +283,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else if (BOSS.equals("branch/last_call")) LastCallRobot.branch(server);
+                    else if (BOSS.equals("buttons/last_call")) LastCallRobot.buttons(server);
                     else if (BOSS.equals("branch/short_fuse")) ShortFuseRobot.branch(server);
                     else if (BOSS.equals("branch/heist")) HeistRobot.branch(server);
                     else if (BOSS.equals("final/express")) ExpressRobot.fight(server);
@@ -300,6 +305,21 @@ public final class RunSelfTest {
                 }
             }
             if (SHOW) wools();
+            if (MONUMENTS) {
+                for (Layer layer : Layers.ALL.subList(1, Layers.ALL.size())) {
+                    try {
+                        monument(layer);
+                    } catch (RuntimeException e) {
+                        problem("the monument of " + layer.id() + ": " + e);
+                        KillClaude.LOGGER.error("[runtest]", e);
+                    }
+                    PlaygroundSelfTest.aimAt = null;
+                    follow = true;
+                    act(() -> server.tickRateManager().setTickRate(20));
+                    act(RunManager::quit);
+                    waitTicks(100);
+                }
+            }
             if (PLACES) {
                 try {
                     places();
@@ -310,7 +330,7 @@ public final class RunSelfTest {
                     act(RunManager::quit);
                 }
             }
-            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && !LAST && !WATCH && !GREED && !FILM && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
+            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && !LAST && !WATCH && !GREED && !FILM && FINALE.isEmpty() && !SHOW && !MONUMENTS && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
                 // One that asks for a tool or for light: through that one alone, played for real. With a map, a run that has it.
                 if (MAP.isEmpty() && (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING)))) {
                     try {
@@ -1048,6 +1068,109 @@ public final class RunSelfTest {
         act(RunManager::quit);
         waitTicks(20);
         log("wool show over");
+    }
+
+    /** One layer's monument, as its playground button starts it: each wool placed with a real click, then the bells. */
+    private static void monument(Layer layer) {
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(4), "killclaude run trial monument " + layer.maps().getFirst()));
+        until("the levels", 6000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        act(() -> server.tickRateManager().setTickRate(20));
+        Run run = RunManager.current();
+        LiveSite hub = run.hub();
+        Site.Dial dial = hub.site.dial;
+        Vec3 centre = hub.site.world(dial.centre());
+        double floor = centre.y - 4.5;
+        waitTicks(200);
+        for (int slot = 0; slot < 3; slot++) {
+            Vec3 socket = hub.site.world(dial.sockets().get(slot).middle());
+            act(() -> run.teleport(me(), socket.add(0, floor - socket.y, 3.2), 180));
+            PlaygroundSelfTest.aimAt = () -> socket;
+            waitTicks(60);
+            int want = slot + 1;
+            clickAttack = true;
+            until("the left click to place wool " + want, 40, () -> run.woolsPlaced() == want);
+            act(() -> run.teleport(me(), new Vec3(centre.x, floor, centre.z + 12), 180));
+            PlaygroundSelfTest.aimAt = () -> centre.add(0, -1, 0);
+            if (slot == 2) moments(layer.id() + "_show", 30);
+            waitTicks(200);
+            int at = slot;
+            List<String> wrong = on(() -> {
+                String wing = placedAt(run, hub, at);
+                List<String> out = new ArrayList<>();
+                com.killclaude.rooms.level.show.PlaceShow.after(dial, at, wing, at + 1).forEach((p, state) -> {
+                    BlockState there = hub.level.getBlockState(BlockPos.containing(hub.site.world(Vec3.atCenterOf(p))));
+                    if (!there.getBlock().equals(state.getBlock()) || there.getBlock() instanceof com.killclaude.rooms.block.TankStaveBlock && !there.equals(state)) out.add(p.toShortString() + " is " + there + ", not " + state);
+                });
+                return out;
+            });
+            int changes = on(() -> com.killclaude.rooms.level.show.PlaceShow.after(dial, at, placedAt(run, hub, at), at + 1).size());
+            log("  {}: wool {} placed by click, {} blocks should have changed, {} did not", layer.id(), want, changes, wrong.size());
+            check(wrong.isEmpty(), layer.id() + " wool " + want + ": " + wrong.stream().limit(8).toList());
+        }
+        waitTicks(100);
+        List<String> wings = on(() -> List.of(placedAt(run, hub, 0), placedAt(run, hub, 1), placedAt(run, hub, 2)));
+        // Clean pictures: from the eyes of nobody, with nothing drawn over them.
+        act(() -> {
+            me().getInventory().clearContent();
+            net.minecraft.client.Minecraft.getInstance().execute(() -> bare(true));
+        });
+        act(() -> run.teleport(me(), new Vec3(centre.x, floor, centre.z + 13), 180));
+        PlaygroundSelfTest.aimAt = () -> centre.add(0, -1.5, 0);
+        shot("monument_" + layer.id() + "_all");
+        boolean hall = layer.id().equals("sandbox");
+        act(() -> run.teleport(me(), new Vec3(centre.x - (hall ? 8.5 : 12), floor, centre.z + (hall ? 10.5 : 16)), 180));
+        PlaygroundSelfTest.aimAt = () -> centre.add(0, -1.5, -1);
+        shot("monument_" + layer.id() + "_all_side");
+        PlaygroundSelfTest.aimAt = null;
+        act(() -> {
+            net.minecraft.client.Minecraft.getInstance().execute(() -> bare(false));
+        });
+        check(hub.site.examBell != null, layer.id() + " has no bell");
+        ring(hub);
+        until("the last fight of " + layer.id(), hub.site.examDelay + 600, () -> hub.fighting(Run.EXAM));
+        waitTicks(200);
+        // What is still standing of what stood on the floor, as it was built or as the wools left it.
+        List<String> left = on(() -> {
+            List<String> out = new ArrayList<>();
+            java.util.Map<BlockPos, BlockState> painted = new java.util.HashMap<>();
+            for (int k = 0; k < 3; k++) painted.putAll(com.killclaude.rooms.level.show.PlaceShow.after(dial, k, wings.get(k), k + 1));
+            BlockPos middle = BlockPos.containing(dial.centre().x, dial.centre().y - 4, dial.centre().z);
+            for (BlockPos p : BlockPos.betweenClosed(middle.offset(-com.killclaude.rooms.style.Monument.RADIUS, 0, -com.killclaude.rooms.style.Monument.RADIUS),
+                    middle.offset(com.killclaude.rooms.style.Monument.RADIUS - 1, com.killclaude.rooms.style.Monument.HEIGHT, com.killclaude.rooms.style.Monument.RADIUS - 1))) {
+                BlockState there = hub.level.getBlockState(BlockPos.containing(hub.site.world(Vec3.atCenterOf(p))));
+                if (there.isAir()) continue;
+                BlockState built = hub.site.authored(p), wool = painted.get(p);
+                if (!built.isAir() && there.getBlock().equals(built.getBlock()) || wool != null && there.getBlock().equals(wool.getBlock())) out.add(p.toShortString() + " " + there.getBlock().getDescriptionId());
+            }
+            return out;
+        });
+        log("  {}: the last fight began, {} blocks of the monument left", layer.id(), left.size());
+        check(left.isEmpty(), layer.id() + ": still standing in the last fight: " + left.stream().limit(10).toList());
+        act(() -> run.teleport(me(), hub.site.world(new Vec3(0.5, hub.site.examFloor.centre().y, 16)), 180));
+        PlaygroundSelfTest.aimAt = () -> centre.add(0, -3, 0);
+        waitTicks(40);
+        picture("monument_" + layer.id() + "_fight");
+    }
+
+    /** The wing whose wool is in this socket. */
+    private static String placedAt(Run run, LiveSite hub, int slot) {
+        BlockState there = hub.level.getBlockState(BlockPos.containing(hub.site.world(Vec3.atCenterOf(hub.site.dial.sockets().get(slot).cells().get(0)))));
+        return run.dealt().values().stream().filter(w -> there.is(Wings.get(w).wool())).findFirst().orElseThrow(() -> new IllegalStateException("socket " + slot + " holds " + there));
+    }
+
+    private static boolean bare, hiding;
+    private static net.minecraft.client.CameraType seen;
+
+    /** The client's picture without anything drawn over it and from the player's own eyes, and back. */
+    private static void bare(boolean on) {
+        var options = net.minecraft.client.Minecraft.getInstance().options;
+        if (!hiding) {
+            hiding = true;
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) -> event.setCanceled(bare));
+        }
+        if (on) seen = options.getCameraType();
+        bare = on;
+        options.setCameraType(on || seen == null ? net.minecraft.client.CameraType.FIRST_PERSON : seen);
     }
 
     /** Pictures at these ticks from now. */

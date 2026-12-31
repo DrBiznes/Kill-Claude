@@ -8,14 +8,17 @@ import com.killclaude.client.map.Minimap;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
+import java.util.TreeSet;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * Where each part of our HUD stands and how big it is (HUD_AND_UI §2n). Every part has its place in gui pixels, so the GUI Scale option
- * sizes all of it; on top of that the player can move a part and give it a size of its own ({@link HudLayoutScreen}). Kept in
+ * sizes all of it; on top of that the player can move a part, give it a size of its own and say what lies over what ({@link HudLayoutScreen}). Kept in
  * {@code config/killclaude-hud.json}, on this machine. Client thread only.
  */
 public final class HudLayout {
@@ -31,9 +34,15 @@ public final class HudLayout {
         GOAL,
         /** Claude's face with the clock, what he says, and the run's rules beside it. */
         CLAUDE,
-        /** Teammates' frames and the tiles of items that went off. */
+        /** Teammates' frames ({@link PartyHud}). */
         PARTY,
+        /** Your own voice: talking, muted or off. It stands under the frames until it is moved. */
+        VOICE,
+        /** The tiles of items that went off ({@link ProcHud}). Under the voice until they are moved. */
+        ITEMS,
         MOVES,
+        /** The face of your Subagent, between the hotbar and the moves ({@code subagent.client.AbilityHud}). */
+        ABILITY,
         LOCATOR,
         TOKENS,
         /** What Claude offers, with the keys for yes and no. */
@@ -46,6 +55,8 @@ public final class HudLayout {
         /** Moved by this share of the screen's width and height, so that a new window size or GUI scale keeps it where it was put. */
         private float x, y;
         private float size = 1;
+        /** Higher lies over lower. 0 for all until the player says otherwise. */
+        private int layer;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -57,6 +68,10 @@ public final class HudLayout {
 
         public boolean changed() {
             return x != 0 || y != 0 || size != 1;
+        }
+
+        public int layer() {
+            return layer;
         }
 
         /** Gui pixels it is moved by. */
@@ -84,7 +99,10 @@ public final class HudLayout {
                     yield new int[] {w - 6 - DifficultyFace.WIDTH, top, DifficultyFace.WIDTH, DifficultyFace.HEIGHT, w - 6, top};
                 }
                 case PARTY -> new int[] {6, 6, 104, 69, 6, 6};
-                case MOVES -> new int[] {w / 2 + 95, h - 20, 76, 20, w / 2 + 95, h};
+                case VOICE -> new int[] {6, VOICE_TOP, 72, 13, 6, VOICE_TOP};
+                case ITEMS -> new int[] {6, ITEMS_TOP, 90, 34, 6, ITEMS_TOP};
+                case MOVES -> new int[] {w / 2 + 95 + abilityRoom(), h - 20, 76, 20, w / 2 + 95 + abilityRoom(), h};
+                case ABILITY -> new int[] {w / 2 + 99, h - 26, 25, 26, w / 2 + 99, h};
                 case LOCATOR -> new int[] {w / 2 - 91, h - 36, 182, 14, w / 2, h - 27};
                 case TOKENS -> new int[] {w / 2 - 95 - 34, h - 16, 34, 14, w / 2 - 95, h};
                 case OFFER -> new int[] {6, h / 2 - OfferHud.HEIGHT / 2, Math.min(OfferHud.WIDTH, w / 2 - 12), OfferHud.HEIGHT, 6, h / 2};
@@ -106,6 +124,7 @@ public final class HudLayout {
         /** Everything drawn until {@link #end} stands where the player put this part. */
         public void begin(GuiGraphics g) {
             g.pose().pushPose();
+            raise(g);
             if (!changed()) return;
             int[] home = home(g.guiWidth(), g.guiHeight());
             g.pose().translate(home[4] + dx(g.guiWidth()), home[5] + dy(g.guiHeight()), 0);
@@ -115,6 +134,32 @@ public final class HudLayout {
 
         public void end(GuiGraphics g) {
             g.pose().popPose();
+        }
+
+        /**
+         * Puts what is drawn next at this part's depth. While nobody has changed the order, nothing happens and each part lies where
+         * its GUI layer is. Once somebody has, every part gets a depth of its own, because the layers are 200 apart and would win.
+         * Screens are drawn after the depth is cleared, so no part can show through one.
+         */
+        public void raise(GuiGraphics g) {
+            if (!reordered()) return;
+            g.pose().translate(0, 0, DEPTH + layer * DEPTH_STEP - g.pose().last().pose().m32());
+        }
+
+        /** Over every other part. */
+        void toFront() {
+            int top = 0;
+            for (Part other : values()) if (other != this) top = Math.max(top, other.layer);
+            layer = top + 1;
+            packLayers();
+        }
+
+        /** Under every other part. */
+        void toBack() {
+            int bottom = 0;
+            for (Part other : values()) if (other != this) bottom = Math.min(bottom, other.layer);
+            layer = bottom - 1;
+            packLayers();
         }
 
         /** By so many gui pixels, and never off the screen. */
@@ -132,7 +177,43 @@ public final class HudLayout {
         void reset() {
             x = y = 0;
             size = 1;
+            layer = 0;
+            packLayers();
         }
+    }
+
+    /** Whether a Subagent's face stands beside the hotbar just now. */
+    private static boolean abilityShown;
+    /** How far the face pushes what would else stand in its place. */
+    private static final int ABILITY_ROOM = 32;
+
+    public static void abilityShown(boolean shown) {
+        abilityShown = shown;
+    }
+
+    /** The room it takes: none without one, and none once it was moved elsewhere. The layout screen always keeps it. */
+    public static int abilityRoom() {
+        return !Part.ABILITY.changed() && (abilityShown || Minecraft.getInstance().screen instanceof HudLayoutScreen) ? ABILITY_ROOM : 0;
+    }
+
+    /** Where the voice and the item tiles stand once they are their own: under three friends' frames. */
+    static final int VOICE_TOP = 78, ITEMS_TOP = 94;
+    /** The depth of a part on layer 0 once the order was changed, and between two layers. Titles stay over all of it. */
+    private static final int DEPTH = 5000, DEPTH_STEP = 300;
+
+    static boolean reordered() {
+        for (Part part : Part.values()) if (part.layer != 0) return true;
+        return false;
+    }
+
+    /** Layers without gaps on either side of 0, so that bringing things forward again and again doesn't run off. */
+    private static void packLayers() {
+        TreeSet<Integer> used = new TreeSet<>();
+        used.add(0);
+        for (Part part : Part.values()) used.add(part.layer);
+        List<Integer> steps = List.copyOf(used);
+        int zero = steps.indexOf(0);
+        for (Part part : Part.values()) part.layer = steps.indexOf(part.layer) - zero;
     }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -151,11 +232,13 @@ public final class HudLayout {
                 part.x = Mth.clamp(one.get("x").getAsFloat(), -1, 1);
                 part.y = Mth.clamp(one.get("y").getAsFloat(), -1, 1);
                 part.size(one.get("size").getAsFloat());
+                part.layer = one.has("layer") ? Mth.clamp(one.get("layer").getAsInt(), -Part.values().length, Part.values().length) : 0;
             }
         } catch (IOException | RuntimeException e) {
             KillClaude.LOGGER.warn("Could not read {}; the HUD stands where it always did", file(), e);
             for (Part part : Part.values()) part.reset();
         }
+        packLayers();
         Minimap.laidOut();
     }
 
@@ -169,11 +252,12 @@ public final class HudLayout {
     static void save() {
         JsonObject all = new JsonObject();
         for (Part part : Part.values()) {
-            if (!part.changed()) continue;
+            if (!part.changed() && part.layer == 0) continue;
             JsonObject one = new JsonObject();
             one.addProperty("x", part.x);
             one.addProperty("y", part.y);
             one.addProperty("size", part.size);
+            one.addProperty("layer", part.layer);
             all.add(part.id(), one);
         }
         try {

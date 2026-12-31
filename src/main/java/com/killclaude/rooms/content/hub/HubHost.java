@@ -26,8 +26,10 @@ public final class HubHost {
     public static final BlockPos BUILD = new BlockPos(SITE.x(), SITE.y() + 1, SITE.z());
     /** Where he meets a party that comes back from a run: beside the way up, out of the lobby camera's sight. */
     public static final Stand WELCOME = stand(LANDING.x() - 3, LANDING.y() + 1, LANDING.z() - 6, LANDING.x(), LANDING.y() + 2, LANDING.z());
-    /** The bell that calls him to the gate, beside the road up to it. */
+    /** The bell that calls him to the gate, on the inbox's west post. */
     public static final BlockPos BELL = HubGate.BELL;
+    /** Where somebody stands to ring it, at the road's edge: not in {@link HubGate#HOST}, where he comes running to. */
+    public static final Vec3 RINGER = Vec3.atBottomCenterOf(BELL).add(-2, -2, 3);
 
     /**
      * For each chore, by the id of its {@code Chore}, the places he goes back and forth between. One place for a chore he does

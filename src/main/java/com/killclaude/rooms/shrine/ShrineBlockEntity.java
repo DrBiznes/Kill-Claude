@@ -13,7 +13,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Only the moving model. What it shows follows from its block; the hammer and the reels are told by the server. */
+/** Only the moving model. What it shows follows from its block; the hammer, the reels, the dice and the press are told by the server. */
 public class ShrineBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Animations the server starts: {@code triggerAnim(MOVES, STRIKE)}. */
     public static final String MOVES = "shrine", STRIKE = "strike", PULL = "pull";
@@ -55,7 +55,7 @@ public class ShrineBlockEntity extends BlockEntity implements GeoBlockEntity {
             case BOX -> on ? changed ? OPEN : OPENED : changed ? CLOSE : IDLE;
             case COMBAT -> on ? changed ? RING : USED : IDLE;
             case MOUNTAIN -> on ? changed ? RAISE : USED : IDLE;
-            case HAMMER, REELS -> IDLE;
+            case HAMMER, REELS, CHANCE, PRESS -> IDLE;
         });
     }
 

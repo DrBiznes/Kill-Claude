@@ -281,7 +281,7 @@ live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during
 - **A sign** cuts off what doesn't fit, without a word: about 15 letters to a line, 10 on a hanging one. The game test `signsShowEveryWord` measures them. A sign on a post says the same on both sides.
 - **Look at them all:** `roomShots -Proom=level:<id>/texts`, or `/signs`, or `/signs/shop,desk` for some.
 
-Texts and signs are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+Texts and signs are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most. One that names a key or a button shows its cap: `%s` in the line and `Component.keybind`, never the name written out ([HUD_AND_UI.md](HUD_AND_UI.md) §1b).
 
 ### 4e. Chairlifts
 
@@ -532,7 +532,9 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
   - **It comes up half a second after the crate has left** (`HeldPlates.RELEASE`, 10 ticks), so a crate that is knocked about doesn't make a door flicker. Then its light goes out and its door shuts. The reset button takes a crate off like anything else.
   - **Once somebody has gone through the door it stays open** for the rest of the run, and its plates stay lit: nobody is shut in behind it when a fight knocks the crate off or the crates are put to sleep behind the party (bodies exist only near players). That is the only part that is saved, as the fact `plate/<plate id>` for each of the door's plates. A run that is opened again before anyone went through has its crates where they started and the door shut.
   - **The door never comes down on anyone.** Whoever is in the doorway when it would shut has gone through. It waits while a crate is in the doorway.
+  - `Halls.heldGate` is the same for a locker: it never stays open for good, and shuts on nobody (Last Call's stockroom).
   - Don't give a held door to a fight to lock as well.
+  - **A block up, it asks for Tool Use,** as nothing is pushed up a step: Last Call's stockroom. And a plate may work something that is no door: The Player Piano's room reads `HeldPlates.down` for its two pedals (`LastCall.room`), tests in `LastCallGameTests`.
 - `Halls.crate` uses its own block, `killclaude:push_crate`, from PR 20 on. Nothing else may look like it. How a walked crate goes and stops: GAME_DESIGN §1b, numbers in `PhysicsTuning` under "Walking into things".
 - **Keep the space it sweeps empty.** The checker fails a platform that runs into the level.
 - **Every platform that goes up and down is guarded underneath** (james, 2026-12-30: crates got under the lifts and stuck them). Nobody asks for it: a body whose path is straight up and down, with a floor under it, gets a `PlatformGuard` when it is built (`rooms/level/Guards`). Invisible `platform_guard` blocks fill the hole it leaves and the space under it, a block more as it rises and a block less ahead of it as it comes down, so the platform never meets one and everything else does: players, enemies, items, crates. A crate that is under the deck over a cell that is still open is pushed out sideways. So **under a lift that is up there is an invisible pillar:** put nothing there, no spawn, chest, plate or crate (the checker names it), and no way through. A lift with two cells of air or more under its lowest stop hangs free and has none. One that also goes sideways can't have one, and the checker fails it if it comes down to a floor. A path that is only set during the run needs its whole way in `site.laterPaths`, as the hoist and the scales have. Outside a level: `PlatformGuard.watch` right after the body is assembled.

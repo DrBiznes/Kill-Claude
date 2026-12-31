@@ -147,18 +147,24 @@ public final class TargetRange {
     }
 
     private static void add(ServerLevel level, Vec3 at, int speed) {
+        Mob mob = put(level, at, 90);
+        if (mob != null) mob.getPersistentData().putInt("KcSpeed", speed);
+    }
+
+    /** One target anywhere in the playground, also in the air: it stands still, can't die and counts what hits it. Null if it can't be made. */
+    public static @Nullable Mob put(ServerLevel level, Vec3 at, float yaw) {
         EnemyTypes.Entry entry = entry();
         EntityType<?> found = BuiltInRegistries.ENTITY_TYPE.get(entry == null ? KcIds.TOKEN : entry.id());
-        if (!(found.create(level) instanceof Mob mob)) return;
-        mob.moveTo(at.x, at.y, at.z, 90, 0);
-        mob.yHeadRot = mob.yBodyRot = 90;
+        if (!(found.create(level) instanceof Mob mob)) return null;
+        mob.moveTo(at.x, at.y, at.z, yaw, 0);
+        mob.yHeadRot = mob.yBodyRot = yaw;
         mob.setNoAi(true);
         var health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) health.setBaseValue(1024);
         mob.setHealth(mob.getMaxHealth());
         mob.addTag(TARGET);
-        mob.getPersistentData().putInt("KcSpeed", speed);
         PlaygroundEntities.add(level, mob);
+        return mob;
     }
 
     private static int speed(Entity target) {

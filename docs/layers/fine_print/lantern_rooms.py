@@ -12,6 +12,10 @@ The rules (README, section 4b):
   Each room is also solved for 16 across, for people with fast items: height and walls must hold it together, not gaps.
 - A handle moves its card one stop, up or down, of the sizes 1, 2, 4. It has a second's warning, so you may be anywhere
   within RUN across and 3 up or down of the handle.
+- A handle is pressed from the cell in front of it. One with a list of places is in the screen beside a shadow, where the
+  shadow never covers it, and is pressed from those places: the floor, and on top of the shadow at its sizes. The way
+  printed for rooms 1, 3 and 5 makes every move from such a place: no run inside the warning is needed.
+- A plate under a shadow can't be pressed until the shadow has gone.
 - Who is where a shadow comes is set on top of it. Who loses the ground falls to the next one, unhurt.
 """
 import sys
@@ -27,17 +31,18 @@ def ledge(x0, x1, y0, y1=None):
     return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, (y0 if y1 is None else y1) + 1)}
 
 
-# cards: name -> (pin, cells, first stop). handles: (x, y, card). exit: where the door's sill is; the wall under it is added.
+# cards: name -> (pin, cells, first stop). handles: (x, y, card) or (x, y, card, places to press it from).
+# exit: where the door's sill is; the wall under it is added.
 ROOMS = {
     "1": dict(cards={"a": ((7, 0), ((0, 1), (1, 1), (2, 1)), 2)},
-              handles=[(14, 0, "a")],
-              ledges=ledge(21, 21, 7, 9) | ledge(19, 20, 7) | ledge(14, 15, 2), door=6),
+              handles=[(5, 1, "a", [(5, 0), (7, 2), (7, 4)])],
+              ledges=ledge(21, 21, 7, 9) | ledge(19, 20, 7), door=6),
     "3": dict(cards={"a": ((16, 0), ((0, 1), (1, 1)), 2), "b": ((10, 0), ((0, 2), (1, 2)), 2)},
-              handles=[(7, 0, "a"), (6, 0, "b")],
-              ledges=ledge(17, 17, 6, 9) | ledge(3, 6, 6), door=9),
-    "5": dict(cards={"a": ((14, 0), ((0, 1), (1, 1), (0, 2)), 2), "b": ((11, 2), ((0, 1), (0, 2)), 0)},
-              handles=[(0, 0, "a"), (12, 3, "a"), (19, 0, "b")],
-              ledges=ledge(16, 16, 7, 10) | ledge(12, 14, 2), door=9),
+              handles=[(7, 1, "a", [(7, 0), (10, 3)]), (8, 1, "b", [(8, 0), (10, 3), (10, 6)])],
+              ledges=ledge(17, 17, 6, 9), door=9),
+    "5": dict(cards={"a": ((14, 0), ((0, 1), (1, 1), (0, 2)), 2), "b": ((11, 2), ((0, 1), (0, 2)), 1)},
+              handles=[(8, 1, "b", [(8, 0)]), (12, 3, "a", [(12, 3), (13, 3), (14, 3), (14, 6)]), (20, 1, "a", [(20, 0)])],
+              ledges=ledge(16, 16, 7, 10) | ledge(12, 13, 2), door=9),
     "spare": dict(cards={"a": ((20, 0), ((0, 1), (1, 1), (2, 1)), 0), "b": ((14, 1), ((0, 1), (1, 2)), 2)},
                   handles=[(10, 0, "a"), (17, 7, "a"), (21, 0, "b")],
                   ledges=ledge(21, 21, 4, 7) | ledge(17, 18, 6) | ledge(15, 16, 2), door=7),
@@ -119,17 +124,19 @@ def solve(room, across=CALM):
                 key, step = came[key]
                 steps.append(step)
             return steps[::-1], len(came)
-        for x, y, name in room["handles"]:
-            if (x, y) not in here:
+        for x, y, name, *beside in room["handles"]:
+            at = [p for p in (beside[0] if beside else [(x, y)]) if p in here]
+            if not at:
                 continue
             i = names.index(name)
             for stop in (key[0][i] - 1, key[0][i] + 1):
-                if not 0 <= stop < len(SIZES):
+                # The plate for bigger is over the one for smaller. One that is under a shadow can't be pressed.
+                if not 0 <= stop < len(SIZES) or (x, y + (stop > key[0][i])) in solid(key[0]):
                     continue
                 stops = key[0][:i] + (stop,) + key[0][i + 1:]
                 after = solid(stops)
                 # At the handle first: a solution that needs no run is the one to print.
-                for px, py in [(x, y)] + sorted(p for p in here if abs(p[0] - x) <= RUN and abs(p[1] - y) <= 3):
+                for px, py in at + sorted(p for p in here if abs(p[0] - x) <= RUN and abs(p[1] - y) <= 3):
                     reach(stops, settle(after, px, py), key, f"{name} to x{SIZES[stop]} from the handle at ({x},{y}), be at ({px},{py})")
     return None, len(came)
 
@@ -145,7 +152,7 @@ def draw(room):
                     sign = name
             if (x, y) in fixed:
                 sign = "#"
-            for hx, hy, _ in room["handles"]:
+            for hx, hy, *_ in room["handles"]:
                 if (hx, hy) == (x, y):
                     sign = "!"
             row += "E" if (x, y) == (WIDTH - 1, room["door"]) else sign

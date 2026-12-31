@@ -30,26 +30,44 @@ the rule from the first playtest that everything must look vanilla.
 
 ## 1a. Fonts (`client/hud/Fonts`)
 
-**Decided** (james, 2026-12-30, from a page of candidates): "silkscreen bold, minecraft body, and tiny 5 and whatever you want your own voice font to be you should decide that". Asked for "better typography and hierarchy and readability of our uis and tooltips and custom menus and dialog bubbles". The voice font is **Claude's call**.
+**Decided** (james, 2026-12-30, from a page of candidates): "silkscreen bold, minecraft body, and tiny 5 and whatever you want your own voice font to be you should decide that". Asked for "better typography and hierarchy and readability of our uis and tooltips and custom menus and dialog bubbles". The voice font is **Claude's call**. It was Newsreader, a smooth book serif, until james (2026-12-31): "really out of place with our other fonts and the style of the game … it doesnt need to be pixel art but so high resolution serif looks out of place".
 
 | Role | Font | Looks | For |
 |---|---|---|---|
 | **Display** | Silkscreen Bold | Capitals only, 5 pixels high, strokes 2 thick, about 7 wide a letter | Screen titles, headings, names as a headline: a boss, a layer or a branch, an item at the head of its card, a verdict. About five words at most |
 | **Body** | Minecraft's own | 7 pixels high, about 6 wide | Sentences, descriptions, buttons, what you type. Everything not named in another row |
 | **Small** | Tiny5 | 5 pixels high, lowercase 4, about 4.5 wide | The chat, labels, stats and their numbers, counters, timers, key hints, the seed, the gray line under something |
-| **Voice** | Newsreader, a book serif | Smooth, a little taller than the body font | What Claude himself says, and nothing else: his bubble, the line under his clock, his offers, his letters. You know who is talking before you read a name |
+| **Voice** | New Century Schoolbook, 10 pixel: a pixel serif | On the body font's pixel grid, capitals a pixel taller, with feet | What Claude himself says, and nothing else: his bubble, the line under his clock, his offers, his letters. You know who is talking before you read a name |
 
-- **Why these:** three pixel fonts on one grid, so a heading, a sentence and a label can stand in one row, and one smooth font that only one character speaks in.
+- **Why these:** four pixel fonts on one grid, so they stand in one row. Only one has serifs, and only one character speaks in it.
 - **How to use one:** `Fonts.display(text)`, `Fonts.small(text)`, `Fonts.voice(text)` give the text in that font; body text needs nothing. Ask the width of the text you draw (`font.width(component)`), never of its bare words: the fonts differ in width.
 - **Display is never bold** as well: Minecraft's bold draws every letter twice and smears it. It keeps the scale the heading had (2 for most), which makes it a quarter wider and a little lower than before, so a heading whose words we don't control goes through `Ui.fitted` (§2w).
 - **Small in place of shrinking.** Text that was Minecraft's font drawn at 50 to 80% is Small at full size: the same height, and whole pixels at every GUI scale. Rows of it stand 7 apart (`Fonts.SMALL_LINE`) where the body font's stand 9.
-- **Voice needs rows 10 apart.** It is the only font that isn't made of pixels, so it is a little soft at GUI scale 2.
+- **Voice needs rows 10 apart.** Its capitals and tails reach further than the body font's.
 - **A letter a font lacks** (the star, other alphabets) is drawn in Minecraft's font, so every language still shows. Display has only Latin letters; Small has Greek and Cyrillic too.
 - **Not in a font of ours:** Minecraft's own widgets (the words on a button, a typing box, the name line of a tooltip), damage numbers, the loading screens (no font is loaded yet, §6), and the playground's menu.
 - **Left in the body font for now:** an item's stat lines on its card and in its tooltip (they are written with its description in code the server shares, with nothing that marks which line is a stat), the mood's name on the clock (no room for Display), a boss's name where a film is skipped and Minecraft's title shows it, and words in the world: prices, cues, holograms.
-- **The files:** `assets/killclaude/font/` holds `display.json`, `small.json`, `voice.json` and the three `.ttf`. All three are under the SIL Open Font License; the notices are in `META-INF/licenses/` and the table in ASSETS-LICENSE.md. A resource pack can replace any of them.
+- **The files:** `assets/killclaude/font/` holds `display.json`, `small.json`, `voice.json` and two `.ttf`; the voice's letters are `textures/font/voice.png`, made by `art/fonts/voice_font.py`. The `.ttf` are under the SIL Open Font License, the voice under X.Org's permissive notice; the notices are in `META-INF/licenses/` and the table in ASSETS-LICENSE.md. A resource pack can replace any of them.
 - **Screens built beside the font work were brought over in 0.2.3:** the party screen (kit names and "copy" in Small, the big Play in Display), the first start (page title in Display, the page count in Small), the voice page (title in Display, "Friends" in Small) and Claude's message in the hub (his words in Voice, the place in Small). A new screen starts from the table above.
 - **Checked:** all three were seen drawn in a client in the cloud, at GUI scale 2. The four screens above compile and were not looked at in a client. **No person has read a screen in them yet.**
+
+## 1b. Keycaps (`client/hud/KeyCaps`)
+
+**Decided** (james, 2026-12-31): prompts and tooltips show the actual keycaps and mouse buttons instead of writing RMB and LMB. **Any text a player reads that names a key or a button shows its cap,** and the cap of what that player has it bound to. How the caps look is **Claude's call**.
+
+| Where the text is made | How to name a button |
+|---|---|
+| **Common code and lang files** | A `%s` in the line, filled with `Component.keybind("key.use")`. Every client draws the cap of its own binding |
+| **Lines the server handles as plain words:** puzzle hints and boss answers, which Claude says and the model reads | `[use]`, `[attack]` or `[sneak]` in the lang line. `KeyCaps.fill` swaps them for the cap where the line is shown: Claude's box, the chat and speech bubbles (whose plain strings get the caps' font back through `KeyCaps.glyphs`). Another button needs a token there first |
+| **Client code** | `KeyCaps.of(keyMapping)`, put into the line the same way |
+| **Item texts** (COMBAT §3b) | Keep writing `LMB` and `RMB`: `ItemText` turns them into the caps of attack and use. The tests of the texts, and what the AI is told about an item, still read words |
+
+- **Never write a key's letter or a button's name into a lang line** (item texts apart), and nothing like "right-click" or "the use key": it would be wrong for whoever bound it elsewhere.
+- **Keep it a component.** The cap is a character in our own font, so a line turned into a plain string (`getString()`) loses it. On the server `getString()` of a keybind gives its id (`key.use`): text that is read there, such as what the model is told, says it in words.
+- **No cap, the name:** a key we have no picture of, one bound with Ctrl or the like, and an unbound one are written out.
+- **What has a cap:** letters, digits, F1 to F12, the usual named keys, the arrows, and the mouse with the meant button in clay. The picture is a bitmap font (`killclaude:keys`) drawn by `art/gui/keycaps.py`: change it there, never the PNG or the json.
+- **No controller glyphs:** the game has no controller support. If it gets one, `KeyCaps` is where they go.
+- The playground's labels need none: only testers read them.
 
 ## 2. Screen layout
 
@@ -115,7 +133,7 @@ far goals are gone; the bar and the maps are the waypoints. With a single goal t
 **Shops are on the maps only** (**Decided**, james, same playtest). Each shop of the level is one stall icon on the minimap and the big map, never on the bar and never in the world. On the
 minimap it shows once it is on the map: it is not held at the edge like a goal. (`SiteLoot.marks`, `LocatorPayload.FLAG_MAP_ONLY`.)
 
-**A Site Map adds what you haven't opened** (item, COMBAT_AND_ITEMS §3): the six nearest chests you haven't opened and shrines nobody has used, hidden ones too, on your bar and your maps. Only yours.
+**A Search adds what is left to take** (a Subagent, [SUBAGENTS.md](SUBAGENTS.md) §2): each time it is called, the three nearest chests its owner hasn't opened and shrines nobody has used, hidden ones too, on the bar and the maps of the whole party. A chest goes from yours when you open it.
 They never count as "the one goal" whose distance always shows, and the minimap shows them once they are on it (`FLAG_FIND`). Weapon shrines are not in it yet.
 
 **How to read it.**
@@ -140,6 +158,8 @@ one empty update. Teammates the client has loaded are drawn at their smooth clie
 Movement state sits beside the items, not at the crosshair (user call): a row of icons level with the hotbar's items and
 4 px to its right. **No slots or box around them** (james, b6: "out of big border boxed things... more minimalist"): an icon, its shadow, and a clay line under it when it is ready. For a left-handed player holding an offhand item, the strip
 moves past the offhand slot.
+
+**Your Subagent's face** (`subagent/client/AbilityHud`, [SUBAGENTS.md](SUBAGENTS.md) §3) stands between the hotbar and the strip, on the side away from the wool, with the sweep over it while it waits. While it is there the strip (for a left-handed player, the Tokens) stands that much further out. Once the face is moved, they go back.
 
 **Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap while
 you carry their item or a branch lends them. Each slot has three looks:
@@ -283,7 +303,7 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 ## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
 
 - **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right.
-- **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the key to press. It gets an ivory edge once only you are missing.
+- **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the cap of the key to press (§1b). It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 
 ## 2k. No room (`items/swap/client/SwapScreen`)
@@ -300,9 +320,9 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 
 One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
 - **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
-- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, gold for a super rare kind, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one.
+- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one. Kinds you don't have are greyed and can be picked.
 - **Middle:** the one you picked as it is in the world, turning its head to the mouse. The mouse on it shows its record.
-- **Right:** what it does, two buttons, then slots for hats, scarves, paint and the three errands. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **Right:** three tabs and two buttons. **Ability** is text. **Looks** has slots for hats, scarves, paint and the three errands. **Tailor** has a row for each outfit: its name (gold once whole), the scraps and crests you hold, and its three pieces, with the price on the mouse. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
 - **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
 
 ## 2n. Moving and sizing the HUD (`client/hud/HudLayout`, `HudLayoutScreen`)
@@ -310,11 +330,16 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 **Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
 
 - **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
-- **Ten parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the line for a branch or layer passed (§2x), the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **Thirteen parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party frames, your voice, item tiles, moves, your Subagent's face (§2b), locator bar, Tokens, Claude's offers, the line for a branch or layer passed (§2x), the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
 - **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
+- **Buttons for the picked box** (**Claude's call**, asked for by james, 31 Dec): arrows move it a pixel (the arrow keys too, ten with Shift), − and + size it, *To front* and *To back* say what it lies over, *Reset* puts it back.
+- **The panel can be put away** (james, 31 Dec): *Hide* or H, leaving one *Show panel* button in the middle. It also steps aside while a box is dragged.
+- **What is not there stands in:** made-up friends (talking, hurt, down), your voice a few item tiles and a Subagent's face, so they can be placed alone or from the main menu.
+- **Order:** untouched, every part lies where its GUI layer is. Once one is brought forward or sent back, all parts get depths of their own (`Part.raise`). Titles and screens stay over all of it. Vanilla's own parts can't be reordered.
 - **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the big one in the middle of the dial bench in the tinkerer's shed (`Dial.HUD`).
-- **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
+- **Kept** in `config/killclaude-hud.json`, as shares of the screen (and its layer), so another window size or GUI scale keeps a part where it was put. Never off the screen.
 - **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
+- The voice and the item tiles stand under the party frames, as close as there are friends, until they are moved.
 - Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
 - Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2v) don't move.
 
@@ -322,7 +347,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 
 **Decided** (james, playtest of 28 Dec): the note that floats in the world stays, and the same offer also stands in the HUD "as a limited time reaction hotkey for accept or deny".
 
-- A gold-edged box at the left edge: his heading, the offer in up to three lines, a line that runs out with the note (red and blinking for the last ten seconds), then **Y Yes** and **N No**. For what everybody must agree to, how many have.
+- A gold-edged box at the left edge: his heading, the offer in up to three lines, a line that runs out with the note (red and blinking for the last ten seconds), then the caps of the two keys (§1b; Y and N unless changed) with **Yes** and **No**. For what everybody must agree to, how many have.
 - **The keys are ours** (`key.killclaude.offer.accept`, `.decline`, changeable in Controls). This is the one exception in a run to "no keybinds of our own" (COMBAT_AND_ITEMS §2), by james's ask. They only do something while an offer is open and no screen is.
 - A key is as good as using the note or typing yes or no: the server checks that something waits for this player's answer (`Director.answer`). A dare needs no answer and gets no box.
 - Only those it asks see it. It goes when the note goes.
@@ -426,7 +451,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
 - **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
 - **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
-- It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Only the view from the side moves it.
+- It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Seen from the side it is the pointer the mouse moves, with four white corners round it and three pips leading to it from your head (`Crosshair.pointer`, [CAMERA.md](CAMERA.md) §3b).
 - F3 still shows Minecraft's axes.
 - **Art:** `art/gui/crosshair.py`; edit the script, not the PNGs. A resource pack can replace each part under `hud/crosshair`.
 - **Test:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=crosshair scripts/cloud-client.sh` holds each kind of thing and takes pictures.
@@ -436,7 +461,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
 marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text or compass letters, and no map outside combat zones, which the hub is one of.
 
-- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
+- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. Not in a place seen from the side ([CAMERA.md](CAMERA.md) §3b). The effect icons go under both.
   When a boss bar needs the room, the map moves down and the rest follows.
 - **North is up.** You are the arrow in the middle.
 - **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as their faces, dimmed when they are elsewhere, a downed one blinks red. What is off the map is held at
@@ -647,7 +672,7 @@ What a page sets is set at once.
 | **Claude** | One line: what a layer costs on the normal model, his caps per run and per month, and that a stand-in plays him for free without a key. **Get a key**, which opens Anthropic's page for keys, and a box to paste one. Saving a key switches him on. **Not now** goes on without | He is the game's main feature and the only thing that needs an account elsewhere ([AI_DIRECTOR.md](AI_DIRECTOR.md) §8) |
 | **Screen** | The size of menus and HUD, with ours picked already, fullscreen, brightness, and **Look at the HUD and move its parts** (§2n) | james: Minecraft's own size is "too cramped" |
 | **Comfort** | From behind or own eyes, field of view, volume of everything and of music, mouse sensitivity, and the way to the camera's movement and shake ([CAMERA.md](CAMERA.md) §5) | |
-| **Voice chat** | On or off, open microphone or hold a key; both start as we recommend ([VOICE.md](VOICE.md) §1). Only with Simple Voice Chat installed | |
+| **Voice chat** | On or off, open microphone or hold a key; both start as we recommend ([VOICE.md](VOICE.md) §1). Which microphone, with a bar that moves when it hears you. Only with Simple Voice Chat installed | james, 2026-12-30: set up the mic here |
 
 - **The size we pick** (**Claude's call**; james asked for "3 or 2"): one gui pixel for every 360 of the window's height, never under 2 and never more than fits. That is 3 at 1080p, 2 at 720p, 4 at 1440p,
   where Minecraft's "auto" gives 4, 3 and 6. It is set when the setup opens, and only if the size still is "auto": a size somebody chose stays.

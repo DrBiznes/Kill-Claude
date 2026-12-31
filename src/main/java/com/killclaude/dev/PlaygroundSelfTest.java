@@ -176,6 +176,8 @@ public final class PlaygroundSelfTest {
             Map.entry("motion_film", MotionScript::film),
             // Our moves over the pack's own: while standing, jumping, sneaking, running and riding, from the side and the front.
             Map.entry("motion_mix", MotionScript::mix),
+            // The view from the side: the pointer onto seven targets with a gun and a wand, a lever, a pause, and out of it again.
+            Map.entry("side", SideScript::side),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
@@ -278,6 +280,7 @@ public final class PlaygroundSelfTest {
             Map.entry("frontier_wools", FrontierScript::wools),
             Map.entry("frontier_gallery", FrontierScript::gallery),
             Map.entry("frontier_tin", FrontierScript::tin),
+            Map.entry("frontier_sets", FrontierScript::sets),
             Map.entry("frontier_breeds", FrontierScript::breeds),
             Map.entry("frontier_heats", FrontierScript::heats),
             Map.entry("frontier_gate", FrontierScript::gate), Map.entry("frontier_duel", FrontierScript::duel), Map.entry("frontier_host", FrontierScript::host), Map.entry("frontier_booth", FrontierScript::booth),
@@ -526,6 +529,10 @@ public final class PlaygroundSelfTest {
 
     /** Where the self-test client keeps its crosshair while this is set, in the world. */
     public static volatile java.util.function.Supplier<Vec3> aimAt;
+    /** Seen from the side: what the client's pointer is on, or null in another view. And the way its player looks. */
+    public static volatile Vec3 pointerNow, lookNow;
+    /** Seen from the side: the client moves its pointer as a mouse moved this far would, once. */
+    public static volatile double[] mouseMove;
 
     static void check(String what, boolean ok, String detail) {
         if (ok) KillClaude.LOGGER.info("[selftest] PASS {} ({})", what, detail);

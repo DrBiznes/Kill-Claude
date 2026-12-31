@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
  * Main Street (docs/layers/frontier/README.md §2): two rows of square false fronts from the stage stop up to the station's yard.
  *
  * <p>Claude had only seen a cowboy town in films, so he built the film. A front that is a place has a house behind it: the general
- * store, the cantina, the sheriff's office, the bank, the saloon, the hotel, the stage line and the Lint Trap. Every other front is a
+ * store, the cantina, the sheriff's office, the bank, the saloon, the hotel, the stage line, the print shop and the Lint Trap. Every other front is a
  * flat, held up from behind by two timbers. The saloon's doors and the gallery are built by their own classes.
  */
 final class Street {
@@ -55,7 +55,7 @@ final class Street {
         house(s, -1, BANK_Z0, BANK_Z1, -BANK_BACK - FACE, BANK_ROOF - F, 3, BANK, 0, false, true, "bank");
         house(s, -1, 78, 96, 16, 8, 4, RED, 1, true, false, "saloon");
         house(s, -1, 55, 65, 10, 6, 3, DARK, 0, false, false, "sheriff");
-        flat(s, -1, 41, 49, 6, 4, SPRUCE, 2, "telegraph");
+        house(s, -1, 41, 49, 9, 6, 4, SPRUCE, 2, false, true, "copy_press");
         // East. The gallery stands in the middle of this side, and the road to the ranch leaves north of it.
         house(s, 1, ALLEY_Z + 2, 159, ALLEY_DEEP, ALLEY_HIGH, 2, SPRUCE, 0, false, true, "stage_line");
         house(s, 1, 141, ALLEY_Z - 1, ALLEY_DEEP, ALLEY_HIGH, 3, WHITE, 1, true, true, "hotel");
@@ -69,6 +69,7 @@ final class Street {
         lintTrap(site, s);
         sheriff(site, s);
         bank(s);
+        copyPress(site, s);
         climbs(s);
         // Oil lamps along the boardwalks, both sides. The first wool lights them (Wools).
         for (int[] at : LAMPS) lamp(s, at[0], F + 1, at[1], false);
@@ -286,6 +287,31 @@ final class Street {
         site.mapInsides.add(new AABB(-17, F, 55, -FACE, F + 7, 66));
     }
 
+    /** What was the telegraph office is the print shop: the Copy Press at the back, type cases, and sheets hung up to dry. */
+    private static void copyPress(Site site, Sculpt s) {
+        int f = F + 1, mid = 45;
+        s.clear(-FACE, f, mid, -FACE, f + 1, mid);
+        site.copyPress(-13, f, mid, Direction.EAST);
+        // Type cases down both sides, and reams of paper.
+        for (int x = -15; x <= -11; x++) {
+            s.set(x, f, 42, Blocks.BARREL);
+            s.set(x, f + 1, 42, x % 2 == 0 ? Blocks.CHISELED_BOOKSHELF : Blocks.BOOKSHELF);
+            s.set(x, f, 48, x % 2 == 0 ? Blocks.CHISELED_BOOKSHELF : Blocks.BOOKSHELF);
+        }
+        s.set(-13, f + 1, 48, Blocks.LANTERN);
+        for (int x : new int[] {-9, -8}) s.set(x, f, 48, Sculpt.facing(Blocks.BARREL, Direction.UP));
+        s.set(-9, f + 1, 48, Blocks.WHITE_CARPET);
+        // The counter by the door.
+        s.set(-9, f, 42, Sculpt.slab(Blocks.SPRUCE_SLAB, true));
+        s.set(-8, f, 42, Blocks.LECTERN);
+        // The line the sheets hang on, under the roof.
+        for (int z = 42; z <= 48; z++) s.set(-10, f + 4, z, z % 2 == 0 ? Blocks.WHITE_WOOL : Blocks.SPRUCE_FENCE);
+        for (int z : new int[] {43, 47}) for (int x : new int[] {-14, -9}) s.set(x, F + 6, z, Blocks.OCHRE_FROGLIGHT);
+        s.wallSign(-FACE + 1, f + 1, mid - 2, Direction.EAST, "killclaude.sign.copy_press", 3);
+        site.mapInsides.add(new AABB(-16, F, 41, -FACE, F + 7, 50));
+        site.camera("copy_press", -2.5, f + 2.2, mid + 3, -13, f + 1, mid + 0.5).camera("copy_press_in", -8.2, f + 2.4, mid + 1.8, -13.5, f + 0.8, mid);
+    }
+
     /** The bank is shut, and what is in it shows through the bars: he had read that a bank has gold in it, so it has, on shelves. */
     private static void bank(Sculpt s) {
         int f = F + 1;
@@ -320,18 +346,28 @@ final class Street {
         s.box(9, F + 1, 166, 9, F + 3, 166, Blocks.LIGHT_GRAY_CONCRETE);
         s.box(9, F + 3, 165, 9, F + 4, 167, Blocks.LIGHT_GRAY_CONCRETE);
         s.wallSign(8, F + 4, 166, Direction.WEST, "killclaude.sign.frontier.welcom", 3);
+        // The ground rises a block on either side of the stage stop, so each stands on what is there, not on the street's level.
         for (int i = 0; i < 5; i++) {
-            int x = 12 + i * 3, z = 170;
-            s.set(x, F, z, Blocks.RED_SAND);
-            s.box(x, F + 1, z, x, F + 3, z, Blocks.CACTUS);
+            int x = 12 + i * 3, z = 170, g = ground(s, x, z);
+            s.set(x, g, z, Blocks.RED_SAND);
+            s.box(x, g + 1, z, x, g + 3, z, Blocks.CACTUS);
         }
         int[] tall = {1, 2, 3, 2};
         for (int i = 0; i < 4; i++) {
-            int x = -14 - i * 3, z = 170;
-            s.set(x, F, z, Blocks.RED_SAND);
-            s.box(x, F + 1, z, x, F + tall[i], z, Blocks.CACTUS);
+            int x = -14 - i * 3, z = 170, g = ground(s, x, z);
+            s.set(x, g, z, Blocks.RED_SAND);
+            s.box(x, g + 1, z, x, g + tall[i], z, Blocks.CACTUS);
         }
-        s.sign(-12, F + 1, 172, Direction.SOUTH, "killclaude.sign.frontier.cactus", 3);
+        int post = ground(s, -12, 172);
+        s.set(-12, post, 172, Blocks.RED_SAND);
+        s.sign(-12, post + 1, 172, Direction.SOUTH, "killclaude.sign.frontier.cactus", 3);
+    }
+
+    /** The top of the land here and right beside it, whatever the street's level is: nothing planted on it has earth against its side. */
+    private static int ground(Sculpt s, int x, int z) {
+        int top = F;
+        for (int[] by : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) top = Math.max(top, s.top(x + by[0], z + by[1], F + 4, F - 3));
+        return top;
     }
 
     /**

@@ -33,6 +33,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Start of the lane, jetty | The archivist, the fisher | After the win only. One shows people round the Old Town, one would rather nothing bit |
 | Ranch | The rancher | Knows all of them, has lost count of none |
 | Workshop | The tinkerer | Says what the dials do (§5) |
+| The stones | A Claude in a hood | Studies the stones and knows that there are nine. A stand-in: he will hand out the modifiers once they are unlocked ([MODIFIERS.md](MODIFIERS.md)) |
 | Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |
 | Great hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
 | Trophies | Nobody yet | Lines are written when their places are, so that they fit what is there |
@@ -152,7 +153,7 @@ Package `world/hub/people`, with its own `client` part.
 It speaks only vanilla's protocol and not our mods', would take a place in the party, needs Node on the host's machine, and its README says that playing it on metered billing is "real money". Walking about costs us nothing.
 
 - **There is one Claude.** The one at the gate is the one who walks. His name is in the clay of his star, and nobody else is just called *Claude*. He is himself in both versions of the hub.
-- **The bell at the gate calls him** (james's idea, 2026-12-28). It hangs beside the road, with a sign. Whoever rings sees him come running down the last 28 blocks of road, from wherever he was, and five seconds later at the latest he talks to them as if they had clicked him.
+- **The bell at the gate calls him** (james's idea, 2026-12-28). It hangs from an arm of the west post of his inbox at the gate, toward the road, with its sign on the post: part of that build, not a post of its own. Whoever rings sees him come running down the last 28 blocks of road, from wherever he was, and five seconds later at the latest he talks to them as if they had clicked him.
 - **The gate comes first.** He also comes without the bell when somebody has stood there for 12 seconds, or when the gate is open, and he doesn't leave while anybody is within 34 blocks of it.
 - **Clicked anywhere else** he says something; clicked again within half a minute he sets off to meet you at the gate.
 - **He goes on where nobody sees him.** His body is only there while its chunk runs; his day isn't.

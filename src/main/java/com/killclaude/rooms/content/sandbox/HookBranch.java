@@ -30,26 +30,31 @@ public final class HookBranch {
 
     /** The Hookshot by the way in, for whoever has none. Taking it opens the door {@code hook_out}. */
     public static void pedestal(Site site, Sculpt s) {
+        pedestal(site, s, "hook_out");
+    }
+
+    /** @param door what taking it opens, or null for nothing */
+    public static void pedestal(Site site, Sculpt s, @org.jetbrains.annotations.Nullable String door) {
         s.fill(Sdf.cylinder(-3.5, 6.5, 1.8, 0, 0), s.look.dark);
         s.set(-4, 0, 6, s.look.light);
         s.set(-4, 1, 6, s.look.stand);
         s.set(-4, 2, 6, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.NORTH).setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
         site.onSetup.add(live -> {
             if (live.facts().has("progress", "hook")) {
-                live.openDoor("hook_out");
+                if (door != null) live.openDoor(door);
                 return;
             }
             live.label("hook", Component.translatable("item.killclaude.hookshot"), 0xFFFFFF, new Vec3(-3.5, 4.1, 6.5));
             live.show("hook", new ItemStack(ItemModule.HOOKSHOT.get()), new Vec3(-3.5, 3.1, 6.5));
         });
-        site.interacts.add(new Site.Interact("hook", new BlockPos(-4, 2, 6), (live, player) -> take(live)));
+        site.interacts.add(new Site.Interact("hook", new BlockPos(-4, 2, 6), (live, player) -> take(live, door)));
         site.lendTool(Tool.HOOKSHOT, "hook");
     }
 
-    private static void take(LiveSite live) {
+    private static void take(LiveSite live, @org.jetbrains.annotations.Nullable String door) {
         if (!live.facts().mark("progress", "hook")) return;
         live.hide("hook");
-        live.openDoor("hook_out");
+        if (door != null) live.openDoor(door);
         live.sound(new BlockPos(-4, 2, 6), SoundEvents.CHAIN_PLACE, 1.4f, 0.7f);
     }
 

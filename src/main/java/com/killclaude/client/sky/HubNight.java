@@ -18,7 +18,7 @@ final class HubNight {
 
     static void draw(RenderLevelStageEvent event) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || level.dimension() != KcIds.HOMESTEAD || event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        if (level == null || level.dimension() != KcIds.HOMESTEAD && level.dimension() != KcIds.HOMESTEAD_BEFORE || event.getCamera().getFluidInCamera() != FogType.NONE) return;
         // The game's own measure of daylight: 1 by day, 0.2 in the dead of night.
         double bright = Mth.clamp((0.8 - level.getSkyDarken(event.getPartialTick().getGameTimeDeltaPartialTick(false))) / 0.4, 0, 1);
         if (bright <= 0) return;

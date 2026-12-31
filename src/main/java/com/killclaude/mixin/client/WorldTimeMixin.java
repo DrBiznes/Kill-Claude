@@ -19,7 +19,7 @@ public abstract class WorldTimeMixin implements LevelTimeAccess {
     @Override
     public float getTimeOfDay(float partialTick) {
         ClientLevel level = (ClientLevel) (Object) this;
-        if (level.dimension() == KcIds.HOMESTEAD) return HubDay.sun(level.getGameTime() + partialTick);
+        if (level.dimension() == KcIds.HOMESTEAD || level.dimension() == KcIds.HOMESTEAD_BEFORE) return HubDay.sun(level.getGameTime() + partialTick);
         WorldTimes.Own own = WorldTimes.own(level);
         return own == null ? dimensionType().timeOfDay(dayTime()) : own.sun();
     }

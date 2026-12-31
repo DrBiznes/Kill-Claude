@@ -75,6 +75,6 @@ public final class HubCampfire {
         }
         s.set(x + 3, f, z, Blocks.SPRUCE_FENCE);
         s.set(x + 3, f + 1, z, Blocks.BELL);
-        s.sign(x - 1, f, z, Direction.SOUTH, "killclaude.hub.music.sign", 4);
+        s.sign(x - 1, f, z, Direction.SOUTH, "killclaude.hub.music.sign", 4, "key.use");
     }
 }

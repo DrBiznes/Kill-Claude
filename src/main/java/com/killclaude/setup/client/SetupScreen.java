@@ -8,7 +8,9 @@ import com.killclaude.camera.client.CameraClient;
 import com.killclaude.camera.client.CameraScreen;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.HudLayoutScreen;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
+import com.killclaude.voice.client.MicMeter;
 import com.killclaude.voice.client.Voice;
 import com.killclaude.voice.client.VoiceClient;
 import java.net.URI;
@@ -53,6 +55,8 @@ public final class SetupScreen extends Screen {
     private Component status = Component.empty();
     private boolean bad;
     private @Nullable EditBox key;
+    /** The microphone being shown on the voice page, and only while that page is up. */
+    private @Nullable MicMeter meter;
     private int top, y;
 
     public SetupScreen(@Nullable Screen parent, boolean first, int page) {
@@ -91,6 +95,7 @@ public final class SetupScreen extends Screen {
         y = top + 36;
         key = null;
         Page page = pages.get(at);
+        if (page != Page.VOICE || !voiceOn) deafen();
         switch (page) {
             case CLAUDE -> claude();
             case SCREEN -> screen();
@@ -202,7 +207,7 @@ public final class SetupScreen extends Screen {
 
     private void comfort() {
         addRenderableWidget(CycleButton.booleanBuilder(text("comfort.view.behind"), text("comfort.view.eyes")).withInitialValue(CameraClient.behind())
-                .withTooltip(behind -> Tooltip.create(text("comfort.view.tip", CameraClient.VIEW.getTranslatedKeyMessage()))).create(left(), y, HALF, 20, text("comfort.view"), (b, behind) -> CameraClient.view(behind)));
+                .withTooltip(behind -> Tooltip.create(text("comfort.view.tip", KeyCaps.of(CameraClient.VIEW)))).create(left(), y, HALF, 20, text("comfort.view"), (b, behind) -> CameraClient.view(behind)));
         addRenderableWidget(minecraft.options.fov().createButton(minecraft.options, right(), y, HALF));
         y += ROW;
         addRenderableWidget(minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).createButton(minecraft.options, left(), y, HALF));
@@ -215,19 +220,63 @@ public final class SetupScreen extends Screen {
 
     private void voice() {
         words(text("voice.what"), Ui.OAT);
-        addRenderableWidget(CycleButton.onOffBuilder(voiceOn).withTooltip(on -> Tooltip.create(text("voice.on.tip", key(Voice.muteKey()), key(Voice.menuKey())))).create(left(), y, HALF, 20, text("voice.on"), (b, on) -> {
+        addRenderableWidget(CycleButton.onOffBuilder(voiceOn).withTooltip(on -> Tooltip.create(text("voice.on.tip", cap(Voice.muteKey()), cap(Voice.menuKey())))).create(left(), y, HALF, 20, text("voice.on"), (b, on) -> {
             voiceOn = on;
             rebuildWidgets();
         }));
         Component talkKey = key(Voice.talkKey());
         CycleButton<Boolean> talk = addRenderableWidget(CycleButton.booleanBuilder(text("voice.open"), text("voice.hold", talkKey)).withInitialValue(openMic)
-                .withTooltip(open -> Tooltip.create(text("voice.talk.tip", talkKey))).create(right(), y, HALF, 20, text("voice.talk"), (b, open) -> openMic = open));
+                .withTooltip(open -> Tooltip.create(text("voice.talk.tip", cap(Voice.talkKey())))).create(right(), y, HALF, 20, text("voice.talk"), (b, open) -> openMic = open));
         talk.active = voiceOn;
         y += ROW;
+        microphone();
+    }
+
+    /** Which microphone, and a bar that moves when it hears you. */
+    private void microphone() {
+        List<String> names = Voice.microphones();
+        String chosen = names.contains(Voice.microphone()) ? Voice.microphone() : "";
+        CycleButton<String> mic = addRenderableWidget(CycleButton.<String>builder(name -> name.isEmpty() ? text("voice.mic.default") : Component.literal(Ui.fit(font, Voice.shortName(name), WIDE - 90)))
+                .withValues(names).withInitialValue(chosen).withTooltip(name -> Tooltip.create(text("voice.mic.tip"))).create(left(), y, WIDE, 20, text("voice.mic"), (b, name) -> {
+                    Voice.microphone(name);
+                    deafen();
+                    if (voiceOn) meter = Voice.listen();
+                }));
+        mic.active = voiceOn && names.size() > 1;
+        y += ROW;
+        if (!voiceOn) return;
+        if (meter == null) meter = Voice.listen();
+        int row = y;
+        addRenderableOnly((g, mx, my, pt) -> {
+            if (meter == null) return;
+            if (meter.failed()) {
+                Ui.fitted(g, font, text("voice.mic.failed"), left(), row, WIDE, 1, Ui.RED, false);
+                return;
+            }
+            g.fill(left(), row + 1, left() + WIDE, row + 5, Ui.SLATE_3);
+            g.fill(left(), row + 1, left() + (int) Math.round(WIDE * meter.level()), row + 5, Ui.HEALTH);
+        });
+        y += 10;
+    }
+
+    private void deafen() {
+        if (meter != null) meter.close();
+        meter = null;
+    }
+
+    /** Whatever takes this screen's place, the microphone is let go. */
+    @Override
+    public void removed() {
+        deafen();
     }
 
     private static Component key(@Nullable KeyMapping key) {
         return key == null || key.isUnbound() ? text("voice.no_key") : key.getTranslatedKeyMessage();
+    }
+
+    /** The same in a tooltip, where it is drawn as a cap: a button keeps the name. */
+    private static Component cap(@Nullable KeyMapping key) {
+        return key == null || key.isUnbound() ? text("voice.no_key") : KeyCaps.of(key);
     }
 
     private static String money(double dollars) {

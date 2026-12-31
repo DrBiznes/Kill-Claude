@@ -1,6 +1,7 @@
 package com.killclaude.client;
 
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -51,8 +52,9 @@ public final class SpeechBubble {
 
     private static void draw(Entity entity, double top, String line, Style style, float age, float partialTick, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
         if (line.isEmpty() || dispatcher.distanceToSqr(entity) >= SEEN * SEEN) return;
-        List<String> rows = font.getSplitter().splitLines(FormattedText.of(line), line.indexOf('\n') < 0 ? WIDTH : WIDE, style).stream().map(FormattedText::getString).toList();
-        int w = rows.stream().mapToInt(row -> font.width(FormattedText.of(row, style))).max().orElse(0) + 8, h = rows.size() * 10 + 6;
+        line = KeyCaps.fill(line);
+        List<String> rows = font.getSplitter().splitLines(KeyCaps.glyphs(line, style), line.indexOf('\n') < 0 ? WIDTH : WIDE, Style.EMPTY).stream().map(FormattedText::getString).toList();
+        int w = rows.stream().mapToInt(row -> font.width(KeyCaps.glyphs(row, style))).max().orElse(0) + 8, h = rows.size() * 10 + 6;
         pose.pushPose();
         Vec3 over = entity.getPosition(partialTick).add(0, top + 0.22, 0);
         Vec3 to = dispatcher.camera.getPosition().subtract(over);
@@ -70,7 +72,7 @@ public final class SpeechBubble {
         int shown = (int) (age * 2.2f), y = 4;
         for (String row : rows) {
             if (shown <= 0) break;
-            font.drawInBatch(Component.literal(row.substring(0, Math.min(row.length(), shown))).withStyle(style), 4, y, Ui.IVORY, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(KeyCaps.glyphs(row.substring(0, Math.min(row.length(), shown)), style), 4, y, Ui.IVORY, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             shown -= row.length();
             y += 10;
         }

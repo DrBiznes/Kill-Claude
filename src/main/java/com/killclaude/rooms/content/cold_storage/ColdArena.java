@@ -4,12 +4,11 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
-import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
-import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Monument;
+import com.killclaude.rooms.style.monument.FrozenFountain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -47,8 +46,7 @@ final class ColdArena {
     static void build(Site site, Sculpt s) {
         underIceShape(s);
         warmLights(s);
-        Monument.build(site, s, 0, FEET, 0);
-        fountainJets(s);
+        Monument.build(site, s, 0, FEET, 0, new FrozenFountain());
         shipBell(site, s);
         woolStages(site);
         fight(site);
@@ -82,18 +80,6 @@ final class ColdArena {
                 int fz = (int) Math.round(Math.sin(a) * rad);
                 s.set(fx, FLOOR, fz, Blocks.OCHRE_FROGLIGHT);
             }
-        }
-    }
-
-    /** Three arching pale-ice fountain jets rising above the monument (cleared when the finale begins). */
-    private static void fountainJets(Sculpt s) {
-        double[] angles = {-Math.PI / 2.0, Math.PI / 6.0, 5.0 * Math.PI / 6.0};
-        for (double a : angles) {
-            double ca = Math.cos(a), sa = Math.sin(a);
-            Vec3 p0 = new Vec3(0.5 + ca * 1.2, FEET + 6.5, 0.5 + sa * 1.2);
-            Vec3 p1 = new Vec3(0.5 + ca * 4.5, FEET + 9.0, 0.5 + sa * 4.5);
-            Vec3 p2 = new Vec3(0.5 + ca * 7.5, FEET + 6.0, 0.5 + sa * 7.5);
-            s.fill(Sdf.tube(0.6, p0, p1, p2), Mix.of(Blocks.PACKED_ICE));
         }
     }
 

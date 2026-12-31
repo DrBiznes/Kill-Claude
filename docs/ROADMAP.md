@@ -17,10 +17,14 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 | **Starting and playing together:** first-time setup, invites through e4all, voice chat, a new party screen at a port | [HUD_AND_UI.md](HUD_AND_UI.md) §2h, §6e, [LOBBY.md](LOBBY.md), [VOICE.md](VOICE.md) | Robots through the menus. **No invite or voice has crossed a network.** First to try: invite a friend on another network, and talk |
 | **The story from the first minute:** Claude's message, a local who stops him in every world, his asking round the Old Town | [STORY.md](STORY.md) §2c | Game tests. No robot, no person. THE HUB, **The opening**; WALKING CLAUDE, **First time here**, **He asks around** |
 | **Loot:** weapons only from weapon chests and the shop, a shop of each player's own, Shrine of Chance, a last boss that leaves passives and one weapon at most | [LOOT.md](LOOT.md) | Game tests and robot runs |
-| **The Toy Chest:** Tool Use aims true, has a model and a beam; the Stub | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.7a, [ENEMIES.md](ENEMIES.md) §4 | Robots. **Waits for Blockbench:** the Stub's own model (S1) and a look at the tool's. The Stub is not in the Hookshot branches yet |
+| **The Toy Chest:** Tool Use aims true, has a model and a beam; the Stub | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.7a, [ENEMIES.md](ENEMIES.md) §4 | Robots; nobody has seen the Stub's model in a game. **Waits for Blockbench:** a look at the tool's model. The Stub is not in the Hookshot branches yet |
 | **The Stargazer** reworked round its floor and the Hookshot | [BOSSES.md](BOSSES.md) §3 | A robot. Rows wait in [PLAYTESTS.md](PLAYTESTS.md) |
 | **The sand turtle,** The Playhouse's Hecklers, The Clock Tower's third floor, Load Test's plates, pushing crates | Each world's README | Robots |
 | **Fonts:** display, small and Claude's voice | [HUD_AND_UI.md](HUD_AND_UI.md) §1a | Seen in a client. No person has read a screen in them |
+
+**0.2.4** answers james's notes on 0.2.3, row by row in [PLAYTESTS.md](PLAYTESTS.md): The Heist as a Hookshot branch, Last Call's stockroom and the piano's new waves, the Few-Shot sets, The Express, a monument for each world, a side view that aims, a Magic Lantern that explains itself. Robots have been through them, no person.
+
+**Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
@@ -44,6 +48,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | The last fight: card table, MechaGrok, the tower, "Are you sure?". A robot has won it | [FINALE.md](FINALE.md) §2 |
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
+| The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
 | The view from behind, in whole runs and films | [CAMERA.md](CAMERA.md) |
 | Items 2.0: both waves, the worn models, the effects ladder. Open rows in PLAYTESTS | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §3e, §3f |
 | The director's overhaul for 0.1.0: **the real Claude hasn't said a word in it yet** | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |

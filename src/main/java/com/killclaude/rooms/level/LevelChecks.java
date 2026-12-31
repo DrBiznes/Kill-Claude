@@ -43,6 +43,22 @@ import com.killclaude.physics.rope.RopeModule;
 public final class LevelChecks {
     private LevelChecks() {}
 
+    /** The Copy Press keeps a 3 by 3 by 3 of air on floor, and one more row of floor in front of it that can be walked to. */
+    private static void press(List<String> out, Site site, Reachable reach, Site.Press press) {
+        Direction front = press.facing(), side = front.getClockWise();
+        for (int across = -1; across <= 1; across++) {
+            for (int ahead = -1; ahead <= 2; ahead++) {
+                BlockPos at = press.pos().relative(front, ahead).relative(side, across);
+                if (!site.volume.isFull(at.getX(), at.getY() - 1, at.getZ())) out.add("the Copy Press has no floor at " + at.below().toShortString());
+                for (int up = 0; up < (ahead == 2 ? 2 : 3); up++) {
+                    if (!site.volume.isAir(at.getX(), at.getY() + up, at.getZ())) out.add("the Copy Press has no room at " + at.above(up).toShortString());
+                }
+                for (Site.ChestSpot chest : site.chestSpots) if (chest.pos().closerThan(at, 2)) out.add("the Copy Press is on chest spot " + chest.id());
+            }
+        }
+        stand(out, reach, "whoever uses the Copy Press", press.pos().relative(front, 2));
+    }
+
     /** @return problems, empty when the level is fine */
     public static List<String> run(Site site) {
         List<String> out = new ArrayList<>();
@@ -82,8 +98,13 @@ public final class LevelChecks {
             room(out, site, "shrine " + c.id(), c.pos(), c.facing(), cells, 2);
         }
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
+        if (site.press != null) press(out, site, reach, site.press);
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
+        for (Site.Quest c : site.quests) {
+            stand(out, reach, "quest " + c.id(), c.home());
+            for (BlockPos p : c.marks()) touch(out, reach, "mark of quest " + c.id(), p);
+        }
         for (Site.Lost c : site.lost) {
             stand(out, reach, "lost one " + c.id(), c.feet());
             loot(out, site, reach, "letterbox of " + c.id(), c.letterbox());

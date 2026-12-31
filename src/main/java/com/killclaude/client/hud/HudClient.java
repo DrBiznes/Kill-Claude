@@ -91,6 +91,10 @@ public final class HudClient {
         // Last, so that nobody can cancel the layer after we have moved it.
         bus.addListener(EventPriority.LOWEST, RenderGuiLayerEvent.Pre.class, HudClient::makeRoom);
         bus.addListener(EventPriority.HIGHEST, RenderGuiLayerEvent.Post.class, HudClient::madeRoom);
+        // After what we draw over the map, which belongs to it.
+        bus.addListener(EventPriority.LOWEST, RenderGuiLayerEvent.Post.class, e -> {
+            if (e.getName().equals(Diorama.id("minimap"))) e.getGuiGraphics().pose().popPose();
+        });
         bus.addListener(RenderTooltipEvent.Color.class, HudClient::tooltip);
         bus.addListener(RenderLevelStageEvent.class, DamageNumbers::render);
         bus.addListener(RenderLevelStageEvent.class, ScreenPoint::capture);
@@ -101,6 +105,8 @@ public final class HudClient {
         bus.addListener(ViewportEvent.ComputeCameraAngles.class, ImpactFx::onCameraAngles);
         bus.addListener(ViewportEvent.ComputeFov.class, ImpactFx::onComputeFov);
         bus.addListener(ClientChatReceivedEvent.System.class, HudClient::shortMessage);
+        // Claude's hints in the chat name buttons too.
+        bus.addListener(ClientChatReceivedEvent.System.class, e -> e.setMessage(KeyCaps.fill(e.getMessage())));
         bus.addListener(ClientTickEvent.Pre.class, e -> ImpactFx.preTick());
         bus.addListener(ClientTickEvent.Post.class, e -> postTick());
         bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
@@ -126,6 +132,12 @@ public final class HudClient {
     private static void makeRoom(RenderGuiLayerEvent.Pre event) {
         if (covered() && (event.getName().equals(VanillaGuiLayers.EFFECTS) || event.getName().equals(Diorama.id("minimap")))) {
             event.setCanceled(true);
+            return;
+        }
+        // Diorama draws the map, so its place comes from the settings and only its depth from here.
+        if (event.getName().equals(Diorama.id("minimap"))) {
+            event.getGuiGraphics().pose().pushPose();
+            HudLayout.Part.MAP.raise(event.getGuiGraphics());
             return;
         }
         if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {

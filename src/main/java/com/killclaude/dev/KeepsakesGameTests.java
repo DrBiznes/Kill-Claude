@@ -47,6 +47,7 @@ public final class KeepsakesGameTests {
             for (BlockPos spot : HubKeepers.SPOTS) if (!reach.canTouch(spot)) problems.add("nobody gets to the Keeper at " + spot + version);
             for (BlockPos book : HubLighthouse.BOOKS) if (!reach.canTouch(book)) problems.add("nobody gets to the book at " + book + version);
             if (!reach.canTouch(HubLighthouse.LOG)) problems.add("nobody gets to the log" + version);
+            for (HubLighthouse.Exhibit e : HubLighthouse.EXHIBITS) if (!reach.canTouch(e.plinth())) problems.add("nobody gets to the " + e.id() + " plinth" + version);
         }
         if (problems.isEmpty()) helper.succeed();
         else helper.fail(String.join("; ", problems));

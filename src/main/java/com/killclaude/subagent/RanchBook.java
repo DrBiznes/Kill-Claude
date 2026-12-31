@@ -8,6 +8,7 @@ import com.killclaude.world.hub.people.People;
 import com.killclaude.world.hub.people.ResidentEntity;
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -32,14 +33,14 @@ public final class RanchBook {
     private static final double HEARD = 16;
 
     /** What the book can do to one of yours. */
-    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN, PET }
+    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN, PET, CRAFT, WANT }
 
     /** What a player has had of the ranch's lesson. The first two are his, the others the player's. */
-    public enum Step { WELCOMED, FIRST, BOOK, TAKE, NAME }
+    public enum Step { WELCOMED, FIRST, BOOK, TAKE, NAME, DUMMY }
 
     private static final int ALL = (1 << Step.values().length) - 1;
     /** The steps that stay on the screen until they are done. */
-    public static final List<Step> SHOWN = List.of(Step.BOOK, Step.TAKE, Step.NAME);
+    public static final List<Step> SHOWN = List.of(Step.BOOK, Step.TAKE, Step.NAME, Step.DUMMY);
 
     /** A bit for each {@link Step}; none comes twice. */
     public static final ProfilePart<Integer> LESSON = new ProfilePart<>("ranch_lesson", 1, Codec.intRange(0, ALL), 0);
@@ -47,8 +48,8 @@ public final class RanchBook {
     /**
      * C2S: something done in the book.
      *
-     * @param key  {@link Herd.One#key} of the one it is done to
-     * @param what the piece of clothing, the paint or the name; putting on what it has on takes it off
+     * @param key  {@link Herd.One#key} of the one it is done to; empty for {@link Action#WANT}
+     * @param what the piece of clothing, the paint, the name or the wanted kind's id; putting on what it has on takes it off
      */
     public record Do(Action action, String key, String what) implements CustomPacketPayload {
         private static final int MAX = 64;
@@ -66,10 +67,14 @@ public final class RanchBook {
         }
     }
 
-    /** S2C: he opens it for you. */
-    public record Open() implements CustomPacketPayload {
+    /**
+     * S2C: he opens it for you.
+     *
+     * @param tailor open at the tailor's page, for the bench
+     */
+    public record Open(boolean tailor) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(KcIds.id("ranch_book_open"));
-        public static final StreamCodec<FriendlyByteBuf, Open> CODEC = StreamCodec.unit(new Open());
+        public static final StreamCodec<FriendlyByteBuf, Open> CODEC = StreamCodec.ofMember((payload, buf) -> buf.writeBoolean(payload.tailor), buf -> new Open(buf.readBoolean()));
 
         @Override
         public Type<Open> type() {
@@ -78,10 +83,10 @@ public final class RanchBook {
     }
 
     /** Wired by {@code client/SubagentClient}. */
-    public static volatile Runnable onOpen = () -> {};
+    public static volatile Consumer<Boolean> onOpen = tailor -> {};
 
     static void register(PayloadRegistrar registrar) {
-        registrar.playToClient(Open.TYPE, Open.CODEC, (payload, ctx) -> onOpen.run());
+        registrar.playToClient(Open.TYPE, Open.CODEC, (payload, ctx) -> onOpen.accept(payload.tailor));
         registrar.playToServer(Do.TYPE, Do.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) did(player, payload);
         });
@@ -109,9 +114,13 @@ public final class RanchBook {
 
     /** A click on the rancher. @return false if they have to talk instead */
     public static boolean open(ServerPlayer player) {
+        return open(player, false);
+    }
+
+    public static boolean open(ServerPlayer player, boolean tailor) {
         if (!Profiles.ready(player)) return false;
         learned(player, Step.WELCOMED, Step.BOOK);
-        KcNetwork.sendToPlayer(player, new Open());
+        KcNetwork.sendToPlayer(player, new Open(tailor));
         return true;
     }
 
@@ -122,8 +131,17 @@ public final class RanchBook {
             Ranch.home(player);
             return;
         }
+        if (payload.action() == Action.WANT) {
+            want(player, payload.what());
+            return;
+        }
         Herd herd = Profiles.get(player, Herd.PART);
         Herd.One one = herd.get(payload.key());
+        if (payload.action() == Action.CRAFT) {
+            Clothes piece = Clothes.byId(payload.what());
+            if (piece != null && piece.set() != null) Ranch.craft(player, one == null || one.isA() == null || one.wrapped() ? null : one, piece);
+            return;
+        }
         // A new one opens its bundle on the meadow, where everybody sees it.
         if (one == null || one.isA() == null || one.wrapped()) return;
         switch (payload.action()) {
@@ -150,8 +168,16 @@ public final class RanchBook {
                 if (body == null || !one.key().equals(herd.with()) || !Ranch.at(body)) return;
                 body.petted(one.trick());
             }
-            case HOME -> {}
+            case HOME, CRAFT, WANT -> {}
         }
+    }
+
+    /** The wanted board: the kind this player is after (docs/SUBAGENTS.md §4). The same again is nothing again. Also for tests. */
+    public static void want(ServerPlayer player, String kind) {
+        SubagentKind wanted = SubagentKind.byId(kind);
+        // Everybody starts with a Fork.
+        if (wanted == null || wanted == SubagentKind.FORK || !Profiles.ready(player)) return;
+        Profiles.change(player, Wanted.PART, old -> old.kind().equals(wanted.id()) ? Wanted.NONE : new Wanted(wanted.id()));
     }
 
     // ---- What he says to somebody new ------------------------------------------------------------------

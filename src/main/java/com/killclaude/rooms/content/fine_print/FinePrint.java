@@ -9,10 +9,12 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.CopyPressSpot;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * The land of The Fine Print, one of the worlds of layer 3 (docs/layers/fine_print/README.md §2): a pop-up book the size of a valley,
@@ -70,6 +72,10 @@ public final class FinePrint {
         PaperFinds.build(site, s, land);
         Woods.build(site, s, land);
         DogEars.build(site, s, plot("footnote"), land::top);
+        // Beside the way up the fold, where the first thing you do is read.
+        CopyPressSpot.build(site, s, 9, land.top(9, 86) + 1, 86, Direction.WEST, new CopyPressSpot.Look(PaperBlocks.CARD_PALE.get().defaultBlockState(),
+                PaperBlocks.BAND.get().defaultBlockState(), PaperBlocks.CARD.get().defaultBlockState(), Blocks.BIRCH_FENCE, PaperBlocks.SHADE.get()));
+        QuestPlaces.build(site, s, land);
 
         Plot entry = plot("entry");
         site.arrival("in", 0.5, entry.y() + 1, entry.z() + 0.5, 180);

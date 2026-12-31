@@ -18,6 +18,7 @@ import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.Waterworks;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
+import com.killclaude.enemy.boss.SkaterEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
@@ -27,6 +28,7 @@ import com.killclaude.items.tool.HookEntity;
 import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,47 @@ public final class BossGameTests {
     private BossGameTests() {}
 
     private static final String BATCH = "bosses";
+
+    /** A shake catches The Skater in her big jump only: not on the ice, not crouching, and in round 3 not in the fib. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void skaterIsCaughtInTheAirOnly(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(30, 78, -10));
+        SkaterEntity boss = EnemyEntities.SKATER.get().create(s.level);
+        Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        List<SkaterEntity.Cue> cues = new ArrayList<>();
+        boss.setArena(new SkaterEntity.Arena() {
+            @Override
+            public Vec3 centre() {
+                return centre;
+            }
+
+            @Override
+            public double radius() {
+                return 12;
+            }
+
+            @Override
+            public void cue(SkaterEntity.Cue cue) {
+                cues.add(cue);
+            }
+        });
+        boss.moveTo(centre.x, centre.y, centre.z, 180, 0);
+        boss.withoutBarrage();
+        boss.prepare(1, 3);
+        s.level.addFreshEntity(boss);
+        helper.onEachTick(() -> {
+            s.ride();
+            s.player.setHealth(s.player.getMaxHealth());
+            if (boss.isDown()) return;
+            if (boss.cue() == SkaterEntity.Cue.UP) {
+                s.check(boss.onGlobeShaken() && boss.isDown(), "a shake in the big jump did not bring her down");
+                s.check(cues.contains(SkaterEntity.Cue.FIB), "round 3 jumped without its little hop");
+                helper.succeed();
+            } else {
+                s.check(!boss.onGlobeShaken(), "a shake caught her in " + boss.cue());
+            }
+        });
+    }
 
     /** Shut it takes nothing, a round can't be skipped, and each round's hook works from the right place only. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)

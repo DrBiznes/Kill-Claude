@@ -12,6 +12,21 @@ gardener("gardener_off").off().save(), baker("baker_off").off().save()
 Skin("host").base(CREAM, (74, 66, 82)).coat((176, 88, 62), (236, 200, 150)).scarf((246, 214, 150)).save()
 # His face when it isn't his, for a moment (docs/FOLLOWER.md).
 Skin("host_off").base(CREAM, (74, 66, 82)).coat((176, 88, 62), (236, 200, 150)).scarf((246, 214, 150)).off().save()
+def stonekeeper(n):
+    """The hood he found: moss on grey, down to the brow and round the cheeks."""
+    hood, moss = (96, 104, 84), (110, 128, 72)
+    s = Skin(n).base((112, 108, 98), (78, 74, 68), cuff=8).coat(hood, moss).scarf(moss).belt((92, 80, 60), (170, 160, 130))
+    s.fill(HAT, hood, 0, 8, ("right", "left", "back", "top"))
+    for x in range(8):
+        for y in (0, 1):
+            s.px(HAT, "front", x, y, hood if y == 0 else moss)
+    for x in (0, 7):
+        for y in range(2, 8):
+            s.px(HAT, "front", x, y, hood)
+    return s
+
+
+stonekeeper("stonekeeper").save(), stonekeeper("stonekeeper_off").off().save()
 Skin("librarian").base((226, 214, 190), (94, 72, 62)).coat((112, 84, 66), (84, 60, 48)).glasses((58, 44, 40)).save()
 Skin("fisher").base((236, 226, 202), (64, 88, 116), cuff=4).apron((226, 184, 70)).hat((226, 184, 70), (190, 148, 48), 3).save()
 Skin("stargazer").base((58, 60, 104), (44, 44, 72)).scarf((240, 214, 130)).hat((58, 60, 104), (240, 214, 130), 3).save()

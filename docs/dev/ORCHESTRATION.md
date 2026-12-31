@@ -162,6 +162,7 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 | Run flow, `LiveSite`, physics | Also one whole robot run: `runRunSelfTest -Pruns=1` |
 | A page of the playground's menu | Only that part: `KC_SELFTEST_ONLY=` with `items`, `pack`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `menu` for the menu itself, `boards` for new ground ([PLAYGROUND.md](PLAYGROUND.md)) |
 | Anything aimed at or clicked in the world, or a film | Its part once more from behind, the view the game starts in: the same command with `KC_SELFTEST_BEHIND=1` ([CAMERA.md](../CAMERA.md) §3, §6) |
+| The view from the side, or anything aimed at or clicked in a place that has it | `KC_SELFTEST_ONLY=side` ([CAMERA.md](../CAMERA.md) §3b) |
 | The playground's own code | The full button test, about 8 minutes. The only time it is needed |
 
 - **The merging thread:** build and game tests after each merge, one whole robot run for each batch.

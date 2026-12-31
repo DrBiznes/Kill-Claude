@@ -19,6 +19,26 @@ public final class Course {
     private final List<Stretch> kinds = new ArrayList<>();
     private double[] lengths;
     private Stretch now = Stretch.PLAIN;
+    /** Where the line crosses itself, if it does: {x, z, how far along the first time, how far along the second}. */
+    private double[] crossing;
+
+    public double[] crossing() {
+        return crossing;
+    }
+
+    /** How far along the line is nearest to (x, z), looking only between {@code from} and {@code to} along it. */
+    private double nearest(double x, double z, double from, double to) {
+        double best = Double.MAX_VALUE, found = from;
+        for (double s = from; s <= to; s += 0.25) {
+            double[] at = at(s);
+            double d = Math.hypot(at[0] - x, at[1] - z);
+            if (d < best) {
+                best = d;
+                found = s;
+            }
+        }
+        return found;
+    }
 
     /** From here on, this is what he does. */
     Course on(Stretch kind) {
@@ -160,7 +180,11 @@ public final class Course {
             if (i < weave.length) c.to(weave[i][0], weave[i][1]);
         }
         c.on(Stretch.ROCKET).to(199, 150).to(196, 128).to(150, 130).to(120, 138).on(Stretch.SLOW).to(104, 138).to(90, 122).on(Stretch.ROCKET).to(81, 92).to(GATE_X - 4, MID + 0.5);
-        return c.on(Stretch.SLOW).to(W - R, MID + 0.5).bend(W, MID, R, Math.PI, -Math.PI / 2).on(Stretch.ROCKET).to(Ranch.LINE_X, SOUTH);
+        c.on(Stretch.SLOW).to(W - R, MID + 0.5).bend(W, MID, R, Math.PI, -Math.PI / 2).on(Stretch.ROCKET).to(Ranch.LINE_X, SOUTH);
+        // It goes out of the oval through the gate and comes home through it, and those two passes cross there.
+        double half = c.length() / 2;
+        c.crossing = new double[] {GATE_X, MID + 0.5, c.nearest(GATE_X, MID + 0.5, 0, half), c.nearest(GATE_X, MID + 0.5, half, c.length())};
+        return c;
     }
 
     public static Course heat(int heat) {

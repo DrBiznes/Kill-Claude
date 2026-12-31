@@ -88,7 +88,15 @@ public final class LastBossGameTests {
     }
 
     private static Stage stage(GameTestHelper helper, int x, int y) {
-        Stage s = new Stage(helper, new BlockPos(x, y, -10));
+        return stage(helper, x, y, -10);
+    }
+
+    /**
+     * A second row. Only two chunks round where a stage begins tick, and the Express runs 36 blocks out from its middle: its
+     * stages begin where x is 8 into a chunk and z is 0, so that the middle of the floor is the middle of a chunk.
+     */
+    private static Stage stage(GameTestHelper helper, int x, int y, int z) {
+        Stage s = new Stage(helper, new BlockPos(x, y, z));
         s.cannotDie();
         return s;
     }
@@ -255,9 +263,128 @@ public final class LastBossGameTests {
         });
     }
 
+    /** Round 1: the buffer stays where it is through a run down another track, and goes to the lamp once the engine is up from a crash. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void expressBufferMovesAfterACrash(GameTestHelper helper) {
+        Stage s = stage(helper, -328, 206, -128);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        // [the buffer at the crash][the lamp while it was down][the buffer once it was up]
+        int[] seen = {-1, -1, -1};
+        helper.onEachTick(() -> {
+            s.tick();
+            stand(s, floor.middle.add(15, 0, 15));
+            if (boss.getEnemyState() == EnemyState.SPAWNING) return;
+            if (boss.buffered() == 0) s.check(boss.lamp() < 0, "the lamp is lit before anything ran into the buffer");
+            else if (boss.isDown()) {
+                if (seen[0] < 0) seen[0] = boss.buffer();
+                seen[1] = boss.lamp();
+                s.check(boss.buffer() == seen[0], "the buffer left while it lay there");
+                s.check(seen[1] >= 0 && seen[1] != seen[0], "no lamp at another track while it is down");
+            } else if (seen[2] < 0) seen[2] = boss.buffer();
+            else s.check(boss.buffer() == seen[2] && boss.lamp() < 0, "the buffer went on without a crash");
+        });
+        helper.succeedWhen(() -> {
+            // Its first charge happens to find the buffer. The next goes down the same track, where the buffer no longer is.
+            helper.assertTrue(boss.buffered() == 1 && boss.sheds() >= 1 && boss.getEnemyState() == EnemyState.MOVE, boss.buffered() + " crashes, " + boss.sheds() + " runs into a shed");
+            helper.assertTrue(seen[2] == seen[1], "the buffer went to " + seen[2] + ", the lamp stood at " + seen[1]);
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * Rounds 2 and 3 with nobody at a lever: it never finds the buffer by itself, and the buffer only goes where the lamp stood:
+     * a track on with the clock in round 2, a quarter to either side in round 3.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2600)
+    public static void expressLeftAloneNeverFindsTheBuffer(GameTestHelper helper) {
+        Stage s = stage(helper, -424, 206, -128);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        boss.openAt(2);
+        int[] moves = new int[4], last = {-1, -1, 0}, ticks = {0};
+        helper.onEachTick(() -> {
+            s.tick();
+            stand(s, floor.middle.add(15, 0, 15));
+            if (boss.getEnemyState() == EnemyState.SPAWNING) return;
+            if (++ticks[0] == 1000) boss.openAt(3);
+            int buffer = boss.buffer(), round = boss.round();
+            if (round == last[2] && buffer != last[0]) {
+                moves[round]++;
+                s.check(buffer == last[1], "round " + round + ": the buffer went to " + buffer + ", the lamp stood at " + last[1]);
+                int on = Math.floorMod(buffer - last[0], 4);
+                s.check(round == 2 ? on == 1 : on != 2, "round " + round + ": the buffer went " + on + " tracks on");
+            }
+            if (round == 3 && last[2] == 3) s.check(boss.lamp() >= 0 || boss.getEnemyState() == EnemyState.BREAKING, "round 3 without a lamp");
+            last[0] = buffer;
+            last[1] = boss.lamp();
+            last[2] = round;
+        });
+        helper.runAtTickTime(2590, () -> KillClaude.LOGGER.error("[bosses] express left alone: {} ticks, round {}, {}, moved {}, sheds {}, heading {}, buffer {}, lamp {}, removed {} at {} age {}", ticks[0], boss.round(), boss.getEnemyState(), Arrays.toString(moves), boss.sheds(), boss.heading(), boss.buffer(), boss.lamp(), boss.getRemovalReason(), boss.position(), boss.tickCount)); // an age that stands still: it left the chunks that tick
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ticks[0] >= 2000, "only " + ticks[0] + " ticks in");
+            helper.assertTrue(boss.buffered() == 0, "it found the buffer by itself " + boss.buffered() + " times");
+            helper.assertTrue(moves[2] >= 2 && moves[3] >= 2, "the buffer moved " + moves[2] + " times in round 2 and " + moves[3] + " in round 3");
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * Round 3: the first buffer does not open it. The spare stands where the lamp was at once, it is back for a second charge
+     * with time to cross a quarter of the yard, and that crash opens it. A Deadlock came with its Tokens, and all go when it is free.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void expressTakesTwoBuffersInRoundThree(GameTestHelper helper) {
+        Stage s = stage(helper, -520, 206, -128);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        boss.openAt(3);
+        // [ticks][the first crash][the second charge leaves][the lamp before][crashes before][its own at the start of the round]
+        int[] at = {0, -1, -1, -1, 0, -1};
+        helper.onEachTick(() -> {
+            s.tick();
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            at[0]++;
+            if (boss.round() < 3) return;
+            if (at[5] < 0) at[5] = boss.crew();
+            if (boss.buffered() == 1 && at[4] == 0) {
+                at[1] = at[0];
+                s.check(!boss.isDown() && boss.dents() == 1, "one buffer opened it");
+                s.check(boss.buffer() == at[3], "the spare stands at " + boss.buffer() + ", the lamp stood at " + at[3]);
+            }
+            if (at[1] >= 0 && at[2] < 0 && state == EnemyState.ATTACK && boss.position().subtract(floor.middle).horizontalDistance() > 2) at[2] = at[0];
+            at[3] = boss.lamp();
+            at[4] = boss.buffered();
+            if (boss.buffer() != boss.heading()) boss.throwLever(boss.buffer());
+            Vec3 along = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(com.killclaude.enemy.boss.ExpressEntity.yawOf(boss.heading()));
+            stand(s, floor.middle.add(new Vec3(-along.z, 0, along.x).scale(12)).add(along.scale(-10)));
+            if (boss.isDown() && boss.buffered() >= 2) s.hit(boss, 1000);
+        });
+        helper.runAtTickTime(2390, () -> KillClaude.LOGGER.error("[bosses] express two buffers: {}, {}, crashes {}, dents {}", Arrays.toString(at), boss.getEnemyState(), boss.buffered(), boss.dents()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(boss.buffered() == 2 && boss.sheds() == 0, boss.buffered() + " crashes, " + boss.sheds() + " runs into a shed");
+            int between = at[2] - at[1], least = com.killclaude.enemy.boss.ExpressEntity.REEL + com.killclaude.enemy.boss.ExpressEntity.AGAIN_IN + 40;
+            helper.assertTrue(between >= least - 2, "its second charge left " + between + " ticks after the first crash, not " + least);
+            helper.assertTrue(at[5] == 3, at[5] + " came with round 3, not two Tokens and a Deadlock");
+            helper.assertTrue(boss.crew() == 0, boss.crew() + " of its own are still about");
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
     /**
      * The Player Piano's notes hit whoever stands in their row and nobody who has learned the tune. Only something thrown into its
-     * top opens it. Round 3 plays the first tune backwards.
+     * top opens it. Round 1 plays two tunes in turn, rounds 2 and 3 the first of them backwards and the second, and in round 2 it
+     * takes two kegs.
      */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
     public static void playerPianoPlaysItAgain(GameTestHelper helper) {
@@ -327,12 +454,143 @@ public final class LastBossGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
             helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.torn() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(boss.dents() == 1, "round 2 took " + (boss.dents() + 1) + " kegs");
             helper.assertTrue(caught[0] == 3 && dodged[0] == 0, "caught standing still " + caught[0] + " times, dancing " + dodged[0] + " times");
             String one = played.get(0).substring(2), back = played.stream().filter(p -> p.startsWith("3:")).findFirst().orElse("").substring(2);
+            String two = played.stream().filter(p -> p.startsWith("2:")).findFirst().orElse("").substring(2);
             int[] first = boss.phrase();
-            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).allMatch(p -> p.substring(2).equals(one)), "round 1 played " + played);
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).map(p -> p.substring(2)).distinct().count() == 2, "round 1 played " + played);
             helper.assertTrue(played.stream().filter(p -> p.startsWith("2:")).map(p -> p.substring(2)).distinct().count() == 2, "round 2 played " + played);
-            helper.assertTrue(!back.equals(one) && back.contains(one.substring(1, 2)) && first.length == 8, "round 3 began with " + back);
+            helper.assertTrue(!back.equals(one) && back.equals(two) && back.contains(one.substring(1, 2)) && first.length == 8, "round 2 began with " + two + ", round 3 with " + back);
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Player Piano's later rounds. Round 2: one keg only stops the tune and leaves it smoking, a roll left alone is whole again,
+     * and a second keg in time tears it. Round 3: a keg counts only while its room holds its top open, and when it gets up again
+     * it stamps.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void playerPianoTwoKegsThenAnOpenTop(GameTestHelper helper) {
+        Stage s = stage(helper, -720, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boolean[] thrown = {false}, open = {false};
+        List<Integer> stamped = new ArrayList<>();
+        com.killclaude.enemy.boss.PlayerPianoEntity boss = enter(s, EnemyEntities.PLAYER_PIANO.get().create(s.level), middle.add(0, 0, 12), 2);
+        boss.setRoom(new com.killclaude.enemy.boss.PlayerPianoEntity.Room() {
+            @Override
+            public Vec3 centre() {
+                return middle;
+            }
+
+            @Override
+            public double radius() {
+                return 16;
+            }
+
+            @Override
+            public boolean struck(Vec3 top) {
+                boolean now = thrown[0];
+                thrown[0] = false;
+                return now;
+            }
+
+            @Override
+            public boolean open() {
+                return open[0];
+            }
+
+            @Override
+            public void stamp(int turn) {
+                stamped.add(turn);
+            }
+        });
+        int[] step = {0}, wait = {0};
+        Runnable next = () -> {
+            step[0]++;
+            wait[0] = 0;
+        };
+        helper.onEachTick(() -> {
+            s.tick();
+            stand(s, middle);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int waited = ++wait[0];
+            String now = "step " + step[0] + ", " + state + ", torn " + boss.torn() + ", dents " + boss.dents() + ", shut top " + boss.bounced() + ", stamped " + stamped;
+            switch (step[0]) {
+                // The first keg, in the middle of a tune.
+                case 0 -> {
+                    if (state != EnemyState.ATTACK || boss.into() < 40) return;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 1 -> {
+                    if (waited < 3) return;
+                    s.check(boss.dents() == 1 && boss.torn() == 0 && boss.dented() && !boss.isDown(), "one keg in round 2: " + now);
+                    next.run();
+                }
+                // Left alone, the roll is whole again, and the next keg is a first one.
+                case 2 -> {
+                    s.check(waited < com.killclaude.enemy.boss.PlayerPianoEntity.MEND + 40, "the roll never mended: " + now);
+                    if (boss.dented()) return;
+                    s.check(boss.torn() == 0, "it tore by itself: " + now);
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 3 -> {
+                    if (waited < 3) return;
+                    s.check(boss.dents() == 2 && boss.torn() == 0 && boss.dented(), "a keg after the roll had mended: " + now);
+                    if (waited < 30) return;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 4 -> {
+                    s.check(waited < 40, "the second keg did not tear it: " + now);
+                    if (!boss.isDown()) return;
+                    s.check(boss.torn() == 1, now);
+                    s.hit(boss, 1000);
+                    next.run();
+                }
+                // Round 3, and its top is shut.
+                case 5 -> {
+                    if (boss.round() != 3 || waited < 5) return;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 6 -> {
+                    if (waited < 3) return;
+                    s.check(boss.bounced() == 1 && boss.torn() == 1 && !boss.isDown(), "a keg at its shut top: " + now);
+                    if (waited < 30) return;
+                    open[0] = true;
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 7 -> {
+                    s.check(waited < 40, "a keg into its open top did nothing: " + now);
+                    if (!boss.isDown()) return;
+                    s.check(boss.torn() == 2 && stamped.isEmpty(), now);
+                    next.run();
+                }
+                // Nobody hits it: it gets up, and stamps.
+                case 8 -> {
+                    if (boss.isDown()) return;
+                    s.check(stamped.equals(List.of(0)), "it got up in round 3: " + now);
+                    thrown[0] = true;
+                    next.run();
+                }
+                case 9 -> {
+                    s.check(waited < 40, "the next keg did nothing: " + now);
+                    if (!boss.isDown()) return;
+                    s.hit(boss, 1000);
+                    next.run();
+                }
+                default -> {}
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "step " + step[0] + ", round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(boss.torn() == 3 && boss.dents() == 2 && boss.bounced() == 1 && stamped.equals(List.of(0)), "torn " + boss.torn() + ", dents " + boss.dents() + ", stamped " + stamped);
             leave(s, boss);
         });
     }
@@ -398,80 +656,6 @@ public final class LastBossGameTests {
             helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.burst() == 3, "opened " + Arrays.toString(opened));
             helper.assertTrue(caught[0] == 1, "a stamp hit somebody under it " + caught[0] + " times");
             helper.assertTrue(boss.rocked() >= 3 && uncracked[0] > 0, "rocked " + boss.rocked() + " times, tried an uncracked stamp " + uncracked[0] + " times");
-            leave(s, boss);
-        });
-    }
-
-    /**
-     * The Mail Hook holds whoever stands under its claw with empty hands, and puts them back hurt. Whoever carries a sack from a
-     * post loses the sack instead, and only then is it open. Its gantry hits whoever stands and nobody who ducks.
-     */
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
-    public static void mailHookTakesTheSack(GameTestHelper helper) {
-        Stage s = stage(helper, -620, 206);
-        Vec3 at = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
-        com.killclaude.enemy.boss.MailHookEntity boss = enter(s, EnemyEntities.MAIL_HOOK.get().create(s.level), at, 1);
-        int[] opened = new int[4], down = {0}, hurtHeld = {0}, hurtGantry = {0}, hurtElse = {0}, gantries = {0};
-        boolean[] was = {false}, gantry = {false};
-        Vec3[] stays = {null};
-        helper.onEachTick(() -> {
-            s.tick();
-            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
-            s.player.setHealth(s.player.getMaxHealth());
-            EnemyState state = boss.getEnemyState();
-            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
-            int round = boss.round();
-            Vec3 ahead = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(180), middle = at.add(ahead.scale(12));
-            boolean sweeping = boss.warnsOfGantry();
-            if (sweeping && !gantry[0]) gantries[0]++;
-            if (hurt) (gantry[0] ? hurtGantry : boss.held() > 0 && boss.fed() == 0 && round == 1 ? hurtHeld : hurtElse)[0]++;
-            gantry[0] = sweeping;
-            // The first gantry is stood through, every later one ducked.
-            s.player.setPose(sweeping && gantries[0] > 1 ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
-            if (boss.isDown()) {
-                if (!was[0]) opened[round]++;
-                was[0] = true;
-                if (++down[0] < 10) return;
-                s.hit(boss, 1000);
-                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
-                return;
-            }
-            was[0] = false;
-            down[0] = 0;
-            float health = boss.getHealth();
-            s.hit(boss, 50);
-            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt with an empty claw");
-            if (state == EnemyState.ATTACK && boss.held() > 0 && hurtHeld[0] == 0 && round == 1) return; // it hangs out over the side
-            if (boss.held() == 0) {
-                // With empty hands, and staying where its claw comes down: held.
-                if (stays[0] == null) stays[0] = middle;
-                stand(s, stays[0]);
-                return;
-            }
-            if (!boss.carries(s.player)) {
-                List<Vec3> sacks = boss.sacksHanging();
-                // No sack to be had yet: out of the claw's way, each time it warns.
-                if (sacks.isEmpty() || round == 2 && gantries[0] < 2) {
-                    // On the middle line, which is out of reach of every post, at the end that is further from the claw.
-                    Vec3 near = middle.add(ahead.scale(-6)), far = middle.add(ahead.scale(6));
-                    if (boss.warnsOfGrab()) stays[0] = boss.grabsAt().distanceTo(near) > boss.grabsAt().distanceTo(far) ? near : far;
-                    stand(s, stays[0]);
-                }
-                else stand(s, sacks.get(0).add(1, 0, 0));
-                return;
-            }
-            // With a sack: stay put, and it comes for whoever is nearest.
-            if (boss.warnsOfGrab()) stand(s, boss.grabsAt());
-        });
-        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] mail hook in round {}, {}, opened {}, held {}, fed {}, hurt held {} gantry {} else {}, gantries {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), boss.held(),
-                boss.fed(), hurtHeld[0], hurtGantry[0], hurtElse[0], gantries[0]));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
-            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.fed() == 3, "opened " + Arrays.toString(opened) + ", fed " + boss.fed());
-            helper.assertTrue(boss.held() == 1 && hurtHeld[0] == 1, "held somebody " + boss.held() + " times and hurt them " + hurtHeld[0] + " times");
-            helper.assertTrue(gantries[0] >= 2 && hurtGantry[0] == 1, gantries[0] + " gantries hit somebody " + hurtGantry[0] + " times: once standing, never ducking");
-            helper.assertTrue(hurtElse[0] == 0, "hurt " + hurtElse[0] + " times by something else");
-            helper.assertTrue(boss.sacksHanging().isEmpty(), "sacks are left hanging");
             leave(s, boss);
         });
     }

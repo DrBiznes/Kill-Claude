@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The big red bridge to the lighthouse (docs/HUB.md §2), between the plots {@code red_bridge_north} and {@code red_bridge_south}: two
- * towers, a cable over each side and a deck that hangs from it. It runs a little east of south, so each slice of it along z is
- * moved over by a bit. There is a bay in the middle for the Claude who believes that he is the bridge.
+ * towers on stone piers, a cable over each side and a deck that hangs from it, with lamps along the rail. It runs straight north and
+ * south, so that its rails and cables are clean lines. There is a bay in the middle for the Claude who believes that he is the bridge.
  *
  * <p>The mail tube to the lighthouse crosses over its south end, which is why the towers are no higher and the south one stands in the strait.
  */
@@ -23,15 +23,15 @@ final class HubRedBridge {
     private static final int NORTH = 77, SOUTH = 103;
     /** The first slice of each tower. They are two thick. */
     private static final int TOWER_N = 79, TOWER_S = 93, TOP = 131;
-    /** Where the cables go into the ground. */
-    private static final int ANCHOR_N = 71, ANCHOR_S = 107;
+    /** Where the cables go into the ground. In the south they come down where the deck ends: further on they would cross the way to the mail tube station at head height. */
+    private static final int ANCHOR_N = 71, ANCHOR_S = 103;
     /** From the middle of the deck to its rail, and to the cable above it. */
     private static final int RAIL = 3, CABLE = 4;
     private static final Block RED = Blocks.RED_CONCRETE, DARK = Blocks.RED_TERRACOTTA;
-
-    private static int middle(int z) {
-        return (int) Math.round(84 + 9 * (z - 76) / 28.0);
-    }
+    /** The middle of the deck, all the way. */
+    private static final int MID = 88;
+    /** Where a lamp stands on each rail. None by the towers or the bay. */
+    private static final int[] LAMPS = {77, 83, 89, 98, 103};
 
     /** What you walk on, to half a block: down two from north to south, with a little rise on the way. */
     private static double deck(int z) {
@@ -57,25 +57,28 @@ final class HubRedBridge {
         for (int x = 78; x <= 100; x++) for (int z = NORTH; z <= SOUTH; z++) if (land.water(x, z) != Land.NONE) s.clear(x, Homestead.SEA + 1, z, x, YARD_CLEAR, z);
         for (int z = NORTH; z <= SOUTH; z++) slice(s, z, before);
         for (int z : new int[] {TOWER_N, TOWER_S}) tower(s, z);
+        abutment(s, NORTH, NORTH + 1);
+        abutment(s, SOUTH - 1, SOUTH);
         for (int z = ANCHOR_N; z <= ANCHOR_S; z++) for (int side : new int[] {-CABLE, CABLE}) rope(s, z, side, before);
         for (int side : new int[] {-CABLE, CABLE}) {
-            anchor(s, middle(ANCHOR_N) + side, ANCHOR_N);
-            anchor(s, middle(ANCHOR_S) + side, ANCHOR_S);
+            anchor(s, MID + side, ANCHOR_N);
+            post(s, MID + side, ANCHOR_S);
         }
+        for (int z : LAMPS) for (int side : new int[] {-RAIL, RAIL}) lamp(s, MID + side, z);
         bay(site, s);
-        s.sign(middle(NORTH) - RAIL - 1, Homestead.YARD + 1, NORTH - 3, Direction.NORTH, HubOldTown.SIGN + "bridge", 4);
-        Lodge.path(s, 81, 75.5, middle(NORTH) + 0.5, NORTH - 1, Homestead.YARD, 2);
-        Lodge.path(s, middle(SOUTH) + 0.5, SOUTH + 1, 97.5, 108, Homestead.YARD - 2, 2);
-        site.arrival("red_bridge", 83.5, Homestead.YARD + 1, 74.5, -18);
+        s.sign(MID - RAIL - 1, Homestead.YARD + 1, NORTH - 3, Direction.NORTH, HubOldTown.SIGN + "bridge", 4);
+        Lodge.path(s, 81, 75.5, MID + 0.5, NORTH - 1, Homestead.YARD, 2);
+        Lodge.path(s, MID + 0.5, SOUTH + 1, 97.5, 108, Homestead.YARD - 2, 2);
+        site.arrival("red_bridge", MID + 0.5, Homestead.YARD + 1, 73.5, 0);
         Lodge.lawn(s, Homestead.plot("red_bridge_north"));
         Lodge.lawn(s, Homestead.plot("red_bridge_south"));
-        site.camera("bridge_side", 118, 126, 84, 88, 122, 90).camera("bridge_on", 85, 123.5, 73, 91, 121, 100).camera("bridge_low", 72, 115, 96, 90, 122, 86).camera("bridge_far", 60, 124, 104, 92, 120, 86);
+        site.camera("bridge_side", 118, 126, 84, 88, 122, 90).camera("bridge_on", MID + 0.5, 123.5, 72, MID + 0.5, 121, 100).camera("bridge_low", 72, 115, 96, 90, 122, 86).camera("bridge_far", 60, 124, 104, 92, 120, 86).camera("bridge_to_tube", MID - 0.5, Homestead.YARD + 1.5, 103.5, 110, Homestead.SEA + 7, 105.5).camera("bridge_south", 102, 126, 113, 88, 120, 98);
     }
 
     private static final int YARD_CLEAR = Homestead.YARD + 5;
 
     private static void slice(Sculpt s, int z, boolean before) {
-        int mid = middle(z);
+        int mid = MID;
         double at = deck(z);
         int y = (int) Math.floor(at);
         boolean half = at > y;
@@ -97,35 +100,66 @@ final class HubRedBridge {
         if ((z == 85 || z == 86) && half) s.set(mid + 1, y + 1, z, slab(before ? Blocks.POLISHED_ANDESITE_SLAB : Blocks.WAXED_CUT_COPPER_SLAB, false));
     }
 
+    /** Two legs on stone piers, a strut over the road and another at the top, and a lamp on each head. */
     private static void tower(Sculpt s, int z0) {
-        for (int z = z0; z <= z0 + 1; z++) {
-            // Both slices of a tower stand in line.
-            int mid = middle(z0), deck = (int) Math.floor(deck(z0));
-            for (int side : new int[] {-1, 1}) {
-                for (int leg = CABLE; leg <= CABLE + 1; leg++) {
-                    int x = mid + side * leg, y = TOP;
-                    for (; y > 100 && (y > deck - 2 || s.v.isOpen(x, y, z)); y--) s.set(x, y, z, RED);
-                    // The feet are stone, and wider than the legs.
-                    for (int up = 0; up < 4 && y + up < deck - 2; up++) s.box(x - 1, y + up, z, x + 1, y + up, z, Blocks.STONE_BRICKS);
+        int deck = (int) Math.floor(deck(z0));
+        for (int side : new int[] {-1, 1}) {
+            for (int leg = CABLE; leg <= CABLE + 1; leg++) {
+                for (int z = z0; z <= z0 + 1; z++) {
+                    int x = MID + side * leg;
+                    // The outer half stops short: the tower gets narrower on the way up.
+                    int top = leg == CABLE ? TOP : TOP - 4;
+                    for (int y = top; y > 100 && (y > deck - 2 || s.v.isOpen(x, y, z)); y--) s.set(x, y, z, y == deck + 5 || y == TOP - 2 ? DARK : RED);
+                    if (leg != CABLE) s.set(x, top + 1, z, slab(Blocks.RED_NETHER_BRICK_SLAB, false));
                 }
-                // It gets narrower twice on the way up.
-                s.box(mid + side * (CABLE + 1), TOP - 3, z, mid + side * (CABLE + 1), TOP, z, Sculpt.AIR);
             }
-            for (int y : new int[] {deck + 5, deck + 6, TOP - 1, TOP}) s.box(mid - CABLE + 1, y, z, mid + CABLE - 1, y, z, RED);
-            s.box(mid - CABLE + 1, deck - 2, z, mid + CABLE - 1, deck - 2, z, RED);
+            pier(s, MID + side * CABLE, MID + side * (CABLE + 1), z0);
+            s.set(MID + side * CABLE, TOP + 1, z0, Blocks.RED_NETHER_BRICK_WALL);
+            s.set(MID + side * CABLE, TOP + 2, z0, Blocks.LANTERN);
+            s.set(MID + side * CABLE, TOP + 1, z0 + 1, slab(Blocks.RED_NETHER_BRICK_SLAB, false));
+        }
+        for (int z = z0; z <= z0 + 1; z++) {
+            for (int y : new int[] {deck + 6, TOP - 1, TOP}) s.box(MID - CABLE + 1, y, z, MID + CABLE - 1, y, z, RED);
+            s.box(MID - CABLE + 1, deck - 2, z, MID + CABLE - 1, deck - 2, z, RED);
             for (int side : new int[] {-1, 1}) {
-                s.set(mid + side * (CABLE - 1), deck + 4, z, Sculpt.stairs(Blocks.RED_NETHER_BRICK_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, true));
-                s.set(mid + side * (CABLE - 1), TOP - 2, z, Sculpt.stairs(Blocks.RED_NETHER_BRICK_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, true));
+                Direction out = side < 0 ? Direction.WEST : Direction.EAST;
+                for (int y : new int[] {deck + 5, TOP - 2}) s.set(MID + side * (CABLE - 1), y, z, Sculpt.stairs(Blocks.RED_NETHER_BRICK_STAIRS, out, true));
             }
         }
     }
 
+    /** A stone foot round a leg, from the sea floor to just over the water, pointed against the current. */
+    private static void pier(Sculpt s, int a, int b, int z0) {
+        int x0 = Math.min(a, b) - 1, x1 = Math.max(a, b) + 1;
+        for (int y = Homestead.SEA - 12; y <= Homestead.SEA + 1; y++) {
+            for (int x = x0; x <= x1; x++) for (int z = z0 - 1; z <= z0 + 2; z++) if (s.v.isOpen(x, y, z)) s.set(x, y, z, Blocks.STONE_BRICKS);
+            for (int x = x0 + 1; x < x1; x++) for (int z : new int[] {z0 - 2, z0 + 3}) if (s.v.isOpen(x, y, z)) s.set(x, y, z, Blocks.STONE_BRICKS);
+        }
+        for (int x = x0; x <= x1; x++) for (int z : new int[] {z0 - 1, z0 + 2}) if (s.v.isOpen(x, Homestead.SEA + 2, z)) s.set(x, Homestead.SEA + 2, z, slab(Blocks.STONE_BRICK_SLAB, false));
+    }
+
+    /** The stone the deck comes to rest on, so that it does not end in the air over the bank. */
+    private static void abutment(Sculpt s, int z0, int z1) {
+        for (int z = z0; z <= z1; z++) {
+            int under = (int) Math.floor(deck(z)) - 2;
+            for (int x = MID - RAIL; x <= MID + RAIL; x++) for (int y = under; y > Homestead.SEA - 8 && s.v.isOpen(x, y, z); y--) s.set(x, y, z, Lodge.BRICK);
+        }
+    }
+
+    private static void lamp(Sculpt s, int x, int z) {
+        double at = deck(z);
+        int y = (int) Math.floor(at) + (at % 1 == 0 ? 1 : 2);
+        s.set(x, y, z, Blocks.MANGROVE_FENCE);
+        s.set(x, y + 1, z, Blocks.MANGROVE_FENCE);
+        s.set(x, y + 2, z, Blocks.LANTERN);
+    }
+
     private static void rope(Sculpt s, int z, int side, boolean before) {
         if (z == TOWER_N || z == TOWER_N + 1 || z == TOWER_S || z == TOWER_S + 1) return;
-        int x = middle(z) + side;
-        double here = cable(z), next = z < TOWER_N || z > (TOWER_N + TOWER_S) / 2 && z < TOWER_S ? cable(z + 1) : cable(z - 1);
-        // Where it is steep a slice has more than one block of it.
-        int low = (int) Math.floor(here * 2), high = Math.max(low, (int) Math.floor(next * 2) - 1);
+        int x = MID + side;
+        // A slice reaches half way to each neighbour, so that where the cable is steep it still hangs together.
+        double here = cable(z), back = (here + cable(z - 1)) / 2, on = (here + cable(z + 1)) / 2;
+        int low = (int) Math.floor(Math.min(here, Math.min(back, on)) * 2), high = (int) Math.floor(Math.max(here, Math.max(back, on)) * 2);
         for (int y = Math.floorDiv(low, 2); y <= Math.floorDiv(high, 2); y++) {
             boolean bottom = low <= y * 2, top = high >= y * 2 + 1;
             if (!s.v.isOpen(x, y, z)) continue;
@@ -146,10 +180,17 @@ final class HubRedBridge {
         s.set(x, y + 2, z, slab(Blocks.STONE_BRICK_SLAB, false));
     }
 
+    /** What holds a cable at the south end: one column beside the rail, so that nothing stands in the way off the bridge. */
+    private static void post(Sculpt s, int x, int z) {
+        int top = (int) Math.floor(deck(z)) + 1;
+        for (int y = top; y > Homestead.SEA - 8 && (y > top - 2 || s.v.isOpen(x, y, z)); y--) s.set(x, y, z, Blocks.STONE_BRICKS);
+        s.set(x, top + 1, z, slab(Blocks.STONE_BRICK_SLAB, false));
+    }
+
     /** Beside the deck, out of everybody's way, with the best view of himself. */
     private static void bay(Site site, Sculpt s) {
         int z = 87, y = (int) Math.floor(deck(z)) + (deck(z) % 1 == 0 ? 0 : 1);
-        int from = middle(z) + RAIL, to = from + 3;
+        int from = MID + RAIL, to = from + 3;
         for (int dz = -1; dz <= 1; dz++) {
             for (int x = from; x <= to; x++) {
                 boolean rim = x == to || dz != 0 && x > from;

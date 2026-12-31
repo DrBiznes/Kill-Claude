@@ -37,6 +37,8 @@ public final class MagicLantern {
     public static final String ID = "magic_lantern";
     public static final BlockPos ORIGIN = new BlockPos(2048, 112, -800);
     static final int FEET = 1;
+    /** For the playground: the stage the next party to come is put on, by its id. */
+    static volatile String startAt;
 
     public static final Wings.Wing WING = new Wings.Wing(
             ID,
@@ -82,23 +84,24 @@ public final class MagicLantern {
     // The stages. Each begins where the last one's door is.
     public static final Stage HILL = new Stage("hill", 0, FEET, 26, 16, 3,
             List.of(new Card("a", 7, 0, cells(0, 1, 1, 1, 2, 1), 2)),
-            List.of(new Handle(14, 0, "a")),
-            all(ledge(21, 21, 7, 9), ledge(19, 20, 7, 7), ledge(14, 15, 2, 2)), 6);
+            // Beside the shadow's left end, in reach from the floor and from on top of it at both sizes: no run is asked for.
+            List.of(new Handle(5, 1, "a")),
+            all(ledge(21, 21, 7, 9), ledge(19, 20, 7, 7)), 6);
     /** A fight. Two rows of shadow, one over the other end of the stage, and crates on top of them. */
     public static final Stage BOXING = new Stage("boxing", 26, FEET + 6, 26, 16, 3,
             List.of(new Card("a", 3, 0, cells(0, 1, 1, 1, 2, 1), 2), new Card("b", 22, 0, cells(-1, 1, -2, 1, -3, 1), 1)),
-            List.of(new Handle(1, 0, "a"), new Handle(23, 0, "b")),
+            List.of(new Handle(0, 0, "a"), new Handle(24, 0, "b")),
             Set.of(), 0);
     public static final Stage TOWER = new Stage("tower", 52, FEET + 6, 26, 16, 3,
             List.of(new Card("a", 16, 0, cells(0, 1, 1, 1), 2), new Card("b", 10, 0, cells(0, 2, 1, 2), 2)),
-            List.of(new Handle(7, 0, "a"), new Handle(6, 0, "b")),
-            all(ledge(17, 17, 6, 9), ledge(3, 6, 6, 6)), 9);
+            List.of(new Handle(7, 1, "a"), new Handle(8, 1, "b")),
+            ledge(17, 17, 6, 9), 9);
     /** The prompter's box: no screen to walk on, and you may go to the front. */
     public static final Stage BOX = new Stage("box", 78, FEET + 15, 12, 9, 3, List.of(), List.of(), Set.of(), 0);
     public static final Stage CHIMNEY = new Stage("chimney", 90, FEET + 15, 26, 16, 3,
-            List.of(new Card("a", 14, 0, cells(0, 1, 1, 1, 0, 2), 2), new Card("b", 11, 2, cells(0, 1, 0, 2), 0)),
-            List.of(new Handle(0, 0, "a"), new Handle(12, 3, "a"), new Handle(19, 0, "b")),
-            all(ledge(16, 16, 7, 10), ledge(12, 14, 2, 2)), 9);
+            List.of(new Card("a", 14, 0, cells(0, 1, 1, 1, 0, 2), 2), new Card("b", 11, 2, cells(0, 1, 0, 2), 1)),
+            List.of(new Handle(8, 1, "b"), new Handle(20, 1, "a"), new Handle(12, 3, "a")),
+            all(ledge(16, 16, 7, 10), ledge(12, 13, 2, 2)), 9);
     public static final Stage BIG = new Stage("big", 116, FEET + 24, 44, 18, 5, List.of(), List.of(), Set.of(), 0);
     static final List<Stage> STAGES = List.of(HILL, BOXING, TOWER, BOX, CHIMNEY, BIG);
 
@@ -118,14 +121,28 @@ public final class MagicLantern {
         box(site, s);
         TallStage.build(site, s, BIG);
         outside(s);
+        // One step a stage, so that the line under the minimap says what this room wants.
         site.hints(ID)
+                .step("hill", live -> !live.facts().has(ID, "hill"))
                 .step("boxing", live -> !live.isCleared("boxing"))
+                .step("tower", live -> !live.facts().has(ID, "tower"))
+                .step("chimney", live -> !live.facts().has(ID, "chimney"))
                 .step("boss", live -> !live.isCleared("boss"))
                 .step("wool", live -> true);
 
-        // Every stage with a screen is seen from the side. Said again now and then, for whoever comes late.
-        List<com.killclaude.camera.SideZone> zones = STAGES.stream().filter(st -> st != BOX).map(st -> Shadows.zone(site, st)).toList();
-        site.onSetup.add(live -> views(live, zones));
+        // Every stage with a screen is seen from the side.
+        for (Stage st : STAGES) if (st != BOX) site.sides.add(Shadows.zone(st));
+        // The first handle says what its two plates do. After it the squares are enough.
+        Handle first = HILL.handles().get(0);
+        site.onSetup.add(live -> {
+            // Left of whoever stands before the plates, and clear of the shadow.
+            sign(live, HILL, "smaller", first.x() - 1.9, first.y() + 0.1);
+            sign(live, HILL, "bigger", first.x() - 1.9, first.y() + 1.1);
+            Shadows.name(live, TOWER);
+            Shadows.name(live, CHIMNEY);
+            watch(live);
+        });
+        for (Stage st : STAGES) site.arrival(st.id(), st.x0() + 2.5, st.floor(), 2.5, -90);
 
         site.arrival("boss", BIG.x0() + 2.5, BIG.floor(), 3.5, -90);
         site.camera("far", -40, 30, 75, 70, 14, 0)
@@ -159,12 +176,16 @@ public final class MagicLantern {
                 else if (z == 0) put = open ? black : PaperBlocks.SCREEN.get().defaultBlockState();
                 else if (z == st.pane() && !open) put = Blocks.BARRIER.defaultBlockState();
                 // The wall at the right: under the door's sill it is a ledge, over the door it is the house.
-                else if (x == x1 && !last && (!strip || y < f + st.door() || y > f + st.door() + 3)) put = strip && y < f + st.door() ? pale : black;
+                // The way out is what you look for: a brass sill, and a lit lintel over it.
+                else if (x == x1 && !last && (!strip || y < f + st.door() || y > f + st.door() + 3))
+                    put = !strip ? black : y == f + st.door() - 1 && st.door() > 0 ? band : y < f + st.door() ? pale : y == f + st.door() + 4 ? PaperBlocks.SHADE.get().defaultBlockState() : black;
                 else if (x == x0 && before == null && !(strip && y <= f + 3)) put = black;
                 s.set(x, y, z, put);
             }
             s.set(x, top, z, x == x0 || x == x1 || z == -2 || z == front ? band : black);
         }
+        // The last stage is lower: above its roof this one's left wall goes on up, or you see the sky past the screen.
+        if (before != null) for (int z = -2; z <= front; z++) for (int y = z > Shadows.FRONT_Z ? f : before.floor() + before.height(); y <= top; y++) s.set(x0 - 1, y, z, y == top ? band : black);
         // The footlights, so that the pane has an edge you see.
         if (!open) for (int x = x0; x < x1; x++) if (s.v.get(x, f - 1, st.pane()) != null) s.set(x, f - 1, st.pane(), x % 4 == 1 ? PaperBlocks.SHADE.get().defaultBlockState() : band);
         for (long cell : st.ledges()) for (int z = 1; z <= st.deep(); z++) s.set(x0 + Shadows.kx(cell), f + Shadows.ky(cell), z, pale);
@@ -172,9 +193,35 @@ public final class MagicLantern {
         if (!open && st.deep() == 3) lamp(s, x0 + st.width() / 2, f, f + 6, Shadows.LAMP_Z + 1);
     }
 
-    private static void views(com.killclaude.rooms.level.LiveSite live, List<com.killclaude.camera.SideZone> zones) {
-        live.after(60, () -> views(live, zones));
-        for (net.minecraft.server.level.ServerPlayer player : live.playersHere()) com.killclaude.camera.Films.sideViews(player, zones);
+    /** Which stage the party has come to, for the goals. And once, when the first of them walks onto the first stage, the card shows what it does. */
+    private static void watch(com.killclaude.rooms.level.LiveSite live) {
+        live.after(10, () -> watch(live));
+        double far = -1;
+        List<net.minecraft.server.level.ServerPlayer> here = live.playersHere();
+        String wanted = startAt;
+        if (wanted != null && !here.isEmpty()) {
+            startAt = null;
+            if (live.site.arrivals.containsKey(wanted)) live.run.arrive(live, wanted, here);
+        }
+        for (net.minecraft.server.level.ServerPlayer player : here) if (!player.isSpectator()) far = Math.max(far, player.getX() - live.site.origin.getX());
+        if (far >= BOXING.x0() + 1) live.facts().mark(ID, "hill");
+        if (far >= BOX.x0() + 1) live.facts().mark(ID, "tower");
+        if (far >= BIG.x0() + 1) live.facts().mark(ID, "chimney");
+        if (far < HILL.x0() + 1 || far >= BOXING.x0() || live.facts().has(ID, "hill") || live.memory().putIfAbsent("lantern_shown", true) != null) return;
+        // Smaller and back again, with the white outline before each: nobody has to guess what a plate will do.
+        int first = Shadows.stop(live, HILL, "a");
+        live.after(40, () -> {
+            if (Shadows.stop(live, HILL, "a") == first) Shadows.push(live, HILL, "a", -1);
+        });
+        live.after(40 + Shadows.WARNING + 30, () -> {
+            if (Shadows.stop(live, HILL, "a") == first - 1 && !Shadows.moving(live, HILL)) Shadows.push(live, HILL, "a", 1);
+        });
+    }
+
+    /** A word on the screen, big enough to be read from the stalls: its middle at x, its foot at y, in cells of the stage. */
+    private static void sign(com.killclaude.rooms.level.LiveSite live, Stage st, String word, double x, double y) {
+        live.label("lantern_" + st.id() + "_" + word, net.minecraft.network.chat.Component.translatable("killclaude.magic_lantern." + word), 0xF2E3B3,
+                new net.minecraft.world.phys.Vec3(st.x0() + x, st.floor() + y, 1.15), 3);
     }
 
     static void lamp(Sculpt s, int x, int floor, int y, int z) {

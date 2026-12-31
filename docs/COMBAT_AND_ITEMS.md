@@ -56,7 +56,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 |---|---|
 | LMB | Use the held item: attack, fire, cast |
 | RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
-| F | Nothing in a run: the off hand is the wool's (§2) |
+| F | In a run it calls your Subagent's ability (**Decided**, james, 2026-12-30): the off hand is the wool's (§2). It stays Minecraft's own key, so it is no keybind of ours ([SUBAGENTS.md](SUBAGENTS.md) §3) |
 | R | Reload the held gun (Iron's Arms binding) |
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
@@ -78,8 +78,8 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Other | The hub's cards | yes | yes |
   | Wool | A branch's wool | **no** | **no** |
 
-  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there, and only the monument takes it out: the inventory shows no off hand and no click reaches it (`PackRules.isLocked`). F does
-  nothing in a run. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
+  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there, and only the monument takes it out: the inventory shows no off hand and no click reaches it (`PackRules.isLocked`). F doesn't move it:
+  in a run it calls the Subagent. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
   the party took it (`Run.handOver`). The monument takes it from either hand. This ends the offhand shield and Mirror Plate as written below until they get another slot.
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
@@ -272,10 +272,10 @@ The combat and the mountain shrine say "Free" under their names.
 
 Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
 
-### 2.2b The trade-in machine
+### 2.2b The Copy Press
 
 **Decided** (james, 2026-12-28): one per layer shows an item, and you swap passives of the same tier for copies of it, like Risk of Rain 2's 3D printer. It is how you steer towards a build (§3a).
-**It stands only in the playground so far** (board TRADE-IN). Once james has tried it, every map gets a spot for one, rolled from the run's seed and saved with it.
+**Built into every world** (james, 2026-12-30), and on the playground's board COPY PRESS. Its players' name is **Copy Press**, not the other game's word (**Claude's call**). No person has used one in a run.
 
 The rest is **Claude's call**, awaiting playtest:
 - **One for one, no Tokens, as often as you like.** What you lose is variety, and that is price enough.
@@ -286,7 +286,19 @@ The rest is **Claude's call**, awaiting playtest:
 
 With no slot for a new kind of item it asks what that should replace (§2.2c), on top of the one it takes.
 
-Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
+**Where it stands** (**Claude's call**): in the main area, one spot per world, not moved by the seed. An empty building where there is one, else a few blocks of floor, two posts with a light and a sign. The maps mark it.
+
+| World | Where |
+|---|---|
+| The Terraces | Outdoors, beside the way up from the gate, past the arch |
+| The Sandbox | Outdoors, by the row of four castles |
+| The Frontier | The print shop on Main Street, once the telegraph office's empty front |
+| Cold Storage | A red harbor house right of the road up from where you arrive, the one with its door open |
+| The Fine Print | Outdoors, beside the way up the fold |
+
+The level says where (`Site.copyPress`), and `LevelChecks` keeps a 3 by 3 by 3 free there with a row of floor in front. The run places it and rolls the item (`SiteLoot`), the save keeps the item, and the run's end takes it away again.
+
+Code: `items/trade`.
 
 ### 2.2c Items are personal, and a full pack swaps
 
@@ -304,7 +316,7 @@ Weapons, food, scrolls, grenades, tools and ammo are not meant: they can be thro
 |---|---|
 | Chest | A click on one thing asks for that. Holding for everything takes what fits, then asks for each item and weapon that is left |
 | Shop, the locals' shop | Asks before it takes the Tokens, and shows the price |
-| Trade-in machine | Asks, and still takes the one it wanted |
+| Copy Press | Asks, and still takes the one it wanted |
 | On the ground: what the last fight or the director gave you | Look at it and click |
 | Weapon shrine | Never needs room: it takes the weapon in your hand and gives one back |
 
@@ -554,7 +566,7 @@ through the game tests.
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
-| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. Holding it also catches the next target you sweep over, and letting go at speed throws you on. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3) | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. Holding it also catches the next target you sweep over, and letting go at speed throws you on. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3). A thing the line brings and keeps, The Heist's mail sack (`HookCargo`), is thrown by the next press of either button and put down when you hold something else | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
@@ -583,7 +595,8 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 - Never platforms, never fixed or kinematic parts, never players or enemies. One exception: an enemy that sits in the ground to be pulled out
   (`GrabTarget`, the Stub, ENEMIES §4). A grab on it pulls it out and holds nothing.
 - The held object floats 2.5 blocks in front of you, pulled there by a spring force rather than
-  teleported. It still collides, so it can't pass through walls and can be knocked out of your grip.
+  teleported. It still collides, so it can't pass through walls and can be knocked out of your grip. Carried
+  low against a step of one block it goes up over it by itself (`PhysicsTuning.HOLD_STEP`).
 - Mass limit: up to 1.0 cube-mass lifts freely, up to 3.0 drags along the floor, anything heavier
   won't move.
 - Two players grabbing the same object add their pull. Heavy co-op lifts are possible, and a solo
@@ -597,7 +610,8 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
   camera"). The throw goes from where the object floats to the point your look ends on, and is aimed above that by what the object falls on
   the way. So you aim at the enemy or the hole in the wall, not over it. All of the drop is allowed for up to 14 blocks, less and less up to 24,
   none beyond, and none with the look on nothing: a far throw is straight and falls short. An enemy is aimed at its middle, a small one high
-  enough that the crate doesn't meet the floor first.
+  enough that the crate doesn't meet the floor first. A big one with one place to hit
+  (`ThrowTarget`, the Player Piano's open top) takes every throw there that is aimed at it or just over it, from any distance.
 - **Seen from behind, the crosshair looks through what you hold** (`CameraClient.through`, CAMERA §3). Until 0.2.3 its line ended on the crate
   in front of you, the look was turned onto that, and throws left about 17° to one side of the crosshair.
 - **A square hit on a small enemy counts.** The crate shoved it along before the damage was worked out, and the two seemed to travel together.
@@ -830,7 +844,6 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
 | Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
 | Rare | Swap Space | **Built.** +2% damage for every different item you carry, and a row of 9 more pack slots. Once (§2) |
-| Rare | Site Map | **Built.** Chests you haven't opened and shrines nobody has used show on your locator bar and maps: the nearest six, hidden ones too. Only yours. Once (**Claude's call** on tier and name, after james asked for a "new high tier item": Rare, because it finds loot and wins no fight) |
 | Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
 | Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
@@ -924,7 +937,7 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 - **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
 - **A weapon names its buttons** (james, 2026-12-29, after b6: "the base weapon blade doesnt say anything about right mouse boutton"). The short line of anything you attack or cast with starts with `LMB` or says where it
-  comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. `ItemText` gives both words their own clay colour, so the two moves are found at a glance. Guns don't: they all fire and aim the same way.
+  comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. A lang line writes the words `LMB` and `RMB`, never "right-click" or a key's name; `ItemText` draws them as the caps of the player's own attack and use buttons, so the two moves are found at a glance ([HUD_AND_UI.md](HUD_AND_UI.md) §1b). Guns don't: they all fire and aim the same way.
 - **Who does what to whom** (james, 2026-12-30, on Thermal Throttle's "take 15% more from you": "15% more what thats confusing?"). Every number names what it counts:
   "you deal 20% more damage", "you take 15% less damage", "attack 10% faster". Never a bare "more", "less", "harder" or "softer". A chance is "Each hit has a 15% chance to". Enemies are killed and die;
   cooldowns are "Ready again after". An item that needs another says which. The limit was 80 letters until 0.2.3, and that is what squeezed these words out: if a sentence doesn't fit, move a detail to `.more`, not a word out of it.

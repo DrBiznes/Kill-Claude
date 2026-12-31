@@ -4,12 +4,12 @@
   "killclaude.boss.player_piano.enter": "I built it because I wanted music and couldn't play. That gray box on it is new. Every note's a shot now!",
   "killclaude.boss.player_piano.hint1": "Its top is open. Kegs are heavy.",
   "killclaude.boss.player_piano.hint1.plain": "Grab a keg with Tool Use and throw it into the top of the piano. Then hit it.",
-  "killclaude.boss.player_piano.hint2": "Two tunes now. It still plays each one the same.",
-  "killclaude.boss.player_piano.hint2.plain": "Learn where each tune's rows fall, stand between them, and throw a keg into its top.",
-  "killclaude.boss.player_piano.hint3": "That's the first tune, backwards.",
-  "killclaude.boss.player_piano.hint3.plain": "The first tune runs from the other end now. Throw a keg into its top between tunes.",
-  "killclaude.boss.player_piano.round1": "The roll's torn! It has a second tune, though.",
-  "killclaude.boss.player_piano.round2": "Now it's playing the first one backwards. Show-off.",
+  "killclaude.boss.player_piano.hint2": "Two rolls in it now. One keg tears one.",
+  "killclaude.boss.player_piano.hint2.plain": "Throw a keg into its top, and a second while it still smokes. The first only stops the tune.",
+  "killclaude.boss.player_piano.hint3": "That's the bar's shutter over its top. Those are the bar's brass plates.",
+  "killclaude.boss.player_piano.hint3.plain": "Set a keg on each brass plate by the stage to lift the shutter, then throw another into its top.",
+  "killclaude.boss.player_piano.round1": "The roll's torn! It has put two in this time, and it's playing the first tune backwards. Show-off.",
+  "killclaude.boss.player_piano.round2": "It's pulled the shutter down over its own top. I'd know those brass plates anywhere.",
   "killclaude.boss.player_piano.free": "It would like to play you something quiet. It knows one.",
   "killclaude.boss.player_piano.cue": "Throw something in its top!"
 }

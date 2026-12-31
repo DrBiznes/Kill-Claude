@@ -348,7 +348,13 @@ public final class LiveSite {
     }
 
     public void label(String id, Component text, int color, Vec3 at) {
+        label(id, text, color, at, 1);
+    }
+
+    /** The same, so many times as big: for a place that is seen from far off, as a stage from its stalls. */
+    public void label(String id, Component text, int color, Vec3 at, float size) {
         CompoundTag tag = new CompoundTag();
+        if (size != 1) tag.put("transformation", scaled(size));
         tag.putString("id", "minecraft:text_display");
         tag.putString("text", Component.Serializer.toJson(text.copy().withStyle(s -> s.withColor(color)), level.registryAccess()));
         tag.putString("billboard", "center");
@@ -372,12 +378,7 @@ public final class LiveSite {
     public void show(String id, net.minecraft.world.item.ItemStack stack, Vec3 local, float size) {
         CompoundTag tag = new CompoundTag();
         if (size != 1) {
-            CompoundTag shape = new CompoundTag();
-            shape.put("translation", floats(0, 0, 0));
-            shape.put("scale", floats(size, size, size));
-            shape.put("left_rotation", floats(0, 0, 0, 1));
-            shape.put("right_rotation", floats(0, 0, 0, 1));
-            tag.put("transformation", shape);
+            tag.put("transformation", scaled(size));
             tag.putFloat("view_range", 3f);
         }
         tag.putString("id", "minecraft:item_display");
@@ -386,6 +387,15 @@ public final class LiveSite {
         // The way it looks in a slot: a gun shows its side and not its end.
         tag.putString("item_display", "gui");
         spawnDisplay(tag, "kc_show_" + id, local);
+    }
+
+    private static CompoundTag scaled(float size) {
+        CompoundTag shape = new CompoundTag();
+        shape.put("translation", floats(0, 0, 0));
+        shape.put("scale", floats(size, size, size));
+        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        return shape;
     }
 
     /** A list for a display's {@code transformation}. */
@@ -423,6 +433,7 @@ public final class LiveSite {
 
     /** Takes everything this run did out again. */
     public void end() {
+        if (!site.sides.isEmpty()) for (ServerPlayer player : playersHere()) com.killclaude.camera.Films.sideViews(player, List.of());
         shows.forEach(Show::end);
         shows.clear();
         wools.forEach(IdleWool::hide);
@@ -458,6 +469,12 @@ public final class LiveSite {
         for (IdleWool wool : wools) wool.tick(ticks);
         fights.tick(here);
         if (here.isEmpty()) return;
+        // Said again now and then, for whoever comes late or has died. The same list changes nothing on a client.
+        if (!site.sides.isEmpty() && ticks % 40 == 1) {
+            BlockPos o = site.origin;
+            List<com.killclaude.camera.SideZone> zones = site.sides.stream().map(zone -> zone.move(o.getX(), o.getY(), o.getZ())).toList();
+            for (ServerPlayer player : here) com.killclaude.camera.Films.sideViews(player, zones);
+        }
         for (ServerPlayer player : here) if (!player.isSpectator()) ground.tick(player);
         zips.tick();
         lifts.tick();

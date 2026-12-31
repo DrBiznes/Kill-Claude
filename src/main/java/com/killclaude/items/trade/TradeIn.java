@@ -115,6 +115,7 @@ public final class TradeIn {
     }
 
     private static void traded(ServerPlayer player, TradeInEntity machine, GlobalPos at, Passive shown, Passive give) {
+        machine.press();
         Vec3 over = Vec3.atBottomCenterOf(machine.getBlockPos().above()).add(0, 0.3, 0);
         KitFx.particles(player.serverLevel(), KitFx.TEAL, over, 14, 0.25, 0.05);
         KitFx.sound(player.serverLevel(), over, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1, 0.9f);
@@ -131,7 +132,8 @@ public final class TradeIn {
 
     private static void ask(ServerPlayer player, GlobalPos at, Passive shown, Passive give, String key) {
         OFFERS.put(player.getUUID(), new Offer(at, shown, give, player.server.getTickCount() + OFFER_TICKS));
-        player.displayClientMessage(Component.translatable(key, name(shown), count(player, shown), name(give), count(player, give)), true);
+        player.displayClientMessage(Component.translatable(key, name(shown), count(player, shown), name(give), count(player, give),
+                Component.keybind("key.use"), Component.keybind("key.sneak")), true);
     }
 
     /** One for one, or nothing at all if the new one has no room. */

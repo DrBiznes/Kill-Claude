@@ -28,7 +28,7 @@ that is still where the mod put it (`client/FirstOptions`, set 4):
 
 ## 3. What you see
 
-- **Party frames** ([HUD_AND_UI.md](HUD_AND_UI.md) §2d): a friend who talks has an ivory edge and three moving bars after their name. One who has voice off, or is not connected, has a crossed-out mark.
+- **Party frames** ([HUD_AND_UI.md](HUD_AND_UI.md) §2d): a friend who talks has an ivory edge and three moving bars after their name. One who has voice off, or is not connected, has a crossed-out mark. Your own badge (muted, voice off, talking) shows only with somebody else in the game.
   Under the frames a small pill is your own: the bars while you are heard, "Muted", "Voice off".
 - **The party's screen** ([HUD_AND_UI.md](HUD_AND_UI.md) §2h): the same bars on a plate while someone talks, the crossed-out mark for voice off, and with company a **Voice chat** button under Play that opens the menu.
 - **The voice menu** (J, or pause menu > Voice chat): voice on or off, microphone on or muted, open microphone or hold a key, how loud everybody is, which microphone and speakers,
@@ -57,5 +57,5 @@ that is still where the mod put it (`client/FirstOptions`, set 4):
 ## 5. Not done
 
 - **Nobody has spoken through it.** The cloud has no microphone, no second machine and no way out to another player: the menu and the marks were looked at in pictures, with nobody connected.
-- No push-to-talk hint on the HUD, and no test of your own microphone in the menu (the mod has one in its settings, which we replaced).
+- No push-to-talk hint on the HUD. The first-time setup shows the microphone hearing you; the voice menu has no such bar.
 - The volume of one friend is kept by the mod per player, for good, not per run.

@@ -11,8 +11,12 @@ import com.killclaude.run.Locator;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.PackRules;
+import com.killclaude.items.Passive;
 import com.killclaude.items.Tokens;
 import com.killclaude.items.swap.Swaps;
+import com.killclaude.items.trade.TradeIn;
+import com.killclaude.items.trade.TradeInEntity;
+import com.killclaude.items.trade.TradeInModule;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.chest.ChestBlock;
@@ -52,6 +56,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -104,6 +109,9 @@ public final class SiteLoot implements SavePart {
     /** Null until setup, or from the save. */
     @Saved("shop")
     private ShopPlan plan;
+    /** What the Copy Press shows this run. Null until setup, or from the save; kept because unlocks can move what the seed would roll. */
+    @Saved("shop")
+    private Passive press;
     /** Who something was put aside for, once the party is here. */
     @Saved("shop")
     private UUID asideFor;
@@ -174,27 +182,58 @@ public final class SiteLoot implements SavePart {
         return own.computeIfAbsent(player.getUUID(), id -> stock(live.site, live.run.seed(), plan, live.run.layer(), id)).getOrDefault(offer.goods().pos(), offer);
     }
 
-    /** How many chests and shrines a Site Map shows at once: the nearest. */
-    private static final int FINDS = 6;
+    /** What a Search has found here, for the whole party and for the rest of the run: ids of chests and of shrines, each with its letter in front. */
+    private static final String FOUND = "found";
 
     /**
-     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and for whoever carries a
-     * Site Map the nearest chests they haven't opened and shrines nobody has used.
+     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and what a Search has found
+     * for the party ({@link #find}), until this player has opened that chest or somebody has used that shrine.
      */
-    public List<LocatorPayload.Entry> marks(ServerPlayer player, boolean finds) {
+    public List<LocatorPayload.Entry> marks(ServerPlayer player) {
         List<LocatorPayload.Entry> out = new ArrayList<>();
         // One mark for a shop, however many shelves it has.
         List<BlockPos> shops = new ArrayList<>();
         for (BlockPos shelf : offers.keySet()) if (shops.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) shops.add(shelf);
         for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
-        if (!finds) return out;
-        List<LocatorPayload.Entry> found = new ArrayList<>();
-        for (Site.ChestSpot chest : dealt.keySet()) if (!opened(chest, player)) found.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
-        for (Site.Shrine shrine : live.site.shrines) if (!live.facts().has(SHRINE, shrine.id())) found.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
-        Vec3 from = player.position();
-        found.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(e.x(), e.y(), e.z())));
-        out.addAll(found.subList(0, Math.min(FINDS, found.size())));
+        if (live.site.press != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.press.pos(), "killclaude.goal.copy_press"));
+        for (Site.ChestSpot chest : dealt.keySet()) {
+            if (live.facts().has(FOUND, "c" + chest.id()) && !opened(chest, player)) out.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
+        }
+        for (Site.Shrine shrine : live.site.shrines) {
+            if (live.facts().has(FOUND, "s" + shrine.id()) && !live.facts().has(SHRINE, shrine.id())) out.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
+        }
         return out;
+    }
+
+    /** Where there is still something for this player that no Search has found: its fact and its place. */
+    private List<Map.Entry<String, BlockPos>> hidden(ServerPlayer player) {
+        List<Map.Entry<String, BlockPos>> out = new ArrayList<>();
+        for (Site.ChestSpot chest : dealt.keySet()) if (!opened(chest, player) && !live.facts().has(FOUND, "c" + chest.id())) out.add(Map.entry("c" + chest.id(), chest.pos()));
+        for (Site.Shrine shrine : live.site.shrines) if (!live.facts().has(SHRINE, shrine.id()) && !live.facts().has(FOUND, "s" + shrine.id())) out.add(Map.entry("s" + shrine.id(), shrine.pos()));
+        return out;
+    }
+
+    /** How many chests this player hasn't opened and shrines nobody has used are not found yet. */
+    public int unfound(ServerPlayer player) {
+        return hidden(player).size();
+    }
+
+    /**
+     * A Search looks round for this player (docs/SUBAGENTS.md §2): the nearest {@code count} of what {@link #unfound} counts are on the
+     * party's bar and maps from now on.
+     *
+     * @return where each one it found is, the nearest first
+     */
+    public List<Vec3> find(ServerPlayer player, int count) {
+        List<Map.Entry<String, BlockPos>> hidden = hidden(player);
+        Vec3 from = player.position();
+        hidden.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(Vec3.atCenterOf(live.site.world(e.getValue())))));
+        List<Vec3> found = new ArrayList<>();
+        for (Map.Entry<String, BlockPos> one : hidden.subList(0, Math.min(count, hidden.size()))) {
+            live.facts().mark(FOUND, one.getKey());
+            found.add(Vec3.atCenterOf(live.site.world(one.getValue())));
+        }
+        return found;
     }
 
     private LocatorPayload.Entry mark(Locator.Kind kind, int flags, BlockPos local, String name) {
@@ -250,7 +289,7 @@ public final class SiteLoot implements SavePart {
         if (chance != null) {
             dealt.remove(chance);
             place(chance.pos(), RoomBlocks.CHANCE_SHRINE.get(), chance.facing());
-            ShrineModule.PART.get().around(ShrineKind.REELS, chance.facing(), chance.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
+            ShrineModule.PART.get().around(ShrineKind.CHANCE, chance.facing(), chance.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
             sign(chance.pos(), Component.translatable("killclaude.loot.chance").append("\n")
                     .append(Component.translatable("killclaude.loot.chance.price", Economy.chancePrice(0, live.run.layer())).withStyle(s -> s.withColor(0xC9BFAE))), 0xC79BFF, 2.6);
         }
@@ -280,6 +319,7 @@ public final class SiteLoot implements SavePart {
             stashes.put(supply.pos(), supply);
             if (live.facts().has(SUPPLY, supply.id())) use(supply.pos());
         }
+        if (live.site.press != null) copyPress(live.site.press);
         if (plan == null) plan = ShopPlan.of(live.site, live.run.seed());
         offers = stock(live.site, live.run.seed(), plan, live.run.layer());
         offers.forEach((pos, offer) -> {
@@ -289,6 +329,14 @@ public final class SiteLoot implements SavePart {
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
             price(signId(pos), pos, offer, null);
         });
+    }
+
+    /** The layer's Copy Press, showing what the seed rolled. It goes with everything else the run put down ({@link LiveSite#end}). */
+    private void copyPress(Site.Press at) {
+        if (press == null) press = TradeIn.roll(RandomSource.create(HashCommon.mix(live.run.seed() ^ live.site.ground().hashCode() * 31L ^ 0xC0B1L)));
+        live.set(at.pos(), TradeInModule.BLOCK.get().defaultBlockState().setValue(TradeInModule.TradeInBlock.FACING, at.facing()));
+        ShrineModule.PART.get().around(ShrineKind.PRESS, at.facing(), at.pos(), cell -> live.level.getBlockState(live.site.world(cell)).isAir(), live::set);
+        if (live.level.getBlockEntity(live.site.world(at.pos())) instanceof TradeInEntity machine) machine.show(press);
     }
 
     /** Puts up what the shop has for each player, for their eyes only, where it can be put up by now. */
@@ -338,6 +386,7 @@ public final class SiteLoot implements SavePart {
         ListTag lines = new ListTag();
         plan.lines().forEach(line -> lines.add(StringTag.valueOf(line)));
         tag.put("Lines", lines);
+        if (press != null) tag.putString("Press", press.id);
         return tag;
     }
 
@@ -346,6 +395,9 @@ public final class SiteLoot implements SavePart {
         ShopPlan.Theme theme = ShopPlan.Theme.valueOf(tag.getString("Theme").toUpperCase(Locale.ROOT));
         List<String> lines = new ArrayList<>();
         for (Tag line : tag.getList("Lines", Tag.TAG_STRING)) lines.add(line.getAsString());
+        // A build that no longer has the item rolls another.
+        String shownId = tag.getString("Press");
+        press = Stream.of(Passive.values()).filter(one -> one.id.equals(shownId)).findFirst().orElse(null);
         plan = new ShopPlan(theme, tag.contains("Aside") ? tag.getString("Aside") : null, tag.hasUUID("AsideFor") ? tag.getUUID("AsideFor") : null, lines);
     }
 

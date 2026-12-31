@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 final class BossGallery {
     private BossGallery() {}
 
-    private static final double SEEN_FROM = 40, READ_FROM = 6;
+    private static final double SEEN_FROM = 48, READ_FROM = 6;
     private static final float WIDE = 0.95f, HIGH = 1.9f;
 
     /** The beaten ones, in the order of meeting, as many as there are places. */
@@ -37,7 +37,7 @@ final class BossGallery {
     }
 
     static void render(Holo h, MultiBufferSource.BufferSource buffers, Vec3 camera, Vec3 look, float partial) {
-        if (!KeepsakesClient.near(HubMuseum.GALLERY.getFirst().feet(), camera, SEEN_FROM)) return;
+        if (!KeepsakesClient.near(HubMuseum.MIDDLE, camera, SEEN_FROM)) return;
         Bestiary met = MyProfile.get(Bestiary.PART);
         List<Enemy<?>> beaten = beaten(met);
         int aimed = -1;

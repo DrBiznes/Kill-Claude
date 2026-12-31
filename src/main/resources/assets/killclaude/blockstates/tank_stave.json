@@ -1,0 +1,58 @@
+{
+ "variants": {
+  "band=none": {
+   "model": "killclaude:block/tank_stave_none"
+  },
+  "band=iron": {
+   "model": "killclaude:block/tank_stave_iron"
+  },
+  "band=white": {
+   "model": "killclaude:block/tank_stave_white"
+  },
+  "band=orange": {
+   "model": "killclaude:block/tank_stave_orange"
+  },
+  "band=magenta": {
+   "model": "killclaude:block/tank_stave_magenta"
+  },
+  "band=light_blue": {
+   "model": "killclaude:block/tank_stave_light_blue"
+  },
+  "band=yellow": {
+   "model": "killclaude:block/tank_stave_yellow"
+  },
+  "band=lime": {
+   "model": "killclaude:block/tank_stave_lime"
+  },
+  "band=pink": {
+   "model": "killclaude:block/tank_stave_pink"
+  },
+  "band=gray": {
+   "model": "killclaude:block/tank_stave_gray"
+  },
+  "band=light_gray": {
+   "model": "killclaude:block/tank_stave_light_gray"
+  },
+  "band=cyan": {
+   "model": "killclaude:block/tank_stave_cyan"
+  },
+  "band=purple": {
+   "model": "killclaude:block/tank_stave_purple"
+  },
+  "band=blue": {
+   "model": "killclaude:block/tank_stave_blue"
+  },
+  "band=brown": {
+   "model": "killclaude:block/tank_stave_brown"
+  },
+  "band=green": {
+   "model": "killclaude:block/tank_stave_green"
+  },
+  "band=red": {
+   "model": "killclaude:block/tank_stave_red"
+  },
+  "band=black": {
+   "model": "killclaude:block/tank_stave_black"
+  }
+ }
+}

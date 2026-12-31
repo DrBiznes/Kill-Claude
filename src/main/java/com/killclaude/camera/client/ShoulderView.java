@@ -26,7 +26,7 @@ final class ShoulderView implements PerspectiveBehavior {
     /** If the game's own camera is farther from the player than this, something else has it. */
     private static final double LOST = 8;
 
-    private boolean on = true;
+    private boolean on = true, forced;
     private double eyes, eyesBefore;
     /** How much of the way out there was room for: at once when a wall comes, slowly when it goes. */
     private double side = 1, back = 1;
@@ -40,10 +40,14 @@ final class ShoulderView implements PerspectiveBehavior {
         on = to;
     }
 
-    /** On, and nothing going on that needs another view. */
+    void force(boolean to) {
+        forced = to;
+    }
+
+    /** On or forced, and nothing going on that needs another view. */
     boolean wanted() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return on && player != null && Minecraft.getInstance().getCameraEntity() == player && !player.isSpectator() && !player.isSleeping()
+        return (on || forced) && player != null && Minecraft.getInstance().getCameraEntity() == player && !player.isSpectator() && !player.isSleeping()
                 && !player.isScoping() && !ArtificeBridge.isScoping(player) && !GuardianRideEntity.isDriving(player);
     }
 

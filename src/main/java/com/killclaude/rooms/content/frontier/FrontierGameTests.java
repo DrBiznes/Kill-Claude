@@ -2,10 +2,12 @@ package com.killclaude.rooms.content.frontier;
 
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.frontier.built.derby.Course;
+import com.killclaude.rooms.content.frontier.built.derby.Hoops;
 import com.killclaude.rooms.content.frontier.built.derby.Derby;
 import com.killclaude.rooms.content.frontier.built.derby.Ranch;
 import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
 import com.killclaude.rooms.content.frontier.built.few_shot.Gallery;
+import net.minecraft.server.level.ServerPlayer;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
@@ -55,6 +57,60 @@ public final class FrontierGameTests {
             // Two in the infield each lap. The two across the track go up with the heat (Course.TRACK_FENCES).
             int want = heat == 2 ? 4 : 0;
             if (fences != want) wrong.add("heat " + heat + " has " + fences + " fences on its line, not " + want);
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /**
+     * Every hoop stands across the line where it is. In the last heat one stands in the ranch's gate each time through, and a rider
+     * near the gate sees no ring of the other pass: none of the way home while going out, none of the first time round while
+     * coming home.
+     */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void hoopsPointTheWayAtTheGate(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        for (int heat = 1; heat <= 3; heat++) {
+            Course course = Course.heat(heat);
+            List<Hoops.Hoop> hoops = Hoops.plan(course);
+            for (Hoops.Hoop hoop : hoops) {
+                double[] before = course.at(hoop.along() - 1.5), after = course.at(hoop.along() + 1.5);
+                double len = Math.hypot(after[0] - before[0], after[1] - before[1]);
+                double turned = Math.toDegrees(Math.acos(Math.min(1, (hoop.hx() * (after[0] - before[0]) + hoop.hz() * (after[1] - before[1])) / len)));
+                // Out in the country a hoop may stand at a corner of the line, as it always has. Round the gate none does.
+                if (turned > (hoop.comes() ? 12 : 45)) wrong.add("heat " + heat + ": the hoop " + Math.round(hoop.along()) + " along is turned " + Math.round(turned) + " degrees from the line");
+            }
+            if (heat < 3) {
+                if (course.crossing() != null || hoops.stream().anyMatch(Hoops.Hoop::comes)) wrong.add("heat " + heat + " has hoops that come and go");
+                continue;
+            }
+            double[] gate = course.crossing();
+            double out = gate[2], back = gate[3];
+            for (double pass : new double[] {out, back}) {
+                if (hoops.stream().noneMatch(hoop -> Math.abs(hoop.along() - pass) < 0.01 && Math.hypot(hoop.middle().x - gate[0], hoop.middle().z - gate[1]) < 1 && Math.abs(hoop.hx()) > 0.99)) {
+                    wrong.add("no hoop stands across the gate " + Math.round(pass) + " along");
+                }
+            }
+            for (double s = 0; s <= course.length(); s += 0.5) {
+                double rider = s;
+                double[] at = course.at(s);
+                Hoops.Hoop next = hoops.stream().filter(hoop -> hoop.along() > rider).findFirst().orElse(null);
+                if (next != null && !next.standsFor(rider) && wrong.size() < 12) wrong.add("the next hoop is down for a rider " + rider + " along");
+                boolean goingOut = s > out - 60 && s < out + 25, comingHome = s > back - 25 && s < back + 30;
+                if (!goingOut && !comingHome) continue;
+                for (Hoops.Hoop hoop : hoops) {
+                    boolean stands = hoops.stream().anyMatch(same -> same.ring() == hoop.ring() && same.standsFor(rider));
+                    if (!stands || Math.hypot(hoop.middle().x - at[0], hoop.middle().z - at[1]) > 45) continue;
+                    boolean ofThisPass = hoops.stream().anyMatch(same -> same.ring() == hoop.ring() && Math.abs(same.along() - rider) < 150);
+                    if (!ofThisPass && wrong.size() < 12) {
+                        wrong.add("a rider " + rider + " along sees the hoop that is " + Math.round(hoop.along()) + " along, at " + Math.round(hoop.middle().x) + ", " + Math.round(hoop.middle().z));
+                    }
+                }
+            }
+            for (Hoops.Hoop hoop : hoops) {
+                KillClaude.LOGGER.info("[frontier] heat 3 hoop {} along at {}, {} facing {}, {}{}", Math.round(hoop.along()), Math.round(hoop.middle().x), Math.round(hoop.middle().z),
+                        Math.round(hoop.hx() * 100) / 100.0, Math.round(hoop.hz() * 100) / 100.0, hoop.comes() ? " (stands while somebody comes up to it)" : "");
+            }
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();
@@ -164,6 +220,92 @@ public final class FrontierGameTests {
         helper.assertTrue(FewShot.hudOf(bob).contains("Ann " + a) && FewShot.hudOf(ann).contains("Bob " + b), "a screen does not show the other's score: " + FewShot.hudOf(bob) + " / " + FewShot.hudOf(ann));
         FewShot.forget();
         helper.succeed();
+    }
+
+    /**
+     * Few-Shot's three sets: each writes the whole stage, so that nothing of one is left in the next, and in none of them does
+     * anything built stand between somebody at the counter and a place where a target comes up.
+     */
+    @GameTest(template = "empty", batch = "frontier", timeoutTicks = 1200)
+    public static void everySetShowsItsTargets(GameTestHelper helper) {
+        com.killclaude.rooms.level.Site site = com.killclaude.rooms.level.Levels.get(Frontier.ID).join();
+        List<String> wrong = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.core.BlockPos> first = null;
+        for (int round = 1; round <= 3; round++) {
+            var stage = site.stages.get("few_shot_set_" + round).blocks();
+            if (first == null) first = stage.keySet();
+            else if (!first.equals(stage.keySet())) wrong.add("set " + round + " does not write the same places as set 1");
+            int hidden = 0;
+            String where = "";
+            for (net.minecraft.world.phys.Vec3 to : FewShot.sightsForTest(round)) {
+                for (int place = 0; place < 4; place++) {
+                    net.minecraft.world.phys.Vec3 eye = new net.minecraft.world.phys.Vec3(Gallery.COUNTER - 1.5, Frontier.FLOOR + 2.62, FewShot.STANDS[place]);
+                    net.minecraft.core.BlockPos last = null;
+                    for (double t = 0; t < 1; t += 0.002) {
+                        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(eye.lerp(to, t));
+                        if (at.equals(last)) continue;
+                        last = at;
+                        var state = stage.containsKey(at) ? stage.get(at) : site.authored(at);
+                        if (state == null || state.isAir()) continue;
+                        var shape = state.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, at);
+                        if (shape.isEmpty() || shape.clip(eye, to, at) == null) continue;
+                        hidden++;
+                        where = String.format("%.1f %.1f %.1f from place %d behind %s at %s", to.x, to.y, to.z, place, state.getBlock().getDescriptionId(), at.toShortString());
+                        break;
+                    }
+                }
+            }
+            int lines = FewShot.sightsForTest(round).size() * 4;
+            KillClaude.LOGGER.info("[frontier] set {}: {} of {} sight lines are blocked {}", round, hidden, lines, where);
+            // A post or a rope may cross a line or two; a shooter a step along sees past it.
+            if (hidden > lines / 20) wrong.add("set " + round + ": " + hidden + " of " + lines + " sight lines blocked, such as " + where);
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** What each round's own targets do: a can is worth three in the air, the dynamite takes whoever rides, the camp has its lanterns. */
+    @GameTest(template = "empty", batch = "frontier", timeoutTicks = 1200)
+    public static void eachRoundHasItsOwnTargets(GameTestHelper helper) {
+        ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        try {
+            FewShot.forget();
+            FewShot.start(level, 1, List.of(player), false);
+            until(level, player, () -> FewShot.whereForTest("CAN") != null);
+            helper.assertTrue(FewShot.countForTest("SHELF") == 17, "bottles on the shelves: " + FewShot.countForTest("SHELF"));
+            int before = FewShot.score(player);
+            hit(level, player, "CAN");
+            helper.assertTrue(FewShot.score(player) - before == 10, "a can on the bar made " + (FewShot.score(player) - before));
+            before = FewShot.score(player);
+            hit(level, player, "CAN");
+            helper.assertTrue(FewShot.score(player) - before == 30, "a can in the air made " + (FewShot.score(player) - before));
+            until(level, player, () -> FewShot.whereForTest("GOLD") != null);
+
+            FewShot.start(level, 2, List.of(player), false);
+            until(level, player, () -> FewShot.whereForTest("DYNAMITE") != null && FewShot.ridersForTest() > 0);
+            int riders = FewShot.ridersForTest();
+            before = FewShot.score(player);
+            hit(level, player, "DYNAMITE");
+            helper.assertTrue(FewShot.score(player) - before == riders && FewShot.ridersForTest() == 0, "the dynamite made " + (FewShot.score(player) - before) + " of " + riders);
+
+            FewShot.start(level, 3, List.of(player), false);
+            until(level, player, () -> FewShot.phase() == FewShot.Phase.ROUND && FewShot.countForTest("LANTERN") > 0);
+            helper.assertTrue(FewShot.countForTest("LANTERN") == 6, "lanterns: " + FewShot.countForTest("LANTERN"));
+        } finally {
+            FewShot.forget();
+        }
+        helper.succeed();
+    }
+
+    private static void until(net.minecraft.server.level.ServerLevel level, ServerPlayer player, java.util.function.BooleanSupplier done) {
+        for (int tick = 0; tick < 20 * 60 && !done.getAsBoolean(); tick++) FewShot.tick(level, List.of(player));
+        if (!done.getAsBoolean()) throw new IllegalStateException("never came");
+    }
+
+    /** From just in front of it, so that nothing else is in the way. */
+    private static void hit(net.minecraft.server.level.ServerLevel level, ServerPlayer player, String kind) {
+        FewShot.shot(level, player, FewShot.whereForTest(kind).add(-0.6, 0, 0), new net.minecraft.world.phys.Vec3(1, 0, 0));
     }
 
     /** A record only gets better: a heat's time only shorter, a round's score only higher, and a file's nonsense is dropped. */

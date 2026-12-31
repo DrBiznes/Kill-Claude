@@ -1,7 +1,9 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.director.Economy;
+import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Passive;
 import com.killclaude.meta.unlock.ItemPool;
 import it.unimi.dsi.fastutil.HashCommon;
@@ -60,17 +62,24 @@ public enum LocalShop {
         };
     }
 
+    /** The Garden Shed, on layer 1, sells these two one at a time (james, 2026-12-30). */
+    public boolean single(Passive passive) {
+        return this == GARDEN_SHED && (passive == Passive.MEMORY_LEAK || passive == Passive.AUTOCOMPLETE);
+    }
+
     /** The seed's own choice, or the next one the host has unlocked. */
-    private static ItemStack pick(List<Passive> from, int count, long seed) {
+    private ItemStack pick(List<Passive> from, int count, long seed) {
         int first = (int) Math.floorMod(HashCommon.mix(seed), (long) from.size());
         for (int i = 0; i < from.size(); i++) {
             Passive passive = from.get((first + i) % from.size());
-            if (ItemPool.allows(passive.id)) return new ItemStack(ItemModule.item(passive), count);
+            if (ItemPool.allows(passive.id)) return new ItemStack(ItemModule.item(passive), single(passive) ? 1 : count);
         }
         return ItemStack.EMPTY;
     }
 
     public static int price(Shelf shelf, ItemStack stack, int layer) {
+        // One of something costs what one costs in any shop.
+        if (shelf != Shelf.SPECIAL && stack.getCount() == 1) return Economy.shopPrice(LootRolls.Kind.ITEM, ItemTiers.of(stack), layer);
         return Economy.price(switch (shelf) {
             case SPECIAL -> SPECIAL_PRICE;
             case BUNDLE -> stack.getCount() > 3 ? FIVE_PRICE : THREE_PRICE;

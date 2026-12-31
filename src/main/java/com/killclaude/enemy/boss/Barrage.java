@@ -82,6 +82,8 @@ final class Barrage {
             Map.entry("skater", Kit.of(Pattern.SPIRAL, Pattern.WEAVE, Pattern.FLOWER)),
             Map.entry("concierge", Kit.of(Pattern.FANS, Pattern.GATES, Pattern.RINGS)),
             Map.entry("thermostat", Kit.of(Pattern.WEAVE, Pattern.GATES, Pattern.FLOWER, Pattern.SPIRAL).pace(0.8)),
+            // The Frontier. A narrow roof between two edges: only what is aimed, which one step to the side is enough for.
+            Map.entry("mail_hook", Kit.of(Pattern.FANS).pace(1.3)),
             // Parked, with the sea it came from.
             Map.entry("collector", Kit.of(Pattern.GATES, Pattern.WEAVE, Pattern.RINGS, Pattern.FLOWER).pace(0.8)));
 

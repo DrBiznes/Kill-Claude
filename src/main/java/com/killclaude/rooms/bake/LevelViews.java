@@ -105,7 +105,7 @@ public final class LevelViews implements DataProvider {
         v.forEachSection((key, states) -> {
             int bx = SectionPos.x(key) << 4, by = SectionPos.y(key) << 4, bz = SectionPos.z(key) << 4;
             for (int i = 0; i < 4096; i++) {
-                if (states[i] == null || states[i].isAir() || states[i].is(com.killclaude.rooms.text.TextModule.BLOCK.get()) || states[i].is(com.killclaude.world.miniature.WorldTables.BLOCK.get())) continue;
+                if (states[i] == null || states[i].isAir() || states[i].is(net.minecraft.world.level.block.Blocks.LIGHT) || states[i].is(com.killclaude.rooms.text.TextModule.BLOCK.get()) || states[i].is(com.killclaude.world.miniature.WorldTables.BLOCK.get())) continue;
                 char id = ids.computeIfAbsent(states[i], state -> {
                     paints.add(paint(state));
                     return (char) (paints.size() - 1);
@@ -123,6 +123,7 @@ public final class LevelViews implements DataProvider {
 
     private Paint paint(BlockState state) {
         String name = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (state.getBlock() instanceof com.killclaude.rooms.block.TankStaveBlock) name += "_" + state.getValue(com.killclaude.rooms.block.TankStaveBlock.BAND).getSerializedName();
         String space = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
         VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         boolean water = name.equals("water");

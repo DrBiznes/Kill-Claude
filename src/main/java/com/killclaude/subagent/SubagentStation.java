@@ -13,6 +13,8 @@ import com.killclaude.playground.StationButton;
 import com.killclaude.world.ArenaSpawner;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -27,13 +29,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Calls each Subagent and gives it something to do. It then goes along everywhere, so the other boards and a run can be tried with it. */
+/** Calls each Subagent and gives it something to use F on. The Search finds nothing here: it needs a run. It then goes along everywhere, so the other boards and a run can be tried with it. */
 @PlaygroundStation
 public final class SubagentStation extends BasicStation {
     private static final int WIDTH = 25, HEIGHT = 8, DEPTH = 28, SHOW_Z = 5;
 
     /** What the next one called looks like, and the one that is here at once. */
     private static SubagentSkin skin = SubagentSkin.CLAY;
+    /** What the next one wears: 0 is nothing, then one world's outfit. */
+    private static int outfit;
 
     public SubagentStation() {
         super("subagents", "SUBAGENTS", District.PLOTS, 9, Blocks.TERRACOTTA);
@@ -48,22 +52,33 @@ public final class SubagentStation extends BasicStation {
                     skin = SubagentSkin.byNumber(skin.ordinal() + 1);
                     Subagents.paint(player, skin);
                 }),
+                StationButton.toggle("dress", "Next outfit", () -> outfit == 0 ? "nothing" : GearSet.values()[outfit - 1].name().toLowerCase(Locale.ROOT), player -> {
+                    outfit = (outfit + 1) % (GearSet.values().length + 1);
+                    Subagents.dress(player, wears());
+                }),
+                StationButton.action("use", "Use it", "as F does", Subagents::use),
+                StationButton.action("ready", "Ready again", "no wait", Subagents::ready),
                 StationButton.action("home", "Send it home", "", Subagents::sendHome),
-                StationButton.action("things", "Drop things", "for Fetch", this::things),
+                StationButton.action("things", "Drop things", "for Black Hole", this::things),
                 StationButton.action("fight", "Small fight", "4 enemies", this::fight),
                 StationButton.action("clear", "End the fight", "", player -> clear(player.serverLevel())),
-                StationButton.action("knock", "Knock it out", "until it's won", Subagents::knockOut),
+                StationButton.action("hurt", "Hurt me", "for Sprout", player -> player.setHealth(player.getMaxHealth() / 2)),
                 StationButton.toggle("hush", "Its lines", () -> Subagents.hushed() ? "hushed" : "on", player -> Subagents.hush(!Subagents.hushed()))));
         return out;
     }
 
     private static StationButton call(SubagentKind kind) {
-        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "",
-                player -> {
-                    Subagents.call(player, kind, skin);
-                    DistractJob.ready(player.level());
-                    MedicJob.ready(player.level());
-                });
+        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "", player -> Subagents.call(player, kind, skin, wears(), null));
+    }
+
+    private static Outfit wears() {
+        if (outfit == 0) return Outfit.NONE;
+        GearSet set = GearSet.values()[outfit - 1];
+        return new Outfit(piece(set, Clothes.Slot.HAT), piece(set, Clothes.Slot.SCARF), piece(set, Clothes.Slot.BACK), "");
+    }
+
+    private static Clothes piece(GearSet set, Clothes.Slot slot) {
+        return Stream.of(Clothes.values()).filter(c -> c.set() == set && c.slot() == slot).findFirst().orElseThrow();
     }
 
     private Vec3 spot(double x, double z) {
@@ -92,7 +107,6 @@ public final class SubagentStation extends BasicStation {
         into(player);
         ResourceLocation[] who = {KcIds.TOKEN, KcIds.TOKEN, KcIds.CURSOR, KcIds.TOKEN};
         for (int i = 0; i < who.length; i++) ArenaSpawner.spawnAt(player.serverLevel(), who[i], spot(5 + i * 5, 23));
-        DistractJob.ready(player.level());
     }
 
     private void clear(ServerLevel level) {

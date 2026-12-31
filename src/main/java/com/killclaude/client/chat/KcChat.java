@@ -155,6 +155,7 @@ public final class KcChat {
         double clear = mc.options.chatOpacity().get() * 0.9 + 0.1, behind = mc.options.textBackgroundOpacity().get();
         int ticks = mc.gui.getGuiTicks();
         g.pose().pushPose();
+        HudLayout.Part.CHAT.raise(g);
         g.pose().translate(place.left + moved.getPosX(), place.bottom + moved.getPosY() - at, 0);
         g.pose().scale(place.size, place.size, 1);
         for (int i = 0; i < LINES.size() && (i + 1) * LINE <= place.tall; i++) {

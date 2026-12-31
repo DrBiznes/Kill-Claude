@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * of this.
  *
  * <p>Minecraft and Iron's Arms only draw a crosshair in first person, so for that one layer it is. Seen from the side (§3b) the camera can't
- * turn, and there the crosshair goes to what the eyes look at instead.
+ * turn: there the crosshair is a pointer the mouse moves, and {@link SideAim} turns the look onto what it is on.
  */
 final class ShoulderAim {
     private ShoulderAim() {}
@@ -57,7 +57,6 @@ final class ShoulderAim {
     private static double distance = FAR;
     /** Where the eyes' line ends, if something is in its way that isn't in the camera's. */
     private static @Nullable Vec3 stopped;
-    private static long last;
 
     // ---- The camera's angles and the player's look ----------------------------------------------
 
@@ -153,7 +152,7 @@ final class ShoulderAim {
      *
      * @param things also what can only be clicked and stops no shot, within the player's reach: a button that stands free
      */
-    private static Seen seen(LocalPlayer player, Vec3 from, Vec3 way, double far, boolean things) {
+    static Seen seen(LocalPlayer player, Vec3 from, Vec3 way, double far, boolean things) {
         Level level = player.level();
         BlockHitResult stops = SableBridge.clip(level, from, from.add(way.scale(far)), player, ShoulderAim::through);
         Seen end = new Seen(SableBridge.toWorld(level, stops.getLocation()), stops.getType() == HitResult.Type.BLOCK ? stops.getBlockPos() : null, false);
@@ -177,7 +176,7 @@ final class ShoulderAim {
     }
 
     /** Where a line ends, and on what: a block, somebody, or nothing. */
-    private record Seen(Vec3 at, @Nullable BlockPos block, boolean somebody) {}
+    record Seen(Vec3 at, @Nullable BlockPos block, boolean somebody) {}
 
     private static float yawOf(Vec3 way) {
         return (float) Math.toDegrees(Math.atan2(-way.x, way.z));
@@ -192,6 +191,10 @@ final class ShoulderAim {
         return distance;
     }
 
+    static void distance(double now) {
+        distance = now;
+    }
+
     // ---- The crosshair --------------------------------------------------------------------------
 
     /** Runs last, so that nobody can cancel the layer after we have changed it. */
@@ -201,10 +204,9 @@ final class ShoulderAim {
         Minecraft mc = Minecraft.getInstance();
         float dx = 0, dy = 0;
         if (CameraClient.side()) {
-            float[] at = ScreenPoint.of(event.getGuiGraphics(), target(mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true)));
-            if (at == null) return;
-            dx = at[0] - event.getGuiGraphics().guiWidth() / 2f;
-            dy = at[1] - event.getGuiGraphics().guiHeight() / 2f;
+            if (!SideAim.placed()) return;
+            dx = (float) (SideAim.u() - 0.5) * event.getGuiGraphics().guiWidth();
+            dy = (float) (SideAim.v() - 0.5) * event.getGuiGraphics().guiHeight();
         }
         before = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -216,9 +218,14 @@ final class ShoulderAim {
         if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR)) return;
         boolean drawn = before != null;
         restore(event);
+        Minecraft mc = Minecraft.getInstance();
+        if (drawn && CameraClient.side() && SideAim.placed() && !mc.options.hideGui && mc.player != null && !mc.player.isSpectator()) {
+            var g = event.getGuiGraphics();
+            float[] from = ScreenPoint.of(g, mc.player.getEyePosition(event.getPartialTick().getGameTimeDeltaPartialTick(true)));
+            Crosshair.pointer(g, (float) SideAim.u() * g.guiWidth(), (float) SideAim.v() * g.guiHeight(), from == null ? Float.NaN : from[0], from == null ? Float.NaN : from[1]);
+        }
         // Something is in the way of the eyes that the camera sees past: a mark where the shot would end.
         Vec3 ends = stopped;
-        Minecraft mc = Minecraft.getInstance();
         if (!drawn || ends == null || !CameraClient.shoulder() || mc.options.hideGui || mc.player == null || mc.player.isSpectator()) return;
         float[] at = ScreenPoint.of(event.getGuiGraphics(), ends);
         if (at != null) Crosshair.stopped(event.getGuiGraphics(), at[0], at[1]);
@@ -241,17 +248,5 @@ final class ShoulderAim {
         if (before == null) return;
         Minecraft.getInstance().options.setCameraType(before);
         before = null;
-    }
-
-    /** Seen from the side: what the eyes look at. */
-    private static Vec3 target(LocalPlayer player, float partialTick) {
-        Vec3 eye = player.getEyePosition(partialTick), way = player.getViewVector(partialTick);
-        double wants = Math.max(1, seen(player, eye, way, 64, false).at.distanceTo(eye));
-        // Glides over an edge instead of jumping. By how close things are: near ones move it most.
-        long now = System.nanoTime();
-        double t = 1 - Math.exp(-Mth.clamp((now - last) / 1e9, 0, 0.1) * 22);
-        last = now;
-        distance = 1 / Mth.lerp(t, 1 / distance, 1 / wants);
-        return eye.add(way.scale(distance));
     }
 }

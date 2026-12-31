@@ -52,6 +52,8 @@ public final class People {
      * then they chat. The feature that owns the desk puts itself in here.
      */
     public static final Map<String, java.util.function.Predicate<ServerPlayer>> DESKS = new HashMap<>();
+    /** Who at a desk still says hello and tells the news before opening it, and chats with whoever sneaks. */
+    public static final java.util.Set<String> TALK_FIRST = new java.util.HashSet<>();
 
     /** From the playground: who is on the way to which spot of the land. */
     private static final Map<UUID, String> GOING = new HashMap<>();

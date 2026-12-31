@@ -366,6 +366,17 @@ public final class Halls {
         HeldPlates.door(site, door, onward, java.util.List.of(plates));
     }
 
+    /**
+     * A door that is open only while its {@link #heldPlate held plates} are down, and shuts again behind whoever went through: for a
+     * locker, not for the way on. It shuts nobody in and waits for a crate in the doorway.
+     *
+     * @param inward from the room into what it shuts
+     * @param depth  how far that goes, in blocks
+     */
+    public static void heldGate(Site site, String door, Direction inward, int depth, String... plates) {
+        HeldPlates.gate(site, door, inward, depth, java.util.List.of(plates));
+    }
+
     /** A button on a wall that puts a room's crates back. */
     public static void reset(Site site, Sculpt s, String prefix, int x, int y, int z, Direction faces) {
         s.set(x - faces.getStepX(), y, z - faces.getStepZ(), s.look.stand);

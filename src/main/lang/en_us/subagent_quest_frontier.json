@@ -1,0 +1,16 @@
+{
+  "killclaude.quest.delivery.ask": "A parcel! For the gang's camp! Take it on your horse, under BOTH red-flag arches, before it goes cold. It is soup. It was soup when I got it. Mostly.",
+  "killclaude.quest.delivery.mumble": "Two arches, then the camp. Two arches, then... it is getting cold. Is it getting cold?",
+  "killclaude.quest.delivery.done": "Delivered! Warm! They did not order it! I am so happy!",
+  "killclaude.quest.delivery.took": "You have the parcel. Ride under both arches with red flags, then take it to the gang's camp.",
+  "killclaude.quest.delivery.timer": "Warm for %1$s s · arches %2$s/2",
+  "killclaude.quest.delivery.saddle": "Warm for %1$s s · arches %2$s/2 · it only counts on horseback",
+  "killclaude.quest.delivery.cold": "Stone cold. A fresh one is waiting at the general store.",
+  "killclaude.quest.sawblade.ask": "My logs! In my cart! Knock out the wedges, littlest pile first. My cart is old. A big one on an empty bed goes right through it. Three loads, please.",
+  "killclaude.quest.sawblade.mumble": "Littlest first. Then the next littlest. Then the... yes. Littlest first.",
+  "killclaude.quest.sawblade.wrong": "Not that one! Too big! No harm done, I will stack them again.",
+  "killclaude.quest.sawblade.load": "In the cart! Every one! To go: %1$s",
+  "killclaude.quest.sawblade.done": "All of it, in the cart, in the right order! I have never been so organised!",
+  "killclaude.sign.frontier.woodpile.1": "LOAD SMALL",
+  "killclaude.sign.frontier.woodpile.2": "PILES FIRST"
+}

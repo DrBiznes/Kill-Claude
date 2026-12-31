@@ -41,7 +41,7 @@ final class RanchLessonHud {
         Font font = game.font;
         boolean none = MyProfile.get(Herd.PART).all().isEmpty() && !all;
         List<List<FormattedCharSequence>> rows = none ? List.of(font.split(Component.translatable("killclaude.ranch.lesson.none"), WIDE - 2 * PAD))
-                : RanchBook.SHOWN.stream().map(step -> font.split(Component.translatable("killclaude.ranch.lesson." + step.name().toLowerCase(Locale.ROOT)), WIDE - 2 * PAD - 11)).toList();
+                : RanchBook.SHOWN.stream().map(step -> font.split(Component.translatable("killclaude.ranch.lesson." + step.name().toLowerCase(Locale.ROOT), Component.keybind(step == Step.DUMMY ? "key.swapOffhand" : "key.use")), WIDE - 2 * PAD - 11)).toList();
         int high = PAD + HEAD + rows.stream().mapToInt(lines -> lines.size() * ROW + GAP).sum() + PAD - GAP;
         int x = 6, y = g.guiHeight() / 3 - high / 2;
         Ui.panel(g, x, y, WIDE, high, Ui.EDGE);

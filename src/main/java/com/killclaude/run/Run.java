@@ -101,6 +101,8 @@ public final class Run {
     static final String WON = FINALE + "won";
     /** Before a branch: from its way in, not at its boss. */
     static final String BRANCH = "branch/";
+    /** After a branch: one of its arrivals, or with its boss the round that starts with. */
+    private static final String PART = "@";
     /** Before an arrival of the main area: a run that starts there. With "+1" after it the first wool is placed as soon as they have looked round. */
     static final String PLACE = "place/";
     private static final int PLACE_WAITS = 100;
@@ -655,7 +657,7 @@ public final class Run {
     }
 
     /** Playtest shortcuts, from the playground's Loot run console. */
-    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, LOCALS, MOVES }
+    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, LOCALS, MOVES, MONUMENT }
 
     void trial(Trial trial) {
         if (trial == Trial.MOVES) {
@@ -680,6 +682,8 @@ public final class Run {
             toBell();
         } else if (trial == Trial.WOOL) {
             skipToWool();
+        } else if (trial == Trial.MONUMENT) {
+            toMonument();
         } else if (trial == Trial.SHOP) {
             party().forEach(p -> Tokens.add(p, 100));
             hub.site.clerks.stream().filter(c -> c.trade() == Site.Trade.SHOP).findFirst().ifPresent(clerk -> {
@@ -727,6 +731,22 @@ public final class Run {
             count++;
             if (live.site.dial != null && !wool.getValue().startsWith("trial_")) PlaceShow.skip(live, wool.getValue(), live.site.dial, wool.getKey(), count);
             if (live.site.onWool != null) live.site.onWool.accept(live, count);
+        }
+    }
+
+    /** Before the monument with every wool of this map won, to place them by hand. Nothing answers the first one. */
+    private void toMonument() {
+        if (hub.site.monument.size() < 2) return;
+        hub.skip("ambush");
+        ServerPlayer first = party().get(0);
+        for (String wing : dealt.values()) {
+            progress.held.add(wing);
+            handOver(wing, first);
+        }
+        Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.monument.get(1).offset(0, -1, 9)));
+        for (ServerPlayer player : party()) {
+            hub.forgetGround(player, at);
+            teleport(player, at, 180);
         }
     }
 
@@ -851,6 +871,12 @@ public final class Run {
         return true;
     }
 
+    /** The branch that practice asks for, without the place in it. */
+    static String branchOf(String wanted) {
+        String wing = wanted.startsWith(BRANCH) ? wanted.substring(BRANCH.length()) : wanted;
+        return wing.contains(PART) ? wing.substring(0, wing.indexOf(PART)) : wing;
+    }
+
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
         if (wing.equals(WON)) {
@@ -878,13 +904,16 @@ public final class Run {
             return;
         }
         boolean whole = wing.startsWith(BRANCH);
-        if (whole) wing = wing.substring(BRANCH.length());
+        // A place inside a branch, or one round of its boss.
+        String part = wing.contains(PART) ? wing.substring(wing.indexOf(PART) + 1) : "";
+        wing = branchOf(wing);
         LiveSite site = sites.getOrDefault(wing, hub);
         // The buildings share the hub, so each has a spot of its own there.
-        Site.Arrival at = site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
+        Site.Arrival at = whole && !part.isEmpty() ? site.site.arrivals.get(part) : site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
         if (at == null) return;
         progress.wingsEntered = true;
-        if (!whole) {
+        if (!whole && !part.isEmpty()) site.memory().put("practise_round", Integer.parseInt(part));
+        if (!whole || !part.isEmpty()) {
             site.memory().put("practise", wing);
             Site.Loan loan = site.site.tools.get(wing);
             if (loan != null) site.facts().mark("progress", loan.fact());
@@ -896,7 +925,7 @@ public final class Run {
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
-        if (whole) for (ServerPlayer player : audience()) announce(player, Wings.get(wing));
+        if (whole && part.isEmpty()) for (ServerPlayer player : audience()) announce(player, Wings.get(wing));
     }
 
     /** The way down to the last fight, and then nobody is there. */
@@ -1193,6 +1222,32 @@ public final class Run {
         revivals++;
         fellInMain.clear();
         revive(p -> true);
+    }
+
+    /** Whether a ghost could be stood up by {@link #raise}: never in the finale. */
+    public boolean canRaise(ServerPlayer by) {
+        return has(by) && !stage() && !examStarted && party().stream().anyMatch(this::raisable);
+    }
+
+    private boolean raisable(ServerPlayer player) {
+        return player.isSpectator() && ghosts.contains(player.getUUID()) && !benched.containsKey(player.getUUID());
+    }
+
+    /**
+     * The Sprout Subagent: the ghost nearest to a spot stands up there, where {@code by} is, with half health.
+     *
+     * @return who, or null if there is none
+     */
+    public @Nullable ServerPlayer raise(ServerPlayer by, Vec3 at) {
+        if (!canRaise(by)) return null;
+        ServerPlayer ghost = party().stream().filter(this::raisable).min(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(at))).orElseThrow();
+        LiveSite site = where.getOrDefault(by.getUUID(), hub);
+        puts(ghost, site);
+        site.forgetGround(ghost, at);
+        teleport(ghost, at, by.getYRot());
+        stand(ghost);
+        fellInMain.remove(ghost.getUUID());
+        return ghost;
     }
 
     private void revive(java.util.function.Predicate<ServerPlayer> who) {
@@ -1654,7 +1709,7 @@ public final class Run {
             for (int i = 0; i < 24; i++) level.sendParticles(p, ParticleTypes.END_ROD, true, top.x, top.y + i, top.z, 2, 0.15, 0.4, 0.15, 0.005);
             // Not over the question the first ring asks.
             if (p.position().distanceToSqr(Vec3.atCenterOf(at)) < 14 * 14 && (rungAt == 0 || progress.ticks - rungAt > 100)) {
-                p.displayClientMessage(Component.translatable("killclaude.finale.ready"), true);
+                p.displayClientMessage(Component.translatable("killclaude.finale.ready", Component.keybind("key.use")), true);
             }
         }
     }

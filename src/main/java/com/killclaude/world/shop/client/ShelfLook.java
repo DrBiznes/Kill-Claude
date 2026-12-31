@@ -1,5 +1,6 @@
 package com.killclaude.world.shop.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.ItemLine;
 import com.killclaude.rooms.block.RoomBlocks;
@@ -30,7 +31,7 @@ public final class ShelfLook {
         if (mc.options.hideGui || mc.screen != null || mc.player == null || mc.player.isSpectator()) return;
         ItemStack stack = lookedAt(mc);
         if (stack.isEmpty()) return;
-        Component buy = Component.translatable("killclaude.shop.hint", mc.options.keyUse.getTranslatedKeyMessage());
+        Component buy = Component.translatable("killclaude.shop.hint", KeyCaps.of(mc.options.keyUse));
         if (mc.options.keyShift.isDown()) ItemLine.card(g, stack, stack.getCount(), buy);
         else ItemLine.draw(g, stack, stack.getCount(), ItemLine.more(buy));
     }

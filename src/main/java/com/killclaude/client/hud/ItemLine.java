@@ -61,7 +61,7 @@ public final class ItemLine {
 
     /** The buttons of {@link #draw}'s hint, and that sneaking shows {@link #card}. */
     public static Component more(Component buttons) {
-        return Component.translatable("killclaude.chest.hint.more", buttons, Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage());
+        return Component.translatable("killclaude.chest.hint.more", buttons, KeyCaps.of(Minecraft.getInstance().options.keyShift));
     }
 
     /** All of it: the card the game shows for an item everywhere, beside the crosshair. */

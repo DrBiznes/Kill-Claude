@@ -723,7 +723,7 @@ final class Mind {
         if (what == Chore.WAITING) return;
         if (what == Chore.SORTING) {
             // To the bell, with him at the other end of the land.
-            Vec3 bell = site.world(HubHost.BELL.getBottomCenter()), front = place(HubHost.BELL.getBottomCenter().add(0, -2, 3));
+            Vec3 bell = site.world(HubHost.BELL.getBottomCenter()), front = place(HubHost.RINGER);
             chore = Chore.FISHING;
             way = null;
             lingers = 0;

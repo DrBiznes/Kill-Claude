@@ -4,7 +4,7 @@ Co-op roguelite built on Minecraft. A **total conversion**: its own main menu an
 NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, EMF, Minecraft Cursor, Particle Rain (weather), e4all, Simple Voice Chat, client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
-**This is the start page for every agent.** Claude reads it through `CLAUDE.md`. Change it here, never in a copy. Keep it under 12,000 characters.
+**The start page for every agent** (Claude reads it through `CLAUDE.md`). Change it here, never in a copy. Under 12,000 characters.
 **james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **In a chat of your own? Read [docs/dev/ONE_CHAT.md](docs/dev/ONE_CHAT.md) next. Not Claude? [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) too.**
 
 ## Read first
@@ -64,7 +64,7 @@ scripts\playtest.cmd     # Windows, by double-click: version, .mrpack, play (doc
 
 No display: `scripts/cloud-client.sh` (`docs/dev/CLOUD.md`).
 
-Robot tasks open a client. A dev client is "up" when `run/logs/latest.log` shows
+A dev client is "up" when `run/logs/latest.log` shows
 `Kill Claude client loaded` followed by `Sound engine started`.
 
 Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Change them there only.
@@ -120,11 +120,12 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
   The hub stash is written to disk immediately.
-- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the page's class.
+- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels, seen only by testers, are plain text in the page's class.
+- Text naming a key or button shows its keycap (`docs/HUD_AND_UI.md` §1b).
 
 ## Models and animation (GeckoLib + Blockbench)
 
-- **Only Claude's Blockbench thread makes models.** It works through one queue (`docs/ENEMIES.md` §8). Everyone else writes a brief and builds on a stand-in until the model comes.
+- **Only Claude's Blockbench thread makes models.** It works through one queue (`docs/ENEMIES.md` §8). Others write a brief and build on a stand-in meanwhile.
 - Project format: **GeckoLib Animated Model** (`geckolib_model`), mod id `killclaude`, model type Entity.
   Run `geckolib_validate_model` before exporting.
 - Runtime files under `src/main/resources/assets/killclaude/`:
@@ -138,7 +139,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 ## Working style
 
 - Agents co-direct: make design calls, record them in the doc that owns the subject, bring few, real questions, and ship work in playtestable slices.
-  The user playtests. ROADMAP §4 says what to ask first.
+  ROADMAP §4 says what to ask first.
 - **Anything the user should try gets a playground button** in the same slice ([docs/dev/PLAYGROUND.md](docs/dev/PLAYGROUND.md)). Don't ask them to type commands.
 - **The trunk is `main`.** Branch from it, pull requests into it.
 - `C:\hackerman\Kill-Claude` on the user's PC is where they play. Don't switch its branch, pull, build or stop a program there unless asked. Use a worktree.

@@ -1,6 +1,7 @@
 package com.killclaude.items.swap.client;
 
 import com.killclaude.client.hud.Fonts;
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.pack.ItemCard;
 import com.killclaude.client.pack.PackGrid;
@@ -227,7 +228,8 @@ public final class SwapScreen extends Screen {
             card(g, old, old.getCount() > 1 ? old.getCount() : 0, loseX, body, size, room);
             return;
         }
-        List<FormattedCharSequence> how = font.split(Component.translatable(destroys ? "killclaude.swap.how" : "killclaude.swap.how.hand"), cardWidth - 2 * PAD);
+        List<FormattedCharSequence> how = font.split(Component.translatable(destroys ? "killclaude.swap.how" : "killclaude.swap.how.hand",
+                KeyCaps.of(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_ESCAPE))), cardWidth - 2 * PAD);
         Ui.panel(g, loseX, body, cardWidth, how.size() * LINE + 2 * PAD - 2, Ui.EDGE);
         for (int i = 0; i < how.size(); i++) g.drawString(font, how.get(i), loseX + PAD, body + PAD + i * LINE, Ui.OAT, false);
     }

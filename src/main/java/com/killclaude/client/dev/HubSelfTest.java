@@ -75,7 +75,6 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -421,14 +420,15 @@ public final class HubSelfTest {
 
     private static void toKits(HubLayout at) {
         // The stalls stand at the landing and look west. Up to the counter of the last one, the wand's: a teacher is clicked from three blocks.
+        // Round the lamp that stands before it.
         Vec3 wand = HubKits.teacher(2);
-        along(at, wand.x - 8.5, wand.z, wand.x - 2.5, wand.z);
+        along(at, wand.x - 8.5, wand.z + 2.5, wand.x - 5.3, wand.z + 1.5, wand.x - 5.3, wand.z, wand.x - 2.5, wand.z);
     }
 
     /** From the stalls down the path to the crossing before the yard. */
     private static void fromKits(HubLayout at) {
         Vec3 wand = HubKits.teacher(2);
-        along(at, wand.x - 8.5, wand.z, 0.5, 80, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
+        along(at, wand.x - 5.3, wand.z, wand.x - 5.3, wand.z + 1.5, wand.x - 8.5, wand.z + 2.5, 0.5, 80, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
     }
 
     /** Clicks the kit's teacher, and takes the kit from the screen that comes up. */
@@ -538,7 +538,7 @@ public final class HubSelfTest {
         server("back to the landing", player -> {
             Hub.toLand(player, after);
         });
-        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 40, () -> {});
+        step("there", () -> inWorld() && mc.player.position().distanceTo(site.world(site.arrivals.get("in").pos())) < 4, 40, () -> {});
         StartingSet pick = StartingSet.values()[2];
         toKits(at);
         takeKit(pick, null);
@@ -552,11 +552,21 @@ public final class HubSelfTest {
             mc.player.setXRot(5);
         });
         step("seen", HubSelfTest::inWorld, 10, () -> shot("range_counter"));
-        step("ask him", HubSelfTest::inWorld, 10, () -> {
+        step("look at him", HubSelfTest::inWorld, 10, () -> {
+            // Where the walk ends is not to the hair, and the mouse button needs him under the crosshair.
+            for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().startsWith(TrainingGround.KEEPER)) {
+                Vec3 d = claude.position().add(0, 1.2, 0).subtract(mc.player.getEyePosition());
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+                mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+            }
+        });
+        step("ask him", HubSelfTest::inWorld, 5, () -> {
             ClaudeEntity keeper = null;
             for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().startsWith(TrainingGround.KEEPER)) keeper = claude;
             check(keeper != null, "nobody keeps the range");
-            if (keeper != null) mc.gameMode.interact(mc.player, keeper, InteractionHand.MAIN_HAND);
+            check(mc.crosshairPickEntity == keeper, "the crosshair is not on the range's Claude but on " + mc.crosshairPickEntity);
+            // The mouse button itself: the hand holds a weapon here, and weapons take clicks for themselves.
+            click();
         });
         step("his screen", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 15, () -> shot("range_screen_weapons"));
         String weapon = WeaponLoot.all().getFirst().id(), passive = com.killclaude.items.Passive.values()[0].id;
@@ -709,12 +719,12 @@ public final class HubSelfTest {
         inside(site, "new_", "mus_west", "keep_in");
         server("a few runs", Examples::some);
         step("they know", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 4, 5, () -> {});
-        inside(site, "some_", "mus_west", "mus_gallery", "lh_in", "keep_in");
+        inside(site, "some_", "mus_west", "mus_gallery", "lh_in", "lh_hall", "keep_in");
         HubMuseum.Case first = HubMuseum.CASES.get(3);
         look("look_case", Vec3.atCenterOf(first.feet()), Vec3.atLowerCornerOf(first.faces().getNormal()), 2.6);
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
-        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "lh_in", "keep_in", "keep_under");
+        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "lh_in", "lh_hall", "keep_in", "keep_under");
         HubMuseum.Case boss = HubMuseum.GALLERY.get(12);
         look("look_boss", Vec3.atCenterOf(boss.feet()), Vec3.atLowerCornerOf(boss.faces().getNormal()), 1.4);
         // The curator's screen, as a click on him opens it.
@@ -733,21 +743,14 @@ public final class HubSelfTest {
             mc.screen.onClose();
         });
         server("fly again", player -> player.setGameMode(GameType.SPECTATOR));
-        server("on foot to the log", player -> {
+        // The keeper's screen, as a click on him opens it.
+        server("to the keeper", player -> {
             player.setGameMode(GameType.ADVENTURE);
             Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));
             aim(player, log.add(1.6, EYE - 0.5, 0), log);
+            check(com.killclaude.world.hub.keepsakes.KeeperLog.open(player), "the keeper has nothing to show");
         });
-        step("read it", HubSelfTest::inWorld, 30, () -> {
-            shot("look_log");
-            click();
-        });
-        step("the log", () -> mc.screen instanceof BookViewScreen, 10, () -> shot("log_1"));
-        for (int i = 2; i < 6; i++) {
-            int page = i;
-            step("turn", () -> true, 1, () -> ((BookViewScreen) mc.screen).keyPressed(267, 0, 0));
-            step("page " + i, () -> true, 5, () -> shot("log_" + page));
-        }
+        step("the log", () -> mc.screen instanceof com.killclaude.world.hub.keepsakes.client.LogScreen, 15, () -> shot("screen_log"));
         step("close it", () -> true, 1, () -> mc.setScreen(null));
         server("fly on", player -> player.setGameMode(GameType.SPECTATOR));
         inside(site, "home_", "keep_top");
@@ -1138,7 +1141,7 @@ public final class HubSelfTest {
         if (!step.until().getAsBoolean()) {
             settled = 0;
             if (++waited > TIMEOUT) {
-                check(false, "timed out at '" + step.name() + "', screen " + Minecraft.getInstance().screen);
+                check(false, "timed out at '" + step.name() + "', at " + last + ", screen " + Minecraft.getInstance().screen);
                 finish();
             }
             return;

@@ -33,7 +33,7 @@ public final class HookAim {
 
     /** Degrees off the crosshair an anchor is still caught. */
     private static final double ANCHOR_CONE = 9;
-    private static final double ENEMY_CONE = 5;
+    static final double ENEMY_CONE = 5;
     /** Close up, a miss of this many blocks still catches, however wide the angle. */
     private static final double NEAR_MISS = 1.0;
     /** Rays round the crosshair, for loose bodies. */
@@ -93,7 +93,7 @@ public final class HookAim {
                 e -> hookable(player, e))) {
             Vec3 centre = middle(enemy);
             double angle = angle(eye, look, centre);
-            if (angle >= bestScore || angle > cone(ENEMY_CONE, eye, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
+            if (angle >= bestScore || angle > cone(coneOf(enemy), eye, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
             if (clip(player, eye, centre).getType() != HitResult.Type.MISS) continue;
             best = enemy(enemy);
             bestScore = angle;
@@ -149,7 +149,7 @@ public final class HookAim {
         for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HookMotion.RANGE), e -> hookable(player, e))) {
             Vec3 centre = middle(enemy);
             double angle = angle(camera, way, centre);
-            if (angle >= bestScore || angle > cone(ENEMY_CONE, camera, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
+            if (angle >= bestScore || angle > cone(coneOf(enemy), camera, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
             if (clip(player, eye, centre).getType() != HitResult.Type.MISS) continue;
             best = centre;
             bestScore = angle;
@@ -238,6 +238,10 @@ public final class HookAim {
 
     private static Target enemy(LivingEntity entity) {
         return new Target(isLight(entity) ? Kind.LIGHT_ENEMY : Kind.HEAVY_ENEMY, entity, entity.blockPosition(), Direction.UP, Vec3.ZERO);
+    }
+
+    private static double coneOf(LivingEntity enemy) {
+        return enemy instanceof HookTarget target ? target.cone() : ENEMY_CONE;
     }
 
     private static double cone(double degrees, Vec3 eye, Vec3 at) {

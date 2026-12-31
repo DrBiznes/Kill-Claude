@@ -18,7 +18,51 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.4
+**Subagents 2.0**
+- **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
+- **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.
+- **Quests:** every other kind has its own quest in a world. Do it again for more skins.
+- **The ranch:** a wanted board, a training dummy, and a tailor who sews five world outfits.
+- **The Site Map is gone.** Search finds chests and shrines now.
+
+**The hub**
+- **The town is rebuilt:** a new workshop, great hall, museum and Keepers' corner, with day and night.
+- **The lighthouse** keeps a log of your runs.
+- **Claude's bell** hangs on his inbox at the gate.
+
+**The Frontier**
+- **The Heist is a Hookshot branch,** with a new puzzle and a rebuilt Mail Hook.
+- **Last Call has a Tool Use puzzle,** and The Player Piano uses it.
+- **Few-Shot** has a new set and new targets each round.
+- **The Express** is harder: the buffer moves every round.
+
+**All worlds**
+- **Chests and shrines are new:** puzzle blocks held shut by Claude's star.
+- **The Copy Press** replaces the trade-in machine and stands in every world.
+- **Each world has its own monument.**
+- **Seen from the side, you aim with the mouse,** and The Magic Lantern shows what to do.
+
+**Screens**
+- **Prompts show your own keys** as pictures, and Claude has a new font.
+- **HUD Layout:** more parts to move, resize and stack.
+- **First-time setup** fits every screen and tests your microphone.
+
+**Fixes**
+- **(fix)** Hosting a game shows an invite code again.
+- **(fix)** The Claudes in the hub answer when you hold a weapon.
+- **(fix)** The Skater and The Snow Globe: the keys work at once and say when to use them.
+- **(fix)** The Derby's last heat shows only your own hoops at the gate.
+- **(fix)** The Frontier's train and cactus garden stand on the ground.
+- **(fix)** Garden Shed sells Memory Leak and Autocomplete one at a time.
+
 ## 0.2.3
+**The hub**
+- **Days and nights:** 5 minutes each, also before your first win.
+- **The red bridge** is rebuilt, straight, with lamps.
+- **The lighthouse:** ask the keeper for your stats; big ones stand in his hall.
+- **The lighthouse** has a landing on the sea, a path, a bench and rocks.
+
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.
 - **First start:** our own setup asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.

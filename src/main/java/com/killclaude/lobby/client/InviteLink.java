@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * Opens the host's world to friends through e4all, knows the invite code, and takes a friend's code to its host. The only class that knows e4all.
  *
  * <p>e4all has no API. It starts by itself when a world opens to LAN. Its session holds the short invite code (ABCD-EFGH), which its
- * invite service gives out a moment later; the long code (v1_...), which works without that service, is only in the box it writes into the
+ * invite service gives out a moment after being asked: e4all asks only when somebody clicks a line in the chat, so we ask. The long code (v1_...), which works without that service, is only in the box it writes into the
  * chat, so we read it there (through {@code ChatComponentMixin}). A friend's code goes through e4all's own join screen, which we keep out
  * of sight and speak for ({@link Joining}).
  */
@@ -56,13 +56,15 @@ public final class InviteLink {
 
     /** Dev only, for pictures and robots where nothing can be reached: inviting ends at once, with this as the code. */
     private static final String DEV_LINK = FMLEnvironment.production ? "" : System.getProperty("killclaude.dev.inviteLink", "");
-    private static final Pattern SHORT = Pattern.compile("[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}"), LONG = Pattern.compile("v1_[A-Za-z0-9_\\-+/=.~]+");
+    private static final Pattern SHORT = Pattern.compile("[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}"), LONG = Pattern.compile("v1_[A-Za-z0-9_\\-+/=.~#]+");
 
     private static State state = State.CLOSED;
     private static String address = "";
     /** The long code, from the chat, until the short one comes or its time is up. */
     private static String longCode = "";
     private static int waited, waitedShort;
+    /** Whether e4all has taken our asking for a short code. */
+    private static boolean asked;
     /** When the code last went to the clipboard, in {@code Util.getMillis}; 0 if this one never did. */
     private static long copiedAt;
 
@@ -88,6 +90,7 @@ public final class InviteLink {
         state = State.OPENING;
         waited = waitedShort = 0;
         longCode = "";
+        asked = false;
         if (server.isPublished()) {
             if (!DEV_LINK.isEmpty()) found(DEV_LINK);
             else if (!hasE4all() || !Session.restart()) state = State.FAILED;
@@ -144,6 +147,7 @@ public final class InviteLink {
     static void tick() {
         if (state == State.CLOSED || state == State.FAILED || !hasE4all() || !DEV_LINK.isEmpty()) return;
         String code = Session.shortCode();
+        if (code.isEmpty() && !asked && DEV_PORT == 0) asked = Session.askForShortCode();
         // The short one is the one to pass on, whenever it comes: also after the long one went out.
         if (!code.isEmpty() && !code.equals(address)) found(code);
         if (state == State.OPENING) {
@@ -221,6 +225,15 @@ public final class InviteLink {
             QuiclimeSession session = SessionManager.current();
             String code = session == null ? null : session.getShortInviteCode();
             return code == null ? "" : code;
+        }
+
+        /** @return false while e4all is not ready to be asked */
+        static boolean askForShortCode() {
+            QuiclimeSession session = SessionManager.current();
+            if (session == null) return false;
+            var answer = session.requestShortInviteAsync();
+            KillClaude.LOGGER.debug("Asked e4all for a short invite code: {}", answer);
+            return answer != QuiclimeSession.ShortInviteRequestResult.NOT_READY;
         }
 
         static boolean stopped() {

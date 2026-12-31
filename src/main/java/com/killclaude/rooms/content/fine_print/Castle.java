@@ -93,7 +93,7 @@ final class Castle {
     static void build(Site site, Sculpt s) {
         for (Sheet sheet : SHEETS) stand(s, sheet);
         court(s);
-        Monument.build(site, s, 0, FEET, 0);
+        Monument.build(site, s, 0, FEET, 0, new com.killclaude.rooms.style.monument.BannerPoles());
         bell(site, s);
         wools(site);
         fight(site);

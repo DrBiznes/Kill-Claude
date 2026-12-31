@@ -184,6 +184,12 @@ public final class Site {
 
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
+    /**
+     * The layer's Copy Press (docs/COMBAT_AND_ITEMS.md §2.2b). It keeps the 3 by 3 by 3 round {@code pos} at foot height, and the
+     * floor one step further on towards {@code facing}, which is where its user stands ({@link LevelChecks}).
+     */
+    public record Press(BlockPos pos, Direction facing) {}
+
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
     public record Portal(String id, AABB volume, boolean party, String to) {}
 
@@ -311,10 +317,18 @@ public final class Site {
     /**
      * What the monument does besides taking wool, by {@code style/Monument}.
      *
-     * @param marks the twelve hours: a third of them light up with every wool
-     * @param sun   what the sundial turns into with the second wool, in the order it happens
+     * @param marks  the twelve hours: a third of them light up with every wool
+     * @param sun    what the middle of it turns into with the second wool, in the order it happens
+     * @param design which of {@code style/monument} this is
+     * @param lit    an hour that is lit
+     * @param tint   what a socket's bed and band turn into; null for the sundial's flower beds
      */
-    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun) {}
+    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun, String design, BlockState lit, @Nullable Tint tint) {}
+
+    /** What one block of a monument's bed or band becomes in the colour of the wool beside it. */
+    public interface Tint {
+        BlockState of(BlockPos cell, net.minecraft.world.item.DyeColor dye);
+    }
 
     /**
      * A hidden smile, found by looking at it (docs/STORY.md §5a, the motif).
@@ -376,6 +390,8 @@ public final class Site {
     public final Map<String, Vec3> sights = new LinkedHashMap<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
+    /** One to a main area. Which item it shows is the run's seed's choice ({@link SiteLoot}). */
+    public @Nullable Press press;
     public final List<Goods> goods = new ArrayList<>();
     public final List<Clerk> clerks = new ArrayList<>();
     public final List<Local> locals = new ArrayList<>();
@@ -451,6 +467,12 @@ public final class Site {
      * from {@link LiveSite#facts}. Nobody has arrived yet and nothing makes a sound.
      */
     public final List<Consumer<LiveSite>> onSetup = new ArrayList<>();
+
+    /**
+     * Places of this level that are seen from the side (docs/CAMERA.md §3b), in its own coordinates: whoever stands in one has the camera
+     * off to one side and a pointer for a crosshair. Adding one here is all a level does; {@link LiveSite} tells the players.
+     */
+    public final List<com.killclaude.camera.SideZone> sides = new ArrayList<>();
 
     /**
      * How the minimap looks at the level (docs/HUD_AND_UI.md §3): {@code true} cuts it off just above the player's head and shows only
@@ -620,6 +642,12 @@ public final class Site {
         return this;
     }
 
+    /** @param y feet. {@code facing} is the side people come from */
+    public Site copyPress(int x, int y, int z, Direction facing) {
+        press = new Press(new BlockPos(x, y, z), facing);
+        return this;
+    }
+
     public Site supply(String id, int x, int y, int z, Direction facing) {
         return supply(id, x, y, z, facing, SupplyKind.SUPPLY);
     }
@@ -672,6 +700,19 @@ public final class Site {
     /** Every shop and every food stand has one; the game test {@code everyShopIsStaffed} asks for him. */
     public Site clerk(Trade trade, int x, int y, int z, Direction faces, int reach) {
         clerks.add(new Clerk(trade.name().toLowerCase(java.util.Locale.ROOT), trade, new BlockPos(x, y, z), faces, reach));
+        return this;
+    }
+
+    /**
+     * The place of the quest for one kind of Subagent (docs/SUBAGENTS.md §4). {@code home} is where it stands, {@code marks} are
+     * the places the quest needs, in an order that the quest knows.
+     */
+    public record Quest(String id, BlockPos home, List<BlockPos> marks) {}
+
+    public final List<Quest> quests = new java.util.ArrayList<>();
+
+    public Site quest(String id, BlockPos home, BlockPos... marks) {
+        quests.add(new Quest(id, home, List.of(marks)));
         return this;
     }
 

@@ -102,7 +102,7 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 
 On the hub's biggest plot, `class_hall` ([HUB.md](HUB.md) §2b). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
-- **Three aisles:** weapons on the left as you come in, Common and Uncommon items on the right, Rare and Legendary items at the head, common first from the left. Each has barrels five high on three walls (`HubStorage.Aisle`).
+- **Three aisles:** weapons on the left as you come in, Common and Uncommon items on the right, Rare and Legendary items at the head, common first from the left. Each has barrels six high (`HubStorage.Aisle`).
 - **Room for twice what there is.** Things hang with a barrel between them while they can, then side by side, and only then closer and smaller. A game test fails when an aisle has room for less than twice its things, or when they no longer fit at full size. Today that is 61 weapons and 33 items in aisles that hold 125 at full size and 423 at their smallest, and 21 rare items in one that holds 75 and 243. So an aisle fails its test at 125 or 75 things, and the answer then is to let them hang closer, which is one line of the test.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.

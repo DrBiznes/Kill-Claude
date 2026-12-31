@@ -67,10 +67,19 @@ final class CombatHud {
         LocalPlayer player = mc.player;
         // Somebody who is down still wants to see how the others do.
         boolean covered = HudClient.covered();
-        HudLayout.Part.PARTY.begin(g);
-        int under = covered ? 0 : PartyHud.frames(g, mc);
-        if (!covered && !player.isSpectator()) ProcHud.render(g, mc, under);
-        HudLayout.Part.PARTY.end(g);
+        if (!covered) {
+            HudLayout.Part.PARTY.begin(g);
+            int under = PartyHud.frames(g, mc);
+            HudLayout.Part.PARTY.end(g);
+            HudLayout.Part.VOICE.begin(g);
+            int below = PartyHud.voice(g, mc, PartyHud.voiceTop(under));
+            HudLayout.Part.VOICE.end(g);
+            if (!player.isSpectator()) {
+                HudLayout.Part.ITEMS.begin(g);
+                ProcHud.render(g, mc, ProcHud.top(under, below));
+                HudLayout.Part.ITEMS.end(g);
+            }
+        }
         if (!covered) {
             HudLayout.Part.GOAL.begin(g);
             GoalLine.render(g, DifficultyFace.underMap());

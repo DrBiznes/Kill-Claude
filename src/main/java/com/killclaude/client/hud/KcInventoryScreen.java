@@ -14,6 +14,7 @@ import com.killclaude.mixin.client.SlotAccess;
 import com.killclaude.net.HudPayload;
 import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.client.LessonClient;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -229,12 +230,12 @@ public final class KcInventoryScreen extends InventoryScreen {
             // A weapon can have more to say than there is room for above the numbers, which it doesn't change anyway.
             stats = passive || ItemCard.height(stack, card) <= room;
             int have = passive || stack.getCount() > 1 ? inventory().countItem(stack.getItem()) : 0;
-            Component hint = red ? null : passive ? Component.translatable("killclaude.pack.destroy")
-                    : Component.translatable("killclaude.pack.drop", minecraft.options.keyDrop.getTranslatedKeyMessage());
+            Component hint = red ? null : passive ? Component.translatable("killclaude.pack.destroy", KeyCaps.of(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT)))
+                    : Component.translatable("killclaude.pack.drop", KeyCaps.of(minecraft.options.keyDrop));
             int y = TOP + ItemCard.draw(g, stack, have, hint, cardX, TOP, card, stats ? room : statsY + STATS - TOP) + 4;
             if (red) {
                 Ui.panel(g, cardX, y, card, 18, Ui.RED);
-                Component again = Component.translatable("killclaude.pack.destroy.again");
+                Component again = Component.translatable("killclaude.pack.destroy.again", KeyCaps.of(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT)));
                 g.drawString(font, again, cardX + (card - font.width(again)) / 2, y + 5, Ui.IVORY, false);
             }
         }

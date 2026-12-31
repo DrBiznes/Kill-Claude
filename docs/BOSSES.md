@@ -36,8 +36,8 @@ hell sections". How it is done is **Claude's call:**
 - **It stops and its shots are gone the moment the boss is down.** Whoever opened it gets to hit it.
 - **Six patterns, each with a way through that is seen, not guessed:** a spiral that turns back halfway, two spirals against each other, rings by turns fast and slow with every third one blue along the floor, a wall with one gate that goes round,
   petals, and fans at every player that come by turns with and without a shot in the middle. Orange and blue mean what they always mean.
-- **A boss has three or four of them** (the table in `Barrage`). Round 1 knows the first, round 2 the first two, round 3 all. From round 2 every other one is two at once, always fans with something else, never two that both pin you down.
-- **Rests between them:** 9 s, 7 s, 5 s by round. A fifth shorter and one step thicker in the run's third layer and later (`BossEntity.setDepth`). The Skipper rests 0.6 of that, final bosses 0.8.
+- **A boss has three or four of them** (the table in `Barrage`). Round 1 knows the first, round 2 the first two, round 3 all. From round 2 every other one is two at once, always fans with something else, never two that both pin you down. The Mail Hook has only fans: on its narrow roof a ring with one gate has no way through.
+- **Rests between them:** 9 s, 7 s, 5 s by round. A fifth shorter and one step thicker in the run's third layer and later (`BossEntity.setDepth`). The Skipper rests 0.6 of that, final bosses 0.8, The Express 0.75.
 - **3 damage a shot.** Up to 90 shots a player in the air, against 40 anywhere else (COMBAT_AND_ITEMS §1 rule 4).
 - **Layer 4's bosses** get kits of their own when they are built: a line each in the table, and `pace` below 0.6.
 - **Not played by a person yet.** A game test sees one fire and stop. The numbers are first guesses.
@@ -65,6 +65,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | **The King of the Castle** (§30). Built. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
 | **Cold Storage** (layer 3) | **The Thermostat** (§40). A dial that swings between two tempers, and the floor with it: knock its needle back | | |
+| **The Frontier** | **The Express** ([layers/frontier/GAMES_AND_FINALE.md](layers/frontier/GAMES_AND_FINALE.md), "The Express"). Built. A locomotive on a turntable that is yours: throw the levers so that it runs into the buffer, and the buffer moves in a different way in each round | | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?
@@ -88,6 +89,8 @@ last as long as it deserves?
 | **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
 | **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
+| **The Heist** (The Frontier) | **The Mail Hook** ([its page](layers/frontier/README.md), §5e), a crane arm on a mail van | Hookshot, things that go past | Its claw holds one thing: a mail sack, thrown at it or left where it reaches | It keeps its claw shut between grabs, then there are no more posts and it throws its own mail |
+| **Last Call** (The Frontier) | **The Player Piano** ([its page](layers/frontier/README.md), §5c), an upright that plays itself | Tool Use, kegs | A keg thrown into its open top tears the roll | It takes two kegs, then the bar's shutter is over its top and two more kegs on brass plates hold it up, as its branch's stockroom taught |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
@@ -679,8 +682,8 @@ for the fight. Practice:
 
 GeckoLib Animated Model, object id `tutorial`. Everything technical, and the renovation's look, as in §4 and §6.
 
-**Asked of the Blockbench thread** (2026-12-29): `lamp_1` to `lamp_3` are what you hit, in every round now (§15), and james found the gray cabinet lamps too easy to miss. Make each a hit point that reads from 20 blocks: a fat round
-bulb in a cage, about 12 px, orange-white and all of it in the glowmask, on a short stalk so it stands clear of the head. Keep the bone names and roughly their places; code draws the glow, the beam and the words round the first cube of each bone.
+**The lamps** (`art/scripts/tutorial_lamps.py`): `lamp_1` to `lamp_3` are what you hit, in every round (§15), and james found the gray cabinet lamps too easy to miss. So each is a fat round bulb, 12 px, orange-white and all of it
+in the glowmask, in a brass cage on a short stalk that stands clear of the head. Code draws the glow, the beam and the words round the first cube of each bone.
 
 **Look.**
 - *The helper:* a big friendly greeter, like a round wooden wardrobe that learned to stand. A cream egg-shaped body with terracotta trim on two short

@@ -100,6 +100,7 @@ public final class Frontier {
         Canyon.build(site, s);
         Hideaways.build(site, s, land);
         Wools.build(site, s, land);
+        Errands.build(site, s, land);
         FrontierRun.build(site, s);
         Drifters.build(site, land);
         Posts.build(s, land);
@@ -240,7 +241,7 @@ public final class Frontier {
     private static void plants(Sculpt s, Land land) {
         for (int x = -EDGE; x <= EDGE; x++) for (int z = -EDGE; z <= EDGE; z++) {
             int y = land.top(x, z);
-            if (y == Land.NONE || y > FLOOR + 3 || land.kept(x, z) > 0 || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1 || Ranch.near(x, z) || Town.near(x, z) || Canyon.near(x, z) || Hideaways.near(x, z)) continue;
+            if (y == Land.NONE || y > FLOOR + 3 || land.kept(x, z) > 0 || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1 || Ranch.near(x, z) || Town.near(x, z) || Canyon.near(x, z) || Hideaways.near(x, z) || Errands.near(x, z)) continue;
             BlockState on = s.v.at(x, y, z);
             if (!on.is(Blocks.RED_SAND) && !on.is(Blocks.COARSE_DIRT)) continue;
             double roll = s.roll(x, y, z, 41), spiny = Noise.step(0.58, 0.78, Noise.at(0xF21, x / 23.0, 0, z / 23.0)), dry = Noise.step(0.5, 0.72, Noise.at(0xF22, x / 17.0, 0, z / 17.0));
@@ -295,5 +296,9 @@ public final class Frontier {
         site.camera("gallery", 4, 67, 96, 42, 70, 88);
         site.camera("train", -40, 72, 16, -100, 68, 0);
         site.camera("town_from_west", -70, 90, 130, 10, 66, 90);
+        site.camera("train_wheels", -66, 69, 9, -74, 68, 0);
+        site.camera("train_nose", -36, 69, 7, -46, 69, 0);
+        site.camera("cacti", -17, 68, 179, -18, 65, 170);
+        site.camera("grok_cacti", 18, 68, 179, 18, 65, 170);
     }
 }

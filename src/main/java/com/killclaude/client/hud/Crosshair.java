@@ -194,6 +194,33 @@ public final class Crosshair {
         g.pose().popPose();
     }
 
+    /**
+     * Seen from the side the crosshair is a pointer that moves over the picture (docs/CAMERA.md §3b). Four corners round it make it easy to
+     * find again, and three pips lead to it from whoever aims, so that the way they face is read at a glance. In gui pixels.
+     *
+     * @param fromX,fromY where the player's eyes are in the picture, or NaN
+     */
+    public static void pointer(GuiGraphics g, float x, float y, float fromX, float fromY) {
+        int cx = Math.round(x), cy = Math.round(y);
+        for (int sx = -1; sx <= 1; sx += 2) for (int sy = -1; sy <= 1; sy += 2) {
+            int ox = cx + sx * 9, oy = cy + sy * 9;
+            // Dark under light, so that it shows on a white screen and on a black shadow alike.
+            g.fill(Math.min(ox, ox - sx * 5) - 1, oy - 1, Math.max(ox, ox - sx * 5) + 2, oy + 2, 0xB0000000);
+            g.fill(ox - 1, Math.min(oy, oy - sy * 5) - 1, ox + 2, Math.max(oy, oy - sy * 5) + 2, 0xB0000000);
+            g.fill(Math.min(ox, ox - sx * 5), oy, Math.max(ox, ox - sx * 5) + 1, oy + 1, 0xFFFFFFFF);
+            g.fill(ox, Math.min(oy, oy - sy * 5), ox + 1, Math.max(oy, oy - sy * 5) + 1, 0xFFFFFFFF);
+        }
+        if (Float.isNaN(fromX)) return;
+        float dx = x - fromX, dy = y - fromY, far = (float) Math.sqrt(dx * dx + dy * dy);
+        if (far < 44) return;
+        for (int i = 0; i < 3; i++) {
+            float at = 16 + i * 7;
+            int px = Math.round(fromX + dx / far * at), py = Math.round(fromY + dy / far * at);
+            g.fill(px - 1, py - 1, px + 2, py + 2, 0x90000000);
+            g.fill(px, py, px + 1, py + 1, 0xFFFFFFFF);
+        }
+    }
+
     /** @param dx how far from the middle of the screen its own middle is */
     private static void sprite(GuiGraphics g, ResourceLocation id, float dx, float dy, int size, float scale, int colour, float alpha) {
         g.pose().pushPose();

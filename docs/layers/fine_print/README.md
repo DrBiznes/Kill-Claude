@@ -53,7 +53,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Entry** | (0, 118), 9, floor 64 | You come sliding down the red bookmark. Castle, lantern house and dragon are all in view. The request floats in the air |
 | **Combat shrine** | (38, 98), 11 | A chess board drawn in the margin. First plain chests round it |
 | **Tea and a biscuit** | (−30, 98), 6 | The food. A cup as tall as a house on a saucer, and somebody serves from behind the biscuit |
-| **Arena and monument** | (0, 0), 34 with its edge, floor 62 | The castle's court, §3. The monument is the castle's three empty banner poles: each wool goes up one |
+| **Arena and monument** | (0, 0), 34 with its edge, floor 62 | The castle's court, §3. The monument is the castle's three banner poles: a wool at the foot of one paints its printed banner ([MONUMENT.md](../onboarding/MONUMENT.md)) |
 | **Shop** | (−42, 58), 8 | A library desk under a card arch. The shopkeeper stamps what you buy. Being layer 3's, it is more machine than Claude (SHOPKEEPERS) |
 | **The Footnote** | (24, 72), 6 | The Dog-Ears' own shop, §6 |
 | **Wide spot** | (94, 4), 30, floor 66 | 60 above, 10 below free |
@@ -178,7 +178,7 @@ Freed, it shakes itself, long, and lets everybody ride on its back once round th
 
 ### 4b. The Magic Lantern
 
-**Built, in the playground:** [MAGIC_LANTERN.md](MAGIC_LANTERN.md) says how it stands and where it left this design. In short: the house is a row of stages that climbs, a handle is two plates, and the card moves after 1.5 s.
+**Built, in the playground:** [MAGIC_LANTERN.md](MAGIC_LANTERN.md) says how it stands and where it left this design. In short: the house is a row of stages that climbs and is seen from the side, a handle is two plates, the card moves after 1.5 s, every pair of plates is beside its shadow so that nobody has to run, and room 1 shows by itself what a card does.
 
 A tall house of black card with one lamp in it. Each room is a stage: a lamp at the front, a white screen at the back, and cards on rails between them. You walk **on the screen**, on a strip 3 deep, and what looks like a shadow there is a ledge.
 
@@ -186,19 +186,19 @@ A tall house of black card with one lamp in it. Each room is a stage: a lamp at 
 
 - **A shadow is solid,** for you, for enemies and for crates. It sticks out 3 from the screen. Without a shadow there is only screen, and you fall onto a soft floor.
 - **The nearer a card is to the lamp, the bigger its shadow.** A rail has three stops: shadow ×1, ×2, ×4. It grows away from one marked point, the foot of the lamp's pin, so **a card high up doesn't only get bigger, it goes up.** That is how you are carried.
-- **Handles** stand on the floor and on ledges, one push for one stop, bigger or smaller. The card moves after 1.0 s, with its new outline in white on the screen. In that second you can run onto it. Whoever is where a shadow comes is lifted on top of it.
+- **Handles** are beside their shadow, one push for one stop, bigger or smaller. The card moves after 1.5 s, with its new outline on the screen. You can press one from on top of its shadow. Whoever is where a shadow comes is lifted on top of it.
 - **Nothing gets stuck:** every handle works both ways, and one on the floor puts all cards back.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The hill** | One card, one handle. The hill's shadow is far too big to climb. Make it small, get up on it, and let it carry you, twice: the first ride only gets you halfway |
+| 1 | **The hill** | One card, one handle beside it. The hill's shadow is far too big to climb. Make it small, get up on it, and let it carry you, twice: the first ride only gets you halfway |
 | 2 | **Shadow boxing** | A fight on the screen. Enemies stand on shadows. Shrink a card and its row drops |
-| 3 | **Wall and tower** | Two cards, a handle for each. Make both small, climb the tower while you can, call the wall back from up there, and let the tower lift you over it |
+| 3 | **Wall and tower** | Two cards, a handle for each. Make both small, climb over the wall onto the tower, call the wall back from up there, and let the tower lift you over it |
 | 4 | **The prompter's box** | Breather, supplies, and you see the stage from behind: how small the cards are |
-| 5 | **The house and the chimney** | Two cards, three handles, one of them up on a plank. The house is in your way from the start, and in the end it is the house that has to carry you |
+| 5 | **The house and the chimney** | Two cards, three handles, one of them up on a plank with the chimney hanging over it. The house is in your way from the start, and in the end it is the house that has to carry you |
 | 6 | **Boss** | The big stage, 44 wide, with two lamps |
 
-**Rooms 1, 3 and 5 are solved,** like the page rooms: [`lantern_rooms.py`](lantern_rooms.py) holds the drawings and prints each solution. One solver found them, a second one written separately agrees. This is the screen as you see it when you come in, one sign for a block: letters are shadows, `#` planks, `!` handles, `E` the door. You start on the floor at the left.
+**Rooms 1, 3 and 5 are solved,** like the page rooms: [`lantern_rooms.py`](lantern_rooms.py) holds the drawings and prints each solution. A solver finds the shortest way through each. This is the screen as you see it when you come in, one sign for a block: letters are shadows, `#` planks, `!` handles, `E` the door. You start on the floor at the left.
 
 ```
 Room 1                       Room 3                       Room 5
@@ -207,25 +207,25 @@ Room 1                       Room 3                       Room 5
 ..........................   ..........bbbbbbbb........   ..............aa#a........
 .....................#....   ..........bbbbbbb#.......E   ..............aa#a.......E
 .....................#....   ..........bbbbbbb#.......#   ..............aa#a.......#
-.......aaaaaaaaaaaa###....   ................a#aaaaaa.#   ..............aa#aaaaa...#
-.......aaaaaaaaaaaa......E   ...####.........a#aaaaaa.#   ..............aaaaaaaa...#
-.......aaaaaaaaaaaa......#   ................aaaaaaaa.#   ..............aaaaaaaa...#
-.......aaaaaaaaaaaa......#   ................aaaaaaaa.#   ...........b..aaaaaaaa...#
-.........................#   .........................#   ...........b!............#
-..............##.........#   .........................#   ............###..........#
+.......aaaaaaaaaaaa###....   ................a#aaaaaa.#   ...........bb.aa#aaaaa...#
+.......aaaaaaaaaaaa......E   ................a#aaaaaa.#   ...........bb.aaaaaaaa...#
+.......aaaaaaaaaaaa......#   ................aaaaaaaa.#   ...........bb.aaaaaaaa...#
+.......aaaaaaaaaaaa......#   ................aaaaaaaa.#   ...........bb.aaaaaaaa...#
+.........................#   .........................#   ............!............#
+.........................#   .........................#   ............##...........#
+.....!...................#   .......!!................#   ........!...........!....#
 .........................#   .........................#   .........................#
-..............!..........#   ......!!.................#   !..................!.....#
 ```
 
 | Room | Shortest solution, with a plain double jump | For somebody with fast items |
 |---|---|---|
 | 1 | 4 moves | 4 moves |
 | 3 | 7 moves | 7 moves |
-| 5 | 8 moves | 8 moves |
+| 5 | 5 moves | 5 moves |
 
 - **Height and walls hold these rooms together, never a gap.** The first rooms the solver found fell apart for somebody who jumps far. These are searched for a jump of 5 across and of 16.
 - **Slam, Wall Kick and Leap aren't in the model.** Planks need a lip against the kick, and the ceiling is at 16.
-- **You reach a shadow in time** if it is within 6 blocks of the handle. That is an assumption. Whether a second is enough is a thing to try.
+- **Nobody has to be quick:** each move of the solution is pressed from where you want to stand. The solver also tries runs of 6 blocks inside the warning, and finds nothing shorter with them.
 - **With friends** it gets easier: one stays at the handle.
 - One more of the size of room 5 is in the file. For later, and not solved: a lamp that moves by itself, with a crank that holds it still while somebody stands there.
 

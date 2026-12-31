@@ -33,11 +33,18 @@ final class TinRenderer extends GeoEntityRenderer<TinEntity> {
 
     /**
      * GeckoLib turns only what lives, and tin does not: everything of tin faced south whatever way it was put. That is how the
-     * games' machines were placed, so they stay; Odds-On and his horse turn the way they ride (james, 2026-12-29: he slid sideways).
+     * games' machines were placed, so they stay; Odds-On and his horse turn the way they ride (james, 2026-12-29: he slid sideways),
+     * and the gallery's flat people turn to the counter, or a shooter sees only their edge. Its bottles and cans are a size up:
+     * a third of a block wide, they were specks from the counter.
      */
     @Override
     protected void applyRotations(TinEntity tin, com.mojang.blaze3d.vertex.PoseStack pose, float age, float yaw, float partialTick, float scale) {
-        boolean turns = tin.kind().equals("odds_on") || tin.kind().equals("clockwork_horse");
+        boolean turns = switch (tin.kind()) {
+            case "odds_on", "clockwork_horse", "target_bandit", "target_townsfolk" -> true;
+            default -> false;
+        };
+        float size = tin.kind().equals("target_bottle") ? 1.6f : tin.kind().equals("target_can") ? 1.5f : 1;
+        pose.scale(size, size, size);
         super.applyRotations(tin, pose, age, turns ? net.minecraft.util.Mth.rotLerp(partialTick, tin.yRotO, tin.getYRot()) : yaw, partialTick, scale);
     }
 

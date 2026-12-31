@@ -73,13 +73,14 @@ final class GlobeRobot {
         put(live, new Vec3(CX + 0.5, FLOOR, CZ - 3.5));
         until("the key to turn", 500, () -> {
             RunSelfTest.click(live, key);
-            return live.facts().has("snow_globe", "shelf");
+            return live.fighting("globe_whiteout");
         });
         waitTicks(60);
         put(live, new Vec3(CX + 1.5, FLOOR, CZ + 16));
         look(live, new Vec3(CX, FLOOR + 4, CZ - 14), pictures, "5_whiteout");
-        check(on(() -> live.fighting("globe_whiteout")), "the shelf came down and nobody came with it");
+        check(!on(() -> live.facts().has("snow_globe", "shelf")), "the shelf is down before the waves are won");
         slay("the whiteout", run, live, () -> live.isCleared("globe_whiteout"));
+        check(on(() -> live.facts().has("snow_globe", "shelf")), "the waves are won and the shelf is up");
         // Up the shelf by foot, a hop for each step.
         put(live, new Vec3(CX + 4, FLOOR, CZ - 10.6));
         look(live, new Vec3(CX + 4, FLOOR + 3, CZ - 14), pictures, "6_shelf");

@@ -71,6 +71,9 @@ public final class PaperBlocks {
     // The Magic Lantern's.
     /** A shadow on the screen that you can stand on. */
     public static final DeferredBlock<Block> SHADOW = block("shadow", Block::new, paper(MapColor.COLOR_BLACK).sound(SoundType.WOOL));
+    /** The shadow of a card that a handle moves: its edge is the colour of the handle's plates. */
+    public static final DeferredBlock<EdgedShadow> SHADOW_BLUE = block("shadow_blue", EdgedShadow::new, paper(MapColor.COLOR_BLACK).sound(SoundType.WOOL)),
+            SHADOW_ROSE = block("shadow_rose", EdgedShadow::new, paper(MapColor.COLOR_BLACK).sound(SoundType.WOOL));
     /** The screen, lit from the far side, and the same where a shadow is about to be. */
     public static final DeferredBlock<Block> SCREEN = block("lantern_screen", Block::new, paper(MapColor.SNOW).sound(SoundType.WOOL).lightLevel(state -> 13));
     public static final DeferredBlock<Block> SCREEN_MARK = block("lantern_screen_mark", Block::new, paper(MapColor.SNOW).sound(SoundType.WOOL).lightLevel(state -> 15));
@@ -79,11 +82,33 @@ public final class PaperBlocks {
     /** The two halves of a handle: one push makes its card's shadow bigger, or smaller. */
     public static final DeferredBlock<Block> BIGGER = block("handle_bigger", Block::new, paper(MapColor.GOLD).sound(SoundType.COPPER));
     public static final DeferredBlock<Block> SMALLER = block("handle_smaller", Block::new, paper(MapColor.GOLD).sound(SoundType.COPPER));
+    /** The same in the colour of the shadow they move. */
+    public static final DeferredBlock<Block> BIGGER_BLUE = block("handle_bigger_blue", Block::new, paper(MapColor.COLOR_LIGHT_BLUE).sound(SoundType.COPPER).lightLevel(state -> 12)),
+            SMALLER_BLUE = block("handle_smaller_blue", Block::new, paper(MapColor.COLOR_LIGHT_BLUE).sound(SoundType.COPPER).lightLevel(state -> 12)),
+            BIGGER_ROSE = block("handle_bigger_rose", Block::new, paper(MapColor.COLOR_PINK).sound(SoundType.COPPER).lightLevel(state -> 12)),
+            SMALLER_ROSE = block("handle_smaller_rose", Block::new, paper(MapColor.COLOR_PINK).sound(SoundType.COPPER).lightLevel(state -> 12));
     /** Puts every card of a stage back, and lights a lamp. */
     public static final DeferredBlock<Block> BACK = block("handle_back", Block::new, paper(MapColor.GOLD).sound(SoundType.COPPER));
     public static final DeferredBlock<Block> SWITCH = block("lamp_switch", Block::new, paper(MapColor.GOLD).sound(SoundType.COPPER));
     /** The lamp of a magic lantern. */
     public static final DeferredBlock<Block> LENS = block("lantern_lens", Block::new, paper(MapColor.GOLD).sound(SoundType.GLASS).lightLevel(state -> 15));
+
+    /** A shadow that knows on which sides it ends, as seen from the stalls: east is the picture's right. */
+    public static final class EdgedShadow extends Block {
+        EdgedShadow(Properties properties) {
+            super(properties);
+            registerDefaultState(ends(defaultBlockState(), false, false, false, false));
+        }
+
+        public static BlockState ends(BlockState state, boolean up, boolean down, boolean east, boolean west) {
+            return state.setValue(BlockStateProperties.UP, up).setValue(BlockStateProperties.DOWN, down).setValue(BlockStateProperties.EAST, east).setValue(BlockStateProperties.WEST, west);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(BlockStateProperties.UP, BlockStateProperties.DOWN, BlockStateProperties.EAST, BlockStateProperties.WEST);
+        }
+    }
 
     /** A fold line along x or z. */
     public static final class Crease extends Block {
@@ -128,5 +153,6 @@ public final class PaperBlocks {
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        InkBlotEntity.init(modBus);
     }
 }

@@ -30,8 +30,13 @@ public final class Keepsakes {
     }
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((RegisterPayloadHandlersEvent event) -> Curator.register(event.registrar(KcNetwork.VERSION)));
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> {
+            Curator.register(event.registrar(KcNetwork.VERSION));
+            KeeperLog.register(event.registrar(KcNetwork.VERSION));
+        });
         People.DESKS.put(Curator.ID, Curator::open);
+        People.DESKS.put(KeeperLog.ID, KeeperLog::open);
+        People.TALK_FIRST.add(KeeperLog.ID);
         RunEvents.listen(KeepsakeWatch::told);
         Combat.api().registerTrigger(TriggerType.ON_KILL, KeepsakeWatch::killed);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> KeepsakeWatch.tick());

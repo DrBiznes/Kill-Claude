@@ -224,7 +224,8 @@ def mountain_anims():
      'used':r.anim(24,'loop','up','up',{**turn(24),'star':{'rotation':[(6*i,(0,360*i,0)) for i in range(5)],'scale':[(0,ON)]+[(2*i,(1.2,1.2,1.2) if i%2 else ON,S) for i in range(1,13)]}})}
 
 from chest_models import Rig, LIGHT_ON, LIGHT_OFF
-MODELS={'shrine_box':(box_,box_anims,[4,4,1.5]),'shrine_hammer':(hammer,hammer_anims,[3,4,1.5]),'shrine_reels':(reels,reels_anims,[3,3,1.25]),'shrine_combat':(gong,gong_anims,[5,5,2]),'shrine_mountain':(mountain,mountain_anims,[5,5,2])}
+# Every shrine is built by the puzzle_*.py scripts now. The old builders stay for the parts those import.
+MODELS={}
 # The block of each model, and what flies off when somebody lands on it.
 BLOCKS={'reroll_shrine':'dark_oak_planks','shrine_update':'dark_oak_planks','shrine_gamble':'dark_oak_planks','combat_shrine':'dark_oak_planks','mountain_shrine':'stone','shrine_part':'dark_oak_planks'}
 def main():

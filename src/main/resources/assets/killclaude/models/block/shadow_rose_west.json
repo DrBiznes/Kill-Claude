@@ -1,0 +1,1 @@
+{"textures":{"edge":"killclaude:block/shadow_rose_edge","particle":"killclaude:block/shadow"},"elements":[{"from":[-0.02,0,0],"to":[2.5,16,16.02],"shade":false,"faces":{"south":{"uv":[0,0,16,16],"texture":"#edge"},"west":{"uv":[0,0,16,16],"texture":"#edge"}}}]}

@@ -1,0 +1,20 @@
+{
+  "killclaude.quest.dragon.ask": "Take a flame off the stove and light the four beacons. The wind comes off the sea: wait it out behind a wall.",
+  "killclaude.quest.dragon.mumble": "I had one spark. I looked at it too hard.",
+  "killclaude.quest.dragon.done": "All four! You can see them from anywhere. I will take it from here.",
+  "killclaude.quest.dragon.lit": "%s of %s beacons burn",
+  "killclaude.quest.dragon.gone": "Out! Any fire that burns will give you another.",
+  "killclaude.quest.dragon.out": "The flame is out",
+  "killclaude.quest.dragon.cold": "This one is cold. Bring a flame.",
+  "killclaude.quest.dragon.taken": "Somebody else has the flame",
+  "killclaude.quest.dragon.bar.sheltered": "Flame %s  out of the wind",
+  "killclaude.quest.dragon.bar.lull": "Flame %s  in the open, go now",
+  "killclaude.quest.dragon.bar.coming": "Flame %s  a gust is coming",
+  "killclaude.quest.dragon.bar.wind": "Flame %s  THE WIND HAS IT, get behind a wall",
+  "killclaude.quest.storm.ask": "Three masts, three rods. Climb the rigging and %s the copper at each mast head.",
+  "killclaude.quest.storm.mumble": "A storm needs somewhere to land. So far that is me.",
+  "killclaude.quest.storm.done": "Three rods! Now it knows where to go. So do I.",
+  "killclaude.quest.storm.raised": "%s of %s rods are up",
+  "killclaude.quest.storm.up": "This rod is up already",
+  "killclaude.quest.storm.fell": "Caught you. Back on the boards."
+}

@@ -1,5 +1,6 @@
 package com.killclaude.rooms.chest.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import com.killclaude.client.hud.ItemLine;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.physics.SableBridge;
@@ -67,7 +68,7 @@ final class ChestHand {
             Vec3 from = SableBridge.seenFrom(mc.level, view.pos, eye, 1), far = SableBridge.seenFrom(mc.level, view.pos, to, 1);
             if (!view.pos.closerToCenterThan(from, REACH + 3)) continue;
             for (ChestPayload.Item item : view.items) {
-                if (view.up(item, now) < 0.5f) continue;
+                if (!view.shows(item, now)) continue;
                 Vec3 at = view.at(item, now);
                 double half = view.size(item) * 0.52;
                 Optional<Vec3> on = new AABB(at, at).inflate(half).clip(from, far);
@@ -90,7 +91,7 @@ final class ChestHand {
         for (ChestView view : ChestViews.all()) {
             if (!view.open || view.items.isEmpty() || !view.pos.closerToCenterThan(camera, REACH + 8)) continue;
             for (ChestPayload.Item item : view.items) {
-                if (view.up(item, now) < 0.5f) continue;
+                if (!view.shows(item, now)) continue;
                 Vec3 at = view.at(item, now), in = com.killclaude.camera.client.CameraClient.into(new AABB(at, at).inflate(view.size(item) * 0.52), camera, way, best);
                 if (in == null || in.distanceTo(camera) > best) continue;
                 best = in.distanceTo(camera);
@@ -144,7 +145,7 @@ final class ChestHand {
                 // On the chest itself, once they are up: the next one, the best last.
                 ChestPayload.Item next = view.items.get(0);
                 view.chosen = next.id();
-                if (view.up(next, ChestViews.now()) >= 1) send(chest, next.id());
+                if (view.shows(next, ChestViews.now())) send(chest, next.id());
             }
         }
     }
@@ -175,7 +176,7 @@ final class ChestHand {
     }
 
     private static Component hint(Pointed at) {
-        return Component.translatable(at.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
+        return Component.translatable(at.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", KeyCaps.of(Minecraft.getInstance().options.keyUse));
     }
 
     /** What it does, in a sentence above the hotbar. */

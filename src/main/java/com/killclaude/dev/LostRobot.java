@@ -36,7 +36,7 @@ final class LostRobot {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
         // Somebody has to be at home for the errands (after).
         act(() -> {
-            if (Profiles.get(me(), Herd.PART).all().isEmpty()) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.FETCH, skin);
+            if (Profiles.get(me(), Herd.PART).all().size() < 2) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.BLACK_HOLE, skin);
         });
         before = herd();
         helped = false;
@@ -53,7 +53,8 @@ final class LostRobot {
         act(() -> me().interactOn(Lost.state().body(), InteractionHand.MAIN_HAND));
         waitTicks(20);
         picture.accept("lost_" + lost.task().name().toLowerCase(java.util.Locale.ROOT));
-        switch (lost.task()) {
+        // A quest is not played, only counted as won: its own tests play it.
+        if (!on(() -> Lost.winQuest(me()))) switch (lost.task()) {
             case COUNT, CASTLE, FIRES -> lost.spot().round().forEach(flower -> {
                 act(() -> click(hub, flower));
                 waitTicks(5);
@@ -76,7 +77,7 @@ final class LostRobot {
         waitTicks(100);
         act(() -> stand(hub, hub.site.monument.get(1).offset(0, -1, 5)));
         Vec3 monument = hub.site.world(Vec3.atCenterOf(hub.site.monument.get(1)));
-        until("the lost one to follow to the monument", 200, () -> Lost.state().body() != null && Lost.state().body().position().distanceTo(monument) < 12 && !Lost.state().body().isPickable());
+        until("the lost one to follow to the monument", 200, () -> Lost.state().body() != null && Lost.state().body().position().distanceTo(monument) < 12 && Lost.state().helped());
         picture.accept("lost_monument");
         log("  helped the lost one at {} with {}", lost.spot().id(), lost.task());
     }

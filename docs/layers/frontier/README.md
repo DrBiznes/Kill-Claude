@@ -72,7 +72,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Door: Last Call** | (−24, 86), 10 | 64 | The saloon's swing doors. §5c |
 | **Wanted board: Reroll Shrine** | (−14, 60), 5 | 64 | Outside the sheriff's office |
 | **The Lint Trap** | (20, 52), 6 | 64 | The locals' shop, §6a |
-| **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is three signal arms on a mast: each wool raises one |
+| **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is the station's water tower beside the line: each wool paints one hoop of its tank ([MONUMENT.md](../onboarding/MONUMENT.md)) |
 | **The Derby: the ranch** | (138, 62), 58 | 64 | A branch on the map, and it needs the room: an oval track 104 by 68, a barn, a paddock. §5b |
 | **Combat shrine: the corral** | (−112, 124), 14 | 64 | A round pen of split rails on packed earth |
 | **Boot Hill: mountain shrine** | (−152, −22), 7 | 96 | On top of a fin, among crooked crosses with jokes on them. The way up is the fin's own back: a ramp of bare rock 4 wide, and a horse will take it |
@@ -111,7 +111,7 @@ It is a place people go to in order to win something: from the stage stop you ca
 
 ### The train, which stands still
 
-**Decided** (james): it is built and it doesn't move. A locomotive and eleven cars stand on the line into the station, with the middle of the train under the Eye. Claude laid the track before he had worked out where it should go, and the train has been about to leave ever since.
+**Decided** (james): it is built and it doesn't move. A locomotive and eleven cars stand on the line into the station, with the middle of the train under the Eye. Claude laid the track before he had worked out where it should go, and the train has been about to leave ever since. **It rests on the ground** (james, 2026-12-30): its wheels stand on the sleepers, and the line has rails only where no train is.
 
 - **It is a street that is a train:** you can walk its roofs from end to end. The caboose is a second shop window (the same shop, the same prices). A flat car carries two chest spots. The baggage car is a branch's door (§5e).
 - **The line is a place too.** West of the Eye it turns north into a tunnel in the Rim, runs behind the cliff past windows cut in the rock, and comes out over the Long Hall on **the trestle,** 40 up. All of it can be walked, and the trestle is the view of the layer.
@@ -120,10 +120,10 @@ It is a place people go to in order to win something: from the stage stop you ca
 
 ## 4. The finale: the train comes in
 
-With two wools in, two signal arms are up, and the lever at the foot of the mast can be thrown. The locomotive that has never moved lets go of its cars, blows steam over half the town, and rolls the last 40 blocks onto the turntable.
+With two wools in, two hoops of the tank are painted and the lamps under it are lit, and the bell can be rung. The locomotive that has never moved lets go of its cars, blows steam over half the town, and rolls the last 40 blocks onto the turntable.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 66, flat, planks and ballast, no piers, open above. It is the yard's **turntable.** The Keeper walks off down Main Street.
-- **The mast goes first** (`live.clearMonument()`).
+- **The water tower goes first** (`live.clearMonument()`).
 - **The cars stay where they are,** under the Eye. The yard's own sheds and a fence of sleepers are the walls, about 3,000 blocks, under the 15,000 of NEW_WORLD §3.
 - **Afterwards** the locomotive is itself again, backs up to its cars, and leaves at last: out through the Eye, into the tunnel, and across the trestle, with the Keeper driving and waving. It is the only time anybody sees it run. The way home opens on the turntable with his house in it (`PortalHome`).
 
@@ -144,9 +144,11 @@ The locomotive. The Keeper is in the cab, behind the firebox door, where the fir
 
 | Round | What is new | What you see |
 |---|---|---|
-| 1 | The table stands still unless you turn it | One buffer, with the hazard stripe |
-| 2 | **It turns the table itself** a quarter after every attack, and whistles | The table's motor has been ticking since the start |
-| 3 | **The buffer is on a truck** that the yard's little shunter pushes from track to track. You turn the table to where it will be | The shunter's lamp shows its next track |
+| 1 | The table stands still unless you turn it. **The buffer goes to another track each time the engine has run into it** | Gold under the lever of the buffer's track. The shunter's lamp where it goes next |
+| 2 | **It turns the table itself** a quarter after every attack, and whistles. The buffer rolls a track on between every two charges | The table's motor has been ticking since the start |
+| 3 | **One buffer only dents it:** it goes through, the spare stands at the lamp at once, and it comes straight back. The second crash opens it | The lamp is always lit, and the engine smokes while it is dented |
+
+As built, with the numbers and what was checked: [GAMES_AND_FINALE.md](GAMES_AND_FINALE.md), "The Express".
 
 - **Clear without a word of chat** (NEW_WORLD §3): its first charge, before anybody has touched a lever, happens to point at the buffer, and it dents its plough and rocks. The lever that faces the buffer glows gold. The words over it are "Point it at the buffer!" until it worked once.
 - **Alone** it works as described. **For a party** the charge is aimed at whoever is furthest from a lever, so somebody is always free to throw one.
@@ -155,7 +157,7 @@ The locomotive. The Keeper is in the cab, behind the firebox door, where the fir
 
 ## 5. The branches
 
-Two on the map and three behind doors, and james chose what all five are: the two games, two simple fights and one puzzle. A run opens three, at least one of them on the map.
+Two on the map and three behind doors, and james chose what all five are: the two games, a simple fight, a puzzle and a fight with the Hookshot. A run opens three, at least one of them on the map.
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
@@ -163,7 +165,7 @@ Two on the map and three behind doors, and james chose what all five are: the tw
 | **The Derby** (james) | The ranch | A game with a clock | **A horse race you have to win,** three heats against a rider who cheats |
 | **Last Call** (james) | Door, the saloon | A simple fight | **A bar-room brawl:** everything in the room can be thrown |
 | **Short Fuse** (james) | Door, the mine | The puzzle | **You choose when it goes off,** by how long you cut the fuse |
-| **The Heist** (james) | Door, the baggage car | A simple fight | **A fight along a train,** car by car. In here it moves |
+| **The Heist** (james) | Door, the baggage car | A fight with the Hookshot | **A train that moves,** and you hook what goes past it. This layer's Hookshot branch |
 
 - **The three behind doors follow the frame:** ROOMS §2b and §4a for the order of rooms, PLAYING_TOGETHER for doors and gathering, about five minutes, supplies before the boss, no chests, no items.
 - **No first room explains** (NEW_WORLD §3).
@@ -204,11 +206,13 @@ A long hall behind a front on Main Street, painted in fairground colours: *"FEW-
 
 **Scoring.** Every target shows its points when hit. Hits in a row build a **streak:** ×2 from the third, ×3 from the sixth, ×4 from the tenth. A miss ends it. Tin people in bonnets are the townsfolk: −100 and the streak.
 
-| Round | The stage | What you shoot | Mark | What it asks |
-|---|---|---|---|---|
-| **1. Cans and ducks** | A fence, and three rows of ducks going opposite ways | Cans 10 (they fly off, and a can in the air is 30). Ducks 20, 30, 50 by row. One gold duck, 150 | **1,200** | Hold a streak. The back row is worth it only if you don't miss |
-| **2. The street** | A painted Main Street with twelve windows and four doors | Bandits pop up for 1.2 s: 40. Bottles thrown across: 60. Townsfolk: −100. A bandit behind a townsperson: 80, if you wait | **2,000** | Look before you shoot. Thirty shots is fewer than there are targets |
-| **3. The Barker** | The gallery's own machine rolls out on a rail | Its targets, below | **3,000** | Everything from 1 and 2, while it shoots back |
+Each round has a set of its own behind a curtain, and its own targets. What each set holds and how its targets behave is in [GAMES_AND_FINALE.md](GAMES_AND_FINALE.md), "Few-Shot".
+
+| Round | The set | Mark | What it asks |
+|---|---|---|---|
+| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,400** | Hold a streak. The top shelf is worth it only if you don't miss |
+| **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **3,200** | Look before you shoot. Thirty shots is fewer than there are targets |
+| **3. The Barker** | A camp at night: the gallery's own machine rolls out on a rail | **3,000** | Everything from 1 and 2, while it shoots back |
 
 **The Barker.** A tin showman on a rail with a megaphone, who called the scores. The bolted-on part is a gray cabinet on his back that rigs the game: targets that fold away a moment too soon.
 **Its unique thing: your score is its health, and it only shows a target when it is about to shoot.** Its hat, its megaphone and its two hands are targets, each up for the 1.0 s of warning before a cork flies from that part (a white line; 3). Hit the target and the cork doesn't come. So the bold way is the high-scoring way.
@@ -219,7 +223,7 @@ A long hall behind a front on Main Street, painted in fairground colours: *"FEW-
 | To 2,000 | Two at once, and it rolls along the rail |
 | To 3,000 | The cabinet on its back opens for 3 s after every fourth hit: 300, and it is the only way to the mark in thirty shots |
 
-- **Clear without a word of chat:** the board shows the mark, your score and your shots left, as big as the wall. A target you could have hit glows for a moment after it folds.
+- **Clear without a word of chat:** the board over the arch shows the mark, your score and your shots left. A target you could have hit glows for a moment after it folds.
 - **For a party** everybody shoots at once, each on their own lane's score, at the same targets. A target hit is hit for whoever was first. In round 3 the Barker has a target more for each player after the first.
 - **Alone** it is as described.
 - **Out of shots below the mark?** The round runs again, with the mark 5% lower.
@@ -250,26 +254,42 @@ The ranch east of town, with a white-fenced oval, a barn and a paddock. A race y
 
 ### 5c. Last Call
 
-Through the saloon's doors, and it is larger inside. **A simple fight** (james): three rooms of enemies and a boss, and the one twist is what you fight with. **The tool is Tool Use** (COMBAT §2.7a), which is built: grab a thing and throw it. Here it grabs chairs, bottles, stools, a spittoon, a wagon wheel, and an enemy that is stunned.
+Through the saloon's doors, and it is larger inside. **A simple fight** (james): three rooms of enemies, a stockroom and a boss, and the one twist is what you fight with. **The tool is Tool Use** (COMBAT §2.7a), which is built: grab a thing and throw it. Here it grabs chairs, bottles, stools, a spittoon, a wagon wheel, and an enemy that is stunned.
 
 | Room | What it asks |
 |---|---|
 | 1. The bar | Twelve Tokens and nothing to shoot with: weapons are checked at the door. Bottles break on one, a chair goes through three, and the long bar can be slid along by anybody who throws a keg at its end |
 | 2. The balcony | A Legacy up on the gallery, throwing things down. The chandelier's rope is tied off by the stairs |
 | 3. The card room | Four tables, four Speculators behind them. A table tipped on its edge is a wall that walks when you push it |
-| 4. The Player Piano | |
+| 4. The stockroom | Nobody to fight. The bar's shutter is down across the way on, and two kegs lift it (below) |
+| 5. The Player Piano | |
 
 - **Things come back:** a barman who is never seen slides new bottles down the bar every few seconds, and chairs are put back between rooms.
 - **Weapons are handed back for the boss's last round.**
+- **Built so far** (0.2.4): the five rooms with kegs and chairs to throw, the stockroom and the piano as below. Bottles, the bar that slides, the chandelier, tables that tip and weapons checked at the door are not.
+
+**The stockroom** (**Decided**, james, 2026-12-30: "the gravity gun should be used in at least one puzzle room during the branch"; the room is **Claude's call**). Last call, so the barman has pulled the shutter down: a copper grille in the doorway, with the porch seen through it.
+
+- **The one idea: a keg's weight on a brass plate holds a shutter up, and only Tool Use gets a keg there.** The plates are a block up, where nothing is pushed. Each has a gold rim, a lamp over it and a gold line in the stone floor to the shutter it works, and plate and line light up while a keg rests on it. Take the keg off and it all goes out.
+- **The turn (Claude's call; james, 2026-12-30: "a more complex puzzle since this is a layer 2"): three plates and two kegs.** The two plates before the bar's shutter need a keg each, and only one keg stands free. The other is behind bars in a lit locker on the left, which the third plate opens. So the first keg opens the locker, the second comes out, and then you see that the first one needn't stay where it is.
+- **Nothing here can be lost.** The locker shuts on nobody (`Halls.heldGate`). If both kegs end up in it, or anywhere else, the button by the door puts them back. Once somebody has walked through, the bar's shutter stays up for the run (`Halls.heldDoor`). One player does it alone; a party does it quicker. Whoever hauls a keg in from the card room has earned the short way. Chairs are too light.
+- **It trains what the piano asks in its last round and doesn't show the piano** (PLAYTESTS, the rule for every branch): the same shutter, the same plates, the same brass line. The piano asks only for the two plates, not for the locker.
 
 **The Player Piano.** An upright that plays itself, from a paper roll. Claude built it because he wanted music and couldn't play. The bolted-on part is a gray amplifier, and now every note it plays leaves it as a shot.
 **Its unique thing: it plays a tune, the tune is the attack, and it plays it again.** A phrase is eight notes in rows across the floor, with the paper roll over its head showing the next ones. The second time round you know where to stand. Throw something heavy into its open top and the roll tears: it is silent and open for 7 seconds.
 
-| Round | What is new |
-|---|---|
-| 1 | One phrase, twice |
-| 2 | Two phrases, and the stools round the room slide in time |
-| 3 | It plays the first phrase backwards. Your weapons are back |
+| Round | What is new | Kegs |
+|---|---|---|
+| 1 | Two phrases, in turn | One into its top |
+| 2 | The first phrase backwards, and the second. It has put two rolls in | **Two:** the first stops the tune and leaves it smoking for 15 seconds; a second in that time tears the roll. Left alone, it is whole again |
+| 3 | The same two, with less rest. **The bar's shutter comes down over its top** on chains | **Two on the brass plates** either side of the stage hold the shutter up, as in the stockroom, and a third goes in. Each time it gets up again it stamps one pedal, in turn, and that keg flies off |
+
+- **The order is james's** (2026-12-30): "1st wave is the current 2nd wave", then "you have to hit with two boxes", and the third "incorporates the puzzle from the earlier room". He called the fight before that "really good", so the tunes, their speed, the 7 seconds and the health are as they were.
+- **Tool Use matters in every round:** one throw, two throws close together, then two kegs carried and one thrown while the rows sound. Six kegs stand in the room, and its button puts them back.
+- **The shutter is real blocks.** In rounds 1 and 2 it hangs under the ceiling with four lamps that shine on the open top. In round 3 it is down over the top and dark whenever a plate is bare, and with both held it is back up with its lamps, a bell and sparks. A keg bounces off it. It goes back up with the piano: a fight that is lost leaves the room as it was.
+- **A throw at the piano goes in its top** (`ThrowTarget`, COMBAT �2.7a). A throw used to go for whatever the look ended on: the piano's middle, or for whoever looked over it the wall behind. From eight places on the floor and at four heights 21 of 32 went in; now all 32 do (`LastCallGameTests`).
+- **In the playground:** LAST CALL has the stockroom and the piano from each round. Robots: `runRunSelfTest -Pboss=branch/last_call` plays the branch, `-Pboss=buttons/last_call` presses the four buttons.
+- **Not built:** the paper roll over its head that shows the next notes (the rows on the floor do), stools that slide in time, weapons handed back. `attack_reverse` exists in the model and the backwards phrase still plays `attack_phrase`.
 
 ### 5d. Short Fuse
 
@@ -295,32 +315,44 @@ The mine in the foot of the Rim, and **the world's puzzle branch** (james). **Th
 
 ### 5e. The Heist
 
-Through the baggage car's door, and inside is the same train on the day it ran: longer, and going fast through a canyon. **A simple fight** (james): you work forward, car by car, to the mail van behind the engine. **No tool,** and nothing to learn but where to stand.
+Through the baggage car's door, and inside is the same train on the day it ran: longer, and going fast through a canyon. You work forward, car by car, to the mail van behind the engine. **The layer's Hookshot branch** (james, after the 0.2.3 playtest: "add the hookshot [...] so it becomes a hookshot combat branch"). It lends the Hookshot at a stand by the way in. No other branch here lends it, so a run never opens two.
 
-**What is new: the world goes past and it can hit you.** On a roof, a signal gantry comes every 20 seconds (1.5 s, a white bar across the roof; duck or drop between cars; 4). In a tunnel the roof is no place to be. On a bend everything loose slides to the outside, and so does a jumping player.
+**What is new: the Hookshot takes what goes past the train.** Mail sacks hang on posts with a yellow lamp. A hooked sack flies to you and hangs at your hip, smaller and away from the crosshair, where everybody sees it. Either button throws it, and a ring shows where it will land. **A line holds one thing,** and so does the boss's claw: that is the branch in one sentence.
 
 | Room | What it asks |
 |---|---|
-| 1. The passenger cars | The inside is full of Tokens and the roof has the gantries. You change between them at each coupling, and neither is safe for long |
-| 2. The flat cars | Crates that slide on the bends, and Pings that keep pace beside the train. A crate that slides off takes whoever is behind it |
-| 3. The dining car | A long room with the tables laid, a Legacy at the far end, and Kites at the windows on both sides |
+| The way in | Take the Hookshot, hook the sack on the high rack, throw it into the hopper in the floor. That opens the door. Nothing here can hurt you |
+| 1. The passenger cars | A fight inside and on the roofs. A bell, and a red **signal arm** comes down the line over one half of the roof, then over the other: stand on the free half, duck, or jump high over it (4). Sacks on racks inside can be thrown at enemies (14) |
+| 2. The mail run | The puzzle, below. No fight |
+| 3. The dining car | A long room with the tables laid, a Legacy at the far end, and Kites at the windows on both sides. More sacks to throw |
 | 4. The Mail Hook | |
 
+**The mail run.** A flat car, half a car and a ledge, with two gaps of 16 blocks, one more than the fastest player jumps. A **mail scale** lies in the flat car's floor, and it works the signal:
+
+- **Empty: yellow.** Posts with sacks go by, one every 3 seconds.
+- **Weighed down: green.** Bridges go by with a hook over the middle of the line, one every 2.5 seconds. Hook one that comes, and it takes you over the gap. Hold on too long and it takes you back. A hook is seen for 3 seconds before it is in reach. Fired at from 22 down to 12 blocks ahead, 0.6 of a second, it carries you over; nearer than that it is too late. Let go within a quarter of a second of reaching it. In the air you steer: forward alone goes over the half car and off its other end. **While anybody is still before the first gap, bridges come one after another,** every 14 blocks and not every 40, so that nearly always one is at the right distance.
+
+A sack has to get into the hopper on the ledge. So a weight stays behind on the scale, and the other sack is thrown over each gap ahead of whoever swings after it: two sacks, two throws, two swings. A sack, a crate or a player weighs enough, so a party can leave somebody on the scale, until that one wants to come too. When somebody steps off, the green lamps go out and the hooks hold nobody. The sack in the hopper opens the door and lays planks over both gaps for everybody.
+
+- **It can't be lost:** the weight can be hooked out of the scale again, also from the half car, the hooks go both ways, and more mail always comes. A fall costs 3 and puts you back.
+
 **The Mail Hook.** The arm on the mail van that snatched bags from posts as the train went by. The bolted-on part is a gray claw, and now it snatches whatever is on the roof.
-**Its unique thing: it grabs what is nearest and hangs it out over the side, and it can only hold one thing.** Give it a mail sack instead: three hang on posts that the train passes, in reach from the roof's edge. With its claw full it is open for 7 seconds.
+**Its unique thing: it can only hold one thing.** Its claw comes down in a white circle, a full second after the circle shows. Whoever still stands there hangs out over the side for 2 seconds (3). Is a sack in the circle, lying there or in somebody's hands, it takes that, and with its claw full it is open for 7 seconds.
 
-| Round | What is new |
-|---|---|
-| 1 | A post every 10 s |
-| 2 | Posts on both sides, and gantries between them |
-| 3 | A tunnel: the posts are inside it, lit only by the sparks |
+| Round | What is new | How it gets its sack |
+|---|---|---|
+| 1 | Posts go by on one side, one every 4.5 s | It snatches any sack thrown at it, or one in the circle |
+| 2 | Posts on both sides. Its claw stays shut between grabs. It starts with a signal arm, which sweeps the half of the roof somebody stands on: go to the other half | A sack thrown at a shut claw comes back. Leave it in the circle, or throw it while it reaches |
+| 3 | A tunnel, and no posts. It throws its own mail: a sack in its claw and a white circle where it lands (3) | The sack that missed you lies there for you. Or hook it out of the claw before it is thrown |
 
-- **A player it holds** is put back on the roof after 3 s, for 3.
-- **Nobody is left behind:** fall off and you are on the last car again, for a heart and a half.
+- **Nothing asks you to read:** every attack shows on the floor and comes as a thing you see, the tunnel is lit, and there is no Darkness. The old gantry was a line of floor with nothing coming, which only ducking avoided (james: "he just attacks forward and idk how to dodge that one").
+- **Its bullets are only fans,** aimed at somebody: one step aside. A ring with one gate had no way through on a roof seven wide.
+- **Nobody is left behind:** fall off and you are on the last car again.
+- **Built as entities, not Sable bodies:** the sacks and what stands beside the line, so that both sides see them in the same place at 16 blocks a second. The crates are Sable, and on a bend they slide to the outside. No player is ever pushed.
 
 ### 5f. Later, not in the first order
 
-- **Roundup: the Hookshot as a lasso** (ROOMS §2c). Rope a post and swing, rope a steer and be pulled. A brief of its own.
+- **Roundup: the Hookshot as a lasso** (ROOMS §2c). The Heist now has what goes past and what is thrown. Left for this one is the living end of the line: rope a steer and be pulled, or lead it. It would be a second Hookshot branch here, so a run may then open only one of the two.
 - **Tall spot: The Clock Tower Job.** Up the inside of a bank's clock, on its wheels.
 - **Draw.** A street where nobody may fire before the bell. *High Noon* is taken by The Sandbox.
 

@@ -1,5 +1,6 @@
 package com.killclaude.camera.client;
 
+import com.killclaude.client.hud.KeyCaps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -39,7 +40,7 @@ public abstract class Film {
 
     /** What stands in the corner about skipping. */
     Component hint(Minecraft mc) {
-        return Component.translatable("killclaude.camera.skip", mc.options.keyJump.getTranslatedKeyMessage());
+        return Component.translatable("killclaude.camera.skip", KeyCaps.of(mc.options.keyJump));
     }
 
     /** It is over, to its end or not. */

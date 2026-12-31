@@ -34,7 +34,8 @@ These keep their own licenses, and nothing above changes them:
 |---|---|---|
 | Gradle wrapper | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Apache-2.0 |
 | Rope drawing, adapted from the Simulated Project | `src/main/java/com/killclaude/rooms/lift/client/RopeMesh.java` | MIT, notice in `src/main/resources/META-INF/licenses/simulated-project.txt` |
-| The fonts Silkscreen Bold, Tiny5 and Newsreader | `src/main/resources/assets/killclaude/font/*.ttf` | SIL Open Font License 1.1, each with its notice in `src/main/resources/META-INF/licenses/<font>-ofl.txt` |
+| The fonts Silkscreen Bold and Tiny5 | `src/main/resources/assets/killclaude/font/*.ttf` | SIL Open Font License 1.1, each with its notice in `src/main/resources/META-INF/licenses/<font>-ofl.txt` |
+| The font New Century Schoolbook, as pixels (Adobe and DEC, from X.Org) | `art/fonts/ncenR10.pcf.gz`, `src/main/resources/assets/killclaude/textures/font/voice.png` | The X.Org permissive notice, in `src/main/resources/META-INF/licenses/new-century-schoolbook.txt` |
 | Touch'n Motion by STRadaT, a separate mod | `libs/touch-n-motion/` | GPL-3.0, with its source beside it |
 
 The mods Kill Claude needs are not in this repository. Each has its own license.

@@ -1,7 +1,8 @@
 package com.killclaude.world.hub;
 
 /**
- * The hub's day (docs/HUB.md §5b): seven minutes of day and three of night, over and over. Only the hub has one; every world of a run keeps its own hour.
+ * The hub's day (docs/HUB.md §5b): five minutes of day and five of night, over and over. Only the hub has one, before the first win and
+ * after it; every world of a run keeps its own hour.
  * It follows from the world's clock, so everybody on the island sees the same sun. Only what is seen changes: to the server it is always day there, and
  * nothing spawns or sleeps by it.
  */
@@ -9,7 +10,7 @@ public final class HubDay {
     private HubDay() {}
 
     /** In ticks. */
-    public static final int DAY = 7 * 60 * 20, NIGHT = 3 * 60 * 20;
+    public static final int DAY = 5 * 60 * 20, NIGHT = 5 * 60 * 20;
     /** A new world starts in the morning, with the sun well up. */
     private static final int START = DAY / 5;
 

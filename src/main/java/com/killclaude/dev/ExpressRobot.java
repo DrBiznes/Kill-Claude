@@ -70,6 +70,11 @@ final class ExpressRobot {
                 waitTicks(8);
                 continue;
             }
+            if (round == 3 && on(boss::dents) == 1 && shots.add("dented")) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                waitTicks(12);
+                quick("express_r3_dented");
+            }
             boolean runs = state == EnemyState.ATTACK && on(() -> boss.getDeltaMovement() != null) && on(() -> boss.position().subtract(middle).horizontalDistance() > 1);
             if (heading != buffer && !runs) {
                 // A real click on the lever that faces the buffer.
@@ -93,7 +98,7 @@ final class ExpressRobot {
         }
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         log("  express: free after {} s, {} into the buffer, {} down another track, {} of {} clicks turned the table", (RunSelfTest.ticks - began) / 20, on(boss::buffered), on(boss::sheds), turned, clicks);
-        check(on(boss::buffered) >= 3, "it ran into the buffer only " + on(boss::buffered) + " times");
+        check(on(boss::buffered) >= 4, "it ran into the buffer only " + on(boss::buffered) + " times: round 3 alone takes two");
         check(turned > 0, "no click on a lever turned the table");
         waitTicks(125);
         quick("express_4_freed");

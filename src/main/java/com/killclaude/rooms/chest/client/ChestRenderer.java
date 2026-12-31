@@ -87,7 +87,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         super.preRender(pose, chest, model, buffers, buffer, again, partial, light, overlay, colour);
     }
 
-    /** The light in it takes the colour of the best thing inside, before that comes up. */
+    /** The light in its seams is white while it strains, and takes the colour of the best thing inside just before it bursts. */
     @Override
     public void renderRecursively(PoseStack pose, ChestBlockEntity chest, GeoBone bone, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, boolean again, float partial, int light,
             int overlay, int colour) {
@@ -97,7 +97,8 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
     private static int glow(ChestBlockEntity chest) {
         ChestView view = ChestViews.at(chest.getBlockPos());
         if (view == null) return -1;
-        return view.open ? colour(view.tier) : view.friendOpens(ChestViews.now()) ? colour(view.friendTier) : -1;
+        if (view.open) return view.tells(ChestViews.now()) ? colour(view.tier) : -1;
+        return view.friendOpens(ChestViews.now()) ? colour(view.friendTier) : -1;
     }
 
     private static int colour(int tier) {
@@ -166,18 +167,20 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         pose.popPose();
     }
 
-    /** It can't hold what is in it: it shakes harder and harder and sinks, then jumps as the lid flies open. */
+    /** It can't hold what is in it: it shakes harder and harder and sinks, stays down while it unseals, and jumps as it bursts. */
     private static void strain(PoseStack pose, ChestView view, double now) {
-        double age = now - view.openedAt, wind = view.wind();
-        if (!view.open || wind == 0 || age > wind + 10) return;
-        if (age < wind) {
-            float p = (float) (age / wind);
-            pose.mulPose(Axis.ZP.rotationDegrees(4 * p * (float) Math.sin(age * 2.6)));
-            pose.mulPose(Axis.XP.rotationDegrees(2 * p * (float) Math.sin(age * 3.7)));
+        double age = now - view.openedAt, wind = view.wind(), burst = view.bursts();
+        if (!view.open || wind == 0 || age > burst + 10) return;
+        if (age < burst) {
+            float p = (float) Math.min(1, age / wind);
+            if (age < wind) {
+                pose.mulPose(Axis.ZP.rotationDegrees(4 * p * (float) Math.sin(age * 2.6)));
+                pose.mulPose(Axis.XP.rotationDegrees(2 * p * (float) Math.sin(age * 3.7)));
+            }
             float low = 0.14f * p * p;
             pose.scale(1 + low * 0.6f, 1 - low, 1 + low * 0.6f);
         } else {
-            double since = age - wind;
+            double since = age - burst;
             float jump = (float) (0.22 * Math.exp(-since * 0.4) * Math.cos(since * 1.1));
             pose.scale(1 - jump * 0.5f, 1 + jump, 1 - jump * 0.5f);
         }
@@ -185,7 +188,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     /** 0 to 1: how much light comes out of it. For us as long as something is in it, for a friend's chest as long as we see it open. */
     private static float lit(ChestView view, double now) {
-        if (view.open && !view.items.isEmpty()) return (float) Mth.clamp((now - view.openedAt - view.wind() - 1) / 4, 0, 1);
+        if (view.open && !view.items.isEmpty()) return (float) Mth.clamp((now - view.openedAt - view.bursts() - 1) / 4, 0, 1);
         return view.friendOpens(now) ? (float) Mth.clamp((now - view.friendAt - 2) / 4, 0, 1) : 0;
     }
 
@@ -193,7 +196,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
     private static void broken(PoseStack pose, MultiBufferSource buffers, ChestView view, double now) {
         float lit = lit(view, now);
         ChestKind kind = view.kind;
-        int tier = view.open ? view.tier : view.friendTier, colour = tier < 0 ? kind.glow : colour(tier);
+        int tier = view.open ? view.tier : view.friendTier, colour = view.open && !view.tells(now) ? 0xFFFFFF : tier < 0 ? kind.glow : colour(tier);
         if (lit > 0) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(-view.facing.toYRot()));
@@ -202,10 +205,10 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             pose.popPose();
         }
         if (!view.open) return;
-        double age = now - view.openedAt, burst = view.wind(), last = view.bestStarts() + 26;
+        double age = now - view.openedAt, burst = view.bursts(), last = view.bestLands() + 14;
         if (age > last) return;
         // Thin ones through the cracks while it shakes, then all at once.
-        float out = age < burst ? 0.35f * (float) (age / burst) : (float) Math.min(1, 0.35 + (age - burst) / 5), fades = (float) Mth.clamp((last - age) / 14, 0, 1);
+        float out = age < burst ? 0.35f * (float) (age / Math.max(1, burst)) : (float) Math.min(1, 0.35 + (age - burst) / 5), fades = (float) Mth.clamp((last - age) / 14, 0, 1);
         float most = tier >= Tier.RARE.ordinal() ? 2.9f : tier >= 0 ? 2.1f : 1.5f;
         ChestLight.rays(pose, buffers, towardsUs, colour, new Vec3(0, kind.from, 0), most * out, (age < burst ? 0.8f : 0.55f) * fades, now);
     }
@@ -229,25 +232,44 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         boolean looked = ChestHand.pointsAt(view, item);
         float size = view.size(item) * Mth.lerp(up, 0.3f, 1) * (looked ? 1.2f : 1), turn = (float) (now * 2.2 + view.slot(item) * 40);
         Tier tier = ItemTiers.of(item.stack());
-        if (tier != null) {
-            // The tier before anything else: it draws a ribbon of its colour through the air, and keeps a star of it.
-            double age = now - view.openedAt - view.starts(item);
-            if (age < ChestView.RISE + ChestView.TRAIL) {
-                List<Vec3> way = new ArrayList<>();
-                for (double back = 0; back <= ChestView.TRAIL; back += 0.5) if (age - back > 0) way.add(view.offset(item, Math.min(now - back, view.openedAt + view.starts(item) + ChestView.RISE)));
-                ChestLight.ribbon(pose, buffers, tier.color, way, tier.compareTo(Tier.RARE) >= 0 ? 0.17f : 0.12f, eye.subtract(Vec3.atBottomCenterOf(view.pos)));
-            }
-            shine(pose, buffers, at, size * (tier == Tier.COMMON && !looked ? 1.5f : 1.9f), 0xFF000000 | tier.color);
+        int colour = ChestViews.colour(tier);
+        boolean rare = tier != null && tier.compareTo(Tier.RARE) >= 0;
+        // The tier before anything else: it draws a ribbon of its colour through the air, and keeps a star of it.
+        double age = now - view.openedAt - view.starts(item), landed = age - view.rise();
+        if (landed < ChestView.TRAIL) {
+            List<Vec3> way = new ArrayList<>();
+            for (double back = 0; back <= ChestView.TRAIL; back += 0.5) if (age - back > 0) way.add(view.offset(item, Math.min(now - back, view.openedAt + view.starts(item) + view.rise())));
+            ChestLight.ribbon(pose, buffers, colour, way, rare ? 0.17f : 0.12f, eye.subtract(Vec3.atBottomCenterOf(view.pos)));
         }
+        if (up < 1) {
+            // Nothing but the drop: its colour, and a white heart.
+            float round = rare ? 0.75f : 0.55f;
+            shine(pose, buffers, at, round, 0xFF000000 | colour);
+            shine(pose, buffers, at, round * 0.45f, -1);
+            return;
+        }
+        landed(pose, buffers, tier, at, landed, now);
+        if (tier != null) shine(pose, buffers, at, size * (tier == Tier.COMMON && !looked ? 1.5f : 1.9f), 0xFF000000 | colour);
         // It grows as the pieces jump into it, and the number counts them.
-        double landed = now - view.openedAt - view.starts(item) - ChestView.RISE;
         float counted = (float) Mth.clamp(landed / 8, 0, 1);
         int number = Math.max(1, Math.round(item.count() * counted)), pieces = number == 1 ? 1 : number < 8 ? 2 : number < 32 ? 3 : 4;
         for (int i = 0; i < pieces; i++) {
             double hop = i == 0 ? 0 : 0.25 * Math.max(0, 1 - Math.abs(landed - i * 2.5) / 2);
             item(mc, pose, buffers, item.stack(), at.add(0.09 * ((i + 1) / 2) * (i % 2 == 0 ? -1 : 1), hop - 0.03 * i, 0.05 * i), size, turn + i * 25, LightTexture.FULL_BRIGHT);
         }
-        if (item.count() > 1 && landed > 0) text(pose, buffers, Component.literal("×" + number), at.add(0, -size * 0.55 - 0.08, 0), 0.016f, Ui.IVORY);
+        if (item.count() > 1 && landed > 0) text(pose, buffers, Component.literal("×" + number), new Vec3(at.x, Math.max(0.16, at.y - size * 0.55 - 0.08), at.z), 0.016f, Ui.IVORY);
+    }
+
+    /** Where a drop came down: a flash, and a column of its colour that stays thin until the item is taken. What has no tier only flashes. */
+    private static void landed(PoseStack pose, MultiBufferSource buffers, @Nullable Tier tier, Vec3 at, double since, double now) {
+        float flash = (float) Mth.clamp(1 - since / 8, 0, 1);
+        if (flash > 0) shine(pose, buffers, at, 0.6f + 1.6f * (1 - flash), (int) (230 * flash) << 24 | ChestViews.colour(tier));
+        if (tier == null) return;
+        float wide = 0.045f + 0.16f * flash, tall = 1.6f + 0.8f * tier.ordinal() + 2 * flash;
+        pose.pushPose();
+        pose.translate(at.x, 0, at.z);
+        ChestLight.column(pose, buffers, tier.color, 0.45f + 0.45f * flash, (float) (now % 40 / 20), 0.02f, tall, wide, wide, wide);
+        pose.popPose();
     }
 
     private static void item(Minecraft mc, PoseStack pose, MultiBufferSource buffers, ItemStack stack, Vec3 at, float size, float turn, int light) {
@@ -290,14 +312,18 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
     private static void beam(ChestBlockEntity chest, ChestView view, PoseStack pose, MultiBufferSource buffers, float partial, double now) {
         boolean ours = view.open;
         if ((ours ? view.tier : view.friendTier) != Tier.LEGENDARY.ordinal()) return;
-        // With ours it stands over the items and comes with the one it is for, or it would give that away.
-        double age = now - (ours ? view.openedAt + view.bestStarts() : view.friendAt + view.kind.reveal);
+        // With ours it stands where the one it is for has landed and comes with that, or it would give it away.
+        double age = now - (ours ? view.openedAt + view.bestLands() : view.friendAt + view.kind.reveal);
         if (age < 0 || age > BEAM) return;
         float wide = (float) (0.14 * Math.min(1, Math.min(age / 6, (BEAM - age) / 20)));
         pose.pushPose();
+        if (ours) {
+            Vec3 spot = view.bestSpot();
+            pose.translate(spot.x, 0, spot.z);
+        }
         // It puts itself in the middle of the block.
         pose.translate(-0.5, 0, -0.5);
-        BeaconRenderer.renderBeaconBeam(pose, buffers, BeaconRenderer.BEAM_LOCATION, partial, 1, chest.getLevel().getGameTime(), ours ? view.kind == ChestKind.BIG ? 4 : 3 : 1, 200, FastColor.ARGB32.opaque(Tier.LEGENDARY.color), wide,
+        BeaconRenderer.renderBeaconBeam(pose, buffers, BeaconRenderer.BEAM_LOCATION, partial, 1, chest.getLevel().getGameTime(), ours ? 3 : 1, 200, FastColor.ARGB32.opaque(Tier.LEGENDARY.color), wide,
                 wide * 1.6f);
         pose.popPose();
     }

@@ -1,8 +1,12 @@
 {
-  "block.killclaude.trade_in": "Trade-in machine",
+  "block.killclaude.trade_in": "Copy Press",
+  "killclaude.goal.copy_press": "Copy Press",
+  "killclaude.sign.copy_press.1": "COPY PRESS",
+  "killclaude.sign.copy_press.2": "give one,",
+  "killclaude.sign.copy_press.3": "get a copy",
   "killclaude.trade_in.costs": "For one of your other %s items",
   "killclaude.trade_in.nothing": "It wants another item of this tier: %s. You have none.",
-  "killclaude.trade_in.ask": "Give 1 %3$s (you have %4$s)? Click again. Sneak and click for another.",
+  "killclaude.trade_in.ask": "Give 1 %3$s (you have %4$s)? %5$s again. %6$s and %5$s for another.",
   "killclaude.trade_in.done": "%1$s: you have %2$s. Next: 1 %3$s (you have %4$s).",
   "killclaude.trade_in.last": "%1$s: you have %2$s. Nothing left to trade."
 }

@@ -36,7 +36,10 @@ final class Court {
 
     static void build(Site site) {
         Sculpt s = site.sculpt;
-        Monument.build(site, s, 0, FEET, 0);
+        Monument.build(site, s, 0, FEET, 0, new com.killclaude.rooms.style.monument.SandMoulds());
+        // The hall hides the monument's far cameras: these look from the gate and from under the roof.
+        site.camera("monument_gate", 0.5, FEET + 1.6, BELL_Z + 4.5, 0, FEET + 3, 0);
+        site.camera("monument_hall", -8.5, FEET + 4.5, 10.5, 0, FEET + 2.5, -1);
         for (int k = 0; k < 8; k++) {
             double a = Math.PI / 8 + k * Math.PI / 4;
             s.set((int) Math.floor(0.5 + Math.cos(a) * 12), FEET, (int) Math.floor(0.5 + Math.sin(a) * 12), Blocks.OCHRE_FROGLIGHT);
