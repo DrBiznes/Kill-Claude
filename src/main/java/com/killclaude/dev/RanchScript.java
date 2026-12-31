@@ -77,7 +77,6 @@ final class RanchScript {
         see(new Vec3(-2, 1.9, -5), new Vec3(-8, 0.8, -9), 60);
         see(new Vec3(3, 1.9, 0), new Vec3(-8, 0.8, -9), 40);
         then(0, p -> sample = false);
-        grows();
         then(5, p -> check("somebody plays", RanchLife.seen.playing() > 0, RanchLife.seen.toString()));
         see(new Vec3(-20, 7, 9), new Vec3(0, 0, 0), 60);
         // One is taken along by a real click.
@@ -117,6 +116,43 @@ final class RanchScript {
         leave();
     }
 
+    /** One play thing, or all four, at each level: how it looks by day, from a player's height and from above, and what floats over it before it is built. */
+    static void play(Map<String, PlacedButton> buttons, List<Building> things) {
+        BlockPos front = buttons.get("ranch/none_built").buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/none_built", 440);
+        then(100, p -> {});
+        for (Building one : things) {
+            RanchSites.Spot spot = RanchSites.of(one);
+            // The railway's spot is the whole belt: its halt and station are in the south.
+            boolean rail = one == Building.RAILWAY;
+            Vec3 middle = rail ? new Vec3(0, 0.5, 17.5) : spot.middle().subtract(HubRanch.MIDDLE), out = rail ? new Vec3(0, 0, -1) : spot.before(1).subtract(spot.before(0));
+            Vec3 edge = rail ? new Vec3(0, 0, 14) : spot.before(0).subtract(HubRanch.MIDDLE), side = new Vec3(-out.z, 0, out.x);
+            see(edge.add(out.scale(3)).add(0, 1.6, 0), middle.add(0, 0.5, 0), 40);
+            for (int level = 1; level <= Building.TOP; level++) {
+                int to = level;
+                then(5, p -> Profiles.change(p, Built.PART, built -> built.at(one, to)));
+                then(30, p -> check(one.id() + " " + to + " stands there", RanchLook.level(p.serverLevel(), one) == to && RanchLife.stands(one) == to, RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
+                // A person's eyes before it, close up, from both sides, and from above.
+                see(edge.add(out.scale(6)).add(0, 1.6, 0), middle.add(0, level, 0), 60);
+                see(edge.add(out.scale(1.5)).add(side.scale(2)).add(0, 2.2, 0), middle.add(0, 0.3, 0), 60);
+                see(edge.add(out.scale(3)).add(side.scale(9)).add(0, 4 + level * 2, 0), middle.add(0, level, 0), 40);
+                see(edge.add(out.scale(3)).add(side.scale(-9)).add(0, 4 + level * 2, 0), middle.add(0, level, 0), 40);
+                if (rail) for (int seat : new int[] {0, com.killclaude.ranch.play.PlaySpots.seats(to) - 1}) {
+                    // Beside the train as it goes round.
+                    for (int i = 0; i < 30; i++) then(2, p -> {
+                        Vec3 at = HubLayout.LAND.world(com.killclaude.ranch.play.PlaySpots.seat(to, seat, p.level().getGameTime()).feet()), in = world(Vec3.ZERO).subtract(at).multiply(1, 0, 1).normalize();
+                        Vec3 eye = at.add(in.scale(3.2)).add(0, 1.4, 0), d = at.add(0, 0.3, 0).subtract(eye);
+                        p.setGameMode(GameType.SPECTATOR);
+                        p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+                    });
+                }
+            }
+        }
+        if (things.size() > 1) see(new Vec3(-2, 22, 26), new Vec3(0, 0, 0), 80);
+        leave();
+    }
+
     private static void leave() {
         then(40, p -> {
             PlaygroundSelfTest.closeUp = false;
@@ -152,6 +188,10 @@ final class RanchScript {
         then(30, p -> check("taken along from the book", body(p) != null && herd(p).with().equals(herd(p).all().get(1).key()), herd(p).with()));
         then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.NAME, herd(p).all().get(2).key(), "Biscuit")));
         then(40, p -> check("one at home is named", herd(p).all().get(2).name().equals("Biscuit"), herd(p).all().get(2) + ""));
+        // Something to build: a wool's and a boss's worth of timber, and the trampoline from the book.
+        then(5, p -> Profiles.change(p, Built.PART, built -> built.plus(3)));
+        then(10, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), 1))));
+        then(20, p -> check("the trampoline is bought", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 1, Profiles.get(p, Built.PART) + ""));
         then(20, p -> check("and the first visit is over", RanchBook.shown().stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), Profiles.get(p, RanchBook.LESSON) + ""));
         // Every page as somebody new sees it.
         then(5, p -> RanchBook.open(p));
@@ -288,10 +328,6 @@ final class RanchScript {
             press(buttons, "ranch/page", 440);
             page(RanchBook.RANCH, 0);
             if (rich) {
-                // As it will be once these are on sale. The game closes after this, so nobody finds them open.
-                then(0, p -> {
-                    for (Building one : new Building[] {Building.TRAMPOLINE, Building.SPARRING_STAGE, Building.KITCHEN}) one.openUp();
-                });
                 for (int level = 1; level <= Building.TOP; level++) {
                     int next = level;
                     then(40, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), next))));
@@ -302,27 +338,6 @@ final class RanchScript {
             then(5, p -> screen(null));
             then(40, Playground::enter);
             PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
-        }
-    }
-
-    /** A play thing that nobody has built yet, on its own spot: a deck that is higher with each level. The meadow changes for the client that stands there. */
-    private static void grows() {
-        Building one = Building.TRAMPOLINE;
-        if (RanchLook.painted(one)) return;
-        then(0, p -> RanchLook.paint(one, (s, spot, level) -> {
-            var b = spot.box();
-            s.box(b.minX(), spot.feet(), b.minZ(), b.maxX(), spot.feet() + level - 1, b.maxZ(), Blocks.BIRCH_PLANKS);
-            s.box(b.minX(), spot.feet() + level, b.minZ(), b.maxX(), spot.feet() + level, b.maxZ(), Blocks.SPRUCE_FENCE);
-            s.clear(b.minX() + 1, spot.feet() + level, b.minZ() + 1, b.maxX() - 1, spot.feet() + level, b.maxZ());
-        }));
-        Vec3 middle = RanchSites.of(one).middle().subtract(HubRanch.MIDDLE), eye = RanchSites.of(one).before(8).subtract(HubRanch.MIDDLE).add(4, 4, 0);
-        for (int level : new int[] {1, 3, 0}) {
-            // One is there and sees it come.
-            see(eye, middle, 25);
-            then(40, p -> Profiles.change(p, Built.PART, built -> built.at(one, level)));
-            then(0, p -> check("level " + level + " stands on the meadow", RanchLook.level(p.serverLevel(), one) == level && RanchLife.stands(one) == level
-                    && RanchLife.sees(world(middle.add(0, level - 0.5, 0)), Blocks.BIRCH_PLANKS) == level > 0,
-                    RanchLook.level(p.serverLevel(), one) + " here, " + RanchLife.stands(one) + " there"));
         }
     }
 

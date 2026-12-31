@@ -5,6 +5,8 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -39,6 +41,7 @@ final class StormBolt implements Ability {
             SCORCH = new DustParticleOptions(new Vector3f(0.10f, 0.09f, 0.08f), 1.6f);
 
     private int ticks;
+    private Sheet has = Sheet.NONE;
     private @Nullable LivingEntity target;
     private @Nullable StormCloudEntity cloud;
     private @Nullable SubagentEntity body;
@@ -51,10 +54,11 @@ final class StormBolt implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
         target = Targets.aimedOrNear(owner, RANGE);
         if (target == null) return false;
         body = pet;
+        this.has = has;
         ticks = 0;
         follow(owner);
         pet.play("storm");
@@ -114,24 +118,24 @@ final class StormBolt implements Ability {
         KitFx.sound(level, spot, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.0f, 1.0f);
         KitFx.sound(level, spot, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.7f, 1.2f);
         LivingEntity struck = target != null && target.isAlive() ? target : null;
-        List<LivingEntity> hit = new ArrayList<>(Targets.near(owner, spot, RADIUS));
+        List<LivingEntity> hit = new ArrayList<>(Targets.near(owner, spot, RADIUS * has.times(Boost.SIZE)));
         if (struck != null && !hit.contains(struck)) hit.add(struck);
         for (LivingEntity enemy : hit) {
             boolean main = enemy == struck;
-            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.AREA, main ? DAMAGE : NEAR_DAMAGE, main ? 1 : 0.5, Vec3.ZERO);
-            stun(enemy);
+            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.AREA, (main ? DAMAGE : NEAR_DAMAGE) * has.times(Boost.PUNCH), main ? 1 : 0.5, Vec3.ZERO);
+            stun(enemy, Math.round(STUN * has.times(Boost.LINGER)));
         }
     }
 
     /** Stands as it stood for a while. A boss does not: it takes the damage. Neither does one that something else has switched off already. */
-    private static void stun(LivingEntity enemy) {
+    private static void stun(LivingEntity enemy, int ticks) {
         if (!(enemy instanceof Mob mob) || enemy instanceof BossEntity || !enemy.isAlive() || mob.isNoAi()) return;
         mob.setNoAi(true);
         mob.setDeltaMovement(0, Math.min(0, mob.getDeltaMovement().y), 0);
-        DelayedHits.later(STUN, () -> {
+        DelayedHits.later(ticks, () -> {
             if (!mob.isRemoved()) mob.setNoAi(false);
         });
-        DelayedHits.repeat(5, STUN / 5, i -> {
+        DelayedHits.repeat(5, ticks / 5, i -> {
             if (!mob.isAlive() || mob.isRemoved() || !(mob.level() instanceof ServerLevel level)) return false;
             KitFx.particles(level, ParticleTypes.ELECTRIC_SPARK, mob.position().add(0, mob.getBbHeight() * 0.7, 0), 4, mob.getBbWidth() * 0.4, 0.05);
             return true;

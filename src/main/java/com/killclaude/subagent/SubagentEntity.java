@@ -5,6 +5,8 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -357,13 +359,13 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return here;
     }
 
-    /** Its owner pressed F and it is ready. @return the wait that follows in ticks, or 0 if there is nothing for it to do, which costs nothing */
-    int use(ServerPlayer owner) {
+    /** Its owner pressed F and it is ready. @param has what the ranch makes better @return the wait that follows in ticks, or 0 if there is nothing for it to do, which costs nothing */
+    int use(ServerPlayer owner, Sheet has) {
         if (ability == null || using) return 0;
         boolean trial = Ranch.at(owner);
         if (trial && mode() != Mode.FLY) mode(Mode.FLY);
         if (mode() != Mode.FLY) return 0;
-        if (!ability.start(this, owner)) {
+        if (!ability.start(this, owner, has)) {
             if (trial) {
                 mode(Mode.WALK);
                 popTo(owner);
@@ -371,7 +373,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             return 0;
         }
         using = true;
-        return ability.waitTicks();
+        return Math.round(ability.waitTicks() * has.times(Boost.RECHARGE));
     }
 
     boolean using() {

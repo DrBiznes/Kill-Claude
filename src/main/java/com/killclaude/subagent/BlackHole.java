@@ -11,8 +11,12 @@ import com.killclaude.items.RefillItem;
 import com.killclaude.items.Tokens;
 import com.killclaude.physics.Push;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -39,9 +43,13 @@ final class BlackHole implements Ability {
     private static final int WAIT = 900, WIND_UP = 10, TICKS = 80, BULLETS = 12;
     private static final double AIM = 24, PULL = 8, SPIT = 5, DAMAGE = 30;
 
-    private int ticks;
+    private int ticks, lasts;
+    private double pull;
+    private Sheet has = Sheet.NONE;
     private Vec3 middle = Vec3.ZERO;
     private final List<ItemEntity> caught = new ArrayList<>();
+    /** Whom only a bigger hole reaches. A gap that a plain one would have kept them out of doesn't get them either. */
+    private final Set<Integer> outer = new HashSet<>();
     private @Nullable PropEntity ball;
 
     @Override
@@ -50,7 +58,10 @@ final class BlackHole implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
+        this.has = has;
+        pull = PULL * has.times(Boost.SIZE);
+        lasts = Math.round(TICKS * has.times(Boost.LINGER));
         ServerLevel level = owner.serverLevel();
         Vec3 eye = owner.getEyePosition();
         BlockHitResult wall = level.clip(new ClipContext(eye, eye.add(owner.getLookAngle().scale(AIM)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
@@ -58,13 +69,14 @@ final class BlackHole implements Ability {
         // Off the floor or wall it was aimed at, so that there is room round it.
         middle = wall.getType() == HitResult.Type.MISS ? hit : hit.add(Vec3.atLowerCornerOf(wall.getDirection().getNormal()).scale(0.9));
         // Aimed where there is nothing for it: it goes to the enemy by the crosshair, or the nearest.
-        if (Targets.near(owner, middle, PULL).isEmpty()) {
+        if (Targets.near(owner, middle, pull).isEmpty()) {
             var enemy = Targets.aimedOrNear(owner, AIM);
             if (enemy != null) middle = enemy.getBoundingBox().getCenter().add(0, 0.6, 0);
         }
         caught.clear();
-        if (Targets.near(owner, middle, PULL).isEmpty() && pickups(owner).isEmpty()
-                && SableBridge.bodies(level).stream().noneMatch(body -> !body.pinned() && body.position().distanceTo(middle) < PULL)) return false;
+        outer.clear();
+        if (Targets.near(owner, middle, pull).isEmpty() && pickups(owner).isEmpty()
+                && SableBridge.bodies(level).stream().noneMatch(body -> !body.pinned() && body.position().distanceTo(middle) < pull)) return false;
         ticks = -WIND_UP;
         pet.play("black_hole");
         KitFx.sound(pet, SoundEvents.BEACON_ACTIVATE, 0.8f, 1.8f);
@@ -72,11 +84,11 @@ final class BlackHole implements Ability {
     }
 
     private List<ItemEntity> pickups(ServerPlayer owner) {
-        return owner.level().getEntitiesOfClass(ItemEntity.class, new AABB(middle, middle).inflate(PULL), item -> wanted(item, owner));
+        return owner.level().getEntitiesOfClass(ItemEntity.class, new AABB(middle, middle).inflate(pull), item -> wanted(item, owner));
     }
 
     private boolean wanted(ItemEntity item, ServerPlayer owner) {
-        if (!item.isAlive() || item.position().distanceTo(middle) > PULL) return false;
+        if (!item.isAlive() || item.position().distanceTo(middle) > pull) return false;
         ItemStack stack = item.getItem();
         if (stack.is(ItemModule.TOKEN_COIN.get())) return Tokens.mine(item, owner);
         if (ItemKind.of(stack) != ItemKind.AMMO && !stack.has(DataComponents.FOOD) && !(stack.getItem() instanceof RefillItem)) return false;
@@ -94,12 +106,15 @@ final class BlackHole implements Ability {
         }
         if (ticks == 0) {
             pet.setInvisible(true);
-            ball = PropEntity.spawn(SubagentProps.BLACK_HOLE.get(), owner, middle.add(0, -0.6, 0), TICKS + 2, Shape.lookOf(pet));
+            ball = PropEntity.spawn(SubagentProps.BLACK_HOLE.get(), owner, middle.add(0, -0.6 * has.times(Boost.SIZE), 0), lasts + 2, Shape.lookOf(pet));
+            ball.big(has.times(Boost.SIZE));
+            for (LivingEntity enemy : Targets.near(owner, middle, pull)) outer.add(enemy.getId());
+            for (LivingEntity enemy : Targets.near(owner, middle, PULL)) outer.remove(enemy.getId());
             KitFx.sound(level, middle, SoundEvents.PORTAL_TRIGGER, 0.35f, 1.6f);
         }
         pull(owner);
         dust(level);
-        if (++ticks < TICKS) return true;
+        if (++ticks < lasts) return true;
         spit(pet, owner);
         drop();
         pet.setInvisible(false);
@@ -108,15 +123,16 @@ final class BlackHole implements Ability {
     }
 
     private void pull(ServerPlayer owner) {
-        for (LivingEntity enemy : Targets.near(owner, middle, PULL)) {
+        for (LivingEntity enemy : Targets.near(owner, middle, pull)) {
             if (enemy instanceof BossEntity) continue;
             Vec3 to = middle.subtract(enemy.getBoundingBox().getCenter());
             double far = to.length();
             Vec3 way = to.scale(Math.min(0.35, far * 0.2) / Math.max(far, 1.0e-3));
+            if (outer.contains(enemy.getId()) && edge(enemy, way)) continue;
             enemy.setDeltaMovement(way.x, Math.max(way.y * 0.6, enemy.getDeltaMovement().y), way.z);
             enemy.hurtMarked = true;
         }
-        Push.draw(owner.serverLevel(), middle, PULL, 5, owner);
+        Push.draw(owner.serverLevel(), middle, pull, 5, owner);
         for (ItemEntity item : pickups(owner)) if (!caught.contains(item)) caught.add(item);
         for (ItemEntity item : caught) {
             if (!item.isAlive()) continue;
@@ -127,10 +143,18 @@ final class BlackHole implements Ability {
         }
     }
 
+    /** Whether this one stands, and where it would be pulled next there is no floor. */
+    private static boolean edge(LivingEntity enemy, Vec3 way) {
+        Vec3 flat = way.multiply(1, 0, 1);
+        if (!enemy.onGround() || flat.lengthSqr() < 1.0e-4) return false;
+        AABB next = enemy.getBoundingBox().move(flat.add(flat.normalize().scale(0.5)));
+        return enemy.level().noCollision(enemy, next.expandTowards(0, -3, 0));
+    }
+
     /** Dust spiralling in. */
     private void dust(ServerLevel level) {
         for (int i = 0; i < 4; i++) {
-            double a = ticks * 0.4 + i * Math.PI / 2, r = 3.0 - (ticks + i * 5) % 20 * 0.13;
+            double a = ticks * 0.4 + i * Math.PI / 2, r = (3.0 - (ticks + i * 5) % 20 * 0.13) * has.times(Boost.SIZE);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, middle.x + Math.cos(a) * r, middle.y + Math.sin(a * 0.7) * 0.6, middle.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
             level.sendParticles(ParticleTypes.SMOKE, middle.x - Math.cos(a) * r, middle.y, middle.z - Math.sin(a) * r, 1, 0.1, 0.1, 0.1, 0);
         }
@@ -140,7 +164,7 @@ final class BlackHole implements Ability {
         ServerLevel level = owner.serverLevel();
         for (LivingEntity enemy : Targets.near(owner, middle, SPIT)) {
             Vec3 push = enemy.getBoundingBox().getCenter().subtract(middle).multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.4, 0);
-            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.AREA, DAMAGE, 1, push);
+            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.AREA, DAMAGE * has.times(Boost.PUNCH), 1, push);
         }
         Push.blast(level, middle, SPIT, 8, owner);
         for (ItemEntity item : caught) {
