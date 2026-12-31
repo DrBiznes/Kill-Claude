@@ -232,8 +232,8 @@ public final class HubRanch {
         for (int side : new int[] {-1, 1}) s.set((int) Math.floor(BARREL.x), F, (int) Math.floor(BARREL.z + side * (BARREL_HALF + 1.5)), Blocks.HAY_BLOCK);
     }
 
-    /** Whether this is on the ranch's ground, in level coordinates. The house with its porch belongs to it and lies a little further out. */
+    /** Whether this is on the ranch's ground, in level coordinates. The house with its porch and the garden belong to it and lie a little further out. */
     public static boolean on(double x, double z) {
-        return Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < REACH || x > RanchHouse.X0 - 4 && x < RanchHouse.X1 + 2 && z > RanchHouse.Z0 - 1 && z < RanchHouse.Z1 + 6;
+        return Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < REACH || x > RanchHouse.X0 - 4 && x < RanchHouse.X1 + 2 && z > RanchHouse.Z0 - 1 && z < RanchHouse.Z1 + 6 || RanchGarden.on(x, z);
     }
 }

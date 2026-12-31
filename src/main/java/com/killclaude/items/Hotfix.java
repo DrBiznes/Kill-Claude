@@ -33,11 +33,19 @@ import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 public final class Hotfix {
     private Hotfix() {}
 
-    public record State(int version, int charges) {
-        static final State NEW = new State(1, ItemTuning.HOTFIX_CHARGES);
+    /** @param extra how many more it holds than its version says, from a meal at the ranch */
+    public record State(int version, int charges, int extra) {
+        static final State NEW = new State(1, ItemTuning.HOTFIX_CHARGES, 0);
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.fieldOf("version").forGetter(State::version), Codec.INT.fieldOf("charges").forGetter(State::charges)).apply(i, State::new));
-        static final StreamCodec<ByteBuf, State> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, State::version, ByteBufCodecs.VAR_INT, State::charges, State::new);
+                Codec.INT.fieldOf("version").forGetter(State::version), Codec.INT.fieldOf("charges").forGetter(State::charges),
+                Codec.INT.optionalFieldOf("extra", 0).forGetter(State::extra)).apply(i, State::new));
+        static final StreamCodec<ByteBuf, State> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, State::version, ByteBufCodecs.VAR_INT, State::charges,
+                ByteBufCodecs.VAR_INT, State::extra, State::new);
+
+        /** How many charges it holds when full. */
+        public int capacity() {
+            return Hotfix.capacity(version) + extra;
+        }
     }
 
     static void register(IEventBus gameBus) {
@@ -82,7 +90,7 @@ public final class Hotfix {
     /** How many charges it holds when full. 0 without one. */
     public static int capacity(Player player) {
         ItemStack stack = find(player);
-        return stack.isEmpty() ? 0 : capacity(of(stack).version());
+        return stack.isEmpty() ? 0 : of(stack).capacity();
     }
 
     /** 0 without one. */
@@ -143,7 +151,7 @@ public final class Hotfix {
     private static boolean patch(ServerPlayer player) {
         ItemStack stack = own(player, 0);
         State now = of(stack);
-        if (now.charges() < capacity(now.version())) {
+        if (now.charges() < now.capacity()) {
             set(stack, now.version(), now.charges() + 1);
             KitFx.sound(player, SoundEvents.BREWING_STAND_BREW, 0.7f, 1.7f);
             return true;
@@ -159,14 +167,14 @@ public final class Hotfix {
         ItemStack stack = own(player, ItemTuning.HOTFIX_CHARGES);
         State now = of(stack);
         if (now.version() >= ItemTuning.HOTFIX_VERSIONS) {
-            if (now.charges() >= capacity(now.version())) return false;
+            if (now.charges() >= now.capacity()) return false;
             refill(player);
             return true;
         }
-        int next = now.version() + 1;
-        set(stack, next, capacity(next));
-        Stats.chargesFound(player, capacity(next) - now.charges(), "update");
-        player.displayClientMessage(Component.translatable("killclaude.hotfix.updated", next, hearts(next), capacity(next)), true);
+        int next = now.version() + 1, full = capacity(next) + now.extra();
+        set(stack, next, full);
+        Stats.chargesFound(player, full - now.charges(), "update");
+        player.displayClientMessage(Component.translatable("killclaude.hotfix.updated", next, hearts(next), full), true);
         show(player, ParticleTypes.HAPPY_VILLAGER, 12);
         KitFx.sound(player, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.6f);
         return true;
@@ -183,7 +191,15 @@ public final class Hotfix {
     }
 
     private static void set(ItemStack stack, int version, int charges) {
-        stack.set(ItemModule.HOTFIX_STATE.get(), new State(version, charges));
+        stack.set(ItemModule.HOTFIX_STATE.get(), new State(version, charges, of(stack).extra()));
+    }
+
+    /** It holds this many more from now on, and what is new comes full. With fewer, what no longer fits is gone. */
+    public static void extra(ServerPlayer player, int extra) {
+        ItemStack stack = find(player);
+        if (stack.isEmpty() || of(stack).extra() == extra) return;
+        State now = of(stack), next = new State(now.version(), now.charges(), extra);
+        stack.set(ItemModule.HOTFIX_STATE.get(), new State(now.version(), Math.min(next.capacity(), now.charges() + Math.max(0, extra - now.extra())), extra));
     }
 
     /**
@@ -204,7 +220,7 @@ public final class Hotfix {
                     // Two make one, the better of each.
                     State a = of(first), b = of(stack);
                     int version = Math.max(a.version(), b.version());
-                    set(first, version, Math.min(capacity(version), Math.max(a.charges(), b.charges())));
+                    set(first, version, Math.min(capacity(version) + a.extra(), Math.max(a.charges(), b.charges())));
                     inv.setItem(i, ItemStack.EMPTY);
                 }
                 continue;

@@ -5,15 +5,23 @@ import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 
 import com.killclaude.rooms.sculpt.Sculpt;
+import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 
 /** The kitchen of the ranch house at level 1: its north-west corner downstairs, and the long table. It keeps to its spot in {@link RanchSites}. */
-final class RanchKitchen {
+public final class RanchKitchen {
     private RanchKitchen() {}
 
     private static final int X0 = RanchHouse.X0, Z0 = RanchHouse.Z0, H = RanchHouse.H, RIDGE = RanchHouse.RIDGE;
+
+    /** A click on any of these opens the kitchen's screen, at every level. The first is where one cooks. */
+    public static final List<BlockPos> STOVE = List.of(new BlockPos(X0 + 2, H + 1, Z0 + 1));
+    /** On the long table: where the player's own meal and their pet's treat stand while they wait. Nothing is built there. */
+    public static final Vec3 MEAL = new Vec3(X0 + 4.5, H + 2, RIDGE + 1.5), TREAT = new Vec3(X0 + 5.5, H + 2, RIDGE + 1.5);
 
     static void build(Sculpt s) {
         // The long table, laid, with benches.

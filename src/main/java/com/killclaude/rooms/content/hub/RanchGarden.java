@@ -4,21 +4,66 @@ import static com.killclaude.rooms.sculpt.Sculpt.facing;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 
+import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Wilds;
+import java.util.List;
 import java.util.function.BiPredicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** What can be harvested at the ranch: the field, the orchard and the pond. The flower bed goes to {@link RanchSites#FLOWER_BED}, still grass. */
-final class RanchGarden {
+/**
+ * What can be harvested at the ranch: the field, the orchard, the pond and the flower bed. The blocks here are the beds as nobody's garden has
+ * them, with everything still small. What is ripe is each player's own, so their own game draws it at the {@link #patches}. All positions are
+ * level coordinates.
+ */
+public final class RanchGarden {
     private RanchGarden() {}
 
     private static final int CX = RanchLand.CX, CZ = RanchLand.CZ, G = RanchLand.G, F = G + 1;
+    /** Whoever is this near a bed is at the ranch. */
+    private static final double NEAR = 6;
+
+    /** Where a click picks it: any block in here. For the fish it is the end of the dock, from where one casts. */
+    public static AABB bed(Ingredient what) {
+        return switch (what) {
+            case WHEAT -> new AABB(CX + 21, G, CZ + 15, CX + 31, F + 1, CZ + 20);
+            case CARROT -> new AABB(CX + 21, G, CZ + 21, CX + 31, F + 1, CZ + 26);
+            case APPLE -> new AABB(CX - 17, G, CZ + 26, CX + 2, F + 9, CZ + 43);
+            case FISH -> new AABB(CX + 9, G, CZ + 32, CX + 12, F + 1, CZ + 36);
+            case DYE_FLOWER -> AABB.of(RanchSites.FLOWER_BED.box());
+        };
+    }
+
+    /** Over which the hologram floats. */
+    public static Vec3 panel(Ingredient what) {
+        return bed(what).getCenter().add(0, 1.5, 0);
+    }
+
+    /** The water one casts into from the dock. */
+    public static AABB water() {
+        return new AABB(CX + 2, G - 4, CZ + 27, CX + 23, G + 1, CZ + 47);
+    }
+
+    /** Where the ripe ones stand: a patch for each that is ripe, up to all of them. */
+    public static List<List<BlockPos>> patches(Ingredient what) {
+        return List.of(List.of(BlockPos.containing(bed(what).getCenter())));
+    }
+
+    /** Whether somebody there is in the garden, seen from above. */
+    static boolean on(double x, double z) {
+        for (Ingredient one : Ingredient.values()) {
+            AABB bed = bed(one);
+            if (x > bed.minX - NEAR && x < bed.maxX + NEAR && z > bed.minZ - NEAR && z < bed.maxZ + NEAR) return true;
+        }
+        return false;
+    }
 
     static void build(Sculpt s) {
         field(s);
