@@ -12,7 +12,10 @@ import com.killclaude.subagent.Ranch;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,7 +29,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,7 +39,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * What is drawn at the pool: the trough of the slide, the diving boards that bend, a wooden duck in the tub and rubber rings on the water.
+ * What is drawn at the pool: the trough of the slide, the diving boards that spring, a wooden duck in the tub and rubber rings on the water.
  * All places here are from the meadow's middle block and over the layer one stands in, as {@link PlaySpots} counts.
  */
 public final class PoolView {
@@ -55,6 +57,15 @@ public final class PoolView {
     private static final Float1[] RINGS = {new Float1(-9.6, 8.2, 1.4, 1.7, POOL), new Float1(-8.4, 9.6, 1.5, 1.4, POOL)};
     /** How far swimmers have pushed each floating thing: the duck first, then the rings. */
     private static final double[][] PUSH = new double[3][2];
+    private static final RanchModel[] FLOATS = {new RanchModel("ranch_bathing_ring"), new RanchModel("ranch_bathing_ring", "ranch_bathing_ring_teal", 23)};
+    /** The low board and the high one. */
+    private static final RanchModel[] BOARDS = {new RanchModel("ranch_springboard"), new RanchModel("ranch_springboard", "ranch_springboard", 7)};
+    /** Where whoever last threw each board stood, so that a new bounce is told from the last. */
+    private static final Vec3[] SPRUNG = new Vec3[2];
+    /** Who was in the water a tick ago. */
+    private static final Set<UUID> WET = new HashSet<>();
+    /** A landing this near makes a ring squeak, in blocks. */
+    private static final double SQUEAKS = 2;
 
     static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Pool.RIDE.get(), NoopRenderer::new));
@@ -67,6 +78,11 @@ public final class PoolView {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         Pool.splash(world, fell, (what, x, y, z, dx, dy, dz) -> level.addParticle(what, x, y, z, dx, dy, dz));
+        int pool = level();
+        for (int i = 1; i < pool; i++) {
+            double[] at = place(RINGS[i - 1], i, level.getGameTime());
+            if (world(at[0], PlaySpots.WATER, at[1]).distanceTo(world) < SQUEAKS) squeak(i - 1);
+        }
         float big = (float) Math.clamp(fell / 11, 0, 1);
         level.playLocalSound(world.x, world.y, world.z, fell > 6 ? SoundEvents.PLAYER_SPLASH_HIGH_SPEED : SoundEvents.PLAYER_SPLASH, SoundSource.NEUTRAL, 0.3f + big * 0.7f, 1.3f - 0.4f * big, false);
     }
@@ -107,11 +123,33 @@ public final class PoolView {
                 PUSH[which][1] = Mth.clamp(PUSH[which][1] + step.z, -2.5, 2.5);
             }
         }
+        for (Player player : game.level.players()) {
+            if (!player.isInWater()) WET.remove(player.getUUID());
+            else if (WET.add(player.getUUID())) for (int i = 1; i < level; i++) {
+                double[] at = place(RINGS[i - 1], i, time);
+                if (world(at[0], PlaySpots.WATER, at[1]).distanceTo(player.position()) < SQUEAKS) squeak(i - 1);
+            }
+        }
+        for (int i = 0; level >= 3 && i < BOARDS.length; i++) {
+            Vec3 stood = Bouncing.where(Building.SWIMMING_POOL, i);
+            if (stood != null && stood != SPRUNG[i]) {
+                BOARDS[i].play("spring");
+                SPRUNG[i] = stood;
+            }
+        }
         // The bucket over the tub drips.
         if (level == 1 && time % 7 == 0) {
             Vec3 drip = world(-9.5 + (time % 3 - 1) * 0.15, 1.95, 8.5);
             game.level.addParticle(ParticleTypes.FALLING_WATER, drip.x, drip.y, drip.z, 0, 0, 0);
         }
+    }
+
+    private static void squeak(int which) {
+        FLOATS[which].play("squeak");
+        ClientLevel level = Minecraft.getInstance().level;
+        double[] at = place(RINGS[which], which + 1, level.getGameTime());
+        Vec3 ring = world(at[0], PlaySpots.WATER, at[1]);
+        level.playLocalSound(ring.x, ring.y, ring.z, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.NEUTRAL, 0.5f, 1.9f, false);
     }
 
     // ---- Drawing -------------------------------------------------------------------------------
@@ -129,19 +167,23 @@ public final class PoolView {
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
+        // The boxes first: a model's picture ends their batch.
         VertexConsumer solid = StandIn.solid(buffers);
         if (level == 1) {
             double[] at = place(DUCK, 0, time);
             duck(pose, solid, at, PlaySpots.TUB + Math.sin(time / 11) * 0.015, (float) (time * 0.4 % 360), light(game.level, at[0], 1, at[1]));
         } else {
-            for (int i = 1; i < level; i++) {
-                double[] at = place(RINGS[i - 1], i, time);
-                ring(pose, solid, i == 1 ? Blocks.YELLOW_CONCRETE : Blocks.CYAN_CONCRETE, at, PlaySpots.WATER - 0.06 + Math.sin(time / 13 + i) * 0.02, (float) ((time * 0.3 + i * 140) % 360), light(game.level, at[0], 0, at[1]));
-            }
             trough(game.level, pose, solid);
         }
-        if (level >= 3) boards(game.level, pose, solid, partial);
-        buffers.endBatch(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        for (int i = 1; i < level; i++) {
+            double[] at = place(RINGS[i - 1], i, time);
+            // It sits a third under.
+            turned(pose, at, PlaySpots.WATER - 0.14 + Math.sin(time / 13 + i) * 0.02, (float) ((time * 0.3 + i * 140) % 360));
+            FLOATS[i - 1].draw(pose, buffers, light(game.level, at[0], 0, at[1]), partial);
+            pose.popPose();
+        }
+        if (level >= 3) boards(game.level, pose, buffers, partial);
+        buffers.endBatch();
         if (level >= 2) {
             water(game.level, pose, buffers.getBuffer(RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS)));
             buffers.endBatch(RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS));
@@ -205,31 +247,17 @@ public final class PoolView {
         }
     }
 
-    /** A springy plank with a cream mat at its free north end, on a brass roller: it bends about its south end. */
-    private static void boards(ClientLevel level, PoseStack pose, VertexConsumer solid, float partial) {
+    /** The model's plank is three long with its top 0.4 up: its free end is the pad's north end, and the rest lies on the platform. */
+    private static void boards(ClientLevel level, PoseStack pose, MultiBufferSource buffers, float partial) {
         List<Pads.Pad> pads = Pads.of(Building.SWIMMING_POOL, 3);
         for (int i = 0; i < pads.size(); i++) {
             AABB top = pads.get(i).top();
-            double x = (top.minX + top.maxX) / 2 - X, y = top.maxY - F, north = top.minZ - Z, south = top.maxZ - Z + 0.2;
-            double down = Bouncing.down(Building.SWIMMING_POOL, i, partial) * 0.35;
-            int light = light(level, x, y + 0.5, north + 1);
-            for (int k = 0; k < 6; k++) {
-                double t0 = k / 6.0, t1 = (k + 1) / 6.0;
-                Vec3 a = new Vec3(x, y + 0.004 - down * t0 * t0, Mth.lerp(t0, south, north)), b = new Vec3(x, y + 0.004 - down * t1 * t1, Mth.lerp(t1, south, north));
-                int part = k;
-                along(pose, a, b, length -> {
-                    StandIn.box(pose, solid, Blocks.STRIPPED_BIRCH_LOG, -0.38, -0.13, -0.01, 0.38, 0, length + 0.01, light);
-                    for (int side : new int[] {-1, 1}) StandIn.box(pose, solid, Blocks.WARPED_PLANKS, side * 0.38 - 0.08, -0.15, -0.01, side * 0.38 + 0.08, 0.004, length + 0.01, light);
-                    if (part >= 4) StandIn.box(pose, solid, Blocks.SMOOTH_SANDSTONE, -0.3, -0.01, 0, 0.3, 0.012, length, light);
-                });
-            }
-            double roller = south - 1;
-            StandIn.box(pose, solid, Blocks.GOLD_BLOCK, x - 0.52, y - 0.38, roller - 0.11, x + 0.52, y - 0.16, roller + 0.11, light);
-            for (int side : new int[] {-1, 1}) {
-                double at = x + side * 0.55;
-                StandIn.box(pose, solid, Blocks.WAXED_CUT_COPPER, at - 0.05, y - 0.4, roller - 0.14, at + 0.05, y - 0.14, roller + 0.14, light);
-                StandIn.box(pose, solid, Blocks.WAXED_CUT_COPPER, at - 0.04, y - 0.36, roller, at + 0.04, y - 0.28, south - 0.2, light);
-            }
+            double x = (top.minX + top.maxX) / 2 - X, y = top.maxY - F, z = top.minZ - Z + 1.5;
+            pose.pushPose();
+            // A hair up, or the plank and the platform's floor would flicker where they lie on each other.
+            pose.translate(x, y - 0.4 + 0.003, z);
+            BOARDS[i].draw(pose, buffers, light(level, x, y + 0.5, z - 1), partial);
+            pose.popPose();
         }
     }
 
@@ -237,21 +265,6 @@ public final class PoolView {
         pose.pushPose();
         pose.translate(at[0], y, at[1]);
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
-    }
-
-    /** A rubber ring with a duck's head in front. */
-    private static void ring(PoseStack pose, VertexConsumer solid, Block paint, double[] at, double y, float yaw, int light) {
-        turned(pose, at, y, yaw);
-        for (int i = 0; i < 8; i++) {
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(i * 45));
-            double fat = i % 2 == 0 ? 0 : 0.008;
-            StandIn.box(pose, solid, paint, -0.23, fat, 0.28, 0.23, 0.24 - fat, 0.55, light);
-            StandIn.box(pose, solid, i % 2 == 0 ? paint : Blocks.WHITE_CONCRETE, -0.16, 0.24 - fat, 0.33, 0.16, 0.3 - fat, 0.5, light);
-            pose.popPose();
-        }
-        head(pose, solid, paint, 0.2, -0.42, light);
-        pose.popPose();
     }
 
     /** The wooden duck of the tub. */
@@ -264,7 +277,7 @@ public final class PoolView {
     }
 
     /** A neck, a head with two eyes and an orange beak, looking north, over {@code z}. */
-    private static void head(PoseStack pose, VertexConsumer solid, Block paint, double y, double z, int light) {
+    private static void head(PoseStack pose, VertexConsumer solid, net.minecraft.world.level.block.Block paint, double y, double z, int light) {
         StandIn.box(pose, solid, paint, -0.08, y, z - 0.08, 0.08, y + 0.16, z + 0.08, light);
         StandIn.box(pose, solid, paint, -0.14, y + 0.14, z - 0.15, 0.14, y + 0.4, z + 0.12, light);
         StandIn.box(pose, solid, Blocks.ORANGE_CONCRETE, -0.09, y + 0.17, z - 0.29, 0.09, y + 0.24, z - 0.14, light);
