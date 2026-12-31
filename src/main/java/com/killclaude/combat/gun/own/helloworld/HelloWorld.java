@@ -4,6 +4,10 @@ import static com.killclaude.combat.gun.own.helloworld.HelloWorldTuning.*;
 
 import com.killclaude.combat.gun.GunMods;
 import com.killclaude.combat.gun.own.OwnGun;
+import com.killclaude.combat.gun.shot.ShotKind;
+import com.killclaude.combat.gun.shot.ShotModule;
+import net.neoforged.bus.api.IEventBus;
+import com.killclaude.combat.gun.own.flamewar.BulletCostume;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.Tier;
 import io.redspace.irons_artifice.data.FireMode;
@@ -23,6 +27,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Hot Take. The plain one: six shots and a quick reload. */
 public final class HelloWorld extends OwnGun {
+    public static final ShotKind<ToastShot> TOAST = ShotModule.kind("hello_world_toast", ToastShot::new);
+
     public static final HelloWorld GUN = new HelloWorld();
 
     private HelloWorld() {
@@ -60,5 +66,12 @@ public final class HelloWorld extends OwnGun {
     }
 
     @Override
-    protected void shape(ShotComponentMap c) {}
+    protected void shape(ShotComponentMap c) {
+        BulletCostume.slow(c);
+    }
+
+    @Override
+    protected void init(IEventBus gameBus) {
+        BulletCostume.follow(gameBus, this, TOAST, shot -> false);
+    }
 }
