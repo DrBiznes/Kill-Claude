@@ -146,7 +146,7 @@ round it (`faceFilm`), and one that is only seen from one side stays as it was p
 
 ## 4d. From one layer to the next
 
-**Decided** (james, 2026-12-31): the beam copied Risk of Rain 2 too closely. The Keeper shows the next world as a little model, the party comes apart **into cubes** and streams into it, the screen goes black while loading, and they are put together again on the other side. The workshop and the Keeper share one model of each world (HUB §4a). Numbers and staging are **Claude's call**. Being built; until it lands the game still has the beam.
+**Decided** (james, 2026-12-31): the beam copied Risk of Rain 2 too closely. The Keeper shows the next world as a little model, the party comes apart **into cubes** and streams into it, the screen goes black while loading, and they are put together again on the other side. The workshop and the Keeper share one model of each world (HUB §4a). Numbers and staging are **Claude's call**. Planned, not built: the game still has the beam.
 
 1. **The Keeper is asked twice,** as before. Once the next layer is ready they `unpack` (2 s): a pedestal appears beside them and the next world's model grows on it, 1.5 times its workshop size, with its weather. Nothing hurts the party from the moment the second answer is given until 3 s after they land.
 2. **One after the other they come apart,** 0.2 s apart, top down, into small cubes in the colours of their own skin. The cubes fly in an arc into the model's `intake` point. `LeaveFilm` keeps both the party and the model in view. Everybody sees everybody go, in both views.
