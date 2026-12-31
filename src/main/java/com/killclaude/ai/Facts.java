@@ -77,9 +77,9 @@ public final class Facts {
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");
-        WEAPONS.put("legacy_code", "a huge slow stone sword, wide heavy swings, can leap and smash the ground");
+        WEAPONS.put("legacy_code", "a huge slow stone sword whose every blow leaves a bleeding wound, can leap and smash the ground so that two rings of stone break out all round");
         WEAPONS.put("git_pull", "a halberd, wide sweeps, its hook pulls light enemies in and pulls them to heavy ones");
-        WEAPONS.put("ban_hammer", "a huge hammer, slow, one blow sends light enemies flying and walls hurt them");
+        WEAPONS.put("ban_hammer", "a huge hammer, its second blow marks enemies so they take more, can drop a giant gavel on a far enemy that flings light ones into walls");
         WEAPONS.put("zero_latency", "a katana, quick cuts a ghost blade repeats, can sheathe it to stop time within ten blocks for a few seconds, dash through the frozen enemies and set all the cuts off at once; bosses are only slowed");
         WEAPONS.put("singularity", "a sword as long as two people, slow huge swings, can raise it to drag every enemy within fourteen blocks to its feet and crush them there");
         WEAPONS.put("hard_fork", "a great trident, long thrusts, can throw it at the sky so it lands as big as a tower where they look and splits the ground into four cracks");

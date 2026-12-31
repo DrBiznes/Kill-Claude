@@ -37,8 +37,8 @@ public final class MeleeModule {
 
     public static final DeferredItem<MeleeItem> LEGACY_CODE = weapon("legacy_code", Tier.RARE, Chain.of(LooseHits.SLAB, 0.6,
             slab(Move.SLAB_RIGHT, Hit.Way.FROM_RIGHT), slab(Move.SLAB_LEFT, Hit.Way.FROM_LEFT),
-            Hit.sweep(SMASH_REACH, SMASH_ARC, SMASH_DAMAGE, SMASH_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(SMASH_LANDS).push(0.7, 0.35).step(0.2).hitStop(6)
-                    .hold(SMASH_HOLD, SMASH_HELD_DAMAGE, Move.SLAB_DOWN)), new Plunge());
+            Hit.sweep(SMASH_REACH, SMASH_ARC, SMASH_DAMAGE, SMASH_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(SMASH_LANDS).push(0.7, 0.35).step(0.2).hitStop(7)
+                    .landing(Move.SLAB_DOWN)), new Plunge());
 
     public static final DeferredItem<MeleeItem> GIT_PULL = weapon("git_pull", Tier.COMMON, Chain.of(LooseHits.POLE, 0.95,
             Hit.sweep(POLE_REACH, POLE_ARC, POLE_DAMAGE, POLE_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.35, 0.1).hitStop(3),
@@ -46,8 +46,8 @@ public final class MeleeModule {
             Hit.sweep(POLE_REACH, ROUND_ARC, ROUND_DAMAGE, ROUND_TICKS, Move.POLE_ROUND).push(0.7, 0.2).hitStop(3)), new Hook());
 
     public static final DeferredItem<MeleeItem> BAN_HAMMER = weapon("ban_hammer", Tier.RARE, Chain.of(LooseHits.HAMMER, 0.65,
-            Hit.sweep(HAMMER_REACH, HAMMER_ARC, HAMMER_DAMAGE, HAMMER_TICKS, Move.SLAB_RIGHT).lands(HAMMER_LANDS).push(1.3, 0.3).hitStop(5),
-            Hit.sweep(POUND_REACH, POUND_ARC, POUND_DAMAGE, POUND_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(POUND_LANDS).push(0.5, 0.6).hitStop(6).landing(Move.SLAB_DOWN)), new Ban());
+            Hit.sweep(HAMMER_REACH, HAMMER_ARC, HAMMER_DAMAGE, HAMMER_TICKS, Move.SLAB_RIGHT).lands(HAMMER_LANDS).push(1.3, 0.3).hitStop(6),
+            Hit.sweep(POUND_REACH, POUND_ARC, POUND_DAMAGE, POUND_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(POUND_LANDS).push(0.5, 0.6).hitStop(8).landing(Move.SLAB_DOWN)), new Ban());
 
     public static final DeferredItem<MeleeItem> ZERO_LATENCY = weapon("zero_latency", Tier.LEGENDARY, Chain.of(LooseHits.CUT, 1.6,
             Hit.sweep(KATANA_REACH, KATANA_ARC, KATANA_DAMAGE, KATANA_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.2, 0.05).step(KATANA_STEP),

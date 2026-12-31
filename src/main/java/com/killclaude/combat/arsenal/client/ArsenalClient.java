@@ -61,6 +61,10 @@ public final class ArsenalClient {
     private static void auras() {
         WeaponAura.add(MeleeModule.ZERO_LATENCY, new WeaponAura.Look(0x075E68, 0x2CF5DE, 0xDFFFFA, 3.6f, WeaponAura.Motes.RISE, 9,
                 new Vector3f(8, 0, 8.1f), new Vector3f(8, 10, 9), new Vector3f(8, 20, 11), new Vector3f(8, 33, 13.8f)));
+        WeaponAura.add(MeleeModule.BAN_HAMMER, new WeaponAura.Look(0x640A16, 0xD8303A, 0xFFD9D9, 4.2f, WeaponAura.Motes.GATHER, 11, 9,
+                new Vector3f(8, 20.5f, 8), new Vector3f(8, 25, 8), new Vector3f(8, 30, 8)));
+        WeaponAura.add(MeleeModule.LEGACY_CODE, new WeaponAura.Look(0x2A6B2C, 0x8EDB4F, 0xEFFFC8, 3.6f, WeaponAura.Motes.RISE, 12, 6.5f,
+                new Vector3f(8, 9, 8), new Vector3f(8, 20, 8), new Vector3f(8, 31, 8)));
         for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) {
             var aura = weapon.aura();
             if (aura == null) continue;

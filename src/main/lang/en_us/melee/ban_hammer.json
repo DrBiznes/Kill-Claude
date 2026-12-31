@@ -1,5 +1,5 @@
 {
   "item.killclaude.ban_hammer": "Ban Hammer",
-  "item.killclaude.ban_hammer.desc": "LMB: 2 slow blows. A swing for 49, then straight down for 75 damage.",
-  "item.killclaude.ban_hammer.more": "RMB sends them flying, 76 damage, and 40 more to whoever hits a wall. Every 8 seconds."
+  "item.killclaude.ban_hammer.desc": "LMB: a swing for 46, then a pound for 69 that bans: they take 10% more for 6 seconds.",
+  "item.killclaude.ban_hammer.more": "RMB drops a giant gavel: 90, and 40 to all within 6.5 blocks. Light ones fly, a wall adds 40. Every 10 seconds."
 }
