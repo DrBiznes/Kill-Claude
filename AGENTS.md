@@ -20,7 +20,7 @@ base package `com.killclaude`.
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
 | Anything a run must remember | `docs/dev/SAVING.md` |
 | Branch bosses and the last boss of a layer | `docs/BOSSES.md` |
-| The end of the game: the way home, the last fight | `docs/FINALE.md` |
+| The end of the game: the way home, the last fight (parked) | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | The locals of a layer and their shop | `docs/LOCALS.md` |
@@ -56,7 +56,7 @@ scripts\playtest.cmd     # Windows, by double-click: version, .mrpack, play (doc
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
 ./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
-./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer and the ending, and what the profile keeps
+./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer, and what the profile keeps
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/
 ./gradlew playtestReport  # what ran out and what killed people, in runs played here -> build/playtest-report.html (docs/dev/PLAYTEST_STATS.md)

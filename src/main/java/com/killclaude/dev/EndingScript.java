@@ -4,10 +4,10 @@ import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KillClaude;
-import com.killclaude.ending.arm.ArmEntity;
-import com.killclaude.ending.arm.ArmPlot;
-import com.killclaude.ending.drive.DrivePlot;
-import com.killclaude.ending.drive.GuardianRideEntity;
+import com.killclaude.rooms.content.parked.ending.arm.ArmEntity;
+import com.killclaude.rooms.content.parked.ending.arm.ArmPlot;
+import com.killclaude.rooms.content.parked.ending.drive.DrivePlot;
+import com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;

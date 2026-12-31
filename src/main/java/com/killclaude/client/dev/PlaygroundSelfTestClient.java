@@ -233,7 +233,7 @@ public final class PlaygroundSelfTestClient {
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
             // A driven machine sets the camera itself.
-            boolean driving = com.killclaude.ending.drive.GuardianRideEntity.isDriving(mc.player);
+            boolean driving = com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity.isDriving(mc.player);
             if (!driving && camera != wanted) CameraClient.vanilla(wanted = camera);
             var aim = PlaygroundSelfTest.aimAt;
             if (aim != null) CameraClient.point(aim.get());

@@ -35,7 +35,7 @@ public final class KcNetwork {
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
     /** Wired by ending.EndingModule: a mouse button of whoever drives a Guardian. */
-    public static volatile BiConsumer<com.killclaude.ending.drive.DrivePayload, ServerPlayer> onDrive = (payload, player) -> {};
+    public static volatile BiConsumer<com.killclaude.rooms.content.parked.ending.drive.DrivePayload, ServerPlayer> onDrive = (payload, player) -> {};
     /** Wired by world.hub.Hub. */
     public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
     /** Wired by subagent.Ranch, like the next. */
@@ -148,7 +148,7 @@ public final class KcNetwork {
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);
         });
-        registrar.playToServer(com.killclaude.ending.drive.DrivePayload.TYPE, com.killclaude.ending.drive.DrivePayload.CODEC, (payload, ctx) -> {
+        registrar.playToServer(com.killclaude.rooms.content.parked.ending.drive.DrivePayload.TYPE, com.killclaude.rooms.content.parked.ending.drive.DrivePayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onDrive.accept(payload, player);
         });
         registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {

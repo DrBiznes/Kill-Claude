@@ -74,7 +74,7 @@ final class KitServer {
 
     private static boolean canAct(ServerPlayer player) {
         return player.isAlive() && !player.isRemoved() && !player.isSpectator() && CombatZones.isCombatZone(player)
-                && !com.killclaude.ending.drive.GuardianRideEntity.isDriving(player);
+                && !com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity.isDriving(player);
     }
 
     private static int now(ServerPlayer player) {

@@ -176,7 +176,7 @@ A run is four layers and an ending. The whole game, with the loop that comes aft
 | Layer 2 | **The Sandbox or The Frontier,** drawn by the seed. Cold Storage joins them after 0.1.0 (**Decided**, james, 2026-12-28) | 12 to 15 min |
 | Layer 3 | **Cold Storage or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Latent Space takes Cold Storage's place with the layer 4 update | 12 to 15 min |
 | Layer 4 | **New World,** always (**Decided**, james, 2026-12-28). Not in 0.1.0 | 17 min |
-| Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier | 16 min |
+| Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier. **Parked for now** (james, 2026-12-31) | 16 min |
 
 About 80 minutes for new players. No world comes up twice in a run.
 
@@ -215,7 +215,7 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 
 ### 2.6 The last world starts
 - **The Rebalance** (**Decided**, james, 2026-12-27; no scene): as the last layer starts, each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
-- After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
+- After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). **Parked** (james, 2026-12-31): for now the run is won with that Guardian. There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
 
 ### 2.7 Layer 4, and the taken-over look
 *Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28).*

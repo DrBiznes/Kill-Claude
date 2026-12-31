@@ -49,7 +49,7 @@ public final class SoundGameTests {
     @GameTest(template = "empty")
     public static void grokIsRecorded(GameTestHelper helper) {
         JsonObject sounds = asset("sounds.json"), texts = asset("lang/en_us.json");
-        var lines = com.killclaude.ending.GrokVoice.lines();
+        var lines = com.killclaude.rooms.content.parked.ending.GrokVoice.lines();
         lines.forEach((key, ticks) -> {
             helper.assertTrue(texts.has("killclaude.ending." + key), key + " has no text");
             helper.assertTrue(sounds.has("voice.grok." + key) && ticks > 10 && ticks < 170, key + " is not recorded, or takes " + ticks + " ticks");

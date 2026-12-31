@@ -81,7 +81,7 @@ public final class KillClaude {
         com.killclaude.world.plane.PlaneModule.init(modBus);
         com.killclaude.physics.torpedo.TorpedoModule.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
-        com.killclaude.ending.EndingModule.init(modBus);
+        com.killclaude.rooms.content.parked.ending.EndingModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
         com.killclaude.run.MapFeed.init();

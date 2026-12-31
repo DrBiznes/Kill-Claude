@@ -28,9 +28,10 @@ public final class Layers {
             List.of(ColdStorageLayer.LAYER.id(), FinePrintLayer.LAYER.id()));
 
     /**
-     * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.
+     * The stages after the last layer, in the order a run crosses them. None for now: a run is won with its last layer. The ending that
+     * was here, long_way and then last_town, is parked (docs/FINALE.md); naming its two stages here puts it back into runs.
      */
-    public static final List<Layer> ENDING = List.of(com.killclaude.ending.road.LongWay.STAGE, com.killclaude.ending.boss.LastTown.LAYER);
+    public static final List<Layer> ENDING = List.of();
 
     /**
      * A last boss alone on a court, while its world has no land yet. Only the playground starts one ({@code /killclaude run court}):
@@ -43,7 +44,8 @@ public final class Layers {
      * court of its own. Only the playground starts them: no run goes there, and nothing that counts the worlds of the game or the
      * stages of the ending sees them.
      */
-    public static final List<Layer> PARKED = List.of(com.killclaude.rooms.content.parked.kraken.KrakenDeep.STAGE, com.killclaude.rooms.content.parked.collector.CollectorCourt.COURT);
+    public static final List<Layer> PARKED = List.of(com.killclaude.rooms.content.parked.kraken.KrakenDeep.STAGE, com.killclaude.rooms.content.parked.collector.CollectorCourt.COURT,
+            com.killclaude.rooms.content.parked.ending.road.LongWay.STAGE, com.killclaude.rooms.content.parked.ending.boss.LastTown.LAYER);
 
     /** The layers and stages this seed's run crosses, by id. */
     public static List<String> route(long seed) {
@@ -57,10 +59,10 @@ public final class Layers {
         return out;
     }
 
-    /** The worlds a run can go on to from this one; from the last layer the first stage of the ending. */
+    /** The worlds a run can go on to from this one; from the last layer the first stage of the ending, if there is one. */
     public static List<String> after(String id) {
         for (int i = 0; i < ROUTE.size() - 1; i++) if (ROUTE.get(i).contains(id)) return ROUTE.get(i + 1);
-        return List.of(ENDING.getFirst().id());
+        return ENDING.stream().limit(1).map(Layer::id).toList();
     }
 
     /** A layer or a stage of the ending, or null. */
