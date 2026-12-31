@@ -112,7 +112,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
-- **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: by the tier and weight of each utility ([UTILITIES.md](UTILITIES.md)).
+- **Utilities** roll their tier first, then by weight. Supply chests and elites roll them at the layer's grade ([UTILITIES.md](UTILITIES.md) §3).
 - **Healing** from a small chest is an Update for your Hotfix, one chest in four, and a passive once it is version 5 (COMBAT §2.9). Patches are in supply chests, not in the chests for Tokens ([CHESTS.md](CHESTS.md) §2).
 
 **Weapons a layer.** A weapon chest gives two, and a layer has one or two of them; with the shop's one, the big chest and the last boss that is 5 to 7 on offer, for COMBAT §2.8's aim of 3 taken.

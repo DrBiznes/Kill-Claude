@@ -522,7 +522,6 @@ The panic button, the commonest utility ([UTILITIES.md](UTILITIES.md)). It delet
 - There's no dedicated key: you switch to it like any item. Minecraft players already swap items under pressure.
 - Every starting set has 1.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
-- It also resets timed puzzle hazards.
 
 ### 2.7 Tools (each belongs to its branch)
 
@@ -685,7 +684,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Git Pull, Ban Hammer: a swing; the ban | 6, 10; 20 |
 | Zero Latency: a cut, out of the sheath | 2.5, 6 |
 | A javelin aimed to the end | 9 |
-| Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
+| Ember's splash, Full Stop's shockwave, Backprop, Stop Button | 3, 8, 8, 8 |
 | Slam, a lightning strike, a meteor | 10, 10, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
 | Black hole | Pulls light things in, then 12 |

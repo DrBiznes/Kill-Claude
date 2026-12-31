@@ -26,6 +26,8 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
+**0.2.5: the utilities done again** (**Decided**, james, 2026-12-31): ten new utility items in place of the grenades, scrolls and spellbooks, and new supply rules ([UTILITIES.md](UTILITIES.md)). Game tests and a robot run; screenshots looked at. No person has played them. Playground: **UTILITIES**. **Not built:** the director handing one out, and Breakpoint.
+
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
 [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3a. The director himself is in [AI_DIRECTOR.md](AI_DIRECTOR.md), how he is built in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
@@ -220,6 +222,8 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a) | Our first choice plays |
 | **The sand turtle in The Sandbox:** is the long way round worth riding, the seat in the corner worth the trip, and should The Challenge of the Mountain be up there? (**Claude's call,** [layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md) §2, §3). THE SANDBOX page: **Turtle asleep**, **Turtle wakes** | Yes to all three |
 | **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
+| **Launch Pad** throws a player about 6 blocks up, which can clear low walls during a fight (UTILITIES §4). Fine, or lower? | Fine |
+| **Push to Prod's rack** can be climbed for the 6 s it stays, outside fights too (UTILITIES §4). Fine, or only in a fight? | Fine |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 | **The next two sets:** The Stockyard, The Cannery? (**Proposed**, §3b) | Yes |
 

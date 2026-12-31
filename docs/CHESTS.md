@@ -26,7 +26,7 @@ The rest is Claude's call: change it for a good reason and say why.
 | **Medical** | 25 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
 | **Large** | 75 | 3 passives. Grade 2 | Anything Common, a weapon |
 | **Golden** | 190 | 4: two Rare or Legendary passives, another passive, a Heart Piece. Grade 3 | Anything Common, a weapon |
-| **Supply** | Free | 3: ammo if you carry a gun, or food, two Patches, and a utility ([UTILITIES.md](UTILITIES.md)) | A weapon, a passive |
+| **Supply** | Free | Ammo if you carry a gun, or food; two Patches; two utility rolls at the layer's grade ([UTILITIES.md](UTILITIES.md) §3) | A weapon, a passive |
 | **Big chest** | Free | Three things to choose **one** from: a movement item (Tail Call among them), a Rare or Legendary weapon, a Rare or Legendary passive | |
 
 **Weapons are in the weapon chest and nowhere else, and the utilities are in the supply chests** (**Decided**, james, 2026-12-30: "move weapons and utilities out of the normal chest item pool and instead put them into a separate weapons chest",

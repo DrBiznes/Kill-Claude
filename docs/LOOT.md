@@ -210,7 +210,7 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 - **What the playtests said before this:** in james's own runs of b4 he finished two branches a layer, earned about 480 on layer 1 and 770 on layer 2, spent 135 and 490 of it, mostly on small chests and food, and left the golden chest shut both times (`logs/runs`).
   A handful of runs, all before Tokens stayed behind: too few to balance by, so these numbers are worked out, not measured.
 
-**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and something to throw or read out: [CHESTS.md](CHESTS.md) §2.
+**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and two utility rolls: [CHESTS.md](CHESTS.md) §2.
 
 **Since weapons left the chests** the sums above hold as they are: a second weapon chest makes a layer 30 Tokens dearer (all three branches then buy 105% of The Terraces' chests, two 75%), and a Shrine of Chance takes a small chest's 25 away and asks for more than that.
 
