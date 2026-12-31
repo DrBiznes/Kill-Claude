@@ -75,8 +75,8 @@ public class DuckShot extends OwnShot {
         KitFx.sound(level, at, DuckLauncher.QUACK.get(), 1.1f, 1.45f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.7f);
         // Feathers, bathwater and a ring as wide as it hurts.
-        GunFx.show(level, GunSprite.kit("ring", 7, 0.6f).growing((float) (DUCK_RADIUS * 2 / 0.6)).tint(0xFFE880), at);
-        GunFx.show(level, GunSprite.kit("puff", 9, 0.9f).growing(1.6f).tint(0xEAF6FF), at, 4, 0.4, 0.02);
+        GunFx.show(level, GunSprite.kit("ring", 4, 0.5f).growing((float) (DUCK_RADIUS / 0.5)).tint(0xFFE880), at);
+        GunFx.show(level, GunSprite.kit("puff", 8, 0.7f).growing(1.5f).tint(0xEAF6FF), at, 3, 0.35, 0.02);
         GunFx.show(level, GunSprite.of(DuckLauncher.GUN, "feather", 16, 0.3f), at.add(0, 0.2, 0), 12, 0.35, 0.14);
         KitFx.particles(level, ParticleTypes.BUBBLE_POP, at, 16, 0.6, 0.05);
         KitFx.particles(level, ParticleTypes.SPLASH, at, 20, 0.5, 0.05);

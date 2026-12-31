@@ -22,6 +22,8 @@ final class DuckRenderer extends ShotRenderer<DuckShot> {
 
     @Override
     protected void draw(DuckShot shot, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
+        // As it leaves it is inside the shooter's own eyes, and would fill them.
+        if (shot.getPosition(partial).distanceToSqr(entityRenderDispatcher.camera.getPosition()) < 2.2) return;
         Vec3 way = shot.getDeltaMovement();
         pose.mulPose(Axis.YP.rotation((float) Mth.atan2(-way.x, -way.z)));
         pose.mulPose(Axis.XP.rotation((float) Mth.atan2(way.y, way.horizontalDistance()) * 0.6f));
