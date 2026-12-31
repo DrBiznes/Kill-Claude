@@ -18,10 +18,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * The next world as the Keeper shows it between two layers (docs/CAMERA.md §4d): the pedestal {@code world_pedestal} with the
@@ -66,10 +69,30 @@ public class ShownWorld extends Entity {
 
     /** Where the party streams into the model, in the world. */
     public Vec3 intake() {
-        Vec3 pixels = PIVOTS.computeIfAbsent(world(), ShownWorld::pivot);
-        // GeckoLib mirrors x, and a model looks north.
-        Vec3 local = new Vec3(-pixels.x, pixels.y, pixels.z).scale(SCALE / 16.0);
-        return position().add(0, PEDESTAL_TOP, 0).add(local.yRot((float) Math.toRadians(180 - getYRot())));
+        return pointOf(PIVOTS.computeIfAbsent(world(), ShownWorld::pivot));
+    }
+
+    /** Where a point of the model's file is in the world, once the model is all there. @param pixels as the file has it */
+    public Vec3 pointOf(Vec3 pixels) {
+        // GeckoLib mirrors x.
+        Vector3f at = onPedestal(1).transformPosition(new Vector3f((float) -pixels.x, (float) pixels.y, (float) pixels.z).div(16));
+        return position().add(at.x, at.y, at.z);
+    }
+
+    /** From this entity to its pedestal, as it is drawn. A model looks north. */
+    public Matrix4f pedestal() {
+        return new Matrix4f().rotateY((float) Math.toRadians(180 - getYRot()));
+    }
+
+    /** From this entity to the model, as it is drawn, in blocks. @param grown how much of it is there, 1 for all */
+    public Matrix4f onPedestal(float grown) {
+        return pedestal().translate(0, (float) PEDESTAL_TOP, 0).scale(SCALE * grown);
+    }
+
+    /** The model is wider than what it stands on. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return super.getBoundingBoxForCulling().inflate(1);
     }
 
     /** The {@code intake} bone's pivot in the model file. The server has the file too: it is in the jar. */

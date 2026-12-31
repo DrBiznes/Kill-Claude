@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.killclaude.camera.Films;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Economy;
 import com.killclaude.director.FightRules;
@@ -1470,6 +1471,8 @@ public final class Run {
             sweepRewards();
             keeperWaits = false;
             reviveAll();
+            // From here on nothing hurts them, however long the next layer takes (tick).
+            Films.guard(party());
             endAt = progress.ticks + 30;
         }
         return true;
@@ -1539,6 +1542,11 @@ public final class Run {
     /** The Keeper who waits, once they are out and somebody is near. */
     public @Nullable KeeperEntity keeper() {
         return keeperWaits && keeper != null && keeper.isAlive() ? keeper : null;
+    }
+
+    /** The Keeper of this layer, also after they were asked: they show the next world. */
+    @Nullable KeeperEntity guide() {
+        return keeper != null && keeper.isAlive() ? keeper : null;
     }
 
     /** As if the Keeper had been asked twice: for tests that only want to see what comes after. */
@@ -1657,6 +1665,8 @@ public final class Run {
         countdowns.begin(party);
         if (clockRunning()) progress.clock++;
         for (LiveSite site : sites.values()) site.tick();
+        // The Keeper has their answer: they are on the way to the next layer.
+        if (outcome == Outcome.NEXT && !keeperWaits && !stage()) Films.guard(party);
         if (keeperWaits) tickKeeper();
         else if (outcome != null) {
             if (progress.ticks < endAt) return false;
