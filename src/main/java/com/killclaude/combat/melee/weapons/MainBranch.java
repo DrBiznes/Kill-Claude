@@ -71,6 +71,21 @@ public final class MainBranch extends MeleeWeapon {
                 Hit.sweep(REACH + 0.4, 300, ROUND, ROUND_TICKS, Move.POLE_ROUND).push(0.8, 0.25).hitStop(5));
     }
 
+    /** Its own swing: two deep green blades with leaves off them, in place of the pale bands. */
+    @Override
+    public boolean drawsSwing(ServerPlayer player, Hit hit) {
+        ServerLevel level = player.serverLevel();
+        Vec3 ahead = KitTargeting.horizontalLook(player);
+        Fx.Way way = Fx.way(hit.way);
+        double height = player.getBbHeight() * 0.55;
+        Fx.slash(player, Palette.LEAF, hit.reach, hit.width, way, true);
+        Fx.slash(level, Palette.LEAF, player.getId(), player.position().add(0, height - 0.45, 0), ahead, hit.reach * 1.15, hit.width, way, false, 12);
+        Fx.leaves(level, Palette.LEAF, player.position().add(ahead.scale(hit.reach)), 2.5, 2.2, 26, 14);
+        Fx.burst(level, Palette.EARTH, player.position().add(ahead.scale(hit.reach * 0.85)).add(0, 0.9, 0), 10, 1.4, 10);
+        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.8f);
+        return true;
+    }
+
     @Override
     public Special special() {
         return new Tree();
@@ -251,8 +266,8 @@ public final class MainBranch extends MeleeWeapon {
                 Fx.leaves(level, Palette.VENOM, at, far ? 2.5 : 1.5, 3.5, far ? 40 : 18, 22);
                 Fx.burst(level, Palette.VENOM, at.add(0, 1, 0), far ? 30 : 12, far ? 3.5 : 1.4, 18);
             }
-            Fx.ring(level, Palette.VENOM, middle, RADIUS, 22);
-            Fx.ring(level, Palette.VENOM, middle, RADIUS * 0.6, 18);
+            // The whole crown in the air, high and wide: no rings here, which would lie as a band across the view.
+            Fx.leaves(level, Palette.LEAF, middle, RADIUS * 0.7, 8, 320, 40);
             KitFx.sound(player, SoundEvents.GENERIC_EXPLODE.value(), 1.1f, 0.6f);
             KitFx.sound(player, SoundEvents.AZALEA_LEAVES_BREAK, 2f, 0.5f);
             KitFx.sound(player, SoundEvents.BELL_RESONATE, 1.2f, 0.7f);

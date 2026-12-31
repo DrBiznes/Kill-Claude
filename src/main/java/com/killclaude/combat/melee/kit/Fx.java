@@ -230,8 +230,8 @@ public final class Fx {
 
     // --- whips --------------------------------------------------------------------------------------
 
-    /** What a whip is made of: a jacketed cable with a plug, a cord with a hook, or a chain with a lantern. */
-    public enum Lash { CABLE, CORD, LANTERN }
+    /** What a whip is made of: a jacketed cable with a plug, a cord with a hook, a chain with a lantern, or a chain of daisies with a blade. */
+    public enum Lash { CABLE, CORD, LANTERN, DAISY }
 
     /** How it goes: across from the right or from the left, over the head and down, or straight out. */
     public enum Stroke { FROM_RIGHT, FROM_LEFT, OVERHEAD, STRAIGHT }

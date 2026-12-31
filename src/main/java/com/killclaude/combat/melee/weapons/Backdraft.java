@@ -97,6 +97,21 @@ public final class Backdraft extends MeleeWeapon {
         return new Aura(Palette.EMBER, 3.6f, Motes.RISE, 12, new float[] {8, 9, 8}, new float[] {8, 19, 8}, new float[] {8, 30, 8});
     }
 
+    /** Embers come off every cut, and a second, lower tongue of fire follows the blade. The usual crescent is drawn too. */
+    @Override
+    public boolean drawsSwing(ServerPlayer player, Hit hit) {
+        var level = player.serverLevel();
+        Vec3 ahead = KitTargeting.horizontalLook(player);
+        Fx.slash(level, Palette.EMBER, -1, player.position().add(0, 0.35, 0), ahead, hit.reach * 0.6, hit.width,
+                hit.way == Hit.Way.FROM_LEFT ? Fx.Way.FROM_LEFT : Fx.Way.FROM_RIGHT, false, 11);
+        for (int i = -1; i <= 1; i += 2) {
+            Vec3 at = player.position().add(ahead.yRot(i * 0.8f).scale(hit.reach * 0.85)).add(0, 1.0, 0);
+            Fx.burst(level, Palette.EMBER, at, 8, 0.9, 12);
+            Fx.plane(level, Palette.EMBER, Fx.art(this, i > 0 ? "flame_a" : "flame_b"), at.add(0, -0.7, 0), ahead, 0.8, Fx.Motion.STAND, 8);
+        }
+        return false;
+    }
+
     @Override
     public Map<String, PixelArt> art() {
         return Map.of("flame_a", new PixelArt(
@@ -198,7 +213,9 @@ public final class Backdraft extends MeleeWeapon {
                     feet[i] = Kit.ground(player, new Vec3(next.x, feet[i].y + 0.6, next.z));
                     if (age % 2 == 0) {
                         String art = (age / 2 + i) % 2 == 0 ? "flame_a" : "flame_b";
-                        Fx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], ahead, height(i, d), Fx.Motion.STAND, 3);
+                        Fx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], ahead, height(i, d), Fx.Motion.STAND, 5);
+                        // A second across it, so that the wall is thick from any side.
+                        Fx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], right, height(i, d) * 0.8, Fx.Motion.STAND, 5);
                     }
                     if ((age + i) % 4 == 0) Fx.burst(level, Palette.EMBER, feet[i].add(0, 0.2, 0), 4, 0.8, 12);
                 }

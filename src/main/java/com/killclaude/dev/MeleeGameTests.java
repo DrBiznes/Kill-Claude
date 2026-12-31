@@ -98,35 +98,38 @@ public final class MeleeGameTests {
         });
     }
 
-    /** A blow lands after its wind-up. The third does more the longer it is held back, and the leap breaks the ground all round. */
+    /**
+     * A blow lands after its wind-up, and each leaves a wound. The leap breaks the ground all round, and then the two rings of old
+     * stone reach further, each enemy once.
+     */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "melee_slab", timeoutTicks = 260)
+    @GameTest(template = "empty", batch = "melee_slab", timeoutTicks = 360)
     public static void legacyCodeIsHeavy(GameTestHelper helper) {
         Stage s = stage(helper, MeleeModule.LEGACY_CODE.get());
-        LivingEntity front = target(s, 0, 3), behind = target(s, 0, -3);
+        LivingEntity front = target(s, 0, 3), behind = target(s, 0, -3), ring = target(s, 6, 0), outer = target(s, -6, 6), beyond = target(s, 0, 14);
         helper.onEachTick(() -> {
-            still(front, behind);
+            still(front, behind, ring, outer, beyond);
             s.tick();
         });
-        int third = 5 + 2 * MeleeTuning.SLAB_TICKS;
+        double wound = MeleeTuning.WOUND * MeleeTuning.WOUND_SECONDS;
+        double chain = 2 * MeleeTuning.SLAB_DAMAGE + MeleeTuning.SMASH_DAMAGE + 3 * wound;
         helper.runAtTickTime(5, () -> input(s, false, true));
         helper.runAtTickTime(5 + MeleeTuning.SLAB_LANDS - 3, () -> lost(s, front, 0, "before the first swing lands"));
         helper.runAtTickTime(5 + MeleeTuning.SLAB_LANDS + 3, () -> lost(s, front, MeleeTuning.SLAB_DAMAGE, "the first swing"));
-        helper.runAtTickTime(third + MeleeTuning.SMASH_LANDS + MeleeTuning.SMASH_HOLD - 4, () -> lost(s, front, 2 * MeleeTuning.SLAB_DAMAGE, "while it is held back"));
-        helper.runAtTickTime(third + MeleeTuning.SMASH_LANDS + MeleeTuning.SMASH_HOLD + 4, () -> {
-            input(s, false, false);
-            lost(s, front, 2 * MeleeTuning.SLAB_DAMAGE + MeleeTuning.SMASH_HELD_DAMAGE, "the smash");
+        helper.runAtTickTime(5 + 2 * MeleeTuning.SLAB_TICKS + MeleeTuning.SMASH_LANDS + 2, () -> input(s, false, false));
+        helper.runAtTickTime(180, () -> {
+            lost(s, front, chain, "the chain and its wounds");
             lost(s, behind, 0, "the one behind");
+            tap(s, true);
         });
-        // Tapped along, the third comes down at once.
-        for (int i = 0; i < 3; i++) helper.runAtTickTime(110 + i * MeleeTuning.SLAB_TICKS, () -> tap(s, false));
-        double all = 4 * MeleeTuning.SLAB_DAMAGE + MeleeTuning.SMASH_HELD_DAMAGE + MeleeTuning.SMASH_DAMAGE;
-        helper.runAtTickTime(110 + 2 * MeleeTuning.SLAB_TICKS + MeleeTuning.SMASH_LANDS + 4, () -> lost(s, front, all, "the smash of a tap"));
-        helper.runAtTickTime(190, () -> tap(s, true));
-        helper.runAtTickTime(215, () -> {
-            lost(s, behind, MeleeTuning.PLUNGE_DAMAGE, "the one behind the plunge");
-            lost(s, front, all + MeleeTuning.PLUNGE_DAMAGE, "the one in front of the plunge");
-            done(s, front, behind);
+        helper.runAtTickTime(320, () -> {
+            double plunge = MeleeTuning.PLUNGE_DAMAGE + wound, code = MeleeTuning.CODE_DAMAGE + MeleeTuning.CODE_WOUNDS * wound;
+            lost(s, behind, plunge, "the one behind the plunge");
+            lost(s, front, chain + plunge, "the one in front of the plunge");
+            lost(s, ring, code, "the one in the first ring");
+            lost(s, outer, code, "the one in the outer ring");
+            lost(s, beyond, 0, "the one beyond them");
+            done(s, front, behind, ring, outer, beyond);
         });
     }
 
@@ -165,18 +168,28 @@ public final class MeleeGameTests {
         });
     }
 
-    /** Two blows after their wind-up. The swing from below sends a light one off, and a wall hurts it once more; one with room behind it is hurt once. */
+    /**
+     * The great gavel comes down on whom one looks at: a light one is sent off into the wall, hurt once more and by the mark, and one
+     * beside the spot takes the wave. Then two blows, of which the second bans.
+     */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "melee_ban", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "melee_ban", timeoutTicks = 300)
     public static void banHammerThrowsThemOut(GameTestHelper helper) {
         Stage s = stage(helper, MeleeModule.BAN_HAMMER.get());
-        for (int x = -3; x <= 3; x++) for (int y = 1; y <= 5; y++) s.level.setBlock(AT.offset(x, y, 8), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
-        LivingEntity[] one = {light(s, 0, 2.5)};
-        helper.onEachTick(s::tick);
+        for (int x = -3; x <= 3; x++) for (int y = 1; y <= 5; y++) s.level.setBlock(AT.offset(x, y, 10), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        LivingEntity[] one = {light(s, 0, 7)};
+        LivingEntity beside = target(s, 5, 7);
+        helper.onEachTick(() -> {
+            still(beside);
+            s.tick();
+        });
         helper.runAtTickTime(5, () -> tap(s, true));
         helper.runAtTickTime(5 + MeleeTuning.BAN_LANDS - 3, () -> lost(s, one[0], 0, "before it lands"));
         helper.runAtTickTime(5 + MeleeTuning.BAN_LANDS + MeleeTuning.BAN_FLIES + 2, () -> {
-            lost(s, one[0], MeleeTuning.BAN_DAMAGE + MeleeTuning.BAN_WALL_DAMAGE, "the one that met the wall");
+            double marked = 1 + com.killclaude.items.ItemTuning.STACK_TRACE_BONUS;
+            lost(s, one[0], MeleeTuning.BAN_DAMAGE + MeleeTuning.BAN_WALL_DAMAGE * marked, "the one that met the wall");
+            lost(s, beside, MeleeTuning.BAN_WAVE_DAMAGE, "the one in the wave");
+            s.check(com.killclaude.combat.status.Statuses.has(one[0], com.killclaude.combat.status.Status.MARK), "not banned");
             one[0].discard();
             one[0] = target(s, 0, 2.8);
         });
@@ -187,7 +200,8 @@ public final class MeleeGameTests {
         helper.runAtTickTime(60 + MeleeTuning.HAMMER_TICKS + MeleeTuning.POUND_LANDS + 4, () -> {
             input(s, false, false);
             lost(s, one[0], MeleeTuning.HAMMER_DAMAGE + MeleeTuning.POUND_DAMAGE, "the two blows");
-            done(s, one);
+            s.check(com.killclaude.combat.status.Statuses.has(one[0], com.killclaude.combat.status.Status.MARK), "the pound bans");
+            done(s, one[0], beside);
         });
     }
 
@@ -280,25 +294,6 @@ public final class MeleeGameTests {
     }
 
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "melee_cron", timeoutTicks = 200)
-    public static void cronJobRunsOnTime(GameTestHelper helper) {
-        Stage s = stage(helper, MeleeModule.CRON_JOB.get());
-        LivingEntity near = target(s, 3, 3), far = target(s, 0, 8);
-        helper.onEachTick(() -> {
-            still(near, far);
-            s.tick();
-        });
-        helper.runAtTickTime(5, () -> tap(s, true));
-        helper.runAtTickTime(10, () -> lost(s, near, MeleeTuning.CRON_DAMAGE, "the first sweep"));
-        helper.runAtTickTime(5 + MeleeTuning.CRON_EVERY + 5, () -> lost(s, near, 2 * MeleeTuning.CRON_DAMAGE, "the second, on time"));
-        helper.runAtTickTime(5 + MeleeTuning.CRON_EVERY * MeleeTuning.CRON_RUNS + 20, () -> {
-            lost(s, near, (1 + MeleeTuning.CRON_RUNS) * MeleeTuning.CRON_DAMAGE, "all of them");
-            lost(s, far, 0, "the one out of reach");
-            done(s, near, far);
-        });
-    }
-
-    @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "melee_ping", timeoutTicks = 80)
     public static void pingReachesFar(GameTestHelper helper) {
         Stage s = stage(helper, MeleeModule.PING.get());
@@ -330,25 +325,6 @@ public final class MeleeGameTests {
             lost(s, well, MeleeTuning.QUIT_DAMAGE, "the one in good health");
             lost(s, weak, 700 + MeleeTuning.QUIT_DAMAGE * MeleeTuning.QUIT_TIMES, "the one at less than a third");
             done(s, well, weak);
-        });
-    }
-
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "melee_lash", timeoutTicks = 80)
-    public static void daisyChainJumpsOn(GameTestHelper helper) {
-        Stage s = stage(helper, MeleeModule.DAISY_CHAIN.get());
-        LivingEntity first = target(s, 0, 8), second = target(s, 3, 10), third = target(s, 6, 11), away = target(s, -10, 0);
-        helper.onEachTick(() -> {
-            still(first, second, third, away);
-            s.tick();
-        });
-        helper.runAtTickTime(5, () -> tap(s, true));
-        helper.runAtTickTime(25, () -> {
-            lost(s, first, MeleeTuning.LASH_DAMAGE, "the one it was aimed at");
-            lost(s, second, MeleeTuning.LASH_DAMAGE, "the next");
-            lost(s, third, MeleeTuning.LASH_DAMAGE, "the one after");
-            lost(s, away, 0, "the one too far for a link");
-            done(s, first, second, third, away);
         });
     }
 

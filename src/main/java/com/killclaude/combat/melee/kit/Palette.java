@@ -15,7 +15,10 @@ public enum Palette {
     GOLD(0xFFFBE0, 0xF2C94C, 0x8A5A12),
     NIGHT(0xF6F8FC, 0xB4BECC, 0x0B0E15),
     VOID(0xFFE6F2, 0xFF5CA6, 0x7D0D46),
-    EARTH(0xFFF6DE, 0xD8C08A, 0x57493A);
+    EARTH(0xFFF6DE, 0xD8C08A, 0x57493A),
+    LEAF(0x8EDB4F, 0x4E9A3A, 0x1E4A1F),
+    /** White petals, a yellow middle and a green stalk: the Daisy Chain. */
+    DAISY(0xFFFFFF, 0xFFE23D, 0x2F8F3A);
 
     public final int core, body, edge;
 

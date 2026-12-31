@@ -83,19 +83,17 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(KitRegistry.BLADE.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.POINTER.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.TAB_AND_SHIFT.get()));
-        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.LEGACY_CODE.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(MeleeModule.LEGACY_CODE.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(ReplyModule.REPLY_ALL.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.GIT_PULL.get()));
-        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.BAN_HAMMER.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(MeleeModule.BAN_HAMMER.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.ZERO_LATENCY.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.SINGULARITY.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.HARD_FORK.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.BACKSLASH.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(MeleeModule.BRUTE_FORCE.get()));
-        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.CRON_JOB.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.PING.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(MeleeModule.FORCE_QUIT.get()));
-        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.DAISY_CHAIN.get()));
 
         for (MeleeWeapon weapon : MeleeWeapons.all()) add(out, Kind.MELEE_THROWN, weapon.tags(), () -> new ItemStack(MeleeModule.byId(weapon.id()).get()));
 

@@ -144,7 +144,7 @@ final class GreatMovesScript {
 
     /** The six of 2026-12-29, each one's RMB once among enemies. */
     static void moreMelee(Map<String, PlacedButton> buttons) {
-        Item[] six = {MeleeModule.BACKSLASH.get(), MeleeModule.BRUTE_FORCE.get(), MeleeModule.CRON_JOB.get(), MeleeModule.PING.get(), MeleeModule.FORCE_QUIT.get(), MeleeModule.DAISY_CHAIN.get()};
+        Item[] six = {MeleeModule.BACKSLASH.get(), MeleeModule.BRUTE_FORCE.get(), MeleeModule.byId("cron_job").get(), MeleeModule.PING.get(), MeleeModule.FORCE_QUIT.get(), MeleeModule.byId("daisy_chain").get()};
         for (Item weapon : six) {
             then(30, player -> {
                 stage(player, weapon);
@@ -152,7 +152,7 @@ final class GreatMovesScript {
                 for (int i = 0; i < 4; i++) enemy(player, EnemyEntities.TOKEN.get(), -3 + i * 3, 9 + i % 2 * 2, true);
             });
             then(weapon == MeleeModule.BRUTE_FORCE.get() ? MeleeTuning.BRUTE_FULL + 4 : 2, player -> input(player, true, true));
-            then(weapon == MeleeModule.CRON_JOB.get() ? 70 : 30, player -> input(player, true, false));
+            then(weapon == MeleeModule.byId("cron_job").get() ? 70 : 30, player -> input(player, true, false));
             // And the chain, for the swing and the model.
             then(40, player -> input(player, false, true));
             then(10, player -> input(player, false, false));

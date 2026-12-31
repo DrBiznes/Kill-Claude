@@ -28,15 +28,20 @@ public final class MeleeTuning {
     public static final double DANCE_SPEED = 0.35;
     public static final int DANCE_EVERY = 4, DANCE_TICKS = 50, DANCE_RECHARGE = 100;
 
-    // Legacy Code, a slab of old stone: slow and huge.
-    public static final double SLAB_DAMAGE = 48, SMASH_DAMAGE = 76, SMASH_HELD_DAMAGE = 120;
+    // Legacy Code, a slab of old stone: slow and huge. Every blow opens a wound (docs/m1b/melee/rework_legacy_code.md).
+    public static final double SLAB_DAMAGE = 48, SMASH_DAMAGE = 60;
     public static final double SLAB_REACH = 4.4, SLAB_ARC = 160, SMASH_REACH = 5, SMASH_ARC = 80;
-    public static final int SLAB_TICKS = 18, SLAB_LANDS = 6, SMASH_TICKS = 28, SMASH_LANDS = 8, SMASH_HOLD = 20;
+    public static final int SLAB_TICKS = 18, SLAB_LANDS = 6, SMASH_TICKS = 28, SMASH_LANDS = 8;
+    public static final double WOUND = 2;
+    public static final int WOUND_SECONDS = 4;
 
     public static final double PLUNGE_DAMAGE = 66, PLUNGE_RADIUS = 4.5, PLUNGE_LAUNCH = 0.7;
     public static final double LEAP_AHEAD = 0.75, LEAP_UP = 0.85, PLUNGE_DOWN = 1.1;
+    /** After the landing the old code breaks out of the floor in two rings, one so many ticks after the other. */
+    public static final double CODE_DAMAGE = 34, CODE_REACH = 9.5, CODE_FIRST = 7;
+    public static final int CODE_AT = 4, CODE_NEXT = 6, CODE_WOUNDS = 2;
     /** When the slab tips over and pulls you down, and when a leap that never lands is given up. */
-    public static final int PLUNGE_FROM = 11, PLUNGE_GIVE_UP = 80, PLUNGE_RECHARGE = 160;
+    public static final int PLUNGE_FROM = 11, PLUNGE_GIVE_UP = 80, PLUNGE_RECHARGE = 180;
 
     // Git Pull, a halberd with a hook: wide, and nobody stays away.
     public static final double POLE_DAMAGE = 24, ROUND_DAMAGE = 33;
@@ -48,15 +53,19 @@ public final class MeleeTuning {
     public static final double HOOK_SPEED = 1.3, HOOK_STOPS = 1.4;
     public static final int HOOK_TICKS = 16, HOOK_STUN = 12, HOOK_RECHARGE = 120, HOOK_MISSED = 30;
 
-    // Ban Hammer: two blows, and light ones fly.
-    public static final double HAMMER_DAMAGE = 49, POUND_DAMAGE = 75;
+    // Ban Hammer: two blows, the second bans whom it hits (docs/m1b/melee/rework_ban_hammer.md).
+    public static final double HAMMER_DAMAGE = 46, POUND_DAMAGE = 69;
     public static final double HAMMER_REACH = 3.8, HAMMER_ARC = 140, POUND_REACH = 4.2, POUND_ARC = 90;
     public static final int HAMMER_TICKS = 19, HAMMER_LANDS = 6, POUND_TICKS = 27, POUND_LANDS = 8;
+    /** How long somebody stays banned (marked, {@code combat/status}). */
+    public static final int BANNED_TICKS = 120;
 
-    public static final double BAN_DAMAGE = 76, BAN_REACH = 4, BAN_ARC = 110, BAN_PUSH = 2.6, BAN_LIFT = 0.55;
+    /** The great gavel: on the one you look at, up to so far off, and a wave round it. */
+    public static final double BAN_DAMAGE = 90, BAN_AIM = 14, BAN_EMPTY = 9, BAN_RADIUS = 2.8, BAN_PUSH = 2.6, BAN_LIFT = 0.55;
+    public static final double BAN_WAVE_DAMAGE = 40, BAN_WAVE_RADIUS = 6.5;
     /** For whoever flies into a wall at more than so many blocks a tick. */
     public static final double BAN_WALL_DAMAGE = 40, BAN_WALL_SPEED = 0.35;
-    public static final int BAN_LANDS = 7, BAN_FLIES = 24, BAN_RECHARGE = 160;
+    public static final int BAN_FALLS = 7, BAN_LANDS = 12, BAN_FLIES = 24, BAN_RECHARGE = 200;
 
     // Singularity, a sword as long as two people: slow, and nothing gets away from it.
     public static final double HEAVY_DAMAGE = 58, CRUSH_DAMAGE = 90;
@@ -93,13 +102,6 @@ public final class MeleeTuning {
     /** Until it is at its fullest, and how long one can keep it there. */
     public static final int BRUTE_FULL = 30, BRUTE_HOLD = 60, BRUTE_RECHARGE = 120;
 
-    // Cron Job, a scythe: wide sweeps, and what it did once it does again on time.
-    public static final double SCYTHE_DAMAGE = 33, SCYTHE_ROUND_DAMAGE = 45, SCYTHE_REACH = 4.6, SCYTHE_ARC = 170;
-    public static final int SCYTHE_TICKS = 12, SCYTHE_ROUND_TICKS = 17;
-    public static final double CRON_DAMAGE = 35, CRON_RADIUS = 5;
-    /** After the first, so many more, one every so many ticks. */
-    public static final int CRON_RUNS = 4, CRON_EVERY = 30, CRON_RECHARGE = 280;
-
     // Ping, a rapier: quick and thin, and there and back before anyone has answered.
     public static final double RAPIER_DAMAGE = 13, RAPIER_LONG_DAMAGE = 22, RAPIER_REACH = 4.5, RAPIER_LONG_REACH = 5.2, RAPIER_WIDTH = 1;
     public static final int RAPIER_TICKS = 6, RAPIER_LONG_TICKS = 9;
@@ -112,11 +114,4 @@ public final class MeleeTuning {
     /** Whoever has this part of their health or less takes it so many times over. */
     public static final double QUIT_DAMAGE = 68, QUIT_BELOW = 0.35, QUIT_TIMES = 3, QUIT_REACH = 4.5, QUIT_ARC = 70;
     public static final int QUIT_LANDS = 8, QUIT_RECHARGE = 200, QUIT_AGAIN = 30;
-
-    // Daisy Chain, a sword of links on a chain: far and narrow, and from one to the next.
-    public static final double LINK_DAMAGE = 36, LINK_LAST_DAMAGE = 52, LINK_REACH = 6.5, LINK_ARC = 70, LINK_LAST_ARC = 100;
-    public static final int LINK_TICKS = 13, LINK_LAST_TICKS = 20;
-    public static final double LASH_DAMAGE = 50, LASH_REACH = 12, LASH_WIDTH = 1.2, LASH_JUMP = 6;
-    /** How many more after the first, one every so many ticks. */
-    public static final int LASH_LINKS = 5, LASH_EVERY = 2, LASH_RECHARGE = 160, LASH_MISSED = 30;
 }

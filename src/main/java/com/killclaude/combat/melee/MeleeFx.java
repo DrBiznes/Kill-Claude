@@ -74,11 +74,9 @@ final class MeleeFx {
         if (spec != null) return spec.palette();
         return switch (id) {
             case "pointer", "git_pull", "backslash", "brute_force" -> Palette.STEEL;
-            case "legacy_code" -> Palette.EARTH;
+            case "legacy_code" -> Palette.VENOM;
             case "force_quit" -> Palette.EMBER;
             case "ban_hammer" -> Palette.BLOOD;
-            case "cron_job" -> Palette.GOLD;
-            case "daisy_chain" -> Palette.STORM;
             case "singularity" -> Palette.NIGHT;
             default -> Palette.TEAL;
         };
@@ -94,50 +92,6 @@ final class MeleeFx {
             Fx.burst(level, Palette.TEAL, player.position().add(way.scale(reach * 0.9)).add(0, 0.8 + 0.35 * side, 0), 4, 0.7, 7);
         }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 1.4f);
-    }
-
-    /** The ground breaks open: cracks run out from the middle, and a ring of light over them. */
-    static void broken(ServerPlayer player, double radius) {
-        ServerLevel level = player.serverLevel();
-        Vec3 middle = player.position();
-        DelayedHits.repeat(1, 5, t -> {
-            double r = radius * (t + 1) / 5;
-            for (int i = 0; i < 36; i++) KitFx.particles(level, KitFx.TEAL_BIG, middle.add(Math.cos(i * Math.PI / 18) * r, 0.15, Math.sin(i * Math.PI / 18) * r), 1, 0.02, 0);
-            for (int i = 0; i < 7; i++) dig(level, middle.add(Math.cos(i * 0.9 + t * 0.12) * r, 0, Math.sin(i * 0.9 + t * 0.12) * r), 9);
-            return true;
-        });
-        KitFx.particles(level, ParticleTypes.EXPLOSION, middle.add(0, 0.3, 0), 1, 0, 0);
-        KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
-        KitFx.sound(player, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 0.7f);
-    }
-
-    /** The chain of the hook, from the hand to its end. */
-    static void chain(ServerPlayer player, Vec3 to) {
-        Vec3 from = player.getEyePosition().add(0, -0.5, 0).add(player.getLookAngle().scale(0.8)), way = to.subtract(from);
-        int links = (int) Math.max(1, way.length() / 0.45);
-        for (int i = 1; i <= links; i++) KitFx.particles(player.serverLevel(), i == links ? KitFx.TEAL_BIG : KitFx.TEAL_SMALL, from.add(way.scale(i / (double) links)), 1, 0, 0);
-    }
-
-    /** From below, up and away. */
-    static void banned(ServerPlayer player, double reach) {
-        Vec3 ahead = KitTargeting.horizontalLook(player), side = new Vec3(-ahead.z, 0, ahead.x);
-        for (int i = 0; i < 22; i++) {
-            double a = Math.toRadians(-20 + i * 6);
-            Vec3 at = player.position().add(ahead.scale(Math.cos(a) * reach * 0.85)).add(0, 0.8 + Math.sin(a) * 2.2, 0);
-            for (int across = -1; across <= 1; across++) KitFx.particles(player.serverLevel(), KitFx.TEAL_BIG, at.add(side.scale(across * 0.3)), 1, 0.03, 0);
-        }
-        dig(player.serverLevel(), player.position().add(ahead.scale(1.5)), 16);
-        KitFx.sound(player, SoundEvents.MACE_SMASH_AIR, 1, 0.7f);
-        KitFx.sound(player, SoundEvents.ANVIL_LAND, 0.5f, 0.8f);
-    }
-
-    /** Somebody has met a wall. */
-    static void wall(LivingEntity target) {
-        ServerLevel level = (ServerLevel) target.level();
-        Vec3 at = target.getBoundingBox().getCenter();
-        KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
-        KitFx.particles(level, KitFx.TEAL_BIG, at, 18, 0.5, 0.1);
-        KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.3f);
     }
 
     /**

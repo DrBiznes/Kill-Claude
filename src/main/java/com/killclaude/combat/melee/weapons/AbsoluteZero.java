@@ -73,6 +73,25 @@ public final class AbsoluteZero extends MeleeWeapon {
                 Hit.thrust(REACH + 0.4, WIDTH + 0.3, DEEP, DEEP_TICKS, Move.LONG_THRUST).push(0.7, 0.1).step(0.2).hitStop(4));
     }
 
+    /** A thrust also shows beside the body, where one behind the player can see it. The usual one is drawn too. */
+    @Override
+    public boolean drawsSwing(ServerPlayer player, Hit hit) {
+        var level = player.serverLevel();
+        Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
+        Vec3 tip = player.position().add(ahead.scale(hit.reach)).add(0, 0.9, 0);
+        for (int side : new int[] {-1, 1}) {
+            Vec3 from = player.position().add(ahead.scale(2.0)).add(right.scale(side * 1.2)).add(0, 0.7, 0);
+            Fx.thrust(level, Palette.FROST, from, tip.add(right.scale(side * 1.0)).add(0, -0.2, 0), 8);
+        }
+        Fx.burst(level, Palette.FROST, tip, 9, 1.1, 10);
+        // Ice breaks out of the floor either side of the point: low, and clear of the way ahead.
+        for (int side = -1; side <= 1; side += 2) {
+            Vec3 foot = player.position().add(ahead.scale(hit.reach - 0.6)).add(right.scale(side * 1.1));
+            Fx.spikes(level, Palette.FROST, foot, foot.add(ahead.scale(0.9)), 0.75, 2, 12);
+        }
+        return false;
+    }
+
     @Override
     public Special special() {
         return new Winter(this);

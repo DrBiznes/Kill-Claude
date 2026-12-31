@@ -18,6 +18,7 @@ import com.killclaude.world.Playground;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -71,13 +72,18 @@ final class MeleeFxScript {
                 then(3, player -> PlaygroundSelfTest.shot = name + "_late");
                 then(14, player -> {});
             }
+            // The katana's RMB is held, let go and then steered, so it has pictures of its own.
+            if (id.equals("zero_latency")) {
+                stopped(id, view, eyes);
+                continue;
+            }
             then(30, player -> stage(player, id, eyes));
             then(2, player -> {
                 // Somebody for Force Quit to close: set late, a low health (the game caps the highest at 1024).
                 if (id.equals("force_quit")) player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4), e -> e instanceof KcEnemy).forEach(e -> e.setHealth(200));
                 input(player, true, true);
             });
-            int[] at = {4, 6, 8, 12, 20, 30, 40, 50};
+            int[] at = id.equals("main_branch") ? new int[] {4, 6, 8, 12, 20, 30, 40, 50, 100, 106, 112, 118, 124} : new int[] {4, 6, 8, 12, 20, 30, 40, 50};
             // Brute Force has to be held to its fullest.
             int release = id.equals("brute_force") ? 34 : 20;
             if (id.equals("reply_all")) {
@@ -94,6 +100,61 @@ final class MeleeFxScript {
                 }
             }
             then(60, player -> input(player, true, false));
+        }
+    }
+
+    /**
+     * Zero Latency's RMB, by the tick from the press: in the sheath and its glint ({@code draw}), a perfect draw and the time it stops
+     * ({@code open}), three dashes ({@code dash}), back into the sheath ({@code close}), the bang ({@code bang}) and the great sword
+     * ({@code split}).
+     */
+    private static void stopped(String id, String view, boolean eyes) {
+        String shot = id + "_" + view + "_";
+        then(30, player -> stage(player, id, eyes));
+        Timeline at = new Timeline();
+        at.add(0, player -> input(player, true, true));
+        for (int tick : new int[] {5, 13, 17}) at.shot(tick, shot + "draw" + tick);
+        // Right after the glint: the long stop, and the last slash at its end.
+        at.add(18, player -> input(player, true, false));
+        for (int tick : new int[] {2, 6, 14}) at.shot(18 + tick, shot + "open" + tick);
+        for (int i = 1; i <= 3; i++) {
+            int from = 22 + 12 * i;
+            at.add(from, player -> input(player, false, true));
+            at.add(from + 1, player -> input(player, false, false));
+            at.shot(from + 3, shot + "dash" + i);
+            at.shot(from + 8, shot + "dash" + i + "_after");
+        }
+        // Turned back into the field, to see what hangs there.
+        at.add(68, player -> look(player, STAND.add(0, 0.9, 3)));
+        at.shot(71, shot + "held");
+        at.add(72, player -> input(player, true, true));
+        at.add(73, player -> input(player, true, false));
+        at.shot(78, shot + "close6");
+        // Level, as whoever fights would look: the great sword comes out of the sky that way.
+        at.add(80, player -> look(player, player.getEyePosition().add(Vec3.directionFromRotation(0, player.getYRot()).scale(10))));
+        for (int tick : new int[] {2, 5}) at.shot(83 + tick, shot + "bang" + tick);
+        for (int tick : new int[] {8, 11, 13, 16, 20}) at.shot(83 + tick, shot + "split" + tick);
+        at.run();
+        then(60, player -> {});
+    }
+
+    /** Steps at named ticks, in the order they are added. */
+    private static final class Timeline {
+        private final List<Integer> ticks = new ArrayList<>();
+        private final List<Consumer<ServerPlayer>> actions = new ArrayList<>();
+
+        void add(int tick, Consumer<ServerPlayer> action) {
+            ticks.add(tick);
+            actions.add(action);
+        }
+
+        void shot(int tick, String name) {
+            add(tick, player -> PlaygroundSelfTest.shot = name);
+        }
+
+        void run() {
+            // A step's delay is how many ticks pass after it, besides the one it takes.
+            for (int i = 0; i < ticks.size(); i++) then(i + 1 < ticks.size() ? Math.max(0, ticks.get(i + 1) - ticks.get(i) - 1) : 0, actions.get(i));
         }
     }
 

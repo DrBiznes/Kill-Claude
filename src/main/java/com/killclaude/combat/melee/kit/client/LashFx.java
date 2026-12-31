@@ -113,6 +113,22 @@ final class LashFx {
                 v.box(at, wide.scale(0.12), thin.scale(0.035), dir.scale(half * 0.95), flat ? c.body : c.edge, alpha);
                 if (i % 5 == 0) v.cube(at.add(wide.scale(0.13)), 0.04, c.core, alpha);
             }
+            case DAISY -> {
+                boolean flat = i % 2 == 0;
+                Vec3 wide = flat ? x : y, thin = flat ? y : x;
+                double k = big ? 1.3 : 1;
+                v.box(at, wide.scale(0.11 * k), thin.scale(0.04 * k), dir.scale(half * 0.95), flat ? c.edge : 0x1F5E2A, alpha);
+                // A daisy head every few links, turned to whoever looks: four petals, four between them and a yellow middle.
+                if (i % 6 == 3) {
+                    for (int p = 0; p < 8; p++) {
+                        double turn = p * Math.PI / 4;
+                        Vec3 out = v.left.scale(Math.cos(turn)).add(v.up.scale(Math.sin(turn)));
+                        v.cube(at.add(out.scale((p % 2 == 0 ? 0.19 : 0.15) * k)), (p % 2 == 0 ? 0.07 : 0.055) * k, c.core, alpha);
+                    }
+                    Vec3 near = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
+                    v.cube(at.add(near.scale(0.07 * k)), 0.085 * k, c.body, alpha);
+                }
+            }
         }
     }
 
@@ -150,6 +166,15 @@ final class LashFx {
                 v.cube(at.add(look.scale(h * 0.92)), h * 0.42, c.body, alpha);
                 v.cube(at.add(look.scale(h * 1.3)), h * 0.2, 0x0B0E15, alpha);
                 for (int i = 0; i < 4; i++) v.cube(at.add((i % 2 == 0 ? 1 : -1) * h * 1.5, (i < 2 ? 1 : -1) * h * 1.2, 0), 0.04, c.body, alpha * 0.8f);
+            }
+            case DAISY -> {
+                // The blade: a broad stepped point of white with a green spine.
+                for (int s = 0; s < 5; s++) {
+                    double wide = (0.2 - s * 0.04) * k;
+                    v.box(at.add(dir.scale(s * 0.13 * k)), x.scale(wide), y.scale(0.04 * k), dir.scale(0.07 * k), s < 4 ? c.core : c.body, alpha);
+                }
+                v.box(at.add(dir.scale(0.2 * k)), x.scale(0.035 * k), y.scale(0.055 * k), dir.scale(0.27 * k), c.edge, alpha);
+                v.box(at.add(dir.scale(-0.08 * k)), x.scale(0.24 * k), y.scale(0.06 * k), dir.scale(0.05 * k), c.body, alpha);
             }
         }
     }

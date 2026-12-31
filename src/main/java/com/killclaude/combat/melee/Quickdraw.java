@@ -138,6 +138,8 @@ final class Quickdraw implements Special {
         if (use.age == 0) {
             MeleeItem.show(player, Move.SHEATHE, 1, Vec3.ZERO, 0);
             KitFx.sound(player, SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.8f, 1.4f);
+            // Looks only: what one sees of the sheath and its glint.
+            ZeroLatencyPayload.send(player, ZeroLatencyPayload.Kind.SHEATHE, player.position(), Vec3.ZERO, DRAW_READY + DRAW_HOLD, DRAW_READY, DRAW_SHARP);
             var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
             // Never saved, and gone with end().
             if (speed != null && !speed.hasModifier(SLOW)) speed.addTransientModifier(new AttributeModifier(SLOW, DRAW_SLOW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -145,8 +147,6 @@ final class Quickdraw implements Special {
         if (use.age == DRAW_READY) {
             KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.8f);
             KitFx.sound(player, SoundEvents.NOTE_BLOCK_BELL.value(), 0.6f, 2);
-            Vec3 hip = player.position().add(0, 1.1, 0).add(player.getLookAngle().scale(0.9));
-            KitFx.particles(player.serverLevel(), ParticleTypes.END_ROD, hip, 6, 0.05, 0.08);
         }
         if (held && use.age < DRAW_READY + DRAW_HOLD) return true;
         // Too soon: the sword just comes out again.
@@ -372,7 +372,10 @@ final class Quickdraw implements Special {
 
     private static void unslow(ServerPlayer player) {
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.removeModifier(SLOW);
+        if (speed == null || !speed.hasModifier(SLOW)) return;
+        speed.removeModifier(SLOW);
+        // Only one who had it in the sheath is slow, so this is every way out of it.
+        ZeroLatencyPayload.send(player, ZeroLatencyPayload.Kind.PUT_AWAY, player.position(), Vec3.ZERO, 0, 0, 0);
     }
 
     private static boolean open(ServerPlayer player, Vec3 from, Vec3 to) {

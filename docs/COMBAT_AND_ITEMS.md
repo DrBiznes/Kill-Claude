@@ -338,19 +338,19 @@ the three starting weapons are Common, and the revolver and the wand do 70% of t
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
 | **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
-| **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
+| **Legacy Code** | Melee | Rare, built 2026-12-28, reworked 2026-12-31. A slab of stone whose blows bleed. RMB: a leap that breaks the ground, then two rings of old stone |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round; kept down, it keeps every shot that comes near and sends them all back at once (arsenal §4b) |
 | **Git Pull** | Melee | Common, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
-| **Ban Hammer** | Melee | Rare, built 2026-12-28. Two heavy blows. RMB: light ones fly, and a wall hurts them |
+| **Ban Hammer** | Melee | Rare, built 2026-12-28, reworked 2026-12-31. Two heavy blows, the second marks. RMB: a giant gavel falls on a far one; light ones fly, and a wall hurts them |
 | **Zero Latency** | Melee | Legendary, built 2026-12-28, its magic reworked 2026-12-31. A katana, and a ghost blade that finishes every cut. RMB: sheathe it, wait for the glint, and time stops around you. LMB then dashes through the frozen, and every cut left hanging goes off at once. Right at the glint it lasts longer and ends in a slash across the arena (arsenal §4e) |
 | **Singularity** | Melee | Legendary, built 2026-12-29. A sword as long as two people. RMB: a dark star drags everyone within 14 blocks to your feet, and the blade falls on them |
 | **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
 | **Backslash** | Melee | Common, built 2026-12-29. A sabre: three quick cuts. RMB: a wide cut and a leap back |
 | **Brute Force** | Melee | Common, built 2026-12-29. A club: two slow blows. RMB held: a blow that grows from 40 to 100 |
-| **Cron Job** | Melee | Rare, built 2026-12-29. A scythe with wide sweeps. RMB: a sweep that repeats four times at the same place |
+| **Cron Job** | Melee | Rare, reworked 2026-12-31. A scythe with wide sweeps that bleed. RMB: a job booked on a spot, where ghost scythes reap five times |
 | **Ping** | Melee | Uncommon, built 2026-12-29. A rapier: fast thin thrusts. RMB: to a far enemy, one hit, and back |
 | **Force Quit** | Melee | Uncommon, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
-| **Daisy Chain** | Melee | Rare, built 2026-12-29. A blade on a chain, long and narrow. RMB: a lash that jumps from enemy to enemy |
+| **Daisy Chain** | Melee | Rare, reworked 2026-12-31. A blade on a chain, long and narrow, that shocks. RMB: strings a group together and yanks it into a heap |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
 | **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
@@ -692,7 +692,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Pointer: a thrust, the charge | 4, 8 |
 | Tab and Shift: a cut, a turn of the dance | 2.5 |
 | Legacy Code: a swing, the landing | 9, 14 |
-| Git Pull, Ban Hammer: a swing; the ban | 6, 10; 20 |
+| Git Pull, Ban Hammer: a swing | 6, 10 |
 | Zero Latency: a cut, out of the sheath | 2.5, 6 |
 | A javelin aimed to the end | 9 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |

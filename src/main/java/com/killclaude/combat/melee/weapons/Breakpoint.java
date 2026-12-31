@@ -64,6 +64,20 @@ public final class Breakpoint extends MeleeWeapon {
                 Hit.thrust(REACH + 0.4, WIDTH + 0.2, DEEP, DEEP_TICKS, Move.LONG_THRUST).push(0.8, 0.15).step(0.2).hitStop(3));
     }
 
+    /** A thrust also shows beside the body, where one behind the player can see it. The usual one is drawn too. */
+    @Override
+    public boolean drawsSwing(ServerPlayer player, Hit hit) {
+        var level = player.serverLevel();
+        Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
+        Vec3 tip = player.position().add(ahead.scale(hit.reach)).add(0, 0.9, 0);
+        for (int side : new int[] {1}) {
+            Vec3 from = player.position().add(ahead.scale(2.0)).add(right.scale(side * 1.2)).add(0, 0.7, 0);
+            Fx.thrust(level, Palette.TEAL, from, tip.add(right.scale(side * 1.0)).add(0, -0.2, 0), 8);
+        }
+        Fx.burst(level, Palette.TEAL, tip, 4, 0.6, 10);
+        return false;
+    }
+
     @Override
     public Special special() {
         return new Stakes(this);
@@ -100,16 +114,16 @@ public final class Breakpoint extends MeleeWeapon {
             "....kcbek....",
             ".kk..kbk..kk.",
             ".kck.kek.kck.",
-            ".kcbkkekkbbk.",
-            "..kek.e.kek..",
-            "...kekekek...",
-            "....kekek....",
-            ".....kek.....",
-            "....kekek....",
-            "...kek.kek...",
-            "..kek.k.kek..",
-            ".kek.kek.kek.",
-            "kek..kek..kek");
+            ".kcbkkbkkbbk.",
+            "..kbk.b.kbk..",
+            "...kbkbkbk...",
+            "....kbkbk....",
+            ".....kbk.....",
+            "....kbkbk....",
+            "...kbk.kbk...",
+            "..kbk.k.kbk..",
+            ".kbk.kbk.kbk.",
+            "kbk..kbk..kbk");
 
     /** The red dot in the margin. */
     private static final PixelArt DOT = new PixelArt(
