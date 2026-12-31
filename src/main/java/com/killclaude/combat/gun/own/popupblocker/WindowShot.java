@@ -3,11 +3,12 @@ package com.killclaude.combat.gun.own.popupblocker;
 import static com.killclaude.combat.gun.own.popupblocker.PopupBlockerTuning.*;
 
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.gun.own.GunFx;
+import com.killclaude.combat.gun.own.GunSprite;
 import com.killclaude.combat.gun.shot.OwnShot;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.Push;
 import java.util.List;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -60,7 +61,7 @@ public class WindowShot extends OwnShot {
         if (target() >= 0) {
             Entity on = level.getEntity(target());
             if (on == null || !on.isAlive() || tickCount > until) {
-                KitFx.particles(level, KitFx.TEAL_SMALL, position(), 3, 0.15, 0.02);
+                GunFx.show(level, GunSprite.kit("puff", 6, 0.35f).tint(0xC8D8F0), position());
                 discard();
             } else {
                 setPos(on.getBoundingBox().getCenter());
@@ -75,7 +76,7 @@ public class WindowShot extends OwnShot {
             land(level, owner, target, way.normalize());
         } else if (wall != null || tickCount > WINDOW_LIFE) {
             if (wall != null) LooseHits.shot(level, wall, way, LooseHits.byDamage(damage), owner);
-            KitFx.particles(level, KitFx.TEAL_SMALL, end, 4, 0.1, 0.02);
+            GunFx.show(level, GunSprite.of(PopupBlocker.GUN, "shard", 6, 0.25f), end.subtract(way.normalize().scale(0.15)), 3, 0.1, 0.08);
             KitFx.sound(level, end, SoundEvents.UI_BUTTON_CLICK.value(), 0.2f, 1.6f);
             discard();
         } else {
@@ -100,6 +101,8 @@ public class WindowShot extends OwnShot {
             until = tickCount + WINDOW_STAYS;
             open.forEach(w -> w.until = w.tickCount + WINDOW_STAYS);
             KitFx.sound(level, position(), PopupBlocker.OPEN.get(), 0.7f, 0.8f + 0.15f * open.size());
+            // It opens: a frame that swells out from where it stuck.
+            GunFx.show(level, GunSprite.kit("ring", 5, 0.35f).growing(2.2f).tint(0x6AB4FF), position().subtract(way.scale(target.getBbWidth() / 2 + 0.2)));
         }
     }
 
@@ -118,8 +121,12 @@ public class WindowShot extends OwnShot {
         Push.blast(level, at, WINDOW_RADIUS, LooseHits.WINDOWS, owner);
         KitFx.sound(level, at, PopupBlocker.CLOSE.get(), 1, 1);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.4f);
-        KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
-        KitFx.particles(level, KitFx.TEAL_BIG, at, 26, 0.6, 0.1);
+        // Blocked: the red cross stamps over them, and the windows fly apart.
+        Vec3 before = at.subtract(owner.getLookAngle().scale(target.getBbWidth() / 2 + 0.45));
+        GunFx.show(level, GunSprite.of(PopupBlocker.GUN, "blocked", 12, 0.75f).growing(1.5f), before);
+        GunFx.show(level, GunSprite.kit("ring", 6, 0.6f).growing((float) (WINDOW_RADIUS / 0.6)).tint(PopupBlocker.GUN.colour()), at);
+        GunFx.show(level, GunSprite.of(PopupBlocker.GUN, "shard", 14, 0.45f), at, 18, 0.45, 0.2);
+        GunFx.show(level, GunSprite.kit("puff", 9, 0.9f).tint(0xD8E6F8).growing(1.6f), at, 3, 0.4, 0.02);
     }
 
     @Override

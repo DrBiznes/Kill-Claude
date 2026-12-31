@@ -3,11 +3,12 @@ package com.killclaude.combat.gun.own.beamsearch;
 import static com.killclaude.combat.gun.own.beamsearch.BeamSearchTuning.*;
 
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.gun.own.GunFx;
+import com.killclaude.combat.gun.own.GunSprite;
 import com.killclaude.combat.gun.shot.OwnShot;
-import com.killclaude.combat.weapon.BigFx;
-import com.killclaude.combat.weapon.KitFx;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * it draws it along its shooter's own eyes, which is smoother than anything the server could send.
  */
 public class BeamShot extends OwnShot {
+    /** For {@code GunFx.tell}: a fork from whom it hit to one near them. */
+    public static final int FORK = 0;
+
     private static final Map<UUID, BeamShot> LIVE = new HashMap<>();
 
     private int fed;
@@ -64,20 +68,28 @@ public class BeamShot extends OwnShot {
         if (target == null) {
             if (wall != null) {
                 LooseHits.shot(level, wall, way, LooseHits.BEAM, owner);
-                KitFx.particles(level, KitFx.TEAL, end, 2, 0.08, 0.02);
+                glint(level, end.subtract(way.scale(0.15)), 0.5f);
             }
             return;
         }
         Vec3 middle = target.getBoundingBox().getCenter();
         Vec3 at = target.getBoundingBox().inflate(BEAM_WIDE).clip(from, end).orElse(middle);
         hit(owner, target, damage, Vec3.ZERO, 0);
-        KitFx.particles(level, KitFx.TEAL_BIG, at, 3, 0.1, 0.02);
-        around(owner, middle, BEAM_FORK_RANGE).stream().filter(e -> e != target).sorted(Comparator.comparingDouble(e -> e.distanceToSqr(middle))).limit(BEAM_FORKS).forEach(near -> {
+        glint(level, at.subtract(way.scale(0.2)), 0.55f);
+        GunFx.sound(level, at, BeamSearch.HIT, 0.35f, 0.9f + level.random.nextFloat() * 0.25f);
+        List<LivingEntity> forks = around(owner, middle, BEAM_FORK_RANGE).stream().filter(e -> e != target)
+                .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(middle))).limit(BEAM_FORKS).toList();
+        for (LivingEntity near : forks) {
             Vec3 there = near.getBoundingBox().getCenter();
             splash(owner, near, damage * BEAM_FORK, Vec3.ZERO);
-            BigFx.line(level, middle, there, KitFx.TEAL, 0.45);
-            KitFx.particles(level, KitFx.TEAL_BIG, there, 2, 0.1, 0.02);
-        });
+            GunFx.tell(owner, BeamSearch.GUN, FORK, middle, there, 1, near);
+            glint(level, there, 0.4f);
+        }
+        if (!forks.isEmpty() && level.random.nextFloat() < 0.4f) GunFx.sound(level, middle, BeamSearch.FORK_SOUND, 0.4f, 1.1f + level.random.nextFloat() * 0.3f);
+    }
+
+    private static void glint(ServerLevel level, Vec3 at, float size) {
+        GunFx.show(level, GunSprite.of(BeamSearch.GUN, "impact", 5, size).growing(1.3f), at);
     }
 
     @Override

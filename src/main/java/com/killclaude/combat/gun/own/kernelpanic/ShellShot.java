@@ -3,17 +3,16 @@ package com.killclaude.combat.gun.own.kernelpanic;
 import static com.killclaude.combat.gun.own.kernelpanic.KernelPanicTuning.*;
 
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.gun.own.GunFx;
+import com.killclaude.combat.gun.own.GunSprite;
 import com.killclaude.combat.gun.shot.OwnShot;
 import com.killclaude.combat.weapon.BigFx;
-import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.Push;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -45,8 +44,8 @@ public class ShellShot extends OwnShot {
     protected void fly(ServerLevel level, ServerPlayer owner) {
         if (down()) {
             int left = again - tickCount;
-            // The ring closes in on it, so that one sees when and how far.
-            if (left > 0 && left % 2 == 0) BigFx.ring(level, position().add(0, 0.1, 0), PANIC_AGAIN_RADIUS * left / PANIC_GAP, KitFx.TEAL_SMALL);
+            // It counts down, higher each time.
+            if (left > 0 && left % 3 == 0) GunFx.sound(level, position(), KernelPanic.COUNT, 0.8f, 1.9f - 1.2f * left / PANIC_GAP);
             if (left <= 0) second(level, owner);
             return;
         }
@@ -76,10 +75,14 @@ public class ShellShot extends OwnShot {
         if (met != null) hit(owner, met, damage, up, 2);
         for (LivingEntity near : around(owner, at, PANIC_RADIUS)) if (near != met) splash(owner, near, damage, up);
         Push.blast(level, at, PANIC_RADIUS, LooseHits.DUCK, owner);
-        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 1.6f);
-        KitFx.sound(level, at, SoundEvents.NOTE_BLOCK_BIT.value(), 1, 0.5f);
-        KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
-        KitFx.particles(level, KitFx.TEAL_BIG, at, 24, PANIC_RADIUS * 0.35, 0.05);
+        // The crash: blocks of blue come off, and a ring on the floor closes in on the shell until it goes again, so one sees when and how far.
+        GunFx.sound(level, at, KernelPanic.CRASH, 1, 1);
+        GunFx.show(level, GunSprite.kit("star", 7, (float) PANIC_RADIUS * 0.8f).tint(0x4C8CFF).growing(1.5f).glowing(), at.add(0, 0.2, 0));
+        GunFx.show(level, GunSprite.kit("puff", 9, 1.2f).tint(0x1E2A52).growing(1.7f), at, 4, 0.5, 0.03);
+        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "glitch", 9, 0.4f), at, 14, 0.5, 0.16);
+        Vec3 floor = BigFx.floor(level, at, 3, this).add(0, 0.08, 0);
+        GunFx.show(level, GunSprite.kit("ring", PANIC_GAP, (float) PANIC_AGAIN_RADIUS * 2).growing(0.12f).tint(0x3A78FF).onFloor(), floor);
+        GunFx.shake(owner, KernelPanic.GUN.tier(), 0.35f);
     }
 
     private void second(ServerLevel level, ServerPlayer owner) {
@@ -89,10 +92,18 @@ public class ShellShot extends OwnShot {
             splash(owner, near, damage * PANIC_AGAIN, away.lengthSqr() < 1e-4 ? Vec3.ZERO : away.normalize().scale(PANIC_PUSH));
         }
         Push.blast(level, at, PANIC_AGAIN_RADIUS, LooseHits.GRENADE, owner);
-        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.3f, 0.8f);
-        KitFx.particles(level, ParticleTypes.EXPLOSION_EMITTER, at, 1, 0, 0);
-        BigFx.shockwave(level, BigFx.floor(level, at, 3, this).add(0, 0.15, 0), 1, PANIC_AGAIN_RADIUS, 4, KitFx.TEAL_BIG);
-        BigFx.ball(level, at, PANIC_AGAIN_RADIUS * 0.4, BigFx.TEAL_HUGE, 30);
+        GunFx.sound(level, at, KernelPanic.REBOOT, 1.4f, 1);
+        GunFx.sound(level, at, KernelPanic.CRASH, 1.2f, 0.6f);
+        // The big one: the whole blue screen stands up for a moment and falls apart, with a wave over the floor.
+        float wide = (float) PANIC_AGAIN_RADIUS;
+        Vec3 floor = BigFx.floor(level, at, 3, this).add(0, 0.1, 0);
+        GunFx.show(level, GunSprite.kit("ring", 9, 1).growing(wide * 2).tint(0x3A78FF).onFloor(), floor);
+        GunFx.show(level, GunSprite.kit("ring", 11, 0.6f).growing(wide * 3).tint(0xBFD8FF).onFloor().glowing(), floor.add(0, 0.05, 0));
+        GunFx.show(level, GunSprite.kit("flash", 5, wide * 0.8f).growing(1.6f).tint(0x78A8FF).glowing(), at.add(0, 0.4, 0));
+        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "bsod", 11, 1.15f).growing(1.2f), at.add(0, 1.8, 0));
+        GunFx.show(level, GunSprite.of(KernelPanic.GUN, "glitch", 13, 0.35f), at.add(0, 0.5, 0), 26, 1.1, 0.18);
+        GunFx.show(level, GunSprite.kit("puff", 11, 1.1f).tint(0x161E3C).growing(1.6f), at, 5, 1.1, 0.03);
+        GunFx.shake(owner, KernelPanic.GUN.tier(), 1);
         discard();
     }
 

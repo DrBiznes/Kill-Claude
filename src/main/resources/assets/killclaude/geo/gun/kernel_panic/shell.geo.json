@@ -1,0 +1,175 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kernel_panic.shell",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "shell",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                -3
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                3,
+                -3
+              ],
+              "size": [
+                6,
+                1,
+                6
+              ],
+              "uv": [
+                24,
+                0
+              ],
+              "inflate": 0.15
+            },
+            {
+              "origin": [
+                -3,
+                -4,
+                -3
+              ],
+              "size": [
+                6,
+                1,
+                6
+              ],
+              "uv": [
+                0,
+                12
+              ],
+              "inflate": 0.15
+            },
+            {
+              "origin": [
+                2.4,
+                -3,
+                2.4
+              ],
+              "size": [
+                1,
+                6,
+                1
+              ],
+              "uv": [
+                24,
+                12
+              ],
+              "inflate": -0.05
+            },
+            {
+              "origin": [
+                -3.4,
+                -3,
+                2.4
+              ],
+              "size": [
+                1,
+                6,
+                1
+              ],
+              "uv": [
+                28,
+                12
+              ],
+              "inflate": -0.05
+            },
+            {
+              "origin": [
+                2.4,
+                -3,
+                -3.4
+              ],
+              "size": [
+                1,
+                6,
+                1
+              ],
+              "uv": [
+                32,
+                12
+              ],
+              "inflate": -0.05
+            },
+            {
+              "origin": [
+                -3.4,
+                -3,
+                -3.4
+              ],
+              "size": [
+                1,
+                6,
+                1
+              ],
+              "uv": [
+                36,
+                12
+              ],
+              "inflate": -0.05
+            },
+            {
+              "origin": [
+                -0.5,
+                4,
+                -0.5
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                40,
+                12
+              ],
+              "inflate": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

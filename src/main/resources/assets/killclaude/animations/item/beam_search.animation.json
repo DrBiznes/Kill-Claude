@@ -460,8 +460,8 @@
       "loop": true,
       "animation_length": 2,
       "bones": {
-        "gun": {
-          "position": {
+        "prism": {
+          "rotation": {
             "0": {
               "vector": [
                 0,
@@ -472,18 +472,18 @@
             "1": {
               "vector": [
                 0,
-                0.12,
-                0
+                0,
+                180
               ],
-              "easing": "easeInOutSine"
+              "easing": "linear"
             },
             "2": {
               "vector": [
                 0,
                 0,
-                0
+                360
               ],
-              "easing": "easeInOutSine"
+              "easing": "linear"
             }
           }
         }

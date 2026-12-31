@@ -18,10 +18,14 @@ import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.gun.ArmPoseKind;
 import io.redspace.irons_artifice.gun.GunProfile;
 import io.redspace.irons_artifice.registry.IronsArtificeSounds;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Beam Search. A beam that forks from whom it hits to those near them. */
 public final class BeamSearch extends OwnGun {
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOOT = sound("beam_search", "shoot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HIT = sound("beam_search", "hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORK_SOUND = sound("beam_search", "fork");
     public static final ShotKind<BeamShot> BEAM = ShotModule.kind("beam_shot", BeamShot::new);
 
     public static final BeamSearch GUN = new BeamSearch();
@@ -43,7 +47,7 @@ public final class BeamSearch extends OwnGun {
     @Override
     protected GunProfile profile() {
         return GunProfile.builder(BEAM_MAGAZINE, 1, BEAM_RELOAD_TICKS, FireMode.AUTO, ArmPoseKind.RIFLE,
-                        sounds(ShotComponentTemplate.builder(BEAM_DAMAGE, 0, 0, BEAM_FIRE_DELAY, RecoilProfile.of(0.8f, .5f, 1.2f, 4096)), PlayableSound.holder(SoundEvents.AMETHYST_BLOCK_RESONATE), 1.7f, IronsArtificeSounds.BULLET_ECHO_GENERIC_PISTOL, 1.8f)
+                        sounds(ShotComponentTemplate.builder(BEAM_DAMAGE, 0, 0, BEAM_FIRE_DELAY, RecoilProfile.of(0.8f, .5f, 1.2f, 4096)), SHOOT, 1, IronsArtificeSounds.BULLET_ECHO_GENERIC_PISTOL, 1.8f)
                                 .set(ShotComponents.MUZZLE_FLASH, OwnGun::smallFlash).build())
                 .reloadCues(ReloadCueStack.of(
                         new ReloadCue(0.3f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_EJECT_MAG, 1, 1.5f, 1.6f)),
