@@ -24,12 +24,13 @@ import com.killclaude.world.hub.OddPlaces;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /** The sewing room's buttons on the ranch's board. */
-final class SewingStation {
+public final class SewingStation {
     private SewingStation() {}
 
     /** The pets that stand there to show the pieces. */
@@ -87,23 +88,26 @@ final class SewingStation {
     private static void rack(ServerPlayer player) {
         clear();
         Vec3 front = HubLayout.LAND.world(HubRanch.MIDDLE);
-        for (ClothesTier tier : ClothesTier.values()) for (GearSet set : GearSet.values()) {
+        for (ClothesTier tier : ClothesTier.values()) row(player, front.add(0, 0, -tier.ordinal() * 1.8), Stream.of(GearSet.values()).map(set -> Outfit.of(set, tier)).toList());
+        player.teleportTo(player.serverLevel(), front.x, front.y, front.z + 3.5, Set.of(), 180, 20);
+    }
+
+    /** So many side by side, each in one of these, looking south. Gone with the rack. */
+    public static void row(ServerPlayer player, Vec3 middle, List<Outfit> outfits) {
+        for (int i = 0; i < outfits.size(); i++) {
             SubagentEntity pet = new SubagentEntity(SubagentModule.SUBAGENT.get(), player.serverLevel());
             pet.look(SubagentKind.STORM, SubagentSkin.CLAY);
-            pet.wear(Outfit.of(set, tier));
+            pet.wear(outfits.get(i));
             pet.setNoAi(true);
-            pet.setCustomName(Component.translatable("killclaude.sewing.piece", tier.title(), set.title()));
-            Vec3 at = front.add((set.ordinal() - 2) * 1.8, 0, -tier.ordinal() * 1.8);
-            pet.moveTo(at.x, at.y, at.z, 0, 0);
+            pet.moveTo(middle.x + (i - (outfits.size() - 1) / 2.0) * 1.8, middle.y, middle.z, 0, 0);
             pet.yBodyRot = pet.yHeadRot = 0;
             player.serverLevel().addFreshEntity(pet);
             RACK.add(pet);
         }
-        player.teleportTo(player.serverLevel(), front.x, front.y, front.z + 3.5, Set.of(), 180, 20);
     }
 
     /** @return whether there was one */
-    private static boolean clear() {
+    public static boolean clear() {
         boolean any = RACK.stream().anyMatch(pet -> !pet.isRemoved());
         RACK.forEach(SubagentEntity::discard);
         RACK.clear();

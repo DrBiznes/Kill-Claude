@@ -12,6 +12,7 @@ import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.ranch.sewing.Sewing;
 import com.killclaude.ranch.sewing.SewingSpot;
+import com.killclaude.ranch.sewing.SewingStation;
 import com.killclaude.ranch.sewing.client.GrandLook;
 import com.killclaude.ranch.sewing.client.SewingScreen;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -21,10 +22,13 @@ import com.killclaude.subagent.ClothesTier;
 import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.Outfit;
 import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.Subagents;
 import com.killclaude.world.Playground;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -109,6 +113,60 @@ final class SewingScript {
         then(60, p -> {});
     }
 
+    /** What was made in Blockbench: the room at each level, each thing in it at work, and the three pieces of clothing in every tier, plain and dyed, from both sides. */
+    static void models(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/sew").buttonPos();
+        board(front);
+        press(buttons, "ranch/sew", 440);
+        then(400, p -> show(null));
+        then(5, p -> {
+            show(null);
+            fly(p);
+            // Empty hands: a sword would hide a third of it.
+            p.getInventory().clearContent();
+        });
+        Vec3 room = Vec3.atBottomCenterOf(SewingSpot.MACHINE.at());
+        for (int level = 1; level <= Building.TOP; level++) {
+            int to = level;
+            then(60, p -> Profiles.change(p, Built.PART, built -> built.at(Building.SEWING_ROOM, to)));
+            see(room.add(5.5, 1.9, -2.5), room.add(0, 0.5, 1.5), 30);
+            see(room.add(4, 1.9, 3), room.add(0, 0.5, -2), 30);
+            see(room.add(3, 1.8, -1), room.add(4, 0.8, 4), 30);
+        }
+        // Each at work, seen near by.
+        see(room.add(2.4, 1.8, 0.8), room.add(0, 0.7, 0), 20);
+        then(1, p -> PlaygroundSelfTest.closeUp = true);
+        then(50, p -> Sewing.did(p, Sewing.Do.sew(first(p), Clothes.QUILL_CAP, ClothesTier.PLAIN, null)));
+        see(room.add(2.6, 1.8, 2.2), room.add(0, 0.9, 3), 10);
+        then(60, p -> Sewing.did(p, Sewing.Do.sew(first(p), Clothes.STRAW, ClothesTier.PLAIN, GearSet.SCRIBE)));
+        see(room.add(2, 1.8, -2.4), room.add(0, 0.6, -3), 10);
+        then(30, p -> Sewing.did(p, Sewing.Do.dye(first(p), Clothes.Slot.HAT, DyeColor.PINK)));
+        see(room.add(4, 1.8, 1.6), room.add(4, 0.9, 4), 30);
+        then(1, p -> PlaygroundSelfTest.closeUp = false);
+        Vec3 middle = HubRanch.MIDDLE;
+        then(10, p -> {
+            p.teleportTo(p.serverLevel(), HubLayout.LAND.world(middle).x, HubLayout.LAND.world(middle).y + 3, HubLayout.LAND.world(middle).z + 4, Set.of(), 180, 20);
+            for (int row = 0; row < 2; row++) {
+                DyeColor dye = row == 0 ? null : DyeColor.MAGENTA;
+                List<Outfit> outfits = new ArrayList<>();
+                for (Clothes piece : new Clothes[] {Clothes.ICE_WINGS, Clothes.LEAF_CAPE, Clothes.QUILL_CAP}) for (ClothesTier tier : ClothesTier.values()) outfits.add(Outfit.NONE.with(piece.slot(), piece, tier, dye));
+                SewingStation.row(p, HubLayout.LAND.world(middle.add(0, 0, -5 * row)), outfits);
+            }
+        });
+        then(40, p -> {});
+        for (int row = 0; row < 2; row++) for (int side : new int[] {1, -1}) for (double x : new double[] {-5.4, 0, 5.4}) see(middle.add(x, 1.9, -5 * row + 2.4 * side), middle.add(x, 0.7, -5 * row), 25);
+        then(5, p -> SewingStation.clear());
+        then(40, Playground::enter);
+        then(60, p -> {});
+    }
+
+    private static void fly(ServerPlayer p) {
+        p.getServer().overworld().setDayTime(6000);
+        p.setGameMode(GameType.CREATIVE);
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+    }
+
     private static void board(BlockPos front) {
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
     }
@@ -119,12 +177,7 @@ final class SewingScript {
         board(front);
         press(buttons, "ranch/rack", 440);
         then(400, p -> {});
-        then(20, p -> {
-            p.getServer().overworld().setDayTime(6000);
-            p.setGameMode(GameType.CREATIVE);
-            p.getAbilities().flying = true;
-            p.onUpdateAbilities();
-        });
+        then(20, SewingScript::fly);
         Vec3 middle = HubRanch.MIDDLE;
         for (double x : new double[] {-3, 0, 3}) see(middle.add(x, 2.6, 2.2), middle.add(x, 0.2, -1.8), 40);
         for (double x : new double[] {-3, 0, 3}) see(middle.add(x, 2.6, -5.8), middle.add(x, 0.2, -1.8), 40);
@@ -170,6 +223,7 @@ final class SewingScript {
 
     private static void see(Vec3 eye, Vec3 at, int ticks) {
         then(2, p -> {
+            p.getServer().overworld().setDayTime(6000);
             Vec3 from = HubLayout.LAND.world(eye), d = HubLayout.LAND.world(at).subtract(from);
             p.teleportTo(p.serverLevel(), from.x, from.y - p.getEyeHeight(), from.z, Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
         });

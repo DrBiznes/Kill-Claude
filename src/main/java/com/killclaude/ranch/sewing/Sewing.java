@@ -7,6 +7,7 @@ import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
 import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ClothesTier;
 import com.killclaude.subagent.Gear;
@@ -27,7 +28,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.jetbrains.annotations.Nullable;
 
@@ -82,11 +85,35 @@ public final class Sewing {
         }
     }
 
+    /**
+     * S2C, to all who are near: one of the four things in the room is being used.
+     *
+     * @param how    the animation
+     * @param colour of the dye or the cloth, or 0 for the one there is
+     */
+    public record Used(SewingSpot spot, String how, int colour) implements CustomPacketPayload {
+        public static final Type<Used> TYPE = new Type<>(KcIds.id("ranch_sewing_used"));
+        public static final StreamCodec<FriendlyByteBuf, Used> CODEC = StreamCodec.ofMember((payload, buf) -> {
+            buf.writeEnum(payload.spot);
+            buf.writeUtf(payload.how, 16);
+            buf.writeInt(payload.colour);
+        }, buf -> new Used(buf.readEnum(SewingSpot.class), buf.readUtf(16), buf.readInt()));
+
+        @Override
+        public Type<Used> type() {
+            return TYPE;
+        }
+    }
+
+    /** Wired by {@code client/SewingClient}. */
+    public static volatile Consumer<Used> onUsed = used -> {};
+
     /** Wired by {@code client/SewingClient}. */
     public static volatile Consumer<SewingSpot> onOpen = page -> {};
 
     static void register(PayloadRegistrar registrar) {
         registrar.playToClient(Open.TYPE, Open.CODEC, (payload, ctx) -> onOpen.accept(payload.page));
+        registrar.playToClient(Used.TYPE, Used.CODEC, (payload, ctx) -> onUsed.accept(payload));
         registrar.playToServer(Do.TYPE, Do.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) did(player, payload);
         });
@@ -97,7 +124,16 @@ public final class Sewing {
         if (spot == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) open(player, spot);
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) {
+            open(player, spot);
+            if (spot == SewingSpot.POT) used(player, spot, "stir", 0);
+            if (spot == SewingSpot.MIRROR) used(player, spot, "tilt", 0);
+        }
+    }
+
+    private static void used(ServerPlayer player, SewingSpot spot, String how, int colour) {
+        Vec3 at = Vec3.atCenterOf(HubLayout.LAND.world(spot.at()));
+        PacketDistributor.sendToPlayersNear(player.serverLevel(), null, at.x, at.y, at.z, 48, new Used(spot, how, colour));
     }
 
     public static void open(ServerPlayer player, SewingSpot page) {
@@ -117,6 +153,8 @@ public final class Sewing {
                 Clothes piece = Clothes.byId(payload.what());
                 ClothesTier to = Stream.of(ClothesTier.values()).filter(tier -> tier.id().equals(payload.how())).findFirst().orElse(null);
                 if (piece == null || to == null || !sew(player, piece, to, GearSet.of(payload.world()))) return;
+                if (piece.set() == null) used(player, SewingSpot.LOOM, "weave", GearSet.of(payload.world()).colour().getTextureDiffuseColor());
+                else used(player, SewingSpot.MACHINE, "sew", 0);
                 boolean set = piece.set() != null && piece.set().pieces().stream().allMatch(other -> {
                     ClothesTier tier = Profiles.get(player, Gear.PART).tier(other);
                     return tier != null && tier.compareTo(to) >= 0;
@@ -133,6 +171,7 @@ public final class Sewing {
                 Clothes.Slot slot = Stream.of(Clothes.Slot.values()).filter(one -> one.name().toLowerCase(Locale.ROOT).equals(payload.what())).findFirst().orElse(null);
                 DyeColor dye = payload.how().isEmpty() ? null : DyeColor.byName(payload.how(), null);
                 if (slot == null || dye == null && !payload.how().isEmpty() || !dye(player, payload.key(), slot, dye)) return;
+                used(player, SewingSpot.POT, "dip", dye == null ? 0 : dye.getTextureDiffuseColor());
                 sound(player, dye == null ? SoundEvents.GENERIC_SPLASH : SoundEvents.DYE_USE, dye == null ? 1.3f : 1);
                 Ranch.redress(player);
                 tell(player, Component.translatable(dye == null ? "killclaude.sewing.washed" : "killclaude.sewing.dyed"));

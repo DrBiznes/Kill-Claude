@@ -140,69 +140,10 @@ final class GardenClothes implements OutfitLook {
         return List.copyOf(out);
     }
 
-    @Override
-    public List<ClothesPart> back(ClothesTier tier) {
-        return switch (tier) {
-            case PLAIN -> plainCape();
-            case FINE -> fineCape();
-            case GRAND -> grandCape();
-        };
-    }
-
-    private static List<ClothesPart> plainCape() {
-        return List.of(box(Blocks.AZALEA_LEAVES, 0, 6.4, 0.5, 9.6, 2.4, 0.8), box(Blocks.OAK_LEAVES, 0, 4, 1.1, 10.6, 2.6, 0.8), box(Blocks.AZALEA_LEAVES, -2.8, 1.6, 1.8, 4.4, 2.4, 0.8),
-                box(Blocks.AZALEA_LEAVES, 2.8, 1.6, 1.8, 4.4, 2.4, 0.8), box(Blocks.FLOWERING_AZALEA_LEAVES, 0, 1, 2.1, 2.4, 2, 0.8).dye(),
-                box(Blocks.PINK_WOOL, 0, 7.4, 1, 2, 1.6, 0.8).dye());
-    }
-
-    /** The same leaves under a braided collar, with a blossom for a clasp and more of them along the hem. */
-    private static List<ClothesPart> fineCape() {
-        List<ClothesPart> out = new ArrayList<>(plainCape());
-        for (int i = 0; i < 6; i++) out.add(box(i % 2 == 0 ? Blocks.MOSS_BLOCK : Blocks.FLOWERING_AZALEA_LEAVES, -4.5 + 1.8 * i, i % 2 == 0 ? 8 : 7.6, 0.75 + 0.1 * (i % 2), 2, 1.1, 1));
-        bloom(out, Blocks.PINK_WOOL, 0, 7.4, 1.6, 3.4, true);
-        out.add(box(Blocks.YELLOW_WOOL, 0, 7.4, 2.2, 1.1, 1.1, 0.5));
-        for (int side = -1; side <= 1; side += 2) {
-            out.add(box(Blocks.PINK_WOOL, side * 4.4, 1, 2.45, 1.7, 1.7, 0.8).dye());
-            out.add(box(Blocks.WHITE_WOOL, side * 2.3, 0.75, 2.55, 1.4, 1.3, 0.8));
-            out.add(box(Blocks.CHERRY_LEAVES, side * 3.4, 4.1, 1.7, 2.2, 1.8, 0.8).dye());
-            out.add(box(Blocks.AZALEA_LEAVES, side * 5.7, 2.9, 1.2, 1.6, 2.2, 0.6).turn(0, 0, side * 25));
-        }
-        return List.copyOf(out);
-    }
-
-    /** A long cape of leaves and petals, wider at every row, a great blossom to close it and two flowering boughs over the shoulders. */
-    private static List<ClothesPart> grandCape() {
-        List<ClothesPart> out = new ArrayList<>();
-        out.add(box(Blocks.MOSS_BLOCK, 0, 8.3, 0.8, 11, 1.6, 1.4));
-        out.add(box(Blocks.AZALEA_LEAVES, 0, 6.6, 1.2, 11.6, 2.6, 0.8).moves(Motion.SWAY));
-        // Three rows of petals and leaves, each hung a little further out.
-        for (int i = 0; i < 4; i++) out.add(box(Blocks.CHERRY_LEAVES, -4.8 + 3.2 * i, i % 3 == 0 ? 4.5 : 5, 2 + 0.15 * (i % 2), 3.3, 2.8, 0.7).turn(0, 0, (1.5 - i) * 9).dye().moves(Motion.SWAY));
-        for (int i = 0; i < 5; i++) out.add(box(Blocks.OAK_LEAVES, -5.8 + 2.9 * i, i % 2 == 0 ? 2.7 : 3.2, 2.8 + 0.15 * (i % 2), 3.1, 2.6, 0.7).turn(0, 0, (2 - i) * 10).moves(Motion.SWAY));
-        // The hem is scalloped: long and short petals fanning out.
-        for (int i = 0; i < 6; i++) {
-            double out1 = Math.abs(i - 2.5);
-            out.add(box(Blocks.PINK_WOOL, (i - 2.5) * 2.6, (i % 2 == 0 ? 1.45 : 2) + 0.2 * out1, 3.6 + 0.15 * (i % 2), 1.9, 2.3, 0.6).turn(0, 0, (2.5 - i) * 13).dye().moves(Motion.SWAY));
-        }
-        // The clasp.
-        bloom(out, Blocks.WHITE_WOOL, 0, 8, 2.6, 5, false);
-        bloom(out, Blocks.PINK_WOOL, 0, 8, 3.1, 3.4, true);
-        out.add(box(Blocks.VERDANT_FROGLIGHT, 0, 8, 3.8, 1.5, 1.5, 0.9).glow());
-        for (int side = -1; side <= 1; side += 2) {
-            out.add(box(Blocks.OAK_LEAVES, side * 7.3, 9.6, 1, 4.6, 1.4, 0.9).turn(0, 0, side * 35));
-            out.add(box(Blocks.AZALEA_LEAVES, side * 9.8, 12, 1.1, 1.3, 3.6, 0.8).turn(0, 0, -side * 22));
-            out.add(box(Blocks.CHERRY_LEAVES, side * 8.6, 10.6, 1.2, 2.6, 2.5, 1.4).dye());
-            bloom(out, Blocks.WHITE_WOOL, side * 10.6, 14, 1.1, 3, false);
-            out.add(box(Blocks.PEARLESCENT_FROGLIGHT, side * 10.6, 14, 1.1, 1.2, 1.2, 1.3).glow());
-            out.add(box(Blocks.VERDANT_FROGLIGHT, side * 6.9, 1, 3.9, 0.9, 0.9, 0.9).glow().moves(Motion.BOB));
-        }
-        return List.copyOf(out);
-    }
-
     /** Four petals as a cross, seen from the front or from behind. */
     private static void bloom(List<ClothesPart> out, Block petals, double x, double y, double z, double size, boolean dyed) {
         ClothesPart across = box(petals, x, y, z, size, size * 0.5, 0.6), up = box(petals, x, y, z, size * 0.5, size, 0.85);
         out.add(dyed ? across.dye() : across);
         out.add(dyed ? up.dye() : up);
     }
-
 }

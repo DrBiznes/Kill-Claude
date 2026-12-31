@@ -248,6 +248,8 @@ public final class PlaygroundSelfTest {
             Map.entry("sewing", SewingScript::sewing),
             // The rack with every piece in every tier, and each whole Grand outfit on four abilities.
             Map.entry("grand", SewingScript::grand),
+            // What was made in Blockbench for it: the room at each level, and the three pieces of clothing in every tier.
+            Map.entry("sewmodels", SewingScript::models),
             // The ranch: a full one, taking one along with a real click, what floats over it, and home again.
             Map.entry("ranch", RanchScript::ranch),
             // What a won branch and boss pay for the ranch, and the book's page about it.

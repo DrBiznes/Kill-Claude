@@ -87,7 +87,7 @@ final class ClothesLayer<T extends Entity & GeoAnimatable & Dressed> extends Geo
 
     private static void worn(PoseStack pose, MultiBufferSource buffers, Entity pet, Clothes piece, float partialTick, int light) {
         ClothesCut cut = ((Dressed) pet).cut();
-        ClothesArt.worn(pose, buffers, piece, cut.tier(piece.slot()), cut.dye(piece.slot()), pet.tickCount + partialTick, light);
+        ClothesArt.worn(pose, buffers, piece, cut.tier(piece.slot()), cut.dye(piece.slot()), pet instanceof SubagentEntity one && one.mode() == SubagentEntity.Mode.FLY, pet.tickCount + partialTick, light);
     }
 
     private static void at(PoseStack pose, Spot spot) {

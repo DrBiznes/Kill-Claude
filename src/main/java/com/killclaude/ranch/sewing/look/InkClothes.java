@@ -14,15 +14,6 @@ import org.joml.Vector3f;
 /** The Scribe, of The Fine Print: black felt, gold and paper. */
 final class InkClothes implements OutfitLook {
     @Override
-    public List<ClothesPart> hat(ClothesTier tier) {
-        return switch (tier) {
-            case PLAIN -> plainHat();
-            case FINE -> fineHat();
-            case GRAND -> grandHat();
-        };
-    }
-
-    @Override
     public Weave scarf(ClothesTier tier) {
         return new Weave(i -> i % 3 == 0 ? Stitch.of(Blocks.GOLD_BLOCK) : Stitch.cloth(Blocks.PURPLE_WOOL), switch (tier) {
             case PLAIN -> List.of();
@@ -38,65 +29,6 @@ final class InkClothes implements OutfitLook {
             case FINE -> fineBack();
             case GRAND -> grandBack();
         };
-    }
-
-    // ---- Caps --------------------------------------------------------------------------------------------------
-
-    private static List<ClothesPart> plainHat() {
-        return List.of(box(Blocks.BLACK_WOOL, 0, 0.8, 0, 8.4, 1.6, 6.8).dye(), box(Blocks.BLACK_WOOL, 0, 2, 0, 11.4, 0.8, 9.4).dye(), box(Blocks.GOLD_BLOCK, 0, 2.6, 0, 1.6, 0.6, 1.6),
-                box(Blocks.GOLD_BLOCK, 4.4, 2.5, 2.6, 0.6, 0.4, 0.6), box(Blocks.GOLD_BLOCK, 5.9, 0.6, 2.6, 0.6, 3.6, 0.6), box(Blocks.WHITE_WOOL, -3.4, 3.8, 1, 0.6, 3.2, 1.2),
-                box(Blocks.WHITE_WOOL, -4, 6, 1.6, 0.6, 3, 2.2), box(Blocks.WHITE_WOOL, -4.6, 8, 2.4, 0.5, 2.4, 1.6), box(Blocks.BLACK_CONCRETE, -3.4, 2.6, 0.6, 0.8, 0.8, 0.8));
-    }
-
-    /** Pages under the board, a gold rim, a full tassel and a broader quill in its pot. */
-    private static List<ClothesPart> fineHat() {
-        List<ClothesPart> out = new ArrayList<>(List.of(box(Blocks.BLACK_WOOL, 0, 0.8, 0, 8.6, 1.6, 7).dye(), box(Blocks.BIRCH_PLANKS, 0, 2, 0, 9.6, 0.9, 7.8),
-                box(Blocks.BLACK_WOOL, 0, 2.9, 0, 11.8, 1, 9.8).dye()));
-        for (int side = -1; side <= 1; side += 2) {
-            out.add(box(Blocks.GOLD_BLOCK, 0, 2.9, side * 4.95, 12.2, 0.7, 0.5));
-            out.add(box(Blocks.GOLD_BLOCK, side * 5.95, 2.9, 0, 0.5, 0.5, 9.6));
-            out.add(box(Blocks.GOLD_BLOCK, side * 4.1, 0.8, -3.5, 0.8, 1.8, 0.5));
-        }
-        out.add(box(Blocks.GOLD_BLOCK, 0, 3.6, 0, 1.8, 0.7, 1.8));
-        out.add(box(Blocks.GOLD_BLOCK, 3.3, 3.6, 0, 5.4, 0.35, 0.5));
-        out.add(box(Blocks.GOLD_BLOCK, 6.4, 2.3, 0, 0.5, 2.8, 0.6));
-        out.add(box(Blocks.GOLD_BLOCK, 6.5, 0.5, 0, 1.4, 1.1, 1.4));
-        out.add(box(Blocks.OCHRE_FROGLIGHT, 6.5, -0.6, 0, 1.1, 1.3, 1.1).moves(Motion.SWAY));
-        out.add(box(Blocks.BLACK_CONCRETE, -3.6, 4, 0.8, 1.9, 1.4, 1.9));
-        out.add(box(Blocks.GOLD_BLOCK, -3.6, 4.8, 0.8, 1.3, 0.3, 1.3));
-        out.add(box(Blocks.QUARTZ_BLOCK, -4, 6, 1.1, 0.8, 2.6, 0.7).turn(0, 0, 14));
-        out.add(box(Blocks.WHITE_WOOL, -4.7, 8, 1.3, 2.2, 2.6, 0.6).turn(0, 0, 24));
-        out.add(box(Blocks.WHITE_WOOL, -5.9, 9.8, 1.5, 2, 2.4, 0.5).turn(0, 0, 38));
-        out.add(box(Blocks.GOLD_BLOCK, -7.1, 10.9, 1.6, 1.1, 1.3, 0.4).turn(0, 0, 50));
-        return List.copyOf(out);
-    }
-
-    /** A broad board edged in gold, and a great quill curving over it. */
-    private static List<ClothesPart> grandHat() {
-        List<ClothesPart> out = new ArrayList<>(List.of(box(Blocks.BLACK_WOOL, 0, 1.1, 0, 9, 2.2, 7.2).dye(), box(Blocks.BIRCH_PLANKS, 0, 2.7, 0, 11.2, 1.1, 9),
-                box(Blocks.BLACK_WOOL, 0, 3.8, 0, 14.4, 1.2, 12).dye(), box(Blocks.GOLD_BLOCK, 0, 1.2, -3.8, 2.4, 2.4, 0.5).turn(0, 0, 45).glow()));
-        for (int side = -1; side <= 1; side += 2) {
-            out.add(box(Blocks.GOLD_BLOCK, 0, 3.8, side * 6.1, 15, 0.8, 0.6).glow());
-            out.add(box(Blocks.GOLD_BLOCK, side * 7.3, 3.8, 0, 0.6, 0.6, 11.8).glow());
-            out.add(box(Blocks.GOLD_BLOCK, side * 4.2, 0.9, -3.6, 0.9, 1.9, 0.5));
-            out.add(box(Blocks.GOLD_BLOCK, side * 7.3, 3.8, -6.1, 1.3, 1.3, 1.1));
-        }
-        out.add(box(Blocks.GOLD_BLOCK, 0, 4.7, 0, 2.2, 0.9, 2.2).glow());
-        out.add(box(Blocks.GOLD_BLOCK, 4.2, 4.6, 0, 6.6, 0.4, 0.6));
-        out.add(box(Blocks.GOLD_BLOCK, 8, 3, 0, 0.6, 3.6, 0.7));
-        out.add(box(Blocks.GOLD_BLOCK, 8.1, 0.8, 0, 1.8, 1.3, 1.8).glow());
-        out.add(box(Blocks.OCHRE_FROGLIGHT, 8.1, -0.8, 0, 1.4, 2, 1.4).moves(Motion.SWAY));
-        // The pot and the quill: each piece leans further over than the one under it.
-        out.add(box(Blocks.BLACK_CONCRETE, -3.6, 5.2, 0.8, 2.6, 1.8, 2.6));
-        out.add(box(Blocks.GOLD_BLOCK, -3.6, 6.2, 0.8, 1.8, 0.4, 1.8).glow());
-        out.add(box(Blocks.QUARTZ_BLOCK, -3.9, 7.2, 0.9, 0.9, 2.4, 0.8).turn(0, 0, 10));
-        out.add(box(Blocks.WHITE_WOOL, -4.6, 8.8, 1.1, 2.8, 2.6, 0.7).turn(0, 0, 25));
-        out.add(box(Blocks.WHITE_WOOL, -6, 10.4, 1.3, 3.8, 2.8, 0.6).turn(0, 0, 45));
-        out.add(box(Blocks.WHITE_WOOL, -8.2, 11.1, 1.5, 3.4, 2.6, 0.5).turn(0, 0, -20));
-        out.add(box(Blocks.OCHRE_FROGLIGHT, -10.4, 10.5, 1.7, 2.2, 1.7, 0.45).turn(0, 0, 36).glow());
-        out.add(box(Blocks.GOLD_BLOCK, -5.3, 9.5, 1.15, 0.45, 3, 1).turn(0, 0, 33).glow());
-        out.add(box(Blocks.GOLD_BLOCK, -7.3, 11.1, 1.4, 3.2, 0.45, 0.9).turn(0, 0, 4).glow());
-        return List.copyOf(out);
     }
 
     // ---- Ribbons -----------------------------------------------------------------------------------------------

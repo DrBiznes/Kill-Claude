@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,6 +27,17 @@ public enum GearSet {
     /** The layer id of the world it is made from. */
     public String world() {
         return world;
+    }
+
+    /** Of its world's cloth. */
+    public DyeColor colour() {
+        return switch (this) {
+            case GARDENER -> DyeColor.GREEN;
+            case SANDCASTLE -> DyeColor.YELLOW;
+            case DEPUTY -> DyeColor.BROWN;
+            case SNOWBOUND -> DyeColor.LIGHT_BLUE;
+            case SCRIBE -> DyeColor.PURPLE;
+        };
     }
 
     public Component title() {

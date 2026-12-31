@@ -11,13 +11,17 @@ import net.minecraft.world.level.block.Block;
  * <p>The body is ten wide (x -5 to 5), seven high and seven deep (z -3 to 4). Its face is on the front, at -z.
  */
 public interface OutfitLook {
-    /** Standing on y = 0, over the middle of the head. */
-    List<ClothesPart> hat(ClothesTier tier);
+    /** Standing on y = 0, over the middle of the head. Nothing for a hat that is a {@link Wardrobe.Model}, as with the back. */
+    default List<ClothesPart> hat(ClothesTier tier) {
+        return List.of();
+    }
 
     Weave scarf(ClothesTier tier);
 
     /** Against the back face at z = 0, out towards +z; y as on the body, whose top is at 10. */
-    List<ClothesPart> back(ClothesTier tier);
+    default List<ClothesPart> back(ClothesTier tier) {
+        return List.of();
+    }
 
     /** One of the pieces a scarf is made of. */
     record Stitch(Block block, boolean dyed, boolean glows) {

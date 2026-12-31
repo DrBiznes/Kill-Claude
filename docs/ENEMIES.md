@@ -527,7 +527,7 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | E1 | **Drift** | 0.7 × 0.9 | A tin penguin with a wind-up key | `body`, `flipper_left`, `flipper_right`, `feet`, `key` | `slide` 0.8 s: leans back, key turning → flat on its belly (loop). `lying` 1.5 s (loop): on its belly, feet kicking |
 | E2 | **Cold Start** | 0.9 × 1.7 | A tall crew machine with its arms round itself, shivering. The block of ice is drawn by code (`ColdStartRenderer`), 1.15 × 2.0 | `body`, `arm_left`, `arm_right`, `legs` | `jump` 1.0 s: shakes, crouches → in the air for 0.45 s, lands. `idle` is the frozen pose |
 
-**Batch R4: the sewing room at the ranch** ([RANCH.md](RANCH.md) §5). Blocks stand in for all of it, so nothing waits. R4-1 to R4-4 are furniture: no hurt, death or spawn, and all face the way they are looked at from. Warm wood, brass and undyed linen, 16 pixels a block.
+**Batch R4: the sewing room at the ranch** ([RANCH.md](RANCH.md) §5). **All seven are in the game** (RANCH §15). R4-1 to R4-4 are furniture: no hurt, death or spawn, and all face the way they are looked at from. Warm wood, brass and undyed linen, 16 pixels a block.
 
 | # | Model | Box (blocks) | Silhouette | Parts that move | Animations and use |
 |---|---|---|---|---|---|

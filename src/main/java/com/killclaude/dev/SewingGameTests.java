@@ -208,6 +208,30 @@ public final class SewingGameTests {
         helper.succeed();
     }
 
+    /** A piece that is a model has every tier in it, each with something for the dye, and a glow for Grand. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void modelsHaveAllLooks(GameTestHelper helper) {
+        for (Clothes piece : Clothes.values()) {
+            Wardrobe.Model model = Wardrobe.model(piece);
+            if (model == null) continue;
+            String at = "/assets/killclaude/", geo = read(at + "geo/entity/" + model.name() + ".geo.json"), moves = read(at + "animations/entity/" + model.name() + ".animation.json");
+            for (ClothesTier tier : ClothesTier.values()) {
+                check(helper, geo.matches("(?s).*\"name\":\\s*\"" + tier.id() + "\".*") && geo.matches("(?s).*\"name\":\\s*\"dye_\\w+_" + tier.id() + "\".*"), model.name() + " has no " + tier + ", or nothing to dye on it");
+            }
+            check(helper, moves.contains("\"idle\"") && (piece.slot() != Clothes.Slot.BACK || moves.contains("\"fly\"")), model.name() + " doesn't move");
+            check(helper, SewingGameTests.class.getResource(at + "textures/entity/" + model.name() + "_glowmask.png") != null, model.name() + " doesn't glow");
+        }
+        helper.succeed();
+    }
+
+    private static String read(String resource) {
+        try (java.io.InputStream in = SewingGameTests.class.getResourceAsStream(resource)) {
+            return in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
     /** One number for three pieces, and what a whole Grand outfit is. */
     @GameTest(template = "empty", batch = BATCH)
     public static void whatIsWornIsOneNumber(GameTestHelper helper) {
@@ -221,6 +245,8 @@ public final class SewingGameTests {
         check(helper, grand.hat() == Clothes.SHERIFF_HAT && Outfit.whole(grand.hat(), grand.scarf(), grand.back()) == GearSet.DEPUTY && grand.cut().tier(Clothes.Slot.BACK) == ClothesTier.GRAND, "a Grand outfit: " + grand);
         // Each piece has a look in each tier, and something on it takes a dye.
         for (Clothes piece : Clothes.values()) for (ClothesTier tier : ClothesTier.values()) {
+            // One from Blockbench has the three looks as bones, which modelsHaveAllLooks looks at.
+            if (Wardrobe.model(piece) != null) continue;
             List<ClothesPart> look = Wardrobe.hung(piece, tier);
             check(helper, !look.isEmpty() && look.stream().anyMatch(ClothesPart::dyed), piece + " " + tier + " can't be dyed");
             if (piece.set() == null || tier == ClothesTier.PLAIN) continue;

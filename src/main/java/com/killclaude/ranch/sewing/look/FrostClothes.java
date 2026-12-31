@@ -6,7 +6,6 @@ import com.killclaude.ranch.sewing.look.ClothesPart.Motion;
 import com.killclaude.subagent.ClothesTier;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** Snowbound, of Cold Storage: fur, wool and ice. */
@@ -27,15 +26,6 @@ final class FrostClothes implements OutfitLook {
             case FINE -> fineMuffler();
             case GRAND -> grandMuffler();
         });
-    }
-
-    @Override
-    public List<ClothesPart> back(ClothesTier tier) {
-        return switch (tier) {
-            case PLAIN -> plainWings();
-            case FINE -> fineWings();
-            case GRAND -> grandWings();
-        };
     }
 
     // ---- Hoods -------------------------------------------------------------------------------------------------
@@ -134,74 +124,5 @@ final class FrostClothes implements OutfitLook {
         for (int i = 0; i < 3; i++) out.add(box(Blocks.QUARTZ_BLOCK, -1.9, 3.4, -4.2 - 0.12 * i, 3.8, 0.55, 0.5).turn(0, 0, 90 + 60 * i));
         out.add(box(Blocks.SEA_LANTERN, -1.9, 3.4, -4.75, 1.3, 1.3, 0.5).turn(0, 0, 45).glow());
         return List.copyOf(out);
-    }
-
-    // ---- Wings -------------------------------------------------------------------------------------------------
-
-    private static List<ClothesPart> plainWings() {
-        return List.of(box(Blocks.PACKED_ICE, -3.4, 6, 1, 4, 3, 0.8), box(Blocks.PACKED_ICE, 3.4, 6, 1, 4, 3, 0.8), box(Blocks.BLUE_ICE, -7, 7.8, 1.3, 3.4, 4.6, 0.7).dye(),
-                box(Blocks.BLUE_ICE, 7, 7.8, 1.3, 3.4, 4.6, 0.7).dye(), box(Blocks.PACKED_ICE, -9.6, 9.8, 1.5, 2, 4, 0.6), box(Blocks.PACKED_ICE, 9.6, 9.8, 1.5, 2, 4, 0.6),
-                box(Blocks.SNOW_BLOCK, -5.4, 4.2, 1.2, 2.4, 1.6, 0.8), box(Blocks.SNOW_BLOCK, 5.4, 4.2, 1.2, 2.4, 1.6, 0.8), box(Blocks.SEA_LANTERN, 0, 5.8, 1, 1.6, 1.6, 1).glow());
-    }
-
-    /** Five feathers a side, hanging from a ridge of snow. */
-    private static List<ClothesPart> fineWings() {
-        List<ClothesPart> out = new ArrayList<>();
-        // Where each one grows from the ridge, the way it points and how long it is.
-        double[][] feathers = {{2.8, 7, -78, 4.2}, {4.3, 8.7, -68, 5.6}, {5.9, 10.2, -55, 6.4}, {7.4, 11.1, -37, 5.6}, {8.4, 11.6, -4, 3.4}};
-        for (int side = -1; side <= 1; side += 2) {
-            for (int i = 0; i < feathers.length; i++) {
-                double[] f = feathers[i];
-                double z = 1.2 + 0.13 * i;
-                ClothesPart feather = along(i % 2 == 0 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE, side, f[0], f[1], f[2], 0, f[3], 2.2, z, 0.7);
-                out.add(i % 2 == 0 ? feather.dye() : feather);
-                out.add(along(Blocks.SNOW_BLOCK, side, f[0], f[1], f[2], f[3] - 1, 1.5, 1.3, z, 0.95));
-            }
-            out.add(along(Blocks.SNOW_BLOCK, side, 1.6, 6.2, 45, 0, 6.4, 1.6, 2.1, 0.9));
-            out.add(along(Blocks.SNOW_BLOCK, side, 5.8, 10.4, 20, 0, 3.6, 1.3, 2.2, 0.9));
-        }
-        out.add(box(Blocks.PACKED_ICE, 0, 6.4, 1.2, 3, 3, 1.6).turn(0, 0, 45));
-        out.add(box(Blocks.SEA_LANTERN, 0, 6.4, 2.2, 1.6, 1.6, 0.8).turn(0, 0, 45).glow());
-        return List.copyOf(out);
-    }
-
-    /** Seven long feathers a side, each lit along its middle, and they beat. */
-    private static List<ClothesPart> grandWings() {
-        List<ClothesPart> out = new ArrayList<>();
-        double[][] feathers = {{2.8, 7.6, -80, 5.6}, {4.2, 9.3, -73, 7.2}, {5.6, 10.9, -64, 8.6}, {6.8, 12.2, -55, 8.4}, {7.6, 12.9, -44, 5.8}, {8.7, 13.3, -20, 3.6}, {9.1, 13.5, 17, 3.2}};
-        for (int side = -1; side <= 1; side += 2) {
-            for (int i = 0; i < feathers.length; i++) {
-                double[] f = feathers[i];
-                double z = 1.6 + 0.13 * i;
-                ClothesPart feather = along(i % 2 == 0 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE, side, f[0], f[1], f[2], 0, f[3], 2.2, z, 0.6);
-                out.add((i % 2 == 0 ? feather.dye() : feather).moves(Motion.FLAP));
-                out.add(along(Blocks.SEA_LANTERN, side, f[0], f[1], f[2], f[3] * 0.35, f[3] * 0.72, 0.7, z, 0.9).glow().moves(Motion.FLAP));
-            }
-            // Short ones over the roots of the long.
-            for (int i = 1; i < 4; i++) {
-                double[] f = feathers[i];
-                out.add(along(Blocks.PACKED_ICE, side, f[0], f[1], f[2] + 6, 0, 3.6, 2.4, 2.45 + 0.12 * i, 0.6).moves(Motion.FLAP));
-            }
-            out.add(along(Blocks.SNOW_BLOCK, side, 1.4, 6.6, 47, 0, 6.8, 2, 2.9, 0.9).moves(Motion.FLAP));
-            out.add(along(Blocks.SNOW_BLOCK, side, 5.6, 11.3, 25, 0, 5.4, 1.6, 3.05, 0.9).moves(Motion.FLAP));
-        }
-        out.add(box(Blocks.PACKED_ICE, 0, 7, 2, 3.8, 3.8, 2).turn(0, 0, 45));
-        out.add(box(Blocks.SEA_LANTERN, 0, 7, 3.3, 2.2, 2.2, 0.9).turn(0, 0, 45).glow());
-        out.add(box(Blocks.QUARTZ_BLOCK, 0, 7, 3.5, 0.6, 5.4, 0.6));
-        out.add(box(Blocks.QUARTZ_BLOCK, 0, 7, 3.65, 5.4, 0.6, 0.6));
-        return List.copyOf(out);
-    }
-
-    /**
-     * A stretch of a wing: a feather, or a bone of it.
-     *
-     * @param side -1 or 1
-     * @param x    where it starts, as on the right wing, like y
-     * @param way  degrees it points up from level
-     * @param from how far out from there this stretch begins
-     */
-    private static ClothesPart along(Block block, int side, double x, double y, double way, double from, double length, double high, double z, double deep) {
-        double out = from + length / 2, angle = Math.toRadians(way);
-        return box(block, side * (x + Math.cos(angle) * out), y + Math.sin(angle) * out, z, length, high, deep).turn(0, 0, side * way);
     }
 }

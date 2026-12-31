@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.level.block.Blocks;
+import org.jetbrains.annotations.Nullable;
 
 /** What every piece of clothing is made of, in every tier. */
 public final class Wardrobe {
@@ -22,11 +23,29 @@ public final class Wardrobe {
     private static final Map<GearSet, OutfitLook> OUTFITS = new EnumMap<>(Map.of(GearSet.GARDENER, new GardenClothes(), GearSet.SANDCASTLE, new SandClothes(),
             GearSet.DEPUTY, new FrontierClothes(), GearSet.SNOWBOUND, new FrostClothes(), GearSet.SCRIBE, new InkClothes()));
 
+    /**
+     * A piece that blocks can't show, made in Blockbench ({@code docs/ENEMIES.md} §8). It has the three tiers as bones, and what takes the dye hangs on
+     * bones that start with {@code dye_}.
+     *
+     * @param colour of those while it isn't dyed
+     */
+    public record Model(String name, int colour) {}
+
+    /** Null for a piece made of blocks. */
+    public static @Nullable Model model(Clothes piece) {
+        return switch (piece) {
+            case ICE_WINGS -> new Model("clothes_ice_wings", 0xA6D6EA);
+            case LEAF_CAPE -> new Model("clothes_leaf_cape", 0x7AA84A);
+            case QUILL_CAP -> new Model("clothes_quill_cap", 0x465894);
+            default -> null;
+        };
+    }
+
     private record Cut(Clothes piece, ClothesTier tier, boolean hung) {}
 
     private static final Map<Cut, List<ClothesPart>> MADE = new ConcurrentHashMap<>();
 
-    /** As it is worn: a hat stands on y = 0, a scarf goes round the body, what is on the back leans against z = 0. */
+    /** As it is worn: a hat stands on y = 0, a scarf goes round the body, what is on the back leans against z = 0. Empty for a {@link #model}. */
     public static List<ClothesPart> worn(Clothes piece, ClothesTier tier) {
         return MADE.computeIfAbsent(new Cut(piece, tier, false), cut -> switch (piece.slot()) {
             case HAT -> piece.set() == null ? plain(piece) : OUTFITS.get(piece.set()).hat(tier);

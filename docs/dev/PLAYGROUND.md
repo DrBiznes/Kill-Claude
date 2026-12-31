@@ -417,7 +417,7 @@ the button that leads to The Terraces.
 
 **The rancher's book only.** `KC_SELFTEST_ONLY='book'` goes through the first visit, turns every page poor and rich, and pets one. About four minutes. `materials` presses what a branch and a boss pay, and opens the Ranch page poor and rich.
 
-**The sewing room only.** `KC_SELFTEST_ONLY='sewing'` clicks each of its four things, sews, raises and dyes, and shows every tab with the mouse on something. `grand` looks at the rack from both sides and has each whole Grand outfit use four abilities at the dummy.
+**The sewing room only.** `KC_SELFTEST_ONLY='sewing'` clicks each of its four things, sews, raises and dyes, and shows every tab with the mouse on something. `grand` looks at the rack from both sides and has each whole Grand outfit use four abilities at the dummy. `sewmodels` looks at the room at each level, its four things at work, and the three pieces of clothing that are models.
 
 **A lost one only.** `KC_SELFTEST_ONLY='lost'` does each task with real clicks, meets it at the monument, and unpacks a bundle at the ranch. About five minutes.
 
