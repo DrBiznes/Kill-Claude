@@ -3,6 +3,8 @@ package com.killclaude.combat.gun.own.ducklauncher;
 import static com.killclaude.combat.gun.own.ducklauncher.DuckLauncherTuning.*;
 
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.gun.own.GunFx;
+import com.killclaude.combat.gun.own.GunSprite;
 import com.killclaude.combat.gun.shot.OwnShot;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.Push;
@@ -58,7 +60,7 @@ public class DuckShot extends OwnShot {
             // It hops: along a floor it would roll otherwise.
             setDeltaMovement(out.y > 0 ? new Vec3(back.x, Math.max(back.y, DUCK_HOP), back.z) : back);
             KitFx.sound(level, end, DuckLauncher.QUACK.get(), 0.7f, 0.95f + 0.15f * bounces);
-            KitFx.particles(level, KitFx.TEAL_SMALL, end, 6, 0.15, 0.03);
+            GunFx.show(level, GunSprite.kit("puff", 5, 0.3f).growing(1.6f), end);
         } else {
             setPos(to);
             setDeltaMovement(way.add(0, -DUCK_GRAVITY, 0));
@@ -72,8 +74,12 @@ public class DuckShot extends OwnShot {
         Push.blast(level, at, DUCK_RADIUS, LooseHits.DUCK, owner);
         KitFx.sound(level, at, DuckLauncher.QUACK.get(), 1.1f, 1.45f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.7f);
-        KitFx.particles(level, KitFx.TEAL_BIG, at, 18, DUCK_RADIUS * 0.35, 0.05);
+        // Feathers, bathwater and a ring as wide as it hurts.
+        GunFx.show(level, GunSprite.kit("ring", 7, 0.6f).growing((float) (DUCK_RADIUS * 2 / 0.6)).tint(0xFFE880), at);
+        GunFx.show(level, GunSprite.kit("puff", 9, 0.9f).growing(1.6f).tint(0xEAF6FF), at, 4, 0.4, 0.02);
+        GunFx.show(level, GunSprite.of(DuckLauncher.GUN, "feather", 16, 0.3f), at.add(0, 0.2, 0), 12, 0.35, 0.14);
         KitFx.particles(level, ParticleTypes.BUBBLE_POP, at, 16, 0.6, 0.05);
+        KitFx.particles(level, ParticleTypes.SPLASH, at, 20, 0.5, 0.05);
         discard();
     }
 
