@@ -100,7 +100,7 @@ public final class HubClaudeHouse {
         // Into the long room, across the corner.
         s.clear(TX + 1, F + 1, TZ + 2, TX + 4, F + 3, TZ + 4);
         s.box(TX + 1, F, TZ + 2, TX + 4, F, TZ + 4, Blocks.SPRUCE_PLANKS);
-        s.set(TX - 1, F + 1, TZ - 1, facing(Blocks.LECTERN, Direction.SOUTH));
+        s.set(TX, F + 1, TZ, Blocks.ENCHANTING_TABLE);
         s.set(TX + 2, F + 1, TZ - 1, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
     }
 

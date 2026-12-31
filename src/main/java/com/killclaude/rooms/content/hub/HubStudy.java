@@ -117,7 +117,6 @@ public final class HubStudy {
         }
         s.box(TOP_X - 5, F + 1, Z, TOP_X - 5, F + 1, Z + 1, Blocks.SPRUCE_FENCE);
         s.clear(TOP_X - STEPS - 1, R + 1, Z, TOP_X - STEPS, R + 4, Z + 1);
-        s.set(TOP_X - 7, F - 4, Z, Lodge.HANGING);
         s.sign(TOP_X + 1, F + 1, Z + 2, Direction.EAST, "killclaude.study.sign", 4);
     }
 
