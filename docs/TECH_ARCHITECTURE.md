@@ -177,7 +177,7 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 | `GrabController` | Tool Use's server-side hold spring, launch and shove (COMBAT §2.7a). The hold runs before every physics substep, after the platforms |
 | `ToolUseItem` | The item: an `ActionItem` that maps RMB and LMB onto `GrabController`. Registered by `PhysicsModule` |
 | `PhysicsDamage` | Every game tick: a fast loose body overlapping a living entity becomes a capped `DamageEvent` (kind `PHYSICS`), credited to whoever launched, shoved or holds it. It polls boxes; Sable's collision callbacks are per block type and do not report entities |
-| `PlayerPush` | Every game tick: a walking player puts a small impulse into each light body in the way. Sable makes bodies solid to players but does not let players move them |
+| `PlayerPush` | Every game tick: a walking player brings each light body in the way up to their pace, once. Sable makes bodies solid to players but does not let players move them |
 | `PhysicsTuning` | Every number of the above, in one file |
 
 - **Everything server-side.** Clients get Sable's own sync. We send no custom packets for physics.

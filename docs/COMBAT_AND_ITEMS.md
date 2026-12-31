@@ -664,7 +664,7 @@ Items may scale it later ("Echo": the launch fires twice).
 - **Aim note:** a crate thrown at a small enemy's middle hits the floor first and skids. Aim at
   head height. Watch for this in the playtest; a little aim help may be wanted.
 - **Walking into a body** pushes it (`PlayerPush`, GAME_DESIGN §1b): at the walker's own pace up to mass 1, slower by as much as it
-  is heavier, and nothing over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
+  is heavier, and nothing over mass 3 moves. A crate then glides on, as on ice.
 - **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
   telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
 - **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Charge
@@ -686,7 +686,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 
 | What | Strength |
 |---|---|
-| A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
+| A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: a crate is as slippery as ice, so one light shot sends it gliding |
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Reply All: a swing, all the way round | 4, 7 |
 | Pointer: a thrust, the charge | 4, 8 |
