@@ -73,6 +73,11 @@ public abstract class MeleeWeapon {
         return true;
     }
 
+    /** True for a weapon worn on both fists: a second one is drawn in the other hand as long as that is empty. */
+    public boolean pair() {
+        return false;
+    }
+
     @Override
     public final String toString() {
         return id();

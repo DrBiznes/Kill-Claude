@@ -1,0 +1,5 @@
+{
+  "item.killclaude.high_voltage": "High Voltage",
+  "item.killclaude.high_voltage.desc": "Blows shock. LMB: 2 jabs for 16, then a heavy one for 22 that arcs on.",
+  "item.killclaude.high_voltage.more": "The third blow leaps to 3 others for 14. RMB slams the ground: 70 within 5 blocks, and lightning that jumps to up to 8 more for 36. Every 11 seconds."
+}

@@ -162,6 +162,29 @@ public final class Fx {
         send(level, Shape.PLANE, c, -1, foot, facing, height, ticks, motion.ordinal(), art);
     }
 
+    // --- phantom hands -----------------------------------------------------------------------------
+
+    /** Which way the fingers of a phantom hand point: up out of the floor, down onto it, or ahead like a punch. */
+    public enum Reach { UP, DOWN, FORWARD }
+
+    /**
+     * A great hand of flat blocks ({@code kit/client/PhantomHand}), its wrist going from {@code from} to {@code to} over its life and its
+     * fingers from {@code curlFrom} to {@code curlTo} (0 open, 3 a fist).
+     *
+     * @param facing where the palm faces; for {@link Reach#FORWARD} where the fingers point
+     * @param left   a left hand, not a right one
+     * @param clip   whatever is below the higher of the two points is not there yet: it rises out of the floor, or sinks into it
+     * @param ghost  see-through, for one that crosses the middle of the view
+     * @param fade   whether it goes out at its end; leave it false when another takes over where it stops
+     */
+    public static void hand(ServerLevel level, Palette c, Vec3 from, Vec3 to, double height, Vec3 facing, Reach reach, boolean left,
+                            int curlFrom, int curlTo, boolean clip, boolean ghost, boolean fade, int ticks) {
+        int yaw = (int) Math.round(Math.toDegrees(Math.atan2(facing.z, facing.x))) % 360;
+        if (yaw < 0) yaw += 360;
+        int variant = yaw | reach.ordinal() << 9 | (left ? 1 : 0) << 11 | curlFrom << 12 | curlTo << 14 | (clip ? 1 : 0) << 16 | (ghost ? 1 : 0) << 17 | (fade ? 1 : 0) << 18;
+        send(level, Shape.HAND, c, -1, from, to, height, ticks, variant, "");
+    }
+
     // --- the whole arena ---------------------------------------------------------------------------
 
     /** Streaks of pixels that rain from the sky all over a circle. For a Legendary. */

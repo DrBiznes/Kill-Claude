@@ -285,13 +285,20 @@ public final class MeleeHandClient {
 
     /** Whether somebody holds the two swords with the other hand free. With something in it, the second sword isn't shown. */
     static boolean second(LivingEntity holder) {
-        return holder.getMainHandItem().is(MeleeModule.TAB_AND_SHIFT.get()) && holder.getOffhandItem().isEmpty();
+        return (holder.getMainHandItem().is(MeleeModule.TAB_AND_SHIFT.get()) || paired(holder.getMainHandItem())) && holder.getOffhandItem().isEmpty();
+    }
+
+    /** A kit weapon worn on both fists ({@code MeleeWeapon.pair}): the second one is the same model. */
+    private static boolean paired(ItemStack stack) {
+        if (!(stack.getItem() instanceof MeleeItem weapon)) return false;
+        var spec = com.killclaude.combat.melee.kit.MeleeWeapons.get(weapon.id().getPath());
+        return spec != null && spec.pair();
     }
 
     /** The second sword in your own hand. */
     static void onHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player) || !event.getItemStack().is(MeleeModule.TAB_AND_SHIFT.get())) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player)) return;
         HumanoidArm arm = player.getMainArm().getOpposite();
         boolean left = arm == HumanoidArm.LEFT;
         PoseStack pose = event.getPoseStack();
@@ -309,7 +316,8 @@ public final class MeleeHandClient {
     /** Shift. The item's own model is Tab. */
     static void drawSecond(ItemStack stack, ItemDisplayContext where, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
-        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(SHIFT));
+        var model = paired(stack) ? mc.getItemRenderer().getModel(stack, mc.level, null, 0) : mc.getModelManager().getModel(SHIFT);
+        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
     }
 
     private static void transform(PoseStack pose, LocalPlayer player, HumanoidArm arm, @Nullable Hand hand, ItemStack stack, float now, float equip) {
