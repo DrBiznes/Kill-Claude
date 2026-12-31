@@ -55,6 +55,12 @@ public final class HubRanch {
     public static final double SEESAW_HALF = 2.4, BARREL_HALF = 5;
     public static final Vec3 BALL = new Vec3(CX - 7.5, F, CZ + 3.5);
 
+    /** Where the training dummy stands, on the ground. Three blocks round it are flat and empty. */
+    public static final Vec3 DUMMY = new Vec3(CX - 1.5, F, CZ + 2.5);
+
+    /** The tailor's bench, where outfits are made from what bosses left: a click opens it. */
+    public static final BlockPos BENCH = new BlockPos(CX + 4, F, CZ + 13);
+
     /** Three pots of paint: gold, wool, magma. */
     public static final List<BlockPos> POTS = List.of(new BlockPos(CX - 12, F, CZ + 15), new BlockPos(CX - 10, F, CZ + 15), new BlockPos(CX - 8, F, CZ + 15));
 
@@ -101,7 +107,9 @@ public final class HubRanch {
             new AABB(WX - 1, F, WZ - 2, WX + 8, F + 4, WZ + 3),
             new AABB(PX - PW, F, PZ - 3, PX + 2, F + 6, PZ + 2),
             new AABB(DX - 2, F, DZ - 1, DX + 3, F + 4, DZ + 2),
-            new AABB(EX - 1, F, EZ - 1, EX + EW + 1, F + 5, EZ + 3));
+            new AABB(EX - 1, F, EZ - 1, EX + EW + 1, F + 5, EZ + 3),
+            new AABB(DUMMY.x - 2, F, DUMMY.z - 2, DUMMY.x + 2, F + 3, DUMMY.z + 2),
+            new AABB(BENCH.getX() - 1, F, BENCH.getZ() - 1, BENCH.getX() + 2, F + 3, BENCH.getZ() + 2));
 
     /** Beds of hay in the barn for whoever is having a nap. */
     public static final List<Vec3> BEDS = beds();
@@ -124,6 +132,7 @@ public final class HubRanch {
         toys(s);
         desk(s);
         errands(s);
+        s.set(BENCH.getX(), BENCH.getY(), BENCH.getZ(), Blocks.LOOM);
         Lodge.path(s, CX - 25, CZ + 0.5, CX - 17, CZ + 0.5, G, 2.4);
         Lodge.path(s, CX - 17, CZ + 0.5, BX0 - 1, CZ + 0.5, G, 2);
         // Trodden where they play.
