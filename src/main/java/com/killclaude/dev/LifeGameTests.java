@@ -78,6 +78,18 @@ public final class LifeGameTests {
         helper.succeed();
     }
 
+    /** What a pet is told to do has to be in the model's file, or it stands there with its arms down. */
+    @GameTest(template = "empty")
+    public static void lifeMovesExist(GameTestHelper helper) {
+        try (var in = LifeGameTests.class.getResourceAsStream("/assets/killclaude/animations/entity/subagent.animation.json")) {
+            var all = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in)).getAsJsonObject().getAsJsonObject("animations").keySet();
+            check(helper, all.containsAll(com.killclaude.ranch.life.Moves.ONCE), "missing: " + com.killclaude.ranch.life.Moves.ONCE.stream().filter(name -> !all.contains(name)).toList());
+        } catch (java.io.IOException e) {
+            helper.fail(e.toString());
+        }
+        helper.succeed();
+    }
+
     // ---- A ranch to stand on --------------------------------------------------------------------------
 
     /** Not before a test asks: whoever sculpts while the classes load has no block tags yet, and the hub's paths go round its flowers. */
@@ -195,7 +207,7 @@ public final class LifeGameTests {
     // ---- What they do -------------------------------------------------------------------------------------
 
     /** Each thing they may think of begins, two never use one place, and when it ends in the middle nobody is left busy, seated or in the air. */
-    @GameTest(template = "empty", timeoutTicks = 6000, batch = "ranch_life_2")
+    @GameTest(template = "empty", timeoutTicks = 20000, batch = "ranch_life_2")
     public static void lifeEndsCleanly(GameTestHelper helper) {
         ServerLevel level = ranch(helper);
         ServerPlayer a = player(level, 34);

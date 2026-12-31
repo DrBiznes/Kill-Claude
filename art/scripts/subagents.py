@@ -246,6 +246,7 @@ def anims():
          arm_left=[(0,Z),(.2,(0,0,-110),OUT),(.45,(0,0,-110)),(.6,Z,S)],arm_right=[(0,Z),(.2,(0,0,110),OUT),(.45,(0,0,110)),(.6,Z,S)])),
      'no':(.5,'once',tr(rig=[(0,Z),(.08,(0,22,0),S),(.2,(0,-22,0),S),(.32,(0,14,0),S),(.42,(0,-8,0),S),(.5,Z,S)])),
      **kinds(),
+     **home(),
     }
 
 
@@ -353,6 +354,87 @@ def kinds():
 
 # ---- What Blockbench exports: +x is the other way round there --------------------------------------------------------
 num=lambda v:int(v) if float(v).is_integer() else round(v,4)
+# ---- At home (docs/RANCH.md §9): loops for HomePet.loop, and those played once for HomePet.act, which ranch/life/Moves lists too. -------
+def swing(n,step,a,b,axis=2):
+    """To and fro between two angles, n times."""
+    return [(round(i*step,3),tuple((b if i%2 else a) if k==axis else 0 for k in range(3)),S) for i in range(n*2+1)]
+def pump(length,front,back,axis=0,phase=0):
+    """A limb that goes forwards and back once in this time."""
+    a,b=(front,back) if not phase else (back,front)
+    return swing(1,length/2,a,b,axis)
+def steps(length,k):
+    return {n:pump(length,k*s,-k*s) for n,s in (('leg_front_left',1),('leg_back_right',1),('leg_front_right',-1),('leg_back_left',-1))}
+def hold(length,*v): return [(0,v),(length,v)]
+def home():
+    up,ON2=(lambda t:arms(hold(t,0,0,-115),hold(t,0,0,115))),(1,1,1)
+    out={}
+    # Loops.
+    out['float']=(2.4,'loop',tr(rig=([(0,(-82,0,-4)),(1.2,(-82,0,4),S),(2.4,(-82,0,-4),S)],[(0,(0,3,0)),(1.2,(0,4,0),S),(2.4,(0,3,0),S)]),
+        **arms(swing(2,.6,-30,-75),swing(2,.6,30,75)),**legset(12,-12,lambda a:swing(2,.6,a,-a,0))))
+    out['swim']=(.8,'loop',tr(rig=([(0,(24,0,-6)),(.4,(24,0,6),S),(.8,(24,0,-6),S)],[(0,Z),(.2,(0,1,0),S),(.6,(0,-.6,0),S),(.8,Z,S)]),
+        **arms(pump(.8,-80,60),pump(.8,-80,60,phase=1)),**steps(.4,30)))
+    for n in('leg_front_left','leg_front_right','leg_back_left','leg_back_right'): out['swim'][2][n]=tr(x=swing(2,.2,30 if n in('leg_front_left','leg_back_right') else -30,-30 if n in('leg_front_left','leg_back_right') else 30,0))['x']
+    out['dance']=(1.2,'loop',tr(rig=(swing(1,.6,-24,24,1),[(0,Z),(.15,(1,2,0),Q),(.3,Z,IN),(.45,(1,2,0),Q),(.6,Z,IN),(.75,(-1,2,0),Q),(.9,Z,IN),(1.05,(-1,2,0),Q),(1.2,Z,IN)]),body=swing(2,.3,-9,9),
+        **arms(swing(2,.3,-20,-120),swing(2,.3,120,20)),**steps(.6,18)))
+    for n in('leg_front_left','leg_front_right','leg_back_left','leg_back_right'): out['dance'][2][n]=tr(x=swing(2,.3,18 if n in('leg_front_left','leg_back_right') else -18,-18 if n in('leg_front_left','leg_back_right') else 18,0))['x']
+    out['dance_spin']=(1.2,'loop',tr(rig=([(0,Z),(.6,(0,180,0),S),(1.2,(0,360,0),S)],[(0,Z),(.15,(0,3,0),Q),(.3,Z,IN),(.6,Z),(.75,(0,3,0),Q),(.9,Z,IN),(1.2,Z)],[(0,ON),(.15,(.92,1.12,.92)),(.3,(1.1,.88,1.1)),(.6,ON),(.75,(.92,1.12,.92)),(.9,(1.1,.88,1.1)),(1.2,ON)]),
+        **arms(swing(1,.6,-115,-60),swing(1,.6,60,115))))
+    out['sing']=(1.6,'loop',tr(body=([(0,(-10,0,-5)),(.8,(-14,0,5),S),(1.6,(-10,0,-5),S)],None,[(0,ON),(.4,(1.06,.94,1.06),S),(.8,ON,S),(1.2,(.96,1.07,.96),S),(1.6,ON,S)]),
+        **arms(swing(1,.8,-45,-70),swing(1,.8,70,45))))
+    out['stir']=(1,'loop',tr(rig=[(0,(6,-10,0)),(.25,(9,0,0),S),(.5,(6,10,0),S),(.75,(3,0,0),S),(1,(6,-10,0),S)],
+        **arms([(0,(-70,-25,0)),(.25,(-85,0,0),S),(.5,(-70,25,0),S),(.75,(-55,0,0),S),(1,(-70,-25,0),S)],[(0,(-70,-25,0)),(.25,(-85,0,0),S),(.5,(-70,25,0),S),(.75,(-55,0,0),S),(1,(-70,-25,0),S)])))
+    out['pour']=(1.2,'loop',tr(rig=([(0,(16,0,-3)),(.6,(20,0,3),S),(1.2,(16,0,-3),S)],None),**arms(swing(1,.6,-75,-60,0),swing(1,.6,-75,-60,0))))
+    out['knead']=(.6,'loop',tr(rig=([(0,(12,0,-4)),(.3,(12,0,4),S),(.6,(12,0,-4),S)],[(0,Z),(.15,(0,-.5,0)),(.3,Z),(.45,(0,-.5,0)),(.6,Z)]),**arms(pump(.6,-95,-35),pump(.6,-95,-35,phase=1))))
+    out['fish']=(2,'loop',tr(rig=([(0,(-6,0,0)),(1,(-3,0,0),S),(2,(-6,0,0),S)],hold(2,0,-2,0)),body=(None,None,[(0,ON),(1,(1.02,.97,1.02),S),(2,ON,S)]),
+        **arms(swing(1,1,-70,-62,0),swing(1,1,-70,-62,0)),**TUCK_FOR(2)))
+    out['steer']=(1,'loop',tr(rig=([(0,(0,0,-3)),(.5,(0,0,3),S),(1,(0,0,-3),S)],hold(1,0,-2,0)),**arms(pump(1,-85,-55),pump(1,-85,-55,phase=1)),**TUCK_FOR(1)))
+    out['sit']=(2,'loop',tr(rig=(None,hold(2,0,-2,0)),body=(None,None,[(0,ON),(1,(1.02,.97,1.02),S),(2,ON,S)]),**TUCK_FOR(2)))
+    out['haul']=(.5,'loop',tr(rig=([(0,(0,0,-4)),(.25,(0,0,4),S),(.5,(0,0,-4),S)],[(0,Z),(.125,(0,.7,0)),(.25,Z),(.375,(0,.7,0)),(.5,Z)]),body=(None,None,[(0,(1.04,.93,1.04)),(.5,(1.04,.93,1.04))]),**up(.5),**steps(.5,24)))
+    out['cheer']=(.6,'loop',tr(rig=(None,[(0,Z),(.15,(0,3,0),Q),(.3,Z,IN),(.6,Z)],[(0,ON),(.1,(.94,1.1,.94)),(.3,(1.08,.9,1.08)),(.6,ON,S)]),**arms(swing(2,.15,-100,-130),swing(2,.15,100,130))))
+    out['guard']=(.6,'loop',tr(rig=([(0,(6,0,-3)),(.3,(6,0,3),S),(.6,(6,0,-3),S)],[(0,Z),(.15,(0,1,0),Q),(.3,Z,IN),(.45,(0,1,0),Q),(.6,Z,IN)]),**arms(pump(.6,-85,-65),pump(.6,-85,-65,phase=1)),**steps(.6,10)))
+    out['flail']=(.4,'loop',tr(rig=([(0,(-8,0,-10)),(.2,(8,0,10),S),(.4,(-8,0,-10),S)],None,None),**arms(swing(2,.1,-30,-130),swing(2,.1,130,30)),**steps(.4,55)))
+    out['roll']=(.5,'loop',tr(rig=([(0,Z),(.5,(360,0,0))],None),body=(None,None,[(0,(1.05,.92,1.05)),(.5,(1.05,.92,1.05))]),**arms(hold(.5,-60,0,20),hold(.5,-60,0,-20)),**TUCK_FOR(.5)))
+    out['doze']=(3,'loop',tr(rig=(hold(3,0,0,82),hold(3,2,3,0)),body=(None,None,[(0,ON),(1.5,(1.05,1.03,1.05),S),(3,ON,S)]),**arms(hold(3,-40,0,0),hold(3,-40,0,0)),**legset(-20,20,lambda a:hold(3,a,0,0))))
+    out['hide']=(1,'loop',tr(rig=(hold(1,14,0,0),hold(1,0,-1.6,0)),body=([(round(i*.05,2),(0,0,1.2 if i%2 else -1.2)) for i in range(20)]+[(1,(0,0,-1.2))],None,[(0,(1.08,.86,1.08)),(1,(1.08,.86,1.08))]),
+        **arms(hold(1,-105,35,0),hold(1,-105,-35,0)),**TUCK_FOR(1)))
+    out['march']=(.8,'loop',tr(rig=([(0,(-6,0,-4)),(.4,(-6,0,4),S),(.8,(-6,0,-4),S)],[(0,Z),(.2,(0,1.4,0),Q),(.4,Z,IN),(.6,(0,1.4,0),Q),(.8,Z,IN)]),**arms(pump(.8,-80,40),pump(.8,-80,40,phase=1)),**steps(.8,48)))
+    out['climb']=(.6,'loop',tr(rig=([(0,(-10,0,-5)),(.3,(-10,0,5),S),(.6,(-10,0,-5),S)],None),**arms(pump(.6,-150,-70),pump(.6,-150,-70,phase=1)),**steps(.6,30)))
+    out['balance']=(1.4,'loop',tr(rig=[(0,(0,0,-9)),(.35,(4,0,3),S),(.7,(0,0,10),S),(1.05,(-4,0,-2),S),(1.4,(0,0,-9),S)],**arms(swing(2,.35,-70,-105),swing(2,.35,105,70))))
+    out['sneak']=(1.2,'loop',tr(rig=([(0,(12,0,-3)),(.6,(12,0,3),S),(1.2,(12,0,-3),S)],[(0,(0,-.4,0)),(.3,(0,.8,0),S),(.6,(0,-.4,0),S),(.9,(0,.8,0),S),(1.2,(0,-.4,0),S)]),body=(None,None,[(0,(1.05,.88,1.05)),(1.2,(1.05,.88,1.05))]),**arms(hold(1.2,-50,0,-15),hold(1.2,-50,0,15)),**steps(1.2,28)))
+    # Once.
+    jump=lambda t,high:[(0,Z),(t*.15,(0,-1,0),Q),(t*.5,(0,high,0),Q),(t*.85,Z,IN),(t,Z)]
+    out['flip']=(.8,'once',tr(rig=([(0,Z),(.12,Z),(.66,(360,0,0),S),(.8,(360,0,0))],jump(.8,6)),**arms([(0,Z),(.15,(0,0,-90),OUT),(.6,(0,0,-90)),(.8,Z,S)],[(0,Z),(.15,(0,0,90),OUT),(.6,(0,0,90)),(.8,Z,S)])))
+    out['backflip']=(.8,'once',tr(rig=([(0,Z),(.12,Z),(.66,(-360,0,0),S),(.8,(-360,0,0))],jump(.8,6)),**arms([(0,Z),(.15,(0,0,-90),OUT),(.6,(0,0,-90)),(.8,Z,S)],[(0,Z),(.15,(0,0,90),OUT),(.6,(0,0,90)),(.8,Z,S)])))
+    out['twist']=(.8,'once',tr(rig=([(0,Z),(.1,Z),(.7,(0,720,0),S),(.8,(0,720,0))],jump(.8,5)),**arms([(0,Z),(.2,(0,0,-150),OUT),(.65,(0,0,-150)),(.8,Z,S)],[(0,Z),(.2,(0,0,150),OUT),(.65,(0,0,150)),(.8,Z,S)])))
+    out['punch']=(.35,'once',tr(rig=([(0,Z),(.06,(-4,-12,0)),(.14,(12,20,0),OUT),(.35,Z,S)],[(0,Z),(.14,(0,0,-2.5),OUT),(.35,Z,S)]),arm_right=([(0,Z),(.06,(30,0,20)),(.14,(-95,0,0),OUT),(.35,Z,S)],[(0,Z),(.14,(0,0,-2),OUT),(.35,Z,S)])))
+    out['duck']=(.45,'once',tr(rig=([(0,Z),(.12,(10,0,-12),OUT),(.3,(10,0,-12)),(.45,Z,S)],None,[(0,ON),(.12,(1.18,.55,1.18),OUT),(.3,(1.18,.55,1.18)),(.45,ON,B1)])))
+    out['knocked']=(1.6,'once',tr(rig=([(0,Z),(.25,(-88,0,0),OUT),(1.1,(-88,0,0)),(1.35,Z,B1),(1.6,Z)],[(0,Z),(.12,(0,4,3),OUT),(.25,(0,3,4),IN),(1.1,(0,3,4)),(1.25,(0,4,2),Q),(1.35,Z,IN),(1.6,Z)]),
+        **arms([(0,Z),(.25,(0,0,-90),OUT),(1.1,(0,0,-90)),(1.35,Z,S),(1.6,Z)],[(0,Z),(.25,(0,0,90),OUT),(1.1,(0,0,90)),(1.35,Z,S),(1.6,Z)]),
+        **legset(30,-30,lambda a:[(0,Z),(.25,(a,0,0)),(.45,(-a,0,0),S),(.65,(a,0,0),S),(.85,(-a,0,0),S),(1.1,(a,0,0),S),(1.35,Z,S),(1.6,Z)])))
+    out['bow']=(1.1,'once',tr(rig=[(0,Z),(.35,(38,0,0),OUT),(.75,(38,0,0)),(1.1,Z,S)],arm_left=[(0,Z),(.35,(0,0,-80),OUT),(.75,(0,0,-80)),(1.1,Z,S)],arm_right=[(0,Z),(.35,(-60,-40,0),OUT),(.75,(-60,-40,0)),(1.1,Z,S)]))
+    out['throw']=(.6,'once',tr(rig=([(0,Z),(.2,(-14,-10,0),OUT),(.34,(18,8,0),IN),(.6,Z,S)],[(0,Z),(.34,(0,1.5,-1),Q),(.45,Z,IN),(.6,Z)]),**arms([(0,Z),(.2,(-150,0,0),OUT),(.34,(-50,0,0),IN),(.6,Z,S)],[(0,Z),(.2,(-150,0,0),OUT),(.34,(-50,0,0),IN),(.6,Z,S)])))
+    out['heave']=(.8,'once',tr(rig=([(0,Z),(.15,(14,0,0),OUT),(.45,(-26,0,0),B1),(.8,Z,S)],[(0,Z),(.45,(0,0,2),OUT),(.8,Z,S)]),**arms([(0,(-60,0,0)),(.15,(-40,0,0)),(.45,(-140,0,0),OUT),(.8,Z,S)],[(0,(-60,0,0)),(.15,(-40,0,0)),(.45,(-140,0,0),OUT),(.8,Z,S)])))
+    out['whistle']=(.8,'once',tr(body=([(0,Z),(.2,(-10,0,0),OUT),(.3,(6,0,0)),(.6,(6,0,0)),(.8,Z,S)],None,[(0,ON),(.2,(1.15,1.08,1.15),OUT),(.6,(.93,.97,.93),S),(.8,ON,S)]),arm_right=[(0,Z),(.2,(-120,-40,0),OUT),(.6,(-120,-40,0)),(.8,Z,S)],arm_left=[(0,Z),(.25,(0,0,-120),OUT),(.6,(0,0,-120)),(.8,Z,S)]))
+    out['shake']=(.8,'once',tr(body=[(0,Z)]+shake(.05,.7,(0,26,8))[1:]+[(.8,Z)],**arms([(0,Z)]+shake(.05,.7,(0,0,45))[1:]+[(.8,Z)],[(0,Z)]+shake(.05,.7,(0,0,45))[1:]+[(.8,Z)])))
+    out['clap']=(1.2,'once',tr(**arms([(0,Z)]+[(round(.1+i*.1,2),(-85,30 if i%2 else -20,0)) for i in range(10)]+[(1.2,Z,S)],[(0,Z)]+[(round(.1+i*.1,2),(-85,-30 if i%2 else 20,0)) for i in range(10)]+[(1.2,Z,S)]),rig=(None,[(0,Z)]+[(round(.1+i*.1,2),(0,.6 if i%2 else 0,0)) for i in range(10)]+[(1.2,Z)])))
+    out['laugh']=(1.2,'once',tr(rig=([(0,Z),(.2,(-16,0,0),OUT),(1,(-16,0,0)),(1.2,Z,S)],[(0,Z)]+[(round(.1+i*.1,2),(0,1 if i%2 else 0,0)) for i in range(10)]+[(1.2,Z)]),**arms(hold(1.2,-60,25,0),hold(1.2,-60,-25,0))))
+    out['trip']=(1.3,'once',tr(rig=([(0,Z),(.2,(80,0,0),IN),(.9,(80,0,0)),(1.1,Z,B1),(1.3,Z)],[(0,Z),(.1,(0,2,-1),Q),(.2,(0,1.5,-3),IN),(.9,(0,1.5,-3)),(1.1,Z,Q),(1.3,Z)],[(0,ON),(.2,ON),(.26,(1.15,1.15,.75)),(.45,ON,B1),(1.3,ON)]),
+        **arms([(0,Z),(.15,(0,0,-110)),(.9,(0,0,-110)),(1.1,Z,S),(1.3,Z)],[(0,Z),(.15,(0,0,110)),(.9,(0,0,110)),(1.1,Z,S),(1.3,Z)])))
+    out['point']=(1,'once',tr(rig=[(0,Z),(.15,(6,-8,0),OUT),(.8,(6,-8,0)),(1,Z,S)],arm_right=([(0,Z),(.15,(-90,0,0),B1),(.8,(-90,0,0)),(1,Z,S)],[(0,Z),(.15,(0,0,-1.5),B1),(.8,(0,0,-1.5)),(1,Z,S)])))
+    out['shrug']=(.9,'once',tr(body=[(0,Z),(.2,(0,0,8),OUT),(.65,(0,0,8)),(.9,Z,S)],**arms([(0,Z),(.2,(-30,0,-70),OUT),(.65,(-30,0,-70)),(.9,Z,S)],[(0,Z),(.2,(-30,0,70),OUT),(.65,(-30,0,70)),(.9,Z,S)])))
+    out['gulp']=(.7,'once',tr(body=([(0,Z),(.15,(-14,0,0),OUT),(.35,(8,0,0),IN),(.7,Z,S)],None,[(0,ON),(.15,(1.12,1.12,1.12),OUT),(.35,(1.2,.82,1.2)),(.5,(.94,1.08,.94)),(.7,ON,B1)])))
+    return {n:(length,loop,{b:facing(b,c) for b,c in tracks.items()}) for n,(length,loop,tracks) in out.items()}
+def facing(bone,channels):
+    """Above, 20 about x leans forwards, and an arm at -90 points forwards and at -115 up. The model leans forwards at -20, and an arm is a stub that points
+    to its side: it swings forwards about y and up about z."""
+    if bone not in('rig','body','arm_left','arm_right') or 'rotation' not in channels: return channels
+    side=-1 if bone=='arm_left' else 1
+    def turn(x,y,z):
+        if not bone.startswith('arm'): return (-x,y,z)
+        return (0,y,z+side*115) if x<=-100 else (0,y-side*x,z)
+    return {**channels,'rotation':[(t,turn(*v),*e) for t,v,*e in channels['rotation']]}
+def TUCK_FOR(t): return {n:([(0,(x,0,0)),(t,(x,0,0))],[(0,(0,1,0)),(t,(0,1,0))]) for n,x in (('leg_front_left',-80),('leg_front_right',-80),('leg_back_left',60),('leg_back_right',60))}
+
 def geo(name,bones,box,size):
     out=[]
     for b in bones:

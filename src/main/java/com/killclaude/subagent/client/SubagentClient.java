@@ -5,6 +5,7 @@ import com.killclaude.net.ClickPayload;
 import com.killclaude.net.RanchPayload;
 import com.killclaude.ranch.life.HomePet;
 import com.killclaude.ranch.life.LifeModule;
+import com.killclaude.ranch.life.Prop;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
 import com.killclaude.subagent.LostEntity;
@@ -46,6 +47,7 @@ public final class SubagentClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(LifeModule.PET.get(), SubagentRenderer::new);
             event.registerEntityRenderer(LifeModule.TOY.get(), RanchToys::new);
+            event.registerEntityRenderer(LifeModule.PROP.get(), RanchProps::new);
         });
         RanchLife.init(NeoForge.EVENT_BUS);
         RanchBook.onOpen = page -> Minecraft.getInstance().setScreen(new RanchBookScreen(page));
@@ -62,7 +64,8 @@ public final class SubagentClient {
         BlockHitResult book = game.hitResult instanceof BlockHitResult hit && (Ranch.bookAt(game.level, hit.getBlockPos()) || Ranch.benchAt(game.level, hit.getBlockPos())) ? hit : null;
         // The rancher too: whoever holds a weapon would otherwise never get his book.
         ResidentEntity rancher = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof ResidentEntity one && one.skin().startsWith(RanchBook.RANCHER) ? one : null;
-        if (pet == null && thing == null && book == null && rancher == null) return;
+        Prop prop = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Prop one ? one : null;
+        if (pet == null && thing == null && book == null && rancher == null && prop == null) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
@@ -71,6 +74,7 @@ public final class SubagentClient {
         game.player.swing(InteractionHand.MAIN_HAND);
         if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
         else if (book != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, book);
+        else if (prop != null) game.gameMode.interact(game.player, prop, InteractionHand.MAIN_HAND);
         else if (rancher != null) game.gameMode.interact(game.player, rancher, InteractionHand.MAIN_HAND);
         // Whose it is and what comes of it is the server's to say.
         else if (pet instanceof HomePet) game.gameMode.interact(game.player, pet, InteractionHand.MAIN_HAND);

@@ -25,11 +25,22 @@ public final class LifeModule {
     public static final DeferredHolder<EntityType<?>, EntityType<Toy>> TOY = ENTITIES.register("ranch_toy",
             () -> EntityType.Builder.<Toy>of(Toy::new, MobCategory.MISC).sized(0.72f, 0.72f).clientTrackingRange(8).updateInterval(1).fireImmune().noSave().noSummon().build("ranch_toy"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Prop>> PROP = ENTITIES.register("ranch_prop",
+            () -> EntityType.Builder.<Prop>of(Prop::new, MobCategory.MISC).sized(0.8f, 0.8f).clientTrackingRange(8).updateInterval(1).fireImmune().noSave().noSummon().build("ranch_prop"));
+
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(PET.get(), SubagentEntity.attributes().build()));
         Meadows.init(NeoForge.EVENT_BUS);
-        Ideas.add(new Seesaw.Play(), new Barrel.Play(), new Ball.Chase());
+        Ideas.group("toys", "the toys", new Seesaw.Play(), new Barrel.Play(), new Ball.Chase());
+        Yards.init();
+        Waters.init();
+        Chores.init();
+        Talents.init();
+        Tricks.init();
+        Friends.init();
+        Games.init();
+        Rides.init();
         RanchStation.more(LifeStation::buttons);
     }
 }

@@ -467,8 +467,14 @@ public final class Meadow {
         pet.rest = 20;
     }
 
+    /** Whether everything it takes stands here. */
+    public boolean built(Idea idea) {
+        return idea.needs().entrySet().stream().allMatch(need -> stands(need.getKey()) >= need.getValue());
+    }
+
     /** Begins it now if it can be. */
     private boolean begin(Idea idea, List<HomePet> free) {
+        if (!built(idea)) return false;
         List<HomePet> all = new ArrayList<>(free);
         Collections.shuffle(all, new java.util.Random(random.nextLong()));
         Activity made = null;
@@ -501,6 +507,12 @@ public final class Meadow {
         return begin(idea, idle(pet -> true));
     }
 
+    /** All of these that can be at once, as far as the pets go round. Says how many began. */
+    int force(List<Idea> ideas) {
+        stopAll();
+        return (int) ideas.stream().filter(idea -> begin(idea, idle(pet -> true))).count();
+    }
+
     /** For the playground: for this long everybody is busy. */
     public void everything(int forTicks) {
         everythingUntil = ticks + forTicks;
@@ -519,7 +531,7 @@ public final class Meadow {
         int sum = 0;
         for (Idea idea : Ideas.all()) {
             if (idea.rare() != rare || restsUntil.getOrDefault(idea, 0) > ticks && !all) continue;
-            int weight = idea.weight(this);
+            int weight = built(idea) ? idea.weight(this) : 0;
             if (weight <= 0) continue;
             sum += weight;
             could.add(idea);

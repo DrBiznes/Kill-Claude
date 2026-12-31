@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * One thing that some pets are doing together, from the walk there to its end. Each pet has one or none. Whatever ends it (it is over, one of them
@@ -16,6 +17,7 @@ public abstract class Activity {
     protected final RandomSource random;
     protected final List<HomePet> cast = new ArrayList<>();
     final Set<String> held = new HashSet<>();
+    private final List<Prop> props = new ArrayList<>();
     Idea of;
     private boolean over;
     /** Ticks since it began. */
@@ -67,6 +69,20 @@ public abstract class Activity {
         meadow.release(this, place);
     }
 
+    /**
+     * A thing of this activity's, seen by everybody: say {@link Prop#block} or {@link Prop#item} next. It goes when the activity does, or before
+     * with {@link Prop#discard}. A dozen at a time is plenty.
+     *
+     * @param middle in the world
+     */
+    protected final Prop prop(Vec3 middle) {
+        props.removeIf(Prop::isRemoved);
+        Prop prop = Prop.make(meadow, middle);
+        props.add(prop);
+        meadow.level.addFreshEntity(prop);
+        return prop;
+    }
+
     public final boolean over() {
         return over;
     }
@@ -83,6 +99,11 @@ public abstract class Activity {
     final void close() {
         if (over) return;
         over = true;
-        end();
+        try {
+            end();
+        } finally {
+            props.forEach(Prop::discard);
+            props.clear();
+        }
     }
 }

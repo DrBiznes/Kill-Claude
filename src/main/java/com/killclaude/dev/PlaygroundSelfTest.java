@@ -246,6 +246,8 @@ public final class PlaygroundSelfTest {
             Map.entry("subagents", SubagentScript::subagents),
             // The ranch: a full one, taking one along with a real click, what floats over it, and home again.
             Map.entry("ranch", RanchScript::ranch),
+            // What the pets do at home, one after the other. KC_LIFE picks some.
+            Map.entry("life", LifeScript::life),
             // What a won branch and boss pay for the ranch, and the book's page about it.
             Map.entry("materials", RanchScript::materials),
             // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
@@ -524,6 +526,8 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
+    /** How many there are by now: the number of the next one. */
+    public static volatile int pictures;
     /** A picture every second tick, for a clip. */
     public static volatile boolean filming;
 
