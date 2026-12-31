@@ -1,21 +1,21 @@
-"""The icon of push_to_prod, a placeholder: a chip with a mark."""
+"""The icon of push_to_prod: a server rack dropping, lights on, with the streaks of its fall."""
 from sprite import item
 
 item("push_to_prod", [
-    "................",
+    "..r...r..r...r..",
+    "..R...R..R...R..",
     "................",
     "...kkkkkkkkkk...",
-    "..kkggggggggkk..",
-    "..kggggggggggk..",
-    "..kggggggggggk..",
-    "..kggkkkkkkggk..",
-    "..kggkStStkggk..",
-    "..kggkStStkggk..",
-    "..kggkkkkkkggk..",
-    "..kggggggggggk..",
-    "..kggggggggggk..",
-    "..kkggggggggkk..",
+    "...kGGGGGGGGk...",
+    "...kSSSSSSSSk...",
+    "...kSlSySggSk...",
+    "...kSSSSSSSSk...",
+    "...kggggggggk...",
+    "...kSSSSSSSSk...",
+    "...kSlSlSggSk...",
+    "...kSSSSSSSSk...",
     "...kkkkkkkkkk...",
-    "................",
-    "................",
+    "....kk....kk....",
+    ".y............y.",
+    "yyYy.yy..yy.yYyy",
 ])
