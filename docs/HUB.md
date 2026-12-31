@@ -39,17 +39,17 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with Claude's inbox beside it (§3a) | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
-| `world_workshop` | **The workshop.** Built (§2b, §4a) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches. The monument stood here | Claude, now and then | 17, 120, 31 | 11 |
-| `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 50, 120, 14 | 16 |
+| `world_workshop` | **The workshop** (§2f) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches | Claude, now and then | 16, 120, 31 | 12 |
+| `class_hall` | **The great hall** (§2f) | **Unlocks:** Claude's storage ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 49, 120, 12 | 18 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
-| `storage` | **A small pond.** Built (§2b). It keeps the plot for whatever needs one next | | | 44, 120, -24 | 11 |
-| `trophies` | *Nothing.* The trophy house stood here (§2b). Kept flat for the modifiers' place (ACHIEVEMENTS §1) | | | 38, 119, 50 | 10 |
-| `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 66, 118, 59 | 12 |
+| `stones` | **The stones** (§2f) | Where the modifiers of a run will be ([MODIFIERS.md](MODIFIERS.md)). Nothing to click yet | A Claude in a hood | 44, 117, -27 | 11 |
+| `square` | **The town square** (§2f) | Joins the workshop, the great hall and the museum. A well, benches, lamps | | 43, 120, 32 | 9 |
+| `museum` | **The museum** (§2f) | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 56, 120, 54, and the ground 26 to each side | 14 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The tinkerer's shed** | **Options,** as levers and dials you turn. The big one in the middle opens the **HUD's layout,** the last lever puts everything back | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
-| `spare_yard` | **The Keepers' corner.** Rebuilt (§4d) | Every Keeper you free moves in here, into a bay with a piece of its world (STORY §6) | The Keepers and their Guardians | -20, 120, -24 | 10 |
+| `spare_yard` | **The Keepers' corner** (§2f, §4d) | Every Keeper you free moves in here, into a house with a piece of its world (STORY §6) | The Keepers and their Guardians | -20, 120, -25 | 13 |
 | `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | **The PvP arena.** Built (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
@@ -78,19 +78,17 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 ### 2b. The buildings overhaul
 
 **Decided** (james, 2026-12-28): the storage hall is "much more important that people will actually use" and takes the class hall's larger place; the class hall shrinks to three kits or goes; the monument can become "the workshop with our worktables since we dont really need the traiditonal monument"; a PvP arena behind the range with the starting kits and "a small scoreboard"; the range's Claude gets a screen "for picking guns out and stuff for testing and to take over to the pvp arena", and all of it is "reset to just the kit inventory" when a run starts; the Keepers' corner "needs a big update"; fewer floating texts; screens "where it makes sense"; the Old Town stays. **No code for old saves:** the mod is not released, so a playtest world is deleted instead.
-Which building goes where and how each works is **Claude's call**. **Decided** by james (2026-12-29): the kits and their teachers go to the landing, by the port and the boat, and the old storage plot holds a pond until a feature needs the plot; the arena may allow what you took at the range, by a lever beside it; the range hands out your own unlocks; the milestones are gone; the trophy plot waits for the place of the modifiers, in 0.3.0.
+Which building goes where and how each works is **Claude's call**. **Decided** by james (2026-12-29): the kits and their teachers go to the landing, by the port and the boat; the arena may allow what you took at the range, by a lever beside it; the range hands out your own unlocks; the milestones are gone.
 
 | Plot | After the overhaul | Its thread |
 |---|---|---|
 | `class_hall` | **The great hall.** Built, see below | A |
-| `storage` | **A small pond** (`HubPond`), see below. The kit stalls stand at the landing. The music corner stands behind a log at the campfire | A |
 | `world_workshop` (was `hub_monument`) | **The workshop. Built:** a hall open to the road with seven places along three walls, under a skylight. A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136; its roof ends at 129 | D |
 | `table_1` to `table_7` | **Gone.** The climb to the gate is the land's again | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
 | `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did. **Built:** §4d | E |
 | `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
-| `trophies` | **Taken down.** Its sixteen milestones are gone (**Decided**, james, 2026-12-29), its beaten bosses stand in the museum's gallery, its dead bush and cushion in the great hall. The plot is grass, held flat and reachable by the level check, for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it is **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
 **The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`; the finale wears the great hall, the workshop and Claude's house (`LastTown.HOUSES`).
@@ -103,8 +101,6 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 
 **The kit stalls** (`HubKits`, built; a robot has photographed them and taken a kit, no person has walked them). **Decided** (james, 2026-12-29): the kits belong at the spawn area "by the port and boat", and the old plot "can stay empty", with "a small pond or something like that we can replace easily". Three stalls under one spruce roof along the east side of the landing's square, between the row and the post office, looking west at where you arrive: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. A paved strip joins them to the square. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it. The map's *Starting kits* is here. They stand north-east of the party's row, behind the lobby's camera, so they are not in its picture.
 
-**The pond** (`HubPond`, built; the same robot). Water two blocks deep with lily pads and reeds, a bench, and a sign that says the plot is kept for something. **To build here,** take its line out of `Homestead.build`, delete the class and the sign's four lines in `hub.json`. Nothing else knows it. The finale no longer uses this plot (FINALE §2: he wears the workshop instead).
-
 **The test loadout** is in §2c.
 
 **Screens** are built from `client/hubscreen` ([HUD_AND_UI.md](HUD_AND_UI.md) §2q), so that the storekeeper, the range's Claude, the curator and the teachers look like the rancher's book.
@@ -115,6 +111,32 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 - A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the workshop and the beacon are a class each (`HubCampfire`, `HubWorlds`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_keepers.json` and `hub_lighthouse.json`.
 - Each applies the text rule of ROOM_KIT §4c to its own place: one thing at most floats there by itself.
 - Nobody here touches the ranch, the rancher's book or the Old Town.
+
+### 2f. The town: everyone builds their own
+
+**Decided** (james, 2026-12-31): the workshop, the Keepers' corner, the great hall and the museum looked alike, all copper roofs on spruce, and are redesigned "more distinct like an actual spawn town on a cool minecraft smp would be". The direction is "everyone builds own", **"but not too varied":** no building may be the one "sooo wrong for town" that everybody is silently mad about. The museum gets bigger, the workshop gets room for many more tables, and the mail tube over it becomes part of its design. The empty plot becomes "a sort of archaic ancient stone hendge sort of monument" for the modifiers, with a stand-in Claude and no menus yet.
+The rest is **Claude's call.**
+
+**The idea:** whoever runs a place built it. One shape, one wall and one roof each, on the same stone and under the same lamps.
+
+**What keeps it one town.** Every building here follows all of these:
+
+1. **The same foot and trim** (`Town`): stone foot two or three courses high, dark oak for doors, frames and posts, warm lanterns, `Town.lamp`, `Town.PAVING` on forecourts and steps.
+2. **Muted, natural blocks.** Stone, deepslate, timber, plaster, brick, terracotta. **One accent each,** used sparingly. No concrete, no neon glass, no glowing blocks as walls, no big flat field of one color.
+3. **One big idea,** told by the silhouette. The rest is quiet and well made: walls with depth, a base, a middle and a top, eaves that stand out, windows with sills.
+4. **Scale:** ordinary walls 6 to 9 high. A roof or tower ends below 23 over the square (y 143), except the workshop's rings.
+5. **No copper.** Here it is the mail's color: tube stations, posts, the post office.
+6. **It belongs to its ground:** steps, a path to the door, a few plants at the foot. Nothing floats, no blank back wall.
+
+| Place | Its one idea | Walls | Roof | Accent |
+|---|---|---|---|---|
+| **The workshop** | A round observatory with three gold rings over its dome, and **the mail tube runs through them** | Deepslate and tuff brick | Dome of deepslate tile and dark prismarine, with a skylight | Gold, on the rings |
+| **The great hall** | A longhouse whose steep roof comes down almost to the ground | White plaster between dark oak timbers | Dark shingles | Red banners |
+| **The museum** | A museum of natural history: a long front with two towers and a grand door on the square | Cream sandstone with bands of slate blue-gray | Slate, with a glass ridge over the main hall | Moss green, at doors and windows |
+| **The Keepers' corner** | A ring of very small houses round a cherry tree and one long table | Plaster and timber, with trim from each Keeper's world | Small steep gables | Cherry blossom |
+| **The stones** | A ring of leaning giants in a hollow. **Nobody built it:** it was here before Claude came | Tuff, andesite, mossy cobble | None | One vein of gold, on Greed's stone |
+
+**The ground** (`Homestead`, `HubSquare`): the square lies between the workshop in the west, the great hall in the north and the museum in the south. Roads lead from it to the main road and to the ranch. The museum has a second door in the south, with a stair down to the harbor road. The stones lie three blocks deep in a hollow under the cliff, with a small pond beside them.
 
 ### 2e. The port
 
