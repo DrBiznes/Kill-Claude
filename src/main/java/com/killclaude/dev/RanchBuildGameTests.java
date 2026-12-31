@@ -140,10 +140,12 @@ public final class RanchBuildGameTests {
         check(helper, again(Built.PART, built).equals(built) && built.level(Building.TRAMPOLINE) == 3 && built.level(Building.SEWING_ROOM) == 1 && built.level(Building.RAILWAY) == 0, "kept: " + built);
         // A change made up for later runs on another profile than the one it was looked at with.
         check(helper, Built.NONE.buy(Building.TRAMPOLINE, 1, 9).equals(Built.NONE), "paid with timber that isn't there");
-        // Bought from the book, where a double click sends the same again.
+        // The book's button, which does nothing away from the ranch (this server has none). A double click sends the same again.
         Builder.Buy pool = new Builder.Buy(Building.SWIMMING_POOL.id(), 1);
         Builder.clicked(player, pool);
-        Builder.clicked(player, pool);
+        check(helper, Profiles.get(player, Built.PART).equals(built), "sold to somebody far from the ranch");
+        Builder.buy(player, Building.SWIMMING_POOL, pool.level());
+        Builder.buy(player, Building.SWIMMING_POOL, pool.level());
         check(helper, Profiles.get(player, Built.PART).level(Building.SWIMMING_POOL) == 1 && timber(player) == 83, "a double click in the book: " + Profiles.get(player, Built.PART));
         Built bought = Profiles.get(player, Built.PART);
         // What isn't on sale yet is not sold, whatever a client sends.
