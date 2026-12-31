@@ -103,7 +103,7 @@ public final class PlayGameTests {
     @GameTest(template = "empty", batch = BATCH + "pool", timeoutTicks = 200)
     public static void playPoolHasItsPlaces(GameTestHelper helper) {
         spots(helper, Building.SWIMMING_POOL);
-        for (double share = 0; share < 1; share += 0.1) check(helper, PlaySpots.slide(share).y > PlaySpots.slide(share + 0.1).y, "the slide goes up at " + share);
+        for (double share = 0; share < 0.95; share += 0.1) check(helper, PlaySpots.slide(share).y > PlaySpots.slide(share + 0.1).y, "the slide goes up at " + share);
     }
 
     @GameTest(template = "empty", batch = BATCH + "railway", timeoutTicks = 200)

@@ -60,8 +60,8 @@ public final class PoolView {
     private static final RanchModel[] FLOATS = {new RanchModel("ranch_bathing_ring"), new RanchModel("ranch_bathing_ring", "ranch_bathing_ring_teal", 23)};
     /** The low board and the high one. */
     private static final RanchModel[] BOARDS = {new RanchModel("ranch_springboard"), new RanchModel("ranch_springboard", "ranch_springboard", 7)};
-    /** Where whoever last threw each board stood, so that a new bounce is told from the last. */
-    private static final Vec3[] SPRUNG = new Vec3[2];
+    /** When each board last threw somebody, so that a new bounce is told from the last. */
+    private static final long[] SPRUNG = {-1, -1};
     /** Who was in the water a tick ago. */
     private static final Set<UUID> WET = new HashSet<>();
     /** A landing this near makes a ring squeak, in blocks. */
@@ -131,10 +131,10 @@ public final class PoolView {
             }
         }
         for (int i = 0; level >= 3 && i < BOARDS.length; i++) {
-            Vec3 stood = Bouncing.where(Building.SWIMMING_POOL, i);
-            if (stood != null && stood != SPRUNG[i]) {
+            long threw = Bouncing.at(Building.SWIMMING_POOL, i);
+            if (threw != SPRUNG[i]) {
                 BOARDS[i].play("spring");
-                SPRUNG[i] = stood;
+                SPRUNG[i] = threw;
             }
         }
         // The bucket over the tub drips.
