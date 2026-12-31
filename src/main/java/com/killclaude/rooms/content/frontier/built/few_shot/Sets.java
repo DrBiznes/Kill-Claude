@@ -66,7 +66,11 @@ public final class Sets {
         paint(s, Integer.getInteger("killclaude.views.few_shot_set", 1));
         for (int set = 1; set <= 3; set++) {
             int which = set;
-            site.stage("few_shot_set_" + set, o -> paint(o, which));
+            site.stage("few_shot_set_" + set, o -> {
+                paint(o, which);
+                // The arms of the lamp wheels join, as the level's own do when it is built.
+                o.connect();
+            });
         }
     }
 

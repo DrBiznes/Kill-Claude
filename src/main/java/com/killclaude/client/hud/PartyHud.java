@@ -104,7 +104,7 @@ final class PartyHud {
         // Alone in the game, nobody is there to hear it, muted or not.
         if (!(mc.screen instanceof HudLayoutScreen) && (mc.getConnection() == null || mc.getConnection().getOnlinePlayers().size() < 2)) return y;
         if (!(mc.screen instanceof HudLayoutScreen) && !Voice.connected() && !(Voice.off() && HudState.hud().party().size() > 1)) return y;
-        boolean talks = Voice.talking(mc.player.getUUID()) || mc.screen instanceof HudLayoutScreen;
+        boolean talks = mc.screen instanceof HudLayoutScreen || Voice.talking(mc.player.getUUID());
         Component says = mc.screen instanceof HudLayoutScreen ? null : Voice.off() ? Component.translatable("killclaude.voice.hud.off") : Voice.muted() ? Component.translatable("killclaude.voice.hud.muted") : null;
         if (!talks && says == null) return y;
         if (says != null) says = Fonts.small(says);
