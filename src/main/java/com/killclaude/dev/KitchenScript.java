@@ -73,7 +73,8 @@ final class KitchenScript {
         BlockPos front = buttons.get(button).buttonPos();
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, button, 440);
-        then(100, p -> p.setGameMode(GameType.ADVENTURE));
+        // The hub is still being made when the robot is the first to go there.
+        then(500, p -> p.setGameMode(GameType.ADVENTURE));
         then(20, p -> check("in the kitchen", Kitchen.at(p), p.position() + ""));
     }
 
