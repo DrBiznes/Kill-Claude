@@ -2,6 +2,8 @@ package com.killclaude.subagent;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
@@ -33,7 +35,9 @@ final class SproutBloom implements Ability {
     /** The places of this layer that have had their ghost stood up. */
     private static final Set<String> LIFTED = new HashSet<>();
 
-    private int ticks;
+    private int ticks, lasts;
+    private double range;
+    private Sheet has = Sheet.NONE;
     private Vec3 spot = Vec3.ZERO;
     private @Nullable PropEntity flower;
 
@@ -53,8 +57,8 @@ final class SproutBloom implements Ability {
         return WAIT;
     }
 
-    private static List<ServerPlayer> near(ServerLevel level, Vec3 at) {
-        return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.position().distanceTo(at) <= RANGE).toList();
+    private static List<ServerPlayer> near(ServerLevel level, Vec3 at, double range) {
+        return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.position().distanceTo(at) <= range).toList();
     }
 
     private static boolean canLift(ServerPlayer owner) {
@@ -71,8 +75,11 @@ final class SproutBloom implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
-        if (!Ranch.at(owner) && near(owner.serverLevel(), owner.position()).stream().noneMatch(p -> p.getHealth() < p.getMaxHealth()) && !canLift(owner)) return false;
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
+        this.has = has;
+        range = RANGE * has.times(Boost.SIZE);
+        lasts = Math.round(TICKS * has.times(Boost.LINGER));
+        if (!Ranch.at(owner) && near(owner.serverLevel(), owner.position(), range).stream().noneMatch(p -> p.getHealth() < p.getMaxHealth()) && !canLift(owner)) return false;
         spot = inFront(owner);
         ticks = -WIND_UP;
         pet.play("sprout");
@@ -88,20 +95,22 @@ final class SproutBloom implements Ability {
             ticks++;
             return true;
         }
-        if (ticks == 0) flower = PropEntity.spawn(SubagentProps.FLOWER.get(), owner, spot, TICKS + 5, Shape.lookOf(pet));
+        if (ticks == 0) flower = PropEntity.spawn(SubagentProps.FLOWER.get(), owner, spot, lasts + 5, Shape.lookOf(pet));
         if (ticks == BLOOMS) lift(owner);
-        if (ticks > 0 && ticks % EVERY == 0) {
-            for (ServerPlayer one : near(level, spot)) Combat.api().heal(one, HEALS, "subagent_sprout");
+        // What is over at the end of a longer bloom heals its share of a second.
+        int since = ticks % EVERY == 0 ? EVERY : ticks == lasts ? ticks % EVERY : 0;
+        if (ticks > 0 && since > 0) {
+            for (ServerPlayer one : near(level, spot, range)) Combat.api().heal(one, HEALS * has.times(Boost.PUNCH) * since / EVERY, "subagent_sprout");
             KitFx.sound(level, spot, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 0.8f + 0.1f * (ticks / EVERY));
         }
         if (ticks % 4 == 0) {
             level.sendParticles(ParticleTypes.CHERRY_LEAVES, spot.x, spot.y + 2.4, spot.z, 2, 1.2, 0.2, 1.2, 0);
             for (int i = 0; i < 8; i++) {
                 double a = ticks * 0.05 + i * Math.PI / 4;
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.x + Math.cos(a) * RANGE, spot.y + 0.1, spot.z + Math.sin(a) * RANGE, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.x + Math.cos(a) * range, spot.y + 0.1, spot.z + Math.sin(a) * range, 1, 0, 0, 0, 0);
             }
         }
-        if (++ticks <= TICKS) return true;
+        if (++ticks <= lasts) return true;
         pet.errand(null);
         flower = null;
         return false;

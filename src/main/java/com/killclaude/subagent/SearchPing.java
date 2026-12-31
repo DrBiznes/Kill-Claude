@@ -1,6 +1,8 @@
 package com.killclaude.subagent;
 
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
@@ -23,6 +25,8 @@ import org.joml.Vector3f;
  */
 final class SearchPing implements Ability {
     static final int WAIT = 1200, FINDS = 3;
+    /** From this much {@link Boost#SIZE} on, as pool 3 gives, it finds one more. Never two. */
+    private static final int MORE_FROM = 15;
     /** How high above its owner it unfolds. */
     private static final double UP = 5;
     /** When the pulse goes, how long the ring takes to sweep out, how far it gets, and how far apart the finds answer. */
@@ -30,7 +34,7 @@ final class SearchPing implements Ability {
     private static final double REACH = 30;
     private static final ParticleOptions AMBER = new DustParticleOptions(new Vector3f(1.0f, 0.75f, 0.15f), 1.8f);
 
-    private int ticks;
+    private int ticks, finds;
     private Vec3 middle = Vec3.ZERO;
     private List<Vec3> found = List.of();
 
@@ -39,17 +43,22 @@ final class SearchPing implements Ability {
         return WAIT;
     }
 
+    static int finds(Sheet has) {
+        return has.percent(Boost.SIZE) >= MORE_FROM ? FINDS + 1 : FINDS;
+    }
+
     private static @Nullable LiveSite site(ServerPlayer owner) {
         Run run = RunManager.current();
         return run == null || !run.has(owner) ? null : run.siteOf(owner);
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
         LiveSite site = site(owner);
         // At the ranch there is nothing to find but the dummy.
         if (!Ranch.at(owner) && (site == null || site.loot().unfound(owner) == 0)) return false;
         ticks = 0;
+        finds = finds(has);
         found = List.of();
         pet.play("search");
         pet.chirp(1.4f);
@@ -65,7 +74,7 @@ final class SearchPing implements Ability {
             middle = pet.position();
             LiveSite site = site(owner);
             var dummy = Ranch.at(owner) ? Ranch.dummy(owner) : null;
-            found = dummy != null ? List.of(dummy.position()) : site == null ? List.of() : site.loot().find(owner, FINDS);
+            found = dummy != null ? List.of(dummy.position()) : site == null ? List.of() : site.loot().find(owner, finds);
             KitFx.sound(pet, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.0f, 0.9f);
             if (!found.isEmpty() && dummy == null) owner.displayClientMessage(Component.translatable("killclaude.subagent.search.found", found.size()), true);
         }
