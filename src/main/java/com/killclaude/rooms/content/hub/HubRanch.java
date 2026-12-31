@@ -22,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The ranch (docs/SUBAGENTS.md §6 and §6b): an open meadow with a rail fence round it, and the rancher's desk by the way in.
  * The barn stands on its east side ({@link RanchBarn}), the ranch house on a knoll behind it ({@link RanchHouse}), and the
- * windmill, pond, orchard and fields round about ({@link RanchGrounds}, {@link RanchGarden}). What is built on the meadow has its spot in {@link RanchSites}. Who lives here and the toys differ for each
- * player, so their own game draws those ({@code subagent/client/Ranch*}). All positions are level coordinates.
+ * windmill, pond, orchard and fields round about ({@link RanchGrounds}, {@link RanchGarden}). What is built on the meadow has its spot in {@link RanchSites}. Who lives here and the toys
+ * are {@code ranch/life}. All positions are level coordinates.
  */
 public final class HubRanch {
     private HubRanch() {}

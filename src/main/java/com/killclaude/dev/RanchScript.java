@@ -14,6 +14,7 @@ import com.killclaude.ranch.client.Holo;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.rooms.content.hub.RanchSites;
+import com.killclaude.ranch.life.Hands;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
@@ -60,7 +61,7 @@ final class RanchScript {
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/many", 440);
         // The hub is still being made when the robot is the first to go there.
-        then(400, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 8, RanchLife.seen.toString()));
+        then(400, p -> check("twenty at home", RanchLife.seen.all() == 20 && RanchLife.seen.naps() == 4, RanchLife.seen.toString()));
         then(120, p -> {});
         // The toys, the bench upstairs in the house, the barn and the fire, each from where one would stand.
         see(new Vec3(-7, 3.5, -10), HubRanch.SEESAW.subtract(HubRanch.MIDDLE), 100);
@@ -188,13 +189,13 @@ final class RanchScript {
         for (int go = 0; go < 4; go++) {
             then(5, p -> {
                 Vec3 pet = RanchLife.seen.awake().stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
-                if (pet != null && RanchLife.petted == 0) p.teleportTo(p.serverLevel(), pet.x, pet.y, pet.z + 1.8, Set.of(), 180, 30);
+                if (pet != null && Hands.petted == 0) p.teleportTo(p.serverLevel(), pet.x, pet.y, pet.z + 1.8, Set.of(), 180, 30);
                 PlaygroundSelfTest.holdSneak = true;
             });
             then(6, p -> {});
-            click(p -> RanchLife.petted > 0 ? null : RanchLife.seen.awake().stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).map(at -> at.add(0, 0.35, 0)).orElse(null));
+            click(p -> Hands.petted > 0 ? null : RanchLife.seen.awake().stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).map(at -> at.add(0, 0.35, 0)).orElse(null));
         }
-        then(30, p -> check("a pat takes nobody along", body(p) == null && herd(p).with().isEmpty() && RanchLife.petted > 0, herd(p).with() + ", petted " + RanchLife.petted));
+        then(30, p -> check("a pat takes nobody along", body(p) == null && herd(p).with().isEmpty() && Hands.petted > 0, herd(p).with() + ", petted " + Hands.petted));
         then(5, p -> PlaygroundSelfTest.holdSneak = false);
         tailor(buttons);
         leave();

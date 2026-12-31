@@ -53,7 +53,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * F, its {@link Ability}. At the ranch it walks.
  */
 public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEntity, Dressed {
-    /** FLY wherever there can be a fight (docs/SUBAGENTS.md §3). WALK and RIDE at the ranch, DOWN only for those that live there. */
+    /** FLY wherever there can be a fight (docs/SUBAGENTS.md §3). WALK and RIDE at the ranch, where those at home are a {@code ranch/life/HomePet}. DOWN only for the lost. */
     public enum Mode { WALK, RIDE, DOWN, FLY }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
@@ -96,7 +96,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         setPersistenceRequired();
     }
 
-    static AttributeSupplier.Builder attributes() {
+    public static AttributeSupplier.Builder attributes() {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, SubagentTuning.HEALTH).add(Attributes.MOVEMENT_SPEED, SubagentTuning.SPEED)
                 .add(Attributes.STEP_HEIGHT, 1.0).add(Attributes.FOLLOW_RANGE, 32);
     }
@@ -202,7 +202,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return entityData.get(HELD);
     }
 
-    void showHeld(ItemStack stack) {
+    protected void showHeld(ItemStack stack) {
         entityData.set(HELD, stack);
     }
 
@@ -563,11 +563,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         play(trick != null && random.nextInt(3) == 0 ? trick : "wave");
     }
 
-    void chirp(float pitch) {
+    public void chirp(float pitch) {
         KitFx.sound(this, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, pitch);
     }
 
-    void puff(int count) {
+    public void puff(int count) {
         if (level() instanceof ServerLevel server) KitFx.particles(server, ParticleTypes.POOF, position().add(0, 0.35, 0), count, 0.2, 0.02);
     }
 
@@ -587,9 +587,14 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         };
     }
 
+    /** One loop instead of all that {@link #mode} says, or null. The pets at home have some of their own. */
+    protected @Nullable RawAnimation base() {
+        return null;
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "base", 3, state -> state.setAndContinue(switch (mode()) {
+        controllers.add(new AnimationController<>(this, "base", 3, state -> state.setAndContinue(base() != null ? base() : switch (mode()) {
             case RIDE -> RIDING;
             case DOWN -> LYING;
             case FLY -> FLYING;

@@ -1,6 +1,7 @@
 package com.killclaude.ranch;
 
 import com.killclaude.net.KcNetwork;
+import com.killclaude.ranch.life.LifeModule;
 import com.killclaude.ranch.food.FoodModule;
 import com.killclaude.ranch.play.PlayModule;
 import com.killclaude.ranch.sewing.SewingModule;
@@ -26,5 +27,6 @@ public final class RanchModule {
         PlayModule.init(modBus);
         FoodModule.init(modBus);
         SewingModule.init(modBus);
+        LifeModule.init(modBus);
     }
 }

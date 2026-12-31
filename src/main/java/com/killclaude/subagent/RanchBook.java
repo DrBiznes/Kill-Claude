@@ -184,7 +184,7 @@ public final class RanchBook {
             }
             case NAME -> Ranch.name(player, one, payload.what());
             case PET -> {
-                // Those at home are petted in their owner's game alone. The one that is along is real, so everybody sees it.
+                // Those at home are clicked themselves (ranch/life/Hands). This is for the one that is along.
                 SubagentEntity body = Subagents.body(player);
                 if (body == null || !one.key().equals(herd.with()) || !Ranch.at(body)) return;
                 body.petted(one.trick());

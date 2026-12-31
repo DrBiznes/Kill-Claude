@@ -3,6 +3,8 @@ package com.killclaude.subagent.client;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.net.ClickPayload;
 import com.killclaude.net.RanchPayload;
+import com.killclaude.ranch.life.HomePet;
+import com.killclaude.ranch.life.LifeModule;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
 import com.killclaude.subagent.LostEntity;
@@ -41,6 +43,10 @@ public final class SubagentClient {
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.HOTBAR, KcIds.id("subagent_storm_dim"),
                 (g, delta) -> StormCloudRenderer.dim(g, delta.getGameTimeDeltaPartialTick(false))));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SubagentClient::onClick);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+            event.registerEntityRenderer(LifeModule.PET.get(), SubagentRenderer::new);
+            event.registerEntityRenderer(LifeModule.TOY.get(), RanchToys::new);
+        });
         RanchLife.init(NeoForge.EVENT_BUS);
         RanchBook.onOpen = page -> Minecraft.getInstance().setScreen(new RanchBookScreen(page));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("ranch_lesson"), (g, delta) -> RanchLessonHud.render(g)));
@@ -51,7 +57,7 @@ public final class SubagentClient {
     private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft game = Minecraft.getInstance();
         if (!event.isUseItem() || event.isCanceled() || game.player == null) return;
-        SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof RanchPet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
+        SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof HomePet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
         BlockPos thing = game.hitResult instanceof BlockHitResult hit && Lost.isThing(game.level, hit.getBlockPos()) ? hit.getBlockPos() : null;
         BlockHitResult book = game.hitResult instanceof BlockHitResult hit && (Ranch.bookAt(game.level, hit.getBlockPos()) || Ranch.benchAt(game.level, hit.getBlockPos())) ? hit : null;
         // The rancher too: whoever holds a weapon would otherwise never get his book.
@@ -66,11 +72,11 @@ public final class SubagentClient {
         if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
         else if (book != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, book);
         else if (rancher != null) game.gameMode.interact(game.player, rancher, InteractionHand.MAIN_HAND);
+        // Whose it is and what comes of it is the server's to say.
+        else if (pet instanceof HomePet) game.gameMode.interact(game.player, pet, InteractionHand.MAIN_HAND);
         // Sneaking, a click is a pat on the head and nothing else.
-        else if (pet instanceof RanchPet home && game.player.isShiftKeyDown()) home.petted(game.player);
         else if (pet != null && !(pet instanceof LostEntity) && Ranch.at(pet) && game.player.isShiftKeyDown()) PacketDistributor.sendToServer(new RanchBook.Do(RanchBook.Action.PET, MyProfile.get(Herd.PART).with(), ""));
-        else if (pet instanceof RanchPet home) PacketDistributor.sendToServer(new RanchPayload(home.key(), home.position()));
-        else if (Ranch.at(pet)) PacketDistributor.sendToServer(new RanchPayload("", pet.position()));
+        else if (Ranch.at(pet)) PacketDistributor.sendToServer(new RanchPayload());
         else game.gameMode.interact(game.player, pet, InteractionHand.MAIN_HAND);
     }
 }
