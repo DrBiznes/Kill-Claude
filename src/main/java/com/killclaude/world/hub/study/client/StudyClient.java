@@ -193,7 +193,7 @@ public final class StudyClient {
                 value = text("bell.how");
                 how = text("bell.cost");
             }
-            default -> value = text("back.how");
+            default -> value = how("back.how");
         }
         boolean plain = c == Control.BELL || c == Control.BACK;
         if (c == Control.BACK) how = null;
