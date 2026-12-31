@@ -4,7 +4,6 @@ import com.killclaude.rooms.content.hub.HubRanch;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,6 +12,8 @@ final class March implements Idea {
     /** How far one marches in a tick, and how long one step is. */
     private static final double PACE = 0.09;
     private static final int BEAT = 8;
+    /** How far the two poles of the banner stand from each other. */
+    private static final double APART = 24.2 / 16;
     /** The way, from the middle of the meadow: east along the path, a half circle north, and back. */
     private static final double START = -16.5, TURN = 8, ROUND = 1.8, LINE = 0.2, HALF_CIRCLE = Math.PI * ROUND;
     /** Where on the way the leader stands before they set off, and where it halts. */
@@ -45,7 +46,9 @@ final class March implements Idea {
 
     @Override
     public Activity begin(Meadow meadow, List<HomePet> free) {
-        return free.size() < 6 ? null : new Marching(meadow, free);
+        if (free.size() < 6) return null;
+        Marching made = new Marching(meadow, free);
+        return made.hold("west", "middle", "east") ? made : null;
     }
 
     /** The point so far along the way, on the ground of the meadow, from its middle: x east, z south, and in y the yaw. */
@@ -75,8 +78,7 @@ final class March implements Idea {
         /** 0 falling in, 1 marching, 2 into the line, 3 bowing. */
         private int phase, since;
         private double front = FROM;
-        private @Nullable Prop drum, skin;
-        private final Prop[] poles = new Prop[2], cloth = new Prop[8];
+        private @Nullable Prop drum, banner;
 
         Marching(Meadow meadow, List<HomePet> free) {
             super(meadow);
@@ -93,9 +95,9 @@ final class March implements Idea {
                     for (int i = 0; i < 2; i++) {
                         HomePet pet = free.get(next++);
                         join(pet);
-                        ranks.add(new Place(pet, behind + i * 1.9, 0, 2));
+                        ranks.add(new Place(pet, behind + i * APART, 0, 2));
                     }
-                    behind += 1.9;
+                    behind += APART;
                     left -= 2;
                     continue;
                 }
@@ -201,11 +203,8 @@ final class March implements Idea {
 
         private void dress() {
             Vec3 at = ranks.getFirst().pet.position();
-            drum = prop(at).block(Blocks.RED_CONCRETE).size(0.46, 0.34, 0.46);
-            skin = prop(at).block(Blocks.WHITE_CONCRETE).size(0.5, 0.06, 0.5);
-            if (ranks.stream().filter(one -> one.job == 2).count() < 2) return;
-            for (int i = 0; i < 2; i++) poles[i] = prop(at).block(Blocks.STRIPPED_OAK_LOG).size(0.09, 1.5, 0.09);
-            for (int i = 0; i < cloth.length; i++) cloth[i] = prop(at).block(i % 2 == 0 ? Blocks.TERRACOTTA : Blocks.BONE_BLOCK).size(0.05, 0.6, 0.26);
+            drum = prop(at).model("ranch_drum").loop("beat");
+            if (ranks.stream().filter(one -> one.job == 2).count() == 2) banner = prop(at).model("ranch_banner").loop("wave");
         }
 
         private void march() {
@@ -217,35 +216,23 @@ final class March implements Idea {
                 one.pet.hold(at, heading(s));
                 one.pet.loop("march");
                 if (one.job == 2) flags.add(at);
-                if (one.job == 1 && drum != null) {
-                    double yaw = Math.toRadians(heading(s));
-                    Vec3 before = at.add(-Math.sin(yaw) * 0.52, 0.38, Math.cos(yaw) * 0.52);
-                    drum.to(before).turn(heading(s), 0, 0);
-                    skin.to(before.add(0, 0.2, 0)).turn(heading(s), 0, 0);
-                }
+                if (one.job == 1 && drum != null) drum.held(one.pet, 0.6, 0.05, 0, 0, 0);
             }
             banner(flags);
             play(since - 1);
         }
 
+        /** Its two poles stand along the way, one beside each carrier, on the side that is looked at from the meadow's south. */
         private void banner(List<Vec3> flags) {
-            if (poles[0] == null) return;
+            if (banner == null) return;
             if (flags.size() < 2) {
-                for (Prop one : poles) one.discard();
-                for (Prop one : cloth) one.discard();
-                poles[0] = null;
+                banner.discard();
+                banner = null;
                 return;
             }
-            Vec3 a = flags.get(0).add(0, 1.25, 0), b = flags.get(1).add(0, 1.25, 0), along = b.subtract(a);
-            for (int i = 0; i < 2; i++) poles[i].to((i == 0 ? a : b).add(0, -0.05, 0));
-            float yaw = Together.yaw(a, b);
+            Vec3 a = flags.get(0), b = flags.get(1), along = b.subtract(a);
             Vec3 aside = new Vec3(-along.z, 0, along.x).normalize();
-            double wide = Math.hypot(along.x, along.z) / cloth.length;
-            for (int i = 0; i < cloth.length; i++) {
-                double wave = Math.sin(since * 0.35 - i * 0.9);
-                Vec3 at = a.add(along.scale((i + 0.5) / cloth.length)).add(aside.scale(wave * 0.09)).add(0, 0.4 + Math.sin(since * 0.35 - i * 0.9 + 1) * 0.04, 0);
-                cloth[i].to(at).turn(yaw, 0, 0).size(0.05, 0.6, wide * 1.05);
-            }
+            banner.to(a.add(along.scale(0.5)).add(aside.scale(-0.3)).add(0, 0.15, 0)).turn(Together.yaw(a, b) + 90, 0, 0);
         }
 
         /** The march, a note a step: flute on top, drum on one and three, snare between, and the bass at each new bar. */
@@ -270,10 +257,9 @@ final class March implements Idea {
             }
             // Whoever stands furthest west goes furthest west, so that nobody crosses.
             line.sort(java.util.Comparator.comparingDouble(HomePet::getX));
-            for (Prop one : new Prop[] {drum, skin, poles[0], poles[1]}) if (one != null) one.discard();
-            for (Prop one : cloth) if (one != null) one.discard();
-            poles[0] = null;
-            drum = null;
+            if (drum != null) drum.discard();
+            if (banner != null) banner.discard();
+            drum = banner = null;
         }
 
         @Override

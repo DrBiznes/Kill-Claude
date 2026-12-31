@@ -196,7 +196,7 @@ public final class LifeFriendsGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 2000, batch = "ranch_friends_8")
     public static void friendsGoThroughTheRoof(GameTestHelper helper) {
-        int[] holed = {0}, boards = {0}, mended = {0};
+        int[] holed = {0}, patched = {0}, mended = {0};
         double[] high = {0};
         Seen block = new Seen();
         play(helper, "through_the_roof", 0, (meadow, one) -> {
@@ -204,16 +204,16 @@ public final class LifeFriendsGameTests {
             for (HomePet pet : one.cast()) high[0] = Math.max(high[0], pet.getY() - floor);
             List<Prop> props = props(meadow);
             long black = props.stream().filter(prop -> prop.block().is(Blocks.BLACK_CONCRETE) && prop.getY() > floor + 9).count();
-            long wood = props.stream().filter(prop -> prop.block().is(Blocks.STRIPPED_OAK_WOOD) && prop.getY() > floor + 9).count();
+            long wood = props.stream().filter(prop -> prop.model().equals("ranch_roof_patch") && prop.getY() > floor + 9).count();
             if (black > 0) holed[0]++;
-            boards[0] = (int) Math.max(boards[0], wood);
-            if (holed[0] > 0 && black == 0 && wood == 0) mended[0]++;
+            if (wood > 0) patched[0]++;
+            if (holed[0] > 0 && black == 0 && wood == 1) mended[0]++;
             // The roof itself is what it was.
             var at = net.minecraft.core.BlockPos.containing(meadow.world(HubRanch.MIDDLE.add(22, 11.9, 6)));
             if (block.state == null) block.state = meadow.level.getBlockState(at);
             check(helper, meadow.level.getBlockState(at) == block.state && !block.state.isAir(), "the roof was changed: " + block.state);
         }, () -> {
-            check(helper, holed[0] > 100 && boards[0] == 3 && mended[0] > 20, "a hole for " + holed[0] + ", " + boards[0] + " boards, mended for " + mended[0]);
+            check(helper, holed[0] > 100 && patched[0] > 50 && mended[0] > 20, "a hole for " + holed[0] + ", a patch for " + patched[0] + ", mended for " + mended[0]);
             check(helper, high[0] > 10, "nobody was on the roof: " + high[0]);
         });
     }

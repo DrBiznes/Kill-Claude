@@ -48,7 +48,8 @@ final class ForkTwins implements Idea {
         others.sort(Comparator.comparingInt((HomePet pet) -> pet.kind() == SubagentKind.FORK ? 0 : 1));
         HomePet left = others.get(0);
         HomePet right = others.stream().filter(pet -> pet != left && pet.kind() == left.kind()).findFirst().orElse(others.get(1));
-        return new Running(meadow, fork, left, right);
+        Running made = new Running(meadow, fork, left, right);
+        return made.hold("west") ? made : null;
     }
 
     private static final class Running extends Stunt {
