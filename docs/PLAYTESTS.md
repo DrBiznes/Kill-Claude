@@ -14,6 +14,12 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-31, on the sled rides
+
+| james said | What was done | Now |
+|---|---|---|
+| "all of our sledding branches have invisible hazards maybe [...] i get damaged when goign down the track" | It was the sled: the physics damage took it for something that ran into its own rider. Sleds, the loose snow, the pins and the balls no longer count; a snowball still does its own 2 | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.
