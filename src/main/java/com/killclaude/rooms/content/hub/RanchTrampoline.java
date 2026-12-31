@@ -82,7 +82,7 @@ public final class RanchTrampoline {
 
     // ---- Small hands -------------------------------------------------------------------------
 
-    private static final BlockState RIM = slab(Blocks.SMOOTH_QUARTZ_SLAB, true), LEG = Blocks.QUARTZ_PILLAR.defaultBlockState();
+    private static final BlockState RIM = slab(Blocks.SMOOTH_QUARTZ_SLAB, true), LEG = Blocks.SMOOTH_QUARTZ.defaultBlockState();
 
     private static void put(Sculpt s, int x, int y, int z, BlockState state) {
         s.set(CX + x, y, CZ + z, state);

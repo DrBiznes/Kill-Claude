@@ -35,7 +35,7 @@ final class TrampolineView {
 
     /** Squares of cloth to the block, and how far the cloth stays off the frame for the springs. */
     private static final int FINE = 8;
-    private static final double GAP = 0.2, DEEPEST = 0.6;
+    private static final double GAP = 0.24, DEEPEST = 0.6;
     private static final int CREAM = 0xFFF3E4C4, WHITE = 0xFFFFFFFF;
 
     static void init(IEventBus modBus) {
@@ -133,7 +133,7 @@ final class TrampolineView {
 
     /** Little springs from the seam to the frame, all round. */
     private static void springs(PoseStack pose, VertexConsumer to, double wide, double deep, int light) {
-        int nx = (int) Math.round((wide - 2 * GAP) / 0.3), nz = (int) Math.round((deep - 2 * GAP) / 0.3);
+        int nx = (int) Math.round((wide - 2 * GAP) / 0.26), nz = (int) Math.round((deep - 2 * GAP) / 0.26);
         for (int i = 0; i <= nx; i++) {
             double x = GAP + (wide - 2 * GAP) * i / nx;
             spring(pose, to, x, 0, x, GAP, light);
@@ -146,13 +146,16 @@ final class TrampolineView {
         }
     }
 
+    /** A wire from the frame to the seam with the turns of a coil on it. */
     private static void spring(PoseStack pose, VertexConsumer to, double x0, double z0, double x1, double z1, int light) {
         boolean alongX = z0 == z1;
-        double thin = 0.015, fat = 0.035;
-        box(pose, to, Blocks.IRON_BLOCK, alongX ? x0 : x0 - thin, -0.045, alongX ? z0 - thin : z0, alongX ? x1 : x0 + thin, -0.015, alongX ? z0 + thin : z1, light);
-        // The coil in the middle of it.
-        double a = alongX ? x0 + 0.05 : z0 + 0.05, b = alongX ? x1 - 0.05 : z1 - 0.05;
-        box(pose, to, Blocks.IRON_BARS, alongX ? a : x0 - fat, -0.06, alongX ? z0 - fat : a, alongX ? b : x0 + fat, 0, alongX ? z0 + fat : b, light);
+        double thin = 0.012, fat = 0.045;
+        box(pose, to, Blocks.IRON_BLOCK, alongX ? x0 : x0 - thin, -0.042, alongX ? z0 - thin : z0, alongX ? x1 : x0 + thin, -0.018, alongX ? z0 + thin : z1, light);
+        double from = alongX ? x0 : z0, length = (alongX ? x1 : z1) - from;
+        for (int i = 0; i < 3; i++) {
+            double a = from + length * (0.2 + i * 0.22), b = a + length * 0.1;
+            box(pose, to, Blocks.IRON_BLOCK, alongX ? a : x0 - fat, -0.065, alongX ? z0 - fat : a, alongX ? b : x0 + fat, 0, alongX ? z0 + fat : b, light);
+        }
     }
 
     // ---- The springboards --------------------------------------------------------------------------
