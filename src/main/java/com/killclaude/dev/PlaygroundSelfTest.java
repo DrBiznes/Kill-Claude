@@ -250,6 +250,8 @@ public final class PlaygroundSelfTest {
             Map.entry("materials", RanchScript::materials),
             // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
             Map.entry("book", RanchScript::book),
+            // The kitchen in the ranch house: a click on its stove, every state of its screen, and dishes cooked in it.
+            Map.entry("kitchen", KitchenScript::kitchen),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.

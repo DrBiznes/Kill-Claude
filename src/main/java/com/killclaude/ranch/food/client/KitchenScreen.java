@@ -65,6 +65,11 @@ public final class KitchenScreen extends HubScreen {
         still = true;
     }
 
+    /** For the robot: a click on the big button. */
+    public void cook() {
+        clicked(rightX() + 4, cookY() + 4);
+    }
+
     private static Pantry pantry() {
         return MyProfile.get(Pantry.PART);
     }
