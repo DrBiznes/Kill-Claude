@@ -26,6 +26,7 @@ final class SawbladeRenderer extends GeoEntityRenderer<SawbladeEntity> {
     protected void applyRotations(SawbladeEntity saw, PoseStack pose, float age, float yaw, float partialTick, float scale) {
         // The disc stands upright and its own animation spins it. The model has its middle that high above its feet.
         pose.mulPose(Axis.YP.rotationDegrees(-saw.getYRot()));
+        pose.scale(saw.big(), saw.big(), saw.big());
         pose.translate(0, -11 / 16.0, 0);
     }
 }
