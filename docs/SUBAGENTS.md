@@ -172,6 +172,17 @@ They greet you with a report. Click one to take it along or send it home, withou
 **What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, paint, album, toys, postcards and errands.
 In the run's save ([dev/SAVING](dev/SAVING.md)), with 2.0: a lost one you have helped, who has taken it, and how long each wait still is.
 
+### 6b. The place
+
+**Claude's call** (james, 2026-12-31: a ranch house and barn that may look unlike the rest of the hub, all out). Built in code, not yet walked by a person.
+
+- **The meadow** stays flat and open where they run, inside an eight-cornered rail fence, with every board on its rim under its own little roof. You come in under an arch with their face on it, between cherry trees.
+- **The barn** closes the east side: red with white trim, a gambrel roof, a cupola and weathervane, a silo, a hayloft up a ladder and six stalls with the hay beds (`RanchBarn`).
+- **The ranch house** stands on a knoll north-east of it: two floors, both furnished, a porch round two sides, a chimney and a green copper roof (`RanchHouse`).
+- **Round about** (`RanchGrounds`): a windmill on a rise, a pond with a dock, willow and bridge, a creek falling to the strait, an orchard, a field and a paddock.
+- **The dummy** has a training yard in the south-east of the meadow. **The tailor's bench** is under the wardrobe's roof.
+- **The land** is shaped for it (`RanchLand`): the knoll, the rise, level ground behind the barn and hills at the back. No tree sprouts there by itself.
+
 ## 7. How 2.0 gets built
 
 Each step is a pull request that works alone and has a button on the playground's board SUBAGENTS.
