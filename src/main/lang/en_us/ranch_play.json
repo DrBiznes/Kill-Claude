@@ -20,5 +20,7 @@
   "killclaude.ranch.play.yours.other": "Yours is level %s: %s",
   "killclaude.ranch.play.none": "You haven't built one yet. The book has it.",
   "killclaude.ranch.lesson.build": "Build a play thing, on the book's Ranch page",
-  "killclaude.ranch.book.says.lesson.build": "Every wool you bring home is one timber. Three of them are a trampoline, and all of yours are ready again sooner. I measured."
+  "killclaude.ranch.book.says.lesson.build": "Every wool you bring home is one timber. Three of them are a trampoline, and all of yours are ready again sooner. I measured.",
+  "entity.killclaude.ranch_pool_slide": "Water slide",
+  "killclaude.ranch.play.pool.sliding": "Press %s to get off"
 }
