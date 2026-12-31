@@ -34,6 +34,8 @@ final class MobilityHud {
 
     static void render(GuiGraphics g, LocalPlayer player, int w, int h) {
         int x = w / 2 + 91 + HudTuning.MOBILITY_GAP;
+        // The Subagent's face stands there for the right-handed.
+        if (player.getMainArm() == HumanoidArm.RIGHT) x += HudLayout.abilityRoom();
         // A left-handed player's offhand slot sits right of the hotbar; go past it.
         if (player.getMainArm() == HumanoidArm.LEFT && !player.getOffhandItem().isEmpty()) x += HudTuning.OFFHAND_SLOT_WIDTH;
         // Only the icons, level with the hotbar's items: no slots (james, b6).

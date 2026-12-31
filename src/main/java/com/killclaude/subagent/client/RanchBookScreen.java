@@ -211,7 +211,7 @@ public final class RanchBookScreen extends Screen {
     }
 
     private static Component says(String what) {
-        return Component.translatable("killclaude.ranch.book.says." + what, Component.keybind("key.use"), Component.keybind("key.sneak"));
+        return Component.translatable("killclaude.ranch.book.says." + what, Component.keybind("key.use"), Component.keybind("key.sneak"), Component.keybind("key.swapOffhand"));
     }
 
     /** His face and one line: about what the mouse is on, or what to do next. */
@@ -375,7 +375,7 @@ public final class RanchBookScreen extends Screen {
 
     /** A kind nobody has found. */
     private void unfoundPage(GuiGraphics g, SubagentKind kind) {
-        int ty = text(g, Component.translatable("killclaude.subagent." + kind.id() + ".does"), y + TOP + TAKE_AT, Ui.PLATE);
+        int ty = text(g, kind.does(), y + TOP + TAKE_AT, Ui.PLATE);
         ty = text(g, Component.translatable("killclaude.ranch.book.wait", kind.waitSeconds()), ty + 4, Ui.PLATE);
         text(g, Component.translatable("killclaude.ranch.book.unfound"), ty + 6, Ui.OAT_DARK);
     }
@@ -388,7 +388,7 @@ public final class RanchBookScreen extends Screen {
             return;
         }
         if (tab == Tab.ABILITY) {
-            int ty = text(g, Component.translatable("killclaude.subagent." + one.kind() + ".does"), ry, Ui.IVORY);
+            int ty = text(g, one.isA().does(), ry, Ui.IVORY);
             ty = text(g, Component.translatable("killclaude.subagent." + one.kind() + ".how"), ty + 3, Ui.OAT);
             ty = text(g, Component.translatable("killclaude.ranch.book.wait", one.isA().waitSeconds()), ty + 3, Ui.OAT_DARK);
             text(g, Component.translatable("killclaude.ranch.book.record.calls", one.calls()), ty, Ui.OAT_DARK);

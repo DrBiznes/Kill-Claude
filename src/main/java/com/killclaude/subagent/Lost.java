@@ -529,7 +529,7 @@ public final class Lost {
                 return;
             }
             if (quest != null) {
-                body.say(Component.translatable("killclaude.quest." + kind.id() + ".ask"));
+                body.say(Component.translatable("killclaude.quest." + kind.id() + ".ask", Component.keybind("key.use")));
                 if (played != null) played.asked(player);
                 return;
             }
@@ -549,7 +549,7 @@ public final class Lost {
             if (borrower == null) {
                 borrower = player.getUUID();
                 Subagents.lend(player, kind);
-                body.say(Component.translatable("killclaude.lost.lent", kind.title()));
+                body.say(Component.translatable("killclaude.lost.lent", kind.title(), Component.keybind("key.use")));
             } else if (borrower.equals(player.getUUID())) {
                 borrower = null;
                 Subagents.unlend(player);

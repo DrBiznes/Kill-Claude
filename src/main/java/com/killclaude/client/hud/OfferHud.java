@@ -83,14 +83,16 @@ public final class OfferHud {
         Font font = mc.font;
         // Never past the middle: that is the fight's.
         final int WIDTH = Math.min(OfferHud.WIDTH, g.guiWidth() / 2 - 12);
-        int x = 6, y = g.guiHeight() / 2 - HEIGHT / 2;
+        int x = 6, y = g.guiHeight() / 2 - OfferHud.HEIGHT / 2;
         float left = Math.max(0, offer.left() - (now - heard) / 50f), share = offer.total() <= 0 ? 0 : left / offer.total();
         boolean hurry = left < 200;
+        List<FormattedCharSequence> rows = font.split(Fonts.voice(offer.body()), WIDTH - 10);
+        // A long name can make a fourth or fifth row of his hand: the box grows down for them.
+        final int lines = Math.min(5, rows.size()), HEIGHT = OfferHud.HEIGHT + Math.max(0, lines - 3) * 10;
         Ui.panel(g, x, y, WIDTH, HEIGHT, hurry && now / 250 % 2 == 0 ? Ui.RED : GOLD);
         Ui.star(g, x + 5, y + 5, 3, GOLD);
         Ui.fitted(g, font, Fonts.display(offer.head()), x + 16, y + 4, WIDTH - 22, 1, GOLD, false);
-        List<FormattedCharSequence> rows = font.split(Fonts.voice(offer.body()), WIDTH - 10);
-        for (int i = 0; i < Math.min(3, rows.size()); i++) g.drawString(font, rows.get(i), x + 5, y + 15 + i * 10, Ui.IVORY, false);
+        for (int i = 0; i < lines; i++) g.drawString(font, rows.get(i), x + 5, y + 15 + i * 10, Ui.IVORY, false);
         Ui.line(g, x + 5, y + HEIGHT - 20, WIDTH - 10, 2, share, hurry ? Ui.RED : GOLD, Ui.SLATE_3);
         if (now - answered < 1500) {
             Ui.thinking(g, x + 5, y + HEIGHT - 13, Ui.CLAY);

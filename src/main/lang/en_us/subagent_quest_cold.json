@@ -11,7 +11,7 @@
   "killclaude.quest.dragon.bar.lull": "Flame %s  in the open, go now",
   "killclaude.quest.dragon.bar.coming": "Flame %s  a gust is coming",
   "killclaude.quest.dragon.bar.wind": "Flame %s  THE WIND HAS IT, get behind a wall",
-  "killclaude.quest.storm.ask": "Three masts, three rods. Climb the rigging and click the copper at each mast head.",
+  "killclaude.quest.storm.ask": "Three masts, three rods. Climb the rigging and %s the copper at each mast head.",
   "killclaude.quest.storm.mumble": "A storm needs somewhere to land. So far that is me.",
   "killclaude.quest.storm.done": "Three rods! Now it knows where to go. So do I.",
   "killclaude.quest.storm.raised": "%s of %s rods are up",

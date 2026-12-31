@@ -51,6 +51,8 @@ public final class ItemHud {
         int right = g.guiWidth() / 2 - 91 - 4;
         if (player.getMainArm() == HumanoidArm.RIGHT && (!player.getOffhandItem().isEmpty() || mc.screen instanceof InventoryScreen)) right -= OFFHAND_WIDTH;
         // Only the Token and how many: no box (james, b6). An outline keeps the number readable on any ground.
+        // A left-handed player's Subagent stands on this side.
+        if (player.getMainArm() == HumanoidArm.LEFT) right -= HudLayout.abilityRoom();
         int y = g.guiHeight() - 14, x = right - mc.font.width(text);
         HudLayout.Part.TOKENS.begin(g);
         for (int[] off : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.drawString(mc.font, text, x + off[0], y + 2 + off[1], 0xFF000000, false);

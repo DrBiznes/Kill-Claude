@@ -32,6 +32,11 @@ public enum SubagentKind {
         return Component.translatable("killclaude.subagent." + id());
     }
 
+    /** The line about what it does, with the cap of the key that calls it: Minecraft's own for swapping hands (SUBAGENTS §3). */
+    public Component does() {
+        return Component.translatable("killclaude.subagent." + id() + ".does", Component.keybind("key.swapOffhand"));
+    }
+
     /** How long F waits after a use, in seconds. */
     public int waitSeconds() {
         return ability().waitTicks() / 20;

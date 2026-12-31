@@ -110,7 +110,7 @@ public final class Ranch {
             Herd.give(player.getUUID(), SubagentKind.FORK, SubagentSkin.CLAY);
             Herd.take(player, new Herd.One(SubagentKind.FORK, SubagentSkin.CLAY).key());
             back(player);
-            player.sendSystemMessage(Component.translatable("killclaude.lost.handout").withStyle(ChatFormatting.GOLD));
+            player.sendSystemMessage(Component.translatable("killclaude.lost.handout", Component.keybind("key.swapOffhand")).withStyle(ChatFormatting.GOLD));
         }
     }
 
@@ -391,7 +391,7 @@ public final class Ranch {
         Herd.unwrap(player, one.key());
         boolean rare = one.found() == SubagentSkin.STARRY;
         Component name = Component.translatable("killclaude.ranch.name", one.isA().title(), one.look().title()).withStyle(rare ? ChatFormatting.GOLD : ChatFormatting.WHITE);
-        title(player, name, Component.translatable("killclaude.subagent." + one.kind() + ".does"));
+        title(player, name, one.isA().does());
         if (rare) player.server.getPlayerList().broadcastSystemMessage(Component.translatable("killclaude.ranch.rare", player.getDisplayName(), name), false);
         Vec3 burst = at.closerThan(player.position(), REACH) ? at : player.position();
         player.serverLevel().sendParticles(rare ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.FIREWORK, burst.x, burst.y + 0.6, burst.z, 40, 0.2, 0.3, 0.2, rare ? 0.35 : 0.12);

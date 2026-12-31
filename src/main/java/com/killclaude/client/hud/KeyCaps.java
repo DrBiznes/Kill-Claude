@@ -56,6 +56,24 @@ public final class KeyCaps {
         return out;
     }
 
+    /**
+     * A line that was turned into a plain string, for a speech bubble drawn letter by letter: the cap characters in it get the caps'
+     * font again, which Minecraft's own does not hold, and everything else the style given.
+     */
+    public static Component glyphs(String line, Style base) {
+        MutableComponent out = Component.empty();
+        int from = 0;
+        for (int i = 0; i < line.length(); i++) {
+            int at = line.charAt(i) - FIRST;
+            if (at < 0 || at >= NAMES.size()) continue;
+            if (i > from) out.append(Component.literal(line.substring(from, i)).withStyle(base));
+            out.append(glyph(at));
+            from = i + 1;
+        }
+        if (from < line.length()) out.append(Component.literal(line.substring(from)).withStyle(base));
+        return out;
+    }
+
     private static String plain(KeyMapping key) {
         return of(key).getString();
     }

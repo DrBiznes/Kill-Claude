@@ -107,17 +107,12 @@ final class PartyHud {
         boolean talks = Voice.talking(mc.player.getUUID()) || mc.screen instanceof HudLayoutScreen;
         Component says = mc.screen instanceof HudLayoutScreen ? null : Voice.off() ? Component.translatable("killclaude.voice.hud.off") : Voice.muted() ? Component.translatable("killclaude.voice.hud.muted") : null;
         if (!talks && says == null) return y;
-        int wide = says == null ? 15 : 17 + Math.round(mc.font.width(says) * 0.75f);
+        if (says != null) says = Fonts.small(says);
+        int wide = says == null ? 15 : 17 + mc.font.width(says);
         Ui.panel(g, 6, y, wide, 13, talks ? Ui.IVORY : Ui.EDGE);
         if (talks) VoiceMark.talking(g, 10, y + 3, Ui.HEALTH);
         else VoiceMark.silent(g, 10, y + 3, 0xFF8A877E);
-        if (says != null) {
-            g.pose().pushPose();
-            g.pose().translate(20, y + 4, 0);
-            g.pose().scale(0.75f, 0.75f, 1);
-            g.drawString(mc.font, says, 0, 0, 0xFF8A877E, false);
-            g.pose().popPose();
-        }
+        if (says != null) g.drawString(mc.font, says, 20, y + 3 - Fonts.SMALL_RISE + 1, 0xFF8A877E, false);
         return y + 16;
     }
 
