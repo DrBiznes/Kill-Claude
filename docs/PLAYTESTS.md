@@ -20,6 +20,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 |---|---|---|
 | "you are invulnerable when on a sled [...] the challenge is then just staying on the track" | A rider takes no damage, on every ride. Snowballs still knock the sled back | **Waiting** |
 | "improve the you get reset back to the start if you fail and fall off the track for The LIghthouse"; the floating courses are fine | A Lighthouse sled that stands on anything but ice, or is beside or under the track, is put back after 0.6 s, a little before where it left, as on the floating courses. Not to the very top | **Waiting** |
+| "our custom 3d person view is also broken when riding the sled" | A rider has a view of its own: behind in the middle, turning with the sled | **Waiting** |
 | "a few more barrels to unlock the lift and the trapdoor [...] open for shorter amount of time" | Five barrels, was three. The hatch stays open 2 s, was 3 | **Waiting** |
 
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4

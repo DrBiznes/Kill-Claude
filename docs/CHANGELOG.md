@@ -21,6 +21,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 ## 0.2.4
 **Sleds**
 - **(fix)** Nothing hurts you while you sit on a sled.
+- **(fix)** The view from behind follows your sled.
 - **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
 - **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
 

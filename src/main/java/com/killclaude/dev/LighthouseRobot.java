@@ -109,7 +109,8 @@ final class LighthouseRobot {
         float health = on(() -> me().getHealth());
         act(() -> me().hurt(me().damageSources().magic(), 4));
         check(on(() -> me().getHealth()) == health, "a rider was hurt");
-        PlaygroundSelfTest.aimAt = () -> run.chute.at(Math.min(run.chute.length(), run.along(sled) + 16));
+        // A rider's look is told from the sled, so this is straight ahead, and a little down.
+        PlaygroundSelfTest.aimAt = () -> me().getEyePosition().add(0, -1.8, 10);
         long began = on(() -> live.level.getGameTime());
         double fastest = 0;
         for (int i = 0; i < 700; i++) {

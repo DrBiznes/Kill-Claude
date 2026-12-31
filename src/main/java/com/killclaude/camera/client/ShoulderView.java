@@ -26,6 +26,9 @@ final class ShoulderView implements PerspectiveBehavior {
     /** If the game's own camera is farther from the player than this, something else has it. */
     private static final double LOST = 8;
 
+    /** On a seat that is part of a moving body, a sled: how much higher and farther back the camera stands, to see the way ahead. */
+    private static final double RIDE_UP = 0.7, RIDE_BACK = 1.5;
+
     private boolean on = true, forced;
     private double eyes, eyesBefore;
     /** How much of the way out there was room for: at once when a wall comes, slowly when it goes. */
@@ -60,6 +63,11 @@ final class ShoulderView implements PerspectiveBehavior {
 
     /** Before a tick: whatever the game does in it goes by where the player looks, so that is put right first ({@link ShoulderAim}). */
     void aim(LocalPlayer player) {
+        // A rider's look is told from the seat, not from the world: nothing here may turn it.
+        if (riding(player)) {
+            ShoulderAim.release();
+            return;
+        }
         Vec3 eye = player.position().add(0, eyes, 0);
         ShoulderAim.follow(player, eye);
         ShoulderAim.converge(player, player.getEyePosition(), spot(eye, ShoulderAim.yaw(), ShoulderAim.pitch()));
@@ -77,6 +85,7 @@ final class ShoulderView implements PerspectiveBehavior {
 
     /** @param vanilla the game's own camera from behind, which knows the shakes and the recoil */
     View place(View vanilla, Entity entity, float partialTick) {
+        if (riding(entity)) return ride(vanilla, entity, partialTick);
         Vec3 eye = entity.getPosition(partialTick).add(0, Mth.lerp(partialTick, eyesBefore, eyes), 0);
         if (eye.distanceTo(vanilla.at()) > LOST || !(entity instanceof LocalPlayer player)) return vanilla;
         // What the game has added to the player's look for the picture alone: the kick of a gun.
@@ -92,6 +101,29 @@ final class ShoulderView implements PerspectiveBehavior {
         Vec3 at = spot(eye, yaw, pitch);
         ShoulderAim.converge(player, player.getEyePosition(partialTick), at);
         return new View(at, pitch + kickPitch, yaw + kickYaw, vanilla.roll(), vanilla.fov());
+    }
+
+    private static boolean riding(Entity entity) {
+        Entity seat = entity.getVehicle();
+        return seat != null && SableBridge.bodyAt(entity.level(), seat.blockPosition()) != null;
+    }
+
+    /**
+     * Behind a rider, in the middle, turning with what they ride. Sable has already turned the game's own camera by the body, so its
+     * angles are the ones to take; the player's look is in the body's own grid, and {@link ShoulderAim} knows only the world's.
+     */
+    private View ride(View vanilla, Entity entity, float partialTick) {
+        ShoulderAim.release();
+        Entity seat = entity.getVehicle();
+        Vec3 sits = seat.getPassengerRidingPosition(entity).subtract(entity.getVehicleAttachmentPoint(seat)).add(0, Mth.lerp(partialTick, eyesBefore, eyes), 0);
+        Vec3 eye = SableBridge.shownAt(entity.level(), seat.blockPosition(), sits, partialTick);
+        long now = System.nanoTime();
+        double seconds = Mth.clamp((now - last) / 1e9, 0, 0.1);
+        last = now;
+        Vec3 way = Vec3.directionFromRotation(vanilla.pitch(), vanilla.yaw()).scale(-(CameraOptions.distance() + RIDE_BACK)).add(0, RIDE_UP, 0);
+        side = 1;
+        back = towards(back, free(entity, eye, way), seconds);
+        return vanilla.at(eye.add(way.scale(back)));
     }
 
     private static Vec3 out(float yaw) {

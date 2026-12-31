@@ -356,6 +356,16 @@ public final class SableBridge {
         return (body instanceof ClientSubLevelAccess client ? client.renderPose(partial) : body.logicalPose()).transformPositionInverse(point);
     }
 
+    /**
+     * A point in the grid of the body a block belongs to, where the world shows it: between ticks too, on the client. The same point
+     * for a block of the world.
+     */
+    public static Vec3 shownAt(net.minecraft.world.level.Level level, BlockPos block, Vec3 point, float partial) {
+        SubLevel body = Sable.HELPER.getContaining(level, block);
+        if (body == null || body.isRemoved()) return point;
+        return (body instanceof ClientSubLevelAccess client ? client.renderPose(partial) : body.logicalPose()).transformPosition(point);
+    }
+
     /** How the body a block belongs to is turned, as a copy: not at all for a block of the world. Safe on either side; on the client smooth between ticks. */
     public static Quaterniond turnedAt(net.minecraft.world.level.Level level, BlockPos block, float partial) {
         SubLevel body = Sable.HELPER.getContaining(level, block);
