@@ -1,0 +1,16 @@
+{
+  "entity.killclaude.ink_blot": "Ink Blot",
+  "killclaude.quest.parry.ask": "The catapult won't stop flinging ink at me. Stand on the card mat and hit five blots back in a row!",
+  "killclaude.quest.parry.mumble": "Splat. Splat. There goes another page...",
+  "killclaude.quest.parry.done": "Five! Nobody has ever answered that catapult back.",
+  "killclaude.quest.parry.streak": "Blot %s of %s",
+  "killclaude.quest.parry.miss": "Missed. Start the row again.",
+  "killclaude.quest.search.ask": "Three pages tore loose. Claude pencilled a note on the stand beside me. Follow the notes!",
+  "killclaude.quest.search.mumble": "Page one... page two... where did they all go?",
+  "killclaude.quest.search.done": "All three pages! The story makes sense again.",
+  "killclaude.quest.search.note1": "Pencil note: \"Page one blew east, down past the chess board.\"",
+  "killclaude.quest.search.found1": "You have one torn page. Something is pencilled beside where it lay.",
+  "killclaude.quest.search.note2": "Pencil note: \"Page two went north, behind the castle, on the east side.\"",
+  "killclaude.quest.search.found2": "Two pages. There is another note where this one lay.",
+  "killclaude.quest.search.note3": "Pencil note: \"The last one crossed the fold. Look behind the castle, to the west.\""
+}
