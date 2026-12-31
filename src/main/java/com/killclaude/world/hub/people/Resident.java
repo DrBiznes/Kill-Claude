@@ -44,6 +44,8 @@ public record Resident(String id, String label, float yaw, int roam, boolean sit
             new Resident("curator", "curator", 90, 0, false, true, false, true, () -> new ItemStack(Items.FEATHER)),
             new Resident("storekeeper", "storekeeper", 90, 0, false, true, false, true, () -> new ItemStack(Items.BARREL)),
             new Resident("lighthouse_keeper", "lighthouse_keeper", -90, 0, false, false, false, true, () -> new ItemStack(Items.WRITABLE_BOOK)),
+            // In the hollow of the stones, under a hood he found there.
+            new Resident("stonekeeper", "stonekeeper", 0, 0, false, false, false, true, () -> new ItemStack(Items.BRUSH)),
             // Under the great oak. Older than the Old Town, and nobody has dared to renovate him.
             new Resident(MYTHOS, "mythos", 0, 0, true, false, true, true, () -> new ItemStack(Items.BOWL)),
             // The Old Town, oldest first.
