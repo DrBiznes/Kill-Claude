@@ -32,10 +32,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Rare sword of fire. Its third cut sets alight; its skill sends a wall of blocky flame down the arena, low in the middle so that the
- * way ahead stays clear and tall at its ends. The id is not {@code burn_rate}: an item has that one.
+ * way ahead stays clear and tall at its ends. The id is not {@code backdraft}: an item has that one.
  */
 @KitWeapon
-public final class BurnRate extends MeleeWeapon {
+public final class Backdraft extends MeleeWeapon {
     public static final double REACH = 3.6, ARC = 110, LAST_ARC = 130, CUT = 17, LAST = 25;
     public static final int CUT_TICKS = 7, LAST_TICKS = 10;
     public static final double BURN = 5, WALL_BURN = 8;
@@ -45,7 +45,7 @@ public final class BurnRate extends MeleeWeapon {
 
     @Override
     public String id() {
-        return "burn_rate_blade";
+        return "backdraft";
     }
 
     @Override
@@ -182,7 +182,7 @@ public final class BurnRate extends MeleeWeapon {
             for (int i = 0; i < COLUMNS; i++) feet[i] = origin.add(right.scale(off(i)));
             Set<LivingEntity> struck = new HashSet<>();
             int ticks = (int) Math.ceil((WALL_REACH - START) / SPEED) + 1;
-            Lingering.start(player, "burn_rate_wall", ticks, age -> {
+            Lingering.start(player, "backdraft_wall", ticks, age -> {
                 if (!player.getMainHandItem().is(weapon)) return false;
                 double d = Math.min(WALL_REACH, START + age * SPEED);
                 for (int i = 0; i < COLUMNS; i++) {

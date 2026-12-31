@@ -56,7 +56,7 @@ Families: swords, heavy, spears, polearms, daggers, fists, whips.
 
 | Family | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Swords | Blade, Backslash, **Bit Shift** | Tab and Shift, **Merge Conflict** | **Burn Rate** | Zero Latency |
+| Swords | Blade, Backslash, **Bit Shift** | Tab and Shift, **Merge Conflict** | **Backdraft** | Zero Latency |
 | Heavy | Brute Force, **LGTM**, **Mechanical Keyboard** | Force Quit, **Kill Switch**, **Return Statement** | Legacy Code, Ban Hammer | Singularity |
 | Spears | Pointer | Ping, **Breakpoint** | **Absolute Zero** | Hard Fork |
 | Polearms | Git Pull, **Heap Dump** | **Counterweight** | Cron Job, **Five Nines** | Reply All, **Main Branch** |

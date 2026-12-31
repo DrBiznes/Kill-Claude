@@ -20,11 +20,10 @@ chop (26, 26, 38) that lands low, as cracks and chips.
 
 Grander than Bit Shift by the colours and the delayed burst; no status, nothing that builds.
 
-## Burn Rate (Rare)
+## Backdraft (Rare)
 
 **A wavy black blade with a glowing seam** and a coin for a pommel. Cuts 17, 17, and 25 that sets alight (BURN, 5 a second, 3 s), with a tongue of flame at
 each side.
 
 - **RMB** sends a wall of blocky flame 9 wide down the floor, 16 blocks: 32 once to each enemy and BURN 8 a second for 4 s. It is low in the middle and near
   by, so the way ahead stays clear, and tall at its ends and far off. Walls stop the columns that meet them. 13 s.
-- Its item id is `burn_rate_blade`: the passive item Burn Rate has `burn_rate`. Both show the name "Burn Rate".

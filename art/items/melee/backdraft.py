@@ -1,5 +1,5 @@
-"""Burn Rate: a wavy blade of black iron with a seam of fire that widens to the foot, horns of flame for a guard and a
-coin for a pommel. python3 art/items/melee/burn_rate_blade.py"""
+"""Backdraft: a wavy blade of black iron with a seam of fire that widens to the foot, horns of flame for a guard and a
+coin for a pommel. python3 art/items/melee/backdraft.py"""
 from _shared import Weapon, pose
 from melee_kit import COLOURS
 
@@ -7,8 +7,8 @@ COLOURS.update({"y": (255, 244, 176), "Y": (255, 184, 44), "Q": (214, 66, 24)})
 GLOW = set("yYQ")
 
 
-def burn_rate_blade():
-    w = Weapon("burn_rate_blade")
+def backdraft():
+    w = Weapon("backdraft")
     w.draw("""
 ......Q.....
 .....QYQ....
@@ -56,4 +56,4 @@ gbYQbG
     pose(w, 1, third_scale=0.72, gui_scale=0.6, lift=4.8, first=(-37, 19, 15), first_scale=0.42, gui_shift=(-0.6, -0.6))
 
 
-burn_rate_blade()
+backdraft()
