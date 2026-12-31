@@ -18,7 +18,10 @@ import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.RanchStation;
 import com.killclaude.world.hub.OddPlaces;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +30,8 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Wires the play things. */
@@ -54,6 +59,8 @@ public final class PlayModule {
             if (event.getEntity() instanceof ServerPlayer player && event.getSource().is(DamageTypeTags.IS_FALL) && Ranch.at(player)) event.setCanceled(true);
         });
         RanchStation.more(PlayModule::buttons);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> TRIED.remove(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> TRIED.clear());
     }
 
     /** Each play thing adds its level's percent to its own boost. Public for tests. */
@@ -75,8 +82,8 @@ public final class PlayModule {
 
     // ---- The playground ----------------------------------------------------------------------------------------
 
-    /** Which sheet the switch is on: none of its own, one play thing at its best, the most there can be. */
-    private static int tried;
+    /** Which sheet each player's button is on, as {@link Boosts#test} is each player's own: none of its own, one play thing at its best, the most there can be. */
+    private static final Map<UUID, Integer> TRIED = new HashMap<>();
     private static final List<String> TRIES = List.of("what you built", "none at all", "only the trampoline", "only the stage", "only the pool", "only the railway", "the most there can be");
 
     private static List<StationButton> buttons() {
@@ -91,8 +98,8 @@ public final class PlayModule {
         }
         out.add(StationButton.action("all_built", "All play things, level 3", "a full meadow", player -> build(player, built -> all(built, Building.TOP))));
         out.add(StationButton.action("none_built", "No play things", "the empty meadow", player -> build(player, built -> all(built, 0))));
-        out.add(StationButton.toggle("boosts", "Boosts at the dummy", () -> TRIES.get(tried), player -> {
-            tried = (tried + 1) % TRIES.size();
+        out.add(StationButton.action("boosts", "Boosts at the dummy", "yours, press for next", player -> {
+            int tried = TRIED.merge(player.getUUID(), 1, (was, one) -> (was + one) % TRIES.size());
             Boosts.test(player, sheet(tried));
             Sheet now = Boosts.atRanch(player);
             StringBuilder says = new StringBuilder("Your pet has now (" + TRIES.get(tried) + "): ");

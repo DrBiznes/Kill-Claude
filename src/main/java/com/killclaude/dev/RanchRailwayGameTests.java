@@ -166,6 +166,8 @@ public final class RanchRailwayGameTests {
             ServerPlayer player = TestKit.fakePlayer(level);
             Vec3 platform = HubLayout.LAND.world(PlaySpots.of(Building.RAILWAY, 2, PlaySpots.Place.PLATFORM).get(0).feet());
             player.teleportTo(level, platform.x, platform.y, platform.z, 0, 0);
+            cars.stream().filter(one -> one.number() == 0).findFirst().orElseThrow().interact(player, InteractionHand.MAIN_HAND);
+            check(helper, player.getVehicle() == null, "a person sat in the engine, under a roof that is too low for them");
             RailCarEntity car = cars.stream().filter(one -> one.number() == 1).findFirst().orElseThrow();
             car.interact(player, InteractionHand.MAIN_HAND);
             check(helper, player.getVehicle() == car, "the click did not sit them down");

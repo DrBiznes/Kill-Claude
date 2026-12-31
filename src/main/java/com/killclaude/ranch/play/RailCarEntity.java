@@ -75,6 +75,11 @@ public final class RailCarEntity extends Entity {
         return railway() == 1 || number() > 0 ? 2 : 1;
     }
 
+    /** The first car of a train is its engine. The cart of level 1 is not one. */
+    private boolean engine() {
+        return railway() > 1 && number() == 0;
+    }
+
     private int sitter(int place) {
         return entityData.get(place == 0 ? FRONT : BACK);
     }
@@ -134,6 +139,8 @@ public final class RailCarEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (player.isSecondaryUseActive() || player.isSpectator() || player.getVehicle() == this) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
+        // The driver's cab is the pets': a person's head would go through its roof.
+        if (engine()) return InteractionResult.PASS;
         // The last one first: the pets take the first.
         for (int place = places() - 1; place >= 0; place--) {
             if (taken(firstSeat() + place)) continue;
@@ -146,7 +153,7 @@ public final class RailCarEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity one) {
-        return one instanceof Player && getPassengers().size() < places();
+        return one instanceof Player && !engine() && getPassengers().size() < places();
     }
 
     @Override
