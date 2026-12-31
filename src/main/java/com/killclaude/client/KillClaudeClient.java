@@ -105,6 +105,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.PartyRobot.init();
         com.killclaude.client.dev.ProfileSelfTest.init();
         com.killclaude.client.dev.PlaygroundPartyTest.init();
+        com.killclaude.client.dev.RanchPartyTest.init();
         com.killclaude.client.dev.HubSelfTest.init();
         com.killclaude.client.dev.WornShots.init();
         com.killclaude.client.dev.FaceShots.init();

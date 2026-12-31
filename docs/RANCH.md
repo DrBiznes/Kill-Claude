@@ -255,3 +255,20 @@ The code is `ranch`; pets stay in `subagent`. **Checked by tests and a robot, se
 | Show a panel or an outline | `Holo.panel(event, at, panel)`, `Holo.outline(event, boxes, colour)` at the stage `AFTER_ENTITIES` |
 
 Play things own `ranch/play` and `ranch_play.json`, garden and kitchen `ranch/food` and `ranch_food.json`, the sewing room `ranch/sewing` and `ranch_sewing.json`.
+
+## 13. Life, as built
+
+In `ranch/life`, on the server, seen by everybody. A **meadow** (`Meadow`) exists for each version of the hub while somebody is within 72 blocks of its middle. It holds everybody's pets, says who is out (16, shared evenly between the players present, `Shares`) and who naps, and gives those that are out something to do.
+
+**How one is added.** An `Idea` says what they could do; what goes on is its `Activity`. Both live in one class of their own, listed in the class of its group (`Yards`, `Waters`, `Chores`, `Talents`, `Tricks`, `Friends`, `Games`, `Rides`).
+
+- `Idea.begin` gets everybody who has nothing to do, takes whom it needs (`join`) and the places it needs (`hold`), or returns null. `needs()` names what has to be built. `view()` says where one sees it best: the playground and the robot stand there.
+- `Activity.tick` moves them, once a tick, until it returns false. It must also be over by itself if somebody never comes: count, don't wait.
+- **A pet is a puppet** (`HomePet`): `gone(place, speed)` walks it there and says when it is there; `leap` throws it in a bow through anything; `hold` puts it at a point, tick after tick, for whatever floats, rides or hangs; `down` lets it stand by itself; `loop` and `act` play an animation; `carry` shows an item over its head; `say` a line.
+- **Things** are `prop(...)`: a block or an item of any size, turned any way, and clickable with `onTouch`. They go when the activity does.
+- **It ends at any moment:** somebody takes a pet along, leaves, builds, or the hub unloads. Pets, places and props are put back by themselves. Whatever else it did, a body of Sable's or a block, `end()` has to undo.
+- **Animations** are written in `art/scripts/subagents.py`, `home()`. One that is played once is listed in `Moves` too.
+- **Look at it:** `scripts/life-shots.sh <idea>,<idea>` films each from its `view()` and lays the pictures on a sheet in `run/life`. `moves0` to `moves4` show the animations.
+
+**Who may do what:** anybody pats a pet. Only its owner takes it along, dresses it, or opens its bundle.
+

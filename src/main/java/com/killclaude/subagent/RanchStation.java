@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -105,8 +106,13 @@ public final class RanchStation extends BasicStation {
     }
 
     private static void go(ServerPlayer player, int count, boolean paints) {
+        go(player, count, paints, there -> {});
+    }
+
+    /** To the ranch with that many of every kind. @param then once they stand there */
+    public static void go(ServerPlayer player, int count, boolean paints, Consumer<ServerPlayer> then) {
         fill(player, count, paints);
-        OddPlaces.visit(player, "ranch", true);
+        OddPlaces.visit(player, "ranch", true, then);
     }
 
     private static void stock(ServerPlayer player, int timber, int cloth, int crests, int food) {

@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.client.SpeechBubble;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.ranch.client.Holo;
+import com.killclaude.ranch.life.HomePet;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ForkEntity;
 import com.killclaude.subagent.GearSet;
@@ -129,12 +130,12 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         }
         pose.popPose();
         if (pet instanceof LostEntity lost) SpeechBubble.draw(pet, held.isEmpty() ? 1.2 : 1.6, lost.says().getString(), lost.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
-        if (pet instanceof RanchPet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        if (pet instanceof HomePet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says().getString(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
     }
 
     /** Whether what floats over it is the ranch's hologram. */
     private static boolean atRanch(SubagentEntity pet) {
-        return pet instanceof RanchPet || !(pet instanceof LostEntity) && Ranch.at(pet);
+        return pet instanceof HomePet || !(pet instanceof LostEntity) && Ranch.at(pet);
     }
 
     @Override
@@ -146,7 +147,7 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
     @Override
     protected void renderNameTag(SubagentEntity pet, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
         if (atRanch(pet)) {
-            if (pet instanceof RanchPet home && !home.says().isEmpty()) return;
+            if (pet instanceof HomePet home && !home.says().getString().isEmpty()) return;
             pose.pushPose();
             // Up as one sees it, and not in the world: whoever looks down at one at their feet would have it over the edge of the screen.
             double half = ClothesLayer.top(pet.kind()) / 32;
@@ -161,12 +162,22 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         pose.popPose();
     }
 
+    /** Which friend it lives with, or null for one of your own. */
+    private static @Nullable Component whose(SubagentEntity pet) {
+        Minecraft game = Minecraft.getInstance();
+        if (!(pet instanceof HomePet home) || game.player == null || home.whose() == null || home.of(game.player) || game.getConnection() == null) return null;
+        var owner = game.getConnection().getPlayerInfo(home.whose());
+        return owner == null ? null : Component.translatable("killclaude.ranch.life.whose", owner.getProfile().getName());
+    }
+
     /** Its name, what it is, and what it wears. */
     private static Holo.Panel about(SubagentEntity pet) {
-        if (pet.wrapped()) return Holo.Panel.of(Component.translatable("killclaude.ranch.wrapped")).row(Component.translatable("killclaude.ranch.wrapped.how", Component.keybind("key.use")));
+        Component whose = whose(pet);
+        if (pet.wrapped()) return Holo.Panel.of(Component.translatable("killclaude.ranch.wrapped")).row(whose != null ? whose : Component.translatable("killclaude.ranch.wrapped.how", Component.keybind("key.use")));
         String tag = pet.tag();
         Holo.Panel panel = (tag.isEmpty() ? Holo.Panel.of(pet.kind().title()).row(pet.skin().title()) : Holo.Panel.of(Component.literal(tag)).row(Component.translatable("killclaude.ranch.name", pet.kind().title(), pet.skin().title())))
                 .coloured(pet.skin() == SubagentSkin.STARRY ? 0xFFF2B632 : Ui.IVORY);
+        if (whose != null) panel = panel.row(whose);
         GearSet whole = Outfit.whole(pet.hat(), pet.scarf(), pet.back());
         if (whole != null) return panel.row(Component.translatable("killclaude.ranch.outfit", whole.title()));
         for (Clothes piece : new Clothes[] {pet.hat(), pet.scarf(), pet.back()}) if (piece != null) panel = panel.row(piece.title());

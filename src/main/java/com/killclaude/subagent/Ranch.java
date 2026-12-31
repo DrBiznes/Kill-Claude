@@ -4,7 +4,6 @@ import com.killclaude.layout.Wings;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Profiles;
 import com.killclaude.net.KcNetwork;
-import com.killclaude.net.RanchPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.world.hub.PracticeDummy;
@@ -44,8 +43,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The server's side of the ranch (docs/SUBAGENTS.md §6): which one comes along, and what each wears. Those at home are each
- * player's own and only in their own game ({@code client/RanchLife}).
+ * The server's side of the ranch (docs/SUBAGENTS.md §6): which one comes along, and what each wears. What those at home do is in
+ * {@code ranch/life}.
  */
 public final class Ranch {
     private Ranch() {}
@@ -61,7 +60,9 @@ public final class Ranch {
     private static final Set<UUID> NEW = new HashSet<>();
 
     static void init(IEventBus bus) {
-        KcNetwork.onRanch = Ranch::clicked;
+        KcNetwork.onRanch = (payload, player) -> {
+            if (at(player) && player.isAlive()) home(player);
+        };
         RanchBook.init();
         bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> NEW.add(event.getEntity().getUUID()));
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> NEW.remove(event.getEntity().getUUID()));
@@ -253,19 +254,17 @@ public final class Ranch {
 
     // ---- Taking one along ---------------------------------------------------------------------------------
 
-    private static void clicked(RanchPayload payload, ServerPlayer player) {
-        if (!at(player) || !player.isAlive()) return;
-        if (payload.key().isEmpty()) {
-            home(player);
-            return;
-        }
-        Herd.One one = Profiles.get(player, Herd.PART).get(payload.key());
+    /**
+     * A player clicked one of their own that is at home: it comes along, or opens its bundle. That it stands there is for {@code ranch/life} to know.
+     *
+     * @param key {@link Herd.One#key} @param at where it stands
+     */
+    public static void clicked(ServerPlayer player, String key, Vec3 at) {
+        if (!player.isAlive()) return;
+        Herd.One one = Profiles.get(player, Herd.PART).get(key);
         if (one == null || one.isA() == null) return;
-        if (one.wrapped()) {
-            unpack(player, one, payload.at());
-            return;
-        }
-        take(player, one, payload.at());
+        if (one.wrapped()) unpack(player, one, at);
+        else take(player, one, at);
     }
 
     /** This one comes along from now on. @param from where it stood on the meadow, or null if it was picked in the book */

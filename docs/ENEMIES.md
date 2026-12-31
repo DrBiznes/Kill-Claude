@@ -549,7 +549,21 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | R8 | **Straw head** (`ranch_straw_head`) | 0.6 × 0.9 × 0.6 | A scarecrow from the waist up on a stick: a straw sack with button eyes, a hat, two mitten hands. Four hats: straw, bowler, cap, none | `body`, `head`, `arms`, `hat_1` to `hat_3` (code shows one) | `idle` 3.0 loop, `cheer` 1.0 loop: arms up, hops; `boo` 1.0 loop | Sparring stage 3, the back rows of the benches, ten of them |
 | R9 | **Bathing ring** (`ranch_bathing_ring`) | 1.1 × 0.4 × 1.1 | A rubber ring with a duck's head in front. Two paints: yellow, teal | `head` | `idle` 3.0 loop, rocking on water; `squeak` 0.3 | Swimming pool 1 to 3, one or two on the water. A pet sits in it |
 
-Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
+**Batch L: Ranch life** ([RANCH.md](RANCH.md) §9). Props the pets play and work with at home. Until they are here code uses blocks and items (`ranch/life/Prop`). The same toys' look as Batch R: painted timber, brass, warm red, cream, copper green and clay, 16 pixels a block, nothing sleek. All are props of ours: no `hurt`, `death` or `spawn`. A pet is 0.6 wide and 0.6 high without its gear, and its arms are two-pixel stubs, so what it holds floats in front of it or over its head. In the order they are wanted.
+
+| # | Model | Size (blocks, wide × high × long) | What it is | Bones code uses | Animations | Used |
+|---|---|---|---|---|---|---|
+| L1 | **Ball** (`ranch_ball`) | 0.72 round | A patched leather ball, clay and cream, one patch sewn on crooked. As round as boxes get, and it has to look right from every side, because it really rolls | `ball` (origin in its middle, code turns it) | `idle` still | On the meadow, fetch, volleyball |
+| L2 | **Fishing rod** (`ranch_rod`) | 0.1 × 1.4 × 0.3 | A stick with a cotton reel and a red cork. The line is drawn by code | `rod` (origin at its grip), `tip` (where the line begins), `reel` | `idle` 2.0 loop, `bite` 0.6 loop: the tip jerks | Fishing off the dock |
+| L3 | **Apple crate** (`ranch_crate`) | 0.7 × 0.5 × 0.5 | A slatted crate, heaped. Three loads: apples, carrots, empty | `load_1` to `load_3` (code shows one) | `idle` still | Carried over the head from the field to the kitchen |
+| L4 | **Winner's cup** (`ranch_cup`) | 0.4 × 0.5 × 0.3 | A tin mug somebody painted gold, with two ears and a star that is not quite in the middle | `cup` | `idle` still | The bout's winner, the race |
+| L5 | **Referee's whistle and bow tie** (`ranch_referee`) | 0.4 × 0.2 × 0.1 | A striped bow tie with a brass whistle on a string, worn under the chin (front of the body at 3 pixels up) | `tie`, `whistle` | `idle` still, `blow` 0.8 | The sparring stage |
+| L6 | **Drum** (`ranch_drum`) | 0.6 × 0.5 × 0.6 | A marching drum, red and cream with rope lacing, on a strap | `drum`, `stick_left`, `stick_right` | `idle` still, `beat` 0.8 loop | Whoever leads the parade |
+| L7 | **Banner** (`ranch_banner`) | 1.6 × 1.4 × 0.1 | Two poles with a cloth between them, a hand-painted clay sunburst and wobbly bunting. No words | `pole_left`, `pole_right`, `cloth_1` to `cloth_3` | `wave` 1.6 loop | The parade, two carry it. The race's finish |
+| L8 | **Little guitar** (`ranch_guitar`) | 0.3 × 0.2 × 0.8 | A cigar box with a neck and three strings | `guitar` | `idle` still, `strum` 0.4 loop | The singalong at the campfire |
+| L9 | **Patch for the barn roof** (`ranch_roof_patch`) | 2.0 × 0.3 × 2.0 | Three crossed boards with bent nails and one that says nothing | `board_1` to `board_3` | `idle` still, `nailed` 0.6: they land one after the other | After the vending machine came through |
+
+Seventeen models of enemies. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
 
 ## 9. Open
 
