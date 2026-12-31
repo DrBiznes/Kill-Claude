@@ -35,7 +35,7 @@ public final class Wardrobe {
         });
     }
 
-    /** A scarf on its hook: both ends hang down from y = 0, in front of z = 0. Anything else as it is worn. */
+    /** A scarf on its hook: both ends hang down from y = 0, with its ornaments on them. Anything else as it is worn. */
     public static List<ClothesPart> hung(Clothes piece, ClothesTier tier) {
         return piece.slot() != Clothes.Slot.SCARF ? worn(piece, tier) : MADE.computeIfAbsent(new Cut(piece, tier, true), cut -> hanging(piece, weave(piece, tier)));
     }
@@ -100,6 +100,8 @@ public final class Wardrobe {
             if (i < 5) piece(out, scarf, weave, i + 1, 1.7, -1 - 1.7 * i, 0.4, 2.6, 1.7, 0.7);
         }
         piece(out, scarf, weave, 0, 0, 0.3, 0.5, 6, 1.4, 0.9);
+        // What it wears in front, pinned to the cloth.
+        for (ClothesPart part : weave.extras()) if (part.z() < FRONT - 0.5 && Math.abs(part.x()) < HALF_WIDE) out.add(part.by(0, -7, 4));
         return List.copyOf(out);
     }
 

@@ -117,12 +117,19 @@ final class SewingScript {
     private static void rack(Map<String, PlacedButton> buttons, BlockPos front) {
         then(40, Playground::enter);
         board(front);
-        press(buttons, "ranch/rack", 300);
-        then(20, p -> p.setGameMode(GameType.SPECTATOR));
+        press(buttons, "ranch/rack", 440);
+        then(400, p -> {});
+        then(20, p -> {
+            p.getServer().overworld().setDayTime(6000);
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
         Vec3 middle = HubRanch.MIDDLE;
         for (double x : new double[] {-3, 0, 3}) see(middle.add(x, 2.6, 2.2), middle.add(x, 0.2, -1.8), 40);
         for (double x : new double[] {-3, 0, 3}) see(middle.add(x, 2.6, -5.8), middle.add(x, 0.2, -1.8), 40);
         then(20, Playground::enter);
+        then(60, p -> {});
         board(front);
         press(buttons, "ranch/rack", 20);
     }
@@ -132,6 +139,11 @@ final class SewingScript {
         then(20, Playground::enter);
         board(front);
         press(buttons, "ranch/grand_" + set.id(), 300);
+        then(2, p -> {
+            p.getServer().overworld().setDayTime(6000);
+            PlaygroundSelfTest.walk = "v";
+        });
+        then(2, p -> PlaygroundSelfTest.walk = "");
         for (int i = 0; i < 4; i++) {
             SubagentKind kind = SubagentKind.values()[(set.ordinal() * 4 + i) % SubagentKind.values().length];
             then(5, p -> {
@@ -144,12 +156,16 @@ final class SewingScript {
                 RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, one.key(), ""));
             });
             for (int t = 0; t < 8; t++) then(3, p -> PlaygroundSelfTest.look(p, HubLayout.LAND.world(HubRanch.DUMMY).add(0, 0.8, 0)));
+            then(0, p -> PlaygroundSelfTest.closeUp = true);
             then(1, p -> check(set + " " + kind + " is called", Subagents.use(p), Subagents.body(p) + ""));
             for (int t = 0; t < 12; t++) then(5, p -> most = Math.max(most, GrandLook.count()));
+            then(0, p -> PlaygroundSelfTest.closeUp = false);
             then(20, p -> check(set + " shows on " + kind, most > 0, most + " things of it seen"));
             then(kind == SubagentKind.FORK || kind == SubagentKind.SPROUT ? 120 : 60, p -> {});
         }
         then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.HOME, "", "")));
+        then(2, p -> PlaygroundSelfTest.walk = "v");
+        then(2, p -> PlaygroundSelfTest.walk = "");
     }
 
     private static void see(Vec3 eye, Vec3 at, int ticks) {

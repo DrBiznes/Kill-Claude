@@ -49,6 +49,10 @@ public record ClothesPart(Block block, float x, float y, float z, float wide, fl
         return new ClothesPart(block, this.x, this.y, this.z, wide, high, deep, glows, dyed, (float) x, (float) y, (float) z, motion);
     }
 
+    public ClothesPart by(double dx, double dy, double dz) {
+        return new ClothesPart(block, (float) (x + dx), (float) (y + dy), (float) (z + dz), wide, high, deep, glows, dyed, turnX, turnY, turnZ, motion);
+    }
+
     public ClothesPart moves(Motion how) {
         return new ClothesPart(block, x, y, z, wide, high, deep, glows, dyed, turnX, turnY, turnZ, how);
     }
