@@ -343,7 +343,6 @@ public final class ItemTextGameTests {
         says(w, "killclaude.gun.ship_it.desc", OwnTuning.SHIP_HOTFIXES);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);
         says(w, "killclaude.gun.cold_start.desc", OwnTuning.FIRST_TOKEN_MULTIPLIER * 100);
-        says(w, "killclaude.gun.keep_alive.desc", OwnTuning.CACHE_HIT_ROUNDS);
         for (GunBuild build : GunBuilds.all()) for (String text : new String[] {".desc", ".lore"}) {
             if (!Language.getInstance().has("killclaude.gun." + build.id() + text)) w.add(build.id() + " has no " + text);
         }

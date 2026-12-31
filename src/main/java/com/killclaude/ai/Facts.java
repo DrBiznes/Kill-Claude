@@ -33,7 +33,6 @@ public final class Facts {
         WEAPONS.put("edge_case", "revolver whose bullets bounce off walls");
         WEAPONS.put("long_context", "long rifle with a scope");
         WEAPONS.put("hello_world", "revolver, plain and quick to reload");
-        WEAPONS.put("quick_reply", "revolver, very fast shots");
         WEAPONS.put("long_poll", "scoped musket, one shot at a time");
         WEAPONS.put("hard_stop", "pistol, one heavy shot that knocks back");
         WEAPONS.put("batch_job", "shotgun whose pellets go through enemies");
@@ -48,7 +47,6 @@ public final class Facts {
         WEAPONS.put("spray_pray", "automatic shotgun, wild");
         WEAPONS.put("bounce_rate", "revolver whose bullets bounce three times");
         WEAPONS.put("heuristic", "revolver whose bullets seek enemies");
-        WEAPONS.put("autopilot", "heavy rifle, automatic");
         WEAPONS.put("garbage_collector", "musket, opens a gravity well that pulls enemies in");
         WEAPONS.put("spin_up", "automatic rifle, stronger the longer it fires");
         WEAPONS.put("ghost_in_the_machine", "revolver, throws soul coins to shoot");
@@ -56,12 +54,6 @@ public final class Facts {
         WEAPONS.put("freeze_frame", "automatic rifle, freezes and bursts into ice");
         WEAPONS.put("flame_war", "automatic, sprays burning bullets");
         WEAPONS.put("infinite_loop", "revolver, very fast, some shots are free");
-        WEAPONS.put("zero_day", "rifle, seeking bullets that pierce and spread lightning");
-        WEAPONS.put("context_collapse", "musket, pulls everyone together and explodes");
-        WEAPONS.put("monolith", "automatic rifle, ice and lightning, stronger the longer it fires");
-        WEAPONS.put("verbose_mode", "fast stream of bullets, four at a time, wide");
-        WEAPONS.put("keep_alive", "fast stream of bullets, kills refill it");
-        WEAPONS.put("remote_call", "musket, stronger the farther away");
         WEAPONS.put("final_answer", "revolver, the last shot does triple damage");
         WEAPONS.put("cold_start", "revolver, freezes, first shot after a reload does double");
         WEAPONS.put("random_seed", "automatic rifle, every shot does random damage");

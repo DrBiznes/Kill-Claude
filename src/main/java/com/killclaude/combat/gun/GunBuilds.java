@@ -127,7 +127,6 @@ public final class GunBuilds {
         // every shot would be the first and the last.
         // Common
         pool("hello_world", Tier.COMMON, BuildTag.of(BuildTag.RAPID), revolver, GUN_OIL);
-        pool("quick_reply", Tier.COMMON, BuildTag.of(BuildTag.RAPID), six, HAIR_TRIGGER);
         pool("long_poll", Tier.COMMON, BuildTag.of(BuildTag.HEAVY), musket, SCOPE);
         pool("hard_stop", Tier.COMMON, BuildTag.of(BuildTag.HEAVY), flintlock, LEAD_CORE);
         pool("batch_job", Tier.COMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), blunderbuss, STEEL_CORE);
@@ -143,10 +142,6 @@ public final class GunBuilds {
         pool("spray_pray", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), clockwork, SCATTERSHOT, GAS_VENT);
         pool("bounce_rate", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID), revolver, TRICK_BULLET, ANTIGRAVITY);
         pool("heuristic", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID), six, SEEKING, GUN_OIL);
-        pool("autopilot", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY), arquebus, REPEATER, GUN_OIL);
-        pool("verbose_mode", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), tokenStream, SCATTERSHOT, BUFFER_SPRING);
-        pool("keep_alive", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID), tokenStream, CACHE_HIT);
-        pool("remote_call", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY), musket, FAR_LOOKUP);
         pool("final_answer", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.HEAVY), six, STOP_SEQUENCE);
         pool("random_seed", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.CHANCE), clockwork, HIGH_TEMPERATURE, GUN_OIL);
         // Rare
@@ -159,9 +154,6 @@ public final class GunBuilds {
         pool("infinite_loop", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.CHANCE), six, ENCHANTED, ENCHANTED, HAIR_TRIGGER);
         pool("cold_start", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT), revolver, FIRST_TOKEN, FROZEN_JACKET);
         pool("edge_network", Tier.RARE, BuildTag.of(BuildTag.HEAVY), arquebus, FAR_LOOKUP, SCOPE);
-        pool("zero_day", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), arquebus, SEEKING, STEEL_CORE, OVERCHARGED, SCOPE, VOLTAIC);
-        pool("context_collapse", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, SINGULARITY, BLACKPOWDER, LEAD_CORE, STEEL_CORE);
-        pool("monolith", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), clockwork, ACCELERATOR, OVERCHARGED, FROZEN_JACKET, VOLTAIC, GUN_OIL);
         pool("stream_of_consciousness", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.CHANCE), tokenStream, CACHE_HIT, HIGH_TEMPERATURE, VOLTAIC);
     }
 

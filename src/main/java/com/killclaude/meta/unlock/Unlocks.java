@@ -48,7 +48,6 @@ public final class Unlocks {
         lock("swap_space", Deed.ITEMS_CARRIED, 15);
         // Guns that play in a way of their own. Each asks for what it is good at, so whoever gets it knows what to do with it.
         lock("air_gapped", Deed.AIR_KILLS, 15);
-        lock("remote_call", Deed.FAR_KILLS, 15);
         lock("heuristic", Deed.GUN_KILLS, 100);
         lock("random_seed", Deed.GOLDEN_CHESTS, 1);
         lock("final_answer", Deed.BOSSES, 2);
@@ -59,9 +58,6 @@ public final class Unlocks {
         lock("ghost_in_the_machine", Deed.DOWNS, 5);
         lock("infinite_loop", Deed.RUNS, 10);
         lock("garbage_collector", Deed.CROWD, 6);
-        lock("context_collapse", Deed.ITEMS_CARRIED, 20);
-        lock("zero_day", Deed.CRITS, 300);
-        lock("monolith", Deed.BIG_HITS, 60);
         lock("stream_of_consciousness", Deed.GUN_KILLS, 400);
         lock("packet_storm", Deed.SHRINES, 5);
         // Every Legendary weapon but one gun, one blade and one wand: Edge Case, Zero Latency and Stack Overflow (james, 2026-12-30).

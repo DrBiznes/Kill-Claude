@@ -343,6 +343,21 @@ public final class ArtificeBridge {
         shooter.setOldPosAndRot();
     }
 
+    /** Stands still and has no recoil, whatever the last shot did, so that every shot of a test goes where it is aimed. */
+    public static void steadyForTest(ServerPlayer shooter) {
+        shooter.setData(io.redspace.irons_artifice.registry.DataAttachmentRegistry.RECOIL, io.redspace.irons_artifice.data.RecoilState.NONE);
+        shooter.setOldPosAndRot();
+    }
+
+    /** Whether the wait after the last shot is over. */
+    public static boolean restedForTest(ServerPlayer shooter) {
+        return io.redspace.irons_artifice.item.FireDelayState.remaining(shooter) == 0;
+    }
+
+    public static boolean isReloading(ItemStack gun) {
+        return gun.getItem() instanceof GunItem && GunItem.isReloading(gun);
+    }
+
     /** Starts a reload as if the player pressed the key. */
     public static void reloadForTest(ServerPlayer player) {
         io.redspace.irons_artifice.item.GunplayManager.attemptStartReload(player, player.getMainHandItem());

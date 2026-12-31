@@ -114,18 +114,19 @@ public final class WeaponGameTests {
         GunRange range = GunRange.at(helper, new BlockPos(0, 86, -10), 17);
         float[] plain = {0};
         helper.runAtTickTime(5, () -> {
-            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.MUSKET));
-            check(helper, range.fire(), "musket did not fire");
+            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.ARQUEBUS));
+            check(helper, range.fire(), "arquebus did not fire");
         });
         helper.runAtTickTime(15, () -> {
             plain[0] = range.dealt();
             range.reset();
-            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("remote_call"));
-            check(helper, range.fire(), "remote_call did not fire");
+            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("edge_network"));
+            ArtificeBridge.readyForTest(range.player()); // the Arquebus takes 20 ticks between two shots
+            check(helper, range.fire(), "edge_network did not fire");
         });
         helper.runAtTickTime(25, () -> {
-            double expected = (1 + OwnModifiers.farLookupBonus(17)) * GunPower.of(GunBuilds.create("remote_call")) / GunPower.of(GunKit.gun(GunTuning.MUSKET));
-            KillClaude.LOGGER.info("[weapons] musket {} vs remote_call {} at 17 blocks (expected x{})", plain[0], range.dealt(), expected);
+            double expected = (1 + OwnModifiers.farLookupBonus(17)) * GunPower.of(GunBuilds.create("edge_network")) / GunPower.of(GunKit.gun(GunTuning.ARQUEBUS));
+            KillClaude.LOGGER.info("[weapons] arquebus {} vs edge_network {} at 17 blocks (expected x{})", plain[0], range.dealt(), expected);
             check(helper, plain[0] > 0 && GunRange.near(range.dealt(), plain[0], expected), "far lookup: " + plain[0] + " -> " + range.dealt());
             range.done(helper);
         });
@@ -136,7 +137,7 @@ public final class WeaponGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
     public static void cacheHitRefunds(GameTestHelper helper) {
         GunRange range = GunRange.at(helper, new BlockPos(0, 94, -10), 4);
-        ItemStack gun = GunBuilds.create("keep_alive");
+        ItemStack gun = GunBuilds.create("stream_of_consciousness");
         int full = GunKit.magazineCapacity(gun);
         range.player().setItemInHand(InteractionHand.MAIN_HAND, gun);
         for (int i = 0; i < 5; i++) {
