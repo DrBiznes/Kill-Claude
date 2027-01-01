@@ -348,7 +348,8 @@ public final class PhysicsGameTests {
             // Measured on the platform, which sinks a little under a post in its corner.
             Vec3 lies = SableBridge.toBody(level, platform[0], SableBridge.position(level, crate[0])).subtract(floor[0]);
             PhysicsRegistry.remove(level, owner);
-            int items = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(30)).size();
+            // Planks only: others in this batch drop things of their own near by.
+            int items = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(30), item -> item.getItem().is(Blocks.OAK_PLANKS.asItem())).size();
             keepLoaded(level, at, false);
             check(helper, items == 0, items + " items lie about");
             check(helper, Math.abs(lies.y - 1) < 0.3, "the crate lies at " + lies + " on the platform");

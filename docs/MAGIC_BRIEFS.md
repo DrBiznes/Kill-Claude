@@ -77,6 +77,8 @@ C, U, R, L are the tiers. After these there are 11 Common, 12 Uncommon, 11 Rare,
 | Book of Alignment | L | Three sigils turn over the book and fire together | Draws enemies into a line and sends one ray through them all | Arranges the room |
 
 
+**Two names are taken twice** (Claude to rename before either is built): the planned staff **Merge Conflict** is now a melee sword, and **Floating Point** is both this staff and the proposed world of [layers/floating_point](layers/floating_point/README.md).
+
 ## 5. Build order
 
 | Step | What | Who | Ends with |

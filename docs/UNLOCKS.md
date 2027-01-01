@@ -75,7 +75,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Floating Point | Legendary | Defeat 200 enemies with a magic weapon in your hand |
 | Cutting Edge | Legendary | Defeat 300 enemies with a magic weapon in your hand |
 
-With the Frost Wand, Long Context, Reply All and Full Attention above that is 30 weapons locked and 76 free, of 106. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+With the Frost Wand, Long Context and Reply All above that is 26 weapons locked and 70 free, of 96 (40 guns, 40 melee, 14 magic, 2 thrown). Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
 Of the forty melee weapons six are locked, all Legendary; the seventh, Zero Latency, is free. A melee weapon in a file of its own says itself what earns it (`earn()`), and a game test fails unless exactly its Legendaries do.
 **New weapons below Legendary stay free until james has played them.** That goes for the Rubber Duck Launcher and Pop-Up Blocker, and for the blades, thrown weapons and wands of the same days. The twenty-four melee weapons of 2026-12-31 are such. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`).
 **A new Legendary weapon is locked from the start.**

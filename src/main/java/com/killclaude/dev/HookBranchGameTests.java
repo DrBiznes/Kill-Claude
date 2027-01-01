@@ -152,6 +152,10 @@ public final class HookBranchGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stackerComesDownByItsHandles(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-20, 94, -10));
+        // Higher than a stage clears: the handles and the player are at a drawer's height, and the arena's own rock there stops the hook.
+        for (BlockPos at : BlockPos.betweenClosed(s.base.offset(-16, 1, -10), s.base.offset(16, 20, 22))) {
+            if (!s.level.getBlockState(at).isAir()) s.level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
         StackerEntity boss = EnemyEntities.STACKER.get().create(s.level);
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.moveTo(centre.x, centre.y, centre.z, 0, 0);

@@ -1,6 +1,6 @@
 # Roadmap
 
-The one place that says what is happening. Last rewritten 2026-12-30, for 0.2.3: what is built was taken out. Whoever lands something updates it in the same
+The one place that says what is happening. Last rewritten 2026-12-31, for 0.2.5: what is built was taken out. Whoever lands something updates it in the same
 pull request. Thread names in the tables are chats of one Claude project: a chat working alone can't reach them, and picks the work up from the doc its row names ([dev/ONE_CHAT.md](dev/ONE_CHAT.md)).
 
 ## 1. Where we are
@@ -26,12 +26,22 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
 
-**The ranch was redesigned** (**Decided**, james, 2026-12-31): food, play things that raise all pets, outfits for looks. [RANCH.md](RANCH.md) has it as built, and what was left out and is open for james (§11). All of it is built: robots and game tests have tried it, no person has seen it.
-**Left for later** (james, 2026-12-31: finish now): the picture review stopped part way (never looked at: the large GUI size, the sewing screen's dye pot and mirror, room levels 2 and 3, Grand outfits and clothes on pets, the garden, pets' life, anything from behind), and two game tests can fail when run among the others (`lifewalksthere`, `lifeplaybreaksoffanywhere`).
+**0.2.5** (james, 2026-12-31) gathers everything since 0.2.4 in one build ([CHANGELOG.md](CHANGELOG.md)). It builds and the game tests pass, but for a few that fail now and then (below). **No robot has been through the joined build yet, and no person has played it:** what a row says was tried on its own branch.
 
-**After 0.2.4, built, its version number not chosen: the melee pool went from 16 to 40 weapons** ([m1b/melee-kit.md](m1b/melee-kit.md)), in seven families, with Ban Hammer, Daisy Chain, Legacy Code and Cron Job reworked as Rares, three new earned Legendaries, and the melee magic redrawn in Minecraft pixels. Game tests and a robot's screenshots. **No person has played it,** but for Zero Latency's time stop, which james tried before the redraw.
+| What | Where it is written | Who has tried it |
+|---|---|---|
+| **The ranch redesigned:** food, play things that raise all pets, outfits for looks. Open for james: §11 | [RANCH.md](RANCH.md) | Robots. The picture review stopped part way: never looked at are the large GUI size, the dye pot and mirror, room levels 2 and 3, Grand outfits and clothes on pets, the garden, pets' life, anything from behind |
+| **Forty melee weapons** in seven families, three new earned Legendaries, the magic redrawn in pixels | [m1b/melee-kit.md](m1b/melee-kit.md) | A robot's screenshots. james tried Zero Latency's time stop before the redraw |
+| **Forty guns,** ten of them new | [m1b/gun_rework.md](m1b/gun_rework.md) | Robots |
+| **Three magic styles,** 14 weapons. The books and scrolls are gone (**Decided**) | [MAGIC.md](MAGIC.md), [MAGIC_BRIEFS.md](MAGIC_BRIEFS.md) | Screenshots |
+| **Ten utility items** in place of grenades, scrolls and books. **Not built:** the director handing one out, and Breakpoint | [UTILITIES.md](UTILITIES.md) | A robot; screenshots |
+| **Weapon chests in three rarities** | [CHESTS.md](CHESTS.md) §2 | Game tests |
+| **The way between layers:** the Keeper's little world and the cubes, polished miniatures. Still to do: a look in Blockbench at the pedestal, the Keeper's `unpack` and the five miniatures, the sounds by ear | [CAMERA.md](CAMERA.md) §4d, [HUB.md](HUB.md) §4a | A robot. Its checks of a boss film and of "renovated leads to the tables" fail |
+| **Bosses:** The Stacker's look and drawers, the King of the Castle's sand, Jack's rally and the marble room's holes | [BOSSES.md](BOSSES.md) | Robots. The one in Pull Request crosses the step drawers at 8 s, not at the 6 s they have now |
+| **Crates as slippery as ice,** plates that catch them; sleds that hurt nobody; Short Fuse, Load Test and Few-Shot repairs | [GAME_DESIGN.md](GAME_DESIGN.md) §1b, each world's README | Game tests, some robots |
+| **Sitting out at the gate,** more than four in a lobby | [LOBBY.md](LOBBY.md) | Game tests |
 
-**0.2.5: the utilities done again** (**Decided**, james, 2026-12-31): ten new utility items in place of the grenades, scrolls and spellbooks, and new supply rules ([UTILITIES.md](UTILITIES.md)). Game tests and a robot run; screenshots looked at. No person has played them. Playground: **UTILITIES**. **Not built:** the director handing one out, and Breakpoint.
+**Tests that fail now and then:** `lifeplaybreaksoffanywhere` and `gamestower` (the pets at the ranch; about one run in five, also on the ranch's own branch).
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
@@ -47,8 +57,6 @@ that the ai director actually does some cool stuff so consider that in the branc
 ## 2. Now: what is open
 
 **`main` is the trunk:** every branch starts from it and every pull request goes into it.
-
-**Built, on `claude/pensive-ptolemy-4nubha`, no person has tried it:** the new way between layers (james, 2026-12-31): the Keeper's little world and the cubes ([CAMERA.md](CAMERA.md) §4d), and polished miniatures ([HUB.md](HUB.md) §4a). Still to do: a look in Blockbench at the pedestal, the Keeper's `unpack` and the five miniatures, two real players, the sounds by ear.
 
 **Built, and waiting for a person.** Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
@@ -67,7 +75,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **Next, in this order** (**Claude's call**, after james's order of 2026-12-27 and 2026-12-29):
 
-1. **What the playtest of 0.2.3 says.**
+1. **The robots through the joined 0.2.5, then what its playtest says.**
 2. **An item is one definition** (**Decided**, james, 2026-12-29: "before any more items or weapons are added to the game"). Its tier, stacking, numbers, the numbers its text shows, its hit tags, what it hooks into, its worn place and its effect sit in one entry, where today they are spread over `Passive`, `ItemTuning`, `Procs`, `Wave`, `Wave2`, the lang file and the worn files. All 86 items move over with no change in play; the game tests must pass unchanged. Weapons get the same where it is cheap. **No new item or weapon before it.** The melee weapons in files of their own are close to this already; the Blade, Reply All, the twelve in `MeleeModule` and the guns and wands are not.
 3. **Cold Storage:** its branches' revisions after james's playtest of 2026-12-29 ([its README](layers/cold_storage/README.md) §13), then its move to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)). The Fine Print then has layer 3 to itself until another world joins it; next there: the Loose Leaf and a fourth branch.
 4. **0.3.0:** more branches behind the same doors (§3b), then layer 4 (§3).
