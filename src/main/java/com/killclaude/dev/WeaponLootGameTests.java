@@ -113,7 +113,7 @@ public final class WeaponLootGameTests {
             check(helper, weapons.size() == 2 && !ItemStack.isSameItemSameComponents(weapons.get(0), weapons.get(1)), "a weapon chest gave " + weapons);
             for (ItemStack weapon : weapons) check(helper, com.killclaude.items.ItemKind.of(weapon) == com.killclaude.items.ItemKind.WEAPON, "a weapon chest gave the book " + weapon);
         }
-        // On the first layer a weapon chest is no way to a Rare: about 8 in 100 of its weapons, against a third later on.
+        // On the first layer an ordinary weapon chest is hardly a way to a Rare: about 5 in 100 of its weapons, against 20 later on.
         int[] rare = new int[2];
         for (int layer : new int[] {1, 3}) {
             for (int i = 0; i < 1000; i++) {
@@ -124,6 +124,23 @@ public final class WeaponLootGameTests {
             }
         }
         check(helper, rare[0] < 300 && rare[1] > 2 * rare[0], "Rare weapons in 1000 weapon chests on layer 1: " + rare[0] + ", on layer 3: " + rare[1]);
+        // What each rarity of the chest promises, on every layer, and how often each stands there.
+        for (int layer = 1; layer <= 3; layer++) {
+            for (int i = 0; i < 300; i++) {
+                int seed = 9000 + i;
+                for (LootRolls.Source source : new LootRolls.Source[] {LootRolls.Source.WEAPON_CHEST, LootRolls.Source.WEAPON_CHEST_RARE, LootRolls.Source.WEAPON_CHEST_RED}) {
+                    List<Tier> tiers = com.killclaude.director.LootOdds.onLayer(layer, () -> LootRolls.roll(player, source, 1, seed)).stream().filter(WeaponLoot::isWeapon).map(ItemTiers::of).toList();
+                    long red = tiers.stream().filter(t -> t == Tier.LEGENDARY).count();
+                    boolean right = tiers.size() == 2 && !tiers.contains(Tier.COMMON) && red == (source == LootRolls.Source.WEAPON_CHEST_RED ? 1 : 0)
+                            && (source != LootRolls.Source.WEAPON_CHEST_RARE || tiers.contains(Tier.RARE));
+                    check(helper, right, source + " on layer " + layer + " gave " + tiers);
+                }
+            }
+            Map<com.killclaude.rooms.chest.ChestKind, Integer> stands = new EnumMap<>(com.killclaude.rooms.chest.ChestKind.class);
+            for (int i = 0; i < 1000; i++) stands.merge(com.killclaude.director.Economy.weaponChest((i + 0.5) / 1000, layer, 0), 1, Integer::sum);
+            int[] want = {new int[] {5, 30, 90}[layer - 1], new int[] {75, 220, 310}[layer - 1]};
+            check(helper, stands.get(com.killclaude.rooms.chest.ChestKind.WEAPON_RED) == want[0] && stands.get(com.killclaude.rooms.chest.ChestKind.WEAPON_RARE) == want[1], "weapon chests on layer " + layer + ": " + stands);
+        }
         leave(player);
         helper.succeed();
     }

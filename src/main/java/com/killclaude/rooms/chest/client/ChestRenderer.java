@@ -9,6 +9,7 @@ import com.killclaude.items.client.ItemHud;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.chest.ChestBlockEntity;
 import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.chest.ChestPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -56,7 +57,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     private static final class Model extends GeoModel<ChestBlockEntity> {
         private static ResourceLocation file(ChestBlockEntity chest, String folder, String end) {
-            return KcIds.id(folder + "/block/" + chest.kind().id + end);
+            return KcIds.id(folder + "/block/" + chest.kind().model() + end);
         }
 
         @Override
@@ -140,16 +141,19 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         if (view == null || !view.open) {
             int price = view == null ? 0 : view.price;
             double y = chest.kind().top() + 0.45;
+            // Its light fades out up close, so a weapon chest says its rarity there too.
+            double above = chest.kind().weapon() ? 0.25 : 0;
+            if (above > 0 && far < PRICE_FROM) text(pose, buffers, ChestModule.block(chest.kind()).getName(), new Vec3(0, y + above, 0), 0.02f, 0xFF000000 | chest.kind().glow);
             if (price > 0 && far < PRICE_FROM) {
                 int colour = ItemHud.tokens() < price ? Ui.RED : 0xFF000000 | ItemText.GOLD;
                 text(pose, buffers, Component.translatable("killclaude.loot.price", price), new Vec3(0, y, 0), 0.022f, colour);
             }
             if (view != null && view.note != null && far < NOTE_FROM) {
-                text(pose, buffers, view.note, new Vec3(0, y + 0.3, 0), 0.018f, Ui.IVORY);
+                text(pose, buffers, view.note, new Vec3(0, y + above + 0.3, 0), 0.018f, Ui.IVORY);
                 for (int i = 0; i < view.items.size(); i++) {
                     ChestPayload.Item item = view.items.get(i);
                     Vec3 side = Vec3.atLowerCornerOf(view.facing.getClockWise().getNormal()).scale((i - (view.items.size() - 1) / 2.0) * 0.36);
-                    item(mc, pose, buffers, item.stack(), side.add(0, y + 0.62, 0), 0.28f, (float) now * 2, light);
+                    item(mc, pose, buffers, item.stack(), side.add(0, y + above + 0.62, 0), 0.28f, (float) now * 2, light);
                 }
             }
         }

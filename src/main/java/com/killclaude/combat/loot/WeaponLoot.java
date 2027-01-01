@@ -173,8 +173,16 @@ public final class WeaponLoot {
      * a better grade gives more of them.
      */
     static void register() {
-        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST, LootRolls.Source.EXAM));
+        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST, LootRolls.Source.EXAM,
+                LootRolls.Source.WEAPON_CHEST, LootRolls.Source.WEAPON_CHEST_RARE, LootRolls.Source.WEAPON_CHEST_RED));
         chests.removeAll(good);
+        // The weapon chests go by their rarity, not by a grade's row (docs/CHESTS.md §2).
+        chest("plain", LootRolls.Source.WEAPON_CHEST, (player, random) -> {
+            double rare = LootTuning.PLAIN_CHEST_RARE[Math.clamp(LootOdds.layer(), 1, LootTuning.PLAIN_CHEST_RARE.length) - 1];
+            return Luck.best(random, Math.min(Luck.of(player), LootOdds.MOST_LUCK)) >= 1 - rare ? Tier.RARE : Tier.UNCOMMON;
+        });
+        chest("rare", LootRolls.Source.WEAPON_CHEST_RARE, (player, random) -> Tier.RARE);
+        chest("red", LootRolls.Source.WEAPON_CHEST_RED, (player, random) -> Tier.LEGENDARY);
         for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
             entry("weapons", grade, chests, FIGHTING, Tier.COMMON);
             entry("good_weapons", grade, good, FIGHTING, Tier.UNCOMMON);
@@ -204,6 +212,11 @@ public final class WeaponLoot {
     private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {
         LootRolls.register(new LootRolls.Entry("weapons/" + id + grade, LootRolls.Kind.WEAPON, grade, grade, 1.0, sources,
                 (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), Luck.of(player), random)), random, kinds).stack().get(), false));
+    }
+
+    private static void chest(String id, LootRolls.Source source, java.util.function.BiFunction<ServerPlayer, RandomSource, Tier> tier) {
+        LootRolls.register(new LootRolls.Entry("weapons/chest_" + id, LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0, EnumSet.of(source),
+                (player, random) -> pick(player, tier.apply(player, random), random, FIGHTING).stack().get(), false));
     }
 
     private static void supply(String id, int grade, double weight, Supplier<? extends Item> item, int count) {

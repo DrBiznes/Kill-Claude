@@ -35,6 +35,8 @@ a small chest can hold an Update, and Patches come from supply chests, enemies, 
 **Claude's call:** "utilities" are grenades, scrolls and spellbooks; two weapons in a weapon chest, since it is the only one; a book only now and then, because it is kept and a branch has several supply chests (`LootTuning.SUPPLY_BOOK`).
 The weapon in the shop, the big chest and a boss's reward never is a book either (`WeaponLoot.FIGHTING`).
 
+**The weapon chest is ordinary, Rare or Red** (james, 2026-12-31), with a green, blue or red light and its name in that colour up close. What each holds and how often it stands, layer by layer: [LOOT.md](LOOT.md), "Chests". Until each has a model of its own they share the weapon chest's.
+
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
 **Every layer has fourteen for Tokens: nine small, one weapon, one medical, two large and one golden; in a third of runs one of the small ones is a second weapon chest** (since 0.2.2; [LOOT.md](LOOT.md), "Chests"). All of them cost a little less than a layer's three branches and its combat shrine pay,
 and how often the better ones hold a Legendary grows with the layer ([TIERS.md](TIERS.md) §3b).

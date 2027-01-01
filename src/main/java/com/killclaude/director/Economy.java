@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.items.Tier;
+import com.killclaude.combat.Luck;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
@@ -36,6 +37,20 @@ public final class Economy {
     // Chests: the price each player pays for their own loot, on layer 1. Since 0.2.2 all of a layer's chests cost a little less than
     // its three branches and the combat shrine pay together (docs/LOOT.md, "The sums"). The golden one stays under what one branch pays.
     public static final int SMALL_PRICE = 25, WEAPON_PRICE = 55, MEDICAL_PRICE = 25, LARGE_PRICE = 75, GOLDEN_PRICE = 190;
+
+    /**
+     * How often a weapon chest is a Rare one, and how often a Red one, layer 1 first; later layers use the last
+     * (james, 2026-12-31). All three rarities cost the same, so a better one is a lucky find. Luck raises both.
+     */
+    public static final double[] RARE_WEAPON_CHEST = {0.075, 0.22, 0.31}, RED_WEAPON_CHEST = {0.005, 0.03, 0.09};
+
+    /** Which weapon chest stands there. @param at from 0 to 1, from the run's seed */
+    public static ChestKind weaponChest(double at, int layer, double luck) {
+        int row = Math.clamp(layer, 1, RED_WEAPON_CHEST.length) - 1;
+        double red = Luck.chance(RED_WEAPON_CHEST[row], luck);
+        if (at < red) return ChestKind.WEAPON_RED;
+        return at < red + Luck.chance(RARE_WEAPON_CHEST[row], luck) ? ChestKind.WEAPON_RARE : ChestKind.WEAPON;
+    }
 
     public static int chestPrice(ChestKind kind, int layer) {
         return price(kind.price, layer);

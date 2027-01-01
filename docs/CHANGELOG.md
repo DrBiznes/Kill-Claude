@@ -42,6 +42,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Express** is harder: the buffer moves every round.
 
 **All worlds**
+- **Weapon chests come in three rarities:** green, blue Rare and red. Red is likelier later.
 - **Chests and shrines are new:** puzzle blocks held shut by Claude's star.
 - **The Copy Press** replaces the trade-in machine and stands in every world.
 - **Each world has its own monument.**

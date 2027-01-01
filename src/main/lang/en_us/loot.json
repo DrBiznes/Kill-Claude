@@ -2,6 +2,8 @@
   "killclaude.pacer.resupply": "Emergency supply: 24 bullets",
   "block.killclaude.chest_small": "Small Chest",
   "block.killclaude.chest_weapon": "Weapon Chest",
+  "block.killclaude.chest_weapon_rare": "Rare Weapon Chest",
+  "block.killclaude.chest_weapon_red": "Red Weapon Chest",
   "block.killclaude.chest_medical": "Medical Chest",
   "block.killclaude.chest_large": "Large Chest",
   "block.killclaude.chest_golden": "Golden Chest",

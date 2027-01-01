@@ -439,6 +439,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
     - **Delivered 2026-12-29,** the `_stand_in` helper is gone. Hand heights are the stand-ins' except Daisy Chain, whose leather is at −4 to −13 (hand at −11, third person 0.95), so that five links fit above it. Cron Job's blade is 22 pixels to the north and Force Quit's 16, the widest of the melee weapons. Not yet seen in the game's `held` run.
 
+**Waiting, after the jobs above: two weapon chests** ([CHESTS.md](CHESTS.md) §2). The Rare and the Red weapon chest (`chest_weapon_rare`, `chest_weapon_red`) share `chest_weapon`'s model and differ only by their light.
+Each wants a look of its own that reads from far off, the Red one the richest, and the ordinary one should then stop being red. Same bones and animation names; in code, `ChestKind.model()`.
+
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
 **Every delivery,** as the boss models do it: model and texture first, so code can go on, then the animations. `art/models/<name>.bbmodel`, geometry, animations, texture and
