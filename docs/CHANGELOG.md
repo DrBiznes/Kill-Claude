@@ -25,6 +25,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Garden and kitchen:** branches make your garden grow. Cook a meal and a treat for runs.
 - **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
 - **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
+- **Ranch pets:** fixed pets sometimes being thrown into the sky after playing.
 
 **Melee**
 - **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and found far more often.
