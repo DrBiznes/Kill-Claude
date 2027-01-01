@@ -2,17 +2,17 @@
 
 Main menu > Host Multiplayer takes you to the hub's port, where your party stands in a row on the quay in front of a fixed camera, with the jetty, the sea and the Context Window behind them ([HUB.md](HUB.md) §2e).
 The host sends friends an invite code, everybody picks their starting items, and each walks into the hub when they like, the host first.
-There is no server of ours in it: the host's own game is the server, and [e4all](https://modrinth.com/mod/e4all)
-connects the friends to it, directly where their networks allow. In a party you can talk: [VOICE.md](VOICE.md).
+There is no server of ours in it: the host's own game is the server, and [e4mc](https://modrinth.com/mod/e4mc)
+gives it an address friends can reach from anywhere. There is no voice chat for now: [VOICE.md](VOICE.md).
 
 ## 1. How it plays
 
-1. **Host:** Host Multiplayer on the main menu. You stand at the hub's way in and e4all starts by itself.
-2. **The invite code copies itself** the moment there is one (asked by james, 2026-12-29). It is short, such as `ABCD-EFGH`. It stands on the plate of the place the next friend will take,
-   and a click on that plate copies it again ([HUD_AND_UI.md](HUD_AND_UI.md) §2h). Outside the lobby the chat and the line over the hotbar say the same, from the pause menu's *Invite friends*
+1. **Host:** Host Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
+2. **The invite link copies itself** the moment there is one (asked by james, 2026-12-29). It is long, such as `word-word.na.e4mc.link`, so it is never shown: the plate of the place the next friend
+   will take reads *Invite link, Click to copy*, and a click copies it again (**Decided**, james, 2026-12-31; [HUD_AND_UI.md](HUD_AND_UI.md) §2h). Outside the lobby the chat and the line over the hotbar say it is copied, from the pause menu's *Invite friends*
    or from the postmaster, whose office is a few steps along the quay ([HUB_PEOPLE.md](HUB_PEOPLE.md) §4).
-3. **Friends:** Join a friend on the main menu ([HUD_AND_UI.md](HUD_AND_UI.md) §6). A code in their clipboard is already filled in; otherwise they paste it.
-   The screen says what the connection is doing, and they appear in the row.
+3. **Friends:** Join a friend on the main menu ([HUD_AND_UI.md](HUD_AND_UI.md) §6). A link in their clipboard is already filled in; otherwise they paste it.
+   From there it is Minecraft's own connect screen, and they appear in the row.
 4. **Seats.** Four play; everybody else watches ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)), and gets this same screen without a place in the row.
    **With more than four in the game,** a strip across the top says who plays and who watches (james, 2026-12-31: only then). Anybody gives up their own seat or takes a free one,
    and the host clicks a name to move it. With four or fewer there is no strip, and whoever just wants to watch says so at the gate. A watcher always has **Take a seat**.
@@ -71,26 +71,19 @@ their items, Tokens, heart containers, moves and tools. Tokens the party was pai
 
 In code: `run.RunPack` is what a player has, `Run.dropped` and `Run.comeBack` are the way out and back.
 
-## 2. e4all: what we depend on
+## 2. e4mc: what we depend on
 
-**Decided** (james, 2026-12-30): e4all in place of e4mc, of which it is a fork. It connects players directly, peer to peer, where e4mc sent everything through its author's relay, and
-it can carry Simple Voice Chat.
+**Decided** (james, 2026-12-31): back to e4mc, as up to 0.2.2. e4all, which 0.2.3 to 0.2.5 tried in its place, did not work well enough.
 
 | | |
 |---|---|
-| License | LGPL 3.0 or later: we require it and the pack downloads it. It is not inside our jar |
-| Version | 3.0.0-beta.3, pinned exactly in `gradle.properties`. **A beta that changes fast** |
-| Needed on | Everyone. A friend joins through e4all's own connection, not through an address Minecraft could open |
-| Invite codes | A short one (`ABCD-EFGH`) from e4all's invite service, which e4all makes only when asked (we ask), and a long one (`v1_...`) that needs no service at all. We show the short one and fall back to the long one after six seconds |
-| Route | Direct between the players. There is no relay: where their networks allow no direct route, the two can't play together |
-| Voice | Only over a direct route ([VOICE.md](VOICE.md)) |
-| Downloads | None: its network library for Windows, macOS and Linux is in its jar |
+| Version | 6.2.3 (`gradle.properties`) |
+| Needed on | Everyone, in our pack. A friend connects with Minecraft's own connect screen |
+| Invite | An address ending in `.e4mc.link`, new every time |
+| Route | Through e4mc's relay, or directly where e4mc manages it |
 
-**The risks.** It is a beta by one author, without an API: we read its session and its chat lines and drive its join screen (§3), so any update can break invites.
-If its invite service is down, hosts get the long code, which is long to paste but works. If two networks allow no direct route, those two can't play together.
-
-Other limits: the code changes every time; friends need a real Minecraft account (e4all can let others in with its "offline mode", which we leave off); when the host quits,
-the game ends for all.
+**The risks.** It has no API: we read its chat message and watch its session (§3), so an update can break invites. If its relay is down, nobody can be invited.
+Friends need a real Minecraft account, and when the host quits, the game ends for all.
 
 ## 3. How it is built
 
@@ -101,28 +94,23 @@ the game ends for all.
 | `lobby.client.LobbyClient` | The camera while you pick, holding your own player in place, and hiding the HUD. The way into the player's eyes is `camera.client.EntranceFilm` |
 | `lobby.client.LobbyScreen` | The plates, the invite on the next empty one, the dock with kits and Play ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
 | `world.hub.opening.client.MessageScreen` | Claude's message, which a new player gets over the lobby's camera before the cards ([STORY.md](STORY.md) §2c). `LobbyClient` asks `OpeningClient.before` each time it would open the class screen |
-| `lobby.client.InviteLink` | The only class that knows e4all: hosting, and `InviteLink.Joining` for the friend's side |
+| `lobby.client.InviteLink` | The only class that knows e4mc |
 
-- **e4all has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that, asks its session to make a short code (by default e4all waits for a click on a chat line), then reads it every tick.
-  The long code is only in its chat message, as what a click would copy, so `ChatComponentMixin` lets us read that; we match its translation keys, never its English text.
-- **Its chat lines that our screens say already are not shown** (that the world is hosted, the code, its welcome). Every other line of its stays: it may be the reason something fails.
-- **Joining** goes through its join screen, which we never show: `InviteLink.Joining` makes one, puts the code in, presses its button and reads its status line, all by reflection,
-  and `JoinFriendScreen` shows that line. If the screen has changed and that fails, theirs is shown as it is, so a friend still gets in.
-- **Re-test invites whenever `e4all_version` changes:** host, copy, join from a second machine, lose the connection, join again.
-- **An error after the code** is left alone: it concerns one friend's route or the voices, and the world is still open.
-  No code within 20 seconds shows as "No invite code yet" with **Try again**.
+- **e4mc has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that, and `ChatComponentMixin` lets it read the address from e4mc's chat message.
+  We match its translation keys, never its English text. The line with the address is left out of the chat; its other lines stay.
+- **Re-test invites whenever `e4mc_version` changes:** host, copy, join from a second machine, lose the connection, join again.
+- No address within 20 seconds shows as "No link yet" with **Try again**.
 - **The camera is a client-only entity.** While the game looks through it, vanilla ignores movement keys.
   The server also puts anyone who moves back in place.
 - **The game holds its own player on their place too** (`LobbyClient.tick`). While it looks through another camera it does not tell the server where its player is, so if they fall on their own screen,
   through a chunk that has not arrived yet, the server never learns of it and never puts them back: the row then showed everybody but you.
 - **Sets** go through `run.kits.Loadouts`, shared with the hub and the start of a run.
-- **Dedicated servers** don't need e4all. Leave it off them: it would put the server on the internet by itself.
+- **Dedicated servers** don't need e4mc. Leave it off them: it would put the server on the internet by itself.
   Our Gradle server runs leave it out.
 
 ## 4. Not done
 
-- **Nobody has been invited through e4all yet.** A host gets both kinds of code (checked on james's PC, 2026-12-30). The robots join over this machine, and the cloud can't reach another player: sending a code and joining by it are untried.
-  **This is the first thing to try in 0.2.3**, with a friend on another network.
+- **A friend on another network has not been tried** since the return to e4mc.
 - No kick button. The host has Minecraft's `/ban` and `/whitelist`.
 
 ## 5. Testing
@@ -133,10 +121,10 @@ Two robot clients go through the menus and the lobby together and check it. Star
 ./gradlew runLobbyHost
 ./gradlew runLobbyGuest                      # joins over this machine
 ./gradlew runLobbyLate                       # a third, once the two are in the run: it picks, and watches
-./gradlew runLobbyGuest -Paddress=<code>     # joins through e4all, with the code the host shows
+./gradlew runLobbyGuest -Paddress=<code>     # joins through e4mc, with the link the host copied
 ```
 
-Where nothing can be reached, `-Dkillclaude.dev.inviteLink=<anything>` (dev builds only; in `JAVA_TOOL_OPTIONS` for a Gradle run) makes the host act as if that code had arrived, to look at its plate.
+Where nothing can be reached, `-Dkillclaude.dev.inviteLink=<anything>` (dev builds only; in `JAVA_TOOL_OPTIONS` for a Gradle run) makes the host act as if that link had arrived, to look at its plate.
 
 **Pictures of the screen, for looking at:** `scripts/cloud-client.sh runMenuSelfTest -Ponly=lobby` hosts a game and photographs the party's screen with a party of one to four and the invite in each state
 (getting a code, the code, just copied, failed, closed, a guest's view), at six window sizes; `-Psizes=854x480@0,1920x1080@3` picks others, and `KC_SCREEN` has to be as large as the largest. The friends and the invite are made up on that client
@@ -161,4 +149,4 @@ Two clients in one playground (inviting, a shared switch, a run together and bac
 ./gradlew runPlaygroundGuest             # in any order; each logs [partytest] PASS
 ```
 
-A cloud session cannot reach e4all's invite service or another player, so invites themselves are not tested there. `-PnoVoice` on any client run leaves Simple Voice Chat out.
+A cloud session cannot reach e4mc's relay, so invites themselves are not tested there.

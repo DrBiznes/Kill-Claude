@@ -19,7 +19,6 @@ public final class SetupStation extends BasicStation {
         return List.of(
                 StationButton.action("all", "From the start", "all pages", player -> FirstSetup.show(player, 0)),
                 StationButton.action("screen", "Screen size", "page 2", player -> FirstSetup.show(player, 1)),
-                StationButton.action("comfort", "Comfort", "page 3", player -> FirstSetup.show(player, 2)),
-                StationButton.action("voice", "Voice chat", "page 4", player -> FirstSetup.show(player, 3)));
+                StationButton.action("comfort", "Comfort", "page 3", player -> FirstSetup.show(player, 2)));
     }
 }

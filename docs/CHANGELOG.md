@@ -19,6 +19,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.5
+**Multiplayer**
+- **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.
+
 **Story and talk**
 - **The chase** gets closer with new arrival and Keeper conversations.
 - **Speech boxes** look like the chats beside the builds, and show who is speaking.

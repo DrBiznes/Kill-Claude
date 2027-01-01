@@ -51,17 +51,9 @@ A co-op roguelite run by an AI director who is also the villain.
 
 # Client only: it opens a player's own world to friends. A dedicated server has an address already.
 [[dependencies.${mod_id}]]
-    modId="e4all"
+    modId="e4mc"
     type="required"
-    versionRange="${e4all_version_range}"
-    ordering="AFTER"
-    side="CLIENT"
-
-# Client only: talking in a party (docs/VOICE.md). The game runs without it.
-[[dependencies.${mod_id}]]
-    modId="voicechat"
-    type="optional"
-    versionRange="${voicechat_version_range}"
+    versionRange="${e4mc_version_range}"
     ordering="AFTER"
     side="CLIENT"
 

@@ -1,8 +1,11 @@
 # Voice chat
 
-In a party you can talk. [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) carries the voices, [e4all](LOBBY.md) gives
-them a direct way between the players, and the game shows it as its own: our menu, our marks on the party frames, our keys.
-Asked by james for 0.2.3 (2026-12-30).
+**Parked** (**Decided**, james, 2026-12-31): the game ships without voice chat, to be explored again later. Everything below is how it worked up to 0.2.4 with e4all, and our code for it
+is still in `voice/`: without Simple Voice Chat installed, no setup page, button or mark of it shows. `-PvoiceChat` puts the mod into a dev client.
+
+**To bring it back:** e4mc doesn't carry the mod's own voice connection. The way looked at is to send voice over the game connection through Simple Voice Chat's socket API
+(`ClientVoicechatInitializationEvent` and `VoicechatServerStartingEvent`, `setSocketImplementation`), as [E4mcVoiceLink](https://github.com/Travelboy22/E4mcVoiceLink) (MIT) does.
+[svco](https://github.com/marayd/svco) was looked at and is no use to us: it does nothing for the player who hosts.
 
 ## 1. How it plays
 
