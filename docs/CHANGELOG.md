@@ -140,6 +140,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - The Toy Chest: the marble room has holes and no map. Learn the way first.
 - Jack catches your crate and throws it back. Catch it and throw again before the clock runs out.
 - **(fix)** Your own sled, a friend's and the loose snow on the ice no longer hurt you.
+- **(fix)** Load Test: the last room's lift comes down flush with the floor.
 
 ## 0.2.3
 **The hub**
