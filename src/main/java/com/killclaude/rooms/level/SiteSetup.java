@@ -44,6 +44,7 @@ final class SiteSetup {
         }
         Lids.setup(live);
         live.loot().setup();
+        Groves.setup(live);
         // The main area is the one with the monument.
         if (!site.slots.isEmpty()) run.showPlaced(live);
         site.onSetup.forEach(set -> set.accept(live));

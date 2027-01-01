@@ -18,7 +18,20 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.6
+- **Expeditions:** pets left at home bring timber back after two runs. Wools no longer pay it.
+- **Wild groves:** one in each world, hit its nodes for outfit materials and food.
+- **Five new dishes**, one from each world's grove, on a second page at the stove.
+- **Outfits:** Fine and Grand now take what the world's grove gives.
+- **No starting pet:** earn the Fork from a new quest on The Terraces.
+- **Several pets a run:** one from each layer whose last boss you beat.
+- **At the ranch,** the first visit now shows sewing, dyes and how pets are earned.
+- **(fix)** The ranch house's porch steps reach the meadow, and you can walk them.
+
 ## 0.2.5
+**Shrines**
+- Each world has one shrine spot, with a Shrine of Chance or a Copy Press.
+- The Copy Press shows better items on later layers, Legendaries included.
 **Multiplayer**
 - **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.
 

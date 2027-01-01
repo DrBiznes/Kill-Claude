@@ -409,4 +409,9 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
     public static void allClothes(UUID player) {
         Profiles.change(player, PART, herd -> new Herd(herd.all, herd.with, herd.paints, herd.without, Stream.of(Clothes.shop()).map(Clothes::id).toList()));
     }
+
+    /** Those who stay at home: every one that has been unpacked but the one that comes along. They go on the expeditions (docs/RANCH.md §2a). */
+    public List<One> home() {
+        return all.stream().filter(one -> one.isA() != null && !one.wrapped() && !one.key().equals(with)).toList();
+    }
 }

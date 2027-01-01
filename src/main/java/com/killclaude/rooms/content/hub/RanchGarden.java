@@ -60,6 +60,7 @@ public final class RanchGarden {
             case APPLE -> new AABB(CX - 18, G - 2, CZ + 26, CX + 2, F + 9, CZ + 38);
             case FISH -> new AABB(CX + 8, G, CZ + 32, CX + 13, F + 1, CZ + 36);
             case DYE_FLOWER -> AABB.of(RanchSites.FLOWER_BED.box());
+            default -> throw new IllegalArgumentException(what + " grows nowhere at the ranch");
         };
     }
 
@@ -74,6 +75,7 @@ public final class RanchGarden {
             case APPLE -> new Vec3(CX + 1.5, F + 1.6, CZ + 31);
             case FISH -> new Vec3(CX + 10.5, F + 1, CZ + 38.5);
             case DYE_FLOWER -> new Vec3(CX + 4.5, F + 1.2, CZ + 24.5);
+            default -> throw new IllegalArgumentException(what + " grows nowhere at the ranch");
         };
     }
 
@@ -93,6 +95,7 @@ public final class RanchGarden {
             case APPLE -> APPLE;
             case FISH -> FISH;
             case DYE_FLOWER -> FLOWERS;
+            default -> List.of();
         };
     }
 
@@ -120,7 +123,7 @@ public final class RanchGarden {
 
     /** Whether somebody there is in the garden, seen from above. */
     static boolean on(double x, double z) {
-        for (Ingredient one : Ingredient.values()) {
+        for (Ingredient one : Ingredient.grown()) {
             AABB bed = bed(one);
             if (x > bed.minX - NEAR && x < bed.maxX + NEAR && z > bed.minZ - NEAR && z < bed.maxZ + NEAR) return true;
         }

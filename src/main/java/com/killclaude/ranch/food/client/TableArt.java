@@ -96,10 +96,21 @@ final class TableArt {
         }
         if (plate == null) plate = EATEN[i];
         if (plate == null) return;
-        String food = plate.isA().id(), under = forPet ? "tin" : "plate";
+        String food = shown(plate.isA()).id(), under = forPet ? "tin" : "plate";
         List<String> left = Stream.of(Dish.values()).map(Dish::id).filter(id -> !id.equals(food)).toList();
         dish.hide(bone -> left.contains(bone) || (bone.equals("plate") || bone.equals("tin")) && !bone.equals(under) || forPet && bone.equals("steam"))
                 .draw(event, place(forPet), 180, place(forPet).add(0, 0.5, 0));
+    }
+
+    /** The signature dishes have no model of their own yet, and are served as the home dish nearest to them. */
+    private static Dish shown(Dish dish) {
+        return switch (dish) {
+            case HONEY_CAKE -> Dish.CAKE;
+            case COCONUT_ICE -> Dish.APPLE_SLICES;
+            case PEAR_JAM, MULBERRY_TART -> Dish.TURNOVER;
+            case HOT_COCOA -> Dish.STEW;
+            default -> dish;
+        };
     }
 
     /** What the dish under the crosshair is and gives: one panel at a time, so that two never cover each other. */

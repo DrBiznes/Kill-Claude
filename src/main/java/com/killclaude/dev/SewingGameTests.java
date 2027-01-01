@@ -74,19 +74,21 @@ public final class SewingGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void clothesCostWhatTheDocSays(GameTestHelper helper) {
         for (GearSet set : GearSet.values()) {
-            int[] cloth = new int[3], crests = new int[3];
-            Gear gear = Gear.NONE.carved(set, 28, 6);
+            int[] cloth = new int[3], finds = new int[3], crests = new int[3];
+            Gear gear = Gear.NONE.carved(set, 17, 3).plusFinds(set, 23);
             for (ClothesTier tier : ClothesTier.values()) for (Clothes piece : set.pieces()) {
                 cloth[tier.ordinal()] += GearSet.cloth(piece, tier);
+                finds[tier.ordinal()] += GearSet.finds(piece, tier);
                 crests[tier.ordinal()] += GearSet.crests(piece, tier);
                 Gear before = gear;
                 gear = gear.sew(piece, tier, null);
                 check(helper, gear.tier(piece) == tier, piece + " is " + gear.tier(piece) + " after sewing it " + tier);
-                check(helper, before.scraps(set) - gear.scraps(set) == GearSet.cloth(piece, tier) && before.crests(set) - gear.crests(set) == GearSet.crests(piece, tier), piece + " " + tier + " took something else than its price");
+                check(helper, before.scraps(set) - gear.scraps(set) == GearSet.cloth(piece, tier) && before.finds(set) - gear.finds(set) == GearSet.finds(piece, tier) && before.crests(set) - gear.crests(set) == GearSet.crests(piece, tier), piece + " " + tier + " took something else than its price");
                 check(helper, gear.sew(piece, tier, null).equals(gear), piece + " " + tier + " is paid twice");
             }
-            check(helper, List.of(cloth[0], cloth[1], cloth[2]).equals(List.of(11, 6, 11)) && List.of(crests[0], crests[1], crests[2]).equals(List.of(0, 3, 3)), set + " costs other sums");
-            check(helper, gear.scraps(set) == 0 && gear.crests(set) == 0, "28 cloth and 6 crests make all of it: " + gear);
+            check(helper, List.of(cloth[0], cloth[1], cloth[2]).equals(List.of(11, 6, 0)) && List.of(finds[0], finds[1], finds[2]).equals(List.of(0, 8, 15))
+                    && List.of(crests[0], crests[1], crests[2]).equals(List.of(0, 0, 3)), set + " costs other sums");
+            check(helper, gear.scraps(set) == 0 && gear.finds(set) == 0 && gear.crests(set) == 0, "17 cloth, 23 of the wild and 3 crests make all of it: " + gear);
             for (Clothes piece : set.pieces()) check(helper, gear.next(piece) == null, piece + " could be raised above Grand");
         }
         // Not two steps at once, not without a crest, not with another world's cloth.
@@ -94,7 +96,7 @@ public final class SewingGameTests {
         check(helper, rich.sew(Clothes.FLOWER_CROWN, ClothesTier.FINE, null).equals(rich), "Fine before Plain");
         Gear plain = rich.sew(Clothes.FLOWER_CROWN, ClothesTier.PLAIN, GearSet.SCRIBE);
         check(helper, plain.scraps(GearSet.SCRIBE) == 50 && plain.scraps(GearSet.GARDENER) == 45, "sewn from another world's cloth: " + plain);
-        check(helper, plain.sew(Clothes.FLOWER_CROWN, ClothesTier.FINE, null).equals(plain), "Fine without a crest");
+        check(helper, plain.sew(Clothes.FLOWER_CROWN, ClothesTier.FINE, null).equals(plain), "Fine without the wild find");
         // The twelve plain ones, from the cloth one picks, once.
         for (Clothes piece : Clothes.shop()) {
             Gear one = Gear.NONE.carved(GearSet.SCRIBE, 2, 0).sew(piece, ClothesTier.PLAIN, GearSet.SCRIBE);
@@ -110,7 +112,7 @@ public final class SewingGameTests {
         check(helper, Building.SEWING_ROOM.open(), "the sewing room isn't on sale");
         ServerPlayer player = TestKit.fakePlayer(helper.getLevel(), UUID.randomUUID());
         Clothes hat = Clothes.FLOWER_CROWN, scarf = Clothes.VINE_SCARF, back = Clothes.LEAF_CAPE;
-        Profiles.change(player, Gear.PART, gear -> gear.carved(GearSet.GARDENER, 90, 20));
+        Profiles.change(player, Gear.PART, gear -> gear.carved(GearSet.GARDENER, 90, 20).plusFinds(GearSet.GARDENER, 50));
         check(helper, Sewing.level(player) == 1, "it begins at level " + Sewing.level(player));
         check(helper, Sewing.sew(player, hat, ClothesTier.PLAIN, null) && Sewing.sew(player, scarf, ClothesTier.PLAIN, null) && Sewing.sew(player, Clothes.STRAW, ClothesTier.PLAIN, GearSet.GARDENER), "hats and scarves at level 1");
         int cloth = gear(player).scraps(GearSet.GARDENER);
@@ -120,7 +122,7 @@ public final class SewingGameTests {
         Profiles.change(player, Built.PART, built -> built.at(Building.SEWING_ROOM, 2));
         check(helper, Sewing.sew(player, back, ClothesTier.PLAIN, null) && Sewing.sew(player, hat, ClothesTier.FINE, null) && !Sewing.sew(player, hat, ClothesTier.GRAND, null), "level 2");
         Profiles.change(player, Built.PART, built -> built.at(Building.SEWING_ROOM, 3));
-        check(helper, Sewing.sew(player, hat, ClothesTier.GRAND, null) && gear(player).tier(hat) == ClothesTier.GRAND && gear(player).crests(GearSet.GARDENER) == 18, "level 3: " + gear(player));
+        check(helper, Sewing.sew(player, hat, ClothesTier.GRAND, null) && gear(player).tier(hat) == ClothesTier.GRAND && gear(player).crests(GearSet.GARDENER) == 19, "level 3: " + gear(player));
         // Whoever has one from the old shop needn't pay for it.
         Herd.give(player.getUUID(), SubagentKind.FORK, SubagentSkin.CLAY);
         Profiles.change(player, Herd.PART, herd -> new Herd(herd.all(), "", List.of(), 0, List.of(Clothes.CROWN.id())));
@@ -181,7 +183,7 @@ public final class SewingGameTests {
         check(helper, old.tier(Clothes.FLOWER_CROWN) == ClothesTier.FINE && old.tier(Clothes.VINE_SCARF) == ClothesTier.PLAIN && old.tier(Clothes.LEAF_CAPE) == ClothesTier.PLAIN && old.tier(Clothes.TOWEL) == null, "an old profile: " + old);
         check(helper, old.scraps(GearSet.GARDENER) == 4 && old.crests(GearSet.GARDENER) == 1 && again(Gear.PART, old).equals(old), "what there was to sew with: " + old);
         // Raised from there, and never made a second time.
-        Gear raised = old.sew(Clothes.VINE_SCARF, ClothesTier.FINE, null);
+        Gear raised = old.plusFinds(GearSet.GARDENER, 2).sew(Clothes.VINE_SCARF, ClothesTier.FINE, null);
         check(helper, raised.tier(Clothes.VINE_SCARF) == ClothesTier.FINE && raised.scraps(GearSet.GARDENER) == 3 && old.sew(Clothes.FLOWER_CROWN, ClothesTier.PLAIN, null).equals(old), "raised: " + raised);
         // The build before reads the same words: the piece itself is still in the list by its own name.
         check(helper, raised.made().contains("vine_scarf") && raised.made().contains("vine_scarf_fine"), "written: " + raised.made());

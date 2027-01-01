@@ -1,6 +1,8 @@
 package com.killclaude.ranch.food;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,7 +15,28 @@ public enum Perk {
     /** The Hotfix holds one more charge. */
     HOTFIX,
     /** A tenth more Tokens. */
-    TOKENS;
+    TOKENS,
+    // Those of the signature dishes, which the Ranch Feast can't have.
+    /** Walks a little faster. */
+    SWIFT,
+    /** Takes a little less damage. */
+    TOUGH,
+    /** Crits a little more often. */
+    KEEN,
+    /** Cooldowns recover a little faster. */
+    BRISK,
+    /** A point of luck. */
+    LUCKY;
+
+    /** Whether a Ranch Feast may pick it: only those of the home dishes. */
+    public boolean feastable() {
+        return ordinal() <= TOKENS.ordinal();
+    }
+
+    /** Those a Ranch Feast picks from. */
+    public static List<Perk> forFeast() {
+        return Stream.of(values()).filter(Perk::feastable).toList();
+    }
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

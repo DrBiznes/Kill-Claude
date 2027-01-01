@@ -68,11 +68,11 @@ public final class Economy {
     /** How often a second weapon chest takes the place of a small one. Never a third: a layer is for collecting items (james, 2026-12-30). */
     public static final double SECOND_WEAPON_CHEST = 0.35;
     /**
-     * The Shrine of Chance, as in Risk of Rain 2 (james, 2026-12-30): how often a layer has one in place of a small chest, what a
-     * player's first try costs, how much dearer each further one is, out of 100 how often a try gives nothing, and after how many
-     * items it has nothing left for that player.
+     * The Shrine of Chance, as in Risk of Rain 2 (james, 2026-12-30): what a player's first try costs, how much dearer each further
+     * one is, out of 100 how often a try gives nothing, and after how many items it has nothing left for that player. How often a
+     * layer has one is {@code rooms/level/SpotShrines}'.
      */
-    public static final double CHANCE_SHRINE = 0.4, CHANCE_DEARER = 1.4;
+    public static final double CHANCE_DEARER = 1.4;
     public static final int CHANCE_PRICE = 20, CHANCE_MISS = 45, CHANCE_WINS = 2;
 
     /** What this player's next try at a Shrine of Chance costs, after so many. */

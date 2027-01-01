@@ -34,6 +34,8 @@ abstract class SewingPage {
     protected static final int GOLD = 0xFFF2B632, SHADE = 0xB0000000 | Ui.SLATE & 0xFFFFFF;
     private static final Map<GearSet, ItemStack> CLOTH = new EnumMap<>(Map.of(GearSet.GARDENER, new ItemStack(Items.GREEN_WOOL), GearSet.SANDCASTLE, new ItemStack(Items.YELLOW_WOOL),
             GearSet.DEPUTY, new ItemStack(Items.BROWN_WOOL), GearSet.SNOWBOUND, new ItemStack(Items.LIGHT_BLUE_WOOL), GearSet.SCRIBE, new ItemStack(Items.PURPLE_WOOL)));
+    private static final Map<GearSet, ItemStack> FIND = new EnumMap<>(Map.of(GearSet.GARDENER, new ItemStack(Items.PINK_PETALS), GearSet.SANDCASTLE, new ItemStack(Items.PRISMARINE_SHARD),
+            GearSet.DEPUTY, new ItemStack(Items.RAW_IRON), GearSet.SNOWBOUND, new ItemStack(Items.AMETHYST_SHARD), GearSet.SCRIBE, new ItemStack(Items.GLOWSTONE_DUST)));
     private static final ItemStack CREST = new ItemStack(Items.GOLD_NUGGET);
     private static final int CHIP_GAP = 2, CHIP_HIGH = 22;
 
@@ -144,10 +146,17 @@ abstract class SewingPage {
         g.pose().popPose();
     }
 
-    /** So much cloth of that world and so many crests, side by side, green for what is there. A number of none is left out. */
-    protected final void price(GuiGraphics g, GearSet of, int cloth, int crests, int x, int y) {
-        price(g, CLOTH.get(of), cloth, gear().scraps(of) >= cloth, x, y);
-        if (crests > 0) price(g, CREST, crests, gear().crests(of) >= crests, x + 21, y);
+    /** So much cloth of that world, of its wild find and so many crests, side by side, green for what is there. A number of none is left out. */
+    protected final void price(GuiGraphics g, GearSet of, int cloth, int finds, int crests, int x, int y) {
+        if (cloth > 0) {
+            price(g, CLOTH.get(of), cloth, gear().scraps(of) >= cloth, x, y);
+            x += 21;
+        }
+        if (finds > 0) {
+            price(g, FIND.get(of), finds, gear().finds(of) >= finds, x, y);
+            x += 21;
+        }
+        if (crests > 0) price(g, CREST, crests, gear().crests(of) >= crests, x, y);
     }
 
     private void price(GuiGraphics g, ItemStack what, int n, boolean there, int x, int y) {
@@ -156,9 +165,10 @@ abstract class SewingPage {
     }
 
     /** What something costs, in words, for a tooltip. */
-    protected static List<Component> cost(GearSet of, int cloth, int crests) {
+    protected static List<Component> cost(GearSet of, int cloth, int finds, int crests) {
         List<Component> rows = new ArrayList<>();
-        rows.add(cost(cloth, of.scrap(), gear().scraps(of)));
+        if (cloth > 0) rows.add(cost(cloth, of.scrap(), gear().scraps(of)));
+        if (finds > 0) rows.add(cost(finds, of.find(), gear().finds(of)));
         if (crests > 0) rows.add(cost(crests, of.crest(), gear().crests(of)));
         return rows;
     }
@@ -183,16 +193,22 @@ abstract class SewingPage {
             boolean on = set == world, over = in(mouseX, mouseY, cx, cy, wide, CHIP_HIGH);
             cell(g, cx, cy, wide, CHIP_HIGH, on ? Ui.SLATE_2 : Ui.SLATE, on ? Ui.IVORY : over ? Ui.CLAY : Ui.SLATE_3);
             small(g, Component.translatable("killclaude.gear.world." + set.world()), cx + wide / 2, cy + 3, wide - 4, on ? Ui.IVORY : Ui.OAT_DARK, true);
-            int cloth = gear().scraps(set), crests = gear().crests(set);
-            sign(g, CLOTH.get(set), cx + 4, cy + 12);
-            small(g, Component.literal("" + cloth), cx + 13, cy + 13, 12, cloth > 0 ? Ui.IVORY : Ui.PLATE, false);
-            sign(g, CREST, cx + wide / 2 + 2, cy + 12);
-            small(g, Component.literal("" + crests), cx + wide / 2 + 11, cy + 13, 12, crests > 0 ? GOLD : Ui.PLATE, false);
+            int cloth = gear().scraps(set), finds = gear().finds(set), crests = gear().crests(set), third = (wide - 4) / 3;
+            count(g, CLOTH.get(set), cloth, cx + 2, cy + 12, third, Ui.IVORY);
+            count(g, FIND.get(set), finds, cx + 2 + third, cy + 12, third, Ui.HEALTH);
+            count(g, CREST, crests, cx + 2 + 2 * third, cy + 12, third, GOLD);
             if (!over) continue;
-            screen.tooltip(List.of(Component.translatable("killclaude.sewing.have", cloth, set.scrap()), Component.translatable("killclaude.sewing.have", crests, set.crest())));
+            screen.tooltip(List.of(Component.translatable("killclaude.sewing.have", cloth, set.scrap()), Component.translatable("killclaude.sewing.have", finds, set.find()),
+                    Component.translatable("killclaude.sewing.have", crests, set.crest())));
             screen.says(says(says));
         }
         return top() + CHIP_HIGH + 4;
+    }
+
+    /** One of the three piles on a world's chip. */
+    private void count(GuiGraphics g, ItemStack what, int n, int x, int y, int wide, int colour) {
+        sign(g, what, x, y);
+        small(g, Component.literal("" + n), x + 8, y + 1, wide - 8, n > 0 ? colour : Ui.PLATE, false);
     }
 
     protected final boolean clickWorlds(int mouseX, int mouseY) {

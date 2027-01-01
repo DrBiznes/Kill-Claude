@@ -22,16 +22,21 @@
   "killclaude.gear.world.terraces": "Terrace",
   "killclaude.gear.scrap.terraces": "Terrace cloth",
   "killclaude.gear.crest.terraces": "Terrace crest",
+  "killclaude.gear.find.terraces": "Cherry blossom",
   "killclaude.gear.world.sandbox": "Sandbox",
   "killclaude.gear.scrap.sandbox": "Sandbox cloth",
   "killclaude.gear.crest.sandbox": "Sandbox crest",
+  "killclaude.gear.find.sandbox": "Sea glass",
   "killclaude.gear.world.frontier": "Frontier",
   "killclaude.gear.scrap.frontier": "Frontier cloth",
   "killclaude.gear.crest.frontier": "Frontier crest",
+  "killclaude.gear.find.frontier": "Silver ore",
   "killclaude.gear.world.cold_storage": "Cold Storage",
   "killclaude.gear.scrap.cold_storage": "Cold Storage cloth",
   "killclaude.gear.crest.cold_storage": "Cold Storage crest",
+  "killclaude.gear.find.cold_storage": "Frost crystals",
   "killclaude.gear.world.fine_print": "Fine Print",
   "killclaude.gear.scrap.fine_print": "Fine Print cloth",
-  "killclaude.gear.crest.fine_print": "Fine Print crest"
+  "killclaude.gear.crest.fine_print": "Fine Print crest",
+  "killclaude.gear.find.fine_print": "Gold leaf"
 }

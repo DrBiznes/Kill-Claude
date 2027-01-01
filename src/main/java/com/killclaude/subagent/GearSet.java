@@ -52,6 +52,11 @@ public enum GearSet {
         return Component.translatable("killclaude.gear.crest." + world);
     }
 
+    /** What this world's wild nodes give for sewing: "Cherry blossom". */
+    public Component find() {
+        return Component.translatable("killclaude.gear.find." + world);
+    }
+
     /** Hat, scarf, back. */
     public List<Clothes> pieces() {
         return Stream.of(Clothes.values()).filter(piece -> piece.set() == this).toList();
@@ -60,20 +65,33 @@ public enum GearSet {
     /** Cloth of any one world for a hat or scarf that belongs to no outfit. */
     public static final int SHOP = 2;
 
-    /** Cloth for this step alone: to make it Plain, or to raise it by one (docs/RANCH.md §5 has the sums). */
+    /**
+     * Cloth for this step alone (docs/RANCH.md §5 has the sums): to make it Plain, or to raise it to Fine. A Grand step takes none, and
+     * a plain hat or scarf takes {@link #SHOP}.
+     */
     public static int cloth(Clothes piece, ClothesTier to) {
         if (piece.set() == null) return SHOP;
-        boolean fine = to == ClothesTier.FINE;
         return switch (piece.slot()) {
-            case HAT -> fine ? 3 : 5;
-            case SCARF -> fine ? 1 : 2;
-            case BACK -> fine ? 2 : 4;
+            case HAT -> to == ClothesTier.PLAIN ? 5 : to == ClothesTier.FINE ? 3 : 0;
+            case SCARF -> to == ClothesTier.PLAIN ? 2 : to == ClothesTier.FINE ? 1 : 0;
+            case BACK -> to == ClothesTier.PLAIN ? 4 : to == ClothesTier.FINE ? 2 : 0;
         };
     }
 
-    /** Raising a piece takes one, making it takes none. */
+    /** What of the world's wild find the step takes: none for Plain. */
+    public static int finds(Clothes piece, ClothesTier to) {
+        if (piece.set() == null || to == ClothesTier.PLAIN) return 0;
+        boolean fine = to == ClothesTier.FINE;
+        return switch (piece.slot()) {
+            case HAT -> fine ? 3 : 6;
+            case SCARF -> fine ? 2 : 4;
+            case BACK -> fine ? 3 : 5;
+        };
+    }
+
+    /** Only the step to Grand takes one. */
     public static int crests(Clothes piece, ClothesTier to) {
-        return piece.set() == null || to == ClothesTier.PLAIN ? 0 : 1;
+        return piece.set() != null && to == ClothesTier.GRAND ? 1 : 0;
     }
 
     /** The level its owner's sewing room has to have for this step. */

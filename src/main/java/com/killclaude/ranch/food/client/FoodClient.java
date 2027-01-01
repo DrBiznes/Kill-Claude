@@ -82,7 +82,7 @@ public final class FoodClient {
         Minecraft game = Minecraft.getInstance();
         if (!(game.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK || game.player == null) return null;
         Vec3 at = Vec3.atCenterOf(hit.getBlockPos()).subtract(HubLayout.LAND.world(Vec3.ZERO));
-        for (Ingredient one : Ingredient.values()) {
+        for (Ingredient one : Ingredient.grown()) {
             if (one != Ingredient.FISH && MyProfile.get(Pantry.PART).ripe(one) > 0 && RanchGarden.bed(one).contains(at) && Garden.near(game.player, one)) return one;
         }
         return null;

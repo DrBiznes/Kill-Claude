@@ -97,15 +97,20 @@ public final class TradeInGameTests {
             ItemPool.begin(Set.of(Passive.MEMORY_LEAK.id, Passive.SEGFAULT.id));
             RandomSource random = RandomSource.create(5);
             EnumSet<Passive> seen = EnumSet.noneOf(Passive.class);
-            int[] tiers = new int[Tier.values().length];
-            for (int i = 0; i < 4000; i++) {
-                Passive passive = TradeIn.roll(random);
-                seen.add(passive);
-                tiers[passive.tier.ordinal()]++;
+            int[][] tiers = new int[3][Tier.values().length];
+            for (int layer = 1; layer <= 3; layer++) {
+                for (int i = 0; i < 4000; i++) {
+                    Passive passive = TradeIn.roll(random, layer);
+                    seen.add(passive);
+                    tiers[layer - 1][passive.tier.ordinal()]++;
+                }
             }
             check(helper, !seen.contains(Passive.MEMORY_LEAK) && !seen.contains(Passive.SEGFAULT), "it shows a locked item");
             check(helper, seen.stream().noneMatch(p -> p.move() != null), "a move: " + seen);
-            check(helper, tiers[0] > tiers[1] && tiers[1] > tiers[2] && tiers[2] > 0 && tiers[3] == 0, "tiers " + java.util.Arrays.toString(tiers));
+            String all = java.util.Arrays.deepToString(tiers);
+            check(helper, tiers[0][3] == 0 && tiers[0][0] > tiers[0][1] && tiers[0][1] > tiers[0][2], "layer 1: " + all);
+            // Each layer deeper gives fewer Commons and more of the better ones.
+            for (int layer = 1; layer < 3; layer++) check(helper, tiers[layer][0] < tiers[layer - 1][0] && tiers[layer][2] > tiers[layer - 1][2] && tiers[layer][3] > tiers[layer - 1][3], "no better on layer " + (layer + 1) + ": " + all);
         } finally {
             ItemPool.end();
         }

@@ -32,6 +32,7 @@ final class FoodStation {
     private static final int RIPE = 6, STOCK = 20, TOKENS = 100;
     /** Which treat the button gives next. */
     private static int treat;
+    private static int wild;
 
     static List<StationButton> buttons() {
         List<StationButton> all = new ArrayList<>(List.of(
@@ -51,7 +52,11 @@ final class FoodStation {
                 toStove(player);
             }));
         }
-        for (Dish dish : Dish.meals()) {
+        all.add(StationButton.action("meal_wild", "A run with a wild dish", "the next of the five", player -> {
+            List<Dish> five = Dish.meals().stream().filter(Dish::wild).toList();
+            eat(player, Plate.of(five.get(Math.floorMod(wild++, five.size())), List.of()));
+        }));
+        for (Dish dish : Dish.meals().stream().filter(dish -> !dish.wild()).toList()) {
             List<Perk> picks = dish.picks() > 0 ? List.of(Perk.HEART, Perk.HOTFIX) : List.of();
             String sub = dish.picks() > 0 ? "heart and Hotfix" : dish.perk().title().getString();
             all.add(StationButton.action("meal_" + dish.id(), "A run with the " + dish.id(), sub, player -> eat(player, Plate.of(dish, picks))));

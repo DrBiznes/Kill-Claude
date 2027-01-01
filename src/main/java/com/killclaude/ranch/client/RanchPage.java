@@ -9,12 +9,15 @@ import com.killclaude.ranch.Builder;
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
 import com.killclaude.ranch.Materials;
+import com.killclaude.ranch.RanchTuning;
 import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.GearSet;
+import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.client.BookPage;
 import com.killclaude.subagent.client.RanchBookScreen;
+import java.util.ArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -62,36 +65,58 @@ public final class RanchPage extends BookPage {
         g.renderItem(TIMBER, hx + 4, hy + 4);
         Ui.fitted(g, font, Fonts.display(Materials.some(timber, Materials.timber())), hx + 24, hy + 8, HAVE - 28, 1, timber > 0 ? Ui.IVORY : Ui.OAT_DARK, false);
         if (in(mouseX, mouseY, hx, hy, HAVE, 23)) book.says(says("timber"));
-        int cy = hy + 27, count = hx + HAVE - 42, crest = hx + HAVE - 18;
+        int cy = hy + 27, count = hx + HAVE - 60, find = hx + HAVE - 40, crest = hx + HAVE - 20;
         Parts.heading(g, font, Component.translatable("killclaude.ranch.book.cloth"), hx + 5, cy);
+        Ui.fitted(g, font, Fonts.small(Component.translatable("killclaude.ranch.book.find")), find, cy - 1, 20, 1, Ui.OAT_DARK, true);
         Ui.fitted(g, font, Fonts.small(Component.translatable("killclaude.ranch.book.crest")), crest + 4, cy - 1, 26, 1, Ui.OAT_DARK, true);
         for (GearSet set : GearSet.values()) {
             int sy = cy + 10 + set.ordinal() * 11;
-            boolean any = gear.scraps(set) + gear.crests(set) > 0;
-            Ui.fitted(g, font, Fonts.small(Component.translatable("killclaude.gear.world." + set.world())), hx + 5, sy, count - hx - 14, 1, any ? Ui.IVORY : Ui.PLATE, false);
+            boolean any = gear.scraps(set) + gear.crests(set) + gear.finds(set) > 0;
+            Ui.fitted(g, font, Fonts.small(Component.translatable("killclaude.gear.world." + set.world())), hx + 5, sy, count - hx - 8, 1, any ? Ui.IVORY : Ui.PLATE, false);
             Ui.fitted(g, font, Fonts.small("" + gear.scraps(set)), count, sy, 20, 1, gear.scraps(set) > 0 ? Ui.IVORY : Ui.PLATE, true);
+            Ui.fitted(g, font, Fonts.small("" + gear.finds(set)), find, sy, 20, 1, gear.finds(set) > 0 ? Ui.HEALTH : Ui.PLATE, true);
             Ui.fitted(g, font, Fonts.small("" + gear.crests(set)), crest + 4, sy, 20, 1, gear.crests(set) > 0 ? GOLD : Ui.PLATE, true);
             if (!in(mouseX, mouseY, hx, sy - 2, HAVE, 11)) continue;
-            book.tooltip(List.of(Materials.some(gear.scraps(set), set.scrap()), Materials.some(gear.crests(set), set.crest())));
+            book.tooltip(List.of(Materials.some(gear.scraps(set), set.scrap()), Materials.some(gear.finds(set), set.find()), Materials.some(gear.crests(set), set.crest())));
             book.says(says("cloth"));
         }
         int py = cy + 70;
         Parts.heading(g, font, Component.translatable("killclaude.ranch.book.pantry"), hx + 5, py);
+        int along = Ingredient.grown().size();
         for (Ingredient one : Ingredient.values()) {
-            int ix = hx + 6 + one.ordinal() * 22, n = pantry.count(one);
+            // The garden's in one row, what the wild gave under it.
+            int ix = hx + 6 + one.ordinal() % along * 22, n = pantry.count(one), row = one.ordinal() / along * 18;
             ItemStack stack = new ItemStack(one.icon());
-            g.renderItem(stack, ix, py + 9);
-            if (n > 0) g.renderItemDecorations(font, stack, ix, py + 9, "" + n);
+            g.renderItem(stack, ix, py + 9 + row);
+            if (n > 0) g.renderItemDecorations(font, stack, ix, py + 9 + row, "" + n);
             else {
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 250);
-                g.fill(ix, py + 9, ix + 16, py + 25, 0xB0000000 | Ui.SLATE_2 & 0xFFFFFF);
+                g.fill(ix, py + 9 + row, ix + 16, py + 25 + row, 0xB0000000 | Ui.SLATE_2 & 0xFFFFFF);
                 g.pose().popPose();
             }
-            if (!in(mouseX, mouseY, ix, py + 9, 16, 16)) continue;
+            if (!in(mouseX, mouseY, ix, py + 9 + row, 16, 16)) continue;
             book.tooltip(List.of(one.title()));
             book.says(says("pantry"));
         }
+        trips(g, mouseX, mouseY, hx, py + 45);
+    }
+
+    /** Who of the pets left at home is out on an expedition, in one line, with each on its tooltip. */
+    private void trips(GuiGraphics g, int mouseX, int mouseY, int hx, int y) {
+        Built built = MyProfile.get(Built.PART);
+        List<Herd.One> home = MyProfile.get(Herd.PART).home();
+        List<String> going = built.going(home.stream().map(Herd.One::key).toList());
+        Component line = going.isEmpty() ? Component.translatable("killclaude.ranch.book.expedition.none") : Component.translatable("killclaude.ranch.book.expedition", going.size());
+        Ui.fitted(g, font, Fonts.small(line), hx + 5, y, HAVE - 10, 1, going.isEmpty() ? Ui.PLATE : Ui.IVORY, false);
+        if (!in(mouseX, mouseY, hx, y - 2, HAVE, 11)) return;
+        List<Component> rows = new ArrayList<>();
+        for (String pet : going) {
+            home.stream().filter(one -> one.key().equals(pet)).findFirst().ifPresent(one -> rows.add(Component.translatable("killclaude.ranch.book.expedition.one",
+                    one.isA().title(), built.trip(pet), RanchTuning.TRIP_RUNS)));
+        }
+        if (!rows.isEmpty()) book.tooltip(rows);
+        book.says(says("expedition"));
     }
 
     // ---- What can be built -----------------------------------------------------------------------------------

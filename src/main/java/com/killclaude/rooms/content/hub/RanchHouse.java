@@ -166,9 +166,9 @@ final class RanchHouse {
             s.set(x, out <= 2 ? H + 5 : H + 4, z, tile);
         }
         // Posts and rails along the outer edge.
-        for (int x : new int[] {WEST, WEST + 4, DOOR - 2, DOOR + 4, X1 - 3, X1}) post(s, x, FRONT);
+        for (int x : new int[] {WEST, WEST + 4, DOOR - 4, DOOR + 4, X1 - 3, X1}) post(s, x, FRONT);
         for (int z : new int[] {Z0, Z0 + 5, Z1 - 1}) post(s, WEST, z);
-        for (int x = WEST; x <= X1; x++) if (x < DOOR - 1 || x > DOOR + 3) rail(s, x, FRONT);
+        for (int x = WEST; x <= X1; x++) if (x < STAIR_X0 || x > DOOR + 3) rail(s, x, FRONT);
         for (int z = Z0; z < FRONT; z++) rail(s, WEST, z);
         for (int x = WEST; x < X0; x++) rail(s, x, Z0);
         // Somewhere to sit and watch them play.
@@ -190,20 +190,38 @@ final class RanchHouse {
         if (s.v.isAir(x, H + 1, z)) s.set(x, H + 1, z, Blocks.SPRUCE_FENCE);
     }
 
-    /** Down off the porch to the meadow. */
+    /** The head of the flight down to the meadow, its columns, and how many steps it has. */
+    static final int STAIR_X0 = DOOR - 3, STAIR_X1 = DOOR - 1, STAIR_Z = FRONT + 5, STAIR_STEPS = 5;
+
+    /**
+     * Down off the porch to the meadow. The knoll is level for a few blocks before the porch, so a flagged walk leads from the door to its
+     * edge, and the flight goes down where the ground does: a block a step, west of the silo.
+     */
     private static void steps(Sculpt s) {
-        for (int k = 0; k < 5; k++) {
-            int z = FRONT + 1 + k, y = H - k;
-            for (int x = DOOR - 1; x <= DOOR + 3; x++) {
+        for (int x = STAIR_X0; x <= DOOR + 3; x++) for (int z = FRONT + 1; z < STAIR_Z; z++) {
+            s.set(x, H, z, Blocks.STONE_BRICKS);
+            s.clear(x, H + 1, z, x, H + 4, z);
+        }
+        for (int k = 0; k < STAIR_STEPS; k++) {
+            int z = STAIR_Z + k, y = H - k;
+            for (int x = STAIR_X0; x <= STAIR_X1; x++) {
                 s.clear(x, y + 1, z, x, y + 5, z);
                 s.box(x, G - 1, z, x, y - 1, z, STONE);
                 s.set(x, y, z, stairs(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false));
             }
-            for (int x : new int[] {DOOR - 2, DOOR + 4}) {
-                s.box(x, G - 1, z, x, y, z, STONE);
-                s.set(x, y + 1, z, k % 2 == 0 ? Blocks.COBBLESTONE_WALL : Blocks.STONE_BRICK_WALL);
-                if (k == 0 || k == 4) s.set(x, y + 2, z, Blocks.LANTERN);
+            for (int x : new int[] {STAIR_X0 - 1, STAIR_X1 + 1}) {
+                // A cheek on each side, never lower than the bank it holds back.
+                int top = Math.max(y, s.top(x, z, H, G));
+                s.box(x, G - 1, z, x, top, z, STONE);
+                s.clear(x, top + 1, z, x, top + 3, z);
+                s.set(x, top + 1, z, k % 2 == 0 ? Blocks.COBBLESTONE_WALL : Blocks.STONE_BRICK_WALL);
+                if (k == 0 || k == STAIR_STEPS - 1) s.set(x, top + 2, z, Blocks.LANTERN);
             }
+        }
+        // A flag at the foot, level with the meadow.
+        for (int x = STAIR_X0; x <= STAIR_X1; x++) {
+            s.set(x, G, STAIR_Z + STAIR_STEPS, Blocks.STONE_BRICKS);
+            s.clear(x, G + 1, STAIR_Z + STAIR_STEPS, x, G + 3, STAIR_Z + STAIR_STEPS);
         }
     }
 

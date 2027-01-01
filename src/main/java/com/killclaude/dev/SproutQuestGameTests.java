@@ -139,9 +139,10 @@ public final class SproutQuestGameTests {
         helper.runAfterDelay(5, () -> {
             RanchBook.want(ann, "sprout");
             check(helper, Profiles.get(ann, Wanted.PART).kind().equals("sprout"), "not kept");
-            RanchBook.want(ann, "fork");
             RanchBook.want(ann, "nonsense");
-            check(helper, Profiles.get(ann, Wanted.PART).kind().equals("sprout"), "a kind that isn't earned was taken");
+            check(helper, Profiles.get(ann, Wanted.PART).kind().equals("sprout"), "a kind there isn't was taken");
+            RanchBook.want(ann, "fork");
+            check(helper, Profiles.get(ann, Wanted.PART).kind().equals("fork"), "the Fork can't be asked for");
             RanchBook.want(ann, "search");
             check(helper, Profiles.get(ann, Wanted.PART).kind().equals("search"), "not changed");
             RanchBook.want(ann, "search");

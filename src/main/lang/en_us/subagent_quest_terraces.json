@@ -1,4 +1,10 @@
 {
+  "killclaude.quest.fork.ask": "I split into four and three of me ran off! They're hiding under the cherry trees. Walk up to them and they'll come back!",
+  "killclaude.quest.fork.mumble": "One of me. There should be four of me. I counted. Then I counted the counting.",
+  "killclaude.quest.fork.done": "All of me, all here! That's one whole me again! Reporting: nobody was left behind, including me!",
+  "killclaude.quest.fork.found": "Little ones found: %s of 3",
+  "killclaude.wanted.where.fork": "The Terraces, cherry trees by the arch",
+  "killclaude.wanted.how.fork": "Three little ones ran off and hid. Walk up to each.",
   "killclaude.quest.sprout.ask": "My flowers are so dry! Three sluices on the steps. Open them, start at the top or don't, I'm not fussy. The bed is!",
   "killclaude.quest.sprout.mumble": "Water goes down. That's the whole plan. I've checked it nine times.",
   "killclaude.quest.sprout.done": "They're drinking! I can hear them! Reporting: one bed, fully watered, zero casualties among the petals!",
