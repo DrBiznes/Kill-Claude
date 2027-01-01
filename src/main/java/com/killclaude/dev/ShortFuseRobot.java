@@ -25,6 +25,7 @@ import com.killclaude.run.kits.StartingSet;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
 /** A robot solves Short Fuse with real sticks and wins its fights: gradlew runRunSelfTest -Pboss=branch/short_fuse. */
@@ -46,38 +47,53 @@ final class ShortFuseRobot {
         check(on(() -> me().getInventory().countItem(FrontierModule.DYNAMITE.get())) == Dynamite.MOST, "the rack gave no five sticks");
         check(!shut(live, "fuse_out"), "the sticks are taken and the way on is shut");
 
-        // Room 1. One rock alone falls shut again; both within a second stay broken.
+        // Room 1. Thrown with the item, as a player does it. One rock alone falls shut again; a long fuse at one and a short one at the other do it.
         put(run, live, 0.5, 2, 28.5);
-        waitTicks(20);
-        stick(live, -8.5, 1.2, 35.5, 20);
+        waitTicks(40);
+        check(on(() -> me().getMainHandItem().is(FrontierModule.DYNAMITE.get())), "the sticks are not in the hand after the rack");
+        put(run, live, 0.5, 2, 22.5);
         waitTicks(30);
-        check(!shut(live, "rock_a"), "a stick at the rock did not break it");
+        quick("short_fuse_text_walls");
+        fuse(120);
+        throwStick(live, -7.5, 35.5, -12, 1.5, 35.5);
+        waitTicks(30);
+        quick("short_fuse_countdown");
+        waitTicks(160);
+        fuse(20);
+        throwStick(live, -7.5, 35.5, -12, 1.5, 35.5);
+        waitTicks(35);
+        check(!shut(live, "rock_a"), "a stick thrown at the rock did not break it");
         quick("short_fuse_one_rock");
-        waitTicks(50);
+        waitTicks(60);
         check(shut(live, "rock_a") && shut(live, "walls_out"), "one rock alone stayed broken");
-        stick(live, -8.5, 1.2, 35.5, 60);
-        waitTicks(20);
-        stick(live, 9.5, 1.2, 35.5, 60);
-        waitTicks(90);
-        check(!shut(live, "rock_a") && !shut(live, "rock_b") && !shut(live, "walls_out"), "both rocks a second apart, and the way on is shut");
+        fuse(120);
+        throwStick(live, -7.5, 35.5, -12, 1.5, 35.5);
+        waitTicks(50);
+        fuse(60);
+        throwStick(live, 8.5, 35.5, 13, 1.5, 35.5);
+        waitTicks(100);
+        check(!shut(live, "rock_a") && !shut(live, "rock_b") && !shut(live, "walls_out"), "a long fuse and then a short one, and the way on is shut");
         quick("short_fuse_walls");
 
-        // Room 2. Sticks behind the cart until it is on the plate.
-        put(run, live, 6.5, 2, 70.5);
+        // Room 2. Sticks thrown from the edge of the trench, a block and a half behind the cart, until it is on the plate.
+        put(run, live, 2.5, 2, 66.5);
         waitTicks(40);
+        put(run, live, -5.5, 2, 58.5);
+        waitTicks(30);
+        quick("short_fuse_text_cart");
+        put(run, live, 2.5, 2, 66.5);
         int sticks = 0;
         for (; sticks < 12 && shut(live, "cart_out"); sticks++) {
             Vec3 cart = cart(live);
             log("  short fuse: the cart is at {}", cart);
             if (cart == null) break;
-            // Behind it, on the step it stands on: a blast from below the step's edge doesn't reach it.
-            double behind = cart.y > -0.7 ? Math.max(cart.z - 1.6, 78.3) : cart.y > -1.2 ? Math.max(cart.z - 1.6, 72.3) : cart.z - 1.6;
-            stick(live, cart.x, cart.y - 0.3, behind, 20);
+            fuse(20);
+            throwStick(live, 2.5, cart.z - 1.5, cart.x, cart.y - 0.5, cart.z - 1.5);
             waitTicks(90);
             if (sticks == 0) quick("short_fuse_cart");
         }
-        check(!shut(live, "cart_out"), "after " + sticks + " sticks the cart is not on the plate");
-        log("  short fuse: {} sticks sent the cart to the plate", sticks);
+        check(!shut(live, "cart_out"), "after " + sticks + " thrown sticks the cart is not on the plate");
+        log("  short fuse: {} thrown sticks sent the cart to the plate", sticks);
 
         // Rooms 3 and 4.
         for (Site.Fight fight : live.site.fights) {
@@ -97,8 +113,31 @@ final class ShortFuseRobot {
         act(() -> run.teleport(me(), live.site.world(new Vec3(x, y, z)), 0));
     }
 
-    private static void stick(LiveSite live, double x, double y, double z, int fuse) {
-        act(() -> Dynamite.set(live.level, live.site.world(new Vec3(x, y, z)), fuse, me()));
+    /** Sneak and use until the fuse is this long. */
+    private static void fuse(int ticks) {
+        act(() -> {
+            me().setShiftKeyDown(true);
+            for (int i = 0; i < 3 && Dynamite.fuse(me()) != ticks; i++) useHeld();
+            me().setShiftKeyDown(false);
+        });
+        check(on(() -> Dynamite.fuse(me())) == ticks, "sneak and use did not cut the fuse to " + ticks);
+    }
+
+    private static void useHeld() {
+        me().getCooldowns().removeCooldown(FrontierModule.DYNAMITE.get());
+        me().gameMode.useItem(me(), me().level(), me().getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    /** Stands at x, z on the floor, looks at a point and uses the dynamite in hand. All in the level's coordinates. */
+    private static void throwStick(LiveSite live, double x, double z, double atX, double atY, double atZ) {
+        act(() -> {
+            if (me().getInventory().countItem(FrontierModule.DYNAMITE.get()) == 0) Dynamite.fill(me());
+            Dynamite.hold(me());
+            Vec3 from = live.site.world(new Vec3(x, 1, z)), way = live.site.world(new Vec3(atX, atY, atZ)).subtract(from.add(0, me().getEyeHeight(), 0));
+            float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
+            me().connection.teleport(from.x, from.y, from.z, yaw, pitch);
+            useHeld();
+        });
     }
 
     /** Where the cart is, in the level. */

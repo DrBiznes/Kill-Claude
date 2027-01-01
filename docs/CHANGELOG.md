@@ -74,6 +74,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
 ## 0.2.5
 - **The ending is set aside for now:** a run is won after the third layer.
 
+## 0.2.5
+- **(fix)** Short Fuse: dynamite is thrown, shows its fuse, and each room says what to do.
+- **(fix)** Short Fuse: the ore cart stays on its plate, and empty hands get more sticks.
+
 ## 0.2.4
 **Playing and watching**
 - **Sit out at the gate:** Claude's start menu has Spectate, and Play instead to come back.
