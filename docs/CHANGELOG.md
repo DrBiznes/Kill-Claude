@@ -35,6 +35,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **Combat**
 - **(fix)** Common melee weapons swing with simple white slashes, like the vanilla sweep.
 - **(fix)** Uncommon melee effects are flat pixel sprites, in the same style.
+- **(fix)** Rare melee weapon effects are flat animated pixel art, like the vanilla sweep.
 
 **Multiplayer**
 - **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.

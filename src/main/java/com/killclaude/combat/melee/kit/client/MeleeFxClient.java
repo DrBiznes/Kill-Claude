@@ -86,10 +86,12 @@ public final class MeleeFxClient {
         V.begin(event.getCamera());
         SwipeFx.begin(event.getCamera());
         UncommonFxClient.begin(event.getCamera());
+        RareFxClient.begin(event.getCamera());
         for (Live live : LIVE) draw(live, live.age + partial, partial);
         V.end();
         SwipeFx.end();
         UncommonFxClient.end();
+        RareFxClient.end();
         RubbleFx.flush();
     }
 
@@ -104,6 +106,10 @@ public final class MeleeFxClient {
         if (UncommonFx.isMarked(p)) {
             p = UncommonFx.unmark(p);
             if (UncommonFxClient.draw(V, p, a, t, alpha, partial, level.getGameTime() % 24000 + partial)) return;
+        }
+        if (!p.art().isEmpty() && p.art().charAt(0) == MeleeFxPayload.RARE) {
+            RareFxClient.draw(V, p, a, owner == null ? p.a() : owner.getPosition(partial), t, partial, alpha);
+            return;
         }
         switch (p.shape()) {
             case SLASH -> slash(p, a, t, alpha);

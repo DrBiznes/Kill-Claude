@@ -12,6 +12,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Status;
@@ -162,12 +163,17 @@ public final class Observer extends MeleeWeapon {
 
     @Override
     public boolean drawsSwing(ServerPlayer player, Hit hit) {
-        Whips.draw(player, Palette.GOLD, Fx.Lash.LANTERN, hit);
+        // The lash of Whips.draw, in this tier's drawing.
+        Fx.Stroke stroke = hit.way == Hit.Way.DOWN ? Fx.Stroke.OVERHEAD : hit.way == Hit.Way.FROM_LEFT ? Fx.Stroke.FROM_LEFT : Fx.Stroke.FROM_RIGHT;
+        boolean big = hit.way == Hit.Way.DOWN;
+        RareFx.lash(player, Palette.GOLD, Fx.Lash.LANTERN, stroke, KitTargeting.horizontalLook(player), hit.reach, stroke == Fx.Stroke.OVERHEAD ? 0 : hit.width + 20, big, 12);
+        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, big ? 1.1f : 1.6f);
+        Whips.crack(player, big ? 1.5f : 1.9f);
         if (hit.way == Hit.Way.DOWN) {
             Vec3 ahead = KitTargeting.horizontalLook(player);
             Vec3 at = Kit.ground(player, player.position().add(ahead.scale(LAST_REACH - 0.8)));
-            Fx.burst(player.serverLevel(), Palette.GOLD, at.add(0, 0.4, 0), 26, 2.2, 14);
-            Fx.spikes(player.serverLevel(), Palette.GOLD, at.add(ahead.scale(-0.4)), at.add(ahead.scale(1.4)), 0.9, 4, 14);
+            RareFx.burst(player.serverLevel(), Palette.GOLD, at.add(0, 0.4, 0), 26, 2.2, 14);
+            RareFx.spikes(player.serverLevel(), Palette.GOLD, at.add(ahead.scale(-0.4)), at.add(ahead.scale(1.4)), 0.9, 4, 14);
             KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.8f, 1.2f);
         }
         return true;
@@ -187,7 +193,7 @@ public final class Observer extends MeleeWeapon {
             if (use.age == 0) {
                 MeleeItem.show(player, Move.PLANT, 1.3, Vec3.ZERO, 0);
                 KitFx.sound(player, SoundEvents.BEACON_POWER_SELECT, 0.8f, 0.6f);
-                Fx.orbit(player, Palette.GOLD, 1.1, 1.0, 6, CALL + 4);
+                RareFx.orbit(player, Palette.GOLD, 1.1, 1.0, 6, CALL + 4);
             }
             if (use.age < CALL) return true;
             open(player, weapon);
@@ -206,7 +212,7 @@ public final class Observer extends MeleeWeapon {
                 if (!player.getMainHandItem().is(weapon)) return false;
                 if (age % 4 == 0) {
                     String stage = age < 4 || age >= OPEN - 4 ? "shut" : age < 8 || age >= OPEN - 10 ? "half" : "open";
-                    Fx.hover(level, Palette.GOLD, Fx.art(WEAPON, stage), eye, 4.2, 6, -1);
+                    RareFx.hover(level, Palette.GOLD, Fx.art(WEAPON, stage), eye, 4.2, 6, -1);
                 }
                 if (age % 10 == 0 || age == 8) {
                     look(player, middle, seen);
@@ -214,7 +220,7 @@ public final class Observer extends MeleeWeapon {
                 }
                 if (age % 4 == 0 && age >= 8) {
                     for (LivingEntity target : seen) {
-                        if (target.isAlive()) Fx.hover(level, Palette.GOLD, Fx.art(WEAPON, "watched"), target.position().add(0, target.getBbHeight() + 0.55, 0), 0.42, 6, target.getId());
+                        if (target.isAlive()) RareFx.hover(level, Palette.GOLD, Fx.art(WEAPON, "watched"), target.position().add(0, target.getBbHeight() + 0.55, 0), 0.42, 6, target.getId());
                     }
                 }
                 if (age == 8) gaze(player, weapon, eye, seen);
@@ -241,9 +247,9 @@ public final class Observer extends MeleeWeapon {
             for (LivingEntity target : List.copyOf(seen)) {
                 if (!target.isAlive()) continue;
                 Vec3 at = target.getBoundingBox().getCenter();
-                Fx.beam(player.serverLevel(), Palette.GOLD, eye, at, 0.09, 9);
-                Fx.burst(player.serverLevel(), Palette.GOLD, at, 14, 1.4, 12);
-                Fx.pillar(player.serverLevel(), Palette.GOLD, target.position(), 0.3, 2.6, 9);
+                RareFx.beam(player.serverLevel(), Palette.GOLD, eye, at, 0.09, 9);
+                RareFx.burst(player.serverLevel(), Palette.GOLD, at, 14, 1.4, 12);
+                RareFx.pillar(player.serverLevel(), Palette.GOLD, target.position(), 0.3, 2.6, 9);
                 Kit.hurt(player, weapon, target, GAZE, 0.2, 0.1, 4);
             }
         }
@@ -253,7 +259,7 @@ public final class Observer extends MeleeWeapon {
             ServerLevel level = player.serverLevel();
             for (LivingEntity target : targets) {
                 Statuses.hold(player, target, Status.MARK, MARK_TICKS, 1);
-                Fx.hover(level, Palette.GOLD, Fx.art(WEAPON, "watched"), target.position().add(0, target.getBbHeight() + 0.55, 0), 0.42, 8, target.getId());
+                RareFx.hover(level, Palette.GOLD, Fx.art(WEAPON, "watched"), target.position().add(0, target.getBbHeight() + 0.55, 0), 0.42, 8, target.getId());
             }
             List<LivingEntity> seen = watched.get(player.getUUID());
             if (seen == null) return;
@@ -263,8 +269,8 @@ public final class Observer extends MeleeWeapon {
             for (LivingEntity other : List.copyOf(seen)) {
                 if (!other.isAlive() || targets.contains(other)) continue;
                 Vec3 at = other.getBoundingBox().getCenter();
-                Fx.bolt(level, Palette.GOLD, first.getBoundingBox().getCenter(), at, 0.12, 6);
-                Fx.burst(level, Palette.GOLD, at, 8, 1.0, 9);
+                RareFx.bolt(level, Palette.GOLD, first.getBoundingBox().getCenter(), at, 0.12, 6);
+                RareFx.burst(level, Palette.GOLD, at, 8, 1.0, 9);
                 Kit.hurt(player, weapon, other, hit.damage * SHARE, 0, 0, 2);
             }
         }
