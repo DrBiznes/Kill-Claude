@@ -92,6 +92,7 @@ Then, on the pitch: "Lock in this design", and "Start the build".
 | james said | What was done | Now |
 |---|---|---|
 | "the point totals you have to earn to pass each one is less right now it is too hard to complete that branch" | Marks 1,400 / 3,200 / 3,000 are now 1,000 / 2,200 / 2,000, and the Barker's stages came down with them ([GAMES_AND_FINALE](layers/frontier/GAMES_AND_FINALE.md)) | **Waiting** |
+| "the barkers boss fight is broken hes rotated the wrong way and i cant figure out how to damage him" | He was drawn facing south, side-on to the counter, with his targets edge-on and away from where a shot counted. He faces the counter now; seen in the game by a robot, no person has shot at him since | **Waiting** |
 
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
