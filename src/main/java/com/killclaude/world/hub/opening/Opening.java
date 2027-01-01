@@ -73,6 +73,8 @@ public final class Opening {
     /** Wired by {@code client/OpeningClient}. */
     public static volatile Consumer<MessagePayload> onMessage = payload -> {};
 
+    public static volatile Consumer<GoalPayload> onGoal = payload -> {};
+
     private static @Nullable Walk walk;
     /** How long each new player has been on their own feet in the hub. */
     private static final Map<UUID, Integer> FREE = new HashMap<>();
@@ -87,6 +89,7 @@ public final class Opening {
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
             event.registrar("1").playToClient(MessagePayload.TYPE, MessagePayload.CODEC, (payload, ctx) -> onMessage.accept(payload));
+            event.registrar("1").playToClient(GoalPayload.TYPE, GoalPayload.CODEC, (payload, ctx) -> onGoal.accept(payload));
             Practice.register(event.registrar("1"));
         });
         RunEvents.listen(Opening::told);
@@ -129,6 +132,10 @@ public final class Opening {
         showQuay(player);
         FREE.remove(player.getUUID());
         KcNetwork.sendToPlayer(player, MessagePayload.INSTANCE);
+    }
+
+    public static void showGoal(ServerPlayer player) {
+        KcNetwork.sendToPlayer(player, GoalPayload.INSTANCE);
     }
 
     public static void showQuay(ServerPlayer player) {
@@ -270,6 +277,16 @@ public final class Opening {
             List<String> lines = here.last() ? here.lines() : quay;
             String key = lines.get(line++);
             TalkingClaude speaker = key.endsWith(".mailman") ? mail : key.endsWith(".greeter") ? captain : claude;
+            if (key.equals(Stop.BASE + "gate.1")) {
+                List<ServerPlayer> returning = due.stream().filter(Practice::hasThings)
+                        .filter(p -> HubClaude.near(p, ALONE) != null).toList();
+                returning.forEach(Practice::stop);
+                if (returning.isEmpty()) return true;
+                Component said = Component.translatable(key);
+                quiet = Talk.say(speaker, said);
+                returning.forEach(p -> p.sendSystemMessage(Says.chat(said, false)));
+                return true;
+            }
             Component said = Component.translatable(key);
             quiet = Talk.say(speaker, said);
             claude.lookAt(listener);
@@ -280,6 +297,7 @@ public final class Opening {
             for (ServerPlayer player : due) {
                 if (HubClaude.near(player, here.last() ? ALONE : distance) == null) continue;
                 player.sendSystemMessage(chat);
+                if (key.equals(Stop.BASE + "gate.3")) showGoal(player);
                 if (mail != null) mail.metAtQuay(player);
                 if (captain != null) captain.metAtQuay(player);
                 if (stop == 0 && !Profiles.get(player, Seen.PART).met()) Profiles.change(player, Seen.PART, Seen::withMet);

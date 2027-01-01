@@ -7,5 +7,9 @@
   "killclaude.practice.done": "Items work just by being carried",
   "killclaude.practice.more": "Bigger chests cost more and hold better things",
   "killclaude.practice.tokens": "Practice Tokens: %s",
-  "killclaude.practice.no_tokens": "You need 25 practice Tokens."
+  "killclaude.practice.no_tokens": "You need 25 practice Tokens.",
+  "killclaude.goal_card.title": "How to get a Keeper back",
+  "killclaude.goal_card.1": "Win two branches. Each has a wool",
+  "killclaude.goal_card.2": "Put both wools on the monument",
+  "killclaude.goal_card.3": "Ring the bell for the last fight"
 }

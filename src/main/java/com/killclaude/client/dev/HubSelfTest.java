@@ -347,6 +347,14 @@ public final class HubSelfTest {
         step("Claude points to the gate", () -> heard.contains("killclaude.opening.quay.9.claude.you"), 15, () -> shot("opening_direction"));
         practice();
         along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        step("the goal card", com.killclaude.world.hub.opening.client.GoalCard::showing, 5, () -> {
+            shot("opening_goal");
+            scale(1);
+        });
+        step("the goal card at GUI scale 1", com.killclaude.world.hub.opening.client.GoalCard::showing, 5, () -> {
+            shot("opening_goal_scale_1");
+            scale(0);
+        });
         step("the gate", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
         server("into a run", player -> {

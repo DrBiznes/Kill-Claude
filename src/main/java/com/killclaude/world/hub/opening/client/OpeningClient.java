@@ -18,6 +18,8 @@ public final class OpeningClient {
 
     public static void init() {
         PracticeCard.init();
+        GoalCard.init();
+        Opening.onGoal = payload -> GoalCard.show();
         Opening.onMessage = payload -> Minecraft.getInstance().setScreen(new MessageScreen(() -> Minecraft.getInstance().setScreen(null)));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> read = false);
     }

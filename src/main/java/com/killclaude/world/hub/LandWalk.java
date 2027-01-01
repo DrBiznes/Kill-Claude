@@ -93,6 +93,7 @@ final class LandWalk {
             WAITING.clear();
             GATE.clear();
             PRACTICE.clear();
+            GOAL.clear();
             WORK.clear();
             BARS.clear();
             next = null;
@@ -100,11 +101,17 @@ final class LandWalk {
     }
 
     /** To Claude at the gate, as soon as the first version stands. */
+    private static final Set<java.util.UUID> GOAL = new java.util.HashSet<>();
     private static final Set<java.util.UUID> PRACTICE = new java.util.HashSet<>();
 
     static void enterAtPractice(ServerPlayer player) {
         enter(player, false);
         PRACTICE.add(player.getUUID());
+    }
+
+    static void enterAtGoal(ServerPlayer player) {
+        enterAtGate(player);
+        GOAL.add(player.getUUID());
     }
 
     static void enterAtGate(ServerPlayer player) {
@@ -113,6 +120,7 @@ final class LandWalk {
     }
 
     static void enter(ServerPlayer player, boolean after) {
+        GOAL.remove(player.getUUID());
         PRACTICE.remove(player.getUUID());
         GATE.remove(player.getUUID());
         Levels.get(id(after));
@@ -204,7 +212,10 @@ final class LandWalk {
             BARS.remove(after).hide();
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                 if (!WAITING.remove(player.getUUID(), after)) continue;
-                if (GATE.remove(player.getUUID())) Hub.toGate(player);
+                if (GATE.remove(player.getUUID())) {
+                    Hub.toGate(player);
+                    if (GOAL.remove(player.getUUID())) com.killclaude.world.hub.opening.Opening.showGoal(player);
+                }
                 else if (Hub.visit(player, after) && PRACTICE.remove(player.getUUID())) com.killclaude.world.hub.opening.Practice.show(player);
             }
             WAITING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);

@@ -267,7 +267,7 @@ There is no question "are you sure": the red edge is the question. An item can't
 
 **The code.** `KcInventoryScreen` extends Minecraft's `InventoryScreen` and moves its slots each frame (`mixin/client/SlotAccess`), so everything the server knows of stays as it was. `client/pack/PackGrid` (the list) and `ItemCard` are shared with the window for a full pack.
 
-**The practice chest** is on the quay and on THE HUB board as *Practice chest*. The checklist uses your bound keys and ticks off opening the chest, reading its contents, taking both items and seeing them stack in the inventory. The 25 practice Tokens can only buy this chest.
+**The practice chest** is on the quay and on THE HUB board as *Practice chest*. The checklist uses your bound keys and ticks off opening the chest, reading its contents, taking both items and seeing them stack in the inventory. The 25 practice Tokens can only buy this chest. At the gate, a picture card shows both wools, the monument and the bell. It closes on use, when you walk away, or after twenty seconds.
 
 ## 2h. The party's screen (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
