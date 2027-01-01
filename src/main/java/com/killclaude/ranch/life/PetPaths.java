@@ -38,12 +38,24 @@ final class PetPaths extends GroundPathNavigation {
         return path != null && path.canReach() ? path : null;
     }
 
+    /** Which step of its way it was on when the game last looked. */
+    private int step = -1;
+
     /**
-     * The game calls a mob stuck that is near where it was 100 ticks ago. A way up the stairs turns back on itself, so a pet almost at the top
-     * would be taken off it. {@link HomePet} sees for itself when one stands still.
+     * The game takes a mob off its way when it is near where it was 100 ticks ago, as on stairs that turn back on themselves, or when it has
+     * been under way for too long: the time for one step is never begun anew with the next. Over the whole ranch both strike a pet that walks
+     * well. So both begin again with each step, and only one that stays at a step is stuck.
      */
     @Override
-    protected void doStuckDetection(Vec3 at) {}
+    protected void doStuckDetection(Vec3 at) {
+        if (path != null && path.getNextNodeIndex() != step) {
+            step = path.getNextNodeIndex();
+            lastStuckCheck = tick;
+            lastStuckCheckPos = at;
+            timeoutTimer = 0;
+        }
+        super.doStuckDetection(at);
+    }
 
     private static final class Round extends WalkNodeEvaluator {
         @Override
