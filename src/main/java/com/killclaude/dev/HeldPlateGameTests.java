@@ -4,10 +4,12 @@ import static com.killclaude.dev.TestKit.check;
 
 import com.killclaude.KillClaude;
 import com.killclaude.layout.Layers;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.rooms.style.Halls;
 import com.killclaude.rooms.style.HeldPlates;
 import com.killclaude.run.TestRun;
 import java.io.IOException;
@@ -97,7 +99,7 @@ public final class HeldPlateGameTests {
         }
 
         void tick() {
-            if (step > 11) return;
+            if (step > 12) return;
             live.tick();
             ticks++;
             check(helper, ticks < 400, "stuck at step " + step);
@@ -114,6 +116,7 @@ public final class HeldPlateGameTests {
                 case 9 -> three();
                 case 10 -> oneOff();
                 case 11 -> over();
+                case 12 -> slides();
                 default -> {}
             }
         }
@@ -125,8 +128,20 @@ public final class HeldPlateGameTests {
             if (ticks < 60) return;
             check(helper, !open("plate_out") && !lit("plate", PLATE) && !HeldPlates.down(live, "plate"), "a player holds the plate down");
             stand(0.5, 1, 24.5);
-            put("p1_a", PLATE);
-            next();
+            step = 12;
+            ticks = 0;
+        }
+
+        /** Sent sliding at the plate from in front of it, as fast as a walk, the crate stays on it. */
+        private void slides() {
+            if (ticks == 1) put("p1_a", PLATE.north(4));
+            if (ticks == 10) check(helper, SableBridge.applyImpulse(level, live.bodyId("p1_a"), new Vec3(0, 0, 4.3 * Halls.CRATE_MASS)), "no crate to send");
+            if (ticks < 80) return;
+            Vec3 way = SableBridge.position(level, live.bodyId("p1_a")).subtract(site.world(Vec3.atBottomCenterOf(PLATE)));
+            KillClaude.LOGGER.info("[held plates] a sliding crate came to rest {} along from the plate's middle", way.z);
+            check(helper, Math.abs(way.x) < 1.1 && Math.abs(way.z) < 1.1, "the plate did not catch the crate: it is " + way.z + " from its middle");
+            step = 1;
+            ticks = 0;
         }
 
         private void opens() {
@@ -234,7 +249,7 @@ public final class HeldPlateGameTests {
             check(helper, !open("plate_out") && !lit("plate", PLATE), "the run left its door open behind it");
             TestKit.leave(ann);
             load(false);
-            step = 12;
+            step = 13;
             helper.succeed();
         }
     }

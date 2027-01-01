@@ -20,7 +20,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A player with a real client walks a crate along (GAME_DESIGN §1b, docs/MOTION.md §1a): how evenly it goes, how soon it stops, and what
+ * A player with a real client walks a crate along (GAME_DESIGN §1b, docs/MOTION.md §1a): how evenly it goes, that it slides on when they stop, and what
  * the pose looks like from behind, at a walk and at a slant. {@code KC_SELFTEST_ONLY=push}, for {@link PlaygroundSelfTest}.
  */
 final class WalkPushScript {
@@ -74,8 +74,8 @@ final class WalkPushScript {
                 } else {
                     check("at a slant the crate goes on, not aside", at.subtract(crateFrom).dot(ahead) > 0.5 && Math.abs(at.subtract(crateFrom).dot(new Vec3(-ahead.z, 0, ahead.x))) < 0.15, at.subtract(crateFrom).toString());
                 }
-                // Both go on a little after the key is let go. What shows is how far ahead of them it ends.
-                check(keys + ": a pushed crate stops with its pusher", gaps.getLast() < 0.8 && aside < 0.2, "it ends " + gaps.getLast() + " ahead of them, " + slid + " on, " + aside + " aside");
+                // As slippery as ice: it leaves its pusher behind, or comes to a wall.
+                KillClaude.LOGGER.info("[selftest] push {}: it ends {} ahead of them, {} on, {} aside", keys, gaps.getLast(), slid, aside);
                 check(keys + ": the server says they push", shown > WalkPushScript.run / 3, shown + " of " + crateSpeeds.size() + " ticks");
                 besides.clear();
                 crateSpeeds.clear();

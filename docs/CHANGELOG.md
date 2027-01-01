@@ -88,6 +88,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
 - **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
 
+- **Crates:** slippery as ice. Walk into one or shoot it and it glides. Plates catch it.
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
 - **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.

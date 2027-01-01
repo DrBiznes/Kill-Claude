@@ -30,7 +30,8 @@ public final class RoomBlocks {
     public static final DeferredBlock<ClickBlock> WOOL_SOCKET = BLOCKS.registerBlock("wool_socket", p -> new ClickBlock(p, true),
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).sound(SoundType.WOOL).noOcclusion().lightLevel(state -> 6));
 
-    /** The crate a player pushes by walking into it (docs/ROOMS_AND_PUZZLES.md). Sable takes its weight and grip from the {@code sable:light} tag. */
+    /** The crate a player pushes by walking into it (docs/ROOMS_AND_PUZZLES.md). Sable takes its weight from the {@code sable:light} tag
+     * and its grip, that of ice, from {@code sable:slippery}. */
     public static final DeferredBlock<Block> PUSH_CRATE = BLOCKS.registerSimpleBlock("push_crate",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD));
 

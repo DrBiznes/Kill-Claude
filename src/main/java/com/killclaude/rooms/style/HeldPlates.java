@@ -55,6 +55,7 @@ public final class HeldPlates {
         BlockPos middle = new BlockPos(cx, feet, cz);
         // Half a block in from the copper's edge: a crate is on the plate when its middle is over it, not when a corner touches.
         AABB on = Site.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1).deflate(0.5, 0, 0.5);
+        site.catchPlate(cx, feet, cz);
         site.sensors.add(new Site.Sensor(id, on, false, Halls.CRATE_MASS * 0.8, live -> {
             live.memory().remove(leaving(id));
             if (down(live, id)) return;

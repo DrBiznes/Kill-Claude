@@ -334,6 +334,7 @@ public final class Halls {
         s.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, Blocks.CHISELED_COPPER);
         BlockState lit = s.look.light;
         site.stage(id + "_lit", o -> o.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, lit));
+        site.catchPlate(cx, feet, cz);
         site.sensors.add(new Site.Sensor(id, Site.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1), false, CRATE_MASS * 0.8, live -> {
             if (!live.facts().mark("plate", id)) return;
             live.stage(id + "_lit");

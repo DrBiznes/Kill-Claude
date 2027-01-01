@@ -82,18 +82,12 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 **Match these:** Load Test and its Dockhand, who throws crates (james played the branch twice and liked it both times). Moving Parts and its lifts. The chairlift, for a machine you can read, though it is not a Sable body.
 
-**Walking a crate along** (`physics/PlayerPush`, numbers in `PhysicsTuning`; **Claude's call**, 0.2.3, after james asked for it "better, smoother"):
+**A crate is a block of wood on ice** (james, 2026-12-31: as simple as base Sable, with no behaviour of its own). `killclaude:push_crate` is in `sable:slippery`, so it has Sable's ice friction: walked into or shot, it glides until something stops it.
 
-- **You have it by the side you walk at.** It goes straight away from that side, never along it, also when you come at a slant. Past a corner you have no side. More than 70 degrees off is walking past.
-- **At your own pace,** a little under it so you stay against it: a walk is 4.1 blocks a second, a sprint 4.5 at most, a sneak a third. Up to mass 1 at full pace (a crate is 0.5), heavier slower by as much as it is heavier, over mass 3 not at all.
-- **It slides.** While pushed it loses its spin and its speed to the side, so it doesn't turn, tip or tumble on a flat floor. Off a ledge it falls as before. A barrel on a roll keeps its spin and is not braked: it is pushed to roll (ROOM_KIT §4g).
-- **It starts a moment before you reach it** (0.4 blocks, and more the faster you come), so you walk into something already under way, and **it stops with you:** braked hard once you slow down for three ticks running, stand or turn away. It ends about a quarter of a block farther ahead of you than it was while you pushed.
-- **On a deck that moves,** speeds count on the deck: riding it is not walking, and a crate pushed across it keeps the deck's own speed.
-- **Two on one side** push no faster than one. From opposite sides they hold each other up; at a corner it goes off at a slant.
-- **Hits still win.** Anything that drives it faster than a push could (a shot, a blast, a throw) lets it fly, and Tool Use takes it out of a pusher's hands. The pusher gets the kill for what it lands on.
-- **Why it was rough before:** it got a kick once a game tick, capped below a walk, so the floor's grip took speed off between kicks and the walker ran into it again and again. It was only pushed within 0.4 blocks, and a client sees a body a moment late, so a crate at speed kept leaving that reach, was braked, and was caught again. And it went the way the player moved, which against a side is along it.
-- **Others see it** (MOTION §1a): leant in, both hands on it.
-- **Checked:** game test `sablePlayerPush`, and a robot with a real client (`KC_SELFTEST_ONLY=push`): the crate held 3.94 blocks a second to the hundredth, with the walker 0.3 blocks behind its side as the server sees them, and ended 0.55 ahead of them after the stop; at a slant it went straight on. No person has pushed one yet; a sprint, two pushers and a client far from the server were not tried.
+- **The one thing we add** (`physics/PlayerPush`): base Sable gives a player no way to move a body by walking into it. A body slower than its pusher is brought up to their pace (4.5 blocks a second at most), straight away from the side they are at. Nothing steers, brakes or steadies it after that. Up to mass 1 at full pace, heavier slower by as much as it is heavier, over mass 3 not at all.
+- **The kick gets the kill,** and others see the pusher lean in (MOTION §1a).
+- **A shot sends it far:** on a flat floor about 11 blocks for a light shot and 15 for a heavy one, where it was 0.2 and 8.
+- **Plates catch crates** (james, 2026-12-31; `physics/PlateCatch`): one that comes onto a floor plate is stopped there, and walking into it does nothing for a second, so whoever pushed it on can stop behind it. Then it is loose again.
 
 **How far it is:** explosions, feet, the Hookshot, Tool Use, bosses, guns, spells and blades move loose bodies, all by one rule (`physics/Push`, ROOM_KIT §4g). Enemies' shots and thrown kegs don't yet. The first toys, a rolling barrel, a stone to tip and a swing, are in the playground.
 
