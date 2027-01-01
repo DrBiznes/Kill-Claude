@@ -9,6 +9,7 @@ import sherpa_onnx as sherpa
 ROOT = Path(__file__).resolve().parents[2]
 LANG = ROOT / "src/main/lang/en_us"
 ASSETS = ROOT / "src/main/resources/assets/killclaude"
+SOUNDS = ROOT / "src/main/sounds/sounds.json"
 LENGTHS = ROOT / "src/main/resources/data/killclaude/voice/grok.json"
 MADE = Path(__file__).with_name("made.json")
 KOKORO = os.environ.get("KOKORO", "/tmp/tts/m/kokoro-en-v0_19")
@@ -97,7 +98,7 @@ def main():
     lengths, now, tts = {}, {}, None
     folder = ASSETS / "sounds/voice/grok"
     folder.mkdir(parents=True, exist_ok=True)
-    sounds = {k: v for k, v in json.loads((ASSETS / "sounds.json").read_text()).items() if not k.startswith("voice.grok.")}
+    sounds = {k: v for k, v in json.loads(SOUNDS.read_text()).items() if not k.startswith("voice.grok.")}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         for key, text in lines():
@@ -120,7 +121,7 @@ def main():
     MADE.write_text(json.dumps(now, indent=1) + "\n")
     LENGTHS.parent.mkdir(parents=True, exist_ok=True)
     LENGTHS.write_text(json.dumps(lengths, indent=2) + "\n")
-    (ASSETS / "sounds.json").write_text(json.dumps(sounds, indent=2, ensure_ascii=False) + "\n")
+    SOUNDS.write_text(json.dumps(sounds, indent=2, ensure_ascii=False) + "\n")
     print(len(now), "lines,", sum(f.stat().st_size for f in folder.glob("*.ogg")) // 1024, "KB,", sum(lengths.values()) // 20, "s")
 
 

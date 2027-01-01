@@ -3,7 +3,6 @@
   "animations": {
     "idle": {
       "loop": true,
-      "animation_length": 2,
       "bones": {
         "right_arm": {
           "rotation": {
@@ -35,33 +34,6 @@
               0,
               -10
             ]
-          }
-        },
-        "gun": {
-          "position": {
-            "0": {
-              "vector": [
-                0,
-                0,
-                0
-              ]
-            },
-            "1": {
-              "vector": [
-                0,
-                0.12,
-                0
-              ],
-              "easing": "easeInOutSine"
-            },
-            "2": {
-              "vector": [
-                0,
-                0,
-                0
-              ],
-              "easing": "easeInOutSine"
-            }
           }
         }
       }
@@ -479,6 +451,39 @@
                 0
               ],
               "easing": "easeInOutSine"
+            }
+          }
+        }
+      }
+    },
+    "living": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "prism": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1": {
+              "vector": [
+                0,
+                0,
+                180
+              ],
+              "easing": "linear"
+            },
+            "2": {
+              "vector": [
+                0,
+                0,
+                360
+              ],
+              "easing": "linear"
             }
           }
         }

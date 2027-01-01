@@ -35,6 +35,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Swings and skills** are redrawn in Minecraft pixel art.
 - **Playground:** try whatever you hold on a crowd or a boss. *(playground)*
 
+## 0.2.5
+**Guns**
+- **Ten new guns** replace older builds, from a toaster to a dice-throwing briefcase.
+- **Legendary guns** each have their own look and a big payoff as you keep firing.
+- **Eight guns** have new or repainted models and effects.
+- **Higher tiers** stand out more; Common guns no longer glow.
+- **Eight builds are gone:** 40 guns drop now.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

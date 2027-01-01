@@ -161,9 +161,9 @@ We ship none of its files. Players install it, and we only reference its registr
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
-(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Seven shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), Kernel Panic and Beam Search (Rare), 404, Ship It and Uplink (Legendary; arsenal §2e). The other 35 are a frame with one to five locked modifiers:
-the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: the forty melee weapons (§2.3), Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
+**The pool: 40 guns** (**Decided**, james, 2026-12-31: "like 40 guns total at most 45"). 19 have a model of ours, among them all five Legendaries: Edge Case, Long Context, 404, Ship It and Uplink. The other 21 are
+one of Iron's Arms' seven frames with one to three locked modifiers, the everyday finds, and each frame is in at least one. **Rarity shows** (**Decided**, james: low tiers grounded, Legendaries with showstopping effects;
+the steps are Claude's call, [m1b/gun_rework.md](m1b/gun_rework.md) §3). The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: the forty melee weapons (§2.3), Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -178,14 +178,13 @@ first guess, tune in playtest):
 | Arquebus | Rare | 4 shots; the most modifier slots, so the frame for our biggest builds |
 | Clockwork Rifle | Rare | The only AUTO gun, 10 rounds |
 
-**Example builds** (Breaking Change has a new set by now; names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
+**Example builds** (modifier names as in [m1b/guns.md](m1b/guns.md)):
 
 | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|
 | **Live Wire** | Blackpowder Revolver | Voltaic Core + Hair Trigger | Uncommon | Fast revolver whose shots chain |
 | **Deep Copy** | Musket | Steel Core + Lead Core | Uncommon | One slow shot through a whole line |
 | **Air Gapped** | Six Shooter | Wind Chamber + Gun Oil | Uncommon | Accurate in the air, quick reload |
-| **Breaking Change** | Blunderbuss | Blackpowder Charge + Overcharged Powder + Lead Core | Rare | Pellets that explode |
 
 Builds use Iron's Arms' own gun models, which is allowed: it is their item, with their art, under
 our name and lore. Only guns we register ourselves need our own art.
@@ -198,7 +197,7 @@ our name and lore. Only guns we register ourselves need our own art.
 | Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
 | **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, model redone 2026-12-27 |
-| **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
+| **Hot Take** | Common | Iron's Arms SEMI | A toaster that fires toast (`hello_world`). On a stand-in model since 2026-12-31 |
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28** |
 | **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28** |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
@@ -243,7 +242,7 @@ and the build-craft is which guns suit the passives you have.
 - **Aim.** Iron's Arms trusts the client's fire direction. We clamp it to the server-side look in
   combat zones.
 - **Readability.** Iron's Arms bullets are fast streaks. Enemy projectiles are slow, glowing orbs
-  in the colour language, so they read differently. Our own guns stay teal.
+  in the colour language, so they read differently. Our own guns have colours of their own, with teal as an accent (Claude's call, 2026-12-31).
 
 ### 2.2a Versions and the weapon shrine
 

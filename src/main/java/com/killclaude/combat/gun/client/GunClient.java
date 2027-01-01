@@ -3,6 +3,7 @@ package com.killclaude.combat.gun.client;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.own.client.OwnGunClients;
 import com.killclaude.combat.gun.shot.client.ShotClient;
 import com.killclaude.items.ItemText;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public final class GunClient {
         NeoForge.EVENT_BUS.addListener(GunClient::onTooltip);
         GunGlowLayer.init();
         ShotClient.init(modBus);
+        OwnGunClients.init(modBus);
     }
 
     private static void onTooltip(ItemTooltipEvent event) {

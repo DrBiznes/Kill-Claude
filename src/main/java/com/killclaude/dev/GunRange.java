@@ -21,11 +21,11 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
 
 /** A player on a test floor facing +Z, who never crits, and a 1,000 HP target {@code distance} blocks ahead. */
-record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEntity target, Vec3 spot) {
+public record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEntity target, Vec3 spot) {
     /** Golems this run put beside a target, so clearing strays leaves them. */
     private static final Set<IronGolem> BYSTANDERS = new java.util.HashSet<>();
 
-    static GunRange at(GameTestHelper helper, BlockPos where, int distance) {
+    public static GunRange at(GameTestHelper helper, BlockPos where, int distance) {
         ServerLevel level = arena(helper);
         BlockPos base = floor(helper, where);
         ServerPlayer player = fakePlayer(helper.getLevel());
@@ -47,12 +47,12 @@ record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEnt
         return golem;
     }
 
-    GunRange withNewTarget() {
+    public GunRange withNewTarget() {
         target.discard();
         return new GunRange(level, base, player, golem(level, spot), spot);
     }
 
-    void reset() {
+    public void reset() {
         // A failed run never reaches done(), and its target is saved with the test world, on this very spot.
         level.getEntitiesOfClass(IronGolem.class, target.getBoundingBox().inflate(3), other -> other != target && !BYSTANDERS.contains(other)).forEach(IronGolem::discard);
         target.setHealth(target.getMaxHealth());
@@ -60,22 +60,22 @@ record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEnt
         target.moveTo(spot.x, spot.y, spot.z, 180f, 0f);
     }
 
-    boolean fire() {
+    public boolean fire() {
         return ArtificeBridge.fireForTest(player, target.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize());
     }
 
-    float dealt() {
+    public float dealt() {
         return target.getMaxHealth() - target.getHealth();
     }
 
-    void done(GameTestHelper helper) {
+    public void done(GameTestHelper helper) {
         target.discard();
         leave(player);
         helper.succeed();
     }
 
     /** Another still target, {@code dx} and {@code dz} blocks from the shooter. */
-    static IronGolem golem(GunRange range, int dx, int dz) {
+    public static IronGolem golem(GunRange range, int dx, int dz) {
         IronGolem golem = EntityType.IRON_GOLEM.create(range.level());
         golem.setNoAi(true);
         golem.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
@@ -89,7 +89,7 @@ record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEnt
     }
 
     /** Whether a hit did this many times the base damage. */
-    static boolean near(float actual, float base, double multiplier) {
+    public static boolean near(float actual, float base, double multiplier) {
         return Math.abs(actual - base * multiplier) < 0.05 * base;
     }
 }

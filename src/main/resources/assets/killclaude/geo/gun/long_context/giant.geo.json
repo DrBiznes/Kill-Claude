@@ -1,0 +1,227 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.long_context.giant",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "roll",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                -12,
+                -5
+              ],
+              "size": [
+                40,
+                24,
+                10
+              ],
+              "uv": [
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -20,
+                -12,
+                -5
+              ],
+              "size": [
+                40,
+                24,
+                10
+              ],
+              "uv": [
+                100,
+                0
+              ],
+              "inflate": -0.02,
+              "rotation": [
+                45,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -20,
+                -12,
+                -5
+              ],
+              "size": [
+                40,
+                24,
+                10
+              ],
+              "uv": [
+                0,
+                34
+              ],
+              "inflate": -0.04,
+              "rotation": [
+                90,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -20,
+                -12,
+                -5
+              ],
+              "size": [
+                40,
+                24,
+                10
+              ],
+              "uv": [
+                100,
+                34
+              ],
+              "inflate": -0.06,
+              "rotation": [
+                135,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -24,
+                -2,
+                -2
+              ],
+              "size": [
+                48,
+                4,
+                4
+              ],
+              "uv": [
+                0,
+                68
+              ]
+            },
+            {
+              "origin": [
+                -27,
+                -3,
+                -3
+              ],
+              "size": [
+                4,
+                6,
+                6
+              ],
+              "uv": [
+                104,
+                68
+              ]
+            },
+            {
+              "origin": [
+                23,
+                -3,
+                -3
+              ],
+              "size": [
+                4,
+                6,
+                6
+              ],
+              "uv": [
+                124,
+                68
+              ]
+            },
+            {
+              "origin": [
+                -21,
+                -4,
+                -4
+              ],
+              "size": [
+                1,
+                8,
+                8
+              ],
+              "uv": [
+                144,
+                68
+              ]
+            },
+            {
+              "origin": [
+                20,
+                -4,
+                -4
+              ],
+              "size": [
+                1,
+                8,
+                8
+              ],
+              "uv": [
+                162,
+                68
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

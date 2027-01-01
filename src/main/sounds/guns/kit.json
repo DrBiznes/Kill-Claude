@@ -1,0 +1,46 @@
+{
+  "gun.kit.impact": {
+    "subtitle": "killclaude.subtitle.gun.kit.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "gun.kit.charged": {
+    "subtitle": "killclaude.subtitle.gun.kit.charged",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.8
+      }
+    ]
+  },
+  "gun.kit.lost": {
+    "subtitle": "killclaude.subtitle.gun.kit.lost",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "gun.kit.payoff": {
+    "subtitle": "killclaude.subtitle.gun.kit.payoff",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.thunder",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.4
+      }
+    ]
+  }
+}

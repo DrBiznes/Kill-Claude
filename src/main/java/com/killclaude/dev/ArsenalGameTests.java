@@ -46,7 +46,7 @@ public final class ArsenalGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gunBuildsBake(GameTestHelper helper) {
         List<GunBuild> builds = GunBuilds.all();
-        check(helper, builds.size() == 48, "expected 48 builds, got " + builds.size());
+        check(helper, builds.size() == 40, "expected 40 builds, got " + builds.size());
         Set<String> names = new HashSet<>();
         for (GunBuild build : builds) {
             check(helper, names.add(build.id()), "duplicate build " + build.id());

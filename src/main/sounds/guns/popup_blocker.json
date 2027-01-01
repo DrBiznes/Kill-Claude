@@ -1,0 +1,35 @@
+{
+  "gun.popup_blocker.shoot": {
+    "subtitle": "killclaude.subtitle.gun.popup_blocker.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:ui.button.click",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.popup_blocker.open": {
+    "subtitle": "killclaude.subtitle.gun.popup_blocker.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bit",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.popup_blocker.close": {
+    "subtitle": "killclaude.subtitle.gun.popup_blocker.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.2
+      }
+    ]
+  }
+}

@@ -400,31 +400,36 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
-// The game's text: every file under src/main/lang/en_us, one per feature, becomes the one en_us.json that Minecraft reads.
-var gameText = tasks.register('gameText') {
-    var parts = fileTree('src/main/lang/en_us') { include '**/*.json' }
-    var old = file('src/main/resources/assets/killclaude/lang/en_us.json')
-    var out = layout.buildDirectory.dir('generated/sources/gameText')
-    inputs.files(parts).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(old)
-    outputs.dir(out)
-    doLast {
-        if (old.exists()) throw new GradleException("${old} is not read any more: move its lines to the feature's own file in src/main/lang/en_us")
-        var text = new TreeMap<String, String>()
-        var from = [:]
-        parts.files.sort().each { part ->
-            new groovy.json.JsonSlurper().parse(part, 'UTF-8').each { key, line ->
-                if (from.containsKey(key)) throw new GradleException("${key} is in ${from[key]} and in ${part}")
-                from[key] = part
-                text[key] = line
+// Every file of a folder, one per feature, becomes the one that Minecraft reads: the game's text and the names of its sounds. No key may stand in two.
+def joined = { String name, String from, String into ->
+    var parts = fileTree(from) { include '**/*.json' }
+    var old = file("src/main/resources/assets/killclaude/${into}")
+    var out = layout.buildDirectory.dir("generated/sources/${name}")
+    var job = tasks.register(name) {
+        inputs.files(parts).withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.files(old)
+        outputs.dir(out)
+        doLast {
+            if (old.exists()) throw new GradleException("${old} is not read any more: move its lines to the feature's own file in ${from}")
+            var all = new TreeMap<String, Object>()
+            var where = [:]
+            parts.files.sort().each { part ->
+                new groovy.json.JsonSlurper().parse(part, 'UTF-8').each { key, value ->
+                    if (where.containsKey(key)) throw new GradleException("${key} is in ${where[key]} and in ${part}")
+                    where[key] = part
+                    all[key] = value
+                }
             }
+            var file = out.get().file("assets/killclaude/${into}").asFile
+            file.parentFile.mkdirs()
+            file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(all)), 'UTF-8')
         }
-        var file = out.get().file('assets/killclaude/lang/en_us.json').asFile
-        file.parentFile.mkdirs()
-        file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(text)), 'UTF-8')
     }
+    sourceSets.main.resources.srcDir job
+    return job
 }
-sourceSets.main.resources.srcDir gameText
+var gameText = joined('gameText', 'src/main/lang/en_us', 'lang/en_us.json')
+var gameSounds = joined('gameSounds', 'src/main/sounds', 'sounds.json')
 
 // What's new, for the main menu (docs/HUD_AND_UI.md §6c): docs/CHANGELOG.md from its first version on. What stands above that is for us.
 var changelogText = tasks.register('changelogText') {
@@ -460,6 +465,7 @@ var buildName = tasks.register('buildName') {
 sourceSets.main.resources.srcDir buildName
 neoForge.ideSyncTask buildName
 neoForge.ideSyncTask gameText
+neoForge.ideSyncTask gameSounds
 
 // The room kit's harness (docs/ROOM_KIT.md §11). Bakes every room, or one with -Proom=<id>, or one skin with -Player=<layer>; fails if a check fails.
 tasks.register('roomBake') {

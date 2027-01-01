@@ -1,0 +1,8 @@
+{
+  "item.killclaude.token_stream": "Token Stream",
+  "killclaude.gun.token_stream": "Token Stream",
+  "killclaude.gun.token_stream.desc": "Very fast. Hits in a row add up to +75% damage.",
+  "killclaude.gun.token_stream.lore": "Says a lot. Means a little of it.",
+  "item.killclaude.streaming_modifier": "Streaming",
+  "killclaude.modifier.streaming": "Hits in a row add up to +%s%% damage (full after %s)"
+}

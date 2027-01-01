@@ -1,0 +1,79 @@
+{
+  "gun.uplink.shoot": {
+    "subtitle": "killclaude.subtitle.gun.uplink.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.uplink.called": {
+    "subtitle": "killclaude.subtitle.gun.uplink.called",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "gun.uplink.came_down": {
+    "subtitle": "killclaude.subtitle.gun.uplink.came_down",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.thunder",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.uplink.hums": {
+    "subtitle": "killclaude.subtitle.gun.uplink.hums",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.8
+      }
+    ]
+  },
+  "gun.uplink.opened": {
+    "subtitle": "killclaude.subtitle.gun.uplink.opened",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_boom",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.uplink.left": {
+    "subtitle": "killclaude.subtitle.gun.uplink.left",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.uplink.beamed": {
+    "subtitle": "killclaude.subtitle.gun.uplink.beamed",
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.mirror_move",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.4
+      }
+    ]
+  }
+}

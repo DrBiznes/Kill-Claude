@@ -1,0 +1,14 @@
+{
+  "item.killclaude.long_context": "Long Context",
+  "killclaude.gun.long_context": "Long Context",
+  "killclaude.gun.long_context.desc": "Goes through everything: +40% damage for every enemy it hits. Every 4th shot, a giant scroll follows.",
+  "killclaude.gun.long_context.lore": "Reads the whole room before it answers.",
+  "item.killclaude.long_context_modifier": "Long Context",
+  "killclaude.modifier.long_context": "Goes through everything, +%s%% damage per enemy it has hit. Every %s shots a giant scroll rolls after it",
+  "killclaude.subtitle.gun.long_context.shoot": "Lance fires",
+  "killclaude.subtitle.gun.long_context.paper": "Paper runs through",
+  "killclaude.subtitle.gun.long_context.read": "Lance goes through",
+  "killclaude.subtitle.gun.long_context.unroll": "Scroll unrolls",
+  "killclaude.subtitle.gun.long_context.crush": "Scroll rolls over",
+  "killclaude.subtitle.gun.long_context.sealed": "Scroll is sealed"
+}

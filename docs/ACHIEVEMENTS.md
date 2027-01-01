@@ -61,20 +61,16 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Attention Is All You Need | Defeat 150 enemies with a wand or a spellbook in your hand | Full Attention |
 | Ship It | Win a run | Long Context |
 | Cloud Native | Defeat 15 enemies while you are in the air | Air Gapped |
-| Works Remotely | Defeat 15 enemies from 20 blocks away or more | Remote Call |
 | Rule of Thumb | Defeat 100 enemies with a gun in your hand | Heuristic |
 | Lucky Guess | Open a golden chest | Random Seed |
 | Second Opinion | Defeat 2 bosses | Final Answer |
 | Merge Ready | Finish 4 branches | Pull Request |
 | Low Latency | Defeat 40 enemies from 20 blocks away or more | Edge Network |
-| Hot Take | Defeat 30 enemies while they are on fire | Flame War |
+| Thread Locked | Defeat 30 enemies while they are on fire | Flame War |
 | Rate Limited | Defeat 30 enemies while they are slowed | Freeze Frame |
 | Unplanned Downtime | Go down 5 times | Ghost in the Machine |
 | While True | Finish 10 runs. Losing counts | Infinite Loop |
 | Batch Job | Defeat 6 enemies within 3 seconds | Garbage Collector |
-| Out of Context | Carry 20 different items at once | Context Collapse |
-| Critical Vulnerability | Land 300 crits | Zero Day |
-| Big Bang Release | Hit for 40 damage or more at once, 60 times | Monolith |
 | Bullet Points | Defeat 400 enemies with a gun in your hand | Stream of Consciousness |
 | Load Tested | Win the fight at 5 combat shrines | Packet Storm |
 | Of Two Minds | Land 200 crits | Split Brain |

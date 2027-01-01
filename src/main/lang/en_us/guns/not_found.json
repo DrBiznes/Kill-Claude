@@ -1,0 +1,15 @@
+{
+  "item.killclaude.not_found": "404",
+  "killclaude.gun.not_found": "404",
+  "killclaude.gun.not_found.desc": "Bullets turn up behind the nearest enemy, even through walls. Every 4th deletes them for a moment.",
+  "killclaude.gun.not_found.lore": "The bullet you are looking for has moved.",
+  "item.killclaude.lost_modifier": "Not Found",
+  "killclaude.modifier.lost": "Bullets find the nearest enemy within %s blocks, from behind",
+  "killclaude.subtitle.gun.not_found.gone": "Bullet vanishes",
+  "killclaude.subtitle.gun.not_found.found": "Bullet turns up",
+  "killclaude.subtitle.gun.not_found.nobody": "Nobody found",
+  "killclaude.subtitle.gun.not_found.shoot": "404 fires",
+  "killclaude.subtitle.gun.not_found.hit": "Pixels break",
+  "killclaude.subtitle.gun.not_found.deleted": "Somebody is deleted",
+  "killclaude.subtitle.gun.not_found.killed": "Not found"
+}

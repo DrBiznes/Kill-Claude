@@ -1,0 +1,52 @@
+{
+  "gun.full_stop.shoot": {
+    "subtitle": "killclaude.subtitle.gun.full_stop.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.arquebus.shoot",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "gun.full_stop.clack": {
+    "subtitle": "killclaude.subtitle.gun.full_stop.clack",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.dispense",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "gun.full_stop.slam": {
+    "subtitle": "killclaude.subtitle.gun.full_stop.slam",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "gun.full_stop.bell": {
+    "subtitle": "killclaude.subtitle.gun.full_stop.bell",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.6
+      }
+    ]
+  }
+}

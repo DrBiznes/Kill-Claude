@@ -53,7 +53,6 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Weapon | Tier | What to do |
 |---|---|---|
 | Air Gapped | Uncommon | Defeat 15 enemies while you are in the air |
-| Remote Call | Uncommon | Defeat 15 enemies from 20 blocks away or more |
 | Heuristic | Uncommon | Defeat 100 enemies with a gun in your hand |
 | Random Seed | Uncommon | Open a golden chest |
 | Final Answer | Uncommon | Defeat 2 bosses |
@@ -64,9 +63,6 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Ghost in the Machine | Rare | Go down 5 times |
 | Infinite Loop | Rare | Finish 10 runs. Losing counts |
 | Garbage Collector | Rare | Defeat 6 enemies within 3 seconds |
-| Context Collapse | Rare | Carry 20 different items at once |
-| Zero Day | Rare | Land 300 crits |
-| Monolith | Rare | Hit for 40 damage or more at once, 60 times |
 | Stream of Consciousness | Rare | Defeat 400 enemies with a gun in your hand |
 | Packet Storm | Rare | Win the fight at 5 combat shrines |
 | 404 | Legendary | Defeat 100 enemies from 20 blocks away or more |

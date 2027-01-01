@@ -1,0 +1,16 @@
+{
+  "item.killclaude.ship_it": "Ship It",
+  "killclaude.gun.ship_it": "Ship It",
+  "killclaude.gun.ship_it.desc": "A rocket with a huge blast and 4 hotfixes that find targets. Every 4th drops a container on the spot.",
+  "killclaude.gun.ship_it.lore": "It worked on my machine.",
+  "item.killclaude.rockets_modifier": "Release",
+  "killclaude.modifier.rockets": "Rockets with a huge blast. %s hotfixes fly out of it and find their own targets",
+  "killclaude.subtitle.gun.ship_it.shoot": "Ship It fires",
+  "killclaude.subtitle.gun.ship_it.launch": "Rocket launches",
+  "killclaude.subtitle.gun.ship_it.button": "Big button pressed",
+  "killclaude.subtitle.gun.ship_it.blast": "Release goes live",
+  "killclaude.subtitle.gun.ship_it.pop": "Hotfix lands",
+  "killclaude.subtitle.gun.ship_it.coming": "Container incoming",
+  "killclaude.subtitle.gun.ship_it.landed": "Container lands",
+  "killclaude.subtitle.gun.ship_it.shipped": "Somebody is shipped"
+}

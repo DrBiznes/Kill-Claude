@@ -1,0 +1,10 @@
+{
+  "item.killclaude.duck_launcher": "Rubber Duck Launcher",
+  "killclaude.gun.duck_launcher": "Rubber Duck Launcher",
+  "killclaude.gun.duck_launcher.desc": "Ducks that bounce twice, then burst.",
+  "killclaude.gun.duck_launcher.lore": "Explain your problem to it. Then stand back.",
+  "item.killclaude.rubber_ducks_modifier": "Rubber Ducks",
+  "killclaude.modifier.rubber_ducks": "Shoots ducks. They bounce %s times and burst",
+  "killclaude.subtitle.gun.duck_launcher.shoot": "Duck launches",
+  "killclaude.subtitle.gun.duck_launcher.quack": "Rubber duck quacks"
+}

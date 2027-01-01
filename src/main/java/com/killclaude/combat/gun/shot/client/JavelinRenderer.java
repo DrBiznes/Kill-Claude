@@ -19,7 +19,7 @@ final class JavelinRenderer extends ShotRenderer<JavelinShot> {
     }
 
     @Override
-    void draw(JavelinShot javelin, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
+    protected void draw(JavelinShot javelin, float age, float partial, PoseStack pose, MultiBufferSource buffers) {
         PickRenderer.along(pose, javelin.getDeltaMovement());
         boxes(pose, buffers, BOXES, COLOURS);
     }

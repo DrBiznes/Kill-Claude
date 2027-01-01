@@ -1,0 +1,12 @@
+{
+  "item.killclaude.breaking_change": "Breaking Change",
+  "killclaude.gun.breaking_change": "Breaking Change",
+  "killclaude.gun.breaking_change.desc": "A shotgun whose blast cracks the ground and throws you back. Aim down in the air to fly.",
+  "killclaude.gun.breaking_change.lore": "Not backwards compatible. Not even with itself.",
+  "item.killclaude.kickback_modifier": "Kickback",
+  "killclaude.modifier.kickback": "The blast throws you the other way: aim down in the air to fly",
+  "killclaude.subtitle.gun.breaking_change.shoot": "Shotgun cracks",
+  "killclaude.subtitle.gun.breaking_change.crack": "Gun cracks in half",
+  "killclaude.subtitle.gun.breaking_change.snap": "Gun snaps together",
+  "killclaude.subtitle.gun.breaking_change.fracture": "Ground cracks"
+}

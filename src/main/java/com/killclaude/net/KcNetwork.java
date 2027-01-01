@@ -69,6 +69,8 @@ public final class KcNetwork {
     public static volatile Consumer<MapViewPayload> onMapView = payload -> {};
     /** Wired by combat.spell.client.SpellFx. */
     public static volatile Consumer<SpellFxPayload> onSpellFx = payload -> {};
+    /** Wired by combat.gun.own.client.OwnGunClients. */
+    public static volatile Consumer<GunFxPayload> onGunFx = payload -> {};
     /** Wired by items.client.ItemsClient. */
     public static volatile Consumer<HookLoosePayload> onHookLoose = payload -> {};
     /** Wired by lobby.client.LobbyClient. */
@@ -185,6 +187,7 @@ public final class KcNetwork {
         registrar.playToClient(ProcPayload.TYPE, ProcPayload.CODEC, (payload, ctx) -> onProc.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
         registrar.playToClient(SpellFxPayload.TYPE, SpellFxPayload.CODEC, (payload, ctx) -> onSpellFx.accept(payload));
+        registrar.playToClient(GunFxPayload.TYPE, GunFxPayload.CODEC, (payload, ctx) -> onGunFx.accept(payload));
         registrar.playToClient(CooldownPayload.TYPE, CooldownPayload.CODEC, (payload, ctx) -> onCooldown.accept(payload));
     }
 }
