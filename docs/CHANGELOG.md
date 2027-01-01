@@ -14,108 +14,39 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **A fix is listed only for something an earlier version had.** Mending what this same version added is not news: at most, correct that thing's line.
 - More than about eight lines in a version: group them under bold headings, as 0.2.0 does. Put a new line under the heading that fits, newest first.
 - **Version numbers** (james, 2026-12-29): a minor version, 0.2.1, 0.2.2 and on, is fixes and what a playtest asked for, new content included. A version like 0.3.0 is a big
-  content update with one subject. Each has its own entry here. There are no `-b` builds any more; the last was 0.2.0-b6, and all of them are in `## 0.2.0`.
-- **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
-  two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
-
-## 0.2.6
-- **Expeditions:** pets left at home bring timber back after two runs. Wools no longer pay it.
-- **Wild groves:** one in each world, hit its nodes for outfit materials and food.
-- **Five new dishes**, one from each world's grove, on a second page at the stove.
-- **Outfits:** Fine and Grand now take what the world's grove gives.
-- **No starting pet:** earn the Fork from a new quest on The Terraces.
-- **Several pets a run:** one from each layer whose last boss you beat.
-- **At the ranch,** the first visit now shows sewing, dyes and how pets are earned.
-- **(fix)** The ranch house's porch steps reach the meadow, and you can walk them.
-
-## 0.2.5
-**Shrines**
-- Each world has one shrine spot, with a Shrine of Chance or a Copy Press.
-- The Copy Press shows better items on later layers, Legendaries included.
-**Combat**
-- **(fix)** Common melee weapons swing with simple white slashes, like the vanilla sweep.
-- **(fix)** Uncommon melee effects are flat pixel sprites, in the same style.
-- **(fix)** Rare melee weapon effects are flat animated pixel art, like the vanilla sweep.
-- **(fix)** Legendary melee effects are flat, animated pixel art now.
-
-**Multiplayer**
-- **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.
-
-**Story and talk**
-## 0.2.6
-- **The opening** starts with Claude’s picture and a conversation on the quay. A practice chest teaches items and Tokens, the gate shows how to free a Keeper, and the first run gives hints as you need them.
-- **The chase** gets closer with new arrival and Keeper conversations.
-- **Speech boxes** look like the chats beside the builds, and show who is speaking.
-- **(fix)** When people talk in turn, no box covers another or vanishes before you have read it.
-- **People talking:** watch two or three of them talk. *(playground)*
+  content update with one subject. Each has its own entry here. There are no `-b` builds any more; the last was 0.2.0-b6, and all of them are in `## 0.2.5
+**Story**
+- **A new opening:** Claude's message, a talk on the quay and a practice chest. The first run gives hints.
+- **The chase:** new arrival and Keeper scenes, with speech boxes that show who is talking.
+- **The ending is set aside for now:** a run is won after the third layer.
 
 **The ranch**
-- **Ranch:** wools and bosses pay timber and cloth. Errands are gone.
-- **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.
-- **Garden and kitchen:** branches make your garden grow. Cook a meal and a treat for runs.
-- **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
-- **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
-- **Ranch pets:** fixed pets sometimes being thrown into the sky after playing.
+- **No starting pet:** earn the Fork from a quest on The Terraces. Old progress is not carried over.
+- **Build it up:** play things that make pets stronger, a garden, a kitchen and a sewing room.
+- **Materials:** wools and bosses pay cloth, expeditions bring timber, and each world has a wild grove.
+- **Pets:** bring one more for each layer boss beaten, and see everybody's at home.
 
-**Melee**
-- **Swings:** new animations, each kind of weapon moving its own way.
-- **Attack sounds** are quieter, magic most of all.
-- **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and found far more often.
-- **New Legendaries to earn:** Main Branch, Split Brain and God Object.
-- **Zero Latency** stops time: dash through enemies, then every cut lands at once.
-- **Ban Hammer, Legacy Code, Daisy Chain and Cron Job** are reworked Rares.
-- **Git Pull** is now Common, and **Force Quit** Uncommon.
-- **Swings and skills** are redrawn in Minecraft pixel art.
-- **Playground:** try whatever you hold on a crowd or a boss. *(playground)*
-
-**Guns**
-- **Ten new guns** replace older builds, from a toaster to a dice-throwing briefcase. 40 guns drop now.
-- **Legendary guns** each have their own look and a big payoff as you keep firing.
-- **Eight guns** have new or repainted models and effects.
-- **Higher tiers** stand out more; Common guns no longer glow.
-
-**Magic**
-- **Magic styles:** wand, staff and tome each cast their own way; a tome floats open.
-- **Staffs:** two casts, then a bigger third; their big spells wind up first.
-- **Hop Count:** a new wand of bouncing marbles, in place of the Prompt Wand.
-- **Ember Wand** is now the Ember Staff.
-- **Magic tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare, Extended Thinking Common. Damage follows.
-- **All three styles** in one button on the magic board. *(playground)*
-
-**Utilities and chests**
-- **Ten new utility items** replace grenades, scrolls and spellbooks: fewer, stronger, in four tiers.
-- **Supply chests** give two utilities, better deeper into a run, and strong enemies drop them.
-- **Stop Button:** everyone has at least one at the start of each layer.
-- **Weapon chests come in three rarities:** green, blue Rare and red. Red is likelier later.
+**Weapons and magic**
+- **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and three new Legendaries.
+- **Melee looks new:** pixel art effects, new swing animations and quieter attacks.
+- **Ten new guns,** with better looks for the higher tiers.
+- **Magic:** wand, staff and tome each cast their own way.
+- **Ten new utility items** replace grenades, scrolls and spellbooks.
 
 **Worlds and bosses**
-- **The ending is set aside for now:** a run is won after the third layer.
+- **Shrines:** each world has one spot, with a Shrine of Chance or a Copy Press.
+- **Weapon chests** come in three rarities.
 - **Between layers:** the Keeper shows the next world, and you go into it as cubes.
-- **The miniature worlds** in the workshop have weather and moving parts.
-- **The Stacker:** its own look, pulled down from up on new drawers in its walls.
-- **King of the Castle:** hold out on top, jumping and sneaking, before he leaps up.
-- **The Toy Chest:** the marble room has holes and no map. Learn the way first.
-- **Jack** catches your crate and throws it back. Catch it and throw again before the clock runs out.
-- **Crates:** slippery as ice. Walk into one or shoot it and it glides. Plates catch it.
-- **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
+- **Reworked:** The Stacker, King of the Castle, The Toy Chest, Jack and the crates.
 
-**Playing and watching**
-- **Sit out at the gate:** Claude's start menu has Spectate, and Play instead to come back.
-- **More than four:** the kit screen shows who plays and who watches, and the host can swap them.
+**Multiplayer**
+- **Invites are links** you copy. Voice chat is out for now.
+- **Watching:** sit out a run, and more than four can take turns.
 
 **Fixes**
-- **(fix)** Nothing hurts you while you sit on a sled, and the view from behind follows it.
-- **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
-- **(fix)** Short Fuse: dynamite is thrown, shows its fuse, and each room says what to do.
-- **(fix)** Short Fuse: the ore cart stays on its plate, and empty hands get more sticks.
-- **(fix)** Pull Request: its drawers and tray slide back sooner.
-- **(fix)** The Stacker's shots now come at your height.
-- **(fix)** King of the Castle: his sand reaches you on the towers, at every height.
-- **(fix)** Load Test: the last room's lift comes down flush with the floor.
-- **(fix)** Few-Shot asks for fewer points: 1,000, 2,200 and 2,000.
-- **(fix)** Leaving a run mid Few-Shot round no longer brings run items out.
-- **(fix)** A lost run's screen says what killed you, not that your things are safe.
-- **(fix)** Friends who rejoin keep what was unlocked for them while they were gone.
+- **(fix)** Sleds, Short Fuse, Pull Request, Load Test and The Lighthouse play as they should.
+- **(fix)** Friends who rejoin keep what was unlocked while they were gone.
+- **(fix)** The ranch house's porch steps can be walked.
 
 ## 0.2.4
 **Subagents 2.0**

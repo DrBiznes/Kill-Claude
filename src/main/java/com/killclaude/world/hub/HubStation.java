@@ -29,7 +29,7 @@ public final class HubStation extends BasicStation {
                     Opening.showQuay(player);
                     LandWalk.enter(player, false);
                 }),
-                StationButton.action("practice", "Practice chest", "open, read, take and stack", LandWalk::enterAtPractice),
+                StationButton.action("practice", "Practice chest", "open, read, take", LandWalk::enterAtPractice),
                 StationButton.action("goal_card", "The goal card", "wools, monument and bell", LandWalk::enterAtGoal),
                 StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
