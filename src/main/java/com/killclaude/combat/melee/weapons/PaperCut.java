@@ -12,6 +12,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Statuses;
@@ -126,20 +127,20 @@ public final class PaperCut extends MeleeWeapon {
         }
 
         private void splat(ServerPlayer player, LivingEntity target) {
-            Fx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 9, 0.9, 10);
-            Fx.floorArt(player.serverLevel(), me.palette(), Fx.art(me, "splat"), target.position(), 0.8, 0, 24);
+            RareFx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 9, 0.9, 10);
+            RareFx.floorArt(player.serverLevel(), me.palette(), Fx.art(me, "splat"), target.position(), 0.8, 0, 24);
         }
 
         @Override
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
             use.done = true;
             MeleeItem.show(player, Move.CAST, 1, Vec3.ZERO, 0);
-            Fx.burst(player.serverLevel(), me.palette(), player.position().add(KitTargeting.horizontalLook(player).scale(1.6)).add(0, 0.4, 0), 12, 1.5, 12);
+            RareFx.burst(player.serverLevel(), me.palette(), player.position().add(KitTargeting.horizontalLook(player).scale(1.6)).add(0, 0.4, 0), 12, 1.5, 12);
             KitFx.sound(player, SoundEvents.BOOK_PAGE_TURN, 1.5f, 0.7f);
             KitFx.sound(player, SoundEvents.TRIDENT_RETURN, 0.8f, 1.4f);
             Lingering.start(player, "paper_cut_ring", RING_TICKS, age -> {
                 if (!player.getMainHandItem().is(weapon)) return false;
-                if (age % 4 == 0 && age < RING_TICKS - 2) Fx.circle(player, me.palette(), Fx.art(me, "blade"), CIRCLE, 0.85, 1.3, BLADES, Math.min(5, RING_TICKS - age));
+                if (age % 4 == 0 && age < RING_TICKS - 2) RareFx.circle(player, me.palette(), Fx.art(me, "blade"), CIRCLE, 0.85, 1.3, BLADES, Math.min(5, RING_TICKS - age));
                 if (age % PULSE == 5 && age < RING_TICKS - PULSE) pulse(player, weapon, age / PULSE);
                 if (age == RING_TICKS - 1) apart(player, weapon);
                 return true;
@@ -153,7 +154,7 @@ public final class PaperCut extends MeleeWeapon {
                 Vec3 at = target.getBoundingBox().getCenter();
                 Vec3 in = new Vec3(at.x - player.getX(), 0, at.z - player.getZ());
                 Vec3 ahead = in.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : in.normalize();
-                Fx.slash(player.serverLevel(), me.palette(), -1, at.subtract(ahead.scale(1.1)), ahead, 1.3, 150,
+                RareFx.slash(player.serverLevel(), me.palette(), -1, at.subtract(ahead.scale(1.1)), ahead, 1.3, 150,
                         beat % 2 == 0 ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false, 8);
                 Kit.hurt(player, weapon, target, RING_DAMAGE, 0.08, 0.02, 0);
                 if (beat % 2 == 0 && target.isAlive()) {
@@ -170,10 +171,10 @@ public final class PaperCut extends MeleeWeapon {
             for (int i = 0; i < BLADES * 2; i++) {
                 double a = Math.PI * 2 * i / (BLADES * 2);
                 Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-                Fx.spin(player.serverLevel(), me.palette(), Fx.art(me, "blade"), middle.add(out.scale(CIRCLE)), middle.add(out.scale(APART_REACH)), 0.65, 7);
-                Fx.crack(player.serverLevel(), me.palette(), player.position().add(out.scale(1.5)), player.position().add(out.scale(APART_REACH)), 18);
+                RareFx.spin(player.serverLevel(), me.palette(), Fx.art(me, "blade"), middle.add(out.scale(CIRCLE)), middle.add(out.scale(APART_REACH)), 0.65, 7);
+                RareFx.crack(player.serverLevel(), me.palette(), player.position().add(out.scale(1.5)), player.position().add(out.scale(APART_REACH)), 18);
             }
-            Fx.ring(player.serverLevel(), me.palette(), player.position(), APART_REACH, 10);
+            RareFx.ring(player.serverLevel(), me.palette(), player.position(), APART_REACH, 10);
             for (LivingEntity target : Kit.around(player, player.position(), APART_REACH)) {
                 Kit.hurt(player, weapon, target, APART, 0.6, 0.15, 3);
                 if (!target.isAlive()) continue;

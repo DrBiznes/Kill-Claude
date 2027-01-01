@@ -84,9 +84,11 @@ public final class MeleeFxClient {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         V.begin(event.getCamera());
         SwipeFx.begin(event.getCamera());
+        RareFxClient.begin(event.getCamera());
         for (Live live : LIVE) draw(live, live.age + partial, partial);
         V.end();
         SwipeFx.end();
+        RareFxClient.end();
         RubbleFx.flush();
     }
 
@@ -98,6 +100,10 @@ public final class MeleeFxClient {
         Vec3 a = p.a();
         Entity owner = p.owner() < 0 ? null : level.getEntity(p.owner());
         if (owner != null && live.offset != null) a = owner.getPosition(partial).add(live.offset);
+        if (!p.art().isEmpty() && p.art().charAt(0) == MeleeFxPayload.RARE) {
+            RareFxClient.draw(V, p, a, owner == null ? p.a() : owner.getPosition(partial), t, partial, alpha);
+            return;
+        }
         switch (p.shape()) {
             case SLASH -> slash(p, a, t, alpha);
             case SWIPE -> SwipeFx.draw(p, a, t);
@@ -419,7 +425,7 @@ public final class MeleeFxClient {
 
     // --- drawings --------------------------------------------------------------------------------
 
-    private static PixelArt art(String name) {
+    static PixelArt art(String name) {
         int colon = name.indexOf(':');
         if (colon < 0) return null;
         MeleeWeapon weapon = MeleeWeapons.get(name.substring(0, colon));
@@ -441,11 +447,11 @@ public final class MeleeFxClient {
     }
 
     /** One run of pixels of one colour: from {@code x0} to {@code x1} in pixels, in row {@code y} from the top. */
-    private interface Run {
+    interface Run {
         void run(int x0, int x1, int y, int rgb);
     }
 
-    private static void runs(PixelArt art, Palette c, Run into) {
+    static void runs(PixelArt art, Palette c, Run into) {
         for (int y = 0; y < art.height(); y++) {
             String row = art.rows()[y];
             for (int x = 0; x < row.length(); ) {

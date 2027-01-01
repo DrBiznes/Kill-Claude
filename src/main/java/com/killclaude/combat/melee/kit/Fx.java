@@ -27,7 +27,11 @@ public final class Fx {
     /** How far off they are still seen. */
     private static final double SEEN = 96;
 
+    /** Set while {@link RareFx} sends: the drawing is marked as its own. */
+    static boolean rare;
+
     private static void send(ServerLevel level, MeleeFxPayload payload) {
+        if (rare) payload = payload.rare();
         for (ServerPlayer viewer : level.players()) {
             // A test's player has nobody at the other end.
             if (viewer.position().distanceToSqr(payload.a()) < SEEN * SEEN && viewer.connection != null && viewer.connection.hasChannel(MeleeFxPayload.TYPE)) {

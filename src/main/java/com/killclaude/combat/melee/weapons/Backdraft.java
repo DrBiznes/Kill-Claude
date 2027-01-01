@@ -12,6 +12,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Statuses;
@@ -102,12 +103,12 @@ public final class Backdraft extends MeleeWeapon {
     public boolean drawsSwing(ServerPlayer player, Hit hit) {
         var level = player.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(player);
-        Fx.slash(level, Palette.EMBER, -1, player.position().add(0, 0.35, 0), ahead, hit.reach * 0.6, hit.width,
+        RareFx.slash(level, Palette.EMBER, -1, player.position().add(0, 0.35, 0), ahead, hit.reach * 0.6, hit.width,
                 hit.way == Hit.Way.FROM_LEFT ? Fx.Way.FROM_LEFT : Fx.Way.FROM_RIGHT, false, 11);
         for (int i = -1; i <= 1; i += 2) {
             Vec3 at = player.position().add(ahead.yRot(i * 0.8f).scale(hit.reach * 0.85)).add(0, 1.0, 0);
-            Fx.burst(level, Palette.EMBER, at, 8, 0.9, 12);
-            Fx.plane(level, Palette.EMBER, Fx.art(this, i > 0 ? "flame_a" : "flame_b"), at.add(0, -0.7, 0), ahead, 0.8, Fx.Motion.STAND, 8);
+            RareFx.burst(level, Palette.EMBER, at, 8, 0.9, 12);
+            RareFx.plane(level, Palette.EMBER, Fx.art(this, i > 0 ? "flame_a" : "flame_b"), at.add(0, -0.7, 0), ahead, 0.8, Fx.Motion.STAND, 8);
         }
         return false;
     }
@@ -168,14 +169,14 @@ public final class Backdraft extends MeleeWeapon {
             Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
             for (int side = -1; side <= 1; side += 2) {
                 Vec3 at = Kit.ground(player, player.position().add(ahead.scale(3.2)).add(right.scale(side * 2.0)));
-                Fx.plane(level, Palette.EMBER, Fx.art(me, side > 0 ? "flame_a" : "flame_b"), at, ahead, 1.4, Fx.Motion.RISE, 14);
-                Fx.burst(level, Palette.EMBER, at.add(0, 0.6, 0), 10, 1.0, 14);
+                RareFx.plane(level, Palette.EMBER, Fx.art(me, side > 0 ? "flame_a" : "flame_b"), at, ahead, 1.4, Fx.Motion.RISE, 14);
+                RareFx.burst(level, Palette.EMBER, at.add(0, 0.6, 0), 10, 1.0, 14);
             }
             if (targets.isEmpty()) return;
             for (LivingEntity target : targets) {
                 if (!target.isAlive()) continue;
                 Statuses.burn(player, target, weapon.id(), BURN, BURN_SECONDS);
-                Fx.plane(level, Palette.EMBER, Fx.art(me, "flame_a"), target.position().add(0, target.getBbHeight() * 0.8, 0), ahead, 0.9, Fx.Motion.STAND, 10);
+                RareFx.plane(level, Palette.EMBER, Fx.art(me, "flame_a"), target.position().add(0, target.getBbHeight() * 0.8, 0), ahead, 0.9, Fx.Motion.STAND, 10);
             }
             KitFx.sound(player, SoundEvents.BLAZE_SHOOT, 0.5f, 1.3f);
         }
@@ -187,8 +188,8 @@ public final class Backdraft extends MeleeWeapon {
             Vec3 origin = player.position(), ahead = use.way, right = new Vec3(-ahead.z, 0, ahead.x);
             MeleeItem.show(player, Move.DRAW_DOWN, 1, Vec3.ZERO, 0);
             // Low at the feet: nothing stands in the middle of the view.
-            Fx.slash(level, Palette.EMBER, -1, origin.add(0, 0.35, 0), ahead, 2.6, 150, Fx.Way.FROM_RIGHT, true, 9);
-            Fx.crack(level, Palette.EMBER, origin.add(ahead.scale(0.8)), origin.add(ahead.scale(START + 1)), 24);
+            RareFx.slash(level, Palette.EMBER, -1, origin.add(0, 0.35, 0), ahead, 2.6, 150, Fx.Way.FROM_RIGHT, true, 9);
+            RareFx.crack(level, Palette.EMBER, origin.add(ahead.scale(0.8)), origin.add(ahead.scale(START + 1)), 24);
             KitFx.sound(player, SoundEvents.BLAZE_SHOOT, 1.1f, 0.6f);
             KitFx.sound(player, SoundEvents.FIRECHARGE_USE, 1, 0.7f);
 
@@ -207,17 +208,17 @@ public final class Backdraft extends MeleeWeapon {
                     // A wall stops the column that runs into it.
                     if (level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) {
                         out[i] = true;
-                        Fx.burst(level, Palette.EMBER, a, 10, 1.2, 10);
+                        RareFx.burst(level, Palette.EMBER, a, 10, 1.2, 10);
                         continue;
                     }
                     feet[i] = Kit.ground(player, new Vec3(next.x, feet[i].y + 0.6, next.z));
                     if (age % 2 == 0) {
                         String art = (age / 2 + i) % 2 == 0 ? "flame_a" : "flame_b";
-                        Fx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], ahead, height(i, d), Fx.Motion.STAND, 5);
+                        RareFx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], ahead, height(i, d), Fx.Motion.STAND, 5);
                         // A second across it, so that the wall is thick from any side.
-                        Fx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], right, height(i, d) * 0.8, Fx.Motion.STAND, 5);
+                        RareFx.plane(level, Palette.EMBER, Fx.art(me, art), feet[i], right, height(i, d) * 0.8, Fx.Motion.STAND, 5);
                     }
-                    if ((age + i) % 4 == 0) Fx.burst(level, Palette.EMBER, feet[i].add(0, 0.2, 0), 4, 0.8, 12);
+                    if ((age + i) % 4 == 0) RareFx.burst(level, Palette.EMBER, feet[i].add(0, 0.2, 0), 4, 0.8, 12);
                 }
                 for (LivingEntity target : Kit.around(player, origin.add(ahead.scale(d)), WALL_WIDTH / 2 + 1)) {
                     Vec3 to = target.position().subtract(origin);
@@ -228,12 +229,12 @@ public final class Backdraft extends MeleeWeapon {
                     struck.add(target);
                     Kit.hurt(player, weapon, target, WALL_DAMAGE, 0.35, 0.2, 3);
                     if (target.isAlive()) Statuses.burn(player, target, weapon.id(), WALL_BURN, WALL_BURN_SECONDS);
-                    Fx.burst(level, Palette.EMBER, target.getBoundingBox().getCenter(), 9, 1.2, 10);
+                    RareFx.burst(level, Palette.EMBER, target.getBoundingBox().getCenter(), 9, 1.2, 10);
                 }
                 if (age % 5 == 0) KitFx.sound(level, origin.add(ahead.scale(d)), SoundEvents.FIRE_AMBIENT, 1.6f, 0.9f);
                 // What is left of it goes up in a column at each end.
                 if (age == ticks - 1) {
-                    for (int i = 0; i < COLUMNS; i += COLUMNS - 1) if (!out[i]) Fx.pillar(level, Palette.EMBER, feet[i], 0.45, 5, 16);
+                    for (int i = 0; i < COLUMNS; i += COLUMNS - 1) if (!out[i]) RareFx.pillar(level, Palette.EMBER, feet[i], 0.45, 5, 16);
                     KitFx.sound(level, origin.add(ahead.scale(d)), SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.5f);
                 }
                 return true;

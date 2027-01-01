@@ -12,6 +12,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Statuses;
@@ -82,13 +83,13 @@ public final class AbsoluteZero extends MeleeWeapon {
         for (int side : new int[] {-1, 1}) {
             // Long and wide of the body, or from behind it hides them and they are a few small pixels.
             Vec3 from = player.position().add(ahead.scale(0.3)).add(right.scale(side * 1.7)).add(0, 1.0, 0);
-            Fx.thrust(level, Palette.FROST, from, tip.add(ahead.scale(0.6)).add(right.scale(side * 1.4)), 8);
+            RareFx.thrust(level, Palette.FROST, from, tip.add(ahead.scale(0.6)).add(right.scale(side * 1.4)), 8);
         }
-        Fx.burst(level, Palette.FROST, tip, 9, 1.1, 10);
+        RareFx.burst(level, Palette.FROST, tip, 9, 1.1, 10);
         // Ice breaks out of the floor either side of the point: low, and clear of the way ahead.
         for (int side = -1; side <= 1; side += 2) {
             Vec3 foot = player.position().add(ahead.scale(hit.reach - 1.0)).add(right.scale(side * 1.5));
-            Fx.spikes(level, Palette.FROST, foot, foot.add(ahead.scale(1.4)), 1.15, 3, 12);
+            RareFx.spikes(level, Palette.FROST, foot, foot.add(ahead.scale(1.4)), 1.15, 3, 12);
         }
         return false;
     }
@@ -179,15 +180,15 @@ public final class AbsoluteZero extends MeleeWeapon {
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
             Vec3 ahead = KitTargeting.horizontalLook(player);
             if (hit.move != Move.LONG_THRUST) {
-                if (!targets.isEmpty()) Fx.burst(player.serverLevel(), me.palette(), targets.getFirst().getBoundingBox().getCenter(), 6, 0.8, 8);
+                if (!targets.isEmpty()) RareFx.burst(player.serverLevel(), me.palette(), targets.getFirst().getBoundingBox().getCenter(), 6, 0.8, 8);
                 return;
             }
             Vec3 foot = player.position();
-            Fx.spikes(player.serverLevel(), me.palette(), foot.add(ahead.scale(2.2)), foot.add(ahead.scale(hit.reach + 0.4)), 0.8, 5, 14);
+            RareFx.spikes(player.serverLevel(), me.palette(), foot.add(ahead.scale(2.2)), foot.add(ahead.scale(hit.reach + 0.4)), 0.8, 5, 14);
             for (LivingEntity target : targets) {
                 if (!target.isAlive()) continue;
                 Statuses.chill(player, target, 1);
-                Fx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 14, 1.4, 12);
+                RareFx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 14, 1.4, 12);
                 crystals(player, target, 1.1, 14);
             }
         }
@@ -199,7 +200,7 @@ public final class AbsoluteZero extends MeleeWeapon {
             Vec3 side = new Vec3(-look.z, 0, look.x);
             for (int s = -1; s <= 1; s += 2) {
                 Vec3 foot = target.position().add(side.scale(s * (target.getBbWidth() / 2 + 0.35))).add(look.scale(0.25));
-                Fx.plane(player.serverLevel(), me.palette(), Fx.art(me, "crystal"), foot, look, height * (s < 0 ? 1 : 0.8), Fx.Motion.RISE, ticks);
+                RareFx.plane(player.serverLevel(), me.palette(), Fx.art(me, "crystal"), foot, look, height * (s < 0 ? 1 : 0.8), Fx.Motion.RISE, ticks);
             }
         }
 
@@ -210,9 +211,9 @@ public final class AbsoluteZero extends MeleeWeapon {
                     Kit.walk(player, -0.35);
                     KitFx.sound(player, SoundEvents.POWDER_SNOW_PLACE, 1.2f, 0.6f);
                 }
-                if (use.age % 3 == 0) Fx.orbit(player, me.palette(), 1.3 - 0.4 * Math.min(1, use.age / (double) CHARGE), 0.15 + 0.04 * use.age, 4 + use.age / 4, 4);
+                if (use.age % 3 == 0) RareFx.orbit(player, me.palette(), 1.3 - 0.4 * Math.min(1, use.age / (double) CHARGE), 0.15 + 0.04 * use.age, 4 + use.age / 4, 4);
                 if (use.age == CHARGE) {
-                    Fx.ring(player.serverLevel(), me.palette(), player.position(), 2.5, 8);
+                    RareFx.ring(player.serverLevel(), me.palette(), player.position(), 2.5, 8);
                     KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 1.6f);
                 }
                 return true;
@@ -237,13 +238,13 @@ public final class AbsoluteZero extends MeleeWeapon {
             if (full) {
                 ways.add(ahead.yRot((float) Math.toRadians(FAN)));
                 ways.add(ahead.yRot((float) Math.toRadians(-FAN)));
-                Fx.storm(player.serverLevel(), me.palette(), from.add(ahead.scale(length * 0.55)), length * 0.6, 40);
-                Fx.gloom(player.serverLevel(), me.palette(), from, 8, 20);
+                RareFx.storm(player.serverLevel(), me.palette(), from.add(ahead.scale(length * 0.55)), length * 0.6, 40);
+                RareFx.gloom(player.serverLevel(), me.palette(), from, 8, 20);
             }
             double[] ends = new double[ways.size()];
             for (int i = 0; i < ends.length; i++) ends[i] = open(player, from, ways.get(i), length);
-            Fx.floorArt(player.serverLevel(), me.palette(), Fx.art(me, "flake"), from, full ? 3.2 : 2, 0, 26);
-            Fx.burst(player.serverLevel(), me.palette(), from.add(ahead.scale(1.8)).add(0, 0.2, 0), 14, 1.6, 14);
+            RareFx.floorArt(player.serverLevel(), me.palette(), Fx.art(me, "flake"), from, full ? 3.2 : 2, 0, 26);
+            RareFx.burst(player.serverLevel(), me.palette(), from.add(ahead.scale(1.8)).add(0, 0.2, 0), 14, 1.6, 14);
             KitFx.sound(player, SoundEvents.PLAYER_HURT_FREEZE, 1.2f, 0.6f);
             KitFx.sound(player, SoundEvents.GLASS_BREAK, 1.2f, 0.6f);
             Set<LivingEntity> struck = new LinkedHashSet<>();
@@ -263,12 +264,12 @@ public final class AbsoluteZero extends MeleeWeapon {
                             if (!struck.add(target)) continue;
                             Kit.hurt(player, weapon, target, damage, 0.15, 0.3, 4);
                             Statuses.chill(player, target, full ? Statuses.CHILLS_TO_FREEZE : 3);
-                            Fx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 16, 1.5, 12);
+                            RareFx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 16, 1.5, 12);
                             crystals(player, target, 1.2, BURSTS);
                         }
                         // The last and greatest of it, far off and to the sides: as tall as it is far, and none where one looks.
                         boolean aside = !full || i > 0;
-                        if (aside && to >= ends[i] - 0.01 && ends[i] > 6) Fx.plane(player.serverLevel(), me.palette(), Fx.art(me, "crystal"), Kit.ground(player, far), way,
+                        if (aside && to >= ends[i] - 0.01 && ends[i] > 6) RareFx.plane(player.serverLevel(), me.palette(), Fx.art(me, "crystal"), Kit.ground(player, far), way,
                                 Math.min(3.8, ends[i] * 0.24), Fx.Motion.RISE, BURSTS + 6);
                     }
                 }
@@ -292,12 +293,12 @@ public final class AbsoluteZero extends MeleeWeapon {
             // One great tooth a stretch, a smaller one beside it, left and right in turn. In the lines to the side every other
             // one is a clump of crystal.
             boolean crystal = !middle && (int) (at / SPEED) % 2 == 1;
-            if (crystal) Fx.plane(player.serverLevel(), me.palette(), Fx.art(me, "crystal"), Kit.ground(player, far), way, height * 1.3, Fx.Motion.RISE, BURSTS);
-            else Fx.spikes(player.serverLevel(), me.palette(), far, far, height, 1, BURSTS);
+            if (crystal) RareFx.plane(player.serverLevel(), me.palette(), Fx.art(me, "crystal"), Kit.ground(player, far), way, height * 1.3, Fx.Motion.RISE, BURSTS);
+            else RareFx.spikes(player.serverLevel(), me.palette(), far, far, height, 1, BURSTS);
             double out = (int) (at / SPEED) % 2 == 0 ? 0.55 : -0.55;
             Vec3 half = near.add(far).scale(0.5).add(side.scale(out));
-            Fx.spikes(player.serverLevel(), me.palette(), half, half, height * 0.5, 1, BURSTS - 4);
-            Fx.crack(player.serverLevel(), me.palette(), near, far, BURSTS + 8);
+            RareFx.spikes(player.serverLevel(), me.palette(), half, half, height * 0.5, 1, BURSTS - 4);
+            RareFx.crack(player.serverLevel(), me.palette(), near, far, BURSTS + 8);
         }
 
         /** All that ice bursts at once, and whatever is frozen in it breaks out hurt. */
@@ -307,11 +308,11 @@ public final class AbsoluteZero extends MeleeWeapon {
                 Statuses.shatter(target);
                 Kit.hurt(player, weapon, target, SHATTER, 0.4, 0.2, 5);
                 Vec3 at = target.getBoundingBox().getCenter();
-                Fx.burst(player.serverLevel(), me.palette(), at, 22, 1.7, 16);
-                Fx.ring(player.serverLevel(), me.palette(), target.position(), 2.2, 9);
+                RareFx.burst(player.serverLevel(), me.palette(), at, 22, 1.7, 16);
+                RareFx.ring(player.serverLevel(), me.palette(), target.position(), 2.2, 9);
             }
             for (int i = 0; i < ways.size(); i++) {
-                for (double d = 7; d <= ends[i]; d += 4) Fx.burst(player.serverLevel(), me.palette(), from.add(ways.get(i).scale(d)).add(0, 0.8, 0), 9, 1.3, 14);
+                for (double d = 7; d <= ends[i]; d += 4) RareFx.burst(player.serverLevel(), me.palette(), from.add(ways.get(i).scale(d)).add(0, 0.8, 0), 9, 1.3, 14);
             }
             KitFx.sound(player, SoundEvents.GLASS_BREAK, 1.6f, 0.5f);
             KitFx.sound(player, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6f, 0.5f);

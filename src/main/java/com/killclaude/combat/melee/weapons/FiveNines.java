@@ -16,6 +16,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Status;
@@ -189,8 +190,8 @@ public final class FiveNines extends MeleeWeapon {
         private static void strike(ServerPlayer player, MeleeItem weapon, LivingEntity target, double damage, double from) {
             ServerLevel level = player.serverLevel();
             Vec3 at = target.getBoundingBox().getCenter();
-            Fx.bolt(level, Palette.STORM, at.add((level.random.nextDouble() - 0.5) * 2, from, (level.random.nextDouble() - 0.5) * 2), at, 0.05, 6);
-            Fx.burst(level, Palette.STORM, at, 8, 0.9, 9);
+            RareFx.bolt(level, Palette.STORM, at.add((level.random.nextDouble() - 0.5) * 2, from, (level.random.nextDouble() - 0.5) * 2), at, 0.05, 6);
+            RareFx.burst(level, Palette.STORM, at, 8, 0.9, 9);
             Statuses.hold(player, target, Status.SHOCK, SHOCK_TICKS, 1);
             Kit.hurt(player, weapon, target, damage, 0, 0, 2);
         }
@@ -220,11 +221,11 @@ public final class FiveNines extends MeleeWeapon {
             Vec3 facing = way.scale(-1);
             String banner = Fx.art(me, "banner"), pennant = Fx.art(me, "pennant");
             // It comes down with the sky's own blow.
-            Fx.plane(level, Palette.STORM, banner, middle, facing, 5, Fx.Motion.FALL, 12);
-            Fx.bolt(level, Palette.STORM, middle.add(0, 18, 0), middle.add(0, 5, 0), 0.2, 10);
-            Fx.ring(level, Palette.STORM, middle, FIELD, 14);
-            Fx.burst(level, Palette.STORM, middle.add(0, 0.5, 0), 30, 3, 14);
-            Fx.rubble(level, middle, way, 2.5, 360, 14, Fx.floor(level, middle), 24);
+            RareFx.plane(level, Palette.STORM, banner, middle, facing, 5, Fx.Motion.FALL, 12);
+            RareFx.bolt(level, Palette.STORM, middle.add(0, 18, 0), middle.add(0, 5, 0), 0.2, 10);
+            RareFx.ring(level, Palette.STORM, middle, FIELD, 14);
+            RareFx.burst(level, Palette.STORM, middle.add(0, 0.5, 0), 30, 3, 14);
+            RareFx.rubble(level, middle, way, 2.5, 360, 14, Fx.floor(level, middle), 24);
             for (LivingEntity target : Kit.around(player, middle, PLANT_REACH)) strike(player, weapon, target, PLANT, 8);
             KitFx.sound(level, middle, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.3f);
             KitFx.sound(level, middle, SoundEvents.ANVIL_LAND, 0.6f, 0.7f);
@@ -244,21 +245,21 @@ public final class FiveNines extends MeleeWeapon {
                 if (!player.getMainHandItem().is(weapon)) return false;
                 bolster(player, player.position().distanceToSqr(middle) <= FIELD * FIELD);
                 if (age % 8 == 5) {
-                    Fx.plane(level, Palette.STORM, banner, middle, facing, 5, Fx.Motion.STAND, 13);
-                    for (Vec3 at : rim) Fx.plane(level, Palette.STORM, pennant, at, middle.subtract(at), 1.7, Fx.Motion.STAND, 13);
+                    RareFx.plane(level, Palette.STORM, banner, middle, facing, 5, Fx.Motion.STAND, 13);
+                    for (Vec3 at : rim) RareFx.plane(level, Palette.STORM, pennant, at, middle.subtract(at), 1.7, Fx.Motion.STAND, 13);
                 }
                 // Lightning jumps from flag to flag, over heads: a fence of the sky, not a mark on the floor.
                 if (age % 3 == 0) {
                     int i = level.random.nextInt(rim.size());
                     Vec3 a = rim.get(i).add(0, 1.55, 0), b = rim.get((i + 1) % rim.size()).add(0, 1.55, 0);
                     // Not the span one is standing under: seen that close it would cross the whole view.
-                    if (a.add(b).scale(0.5).distanceTo(player.getEyePosition()) > 5.5) Fx.bolt(level, Palette.STORM, a, b, 0.03, 4);
+                    if (a.add(b).scale(0.5).distanceTo(player.getEyePosition()) > 5.5) RareFx.bolt(level, Palette.STORM, a, b, 0.03, 4);
                 }
                 if (age % BEAT == BEAT - 1) strikes(player, weapon, middle, beat[0]++);
                 return true;
             }, () -> {
                 bolster(player, false);
-                Fx.burst(level, Palette.STORM, middle.add(0, 2.5, 0), 20, 2, 12);
+                RareFx.burst(level, Palette.STORM, middle.add(0, 2.5, 0), 20, 2, 12);
             });
         }
 
@@ -282,7 +283,7 @@ public final class FiveNines extends MeleeWeapon {
                     speed.removeModifier(BOLSTER);
                     speed.addTransientModifier(new AttributeModifier(BOLSTER, FASTER, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                 }
-                if (player.tickCount % 10 == 0) Fx.orbit(player, Palette.STORM, 0.8, 0.25, 4, 11);
+                if (player.tickCount % 10 == 0) RareFx.orbit(player, Palette.STORM, 0.8, 0.25, 4, 11);
             } else {
                 sheet.removeModifiers(BOLSTER);
                 if (speed != null) speed.removeModifier(BOLSTER);

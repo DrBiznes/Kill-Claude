@@ -45,6 +45,10 @@ final class MeleeFx {
             plain(player, own == null ? swipe(weapon) : own.swipe(), hit, pitch, full);
             return;
         }
+        if (tier == Tier.RARE) {
+            RareMeleeFx.hit(player, c, hit, pitch, full);
+            return;
+        }
         if (hit.shape == Hit.Shape.THRUST) {
             Fx.thrust(player, c, hit.reach);
             Vec3 tip = player.getEyePosition().add(0, -0.45, 0).add(player.getLookAngle().scale(hit.reach));
