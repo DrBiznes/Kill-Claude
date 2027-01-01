@@ -87,7 +87,7 @@ Two on the map and three that take turns behind the two doors. A run opens three
 | **Gradient Descent** | Door | Two rides, one fight | **Two short wild runs,** and ten pins at the end |
 
 
-**What every ride shares.** Floating text at the start says how to ride. The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Walk onto one and you sit. Four of them wait at the top, held still until somebody sits, so four can race. **Green arrows on the ice push you on, and red marks what hurts.** Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
+**What every ride shares.** Floating text at the start says how to ride. The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Walk onto one and you sit. Four of them wait at the top, held still until somebody sits, so four can race. **Green arrows on the ice push you on, and red marks what knocks you back. Nothing hurts you on a sled** (james, 2026-12-31): the challenge is staying on the ice. Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
 
 ### 4a. The Lighthouse
 
@@ -95,9 +95,9 @@ Two on the map and three that take turns behind the two doors. A run opens three
 |---|---|---|
 | 1 | **The boathouse** | The way in. The wool stands behind glass from the first minute |
 | 2 | **The cooperage** | A hall in the hill. Barrels roll down two ramps, one over the other, in a lane of their own. The fight starts with the first step in. The way up is two flights of stairs beside the lane, and nobody walks in it |
-| 3 | **The counterweight** | The lever stands at the foot of the lower ramp, beside the shutter, and opens it for 3 s. The ramp's rail is glass there, so the barrel is seen coming. A barrel that rolls over the open shutter falls into the basket. Three barrels, three lamps, and the hoist is ready: a title says so. Floating text at the lever and at the hoist says what each is for |
+| 3 | **The counterweight** | The lever stands at the foot of the lower ramp, beside the shutter, and opens it for 2 s. The ramp's rail is glass there, so the barrel is seen coming. A barrel that rolls over the open shutter falls into the basket. Five barrels, five lamps, and the hoist is ready: a title says so. Floating text at the lever and at the hoist says what each is for |
 | 4 | **The summit** | Across the deck, through the barrels as they come out of the chute, to the hoist. **It waits at the bottom for the lever on its wall,** brings you to the foot of the lamp, and comes back down by itself once nobody stands on it. The lever also calls it down. Two waves in the snow, **and then The Yeti** (§7) |
-| 5 | **The slide** | From the top over a jump of 30 blocks, on trestles over the ship and the sea, a second jump, round the back of the mountain, through a gully, and out beside the boathouse. The cage opens, **and so does the boathouse's door:** the ride ends outside it, and a title says where the wool is |
+| 5 | **The slide** | From the top over a jump of 30 blocks, on trestles over the ship and the sea, a second jump, round the back of the mountain, through a gully, and out beside the boathouse. **A sled that comes off the ice onto the mountain or into the sea is put back** a little before where it left. The cage opens, **and so does the boathouse's door:** the ride ends outside it, and a title says where the wool is |
 
 **Why it changed** (james, 2026-12-29: "the ramps and parkour is a little strange and the copper lever is strange too [...] the waves didnt activate right when I entered [...] the elevator doesnt seem to come down"). The first hall had its lever two floors up, out of sight of the shutter, the way up led through the barrels' lane and over its rails, and no walkable way reached the deck. A rolling barrel now throws whoever it hits (`PhysicsTuning.ROLL_KNOCKBACK`).
 
@@ -145,7 +145,7 @@ Code: `HotelShell` (outside), `IceHotel` (rooms and what they do), `Chandeliers`
 
 A snowman 160 high floats among the stars, with branches for arms and a scarf in the wind. You start on his hat. About 790 blocks of ice go once round his head, over a jump past the carrot, through his chest, twice round his belly and into it.
 
-- **Snowballs:** four times a ball two blocks high drops onto the ice 42 ahead and rolls along in front of you. Steer round it. Running into it costs a little health and most of your speed.
+- **Snowballs:** four times a ball two blocks high drops onto the ice 42 ahead and rolls along in front of you. Steer round it. Running into it costs most of your speed.
 - **Coins** lie along the good line. Each pays everybody.
 - **In the belly** a fight in two waves opens the cage. **A chest opens for whoever took less than 0:55.** The sign beside it says so.
 - **A pipe goes back to the top,** for another try.

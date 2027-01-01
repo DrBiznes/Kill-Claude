@@ -36,6 +36,7 @@ It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera`
 
 - **Where it stands:** 2.6 blocks behind the player's eyes and 0.75 to the right, or to the left in the options. A wall pushes the camera in at once, and it eases back out.
 - **How far** is the player's own: 1.6 to 6 blocks, in the options, or **hold V and turn the mouse wheel** while playing (asked for by james, 2026-12-30). Then letting V go doesn't change the view.
+- **On a sled,** or any seat that is part of a moving body, it stands in the middle, a little higher and 1.5 farther back, and turns with the sled. Nothing turns the rider's look there, so there is no aiming from beside: a rider's yaw is told from the seat.
 - **F5 is Minecraft's own.** V goes to our view and back to whatever F5 was on. F5 leaves our view.
 - Looking through a scope goes to the player's eyes for as long as it lasts. At the controls of a Guardian its own camera has the view.
 - Code that wants another view for a while uses `CameraClient.vanilla(...)`, never `options.setCameraType`: that one is ours to set while a view of ours is on.

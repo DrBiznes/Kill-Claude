@@ -78,6 +78,12 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **Playing and watching**
 - **Sit out at the gate:** Claude's start menu has Spectate, and Play instead to come back.
 - **More than four:** the kit screen shows who plays and who watches, and the host can swap them.
+**Sleds**
+- **(fix)** Nothing hurts you while you sit on a sled.
+- **(fix)** The view from behind follows your sled.
+- **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
+- **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
+
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
 - **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.

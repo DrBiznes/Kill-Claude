@@ -66,6 +66,15 @@ Then, on the pitch: "Lock in this design", and "Start the build".
 | "his bullet hell attacks stop hitting you when you start jumping up the platforms so he should have attacks coming out at multiple layers all synced to dodge between them in a 3d space going up these platforms and then standing on the top one so that he jumps at you but dodging the new 3d bullet hell" | On the towers he throws lines of sand at the height of each step, one beat after another; on top they ask to jump, sneak or step into a gap ([BOSSES](BOSSES.md) §30) | **Waiting** |
 | "he should take more time to jump up to you so that our bullet hell attacks are more threatening inbetween phases" | You last 6, 7.5 or 8.5 seconds on top before he comes, and his leap warns for 2 seconds in place of 1.3 | **Waiting** |
 
+## Notes of 2026-12-31, on the sleds
+
+| james | What was done | State |
+|---|---|---|
+| "you are invulnerable when on a sled [...] the challenge is then just staying on the track" | A rider takes no damage, on every ride. Snowballs still knock the sled back | **Waiting** |
+| "improve the you get reset back to the start if you fail and fall off the track for The LIghthouse"; the floating courses are fine | A Lighthouse sled that stands on anything but ice, or is beside or under the track, is put back after 0.6 s, a little before where it left, as on the floating courses. Not to the very top | **Waiting** |
+| "our custom 3d person view is also broken when riding the sled" | A rider has a view of its own: behind in the middle, turning with the sled | **Waiting** |
+| "a few more barrels to unlock the lift and the trapdoor [...] open for shorter amount of time" | Five barrels, was three. The hatch stays open 2 s, was 3 | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

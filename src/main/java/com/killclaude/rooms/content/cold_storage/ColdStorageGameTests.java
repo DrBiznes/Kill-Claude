@@ -64,6 +64,32 @@ public final class ColdStorageGameTests {
         com.killclaude.dev.SlideGameTests.ride(helper, Slide.CHUTE.moved(new net.minecraft.world.phys.Vec3(500, 0, 600)), "test/mountain", 1200);
     }
 
+    /** A Lighthouse sled that stands on something that is not ice is put back, though it has not fallen anywhere. */
+    @GameTest(template = "empty", batch = "sable", timeoutTicks = 200)
+    public static void sledOffTheIceIsPutBack(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        com.killclaude.physics.slide.Chute chute = Slide.CHUTE.moved(new net.minecraft.world.phys.Vec3(1500, 0, 600));
+        net.minecraft.world.phys.Vec3 top = chute.at(5), there = chute.at(100);
+        List<net.minecraft.world.level.ChunkPos> chunks = java.util.stream.Stream.of(top, there)
+                .flatMap(p -> net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(BlockPos.containing(p)), 2)).toList();
+        chunks.forEach(c -> level.setChunkForced(c.x, c.z, true));
+        chute.build(1, 8, (pos, state) -> level.setBlock(pos, state, 2));
+        BlockPos middle = BlockPos.containing(there);
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-8, -4, -8), middle.offset(8, 4, 8))) {
+            if (level.getBlockState(pos).getBlock() instanceof com.killclaude.physics.slide.IceBlock) level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        }
+        com.killclaude.physics.slide.SledRun run = com.killclaude.physics.slide.SledRun.open(level, chute, 1, "test/strayed", List.of()).strict();
+        com.killclaude.physics.slide.FreeSled sled = run.sleds().getFirst();
+        helper.runAtTickTime(40, () -> sled.set(level, there, chute.yaw(100)));
+        helper.runAtTickTime(120, () -> {
+            double from = sled.position(level).distanceTo(top);
+            com.killclaude.physics.slide.SledRun.close(level, "test/strayed");
+            chunks.forEach(c -> level.setChunkForced(c.x, c.z, false));
+            helper.assertTrue(from < 6, "the sled is still " + from + " from the top");
+            helper.succeed();
+        });
+    }
+
     /** Every builder gets a plot that is flat, empty, and at the end of a way anyone can walk. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void coldStoragePlotsAreReady(GameTestHelper helper) {
