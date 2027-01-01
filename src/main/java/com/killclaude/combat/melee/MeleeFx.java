@@ -9,6 +9,7 @@ import com.killclaude.combat.melee.kit.MeleeWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapons;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.Swipe;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,10 @@ final class MeleeFx {
     static void hit(ServerPlayer player, MeleeItem weapon, Hit hit, float pitch, boolean full) {
         Palette c = palette(weapon);
         Tier tier = ItemTiers.byRarity(new ItemStack(weapon).getRarity());
+        if (tier == Tier.UNCOMMON && !UncommonFx.marking()) {
+            UncommonFx.marked(() -> hit(player, weapon, hit, pitch, full));
+            return;
+        }
         boolean rare = tier.ordinal() >= Tier.RARE.ordinal(), legendary = tier == Tier.LEGENDARY;
         ServerLevel level = player.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(player);

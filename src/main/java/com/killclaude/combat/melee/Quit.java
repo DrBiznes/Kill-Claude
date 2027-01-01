@@ -7,6 +7,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
@@ -47,17 +48,17 @@ final class Quit implements Special {
         ServerLevel level = player.serverLevel();
         LooseHits.swing(player, QUIT_REACH, QUIT_ARC, LooseHits.HAMMER);
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 1, 0.7f);
-        Fx.slash(player, Palette.EMBER, QUIT_REACH, 0, Fx.Way.DOWN, true);
+        UncommonFx.slash(player, Palette.EMBER, QUIT_REACH, 0, Fx.Way.DOWN, true);
         Vec3 edge = player.position().add(KitTargeting.horizontalLook(player).scale(QUIT_REACH));
-        Fx.crack(level, Palette.EMBER, player.position().add(KitTargeting.horizontalLook(player).scale(1.2)), edge, 16);
+        UncommonFx.crack(level, Palette.EMBER, player.position().add(KitTargeting.horizontalLook(player).scale(1.2)), edge, 16);
         BigFx.crumbs(level, edge, 14);
         for (LivingEntity target : KitTargeting.cone(player, QUIT_REACH, QUIT_ARC)) {
             boolean low = target.getHealth() <= target.getMaxHealth() * QUIT_BELOW;
             if (low) {
                 Vec3 at = target.getBoundingBox().getCenter();
                 // The window of whoever is closed, over them.
-                Fx.sprite(level, Palette.EMBER, "force_quit:window", at.add(0, target.getBbHeight() * 0.5 + 1.25, 0), 0.5, 0.5, 18);
-                Fx.burst(level, Palette.EMBER, at, 16, 1.4, 12);
+                UncommonFx.sprite(level, Palette.EMBER, "force_quit:window", at.add(0, target.getBbHeight() * 0.5 + 1.25, 0), 0.5, 0.5, 18);
+                UncommonFx.burst(level, Palette.EMBER, at, 16, 1.4, 12);
                 KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 0.8f, 1.6f);
             }
             weapon.strike(player, target, DamageEvent.Kind.MELEE, low ? QUIT_DAMAGE * QUIT_TIMES : QUIT_DAMAGE, 0.6, 0.2, low ? 8 : 5);
