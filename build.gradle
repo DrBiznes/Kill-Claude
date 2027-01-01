@@ -33,7 +33,7 @@ repositories {
         }
     }
     maven {
-        name = 'Modrinth'  // e4all, Simple Voice Chat, Diorama and the other mods beside ours
+        name = 'Modrinth'  // e4mc, Simple Voice Chat, Diorama and the other mods beside ours
         url = 'https://api.modrinth.com/maven'
         content {
             includeGroup('maven.modrinth')
@@ -174,7 +174,7 @@ neoForge {
             gameDirectory = project.file('build/lobbytest/guest')
             systemProperty 'killclaude.dev.lobbySelfTest', 'guest'
             systemProperty 'killclaude.dev.noOpening', 'true'
-            // -Paddress=<what the host's lobby shows> goes through e4all instead of straight to the host.
+            // -Paddress=<what the host's lobby shows> goes through e4mc instead of straight to the host.
             systemProperty 'killclaude.dev.lobbyAddress', (project.findProperty('address') ?: 'localhost:25590').toString()
             programArguments.addAll '--username', 'Guest'
         }
@@ -351,14 +351,13 @@ dependencies {
     runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // Particle Rain: draws each world's weather (docs/SKIES.md §1a). Client only, and no code of ours calls it.
     runtimeOnly "maven.modrinth:particle-rain:${particle_rain_file}"
-    // e4all: invites (docs/LOBBY.md). Not in the server runs: a dedicated server has an address already.
-    compileOnly "maven.modrinth:e4all:${e4all_file}"
-    // Simple Voice Chat: talking in a party (docs/VOICE.md). The game runs without it.
+    // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
+    compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+    // Simple Voice Chat is parked (docs/VOICE.md): our code for it still compiles, and -PvoiceChat puts it into a dev client.
     compileOnly "maven.modrinth:simple-voice-chat:${voicechat_version}"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
-        runtimeOnly "maven.modrinth:e4all:${e4all_file}"
-        // -PnoVoice leaves it out, to see the game without.
-        if (!project.hasProperty('noVoice')) runtimeOnly "maven.modrinth:simple-voice-chat:${voicechat_version}"
+        runtimeOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+        if (project.hasProperty('voiceChat')) runtimeOnly "maven.modrinth:simple-voice-chat:${voicechat_version}"
         runtimeOnly "maven.modrinth:entity-model-features:${emf_version}"
         runtimeOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
         // EMF Compat Core and Touch'n Motion: hands on levers, feet on stairs. The second isn't on Modrinth (libs/touch-n-motion/README.md).
@@ -378,8 +377,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             geckolib_version_range : geckolib_version_range,
             irons_artifice_version_range : irons_artifice_version_range,
             sable_version_range    : sable_version_range,
-            e4all_version_range    : e4all_version_range,
-            voicechat_version_range: voicechat_version_range,
+            e4mc_version_range     : e4mc_version_range,
             diorama_version_range  : diorama_version_range,
             perspective_api_version_range : perspective_api_version_range,
             player_animation_version_range: player_animation_version_range,

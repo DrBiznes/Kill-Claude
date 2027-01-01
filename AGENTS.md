@@ -1,7 +1,7 @@
 # Kill Claude
 
 Co-op roguelite built on Minecraft. A **total conversion**: its own main menu and save, no survival worlds, not made to share an install with content mods.
-NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, EMF, Minecraft Cursor, Particle Rain (weather), e4all, Simple Voice Chat, client only. Mod id `killclaude`,
+NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, EMF, Minecraft Cursor, Particle Rain (weather), e4mc, client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
 **The start page for every agent** (Claude reads it through `CLAUDE.md`). Change it here, never in a copy. Under 12,000 characters.
@@ -30,7 +30,7 @@ base package `com.killclaude`.
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | The Subagents and the ranch | `docs/SUBAGENTS.md`, `docs/RANCH.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
-| Menus, HUD, invites, voice | `docs/HUD_AND_UI.md`, `docs/LOBBY.md`, `docs/VOICE.md` |
+| Menus, HUD, invites, voice (parked) | `docs/HUD_AND_UI.md`, `docs/LOBBY.md`, `docs/VOICE.md` |
 | Camera, player moves | `docs/CAMERA.md`, `docs/MOTION.md` |
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
@@ -77,8 +77,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
 | `playground` | The dev test world and its menu (Q). A new page is one class marked `@PlaygroundStation`, in your own package |
-| `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, e4all |
-| `voice`, `setup` | Voice chat; first-time setup |
+| `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, e4mc |
+| `voice`, `setup` | Voice chat (parked, `docs/VOICE.md`); first-time setup |
 | `join` | Turns away players without the mod or with another build |
 | `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |

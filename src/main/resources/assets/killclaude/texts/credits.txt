@@ -62,7 +62,7 @@ Picking the songs | Claude
 Having ears | DrBiznes
 
 == Made with
-~ Minecraft, NeoForge, GeckoLib, Sable, e4all, Simple Voice Chat
+~ Minecraft, NeoForge, GeckoLib, Sable, e4mc
 ~ Iron's Arms 'n Artifice, Sound Physics Remastered
 ~ Parchment, Blockbench
 

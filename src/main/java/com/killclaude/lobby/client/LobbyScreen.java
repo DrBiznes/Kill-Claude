@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Over the lobby's camera, which looks at the party on the quay with the port behind them: a plate under each place in the
  * row, and one dock along the bottom with the kits, what the chosen one is, and Play. A place nobody has yet is an empty
- * plate, and the first of those is the host's invite: the code, and a click copies it. Nothing is drawn over a body, and
+ * plate, and the first of those is the host's invite: a click copies the link. Nothing is drawn over a body, and
  * the sky stays free. The chat stands over the heads, on the left. With more here than seats, a strip across the top says who plays and who
  * watches: you move yourself with its button, and whoever hosts moves anybody by clicking their name. Its look: docs/HUD_AND_UI.md §2h.
  */
@@ -51,7 +51,6 @@ final class LobbyScreen extends Screen {
     /** For pictures of states this machine can't reach (dev): the invite as it would be, and whether it was just copied. */
     static @Nullable InviteLink.State pretend;
     static boolean pretendCopied;
-    private static final String PRETEND_CODE = "ABCD-EFGH";
 
     private int left, top, wide, side;
     /** Where the first starting item is drawn, for the robot that points at it. */
@@ -447,8 +446,8 @@ final class LobbyScreen extends Screen {
     }
 
     /**
-     * The host's invite, on the plate of the place the next friend will stand in: getting a code, the code (a click copies
-     * it), no code (a click tries again), or, in a game that began closed, the offer to open it.
+     * The host's invite, on the plate of the place the next friend will stand in: getting a link, the link (too long to
+     * show: a click copies it), no link (a click tries again), or, in a game that began closed, the offer to open it.
      */
     private final class InvitePlate extends Button {
         InvitePlate() {
@@ -468,8 +467,8 @@ final class LobbyScreen extends Screen {
                     Ui.fitted(graphics, font, Component.translatable("killclaude.lobby.invite.opening"), x + 17, y + 9, w - 21, 1, Ui.OAT, false);
                 }
                 case OPEN -> {
-                    Ui.fitted(graphics, font, Component.literal(pretend != null ? PRETEND_CODE : InviteLink.address()), mid, y + 5, w - 8, 1, fresh || over ? Ui.IVORY : Ui.CLAY_LIGHT, true);
-                    Ui.fitted(graphics, font, Fonts.small(Component.translatable("killclaude.lobby.invite." + (fresh ? "copied" : "copy"))), mid, y + 14, w - 8, 1, fresh ? Ui.HEALTH : Ui.OAT_DARK, true);
+                    Ui.fitted(graphics, font, Component.translatable("killclaude.lobby.invite.label"), mid, y + 5, w - 8, 1, fresh || over ? Ui.IVORY : Ui.CLAY_LIGHT, true);
+                    Ui.fitted(graphics, font, Fonts.small(Component.translatable("killclaude.lobby.invite." + (fresh ? "copied" : "click"))), mid, y + 14, w - 8, 1, fresh ? Ui.HEALTH : Ui.OAT_DARK, true);
                 }
                 case FAILED -> {
                     Ui.fitted(graphics, font, Component.translatable("killclaude.lobby.invite.failed"), mid, y + 5, w - 8, 1, Ui.OAT, true);

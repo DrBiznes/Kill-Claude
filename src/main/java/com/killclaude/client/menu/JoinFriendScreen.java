@@ -17,24 +17,19 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Join a friend (docs/HUD_AND_UI.md §6): a second sheet of Claude's blue paper, laid where the main menu's plan lies, with one line to
- * paste the friend's invite code on. The bench goes on behind it. A code that is already in the clipboard is filled in. e4all finds the
- * way to the host, and what it says while it does stands under the line ({@link InviteLink.Joining}). An address still works, for a home network.
+ * paste the friend's invite link on. The bench goes on behind it. A link that is already in the clipboard is filled in.
+ * An address still works too, for a home network.
  */
 final class JoinFriendScreen extends Screen {
     private static final Component HOW = Component.translatable("killclaude.menu.join.how");
     private static final Component WHERE = Component.translatable("killclaude.menu.join.where");
     private static final Component SAYS = Component.translatable("killclaude.menu.say.join");
     /** What the sheet's rooms are wide together, as on the main menu. */
-    /** A long code holds every address of its host. */
-    private static final int MAX = 4096;
+    /** An e4mc link is a few words and a domain; this leaves room to spare. */
+    private static final int MAX = 256;
     private static final int ROOMS = 216, PASTE = 62, FIELD_Y = 50, FIELD_H = 26, ROOMS_Y = 96, ROOMS_H = 46;
 
     private enum Note { NONE, FOUND, WRONG, NOTHING }
-
-    /** A code on its way to its host, and what was last said about it: while it goes, or why it failed. */
-    private InviteLink.@Nullable Joining joining;
-    private String said = "";
-    private boolean failed;
 
     private final MainMenuScreen parent;
     private @Nullable EditBox address;
@@ -59,8 +54,8 @@ final class JoinFriendScreen extends Screen {
         else {
             // The link a friend just sent is most likely still in the clipboard.
             String copied = InviteLink.clean(minecraft.keyboardHandler.getClipboard());
-            boolean found = InviteLink.isCode(copied);
-            text = filled = found ? InviteLink.tidy(copied) : minecraft.options.lastMpIp;
+            boolean found = InviteLink.isLink(copied);
+            text = filled = found ? copied : minecraft.options.lastMpIp;
             if (found) note = Note.FOUND;
         }
         plan = new FloorPlan(x + ROOMS - 12, y + 8);
@@ -74,6 +69,8 @@ final class JoinFriendScreen extends Screen {
         join = room("join.go", x, y + ROOMS_Y, 136, ROOMS_H, "party", this::connect).big();
         room("join.back", x + 136, y + ROOMS_Y, ROOMS - 136, ROOMS_H, "door", this::onClose);
         address.setValue(text);
+        // A link is longer than the line: show where it begins.
+        address.moveCursorToStart(false);
         changed();
     }
 
@@ -99,13 +96,12 @@ final class JoinFriendScreen extends Screen {
 
     private boolean valid() {
         // Minecraft's own check lets spaces through.
-        return InviteLink.isCode(typed()) || typed().matches("[\\p{L}\\p{N}._:\\[\\]-]+") && ServerAddress.isValidAddress(typed());
+        return typed().matches("[\\p{L}\\p{N}._:\\[\\]-]+") && ServerAddress.isValidAddress(typed());
     }
 
     private void changed() {
         if (join == null) return;
-        join.active = valid() && joining == null;
-        if (!address.getValue().equals(filled) && joining == null) said = "";
+        join.active = valid();
         if (!address.getValue().equals(filled)) note = Note.NONE;
         if (note == Note.NONE && !typed().isEmpty() && !join.active) note = Note.WRONG;
         else if (note == Note.WRONG && (join.active || typed().isEmpty())) note = Note.NONE;
@@ -118,39 +114,19 @@ final class JoinFriendScreen extends Screen {
             return;
         }
         if (copied.length() > MAX) return;
-        copied = InviteLink.tidy(copied);
         filled = copied;
         address.setValue(copied);
+        address.moveCursorToStart(false);
         note = valid() ? Note.FOUND : Note.WRONG;
         setFocused(address);
     }
 
     private void connect() {
-        if (!valid() || joining != null) return;
+        if (!valid()) return;
         String to = typed();
-        if (InviteLink.isCode(to) && InviteLink.hasE4all()) {
-            said = "";
-            failed = false;
-            joining = InviteLink.Joining.start(this, InviteLink.tidy(to));
-            changed();
-            return;
-        }
         minecraft.options.lastMpIp = to;
         minecraft.options.save();
         ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(to), new ServerData("Kill Claude", to, ServerData.Type.OTHER), false, null);
-    }
-
-    @Override
-    public void tick() {
-        if (joining == null) return;
-        joining.tick();
-        said = joining.says();
-        // Still here and no longer on its way: it failed, and what it said last is why.
-        if (!joining.busy() && !said.isBlank()) {
-            failed = true;
-            joining = null;
-            changed();
-        }
     }
 
     @Override
@@ -182,16 +158,11 @@ final class JoinFriendScreen extends Screen {
             case NOTHING -> Component.translatable("killclaude.menu.join.nothing");
             case NONE -> null;
         };
-        if (joining != null) {
-            Ui.thinking(g, x + 3, top + FIELD_H + 6, Ui.CLAY_LIGHT);
-            g.drawString(font, Ui.fit(font, said.isBlank() ? Component.translatable("killclaude.menu.join.going").getString() : said.replace('\n', ' '), ROOMS - 16), x + 14, top + FIELD_H + 6, Ui.IVORY, false);
-        } else if (says != null && !failed) {
+        if (says != null) {
             Ui.star(g, x + 3, top + FIELD_H + 6, note == Note.FOUND ? 3 : 0, Ui.CLAY_LIGHT);
             g.drawString(font, Ui.fit(font, says.getString(), ROOMS - 16), x + 14, top + FIELD_H + 6, note == Note.FOUND ? Ui.IVORY : Ui.CLAY_LIGHT, false);
         }
-        // Why it failed is e4all's own advice, and takes the room of ours.
-        if (failed) lines(g, Component.literal(said.replace('\n', ' ')), y + ROOMS_Y + ROOMS_H + 8, 4, Ui.CLAY_LIGHT);
-        else lines(g, WHERE, y + ROOMS_Y + ROOMS_H + 8, 2, FloorPlan.SOFT);
+        lines(g, WHERE, y + ROOMS_Y + ROOMS_H + 8, 2, FloorPlan.SOFT);
     }
 
     private void lines(GuiGraphics g, Component text, int at, int most, int colour) {
@@ -207,8 +178,6 @@ final class JoinFriendScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (joining != null) joining.stop();
-        joining = null;
         parent.front();
         minecraft.setScreen(parent);
     }

@@ -17,14 +17,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The host's side of a letter: opens the world through {@link InviteLink}, shows the address while the letter is in hand and copies it
+ * The host's side of a letter: opens the world through {@link InviteLink}, says so while the letter is in hand and copies the address
  * when it is used. State and address are asked for each time and never kept, because both can change.
  */
 final class Letters {
     private Letters() {}
 
-    /** In the playground nobody is let in: the letter shows this, after a moment as if somebody had answered. */
-    private static final String MADE_UP = "not-a-real-address.example";
+    /** In the playground nobody is let in: the letter acts ready, after a moment as if somebody had answered. */
     private static final int PRETEND = 60;
 
     private static int sinceOpen, quiet;
@@ -74,7 +73,7 @@ final class Letters {
     /** What is on the envelope right now. */
     private static Component line() {
         return switch (state()) {
-            case OPEN -> Component.translatable("killclaude.people.letter.address", pretend() ? MADE_UP : InviteLink.address());
+            case OPEN -> Component.translatable("killclaude.people.letter.address");
             case OPENING -> Component.translatable("killclaude.people.letter.blank");
             default -> Component.translatable("killclaude.people.letter.none");
         };

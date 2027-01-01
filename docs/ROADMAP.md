@@ -14,7 +14,7 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 | What | Where it is written | Who has tried it |
 |---|---|---|
 | **Saves in the game's own folder,** `killclaude/`: a deleted instance is a fresh start | [dev/PROFILE.md](dev/PROFILE.md) | Game tests. No person |
-| **Starting and playing together:** first-time setup, invites through e4all, voice chat, a new party screen at a port | [HUD_AND_UI.md](HUD_AND_UI.md) §2h, §6e, [LOBBY.md](LOBBY.md), [VOICE.md](VOICE.md) | Robots through the menus. **No invite or voice has crossed a network.** First to try: invite a friend on another network, and talk |
+| **Starting and playing together:** first-time setup, invites through e4mc again (voice chat parked), a new party screen at a port | [HUD_AND_UI.md](HUD_AND_UI.md) §2h, §6e, [LOBBY.md](LOBBY.md), [VOICE.md](VOICE.md) | Robots through the menus. **No friend on another network has joined since the return to e4mc.** First to try: invite one |
 | **The story from the first minute:** Claude's message, a local who stops him in every world, his asking round the Old Town | [STORY.md](STORY.md) §2c | Game tests. No robot, no person. THE HUB, **The opening**; WALKING CLAUDE, **First time here**, **He asks around** |
 | **Loot:** weapons only from weapon chests and the shop, a shop of each player's own, Shrine of Chance, a last boss that leaves passives and one weapon at most | [LOOT.md](LOOT.md) | Game tests and robot runs |
 | **The Toy Chest:** Tool Use aims true, has a model and a beam; the Stub | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.7a, [ENEMIES.md](ENEMIES.md) §4 | Robots; nobody has seen the Stub's model in a game. **Waits for Blockbench:** a look at the tool's model. The Stub is not in the Hookshot branches yet |

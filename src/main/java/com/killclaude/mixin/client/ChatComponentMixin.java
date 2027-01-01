@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Lets {@link InviteLink} read e4all's messages, and leaves out those a screen of ours says already. e4all writes straight into the chat
+ * Lets {@link InviteLink} read e4mc's messages, and leaves out those a screen of ours says already. e4mc writes straight into the chat
  * box, so no chat event ever sees them.
  */
 @Mixin(ChatComponent.class)
