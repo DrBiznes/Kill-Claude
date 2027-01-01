@@ -1,5 +1,6 @@
 package com.killclaude.enemy.boss;
 
+import com.killclaude.talk.Speaker;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -27,7 +28,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * A layer's Keeper, out of its last boss (docs/BOSSES.md §1a). Waves, walks to where it was going and waits there: talking to them
  * takes the party on to the next layer ({@code Run.askKeeper}). Nothing hurts it.
  */
-public class KeeperEntity extends PathfinderMob implements GeoEntity {
+public class KeeperEntity extends PathfinderMob implements GeoEntity, Speaker {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.COMPONENT);
     private static final EntityDataAccessor<String> WORLD = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> SHOWS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.BOOLEAN);
@@ -75,16 +76,26 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
 
     /** In a bubble, for as long as it takes to read. */
     public void say(Component line) {
-        this.entityData.set(SAYS, line, true);
-        this.quietAt = this.tickCount + 60 + line.getString().length();
+        say(line, 60 + line.getString().length());
     }
 
-    /** Empty while they are quiet. */
+    @Override
+    public void say(Component line, int ticks) {
+        this.entityData.set(SAYS, line, true);
+        this.quietAt = this.tickCount + ticks;
+    }
+
+    @Override
+    public void hush() {
+        say(Component.empty(), 0);
+    }
+
+    @Override
     public Component says() {
         return this.entityData.get(SAYS);
     }
 
-    /** Client side: ticks since the line began. */
+    @Override
     public int saysFor() {
         return this.tickCount - this.saysSince;
     }

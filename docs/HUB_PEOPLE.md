@@ -69,7 +69,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 ## 3. How they talk
 
-- **A bubble over the head,** the same one the shopkeepers have, instead of a line in the chat. Everyone near sees it.
+- **A bubble over the head,** the same one everybody has (HUD_AND_UI §2y), instead of a line in the chat. Everyone near sees it.
 - **The first time** a player meets somebody, they introduce themselves. It is kept in the player's profile (`Known`). After the win only those who weren't home before still do.
 - **A freed Keeper is news:** until the win it is what everybody says first, for as long as they have a line about it. It counts for the player who clicks.
 - **A right click** gets you a line, never the same twice in a row. What is new since the win comes first. Whoever else was talking within earshot stops.
@@ -137,7 +137,7 @@ Package `world/hub/people`, with its own `client` part.
 | `rooms/content/hub/HubLives` | What stands in the houses because of who lives there |
 | `client/Hats` | What they wear on their heads. A new one is one line |
 | `client/Beard` | Mythos' beard, a model of a few boxes that hangs on his head |
-| `client/SpeechBubble` | The bubble, shared with the shopkeepers |
+| `client/SpeechBubble` | The bubble, shared with everybody who talks (HUD_AND_UI §2y) |
 
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.

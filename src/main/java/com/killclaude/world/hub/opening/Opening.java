@@ -12,6 +12,7 @@ import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.Says;
+import com.killclaude.talk.Talk;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
@@ -254,6 +255,19 @@ public final class Opening {
 
     // ---- The first world ------------------------------------------------------------------------
 
+    /** One line of the talk on a first arrival. @param claude who says it: he, or the local. A local's line that ends in {@code .you} is said to the player */
+    public record Line(String key, boolean claude) {
+        /** Not quite him. */
+        boolean off() {
+            return key.endsWith(".off");
+        }
+    }
+
+    /** What is said on the first arrival in this world. Empty if nothing has been written for it. */
+    public static List<Line> talk(String world) {
+        return Welcome.lines(world);
+    }
+
     private static void told(Run run, RunEvent event) {
         if (!(event instanceof RunEvent.Arrived arrived) || arrived.back() || arrived.ghost() || OFF) return;
         String world = run.world().id();
@@ -353,12 +367,11 @@ public final class Opening {
             if (line >= lines.size()) return false;
             Line now = lines.get(line++);
             Component said = Component.translatable(now.key());
-            quiet = 34 + said.getString().length();
+            quiet = Talk.takes(said);
             boolean last = line == lines.size();
             ServerPlayer listener = due.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(local))).orElseThrow();
             Component chat;
             if (now.claude()) {
-                local.hush();
                 // His last word is for whoever came with him.
                 if (last) {
                     claude.attend(listener, quiet);
@@ -366,16 +379,15 @@ public final class Opening {
                 } else {
                     claude.attend(local, quiet);
                 }
-                claude.say(said);
+                Talk.say(claude.body(), said);
                 // The other voice, for as long as it speaks.
                 if (now.off()) claude.talking(quiet, WalkingClaude.Face.SMUG);
                 chat = Says.chat(said, false);
             } else {
-                claude.hush();
                 claude.attend(local, quiet);
                 // What to do is said to the one who will do it.
                 local.attend(now.key().endsWith(".you") ? listener.position() : claude.body().position());
-                local.say(said, quiet + 10);
+                Talk.say(local, said);
                 chat = Component.translatable("killclaude.claude.says", Objects.requireNonNull(local.getCustomName()).copy().withColor(NAME), said);
             }
             due.forEach(p -> p.sendSystemMessage(chat));
@@ -400,14 +412,6 @@ public final class Opening {
             WalkingClaude claude = WalkingClaude.of(run);
             // His last line may stand; one he was cut off in may not.
             if (claude != null && local != null && begun && line < lines(world).size()) claude.hush();
-        }
-
-        /** @param claude who says it: he, or the local. A local's line that ends in {@code .you} is said to the player */
-        private record Line(String key, boolean claude) {
-            /** Not quite him. */
-            boolean off() {
-                return key.endsWith(".off");
-            }
         }
 
         static List<Line> lines(String world) {

@@ -151,6 +151,8 @@ public final class PlaygroundSelfTest {
             Map.entry("miniatures", MiniatureScript::miniatures),
             // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
             Map.entry("people", HubPeopleScript::people),
+            // Our people talking with each other on the page PEOPLE TALKING, from behind and through the player's eyes: talk_*.png.
+            Map.entry("talk", TalkScript::talk),
             // The music board: every moment's song, a boss's rounds, a small fight, and the jukebox by hand.
             Map.entry("music", MusicScript::music),
             // Who lives in the Old Town, the stall, the bridge, the mine and on the jetty.

@@ -489,10 +489,8 @@ final class Mind {
             line("asking.ask");
             if (who != null) who.face(body.getEyePosition(), 20 * 12);
         } else if (since == 100 && who != null) {
-            body.hush();
             who.say("asked");
         } else if (since == 195) {
-            if (who != null) who.hush();
             line("asking.thanks");
             body.swing(InteractionHand.MAIN_HAND, true);
             sound(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 0.5f, 1.2f);

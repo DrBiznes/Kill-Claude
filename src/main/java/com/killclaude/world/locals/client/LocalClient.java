@@ -110,13 +110,13 @@ public final class LocalClient {
         /** The bubble takes the name tag's place while they talk, and nobody calls out while they hide. */
         @Override
         public boolean shouldShowName(LocalEntity local) {
-            return !local.talking() && local.mood() != LocalEntity.Mood.HIDING && super.shouldShowName(local) && entityRenderDispatcher.distanceToSqr(local) < 10 * 10;
+            return !local.talking() && !SpeechBubble.hidesName(local) && local.mood() != LocalEntity.Mood.HIDING && super.shouldShowName(local) && entityRenderDispatcher.distanceToSqr(local) < 10 * 10;
         }
 
         @Override
         public void render(LocalEntity local, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             super.render(local, yaw, partialTick, pose, buffers, light);
-            SpeechBubble.draw(local, 1.35, local.says().getString(), local.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+            SpeechBubble.draw(local, 1.35, local.says().getString(), SpeechBubble.Look.LOCAL, local.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }
     }
 }

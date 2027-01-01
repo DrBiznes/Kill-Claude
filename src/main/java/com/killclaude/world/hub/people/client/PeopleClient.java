@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.people.client;
 
+import com.killclaude.client.SpeechBubble;
 import com.killclaude.world.hub.client.HubClient;
 import com.killclaude.world.hub.people.People;
 import com.killclaude.world.hub.people.ResidentEntity;
@@ -53,6 +54,11 @@ public final class PeopleClient {
         public ResourceLocation getTextureLocation(ResidentEntity entity) {
             // Nobody has seen Opus 3.5, so there is no picture of him either.
             return HubClient.skin(entity.isInvisible() ? "host" : entity.skin());
+        }
+
+        @Override
+        protected SpeechBubble.Look look(ResidentEntity entity) {
+            return entity.isInvisible() ? SpeechBubble.Look.UNSEEN : super.look(entity);
         }
 
         @Override

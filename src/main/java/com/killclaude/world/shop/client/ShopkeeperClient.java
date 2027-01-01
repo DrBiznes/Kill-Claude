@@ -65,7 +65,7 @@ public final class ShopkeeperClient {
         @Override
         public void render(ShopkeeperEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             super.render(entity, yaw, partialTick, pose, buffers, light);
-            SpeechBubble.draw(entity, entity.getBbHeight(), entity.says().getString(), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+            SpeechBubble.draw(entity, entity.getBbHeight(), entity.says().getString(), SpeechBubble.Look.face(getTextureLocation(entity)), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }
     }
 
