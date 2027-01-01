@@ -83,6 +83,11 @@ final class LostRobot {
         log("  helped the lost one at {} with {}", lost.spot().id(), lost.task());
     }
 
+    /** The pets as they are, without what every run counts for the one that came along. */
+    private static java.util.List<Herd.One> same(Herd herd) {
+        return herd.all().stream().map(one -> new Herd.One(one.kind(), one.skin(), one.paint(), one.wrapped(), one.hat(), one.scarf(), one.name(), 0, 0, one.back(), 0)).toList();
+    }
+
     /** What that changed, once the layer is won or lost. */
     static void after(boolean won) {
         Herd now = herd();
@@ -94,7 +99,7 @@ final class LostRobot {
         if (helped && won) {
             check(now.all().size() == before.all().size() + 1 && now.all().getLast().wrapped() && now.without() == 0, "won with a lost one, and the ranch has " + now);
         } else {
-            check(now.all().equals(before.all()), "the ranch changed to " + now);
+            check(same(now).equals(same(before)), "the ranch changed from " + before + " to " + now);
             check(now.without() == (helped ? 3 : Math.min(3, before.without() + 1)), "layers without one: " + before.without() + ", then " + now.without());
         }
     }
