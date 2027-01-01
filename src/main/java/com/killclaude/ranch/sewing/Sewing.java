@@ -14,6 +14,7 @@ import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Ranch;
+import com.killclaude.subagent.RanchBook;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -153,6 +154,7 @@ public final class Sewing {
                 Clothes piece = Clothes.byId(payload.what());
                 ClothesTier to = Stream.of(ClothesTier.values()).filter(tier -> tier.id().equals(payload.how())).findFirst().orElse(null);
                 if (piece == null || to == null || !sew(player, piece, to, GearSet.of(payload.world()))) return;
+                RanchBook.learned(player, RanchBook.Step.SEW);
                 if (piece.set() == null) used(player, SewingSpot.LOOM, "weave", GearSet.of(payload.world()).colour().getTextureDiffuseColor());
                 else used(player, SewingSpot.MACHINE, "sew", 0);
                 boolean set = piece.set() != null && piece.set().pieces().stream().allMatch(other -> {
@@ -171,6 +173,7 @@ public final class Sewing {
                 Clothes.Slot slot = Stream.of(Clothes.Slot.values()).filter(one -> one.name().toLowerCase(Locale.ROOT).equals(payload.what())).findFirst().orElse(null);
                 DyeColor dye = payload.how().isEmpty() ? null : DyeColor.byName(payload.how(), null);
                 if (slot == null || dye == null && !payload.how().isEmpty() || !dye(player, payload.key(), slot, dye)) return;
+                if (dye != null) RanchBook.learned(player, RanchBook.Step.DYE);
                 used(player, SewingSpot.POT, "dip", dye == null ? 0 : dye.getTextureDiffuseColor());
                 sound(player, dye == null ? SoundEvents.GENERIC_SPLASH : SoundEvents.DYE_USE, dye == null ? 1.3f : 1);
                 Ranch.redress(player);

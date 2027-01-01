@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -39,6 +40,10 @@ public final class Meals {
 
     private static final ResourceLocation SOURCE = KcIds.id("ranch_meal");
 
+    private static final ResourceLocation WILD_SOURCE = KcIds.id("ranch_meal_wild");
+    /** What of the signature dishes is on each player's numbers now. */
+    private static final Map<UUID, Set<Perk>> WILD = new HashMap<>();
+
     /** Who has the extra heart now. */
     private static final Set<UUID> HEARTY = new HashSet<>();
     /** What is owed of a tenth more, in parts of one Token. */
@@ -53,9 +58,13 @@ public final class Meals {
             if (saved && run != null && run.counts() && run.kept()) for (ServerPlayer player : run.party()) kept(player, run.id());
         });
         // Their stats go with them, and come back with their pack.
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> HEARTY.remove(event.getEntity().getUUID()));
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            HEARTY.remove(event.getEntity().getUUID());
+            WILD.remove(event.getEntity().getUUID());
+        });
         bus.addListener((ServerStoppedEvent event) -> {
             HEARTY.clear();
+            WILD.clear();
             OWED.clear();
         });
     }
@@ -100,8 +109,28 @@ public final class Meals {
         apply(player, now(player), back);
     }
 
+    /** What the signature dishes add to a player's numbers. */
+    private static void wild(ServerPlayer player, Sheet sheet) {
+        StatSheet stats = Combat.api().stats(player);
+        Set<Perk> now = Stream.of(Perk.values()).filter(perk -> !perk.feastable() && sheet.has(perk.id())).collect(Collectors.toSet());
+        if (now.equals(WILD.getOrDefault(player.getUUID(), Set.of()))) return;
+        stats.removeModifiers(WILD_SOURCE);
+        for (Perk perk : now) {
+            switch (perk) {
+                case SWIFT -> stats.setModifier(WILD_SOURCE, Stat.MOVE_SPEED, StatSheet.Op.MULTIPLY, 1 + RanchTuning.MEAL_SPEED);
+                case TOUGH -> stats.setModifier(WILD_SOURCE, Stat.DAMAGE_REDUCTION, StatSheet.Op.ADD, RanchTuning.MEAL_GUARD);
+                case KEEN -> stats.setModifier(WILD_SOURCE, Stat.CRIT_CHANCE, StatSheet.Op.ADD, RanchTuning.MEAL_CRIT);
+                case BRISK -> stats.setModifier(WILD_SOURCE, Stat.COOLDOWN_RATE, StatSheet.Op.MULTIPLY, 1 + RanchTuning.MEAL_COOLDOWN);
+                case LUCKY -> stats.setModifier(WILD_SOURCE, Stat.LUCK, StatSheet.Op.ADD, RanchTuning.MEAL_LUCK);
+                default -> {}
+            }
+        }
+        WILD.put(player.getUUID(), now);
+    }
+
     /** With that sheet: for tests. */
     public static void apply(ServerPlayer player, Sheet sheet, boolean back) {
+        wild(player, sheet);
         boolean heart = sheet.has(Perk.HEART.id());
         if (heart && (back || !HEARTY.contains(player.getUUID()))) {
             Combat.api().stats(player).setModifier(SOURCE, Stat.MAX_HEALTH, StatSheet.Op.ADD, RanchTuning.MEAL_HEALTH);

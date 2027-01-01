@@ -3,6 +3,7 @@ package com.killclaude.world.shop;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.shop.ShopLines.Event;
+import com.killclaude.world.hub.opening.FirstTimes;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -144,6 +145,7 @@ public class ShopkeeperEntity extends ClaudeEntity implements Vendor {
             // From behind the wall it is not a visit.
             boolean front = from.x * faces.getStepX() + from.z * faces.getStepZ() > 0.5;
             boolean here = player.isAlive() && !player.isSpectator() && Math.abs(from.y) < 3.5 && far < (guest.in ? OUT : IN) && (front || guest.in);
+            if (here && trade == Site.Trade.SHOP && tickCount % 10 == 0) FirstTimes.consider(player, FirstTimes.Card.SHOP);
             if (here != guest.in) {
                 guest.in = here;
                 if (here) enter(player, guest);

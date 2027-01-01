@@ -105,6 +105,7 @@ public final class ArenaSession {
         player.stopRiding();
         if (player.isSleeping()) player.stopSleepInBed(true, true);
         // Returns the cursor stack and crafting grid to the inventory so the snapshot holds them.
+        com.killclaude.world.hub.opening.Practice.stop(player);
         player.closeContainer();
 
         ArenaStash stash = ArenaStash.capture(player);
@@ -144,6 +145,7 @@ public final class ArenaSession {
      */
     public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
         if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level()) && !com.killclaude.world.hub.Hub.isHub(player.level())) return false;
+        com.killclaude.world.hub.opening.Practice.stop(player);
         player.containerMenu.setCarried(ItemStack.EMPTY);
         // Only a chest or the like. Closing closes whatever screen the client has open, the lobby's too, and that puts
         // the mouse back in the middle.

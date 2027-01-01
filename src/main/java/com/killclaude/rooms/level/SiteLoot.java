@@ -92,9 +92,9 @@ public final class SiteLoot implements SavePart {
     private final Map<BlockPos, Site.Supply> stashes = new HashMap<>();
     @NotSaved("made again from the seed")
     private Map<Site.ChestSpot, ChestKind> dealt = Map.of();
-    /** The chest spot that holds a Shrine of Chance this run, or null. */
+    /** Where the Shrine of Chance stands this run, or null if the spot has something else. */
     @NotSaved("made again from the seed")
-    private Site.@Nullable ChestSpot chance;
+    private Site.@Nullable ShrineSpot chance;
     @NotSaved("made again from the seed")
     private Map<BlockPos, Offer> offers = Map.of();
     /** What the shop's own stands hold for each player, and which of them that player has been shown. */
@@ -120,6 +120,8 @@ public final class SiteLoot implements SavePart {
     private static final String GOODS = "goods", SHRINE = "shrine";
     /** A player's tries at the Shrine of Chance and what they won there, each under the spot's id and its number. */
     private static final String CHANCE = "chance", TRY = "#try", WIN = "#win";
+    /** There is one such spot to a site: what its facts are kept under. */
+    private static final String SPOT = "spot";
     /** When each player last clicked on a meal. */
     @NotSaved("a second long")
     private final Map<UUID, Integer> ordered = new HashMap<>();
@@ -195,7 +197,9 @@ public final class SiteLoot implements SavePart {
         List<BlockPos> shops = new ArrayList<>();
         for (BlockPos shelf : offers.keySet()) if (shops.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) shops.add(shelf);
         for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
-        if (live.site.press != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.press.pos(), "killclaude.goal.copy_press"));
+        SpotShrines.Kind spot = SpotShrines.pick(live.site, live.run.seed());
+        if (spot != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.shrineSpot.pos(), spot == SpotShrines.Kind.CHANCE ? "killclaude.loot.chance" : "killclaude.goal.copy_press"));
+        if (live.site.grove != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.grove.pos(), "killclaude.goal.grove"));
         for (Site.ChestSpot chest : dealt.keySet()) {
             if (live.facts().has(FOUND, "c" + chest.id()) && !opened(chest, player)) out.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
         }
@@ -285,14 +289,6 @@ public final class SiteLoot implements SavePart {
 
     void setup() {
         dealt = new LinkedHashMap<>(ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen(), live.run.layer()));
-        chance = ChestDeal.chance(live.site, live.run.seed(), dealt);
-        if (chance != null) {
-            dealt.remove(chance);
-            place(chance.pos(), RoomBlocks.CHANCE_SHRINE.get(), chance.facing());
-            ShrineModule.PART.get().around(ShrineKind.CHANCE, chance.facing(), chance.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
-            sign(chance.pos(), Component.translatable("killclaude.loot.chance").append("\n")
-                    .append(Component.translatable("killclaude.loot.chance.price", Economy.chancePrice(0, live.run.layer())).withStyle(s -> s.withColor(0xC9BFAE))), 0xC79BFF, 2.6);
-        }
         dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null && !live.site.bigChestComes) {
@@ -319,7 +315,9 @@ public final class SiteLoot implements SavePart {
             stashes.put(supply.pos(), supply);
             if (live.facts().has(SUPPLY, supply.id())) use(supply.pos());
         }
-        if (live.site.press != null) copyPress(live.site.press);
+        SpotShrines.Kind spot = SpotShrines.pick(live.site, live.run.seed());
+        if (spot == SpotShrines.Kind.CHANCE) chanceShrine(live.site.shrineSpot);
+        else if (spot == SpotShrines.Kind.COPY_PRESS) copyPress(live.site.shrineSpot);
         if (plan == null) plan = ShopPlan.of(live.site, live.run.seed());
         offers = stock(live.site, live.run.seed(), plan, live.run.layer());
         offers.forEach((pos, offer) -> {
@@ -331,9 +329,18 @@ public final class SiteLoot implements SavePart {
         });
     }
 
-    /** The layer's Copy Press, showing what the seed rolled. It goes with everything else the run put down ({@link LiveSite#end}). */
-    private void copyPress(Site.Press at) {
-        if (press == null) press = TradeIn.roll(RandomSource.create(HashCommon.mix(live.run.seed() ^ live.site.ground().hashCode() * 31L ^ 0xC0B1L)));
+    /** The Shrine of Chance on the layer's spot, with what a first try costs over it. */
+    private void chanceShrine(Site.ShrineSpot at) {
+        chance = at;
+        place(at.pos(), RoomBlocks.CHANCE_SHRINE.get(), at.facing());
+        ShrineModule.PART.get().around(ShrineKind.CHANCE, at.facing(), at.pos(), cell -> live.level.getBlockState(live.site.world(cell)).isAir(), live::set);
+        sign(at.pos(), Component.translatable("killclaude.loot.chance").append("\n")
+                .append(Component.translatable("killclaude.loot.chance.price", Economy.chancePrice(0, live.run.layer())).withStyle(s -> s.withColor(0xC9BFAE))), 0xC79BFF, 2.6);
+    }
+
+    /** The Copy Press on the layer's spot, showing what the seed rolled at this layer's odds. It goes with everything else the run put down ({@link LiveSite#end}). */
+    private void copyPress(Site.ShrineSpot at) {
+        if (press == null) press = TradeIn.roll(RandomSource.create(HashCommon.mix(live.run.seed() ^ live.site.id.hashCode() * 31L ^ 0xC0B1L)), live.run.layer());
         live.set(at.pos(), TradeInModule.BLOCK.get().defaultBlockState().setValue(TradeInModule.TradeInBlock.FACING, at.facing()));
         ShrineModule.PART.get().around(ShrineKind.PRESS, at.facing(), at.pos(), cell -> live.level.getBlockState(live.site.world(cell)).isAir(), live::set);
         if (live.level.getBlockEntity(live.site.world(at.pos())) instanceof TradeInEntity machine) machine.show(press);
@@ -574,6 +581,7 @@ public final class SiteLoot implements SavePart {
             return false;
         }
         if (keeper != null) keeper.bought();
+        com.killclaude.world.hub.opening.FirstTimes.dismiss(player, com.killclaude.world.hub.opening.FirstTimes.Card.SHOP);
         if (straight) PackRules.give(player, offer.stack());
         else toss(player, pos, offer.stack());
         List<ItemStack> ammo = !meal && GunKit.isGun(offer.stack()) ? WeaponLoot.ammoFor(offer.stack()) : List.of();
@@ -650,7 +658,7 @@ public final class SiteLoot implements SavePart {
     /** How many of these a player has at the Shrine of Chance: tries or wins. They are counted up, so the first one missing is the count. */
     private int count(ServerPlayer player, String what) {
         int n = 0;
-        while (live.facts().has(CHANCE, chance.id() + what + n, player)) n++;
+        while (live.facts().has(CHANCE, SPOT + what + n, player)) n++;
         return n;
     }
 
@@ -670,10 +678,10 @@ public final class SiteLoot implements SavePart {
             return;
         }
         // Written down before anything is shown, as a chest does.
-        live.facts().mark(CHANCE, chance.id() + TRY + tries, player);
+        live.facts().mark(CHANCE, SPOT + TRY + tries, player);
         BlockPos pos = chance.pos();
         if (live.level.getBlockEntity(live.site.world(pos)) instanceof com.killclaude.rooms.shrine.ShrineBlockEntity reels) reels.triggerAnim(com.killclaude.rooms.shrine.ShrineBlockEntity.MOVES, com.killclaude.rooms.shrine.ShrineBlockEntity.PULL);
-        long seed = HashCommon.mix(live.run.seed() ^ (live.site.id + chance.id()).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits()) + tries;
+        long seed = HashCommon.mix(live.run.seed() ^ (live.site.id + SPOT).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits()) + tries;
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(HashCommon.mix(seed));
         ItemStack won = random.nextInt(100) < Economy.CHANCE_MISS ? ItemStack.EMPTY
                 : com.killclaude.director.LootOdds.onLayer(live.run.layer(), () -> com.killclaude.director.LootRolls.one(player, com.killclaude.director.LootRolls.Kind.ITEM, 2, seed));
@@ -683,10 +691,10 @@ public final class SiteLoot implements SavePart {
             player.displayClientMessage(Component.translatable("killclaude.loot.chance.miss", next).withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        live.facts().mark(CHANCE, chance.id() + WIN + wins, player);
+        live.facts().mark(CHANCE, SPOT + WIN + wins, player);
         toss(player, pos, won);
         live.sound(pos, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.3f);
-        live.run.tellGot(player, RunEvent.Source.SHRINE, chance.id(), price, List.of(won));
+        live.run.tellGot(player, RunEvent.Source.SHRINE, SPOT, price, List.of(won));
         player.displayClientMessage(wins + 1 >= Economy.CHANCE_WINS ? Component.translatable("killclaude.loot.chance.done") : Component.translatable("killclaude.loot.chance.win", next), true);
     }
 

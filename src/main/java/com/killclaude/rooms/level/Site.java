@@ -185,10 +185,30 @@ public final class Site {
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
     /**
-     * The layer's Copy Press (docs/COMBAT_AND_ITEMS.md §2.2b). It keeps the 3 by 3 by 3 round {@code pos} at foot height, and the
-     * floor one step further on towards {@code facing}, which is where its user stands ({@link LevelChecks}).
+     * The layer's one spot for a shrine that a run picks ({@link SpotShrine}). It keeps the 3 by 3 by 3 round {@code pos} at foot
+     * height, and the floor one step further on towards {@code facing}, which is where its user stands ({@link LevelChecks}).
      */
-    public record Press(BlockPos pos, Direction facing) {}
+    public record ShrineSpot(BlockPos pos, Direction facing) {}
+
+    /**
+     * The world's wild grove (docs/RANCH.md §2b): three nodes in a row, which a run puts on stands the level built. The middle one
+     * gives food, the two beside it what outfits are sewn with.
+     *
+     * @param pos    the middle of the grove at foot height
+     * @param facing the side people come from
+     */
+    public record Grove(BlockPos pos, Direction facing) {
+        /** Where each node is: one block over the floor, the middle one a step further back. */
+        public List<BlockPos> nodes() {
+            Direction side = facing.getClockWise();
+            return List.of(pos.above().relative(side, -2), pos.above().relative(facing, -1), pos.above().relative(side, 2));
+        }
+
+        /** Whether that node, by its place in {@link #nodes}, is the one that gives food. */
+        public static boolean food(int node) {
+            return node == 1;
+        }
+    }
 
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
     public record Portal(String id, AABB volume, boolean party, String to) {}
@@ -391,7 +411,8 @@ public final class Site {
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     /** One to a main area. Which item it shows is the run's seed's choice ({@link SiteLoot}). */
-    public @Nullable Press press;
+    public @Nullable ShrineSpot shrineSpot;
+    public @Nullable Grove grove;
     public final List<Goods> goods = new ArrayList<>();
     public final List<Clerk> clerks = new ArrayList<>();
     public final List<Local> locals = new ArrayList<>();
@@ -657,9 +678,15 @@ public final class Site {
         return this;
     }
 
-    /** @param y feet. {@code facing} is the side people come from */
-    public Site copyPress(int x, int y, int z, Direction facing) {
-        press = new Press(new BlockPos(x, y, z), facing);
+    /** Where this world's wild grove is. One to a world. */
+    public Site grove(int x, int y, int z, Direction facing) {
+        grove = new Grove(new BlockPos(x, y, z), facing);
+        return this;
+    }
+
+    /** Where this world's Shrine of Chance or Copy Press stands, whichever the seed brings ({@link SpotShrines}). One to a world. */
+    public Site shrineSpot(int x, int y, int z, Direction facing) {
+        shrineSpot = new ShrineSpot(new BlockPos(x, y, z), facing);
         return this;
     }
 

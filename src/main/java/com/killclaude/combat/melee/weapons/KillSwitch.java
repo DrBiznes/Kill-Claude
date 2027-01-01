@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
@@ -105,7 +106,7 @@ public final class KillSwitch extends MeleeWeapon {
 
     private void stop(ServerPlayer player, LivingEntity target, int ticks) {
         Kit.stun(player, target, ticks);
-        Fx.sprite(player.serverLevel(), Palette.BLOOD, Fx.art(this, "off"), target.position().add(0, target.getBbHeight() + 0.5, 0), 0.26, 0.1, ticks + 4);
+        UncommonFx.sprite(player.serverLevel(), Palette.BLOOD, Fx.art(this, "off"), target.position().add(0, target.getBbHeight() + 0.5, 0), 0.26, 0.1, ticks + 4);
     }
 
     private static final class Stop implements Special {
@@ -125,8 +126,8 @@ public final class KillSwitch extends MeleeWeapon {
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
             if (hit.way != Hit.Way.DOWN) return;
             Vec3 at = Kit.ground(player, player.position().add(KitTargeting.horizontalLook(player).scale(2.2)));
-            Fx.burst(player.serverLevel(), Palette.BLOOD, at.add(0, 0.5, 0), 14, 1.6, 9);
-            Fx.ring(player.serverLevel(), Palette.BLOOD, at, CLICK_RADIUS, 8);
+            UncommonFx.burst(player.serverLevel(), Palette.BLOOD, at.add(0, 0.5, 0), 14, 1.6, 9);
+            UncommonFx.ring(player.serverLevel(), Palette.BLOOD, at, CLICK_RADIUS, 8);
             KitFx.sound(player, SoundEvents.STONE_BUTTON_CLICK_ON, 1.6f, 0.6f);
             for (LivingEntity target : Kit.around(player, at, CLICK_RADIUS)) me.stop(player, target, CLICK_STUN);
         }
@@ -143,14 +144,14 @@ public final class KillSwitch extends MeleeWeapon {
             MeleeItem.show(player, Move.LANDED, 1, Vec3.ZERO, 0);
             Vec3 ahead = KitTargeting.horizontalLook(player);
             Vec3 at = Kit.ground(player, player.position().add(ahead.scale(1.6)));
-            Fx.ring(player.serverLevel(), Palette.BLOOD, player.position(), PRESS_RADIUS, 11);
-            Fx.ring(player.serverLevel(), Palette.BLOOD, player.position(), PRESS_RADIUS * 0.6, 7);
-            Fx.burst(player.serverLevel(), Palette.BLOOD, at.add(0, 0.5, 0), 26, 3, 14);
+            UncommonFx.ring(player.serverLevel(), Palette.BLOOD, player.position(), PRESS_RADIUS, 11);
+            UncommonFx.ring(player.serverLevel(), Palette.BLOOD, player.position(), PRESS_RADIUS * 0.6, 7);
+            UncommonFx.burst(player.serverLevel(), Palette.BLOOD, at.add(0, 0.5, 0), 26, 3, 14);
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 2 * i / 8 + 0.4;
                 Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-                Fx.crack(player.serverLevel(), Palette.BLOOD, at, player.position().add(out.scale(PRESS_RADIUS * 0.7)), 26);
-                Fx.spikes(player.serverLevel(), Palette.BLOOD, player.position().add(out.scale(2.2)), player.position().add(out.scale(PRESS_RADIUS)), 0.55, 3, 20);
+                UncommonFx.crack(player.serverLevel(), Palette.BLOOD, at, player.position().add(out.scale(PRESS_RADIUS * 0.7)), 26);
+                UncommonFx.spikes(player.serverLevel(), Palette.BLOOD, player.position().add(out.scale(2.2)), player.position().add(out.scale(PRESS_RADIUS)), 0.55, 3, 20);
             }
             BigFx.crumbs(player.serverLevel(), at, 24);
             LooseHits.swing(player, PRESS_RADIUS, 180, LooseHits.PLUNGE);

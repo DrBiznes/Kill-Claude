@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
@@ -199,7 +200,7 @@ public final class ReturnStatement extends MeleeWeapon {
             } else if (f.returns < 0 && held && use.age < OUT + HANG_MOST) {
                 if (f.hangs < 0) {
                     f.hangs = use.age;
-                    Fx.sprite(player.serverLevel(), me.palette(), Fx.art(me, "enter"), f.turn.add(0, 1.6, 0), 0.6, 0.3, 14);
+                    UncommonFx.sprite(player.serverLevel(), me.palette(), Fx.art(me, "enter"), f.turn.add(0, 1.6, 0), 0.6, 0.3, 14);
                 }
                 next = f.turn;
                 chews = (use.age - f.hangs) % CHEW_EVERY == CHEW_EVERY - 1;
@@ -207,22 +208,22 @@ public final class ReturnStatement extends MeleeWeapon {
                 if (f.returns < 0) {
                     f.returns = use.age;
                     f.passed.clear();
-                    if (f.hangs < 0) Fx.sprite(player.serverLevel(), me.palette(), Fx.art(me, "enter"), f.turn.add(0, 1.6, 0), 0.6, 0.3, 14);
+                    if (f.hangs < 0) UncommonFx.sprite(player.serverLevel(), me.palette(), Fx.art(me, "enter"), f.turn.add(0, 1.6, 0), 0.6, 0.3, 14);
                     KitFx.sound(player, SoundEvents.TRIDENT_RETURN, 1.4f, 0.8f);
                 }
                 double part = (use.age - f.returns + 1.0) / BACK;
                 next = f.turn.lerp(player.getEyePosition().add(0, -0.5, 0), Math.min(1, part));
             }
             boolean hanging = f.hangs >= 0 && f.returns < 0;
-            if (!hanging) Fx.spin(player.serverLevel(), me.palette(), Fx.art(me, "axe0"), seen(player, f.at), seen(player, next), size(player, next), 2);
+            if (!hanging) UncommonFx.spin(player.serverLevel(), me.palette(), Fx.art(me, "axe0"), seen(player, f.at), seen(player, next), size(player, next), 2);
             // Where it hangs it is drawn whole and sharp, a quarter turned every other tick.
-            else if (use.age % 2 == 0) Fx.hover(player.serverLevel(), me.palette(), Fx.art(me, "axe" + use.age / 2 % 4), seen(player, next), size(player, next), 3, -1);
+            else if (use.age % 2 == 0) UncommonFx.hover(player.serverLevel(), me.palette(), Fx.art(me, "axe" + use.age / 2 % 4), seen(player, next), size(player, next), 3, -1);
             if (use.age % 3 == 0) KitFx.sound(player.serverLevel(), next, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.6f);
             boolean back = f.returns >= 0;
             if (chews) {
-                Fx.slash(player.serverLevel(), me.palette(), -1, next.add(0, -0.3, 0), use.way, 2.0, 360, Fx.Way.ROUND, false, 7);
-                Fx.burst(player.serverLevel(), me.palette(), next, 8, 1.8, 9);
-                Fx.ring(player.serverLevel(), me.palette(), Kit.ground(player, next), 2, 7);
+                UncommonFx.slash(player.serverLevel(), me.palette(), -1, next.add(0, -0.3, 0), use.way, 2.0, 360, Fx.Way.ROUND, false, 7);
+                UncommonFx.burst(player.serverLevel(), me.palette(), next, 8, 1.8, 9);
+                UncommonFx.ring(player.serverLevel(), me.palette(), Kit.ground(player, next), 2, 7);
                 for (LivingEntity target : Kit.around(player, Kit.ground(player, next), 2)) {
                     Kit.hurt(player, weapon, target, CHEW, 0, 0, 1);
                     Kit.pull(target, f.turn, 0.2);
@@ -231,7 +232,7 @@ public final class ReturnStatement extends MeleeWeapon {
                 for (LivingEntity target : Kit.line(player, f.at, next, WIDE)) {
                     if (!f.passed.add(target.getId())) continue;
                     Kit.hurt(player, weapon, target, back ? BACK_DAMAGE : OUT_DAMAGE, back ? 0 : 0.3, 0.05, 3);
-                    Fx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 10, 1.2, 9);
+                    UncommonFx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 10, 1.2, 9);
                     KitFx.sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.9f, 0.8f);
                 }
             }

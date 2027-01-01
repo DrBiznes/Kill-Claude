@@ -43,20 +43,37 @@ import com.killclaude.physics.rope.RopeModule;
 public final class LevelChecks {
     private LevelChecks() {}
 
-    /** The Copy Press keeps a 3 by 3 by 3 of air on floor, and one more row of floor in front of it that can be walked to. */
-    private static void press(List<String> out, Site site, Reachable reach, Site.Press press) {
-        Direction front = press.facing(), side = front.getClockWise();
+    /** The shrine spot keeps a 3 by 3 by 3 of air on floor, and one more row of floor in front of it that can be walked to. */
+    /** Each node of the grove is air on a full stand, with floor in front of it that can be walked to. */
+    private static void grove(List<String> out, Site site, Reachable reach, Site.Grove grove) {
+        List<BlockPos> nodes = grove.nodes();
+        for (int i = 0; i < nodes.size(); i++) {
+            BlockPos node = nodes.get(i), front = node.relative(grove.facing()).below();
+            if (!site.volume.isAir(node.getX(), node.getY(), node.getZ())) out.add("grove node " + i + " has no room at " + node.toShortString());
+            if (!site.volume.isFull(node.getX(), node.getY() - 1, node.getZ())) out.add("grove node " + i + " has no stand at " + node.below().toShortString());
+            if (!site.volume.isFull(front.getX(), front.getY() - 1, front.getZ())) out.add("grove node " + i + " has no floor in front at " + front.below().toShortString());
+            for (int up = 0; up < 2; up++) {
+                if (!site.volume.isAir(front.getX(), front.getY() + up, front.getZ())) out.add("grove node " + i + " has no room in front at " + front.above(up).toShortString());
+            }
+            for (Site.ChestSpot chest : site.chestSpots) if (chest.pos().closerThan(node, 2)) out.add("the grove is on chest spot " + chest.id());
+            if (site.shrineSpot != null && site.shrineSpot.pos().closerThan(node, 5)) out.add("the grove is on the shrine spot");
+            stand(out, reach, "whoever takes from grove node " + i, front);
+        }
+    }
+
+    private static void shrineSpot(List<String> out, Site site, Reachable reach, Site.ShrineSpot spot) {
+        Direction front = spot.facing(), side = front.getClockWise();
         for (int across = -1; across <= 1; across++) {
             for (int ahead = -1; ahead <= 2; ahead++) {
-                BlockPos at = press.pos().relative(front, ahead).relative(side, across);
-                if (!site.volume.isFull(at.getX(), at.getY() - 1, at.getZ())) out.add("the Copy Press has no floor at " + at.below().toShortString());
+                BlockPos at = spot.pos().relative(front, ahead).relative(side, across);
+                if (!site.volume.isFull(at.getX(), at.getY() - 1, at.getZ())) out.add("the shrine spot has no floor at " + at.below().toShortString());
                 for (int up = 0; up < (ahead == 2 ? 2 : 3); up++) {
-                    if (!site.volume.isAir(at.getX(), at.getY() + up, at.getZ())) out.add("the Copy Press has no room at " + at.above(up).toShortString());
+                    if (!site.volume.isAir(at.getX(), at.getY() + up, at.getZ())) out.add("the shrine spot has no room at " + at.above(up).toShortString());
                 }
-                for (Site.ChestSpot chest : site.chestSpots) if (chest.pos().closerThan(at, 2)) out.add("the Copy Press is on chest spot " + chest.id());
+                for (Site.ChestSpot chest : site.chestSpots) if (chest.pos().closerThan(at, 2)) out.add("the shrine spot is on chest spot " + chest.id());
             }
         }
-        stand(out, reach, "whoever uses the Copy Press", press.pos().relative(front, 2));
+        stand(out, reach, "whoever uses the shrine spot", spot.pos().relative(front, 2));
     }
 
     /** @return problems, empty when the level is fine */
@@ -98,7 +115,8 @@ public final class LevelChecks {
             room(out, site, "shrine " + c.id(), c.pos(), c.facing(), cells, 2);
         }
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
-        if (site.press != null) press(out, site, reach, site.press);
+        if (site.shrineSpot != null) shrineSpot(out, site, reach, site.shrineSpot);
+        if (site.grove != null) grove(out, site, reach, site.grove);
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
         for (Site.Quest c : site.quests) {

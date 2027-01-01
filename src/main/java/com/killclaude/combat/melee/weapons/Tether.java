@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
@@ -59,9 +60,9 @@ public final class Tether extends MeleeWeapon {
     public Chain chain() {
         // The third comes back with a pull: what is light is dragged a step towards you.
         return Chain.of(LooseHits.CUT, 1.55,
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
-                Hit.sweep(REACH + 0.5, ARC + 25, LAST, LAST_TICKS, Move.CUT_BOTH).way(Hit.Way.FROM_RIGHT).lands(3).push(0, 0).hitStop(4));
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.LASH_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.LASH_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
+                Hit.sweep(REACH + 0.5, ARC + 25, LAST, LAST_TICKS, Move.LASH_BOTH).way(Hit.Way.FROM_RIGHT).lands(3).push(0, 0).hitStop(4));
     }
 
     @Override
@@ -117,7 +118,7 @@ public final class Tether extends MeleeWeapon {
             if (target == null) target = KitTargeting.cone(player, ROPE, 30).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
             Vec3 to = target == null ? player.getEyePosition().add(player.getLookAngle().scale(ROPE)) : target.getBoundingBox().getCenter();
             Vec3 way = to.subtract(Whips.hand(player));
-            Fx.lash(player, Palette.TEAL, Fx.Lash.CORD, Fx.Stroke.STRAIGHT, way, way.length(), 0, true, target == null ? 9 : THROW + 1);
+            UncommonFx.lash(player, Palette.TEAL, Fx.Lash.CORD, Fx.Stroke.STRAIGHT, way, way.length(), 0, true, target == null ? 9 : THROW + 1);
             if (target == null) return false;
             use.done = true;
             use.caught = target;
@@ -135,7 +136,7 @@ public final class Tether extends MeleeWeapon {
         private boolean whirl(ServerPlayer player, MeleeItem weapon, Use use, LivingEntity caught) {
             int t = use.age - THROW;
             if (t < 0) {
-                Fx.links(player.serverLevel(), Palette.TEAL, Whips.hand(player), caught.getBoundingBox().getCenter(), 2);
+                UncommonFx.links(player.serverLevel(), Palette.TEAL, Whips.hand(player), caught.getBoundingBox().getCenter(), 2);
                 return true;
             }
             if (t == 0) {
@@ -151,26 +152,26 @@ public final class Tether extends MeleeWeapon {
             double radius = Mth.lerp(Math.min(1, k * 4), Math.max(WHIRL_RADIUS, use.way.horizontalDistance()), WHIRL_RADIUS);
             move(player, caught, player.position().add(Math.cos(angle) * radius, 0.55, Math.sin(angle) * radius));
             Vec3 middle = caught.getBoundingBox().getCenter();
-            Fx.links(player.serverLevel(), Palette.TEAL, Whips.hand(player), middle, 2);
-            Fx.burst(player.serverLevel(), Palette.TEAL, middle, 4, 0.5, 7);
+            UncommonFx.links(player.serverLevel(), Palette.TEAL, Whips.hand(player), middle, 2);
+            UncommonFx.burst(player.serverLevel(), Palette.TEAL, middle, 4, 0.5, 7);
             // Where it has just been, stacked into a blocky wake.
             for (int back = 1; back <= 2; back++) {
                 double was = angle - back * 0.28;
-                Fx.burst(player.serverLevel(), Palette.TEAL, player.position().add(Math.cos(was) * radius, 1.0, Math.sin(was) * radius), 2, 0.25, 9);
+                UncommonFx.burst(player.serverLevel(), Palette.TEAL, player.position().add(Math.cos(was) * radius, 1.0, Math.sin(was) * radius), 2, 0.25, 9);
             }
             for (LivingEntity other : Kit.around(player, caught.position().add(0, -0.55, 0), BOWL)) {
                 if (other == caught || !use.hit.add(other.getId())) continue;
                 Kit.hurt(player, weapon, other, BOWLED, 0.7, 0.3, 3);
                 Kit.launch(other, 0.4);
-                Fx.burst(player.serverLevel(), Palette.TEAL, other.getBoundingBox().getCenter(), 8, 1.0, 9);
+                UncommonFx.burst(player.serverLevel(), Palette.TEAL, other.getBoundingBox().getCenter(), 8, 1.0, 9);
                 KitFx.sound(other, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 1.1f);
             }
             if (t < WHIRL) return true;
             Kit.hurt(player, weapon, caught, FLUNG, 0, 0, 6);
             caught.setDeltaMovement(look.x * 1.2, 0.45, look.z * 1.2);
             caught.hurtMarked = true;
-            Fx.burst(player.serverLevel(), Palette.TEAL, middle, 18, 1.8, 12);
-            Fx.pillar(player.serverLevel(), Palette.TEAL, Kit.ground(player, middle), 0.35, 2.2, 8);
+            UncommonFx.burst(player.serverLevel(), Palette.TEAL, middle, 18, 1.8, 12);
+            UncommonFx.pillar(player.serverLevel(), Palette.TEAL, Kit.ground(player, middle), 0.35, 2.2, 8);
             Whips.crack(player, 1.1f);
             return false;
         }
@@ -193,15 +194,15 @@ public final class Tether extends MeleeWeapon {
         /** The player is on the way (their own client carries them): the kick lands when they are there. */
         private boolean zip(ServerPlayer player, MeleeItem weapon, Use use, LivingEntity caught) {
             player.resetFallDistance();
-            Fx.links(player.serverLevel(), Palette.TEAL, Whips.hand(player), caught.getBoundingBox().getCenter(), 2);
+            UncommonFx.links(player.serverLevel(), Palette.TEAL, Whips.hand(player), caught.getBoundingBox().getCenter(), 2);
             double gap = Whips.off(player, caught) - caught.getBbWidth() / 2;
             if (gap > 2.2 && use.age < ZIP_MOST + 2) return true;
             // Something was in the way.
             if (gap > 3.5) return false;
             MeleeItem.show(player, Move.LONG_THRUST, 1, Vec3.ZERO, 0);
             Kit.hurt(player, weapon, caught, KICK, 0.6, 0.2, 6);
-            Fx.burst(player.serverLevel(), Palette.TEAL, caught.getBoundingBox().getCenter(), 18, 1.6, 12);
-            Fx.ring(player.serverLevel(), Palette.TEAL, caught.position(), 1.8, 9);
+            UncommonFx.burst(player.serverLevel(), Palette.TEAL, caught.getBoundingBox().getCenter(), 18, 1.6, 12);
+            UncommonFx.ring(player.serverLevel(), Palette.TEAL, caught.position(), 1.8, 9);
             Whips.crack(player, 0.9f);
             return false;
         }
@@ -209,7 +210,7 @@ public final class Tether extends MeleeWeapon {
         @Override
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
             for (LivingEntity target : targets) {
-                Fx.burst(player.serverLevel(), Palette.TEAL, target.getBoundingBox().getCenter(), 5, 0.8, 8);
+                UncommonFx.burst(player.serverLevel(), Palette.TEAL, target.getBoundingBox().getCenter(), 5, 0.8, 8);
                 if (hit.damage != LAST || !Kit.isLight(target) || !target.isAlive()) continue;
                 Vec3 in = KitTargeting.away(player, target).scale(-DRAG);
                 target.setDeltaMovement(in.x, DRAG_UP, in.z);

@@ -30,7 +30,7 @@ public record Plate(String dish, List<String> picks) {
     /** @return null if that can't be cooked: other picks than the dish asks for */
     public static @Nullable Plate of(Dish dish, List<Perk> picks) {
         List<String> ids = picks.stream().distinct().map(Perk::id).toList();
-        return ids.size() == picks.size() && ids.size() == dish.picks() ? new Plate(dish.id(), ids) : null;
+        return ids.size() == picks.size() && ids.size() == dish.picks() && picks.stream().allMatch(Perk::feastable) ? new Plate(dish.id(), ids) : null;
     }
 
     /** Null for one of another build. */

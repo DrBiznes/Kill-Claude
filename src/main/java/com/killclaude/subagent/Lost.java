@@ -299,8 +299,10 @@ public final class Lost {
                     && (wantedQuest == null || one.kind() == wantedQuest) && live().site.quests.stream().anyMatch(at -> at.id().equals(one.kind().id()))).toList();
             if (built.isEmpty() || wanted != null) return false;
             List<ServerPlayer> party = run.party();
-            // What somebody is after, the first in the party first; else what most of them lack.
-            Quest chosen = party.stream().map(player -> SubagentKind.byId(Profiles.get(player, Wanted.PART).kind()))
+            // Whoever has no Fork yet gets its quest before anything: it is the first pet of all.
+            Quest chosen = built.stream().filter(one -> one.kind() == SubagentKind.FORK && party.stream().anyMatch(player -> Profiles.get(player, Herd.PART).all().stream().noneMatch(own -> own.isA() == SubagentKind.FORK))).findFirst().orElse(null);
+            // Else what somebody is after, the first in the party first; else what most of them lack.
+            if (chosen == null) chosen = party.stream().map(player -> SubagentKind.byId(Profiles.get(player, Wanted.PART).kind()))
                     .flatMap(kind -> built.stream().filter(one -> one.kind() == kind)).findFirst().orElse(null);
             if (chosen == null) {
                 SubagentKind lacked = missing(party, random, built.stream().map(Quest::kind).toList());

@@ -118,6 +118,5 @@
   "killclaude.subagent.search.how": "Puts the nearest three unopened chests or shrines on your party's map.",
   "killclaude.lost.lent": "%1$s it is. I'm yours until this is over. %2$s on me and you get yours back.",
   "killclaude.lost.back": "Yours again. I'll just walk.",
-  "killclaude.lost.taken": "Somebody has me already. One at a time.",
-  "killclaude.lost.handout": "Claude hands you a Fork: a small clay that helps. Press %s to call it."
+  "killclaude.lost.taken": "Somebody has me already. One at a time."
 }

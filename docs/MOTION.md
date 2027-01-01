@@ -31,6 +31,8 @@ A bone that a move doesn't name keeps doing what it did, so legs go on running u
 3. Look at it: `KC_MOTION_SHOTS=1 scripts/cloud-client.sh` saves each move moment by moment as `run/screenshots/motion_*.png`.
 
 - **A blow is through within 3 or 4 ticks.** The server hits at once, so a long wind-up would come after the hit. Legacy Code's is real: its blow lands at tick 6.
+- **A weapon's blow is `swing` in the script,** not `blow`: wind-up, strike, follow-through, eased at both ends. No limb goes from one far side to the other (james, 2026-12-31). Each kind of weapon has moves of its own: sword, katana, two swords, daggers, rapier, spear, polearm, whip, flail, heavy, fists.
+- **A turned item is moved back onto its grip** (`held` in the script, `MotionClient.tipItem` for what we draw ourselves): the library turns it about the end of the arm, and a big turn took the weapon out of the hand.
 - **Bend the waist 30 degrees at most.** The head goes along with the neck but doesn't tip, so past that it looks broken.
 - **What we draw in a hand ourselves,** as the second sword of Tab and Shift, asks `MotionClient.tipItem` for its angle.
 - **Its moments are those of the first-person swing,** so both views tell the same.

@@ -6,6 +6,8 @@ import com.killclaude.combat.arsenal.client.WeaponAura;
 import com.killclaude.combat.melee.Hit;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.melee.ZeroLatencyPayload;
+import com.killclaude.combat.melee.kit.client.LegendarySprites;
+import com.killclaude.combat.melee.kit.client.LegendarySprites.Row;
 import com.mojang.blaze3d.vertex.PoseStack;
 import static com.killclaude.combat.melee.client.ZeroLatencyPixels.DEEP;
 import static com.killclaude.combat.melee.client.ZeroLatencyPixels.INK;
@@ -46,7 +48,7 @@ import org.joml.Vector3f;
 /**
  * What Zero Latency's magic looks like (docs/m1b/melee/zero_latency.md): the glint of the sheath, the clock that stands round where time
  * stopped and the great one in the air, the cuts that hang in it, the bang, the great sword, and the ghost of the blade behind every cut.
- * All in solid pixels ({@link ZeroLatencyPixels}). Client thread only.
+ * All in flat pixels and sprites ({@link ZeroLatencyPixels}). Client thread only.
  */
 public final class ZeroLatencyClient {
     private ZeroLatencyClient() {}
@@ -318,10 +320,12 @@ public final class ZeroLatencyClient {
         for (Fx fx : LIVE) if (fx instanceof Split split) split.sword(eye, split.age + partial);
         if (canvas == null) canvas = new ZeroLatencyPixels();
         canvas.begin(event.getCamera());
+        LegendarySprites.begin(event.getCamera());
         SHEATHS.forEach((owner, sheath) -> draw(canvas, owner, sheath, partial));
         for (Field field : FIELDS.values()) draw(canvas, field, partial);
         for (Fx fx : LIVE) fx.draw(canvas, fx.age + partial);
         canvas.end();
+        LegendarySprites.end();
     }
 
     /** In the sheath: pixels are drawn to the hilt, and at the glint a star stands on it, white while letting go is right on it. */
@@ -408,7 +412,7 @@ public final class ZeroLatencyClient {
         int lit = Mth.ceil(left * MARKS);
         for (int i = 0; i < MARKS; i++) {
             double a = i * Math.PI * 2 / MARKS - Math.PI / 2;
-            Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a)), along = new Vec3(-way.z, 0, way.x);
+            Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
             Vec3 foot = f.middle.add(way.scale(f.reach * in)).add(0, 0.02, 0);
             boolean on = i >= MARKS - lit, next = i == MARKS - lit, big = i % 5 == 0;
             double near = c.clear(foot.add(0, 0.6, 0), 2.5, 5.5);
@@ -416,10 +420,11 @@ public final class ZeroLatencyClient {
             double tall = snap((on ? big ? 1.4 : next ? 1.1 : 0.6 : 0.19) * near), half = big ? 0.125 : 0.0625;
             if (tall <= 0) continue;
             foot = foot.add(0, i % 2 == 0 ? tremble : -tremble, 0);
-            c.box(foot.add(0, tall * 0.2, 0), along.scale(half + 0.03), UP.scale(tall * 0.2), way.scale(half + 0.03), INK);
-            if (!on) continue;
-            c.box(foot.add(0, tall * 0.6, 0), along.scale(half), UP.scale(tall * 0.2), way.scale(half), next ? PALE : MID);
-            c.box(foot.add(0, tall * 0.9, 0), along.scale(half), UP.scale(tall * 0.1), way.scale(half), next ? WHITE : TEAL);
+            if (!on) {
+                LegendarySprites.standing(Row.COLUMN, 0, foot, half * 2, tall * 0.4, INK, INK, INK, 1);
+                continue;
+            }
+            LegendarySprites.standing(Row.COLUMN, 0, foot, half * 2, tall, next ? WHITE : TEAL, next ? PALE : MID, INK, 1);
             if (big) c.sprite(GEM, foot.add(0, tall + 0.32, 0), 0.07 * near);
         }
     }
@@ -486,7 +491,7 @@ public final class ZeroLatencyClient {
     /** A tear in the air from a to b, and a star that runs along it. */
     private static void cut(ZeroLatencyPixels c, Vec3 a, Vec3 b, double half, float flow, int seed) {
         if (a.distanceToSqr(b) < 0.01) return;
-        c.blade(a, b, half, 0.6, 1.4, 4, seed);
+        c.blade(a, b, half, 1.4, seed + (int) flow / 2);
         Vec3 glint = a.lerp(b, Math.floor(flow * 0.045f % 1 * 12) / 12);
         if (c.eye.distanceTo(glint) > 3.5) c.sprite(GLINT, glint, 0.055);
     }
@@ -500,7 +505,7 @@ public final class ZeroLatencyClient {
         // In front of whoever it cuts, or it would be inside them.
         Vec3 near = at.subtract(to.scale(half * 0.75));
         Vec3 way = side.scale(Math.cos(angle)).add(up.scale(Math.sin(angle))).scale(half);
-        c.blade(near.subtract(way), near.add(way), wide, 0.5, 2, 0, (int) (angle * 9));
+        c.blade(near.subtract(way), near.add(way), wide, 2, (int) (angle * 9));
     }
 
     private static Vec3 on(Vec3 middle, double r, double a) {
@@ -557,13 +562,12 @@ public final class ZeroLatencyClient {
             int n = Math.max(12, (int) (r * Math.PI * 2 / 0.6));
             for (int i = 0; i < n; i++) {
                 double a = i * Math.PI * 2 / n;
-                Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a)), along = new Vec3(-way.z, 0, way.x), foot = on(middle, r, a);
+                Vec3 foot = on(middle, r, a);
                 double high = snap(tall * kept * (i % 3 == 0 ? 1 : i % 3 == 1 ? 0.55 : 0.3) * c.clear(foot.add(0, 1, 0), 2, 6));
                 if (high <= 0) continue;
-                c.box(foot.add(0, high * 0.35, 0), along.scale(0.14), UP.scale(high * 0.35), way.scale(0.07), MID);
-                c.box(foot.add(0, high * 0.85, 0), along.scale(0.09), UP.scale(high * 0.15), way.scale(0.06), WHITE);
+                LegendarySprites.standing(Row.WAVE, (int) (t + i * 3) % 8, foot, 0.3, high, WHITE, MID, DEEP, 1);
                 // Behind it, lower and darker.
-                if (r > 1.2) c.box(on(middle, r - 0.8, a + 0.05).add(0, high * 0.15, 0), along.scale(0.1), UP.scale(high * 0.15), way.scale(0.05), DEEP);
+                if (r > 1.2) LegendarySprites.standing(Row.WAVE, (int) (t + i) % 8, on(middle, r - 0.8, a + 0.05), 0.22, high * 0.3, MID, DEEP, INK, 1);
             }
         }
     }
@@ -576,8 +580,7 @@ public final class ZeroLatencyClient {
             Vec3 at = a.lerp(b, hash(seed + i * 11)).add(out.scale(0.3 + (0.12 + 0.2 * hash(i * 5)) * t)).add(0, -0.008 * t * t, 0);
             if (c.eye.distanceToSqr(at) < 4) continue;
             double size = (0.08 + 0.12 * hash(i * 7 + seed)) * kept, turn = i + t * 0.35;
-            Vec3 x = c.right.scale(Math.cos(turn) * size).add(c.up.scale(Math.sin(turn) * size)), y = c.up.scale(Math.cos(turn) * size).subtract(c.right.scale(Math.sin(turn) * size));
-            c.quad(at.subtract(x), at.subtract(y.scale(0.4)), at.add(x), at.add(y), i % 3 == 0 ? WHITE : i % 3 == 1 ? TEAL : DEEP);
+            LegendarySprites.facing(Row.SHARD, (int) (turn * 2.5) & 7, at, size, 0, i % 3 == 0 ? WHITE : TEAL, i % 3 == 2 ? DEEP : TEAL, DEEP, 1);
         }
     }
 
@@ -598,7 +601,7 @@ public final class ZeroLatencyClient {
             double kept = Math.ceil(left * 4) / 4;
             Vec3 more = cut.b.subtract(cut.a).normalize().scale(1.6 * open);
             Vec3 a = cut.a.subtract(more), b = cut.b.add(more);
-            c.blade(a, b, (0.12 + 0.2 * open) * kept, 0.6, 2.2, 3, seed);
+            c.blade(a, b, (0.12 + 0.2 * open) * kept, 2.2, seed);
             // Smaller ones break out of it.
             for (int i = 0; i < angles.length; i++) {
                 float late = Mth.clamp((t - 1 - i * 0.4f) / 3, 0, 1);
@@ -730,8 +733,8 @@ public final class ZeroLatencyClient {
             double now = angle(t), top = UP_AT + 0.12;
             // The sky it has come through: two crescents of steps, one behind the other.
             if (t > WAITS && now < top - 0.03) {
-                c.crescent(hand, side, UP, 3.4 * (reach / 16), reach + 0.9, top, now, left, 3);
-                c.crescent(hand.add(way.scale(0.4)), side, UP, 1.6 * (reach / 16), reach * 0.62, top, now, left, 3);
+                c.crescent(hand, side, UP, 3.4 * (reach / 16), reach + 0.9, top, DOWN, now, left, 3);
+                c.crescent(hand.add(way.scale(0.4)), side, UP, 1.6 * (reach / 16), reach * 0.62, top, DOWN, now, left, 3);
             }
             if (t < hits + 5) {
                 Vec3 out = out(now), over = out(now + Math.PI / 2), a = hand.add(out.scale(1));
@@ -742,7 +745,8 @@ public final class ZeroLatencyClient {
                     double wide = 1.15 + 0.3 * hash(i);
                     Vec3 at = a.add(out.scale(along * reach)).add(over.scale(i % 2 == 0 ? wide : -wide));
                     double half = (0.1 + 0.1 * hash(i * 3)) * Math.ceil(lit * 4) / 4;
-                    c.box(at, out.scale(half * 2.5), over.scale(half), way.scale(half), i % 4 == 0 ? WHITE : i % 4 == 1 ? PALE : i % 4 == 2 ? TEAL : DEEP);
+                    int rgb = i % 4 == 0 ? WHITE : i % 4 == 1 ? PALE : i % 4 == 2 ? TEAL : DEEP;
+                    LegendarySprites.stretch(Row.CUT, i % 8, at.subtract(out.scale(half * 3)), at.add(out.scale(half * 3)), half * 1.4, rgb, rgb, MID, 1);
                 }
                 // The glint runs up it before it falls.
                 if (t < WAITS + 1) c.sprite(STAR, a.lerp(hand.add(out.scale(reach + 1)), Mth.clamp((t - 2) / (WAITS - 2), 0.05f, 1)).subtract(way.scale(0.6)), 0.2 * lit);
@@ -758,11 +762,9 @@ public final class ZeroLatencyClient {
                     Vec3 foot = middle.add(side.scale(s));
                     double high = snap((1 + 4 * hash(i * 9 + 40)) * kept * c.clear(foot.add(0, 1, 0), 2.5, 6)), thick = 0.07 + 0.1 * hash(i * 5);
                     if (high <= 0) continue;
-                    c.box(foot.add(0, high * 0.3, 0), side.scale(thick), UP.scale(high * 0.3), way.scale(0.07), MID);
-                    c.box(foot.add(0, high * 0.75, 0), side.scale(thick * 0.7), UP.scale(high * 0.15), way.scale(0.06), TEAL);
-                    c.box(foot.add(0, high * 0.95, 0), side.scale(thick * 0.4), UP.scale(high * 0.05), way.scale(0.05), WHITE);
+                    LegendarySprites.standing(Row.SPIKE, (i + 26) % 8, foot, thick * 2.5, high, WHITE, TEAL, MID, 1);
                 }
-                c.blade(a, b, (0.3 + 0.15 * hash(1)) * kept, 0.5, 2, 2, 7);
+                c.blade(a, b, (0.3 + 0.15 * hash(1)) * kept, 2, 7);
                 shards(c, a, b, 60, t - hits, life - hits, 91);
             }
         }
@@ -803,7 +805,7 @@ public final class ZeroLatencyClient {
             Vec3 middle = at.add(way.scale(reach * 0.62)).add(0, down ? 1.5 : 1.9, 0).subtract(belly.scale(down ? 1.2 : 0.6));
             double r = down ? 2.9 : 2.7;
             double now = Mth.lerp(eased, -1.3, 1.3);
-            c.crescent(middle, belly, start.scale(-1), 1.0, r, -1.3, now, left, 1.8);
+            c.crescent(middle, belly, start.scale(-1), 1.0, r, -1.3, 1.3, now, left, 1.8);
             // The blade that nobody holds, and two late pictures of it: the lag it is named for.
             if (t < hits + 2) {
                 // In your own eyes the late ones would stand in the middle of the view.
@@ -815,28 +817,12 @@ public final class ZeroLatencyClient {
             }
         }
 
-        /** A katana of pixels from its hilt along {@code out}, its edge to {@code over}. The late ones are dark and full of holes. */
+        /** A katana from its hilt along {@code out}, its edge to {@code over}. The late ones are dark. */
         private static void katana(ZeroLatencyPixels c, Vec3 foot, Vec3 out, Vec3 over, double length, int late) {
-            int n = 24;
-            double step = length / n;
-            for (int i = 0; i < n; i++) {
-                if (late > 0 && (i + late) % (late + 1) == 0) continue;
-                // A little curve toward its tip.
-                double bend = Math.round(Math.pow(i / (double) n, 2) * 3) * -0.0625;
-                Vec3 a = foot.add(out.scale(i * step)).add(over.scale(bend)), b = foot.add(out.scale((i + 1) * step)).add(over.scale(bend));
-                if (c.eye.distanceToSqr(a) < 3) continue;
-                if (i < 5) slice(c, a, b, over, -0.07, 0.07, late > 0 ? INK : i % 2 == 0 ? DEEP : INK);
-                else if (i == 5) slice(c, a, b, over, -0.22, 0.22, late > 0 ? DEEP : PALE);
-                else {
-                    double tip = i > n - 4 ? 0.5 : 1;
-                    slice(c, a, b, over, -0.09 * tip, 0, late > 0 ? DEEP : TEAL);
-                    slice(c, a, b, over, 0, 0.09 * tip, late > 0 ? MID : WHITE);
-                }
-            }
-        }
-
-        private static void slice(ZeroLatencyPixels c, Vec3 a, Vec3 b, Vec3 over, double low, double high, int rgb) {
-            c.quad(a.add(over.scale(low)), b.add(over.scale(low)), b.add(over.scale(high)), a.add(over.scale(high)), rgb);
+            Vec3 middle = foot.add(out.scale(length / 2));
+            if (c.eye.distanceToSqr(middle) < 3) return;
+            LegendarySprites.quad(Row.KATANA, 0, middle, out.scale(length / 2), over.scale(-length * 0.4),
+                    late > 0 ? MID : WHITE, late > 0 ? DEEP : TEAL, INK, late > 1 ? 0.65f : late > 0 ? 0.85f : 1);
         }
     }
 

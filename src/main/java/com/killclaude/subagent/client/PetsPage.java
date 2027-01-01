@@ -135,11 +135,12 @@ class PetsPage extends BookPage {
     protected Component line() {
         Herd.One one = one();
         if (unfound() != null) return says("unfound");
-        if (one == null) return says("none");
-        if (one.wrapped()) return says("wrapped");
+        if (one != null && one.wrapped()) return says("wrapped");
         int done = MyProfile.get(RanchBook.LESSON);
-        for (RanchBook.Step step : RanchBook.shown()) if (!RanchBook.has(done, step)) return says("lesson." + step.name().toLowerCase(Locale.ROOT));
-        return says("idle." + idle);
+        for (RanchBook.Step step : RanchBook.shown()) {
+            if (!RanchBook.has(done, step) && RanchLessonHud.possible(step)) return says("lesson." + step.name().toLowerCase(Locale.ROOT));
+        }
+        return one == null ? says("none") : says("idle." + idle);
     }
 
     @Override

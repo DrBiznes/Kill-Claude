@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.kit.Fx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.Palette;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.weapon.KitFx;
@@ -40,17 +41,17 @@ final class Ban implements Special {
         Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
         Vec3 end = Kit.ground(player, player.position().add(ahead.scale(hit.reach * 0.7)));
         if (hit.way != Hit.Way.DOWN) {
-            Fx.rubble(level, end.add(0, 0.2, 0), right.scale(-1), 3, 100, 6, Fx.floor(level, end), 18);
-            for (LivingEntity target : targets) Fx.burst(level, RED, target.getBoundingBox().getCenter(), 10, 1.3, 10);
+            RareFx.rubble(level, end.add(0, 0.2, 0), right.scale(-1), 3, 100, 6, Fx.floor(level, end), 18);
+            for (LivingEntity target : targets) RareFx.burst(level, RED, target.getBoundingBox().getCenter(), 10, 1.3, 10);
             return;
         }
-        Fx.rubble(level, end.add(0, 0.2, 0), ahead, 4, 360, 16, Fx.floor(level, end), 26);
-        Fx.ring(level, RED, end, 3, 9);
+        RareFx.rubble(level, end.add(0, 0.2, 0), ahead, 4, 360, 16, Fx.floor(level, end), 26);
+        RareFx.ring(level, RED, end, 3, 9);
         for (int i = -2; i <= 2; i++) {
             double a = i * 0.6;
-            Fx.crack(level, RED, end, end.add(ahead.scale(Math.cos(a) * 2.6)).add(right.scale(Math.sin(a) * 2.6)), 22);
+            RareFx.crack(level, RED, end, end.add(ahead.scale(Math.cos(a) * 2.6)).add(right.scale(Math.sin(a) * 2.6)), 22);
         }
-        for (int side = -1; side <= 1; side += 2) Fx.pillar(level, RED, end.add(right.scale(side * 1.8)), 0.25, 2.4, 9);
+        for (int side = -1; side <= 1; side += 2) RareFx.pillar(level, RED, end.add(right.scale(side * 1.8)), 0.25, 2.4, 9);
         for (LivingEntity target : targets) ban(player, weapon, target);
     }
 
@@ -61,7 +62,7 @@ final class Ban implements Special {
         ServerLevel level = player.serverLevel();
         Lingering.start(player, "ban_hammer_sign_" + target.getId(), BANNED_TICKS, age -> {
             if (!player.getMainHandItem().is(weapon) || !target.isAlive() || !Statuses.has(target, Status.MARK)) return false;
-            if (age % 4 == 0) Fx.hover(level, RED, SIGN, target.position().add(0, target.getBbHeight() + 0.6, 0), 0.42, 6, target.getId());
+            if (age % 4 == 0) RareFx.hover(level, RED, SIGN, target.position().add(0, target.getBbHeight() + 0.6, 0), 0.42, 6, target.getId());
             return true;
         });
     }
@@ -72,15 +73,15 @@ final class Ban implements Special {
         if (use.age == 0) {
             use.done = true;
             MeleeItem.show(player, Move.CAST, 1, Vec3.ZERO, 0);
-            Fx.pillar(level, RED, player.position().add(use.way.scale(-0.6)), 0.2, 3.5, 8);
-            Fx.ring(level, RED, player.position(), 2, 8);
+            RareFx.pillar(level, RED, player.position().add(use.way.scale(-0.6)), 0.2, 3.5, 8);
+            RareFx.ring(level, RED, player.position(), 2, 8);
             KitFx.sound(player, SoundEvents.BELL_BLOCK, 1.2f, 0.5f);
             // Kept from here on: the gavel comes down where they stood when it was called.
             use.before = mark(player);
         }
         if (use.age == BAN_FALLS) {
             // At a slant and gone soon after it lands, so that it doesn't stand as a wall in front of whoever called it.
-            Fx.plane(level, RED, GAVEL, use.before, use.way.scale(-1).yRot(GAVEL_SLANT), 5, Fx.Motion.FALL, BAN_LANDS - BAN_FALLS + 3);
+            RareFx.plane(level, RED, GAVEL, use.before, use.way.scale(-1).yRot(GAVEL_SLANT), 5, Fx.Motion.FALL, BAN_LANDS - BAN_FALLS + 3);
             KitFx.sound(level, use.before, SoundEvents.MACE_SMASH_AIR, 1.5f, 0.5f);
         }
         if (use.age < BAN_LANDS) return true;
@@ -109,21 +110,21 @@ final class Ban implements Special {
             boolean light = Kit.isLight(target), boss = Kit.isBoss(target);
             weapon.strike(player, target, DamageEvent.Kind.AREA, full ? BAN_DAMAGE : BAN_WAVE_DAMAGE, boss ? 0 : light ? BAN_PUSH : 0.8, boss ? 0 : light ? BAN_LIFT : 0.2, full ? 8 : 4);
             ban(player, weapon, target);
-            Fx.burst(level, RED, target.getBoundingBox().getCenter(), full ? 16 : 8, full ? 1.8 : 1, 12);
+            RareFx.burst(level, RED, target.getBoundingBox().getCenter(), full ? 16 : 8, full ? 1.8 : 1, 12);
             if (light) fly(player, weapon, target);
         }
-        Fx.ring(level, RED, at, BAN_RADIUS, 10);
-        Fx.ring(level, RED, at, BAN_WAVE_RADIUS, 16);
-        Fx.rubble(level, at.add(0, 0.3, 0), way, BAN_WAVE_RADIUS, 360, 28, Fx.floor(level, at), 28);
-        Fx.burst(level, RED, at.add(0, 0.5, 0), 22, BAN_RADIUS * 1.4, 14);
+        RareFx.ring(level, RED, at, BAN_RADIUS, 10);
+        RareFx.ring(level, RED, at, BAN_WAVE_RADIUS, 16);
+        RareFx.rubble(level, at.add(0, 0.3, 0), way, BAN_WAVE_RADIUS, 360, 28, Fx.floor(level, at), 28);
+        RareFx.burst(level, RED, at.add(0, 0.5, 0), 22, BAN_RADIUS * 1.4, 14);
         for (int i = 0; i < 10; i++) {
             double a = i * Math.PI / 5 + 0.3;
             Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-            Fx.crack(level, RED, at.add(out), at.add(out.scale(BAN_WAVE_RADIUS * 0.85)), 34);
-            if (i % 2 == 0) Fx.spikes(level, RED, at.add(out.scale(2.6)), at.add(out.scale(BAN_RADIUS + 2)), 0.9, 3, 16);
+            RareFx.crack(level, RED, at.add(out), at.add(out.scale(BAN_WAVE_RADIUS * 0.85)), 34);
+            if (i % 2 == 0) RareFx.spikes(level, RED, at.add(out.scale(2.6)), at.add(out.scale(BAN_RADIUS + 2)), 0.9, 3, 16);
         }
         // The word of the judge, over it all.
-        Fx.sprite(level, RED, SIGN, at.add(0, 8.2, 0), 1.6, 0.8, 18);
+        RareFx.sprite(level, RED, SIGN, at.add(0, 8.2, 0), 1.6, 0.8, 18);
         KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f, 0.6f);
         KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 1, 0.6f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.6f);
@@ -141,7 +142,7 @@ final class Ban implements Special {
                 return false;
             }
             fast[0] = Math.max(speed, fast[0] * 0.8);
-            if (age % 2 == 0 && speed > 0.2) Fx.burst(player.serverLevel(), RED, target.getBoundingBox().getCenter(), 3, 0.5, 8);
+            if (age % 2 == 0 && speed > 0.2) RareFx.burst(player.serverLevel(), RED, target.getBoundingBox().getCenter(), 3, 0.5, 8);
             return true;
         });
     }
@@ -150,8 +151,8 @@ final class Ban implements Special {
     private static void wall(LivingEntity target) {
         ServerLevel level = (ServerLevel) target.level();
         Vec3 at = target.getBoundingBox().getCenter();
-        Fx.burst(level, RED, at, 24, 1.8, 14);
-        Fx.rubble(level, at, new Vec3(1, 0, 0), 2.5, 360, 10, Fx.floor(level, target.position()), 20);
+        RareFx.burst(level, RED, at, 24, 1.8, 14);
+        RareFx.rubble(level, at, new Vec3(1, 0, 0), 2.5, 360, 10, Fx.floor(level, target.position()), 20);
         KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.3f);
     }
 }

@@ -158,7 +158,7 @@ public final class LevelViews implements DataProvider {
                     if (in == null) return new int[0];
                     BufferedImage image = ImageIO.read(in);
                     int[] out = new int[256];
-                    for (int i = 0; i < 256; i++) out[i] = image.getRGB((i & 15) * image.getWidth() / 16, (i >> 4) * image.getWidth() / 16);
+                    for (int i = 0; i < 256; i++) out[i] = image.getRGB((i & 15) * image.getWidth() / 16, (i >> 4) * Math.min(image.getWidth(), image.getHeight()) / 16);
                     return out;
                 } catch (IOException e) {
                     return new int[0];

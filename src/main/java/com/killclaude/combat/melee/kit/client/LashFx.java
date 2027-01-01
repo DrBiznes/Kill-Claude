@@ -17,9 +17,9 @@ final class LashFx {
 
     private static final int PIECES = 30;
     /** In ticks: how long a point takes over the stroke, and how much later than the hand the tip starts. */
-    private static final double SWEEP = 2.6, LAG = 1.8;
+    static final double SWEEP = 2.6, LAG = 1.8;
 
-    private record Stroke(Vec3 middle, Vec3 ahead, Vec3 right, Vec3 hand, double reach, double arc, Fx.Stroke stroke) {
+    record Stroke(Vec3 middle, Vec3 ahead, Vec3 right, Vec3 hand, double reach, double arc, Fx.Stroke stroke) {
         /** The point {@code s} of the way from the hand to the tip, {@code t} ticks in. */
         Vec3 at(double s, double t) {
             double u = Mth.clamp((t - s * LAG) / SWEEP, 0, 1), eased = u * u * (3 - 2 * u);

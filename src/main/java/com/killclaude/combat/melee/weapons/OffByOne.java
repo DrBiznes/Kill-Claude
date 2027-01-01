@@ -9,6 +9,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
@@ -61,8 +62,8 @@ public final class OffByOne extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.85,
-                cut(Move.CUT_RIGHT, Hit.Way.FROM_RIGHT), cut(Move.CUT_LEFT, Hit.Way.FROM_LEFT), cut(Move.CUT_RIGHT, Hit.Way.FROM_RIGHT),
-                Hit.sweep(CROSS_REACH, CROSS_ARC, CROSS, CROSS_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.4, 0.1).step(0.2).hitStop(3));
+                cut(Move.DAGGER_RIGHT, Hit.Way.FROM_RIGHT), cut(Move.DAGGER_LEFT, Hit.Way.FROM_LEFT), cut(Move.DAGGER_RIGHT, Hit.Way.FROM_RIGHT),
+                Hit.sweep(CROSS_REACH, CROSS_ARC, CROSS, CROSS_TICKS, Move.DAGGER_BOTH).way(Hit.Way.BOTH).push(0.4, 0.1).step(0.2).hitStop(3));
     }
 
     private static Hit cut(Move move, Hit.Way way) {
@@ -129,7 +130,7 @@ public final class OffByOne extends MeleeWeapon {
         /** The fourth cut is counted once more. */
         @Override
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
-            if (hit.move != Move.CUT_BOTH || targets.isEmpty()) return;
+            if (hit.move != Move.DAGGER_BOTH || targets.isEmpty()) return;
             List<LivingEntity> counted = List.copyOf(targets);
             Lingering.start(player, "off_by_one_again", AGAIN_AFTER + 1, age -> {
                 if (!holds(player, weapon)) return false;
@@ -139,8 +140,8 @@ public final class OffByOne extends MeleeWeapon {
                     if (!target.isAlive()) continue;
                     weapon.strike(player, target, DamageEvent.Kind.MELEE, AGAIN, 0, 0, 1);
                     Vec3 at = target.getBoundingBox().getCenter();
-                    Fx.slash(player.serverLevel(), me.palette(), -1, at.subtract(ahead.scale(1.1)), ahead, 1.3, 140, Fx.Way.FROM_LEFT, false, 8);
-                    Fx.sprite(player.serverLevel(), me.palette(), Fx.art(me, "one"), target.position().add(0, target.getBbHeight() + 0.3, 0), 0.22, 0.45, 11);
+                    UncommonFx.slash(player.serverLevel(), me.palette(), -1, at.subtract(ahead.scale(1.1)), ahead, 1.3, 140, Fx.Way.FROM_LEFT, false, 8);
+                    UncommonFx.sprite(player.serverLevel(), me.palette(), Fx.art(me, "one"), target.position().add(0, target.getBbHeight() + 0.3, 0), 0.22, 0.45, 11);
                 }
                 KitFx.sound(player, SoundEvents.PLAYER_ATTACK_WEAK, 0.9f, 1.8f);
                 return false;
@@ -154,9 +155,9 @@ public final class OffByOne extends MeleeWeapon {
             var wall = player.level().clip(new ClipContext(eye, want, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             Vec3 end = wall.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? want : wall.getLocation().subtract(player.getLookAngle().scale(0.3));
             MeleeItem.show(player, Move.PICK, 1, Vec3.ZERO, 0);
-            Fx.spin(player.serverLevel(), me.palette(), Fx.art(me, "knife"), eye.add(player.getLookAngle().scale(0.8)), end, KNIFE, OUT + 1);
+            UncommonFx.spin(player.serverLevel(), me.palette(), Fx.art(me, "knife"), eye.add(player.getLookAngle().scale(0.8)), end, KNIFE, OUT + 1);
             // Specks of light left along the way out.
-            for (int i = 1; i <= 4; i++) Fx.burst(player.serverLevel(), me.palette(), eye.lerp(end, i / 4.5), 4, 0.5, 6 + i * 3);
+            for (int i = 1; i <= 4; i++) UncommonFx.burst(player.serverLevel(), me.palette(), eye.lerp(end, i / 4.5), 4, 0.5, 6 + i * 3);
             KitFx.sound(player, SoundEvents.TRIDENT_THROW.value(), 0.7f, 1.7f);
             Lingering.start(player, "off_by_one_knife", OUT + BACK + ON * 2, flight(player, weapon, eye, end));
             return false;
@@ -185,12 +186,12 @@ public final class OffByOne extends MeleeWeapon {
                     next = at[0].lerp(hand(player), (age - OUT - BACK - ON + 1.0) / ON);
                 }
                 // The way out was drawn at the press.
-                if (age >= OUT) Fx.spin(player.serverLevel(), me.palette(), Fx.art(me, "knife"), at[0], next, KNIFE, 2);
+                if (age >= OUT) UncommonFx.spin(player.serverLevel(), me.palette(), Fx.art(me, "knife"), at[0], next, KNIFE, 2);
                 if (age < OUT + BACK + ON && next.distanceToSqr(at[0]) > 1e-6) {
                     for (LivingEntity target : Kit.line(player, at[0], next, 1.6)) {
                         if (!passed.add(target.getId())) continue;
                         Kit.hurt(player, weapon, target, DAMAGE, 0.2, 0.05, 2);
-                        Fx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 8, 0.9, 8);
+                        UncommonFx.burst(player.serverLevel(), me.palette(), target.getBoundingBox().getCenter(), 8, 0.9, 8);
                         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f, 1.7f);
                     }
                 }

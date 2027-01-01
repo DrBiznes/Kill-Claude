@@ -267,8 +267,10 @@ There is no question "are you sure": the red edge is the question. An item can't
 
 **The code.** `KcInventoryScreen` extends Minecraft's `InventoryScreen` and moves its slots each frame (`mixin/client/SlotAccess`), so everything the server knows of stays as it was. `client/pack/PackGrid` (the list) and `ItemCard` are shared with the window for a full pack.
 
-**The lesson** (`world/hub/opening/Lesson`; **Claude's call** after james asked for "a brief tutorial for it in the hub, it should feel natural"). On the first walk Claude gives you an item and a cookie, and the foot of the list shows three steps: point at it, right-click it twice,
-drag the cookie out. Each ticks off when you do it. It comes once, only in the hub, and nothing waits for it. Who ran past him finds it in the inventory anyway. Playground: *The inventory* on the board THE HUB.
+**The practice chest** is on the quay and on THE HUB board as *Practice chest*. The checklist uses your bound keys and ticks off opening the chest, reading its contents, taking both items and seeing them stack in the inventory. The 25 practice Tokens can only buy this chest. At the gate, a picture card shows both wools, the monument and the bell. It closes on use, when you walk away, or after twenty seconds.
+
+**First-run cards** appear once per player at their first shop, offer and wool, when they are out of combat. One card shows at a time at the right edge, away from the offer HUD. Each closes after ten seconds or when the player buys, answers or places the wool. The HUD board has a button for each.
+
 
 ## 2h. The party's screen (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 

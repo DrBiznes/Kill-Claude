@@ -34,7 +34,7 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
   Every layer has one weapon chest, and in about a third of runs a second one stands where a small chest would (`Economy.SECOND_WEAPON_CHEST`). Never three, and never at a spot of its own.
   Utility items are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
 - **Every layer has the same chests, so every layer costs the same to buy out:** 645 Tokens on layer 1, 675 with a second weapon chest. A new map needs no balancing for it.
-- **A Shrine of Chance stands in place of one small chest in two layers out of five** ("Shrines" below), so that layer has thirteen chests.
+- **Each world has one shrine spot,** and the seed puts a Shrine of Chance or a Copy Press on it, never both ("Shrines" below). It takes no chest's place.
 - **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck of whoever is there when the layer before is won: it goes along in the save (`Progress.luck`), so the layer deals the same chests whenever it is built again. Layer 1 has none.
 - They stand at least 34 blocks apart as long as there are spots for it.
 - Three of the five open spots nearest the combat shrine always hold small chests, and one of the three nearest the final fight a medical one.
@@ -119,8 +119,18 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 25 Tokens, about 80 with what the enemies drop: the three small chests beside it. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
 | **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15, 25 and 35 Tokens for a player's first three on a layer, then 100, 300, 900 (COMBAT §2.2a). In a party that plays with Greed the first three are 15, 35 and 55 ([MODIFIERS.md](MODIFIERS.md) §3) |
-| **Shrine of Chance** | As in Risk of Rain 2 (james, 2026-12-30: "a chance on each layer to replace a chest with a shrine of chance from ror2"). In two layers of five it stands where a small chest would, never one of the three by the combat shrine. A try costs 20 Tokens, then 30, 40, 55: 1.4 times as much each time. 45 tries in 100 give nothing; the others a passive at the shop's odds (grade 2). After two items it has nothing left for you. Everyone has their own tries, prices and luck. The numbers are **Claude's call** (`Economy.CHANCE_*`). It is the weapon shrine's reels until it has a model of its own |
-| **Copy Press** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). One in every main area |
+| **Shrine of Chance** | As in Risk of Rain 2 (james, 2026-12-30). One of the two things that can stand on the shrine spot. A try costs 20 Tokens, then 30, 40, 55: 1.4 times as much each time. 45 tries in 100 give nothing; the others a passive at the shop's odds (grade 2). After two items it has nothing left for you. Everyone has their own tries, prices and luck. The numbers are **Claude's call** (`Economy.CHANCE_*`) |
+| **Copy Press** | The other thing on the shrine spot. A copy of the passive it shows for one of yours of the same tier, no Tokens. The deeper the layer, the better what it shows (COMBAT §2.2b) |
+
+**The shrine spot** (james, 2027-01-01: one spot on each layer for both, and for other shrines later). The seed picks which stands there, half and half (`rooms/level/SpotShrines`; a new kind is one more value there). The maps mark it. A level authors it with `site.shrineSpot`, and `LevelChecks` keeps a 3 by 3 by 3 free with a row of floor in front. Where, and how it is dressed, is **Claude's call**:
+
+| World | The spot |
+|---|---|
+| The Terraces | A garden pavilion with red tile, beside the way up from the gate, past the arch |
+| The Sandbox | A beach umbrella and towel by the row of four castles |
+| The Frontier | The parlor on Main Street: red cloth, card tables, a wheel of fortune on a curtain |
+| Cold Storage | The curio shop: the red harbor house with its door open, right of the road up |
+| The Fine Print | A folded-paper roof with a ribbon bookmark and lanterns, beside the way up the fold |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.
@@ -223,7 +233,7 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 
 **Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and two utility rolls: [CHESTS.md](CHESTS.md) §2.
 
-**Since weapons left the chests** the sums above hold as they are: a second weapon chest makes a layer 30 Tokens dearer (all three branches then buy 105% of The Terraces' chests, two 75%), and a Shrine of Chance takes a small chest's 25 away and asks for more than that.
+**Since weapons left the chests** the sums above hold as they are: a second weapon chest makes a layer 30 Tokens dearer (all three branches then buy 105% of The Terraces' chests, two 75%).
 
 ## Difficulty
 

@@ -9,6 +9,7 @@ import com.killclaude.meta.Worlds;
 import com.killclaude.ranch.Boost;
 import com.killclaude.ranch.Boosts;
 import com.killclaude.ranch.Builder;
+import com.killclaude.ranch.Finds;
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
 import com.killclaude.ranch.Materials;
@@ -18,6 +19,7 @@ import com.killclaude.ranch.Sheet;
 import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.ranch.play.PlayModule;
+import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.RunChoices;
 import com.killclaude.run.save.RunSave;
 import com.killclaude.run.save.SavePart;
@@ -26,6 +28,9 @@ import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.RanchBook;
+import com.killclaude.subagent.SubagentKind;
+import com.killclaude.subagent.SubagentSkin;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -79,7 +84,7 @@ public final class RanchBuildGameTests {
         Set<UUID> party = Set.of(ann.getUUID(), ben);
         // Taken, then the game broke down before a save, and it was taken again: what is paid is in the profile, not in the run.
         for (int i = 0; i < 2; i++) Materials.pay(ann.server, run, party, "wool.terraces.bees", "terraces", RanchTuning.WOOL);
-        check(helper, timber(ann) == 1 && Profiles.get(ann, Gear.PART).scraps(GearSet.GARDENER) == 1, "a wool twice in one run: " + Profiles.get(ann, Built.PART) + Profiles.get(ann, Gear.PART));
+        check(helper, timber(ann) == 0 && Profiles.get(ann, Gear.PART).scraps(GearSet.GARDENER) == 1, "a wool twice in one run: " + Profiles.get(ann, Built.PART) + Profiles.get(ann, Gear.PART));
         Materials.pay(ann.server, run, party, "wool.terraces.mill", "terraces", RanchTuning.WOOL);
         for (int i = 0; i < 2; i++) Materials.pay(ann.server, run, party, "boss.terraces", "terraces", RanchTuning.BOSS);
         // The next layer of the same run, one without an outfit of its own, and another run.
@@ -89,11 +94,70 @@ public final class RanchBuildGameTests {
         ServerPlayer back = TestKit.fakePlayer(helper.getLevel(), ben);
         for (ServerPlayer player : List.of(ann, back)) {
             Gear gear = Profiles.get(player, Gear.PART);
-            check(helper, timber(player) == 7, (player == ann ? "she" : "he, who was away,") + " has timber: " + timber(player));
+            check(helper, timber(player) == 0, (player == ann ? "she" : "he, who was away,") + " has timber: " + timber(player));
             check(helper, gear.scraps(GearSet.GARDENER) == 3 && gear.crests(GearSet.GARDENER) == 1 && gear.scraps().size() == 2, "cloth: " + gear);
         }
         TestKit.leave(ann);
         TestKit.leave(back);
+        helper.succeed();
+    }
+
+    /** Those left at home are back with timber after so many runs that count, once for each run, and whoever came along waits. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void ranchExpeditionsBringTimber(GameTestHelper helper) {
+        ServerPlayer player = TestKit.fakePlayer(helper.getLevel(), UUID.randomUUID());
+        Materials.expeditions(player.server, UUID.randomUUID(), Set.of(player.getUUID()));
+        check(helper, Profiles.get(player, Built.PART).equals(Built.NONE), "nobody went and something happened");
+        Herd.give(player.getUUID(), SubagentKind.FORK, SubagentSkin.CLAY);
+        Herd.give(player.getUUID(), SubagentKind.SPROUT, SubagentSkin.CLAY);
+        String along = Profiles.get(player, Herd.PART).all().getFirst().key(), home = Profiles.get(player, Herd.PART).all().getLast().key();
+        Herd.take(player, along);
+        UUID run = UUID.randomUUID();
+        // The same end twice is one run.
+        for (int i = 0; i < 2; i++) Materials.expeditions(player.server, run, Set.of(player.getUUID()));
+        Built built = Profiles.get(player, Built.PART);
+        check(helper, built.trip(home) == 1 && built.trip(along) == 0 && built.timber() == 0, "one run out: " + built);
+        check(helper, again(Built.PART, built).equals(built), "not kept: " + again(Built.PART, built));
+        Materials.expeditions(player.server, UUID.randomUUID(), Set.of(player.getUUID()));
+        built = Profiles.get(player, Built.PART);
+        check(helper, built.timber() == RanchTuning.TRIP_TIMBER && built.trips().isEmpty(), "back from the trip: " + built);
+        // No more than so many are out at once, and those who went first go on.
+        List<String> many = List.of("a.a", "b.b", "c.c", "d.d", "e.e", "f.f");
+        Built lot = Built.NONE.expedition(UUID.randomUUID(), many);
+        check(helper, lot.trips().size() == RanchTuning.TRIPS_MOST && lot.expedition(UUID.randomUUID(), many).timber() == RanchTuning.TRIPS_MOST * RanchTuning.TRIP_TIMBER, "at once: " + lot);
+        TestKit.leave(player);
+        helper.succeed();
+    }
+
+    /** A wild node gives once in a run, to each their own, and a lost run keeps it. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void ranchWildNodesGiveOnce(GameTestHelper helper) {
+        ServerPlayer ann = TestKit.fakePlayer(helper.getLevel(), UUID.randomUUID()), ben = TestKit.fakePlayer(helper.getLevel(), UUID.randomUUID());
+        UUID run = UUID.randomUUID();
+        for (ServerPlayer player : List.of(ann, ben)) {
+            check(helper, Finds.take(player, run, "terraces", 0, false) != null && Finds.take(player, run, "terraces", 1, true) != null, "nothing from a node");
+            check(helper, Finds.take(player, run, "terraces", 0, false) == null && Finds.take(player, run, "terraces", 1, true) == null && Finds.taken(player, run, "terraces", 1), "a node twice");
+            check(helper, Profiles.get(player, Gear.PART).finds(GearSet.GARDENER) == RanchTuning.NODE_FINDS && Profiles.get(player, Pantry.PART).count(Ingredient.HONEYCOMB) == RanchTuning.NODE_FOOD, "what it gave");
+        }
+        check(helper, Finds.take(ann, run, "terraces", 2, false) != null && Finds.take(ann, UUID.randomUUID(), "terraces", 0, false) != null, "another node, or another run");
+        Gear gear = Profiles.get(ann, Gear.PART);
+        Pantry pantry = Profiles.get(ann, Pantry.PART);
+        check(helper, again(Gear.PART, gear).equals(gear) && again(Pantry.PART, pantry).equals(pantry), "not kept");
+        check(helper, Finds.take(ann, run, "load_test", 0, false) == null, "a world without a grove gave something");
+        TestKit.leave(ann);
+        TestKit.leave(ben);
+        helper.succeed();
+    }
+
+    /** Every world with an outfit has a grove in its level, and something to give. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200)
+    public static void everyWorldHasItsGrove(GameTestHelper helper) {
+        List<String> bad = new ArrayList<>();
+        for (GearSet set : GearSet.values()) {
+            if (Ingredient.of(set.world()) == null) bad.add(set.world() + " grows nothing");
+            if (Levels.get(set.world()).join().grove == null) bad.add(set.world() + " has no grove");
+        }
+        check(helper, bad.isEmpty(), String.join("\n", bad));
         helper.succeed();
     }
 
@@ -237,7 +301,7 @@ public final class RanchBuildGameTests {
             said(helper, boost.says(5));
         }
         for (Ingredient one : Ingredient.values()) said(helper, one.title());
-        for (GearSet set : GearSet.values()) for (Component text : List.of(set.title(), set.scrap(), set.crest(), Component.translatable("killclaude.gear.world." + set.world()))) said(helper, text);
+        for (GearSet set : GearSet.values()) for (Component text : List.of(set.title(), set.scrap(), set.find(), set.crest(), Component.translatable("killclaude.gear.world." + set.world()))) said(helper, text);
         for (RanchBook.Step step : RanchBook.shown()) {
             String id = step.name().toLowerCase(Locale.ROOT);
             said(helper, Component.translatable("killclaude.ranch.lesson." + id));

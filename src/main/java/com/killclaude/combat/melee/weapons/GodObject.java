@@ -1,5 +1,6 @@
 package com.killclaude.combat.melee.weapons;
 
+import com.killclaude.combat.melee.kit.LegendaryFx;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.melee.Chain;
 import com.killclaude.combat.melee.Hit;
@@ -74,7 +75,7 @@ public final class GodObject extends MeleeWeapon {
         return Chain.of(LooseHits.HAMMER, 0.9,
                 Hit.thrust(REACH, WIDTH, PUNCH, PUNCH_TICKS, Move.JAB_RIGHT).push(0.2, 0.05).step(0.1).hitStop(3),
                 Hit.thrust(REACH, WIDTH, PUNCH, PUNCH_TICKS, Move.JAB_LEFT).push(0.2, 0.05).step(0.1).hitStop(3),
-                Hit.sweep(REACH + 0.8, 130, BOTH, BOTH_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.9, 0.3).step(0.25).hitStop(5));
+                Hit.sweep(REACH + 0.8, 130, BOTH, BOTH_TICKS, Move.PUNCH_BOTH).way(Hit.Way.BOTH).push(0.9, 0.3).step(0.25).hitStop(5));
     }
 
     @Override
@@ -133,14 +134,14 @@ public final class GodObject extends MeleeWeapon {
             if (both) {
                 Vec3 middle = eye.add(ahead.scale(4.4)).add(0, -0.7, 0);
                 for (int s = -1; s <= 1; s += 2) {
-                    Fx.hand(level, Palette.GOLD, middle.add(side.scale(3.6 * s)), middle.add(side.scale(0.9 * s)), 3.2, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, false, PHANTOM);
-                    Fx.hand(level, Palette.GOLD, middle.add(side.scale(0.9 * s)), middle.add(side.scale(0.9 * s)), 3.2, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, true, 8);
+                    LegendaryFx.hand(level, Palette.GOLD, middle.add(side.scale(3.6 * s)), middle.add(side.scale(0.9 * s)), 3.2, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, false, PHANTOM);
+                    LegendaryFx.hand(level, Palette.GOLD, middle.add(side.scale(0.9 * s)), middle.add(side.scale(0.9 * s)), 3.2, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, true, 8);
                 }
             } else {
                 left = !left;
                 double s = left ? 1 : -1;
                 Vec3 from = eye.add(side.scale(1.9 * s)).add(ahead.scale(-0.2)), to = eye.add(side.scale(0.9 * s)).add(ahead.scale(2.6));
-                Fx.hand(level, Palette.GOLD, from, to, 1.9, ahead, Fx.Reach.FORWARD, left, 3, 3, false, true, true, PHANTOM + 2);
+                LegendaryFx.hand(level, Palette.GOLD, from, to, 1.9, ahead, Fx.Reach.FORWARD, left, 3, 3, false, true, true, PHANTOM + 2);
             }
             if (targets.isEmpty()) return;
             Set<LivingEntity> near = new LinkedHashSet<>(targets);
@@ -152,9 +153,9 @@ public final class GodObject extends MeleeWeapon {
                 for (LivingEntity target : near) {
                     if (!KitTargeting.isValidTarget(player, target)) continue;
                     Kit.hurt(player, weapon, target, damage, 0.2, 0.05, 2);
-                    Fx.burst(level, Palette.GOLD, target.getBoundingBox().getCenter(), 9, 1.2, 9);
+                    LegendaryFx.burst(level, Palette.GOLD, target.getBoundingBox().getCenter(), 9, 1.2, 9);
                 }
-                if (both) Fx.ring(level, Palette.GOLD, player.position().add(ahead.scale(4.4)), 3, 9);
+                if (both) LegendaryFx.ring(level, Palette.GOLD, player.position().add(ahead.scale(4.4)), 3, 9);
                 KitFx.sound(player, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 0.6f);
                 return false;
             });
@@ -162,7 +163,7 @@ public final class GodObject extends MeleeWeapon {
 
         @Override
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
-            MeleeItem.show(player, Move.CUT_BOTH, 0.7, Vec3.ZERO, 0);
+            MeleeItem.show(player, Move.PUNCH_BOTH, 0.7, Vec3.ZERO, 0);
             Vec3 ahead = KitTargeting.horizontalLook(player);
             raise(player, weapon, field(player, ahead), ahead);
             return false;
@@ -178,14 +179,14 @@ public final class GodObject extends MeleeWeapon {
         private void raise(ServerPlayer player, MeleeItem weapon, Vec3 middle, Vec3 ahead) {
             ServerLevel level = player.serverLevel();
             Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
-            Fx.gloom(level, Palette.GOLD, player.position(), 30, GONE);
-            Fx.storm(level, Palette.GOLD, middle, FIELD, GONE - 16);
+            LegendaryFx.gloom(level, Palette.GOLD, player.position(), 30, GONE);
+            LegendaryFx.storm(level, Palette.GOLD, middle, FIELD, GONE - 16);
             for (int s = -1; s <= 1; s += 2) {
                 Vec3 foot = middle.add(side.scale(APART * s));
                 hand(level, foot.add(0, -HEIGHT, 0), foot, palm(side, ahead, s), Fx.Reach.UP, s < 0, 0, 0, true, false, false, RISEN);
-                Fx.ring(level, Palette.GOLD, foot, 4, RISEN);
-                Fx.burst(level, Palette.GOLD, foot.add(0, 0.4, 0), 40, 4, RISEN + 6);
-                for (int i = -2; i <= 2; i++) Fx.crack(level, Palette.GOLD, foot, foot.add(ahead.scale(i * 2.2)).add(side.scale(-s * (3 - Math.abs(i)))), CRUSHED);
+                LegendaryFx.ring(level, Palette.GOLD, foot, 4, RISEN);
+                LegendaryFx.burst(level, Palette.GOLD, foot.add(0, 0.4, 0), 40, 4, RISEN + 6);
+                for (int i = -2; i <= 2; i++) LegendaryFx.crack(level, Palette.GOLD, foot, foot.add(ahead.scale(i * 2.2)).add(side.scale(-s * (3 - Math.abs(i)))), CRUSHED);
             }
             KitFx.sound(level, middle, SoundEvents.WARDEN_EMERGE, 1.4f, 1.3f);
             Lingering.start(player, "god_object_hands", GONE, age -> {
@@ -246,7 +247,7 @@ public final class GodObject extends MeleeWeapon {
         private void hand(ServerLevel level, Vec3 from, Vec3 to, Vec3 facing, Fx.Reach reach, boolean isLeft, int curlFrom, int curlTo,
                           boolean clip, boolean ghost, boolean fade, int ticks) {
             // A tick longer, so that the next one is there before this one is gone.
-            Fx.hand(level, Palette.GOLD, from, to, HEIGHT, facing, reach, isLeft, curlFrom, curlTo, clip, ghost, fade, ticks + 1);
+            LegendaryFx.hand(level, Palette.GOLD, from, to, HEIGHT, facing, reach, isLeft, curlFrom, curlTo, clip, ghost, fade, ticks + 1);
         }
 
         private void clap(ServerPlayer player, MeleeItem weapon, Vec3 middle, Vec3 ahead) {
@@ -254,13 +255,13 @@ public final class GodObject extends MeleeWeapon {
             for (LivingEntity target : Kit.around(player, middle, FIELD)) {
                 Kit.hurt(player, weapon, target, CLAP, 0, 0.25, 6);
                 Kit.stun(player, target, 30);
-                Fx.burst(level, Palette.GOLD, target.getBoundingBox().getCenter(), 14, 1.6, 12);
+                LegendaryFx.burst(level, Palette.GOLD, target.getBoundingBox().getCenter(), 14, 1.6, 12);
             }
             Vec3 up = middle.add(0, 5, 0);
-            Fx.beam(level, Palette.GOLD, middle.add(ahead.scale(-FIELD * 0.5)).add(0, 0.3, 0), middle.add(ahead.scale(FIELD * 0.8)).add(0, 0.3, 0), 0.5, 10);
-            Fx.pillar(level, Palette.GOLD, middle, 1.1, 18, 14);
-            for (int i = 1; i <= 3; i++) Fx.ring(level, Palette.GOLD, middle, FIELD * i / 3, 8 + i * 4);
-            Fx.burst(level, Palette.GOLD, up, 90, 9, 22);
+            LegendaryFx.beam(level, Palette.GOLD, middle.add(ahead.scale(-FIELD * 0.5)).add(0, 0.3, 0), middle.add(ahead.scale(FIELD * 0.8)).add(0, 0.3, 0), 0.5, 10);
+            LegendaryFx.pillar(level, Palette.GOLD, middle, 1.1, 18, 14);
+            for (int i = 1; i <= 3; i++) LegendaryFx.ring(level, Palette.GOLD, middle, FIELD * i / 3, 8 + i * 4);
+            LegendaryFx.burst(level, Palette.GOLD, up, 90, 9, 22);
             KitFx.sound(level, middle, SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.6f);
             KitFx.sound(level, middle, SoundEvents.BELL_RESONATE, 1.5f, 0.6f);
         }
@@ -274,13 +275,13 @@ public final class GodObject extends MeleeWeapon {
             for (int i = 0; i < 12; i++) {
                 double a = i * Math.PI / 6 + 0.2;
                 Vec3 end = middle.add(Math.cos(a) * FIELD, 0, Math.sin(a) * FIELD);
-                Fx.crack(level, Palette.GOLD, middle, end, 34);
-                Fx.spikes(level, Palette.GOLD, middle.lerp(end, 0.3), middle.lerp(end, 0.75), i % 2 == 0 ? 2.2 : 1.4, 5, 20);
+                LegendaryFx.crack(level, Palette.GOLD, middle, end, 34);
+                LegendaryFx.spikes(level, Palette.GOLD, middle.lerp(end, 0.3), middle.lerp(end, 0.75), i % 2 == 0 ? 2.2 : 1.4, 5, 20);
             }
-            Fx.ring(level, Palette.GOLD, middle, CRUSH_RADIUS, 10);
-            Fx.ring(level, Palette.GOLD, middle, FIELD, 18);
-            Fx.burst(level, Palette.GOLD, middle.add(0, 1, 0), 100, 10, 24);
-            for (int i = 0; i < 5; i++) Fx.bolt(level, Palette.GOLD, middle.add(Math.cos(i * 1.26) * 6, 16, Math.sin(i * 1.26) * 6), middle.add(Math.cos(i * 1.26) * 2, 0, Math.sin(i * 1.26) * 2), 0.3, 10);
+            LegendaryFx.ring(level, Palette.GOLD, middle, CRUSH_RADIUS, 10);
+            LegendaryFx.ring(level, Palette.GOLD, middle, FIELD, 18);
+            LegendaryFx.burst(level, Palette.GOLD, middle.add(0, 1, 0), 100, 10, 24);
+            for (int i = 0; i < 5; i++) LegendaryFx.bolt(level, Palette.GOLD, middle.add(Math.cos(i * 1.26) * 6, 16, Math.sin(i * 1.26) * 6), middle.add(Math.cos(i * 1.26) * 2, 0, Math.sin(i * 1.26) * 2), 0.3, 10);
             KitFx.sound(level, middle, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, 0.5f);
             KitFx.sound(level, middle, SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.5f);
         }

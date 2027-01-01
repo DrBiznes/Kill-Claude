@@ -17,11 +17,15 @@ import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Kitchen;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.ranch.food.Plate;
+import com.killclaude.ranch.life.Hands;
+import com.killclaude.ranch.sewing.Sewing;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.rooms.content.hub.RanchSites;
-import com.killclaude.ranch.life.Hands;
 import com.killclaude.subagent.Clothes;
+import com.killclaude.subagent.ClothesTier;
+import com.killclaude.subagent.Gear;
+import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.SubagentEntity;
@@ -40,6 +44,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -371,6 +376,15 @@ final class RanchScript {
             Garden.pick(p, Ingredient.APPLE);
             Kitchen.cook(p, Plate.of(Dish.TURNOVER, List.of()));
         });
+        // The wanted page says so when it is looked at. Then a hat from two cloth, and a dye flower for it.
+        then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.WANT, "", "")));
+        then(5, p -> {
+            Profiles.change(p, Gear.PART, old -> Gear.NONE.carved(GearSet.GARDENER, GearSet.SHOP, 0));
+            Profiles.change(p, Pantry.PART, pantry -> pantry.plus(Ingredient.DYE_FLOWER, 1));
+            String key = herd(p).all().get(2).key();
+            Sewing.did(p, Sewing.Do.sew(key, Clothes.STRAW, ClothesTier.PLAIN, GearSet.GARDENER));
+            Sewing.did(p, Sewing.Do.dye(key, Clothes.Slot.HAT, DyeColor.RED));
+        });
         then(20, p -> check("and the first visit is over", RanchBook.shown().stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), Profiles.get(p, RanchBook.LESSON) + ""));
         // Every page as somebody new sees it.
         then(5, p -> RanchBook.open(p));
@@ -457,7 +471,7 @@ final class RanchScript {
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/pay_branch", 40);
         press(buttons, "ranch/pay_boss", 40);
-        then(20, p -> check("a branch and a boss are three timber", Profiles.get(p, Built.PART).timber() == 3, Profiles.get(p, Built.PART) + ""));
+        then(20, p -> check("a branch and a boss are cloth and a crest", !Profiles.get(p, Gear.PART).scraps().isEmpty() && !Profiles.get(p, Gear.PART).crests().isEmpty(), Profiles.get(p, Gear.PART) + ""));
         for (boolean rich : new boolean[] {false, true}) {
             if (rich) {
                 press(buttons, "ranch/rich", 20);
@@ -471,7 +485,7 @@ final class RanchScript {
                     then(40, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), next))));
                 }
                 then(5, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), 3))));
-                then(40, p -> check("built to the top for nineteen timber", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 3 && Profiles.get(p, Built.PART).timber() == 44, Profiles.get(p, Built.PART) + ""));
+                then(40, p -> check("built to the top for nineteen timber", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 3 && Profiles.get(p, Built.PART).timber() == 41, Profiles.get(p, Built.PART) + ""));
             }
             then(5, p -> screen(null));
             then(40, Playground::enter);

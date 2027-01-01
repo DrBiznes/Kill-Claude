@@ -273,29 +273,25 @@ Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/a
 
 ### 2.2b The Copy Press
 
-**Decided** (james, 2026-12-28): one per layer shows an item, and you swap passives of the same tier for copies of it, like Risk of Rain 2's 3D printer. It is how you steer towards a build (§3a).
-**Built into every world** (james, 2026-12-30), and on the playground's board COPY PRESS. Its players' name is **Copy Press**, not the other game's word (**Claude's call**). No person has used one in a run.
+**Decided** (james, 2026-12-28; one run in two per layer since 2027-01-01): it shows an item, and you swap passives of the same tier for copies of it, like Risk of Rain 2's 3D printer. It is how you steer towards a build (§3a).
+**Every world can have it,** on the shrine spot it shares with the Shrine of Chance ([LOOT.md](LOOT.md), "Shrines"), and it is on the playground's board COPY PRESS. Its players' name is **Copy Press**, not the other game's word (**Claude's call**). No person has used one in a run.
 
 The rest is **Claude's call**, awaiting playtest:
 - **One for one, no Tokens, as often as you like.** What you lose is variety, and that is price enough.
-- **It shows the same item to everyone:** Common 60%, Uncommon 30%, Rare 10%. Only passives the run can give (`ItemPool`); no Legendary, no move, no Swap Space.
+- **It shows the same item to everyone,** rolled by the seed, better the deeper (james, 2027-01-01, "like in ror2"). The numbers are **Claude's call**. Only passives the run can give (`ItemPool`); no move, no Swap Space. A Legendary is traded for another Legendary.
+
+  | Layer | Common | Uncommon | Rare | Legendary |
+  |---|---|---|---|---|
+  | 1 | 75 | 22 | 3 | 0 |
+  | 2 | 35 | 48 | 15 | 2 |
+  | 3 | 10 | 47 | 35 | 8 |
 - **It takes any other passive of that tier.** They can't be held, so it picks one and asks: click to see what it wants, click again to give it, sneak and click for another of yours.
   It starts with what you have fewest of and names moves last. After ten seconds it asks anew.
 - Only the use button counts, whatever is in your hand, so a swing in a fight beside it gives nothing away.
 
 With no slot for a new kind of item it asks what that should replace (§2.2c), on top of the one it takes.
 
-**Where it stands** (**Claude's call**): in the main area, one spot per world, not moved by the seed. An empty building where there is one, else a few blocks of floor, two posts with a light and a sign. The maps mark it.
-
-| World | Where |
-|---|---|
-| The Terraces | Outdoors, beside the way up from the gate, past the arch |
-| The Sandbox | Outdoors, by the row of four castles |
-| The Frontier | The print shop on Main Street, once the telegraph office's empty front |
-| Cold Storage | A red harbor house right of the road up from where you arrive, the one with its door open |
-| The Fine Print | Outdoors, beside the way up the fold |
-
-The level says where (`Site.copyPress`), and `LevelChecks` keeps a 3 by 3 by 3 free there with a row of floor in front. The run places it and rolls the item (`SiteLoot`), the save keeps the item, and the run's end takes it away again.
+**Where it stands** is the shrine spot ([LOOT.md](LOOT.md), "Shrines"). The run places it and rolls the item (`SiteLoot`), the save keeps the item, and the run's end takes it away again.
 
 Code: `items/trade`.
 

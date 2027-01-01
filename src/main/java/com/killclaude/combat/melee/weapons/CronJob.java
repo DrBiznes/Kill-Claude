@@ -12,6 +12,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Statuses;
@@ -165,12 +166,12 @@ public final class CronJob extends MeleeWeapon {
         Fx.Way way = hit.width >= 360 ? Fx.Way.ROUND : Fx.way(hit.way);
         double height = player.getBbHeight() * 0.55 - Math.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
         // The blade, and under it the ghost of the same cut a moment longer.
-        Fx.slash(player, Palette.GOLD, hit.reach, hit.width, way, true);
-        Fx.slash(level, Palette.GOLD, player.getId(), player.position().add(0, height - 0.45, 0), ahead, hit.reach * 0.72, hit.width, way, false, 13);
+        RareFx.slash(player, Palette.GOLD, hit.reach, hit.width, way, true);
+        RareFx.slash(level, Palette.GOLD, player.getId(), player.position().add(0, height - 0.45, 0), ahead, hit.reach * 0.72, hit.width, way, false, 13);
         double[] turns = way == Fx.Way.ROUND ? new double[] {0, 90, 180, 270} : new double[] {way == Fx.Way.FROM_RIGHT ? -65 : 65};
         for (double turn : turns) {
             Vec3 end = player.position().add(ahead.yRot((float) Math.toRadians(turn)).scale(hit.reach * 0.9)).add(0, 0.9, 0);
-            Fx.burst(level, Palette.GOLD, end, 8, 1.1, 12);
+            RareFx.burst(level, Palette.GOLD, end, 8, 1.1, 12);
         }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.9f);
         KitFx.sound(player, SoundEvents.BELL_BLOCK, 0.15f, way == Fx.Way.ROUND ? 1.5f : 2);
@@ -207,7 +208,7 @@ public final class CronJob extends MeleeWeapon {
                 // The clock at the far side of the job, where its owner sees it from the middle: its hand comes round as the next run falls due.
                 if (run < RUNS && since % 3 == 0) {
                     int step = since * CLOCK_STEPS / EVERY;
-                    Fx.hover(level, Palette.GOLD, Fx.art(me, "clock" + step), at.add(ahead.scale(RADIUS + 1)).add(0, 3.6, 0), 1.3, 5, -1);
+                    RareFx.hover(level, Palette.GOLD, Fx.art(me, "clock" + step), at.add(ahead.scale(RADIUS + 1)).add(0, 3.6, 0), 1.3, 5, -1);
                 }
                 if (run <= RUNS) {
                     boolean last = run == RUNS;
@@ -217,7 +218,7 @@ public final class CronJob extends MeleeWeapon {
                         int blades = last ? 3 : 2;
                         for (int i = 0; i < blades; i++) {
                             double a = Math.PI * 2 * i / blades + since * Math.PI / 5 + run, b = a + Math.PI / 5;
-                            Fx.spin(level, Palette.GOLD, Fx.art(me, "scythe"), at.add(Math.cos(a) * 3.9, 2.8, Math.sin(a) * 3.9),
+                            RareFx.spin(level, Palette.GOLD, Fx.art(me, "scythe"), at.add(Math.cos(a) * 3.9, 2.8, Math.sin(a) * 3.9),
                                     at.add(Math.cos(b) * 3.9, 2.8, Math.sin(b) * 3.9), last ? 1.5 : 1.15, 2);
                         }
                     }
@@ -230,13 +231,13 @@ public final class CronJob extends MeleeWeapon {
         private void reap(ServerPlayer player, MeleeItem weapon, Vec3 at, Vec3 ahead, int run, boolean last) {
             ServerLevel level = player.serverLevel();
             Vec3 way = ahead.yRot((float) (run * Math.PI / 2));
-            Fx.slash(level, Palette.GOLD, -1, at.add(0, 0.55, 0), way, RADIUS, 360, Fx.Way.ROUND, true, 11);
-            Fx.slash(level, Palette.GOLD, -1, at.add(0, 1.3, 0), way.scale(-1), RADIUS * 0.7, 360, Fx.Way.ROUND, false, 9);
-            Fx.burst(level, Palette.GOLD, at.add(0, 0.4, 0), last ? 40 : 16, last ? 5 : 3, 16);
+            RareFx.slash(level, Palette.GOLD, -1, at.add(0, 0.55, 0), way, RADIUS, 360, Fx.Way.ROUND, true, 11);
+            RareFx.slash(level, Palette.GOLD, -1, at.add(0, 1.3, 0), way.scale(-1), RADIUS * 0.7, 360, Fx.Way.ROUND, false, 9);
+            RareFx.burst(level, Palette.GOLD, at.add(0, 0.4, 0), last ? 40 : 16, last ? 5 : 3, 16);
             for (int i = 0; i < 4; i++) {
                 double a = i * Math.PI / 2 + run * 0.6;
                 Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-                Fx.crack(level, Palette.GOLD, at.add(out.scale(1.2)), at.add(out.scale(RADIUS)), 16);
+                RareFx.crack(level, Palette.GOLD, at.add(out.scale(1.2)), at.add(out.scale(RADIUS)), 16);
             }
             KitFx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.7f);
             KitFx.sound(level, at, SoundEvents.BELL_BLOCK, last ? 1.2f : 0.5f, last ? 0.7f : 1.6f);
@@ -244,16 +245,16 @@ public final class CronJob extends MeleeWeapon {
                 // Four great scythes out of the sky, on the slants, so that the way ahead stays open.
                 for (int i = 0; i < 4; i++) {
                     Vec3 out = ahead.yRot((float) (Math.PI / 4 + i * Math.PI / 2));
-                    Fx.plane(level, Palette.GOLD, Fx.art(me, "scythe"), Kit.ground(player, at.add(out.scale(RADIUS))), out.scale(-1), 5.5, Fx.Motion.FALL, 26);
+                    RareFx.plane(level, Palette.GOLD, Fx.art(me, "scythe"), Kit.ground(player, at.add(out.scale(RADIUS))), out.scale(-1), 5.5, Fx.Motion.FALL, 26);
                 }
-                Fx.ring(level, Palette.GOLD, at, RADIUS + 1, 14);
+                RareFx.ring(level, Palette.GOLD, at, RADIUS + 1, 14);
                 KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
             }
             for (LivingEntity target : Kit.around(player, at, RADIUS)) {
                 Kit.pull(target, at, 0.45);
                 Kit.hurt(player, weapon, target, last ? LAST_RUN : RUN, 0, 0.1, last ? 5 : 3);
                 if (target.isAlive()) Statuses.bleed(player, target, weapon.id(), BLEED, BLEED_SECONDS, 1);
-                Fx.burst(level, Palette.GOLD, target.getBoundingBox().getCenter(), 8, 1.0, 10);
+                RareFx.burst(level, Palette.GOLD, target.getBoundingBox().getCenter(), 8, 1.0, 10);
             }
         }
     }

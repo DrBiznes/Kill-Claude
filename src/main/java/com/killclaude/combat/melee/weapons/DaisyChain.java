@@ -12,6 +12,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
 import com.killclaude.combat.status.Status;
@@ -71,9 +72,9 @@ public final class DaisyChain extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.POLE, 1.25,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.3, 0.1).hitStop(3),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
-                Hit.sweep(REACH, LAST_ARC, LAST, LAST_TICKS, Move.POLE_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.FLAIL_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.3, 0.1).hitStop(3),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.FLAIL_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
+                Hit.sweep(REACH, LAST_ARC, LAST, LAST_TICKS, Move.FLAIL_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4));
     }
 
     @Override
@@ -136,16 +137,16 @@ public final class DaisyChain extends MeleeWeapon {
         ServerLevel level = player.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(player);
         boolean last = hit.way == Hit.Way.BOTH;
-        if (hit.way != Hit.Way.FROM_LEFT) Fx.lash(player, Palette.DAISY, Fx.Lash.DAISY, Fx.Stroke.FROM_RIGHT, ahead, hit.reach, hit.width + 40, last, 12);
-        if (hit.way != Hit.Way.FROM_RIGHT) Fx.lash(player, Palette.DAISY, Fx.Lash.DAISY, Fx.Stroke.FROM_LEFT, ahead, hit.reach, hit.width + 40, last, 12);
+        if (hit.way != Hit.Way.FROM_LEFT) RareFx.lash(player, Palette.DAISY, Fx.Lash.DAISY, Fx.Stroke.FROM_RIGHT, ahead, hit.reach, hit.width + 40, last, 12);
+        if (hit.way != Hit.Way.FROM_RIGHT) RareFx.lash(player, Palette.DAISY, Fx.Lash.DAISY, Fx.Stroke.FROM_LEFT, ahead, hit.reach, hit.width + 40, last, 12);
         // The blade's own path, broad and bright: the chain alone ends off to the side, and from behind is a few small pixels.
         // Broad, with a green one under it: white and yellow alone are lost on a white floor.
-        Fx.slash(player, Palette.DAISY, hit.reach * 0.85, hit.width + 30, Fx.way(hit.way), true);
+        RareFx.slash(player, Palette.DAISY, hit.reach * 0.85, hit.width + 30, Fx.way(hit.way), true);
         Vec3 under = player.position().add(0, player.getBbHeight() * 0.55 - Math.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8 - 0.35, 0);
-        Fx.slash(level, Palette.LEAF, player.getId(), under, ahead, hit.reach * 0.68, hit.width + 30, Fx.way(hit.way), true, 10);
+        RareFx.slash(level, Palette.LEAF, player.getId(), under, ahead, hit.reach * 0.68, hit.width + 30, Fx.way(hit.way), true, 10);
         for (int side = -1; side <= 1; side += last ? 1 : 2) {
             Vec3 end = player.position().add(ahead.yRot((float) Math.toRadians(side * hit.width / 2)).scale(hit.reach * 0.92)).add(0, 1.0, 0);
-            Fx.burst(level, Palette.DAISY, end, last ? 12 : 6, last ? 1.5 : 1.0, 12);
+            RareFx.burst(level, Palette.DAISY, end, last ? 12 : 6, last ? 1.5 : 1.0, 12);
         }
         KitFx.sound(player, SoundEvents.CHAIN_PLACE, 1, 0.8f);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, last ? 1.0f : 1.4f);
@@ -187,7 +188,7 @@ public final class DaisyChain extends MeleeWeapon {
             for (LivingEntity target : targets) {
                 Statuses.hold(player, target, Status.SHOCK, SHOCK_TICKS, 1);
                 Vec3 at = target.getBoundingBox().getCenter();
-                Fx.bolt(level, Palette.DAISY, at.add(0, 1.6, 0), at, 0.1, 5);
+                RareFx.bolt(level, Palette.DAISY, at.add(0, 1.6, 0), at, 0.1, 5);
             }
             List<LivingEntity> chain = strung.get(player.getUUID());
             if (chain == null) return;
@@ -197,8 +198,8 @@ public final class DaisyChain extends MeleeWeapon {
             for (LivingEntity other : List.copyOf(chain)) {
                 if (!other.isAlive() || targets.contains(other)) continue;
                 Vec3 at = other.getBoundingBox().getCenter();
-                Fx.bolt(level, Palette.DAISY, first.getBoundingBox().getCenter(), at, 0.14, 7);
-                Fx.burst(level, Palette.DAISY, at, 8, 1.0, 9);
+                RareFx.bolt(level, Palette.DAISY, first.getBoundingBox().getCenter(), at, 0.14, 7);
+                RareFx.burst(level, Palette.DAISY, at, 8, 1.0, 9);
                 Kit.hurt(player, weapon, other, hit.damage * SHARE, 0, 0, 2);
             }
         }
@@ -211,7 +212,7 @@ public final class DaisyChain extends MeleeWeapon {
             LivingEntity first = aimed(player);
             if (first == null) {
                 Vec3 from = hand(player);
-                Fx.links(level, Palette.DAISY, from, player.getEyePosition().add(player.getLookAngle().scale(THROW)), 6);
+                RareFx.links(level, Palette.DAISY, from, player.getEyePosition().add(player.getLookAngle().scale(THROW)), 6);
                 return false;
             }
             use.done = true;
@@ -261,8 +262,8 @@ public final class DaisyChain extends MeleeWeapon {
             Kit.hurt(player, weapon, target, LINK, 0.1, 0.1, 2);
             Statuses.hold(player, target, Status.SHOCK, SHOCK_TICKS, 1);
             Vec3 at = target.getBoundingBox().getCenter();
-            Fx.bolt(level, Palette.DAISY, at.add(0, 3, 0), at, 0.16, 7);
-            Fx.burst(level, Palette.DAISY, at, 12, 1.2, 11);
+            RareFx.bolt(level, Palette.DAISY, at.add(0, 3, 0), at, 0.16, 7);
+            RareFx.burst(level, Palette.DAISY, at, 12, 1.2, 11);
             KitFx.sound(target, SoundEvents.CHAIN_BREAK, 0.9f, 1.3f);
         }
 
@@ -276,14 +277,14 @@ public final class DaisyChain extends MeleeWeapon {
                 Vec3 next = target.position().add(0, target.getBbHeight() * 0.65, 0);
                 Vec3 way = next.subtract(last);
                 double length = way.length();
-                Fx.links(level, Palette.DAISY, last, next, 4);
-                Fx.links(level, Palette.DAISY, last.add(0, 0.16, 0), next.add(0, 0.16, 0), 4);
+                RareFx.links(level, Palette.DAISY, last, next, 4);
+                RareFx.links(level, Palette.DAISY, last.add(0, 0.16, 0), next.add(0, 0.16, 0), 4);
                 for (double d = 0.9; d < length - 0.5; d += 1.1) {
                     Vec3 at = last.add(way.scale(d / length));
                     // None right in front of one's own eyes.
-                    if (at.distanceToSqr(player.getEyePosition()) > 9) Fx.hover(level, Palette.DAISY, Fx.art(me, "daisy"), at.add(0, 0.1, 0), 0.27, 4, -1);
+                    if (at.distanceToSqr(player.getEyePosition()) > 9) RareFx.hover(level, Palette.DAISY, Fx.art(me, "daisy"), at.add(0, 0.1, 0), 0.27, 4, -1);
                 }
-                if (blooms) Fx.hover(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 1.35, 0), 0.5, 4, target.getId());
+                if (blooms) RareFx.hover(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 1.35, 0), 0.5, 4, target.getId());
                 last = next;
             }
         }
@@ -297,14 +298,14 @@ public final class DaisyChain extends MeleeWeapon {
             for (LivingEntity target : chain) {
                 if (!target.isAlive()) continue;
                 Vec3 at = target.getBoundingBox().getCenter();
-                Fx.bolt(level, Palette.DAISY, at, heap.add(0, 1, 0), 0.18, 9);
-                Fx.sprite(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 1.7, 0), 0.7, 1.2, 14);
-                Fx.burst(level, Palette.DAISY, at, 20, 2.0, 15);
+                RareFx.bolt(level, Palette.DAISY, at, heap.add(0, 1, 0), 0.18, 9);
+                RareFx.sprite(level, Palette.DAISY, Fx.art(me, "bloom"), target.position().add(0, target.getBbHeight() + 1.7, 0), 0.7, 1.2, 14);
+                RareFx.burst(level, Palette.DAISY, at, 20, 2.0, 15);
                 Kit.hurt(player, weapon, target, YANK, 0, 0.15, 4);
             }
-            Fx.spikes(level, Palette.DAISY, heap.add(-1.2, 0, 0), heap.add(1.2, 0, 0), 1.3, 4, 14);
-            Fx.ring(level, Palette.DAISY, heap, 3, 12);
-            Fx.burst(level, Palette.DAISY, heap.add(0, 1, 0), 30, 3, 18);
+            RareFx.spikes(level, Palette.DAISY, heap.add(-1.2, 0, 0), heap.add(1.2, 0, 0), 1.3, 4, 14);
+            RareFx.ring(level, Palette.DAISY, heap, 3, 12);
+            RareFx.burst(level, Palette.DAISY, heap.add(0, 1, 0), 30, 3, 18);
             KitFx.sound(level, heap, SoundEvents.CHAIN_BREAK, 1.4f, 0.6f);
             KitFx.sound(level, heap, SoundEvents.TRIDENT_THUNDER.value(), 0.4f, 1.7f);
         }

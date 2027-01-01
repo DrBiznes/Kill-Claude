@@ -11,6 +11,7 @@ import com.killclaude.combat.melee.kit.Fx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
+import com.killclaude.combat.melee.kit.RareFx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
@@ -107,14 +108,14 @@ public final class HighVoltage extends MeleeWeapon {
             for (LivingEntity target : targets) {
                 Statuses.hold(player, target, Status.SHOCK, SHOCK_TICKS, 1);
                 Vec3 at = target.getBoundingBox().getCenter();
-                Fx.bolt(level, Palette.STORM, at.add((level.random.nextDouble() - 0.5) * 1.4, 0.9, (level.random.nextDouble() - 0.5) * 1.4), at, 0.05, 5);
+                RareFx.bolt(level, Palette.STORM, at.add((level.random.nextDouble() - 0.5) * 1.4, 0.9, (level.random.nextDouble() - 0.5) * 1.4), at, 0.05, 5);
             }
             if (hit.damage != SMASH || targets.isEmpty()) return;
             LivingEntity from = targets.getFirst();
             Vec3 middle = from.getBoundingBox().getCenter();
             nearest(player, from.position(), ARC_REACH, targets).stream().limit(ARCS).forEach(other -> {
-                Fx.bolt(level, Palette.STORM, middle, other.getBoundingBox().getCenter(), 0.09, 8);
-                Fx.burst(level, Palette.STORM, other.getBoundingBox().getCenter(), 8, 0.8, 8);
+                RareFx.bolt(level, Palette.STORM, middle, other.getBoundingBox().getCenter(), 0.09, 8);
+                RareFx.burst(level, Palette.STORM, other.getBoundingBox().getCenter(), 8, 0.8, 8);
                 Statuses.hold(player, other, Status.SHOCK, SHOCK_TICKS, 1);
                 Kit.hurt(player, weapon, other, ARC_DAMAGE, 0.1, 0, 2);
             });
@@ -132,8 +133,8 @@ public final class HighVoltage extends MeleeWeapon {
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
             ServerLevel level = player.serverLevel();
             if (use.age == 0) {
-                MeleeItem.show(player, Move.CUT_BOTH, 0.9, Vec3.ZERO, 0);
-                Fx.orbit(player, Palette.STORM, 0.9, 1.1, 5, SLAM_LANDS + 3);
+                MeleeItem.show(player, Move.PUNCH_BOTH, 0.9, Vec3.ZERO, 0);
+                RareFx.orbit(player, Palette.STORM, 0.9, 1.1, 5, SLAM_LANDS + 3);
                 KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.6f);
                 return true;
             }
@@ -143,17 +144,17 @@ public final class HighVoltage extends MeleeWeapon {
             // From high on either side, so the way ahead stays clear to see.
             Vec3 side = new Vec3(-use.way.z, 0, use.way.x);
             for (int i = -1; i <= 1; i += 2) {
-                Fx.bolt(level, Palette.STORM, ground.add(side.scale(i * 8)).add(0, 12, 0), ground.add(side.scale(i * 2.5)), 0.11, 10);
-                Fx.bolt(level, Palette.STORM, ground.add(side.scale(i * 4)).add(0, 9, 0), ground.add(side.scale(i * SLAM_RADIUS * 0.8)), 0.07, 8);
+                RareFx.bolt(level, Palette.STORM, ground.add(side.scale(i * 8)).add(0, 12, 0), ground.add(side.scale(i * 2.5)), 0.11, 10);
+                RareFx.bolt(level, Palette.STORM, ground.add(side.scale(i * 4)).add(0, 9, 0), ground.add(side.scale(i * SLAM_RADIUS * 0.8)), 0.07, 8);
             }
-            Fx.ring(level, Palette.STORM, ground, SLAM_RADIUS, 10);
+            RareFx.ring(level, Palette.STORM, ground, SLAM_RADIUS, 10);
             for (int i = 0; i < 8; i++) {
                 double a = i * Math.PI / 4 + 0.3;
                 Vec3 end = ground.add(Math.cos(a) * SLAM_RADIUS, 0, Math.sin(a) * SLAM_RADIUS);
-                Fx.crack(level, Palette.STORM, ground, end, 24);
-                Fx.spikes(level, Palette.STORM, ground.lerp(end, 0.7), end, 0.9, 2, 14);
+                RareFx.crack(level, Palette.STORM, ground, end, 24);
+                RareFx.spikes(level, Palette.STORM, ground.lerp(end, 0.7), end, 0.9, 2, 14);
             }
-            Fx.burst(level, Palette.STORM, ground.add(0, 0.3, 0), 30, 3.5, 14);
+            RareFx.burst(level, Palette.STORM, ground.add(0, 0.3, 0), 30, 3.5, 14);
             List<LivingEntity> struck = Kit.around(player, ground, SLAM_RADIUS);
             for (LivingEntity target : struck) {
                 shocked(player, weapon, target, SLAM);
@@ -168,10 +169,10 @@ public final class HighVoltage extends MeleeWeapon {
                 if (near.isEmpty()) break;
                 LivingEntity next = near.getFirst();
                 Vec3 to = next.getBoundingBox().getCenter();
-                Fx.bolt(level, Palette.STORM, at, to, 0.14, 12);
-                Fx.bolt(level, Palette.STORM, to.add(0, 9, 0), to, 0.07, 10);
-                Fx.ring(level, Palette.STORM, next.position(), 1.3, 9);
-                Fx.orbit(next, Palette.STORM, next.getBbWidth() * 0.7 + 0.2, next.getBbHeight() * 0.6, 3, 20);
+                RareFx.bolt(level, Palette.STORM, at, to, 0.14, 12);
+                RareFx.bolt(level, Palette.STORM, to.add(0, 9, 0), to, 0.07, 10);
+                RareFx.ring(level, Palette.STORM, next.position(), 1.3, 9);
+                RareFx.orbit(next, Palette.STORM, next.getBbWidth() * 0.7 + 0.2, next.getBbHeight() * 0.6, 3, 20);
                 shocked(player, weapon, next, LEAP_DAMAGE);
                 done.add(next);
                 at = to;

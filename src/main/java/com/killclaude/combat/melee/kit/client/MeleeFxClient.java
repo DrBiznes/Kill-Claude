@@ -11,6 +11,7 @@ import com.killclaude.combat.melee.kit.MeleeWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapons;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.melee.kit.PixelArt;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.spell.client.FxCanvas;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,9 +54,11 @@ public final class MeleeFxClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> LIVE.clear());
         NeoForge.EVENT_BUS.addListener(MeleeFxClient::render);
         NeoForge.EVENT_BUS.addListener(MeleeFxClient::gloom);
+        LegendaryFxClient.init();
     }
 
     private static void spawn(MeleeFxPayload p) {
+        if (LegendaryFxClient.take(p)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (mc.level != level) {
@@ -83,8 +86,14 @@ public final class MeleeFxClient {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         V.begin(event.getCamera());
+        SwipeFx.begin(event.getCamera());
+        UncommonFxClient.begin(event.getCamera());
+        RareFxClient.begin(event.getCamera());
         for (Live live : LIVE) draw(live, live.age + partial, partial);
         V.end();
+        SwipeFx.end();
+        UncommonFxClient.end();
+        RareFxClient.end();
         RubbleFx.flush();
     }
 
@@ -96,8 +105,17 @@ public final class MeleeFxClient {
         Vec3 a = p.a();
         Entity owner = p.owner() < 0 ? null : level.getEntity(p.owner());
         if (owner != null && live.offset != null) a = owner.getPosition(partial).add(live.offset);
+        if (UncommonFx.isMarked(p)) {
+            p = UncommonFx.unmark(p);
+            if (UncommonFxClient.draw(V, p, a, t, alpha, partial, level.getGameTime() % 24000 + partial)) return;
+        }
+        if (!p.art().isEmpty() && p.art().charAt(0) == MeleeFxPayload.RARE) {
+            RareFxClient.draw(V, p, a, owner == null ? p.a() : owner.getPosition(partial), t, partial, alpha);
+            return;
+        }
         switch (p.shape()) {
             case SLASH -> slash(p, a, t, alpha);
+            case SWIPE -> SwipeFx.draw(p, a, t);
             case THRUST -> thrust(p, t, alpha);
             case RING -> ring(p, part, alpha);
             case BURST -> burst(p, t, alpha);
@@ -416,7 +434,7 @@ public final class MeleeFxClient {
 
     // --- drawings --------------------------------------------------------------------------------
 
-    private static PixelArt art(String name) {
+    static PixelArt art(String name) {
         int colon = name.indexOf(':');
         if (colon < 0) return null;
         MeleeWeapon weapon = MeleeWeapons.get(name.substring(0, colon));
@@ -438,11 +456,11 @@ public final class MeleeFxClient {
     }
 
     /** One run of pixels of one colour: from {@code x0} to {@code x1} in pixels, in row {@code y} from the top. */
-    private interface Run {
+    interface Run {
         void run(int x0, int x1, int y, int rgb);
     }
 
-    private static void runs(PixelArt art, Palette c, Run into) {
+    static void runs(PixelArt art, Palette c, Run into) {
         for (int y = 0; y < art.height(); y++) {
             String row = art.rows()[y];
             for (int x = 0; x < row.length(); ) {

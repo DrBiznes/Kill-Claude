@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.cold_storage;
 
 import static com.killclaude.rooms.level.Site.box;
 
+import com.killclaude.rooms.style.GroveNooks;
 import com.killclaude.rooms.content.cold_storage.built.ice_hotel.HotelShell;
 import com.killclaude.rooms.content.cold_storage.built.ice_hotel.IceHotel;
 import com.killclaude.rooms.content.cold_storage.built.lighthouse.Lighthouse;
@@ -88,7 +89,9 @@ public final class ColdStorage {
             ColdPlaces.build(site, s);
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             HarborTown.build(s, land);
-            ColdPlaces.printShop(site, s, land);
+            ColdPlaces.curioShop(site, s, land);
+            // Across the road from it.
+            GroveNooks.frost(site, s, -13, land.top(-13, 102) + 1, 102, Direction.EAST);
             Slide.build(site, s, land);
             Lighthouse.build(site, s);
             ColdDetails.build(site, s, land);

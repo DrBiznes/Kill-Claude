@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
@@ -59,7 +60,7 @@ public final class TwoFactor extends MeleeWeapon {
         return Chain.of(LooseHits.HAMMER, 1.45,
                 Hit.thrust(REACH, WIDTH, JAB, JAB_TICKS, Move.JAB_RIGHT).push(0.12, 0.02).step(0.1),
                 Hit.thrust(REACH, WIDTH, JAB, JAB_TICKS, Move.JAB_LEFT).push(0.12, 0.02).step(0.1),
-                Hit.sweep(REACH + 0.3, 100, BOTH, BOTH_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.25).hitStop(3));
+                Hit.sweep(REACH + 0.3, 100, BOTH, BOTH_TICKS, Move.PUNCH_BOTH).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.25).hitStop(3));
     }
 
     @Override
@@ -131,8 +132,8 @@ public final class TwoFactor extends MeleeWeapon {
                     Kit.hurt(player, weapon, target, damage, 0.05, 0, 1);
                     ServerLevel level = player.serverLevel();
                     Vec3 at = target.getBoundingBox().getCenter();
-                    Fx.sprite(level, Palette.TEAL, Fx.art(TwoFactor.this, "check"), at.add(0, target.getBbHeight() * 0.6, 0), 0.32, 0.45, 8);
-                    Fx.burst(level, Palette.TEAL, at, 6, 0.7, 7);
+                    UncommonFx.sprite(level, Palette.TEAL, Fx.art(TwoFactor.this, "check"), at.add(0, target.getBbHeight() * 0.6, 0), 0.32, 0.45, 8);
+                    UncommonFx.burst(level, Palette.TEAL, at, 6, 0.7, 7);
                 }
                 KitFx.sound(player, SoundEvents.NOTE_BLOCK_PLING.value(), 0.5f, 1.8f);
                 return false;
@@ -143,12 +144,12 @@ public final class TwoFactor extends MeleeWeapon {
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
             ServerLevel level = player.serverLevel();
             if (use.age == 0) {
-                MeleeItem.show(player, Move.CUT_BOTH, 0.8, Vec3.ZERO, 0);
+                MeleeItem.show(player, Move.PUNCH_BOTH, 0.8, Vec3.ZERO, 0);
                 // Two phantom hands, one from each side, that meet ahead.
                 Vec3 ahead = use.way, side = new Vec3(-ahead.z, 0, ahead.x), middle = player.position().add(ahead.scale(3.8)).add(0, -0.15, 0);
                 for (int s = -1; s <= 1; s += 2) {
-                    Fx.hand(level, Palette.TEAL, middle.add(side.scale(2.6 * s)), middle.add(side.scale(0.3 * s)), 1.5, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, false, CLAP_LANDS + 1);
-                    Fx.hand(level, Palette.TEAL, middle.add(side.scale(0.3 * s)), middle.add(side.scale(0.3 * s)), 1.5, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, true, 9);
+                    UncommonFx.hand(level, Palette.TEAL, middle.add(side.scale(2.6 * s)), middle.add(side.scale(0.3 * s)), 1.5, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, false, CLAP_LANDS + 1);
+                    UncommonFx.hand(level, Palette.TEAL, middle.add(side.scale(0.3 * s)), middle.add(side.scale(0.3 * s)), 1.5, side.scale(-s), Fx.Reach.UP, s < 0, 0, 0, false, true, true, 9);
                 }
                 KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.8f);
                 return true;
@@ -170,10 +171,10 @@ public final class TwoFactor extends MeleeWeapon {
         private void wave(ServerPlayer player, MeleeItem weapon, Vec3 origin, Vec3 ahead) {
             ServerLevel level = player.serverLevel();
             Vec3 middle = origin.add(ahead.scale(3.6)).add(0, 1.2, 0);
-            Fx.burst(level, Palette.TEAL, middle, 26, 2.4, 11);
+            UncommonFx.burst(level, Palette.TEAL, middle, 26, 2.4, 11);
             for (int i = 1; i <= 3; i++) {
                 double r = CLAP_REACH * i / 3;
-                Fx.slash(level, Palette.TEAL, -1, origin.add(0, 0.5, 0), ahead, r, CLAP_ARC, Fx.Way.FROM_RIGHT, false, 6 + i * 2);
+                UncommonFx.slash(level, Palette.TEAL, -1, origin.add(0, 0.5, 0), ahead, r, CLAP_ARC, Fx.Way.FROM_RIGHT, false, 6 + i * 2);
             }
             // Where the wave is, not where its maker has got to or looks by now.
             for (LivingEntity target : Kit.around(player, origin, CLAP_REACH)) {
@@ -181,7 +182,7 @@ public final class TwoFactor extends MeleeWeapon {
                 if (to.length() > target.getBbWidth() / 2 + 0.8 && to.normalize().dot(ahead) < Math.cos(Math.toRadians(CLAP_ARC / 2 + 5))) continue;
                 Kit.hurt(player, weapon, target, CLAP, 0.3, 0.1, 3);
                 Kit.stun(player, target, CLAP_STUN);
-                Fx.sprite(level, Palette.TEAL, Fx.art(TwoFactor.this, "check"), target.getBoundingBox().getCenter().add(0, target.getBbHeight() * 0.6, 0), 0.4, 0.5, 9);
+                UncommonFx.sprite(level, Palette.TEAL, Fx.art(TwoFactor.this, "check"), target.getBoundingBox().getCenter().add(0, target.getBbHeight() * 0.6, 0), 0.4, 0.5, 9);
             }
             KitFx.sound(level, middle, SoundEvents.MACE_SMASH_AIR, 1f, 1.3f);
         }

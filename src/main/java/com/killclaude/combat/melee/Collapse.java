@@ -2,10 +2,10 @@ package com.killclaude.combat.melee;
 
 import static com.killclaude.combat.melee.MeleeTuning.*;
 
+import com.killclaude.combat.melee.kit.LegendaryFx;
 import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
-import com.killclaude.combat.melee.kit.Fx;
 import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
@@ -69,7 +69,7 @@ final class Collapse implements Special {
                 Vec3 way = in.multiply(1, 0, 1).normalize().scale(pull);
                 target.setDeltaMovement(way.x, light ? Math.max(target.getDeltaMovement().y, 0.12) : target.getDeltaMovement().y, way.z);
                 target.hurtMarked = true;
-                if (use.age % 4 == 0) Fx.thrust(level, Palette.NIGHT, target.getBoundingBox().getCenter(), target.getBoundingBox().getCenter().add(way.normalize().scale(2)), 5);
+                if (use.age % 4 == 0) LegendaryFx.thrust(level, Palette.NIGHT, target.getBoundingBox().getCenter(), target.getBoundingBox().getCenter().add(way.normalize().scale(2)), 5);
             }
             return true;
         }

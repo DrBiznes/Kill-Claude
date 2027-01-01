@@ -95,7 +95,7 @@ final class GardenArt {
 
     private static boolean near(LocalPlayer player) {
         if (player == null || HubLayout.of(player.level()) != HubLayout.LAND) return false;
-        for (Ingredient one : Ingredient.values()) {
+        for (Ingredient one : Ingredient.grown()) {
             if (RanchGarden.bed(one).move(world(Vec3.ZERO)).distanceToSqr(player.position()) < SEEN * SEEN) return true;
         }
         return false;
@@ -113,7 +113,7 @@ final class GardenArt {
         Minecraft game = Minecraft.getInstance();
         ClientLevel level = game.level;
         if (level == null || game.isPaused() || !near(game.player) || level.getGameTime() % 4 != 0) return;
-        Ingredient what = Ingredient.values()[level.random.nextInt(Ingredient.values().length)];
+        Ingredient what = Ingredient.grown().get(level.random.nextInt(Ingredient.grown().size()));
         List<BlockPos> at = grown(what);
         if (at.isEmpty()) return;
         BlockPos p = at.get(level.random.nextInt(at.size()));
@@ -319,7 +319,7 @@ final class GardenArt {
         Vec3 eye = event.getCamera().getPosition(), view = new Vec3(event.getCamera().getLookVector());
         Ingredient aimed = FoodClient.aimed();
         List<Shown> near = new ArrayList<>();
-        for (Ingredient one : Ingredient.values()) {
+        for (Ingredient one : Ingredient.grown()) {
             Vec3 at = world(RanchGarden.panel(one));
             double reach = ripe(one) > 0 ? PANEL : EMPTY;
             if (player.getEyePosition().distanceTo(at) > reach) continue;

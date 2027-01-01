@@ -108,8 +108,8 @@ public final class Overclock extends TomeSpell {
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         fx(level, Shape.BREATH, School.FIRE, p, eye, look, BREATH_RANGE, BREATH_COOLDOWN + 1);
         long now = level.getGameTime();
-        if (now % 8 < BREATH_COOLDOWN) KitFx.sound(p, SoundEvents.BLAZE_SHOOT, 0.35f, 0.6f + p.getRandom().nextFloat() * 0.2f);
-        if (now % 16 < BREATH_COOLDOWN) KitFx.sound(p, SoundEvents.FIRE_AMBIENT, 1.2f, 0.8f);
+        if (now % 8 < BREATH_COOLDOWN) KitFx.magic(p, SoundEvents.BLAZE_SHOOT, 0.35f, 0.6f + p.getRandom().nextFloat() * 0.2f);
+        if (now % 16 < BREATH_COOLDOWN) KitFx.magic(p, SoundEvents.FIRE_AMBIENT, 1.2f, 0.8f);
         double half = BREATH_RANGE / 2;
         for (LivingEntity e : enemiesNear(p, eye.add(look.scale(half)), half + 2)) {
             Vec3 to = center(e).subtract(eye);
@@ -140,15 +140,15 @@ public final class Overclock extends TomeSpell {
         ResourceLocation source = KEY;
         fx(level, Shape.CAST, School.FIRE, p, p.position(), Vec3.ZERO, 1.5, RUNAWAY_WINDUP + RUNAWAY_RINGS * RUNAWAY_EVERY);
         fx(level, Shape.MARK, School.FIRE, p, c, Vec3.ZERO, reach, RUNAWAY_WINDUP + RUNAWAY_EVERY);
-        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.8f, 0.9f);
-        KitFx.sound(p, SoundEvents.BLAZE_AMBIENT, 0.8f, 0.6f);
+        KitFx.magic(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.8f, 0.9f);
+        KitFx.magic(p, SoundEvents.BLAZE_AMBIENT, 0.8f, 0.6f);
         Set<LivingEntity> burnt = new HashSet<>();
         DelayedHits.later(Math.max(1, RUNAWAY_WINDUP - RUNAWAY_EVERY), () -> DelayedHits.repeat(RUNAWAY_EVERY, RUNAWAY_RINGS, i -> {
             if (gone(p, level)) return false;
             double r = RUNAWAY_STEP * (i + 1), halfStep = RUNAWAY_STEP / 2;
             fx(level, Shape.PILLARS, School.FIRE, p, c, new Vec3(runawayPillars(i), i * 0.5, RUNAWAY_HEIGHT), r, 16);
-            KitFx.sound(level, c, SoundEvents.FIRECHARGE_USE, 1.5f, 0.5f + 0.1f * i);
-            KitFx.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.0f + 0.3f * i, 1.1f - 0.15f * i);
+            KitFx.magic(level, c, SoundEvents.FIRECHARGE_USE, 1.5f, 0.5f + 0.1f * i);
+            KitFx.magic(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.0f + 0.3f * i, 1.1f - 0.15f * i);
             Vec3 middle = c.add(0, 1.2, 0);
             Push.blast(level, middle, r + halfStep, LooseHits.STRIKE, p);
             for (LivingEntity e : over(p, c, r + halfStep, RUNAWAY_HEIGHT)) {

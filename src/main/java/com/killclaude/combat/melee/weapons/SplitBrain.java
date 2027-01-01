@@ -1,5 +1,6 @@
 package com.killclaude.combat.melee.weapons;
 
+import com.killclaude.combat.melee.kit.LegendaryFx;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.melee.Chain;
@@ -69,10 +70,10 @@ public final class SplitBrain extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.65,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.15, 0.02).step(0.15),
-                Hit.thrust(REACH + 0.4, WIDTH, CUT, CUT_TICKS, Move.THRUST).push(0.2, 0.02).step(0.2),
-                Hit.sweep(REACH + 0.2, LAST_ARC, LAST, LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.5, 0.15).step(0.25).hitStop(3));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_LEFT).way(Hit.Way.FROM_LEFT).push(0.15, 0.02).step(0.15),
+                Hit.thrust(REACH + 0.4, WIDTH, CUT, CUT_TICKS, Move.STAB).push(0.2, 0.02).step(0.2),
+                Hit.sweep(REACH + 0.2, LAST_ARC, LAST, LAST_TICKS, Move.SLASH_DOWN).way(Hit.Way.BOTH).push(0.5, 0.15).step(0.25).hitStop(3));
     }
 
     @Override
@@ -219,10 +220,10 @@ public final class SplitBrain extends MeleeWeapon {
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
             Vec3 ahead = KitTargeting.horizontalLook(player);
             if (hit.shape == Hit.Shape.SWEEP) {
-                Fx.slash(player.serverLevel(), TEAL, player.getId(), player.position().add(0, 0.55, 0), ahead, hit.reach * 0.8, hit.width,
+                LegendaryFx.slash(player.serverLevel(), TEAL, player.getId(), player.position().add(0, 0.55, 0), ahead, hit.reach * 0.8, hit.width,
                         hit.way == Hit.Way.FROM_LEFT ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false, 8);
             }
-            if (hit.move != Move.DRAW_DOWN || targets.isEmpty()) return;
+            if (hit.move != Move.SLASH_DOWN || targets.isEmpty()) return;
             List<LivingEntity> echoed = List.copyOf(targets);
             LivingEntity first = echoed.stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElseThrow();
             // Outward of them and beyond, so that it never stands in the middle of the view.
@@ -254,16 +255,16 @@ public final class SplitBrain extends MeleeWeapon {
             // A drawing's left is on the viewer's left with this facing: lunge the way the target is.
             Vec3 left = new Vec3(look.z, 0, -look.x);
             boolean toLeft = at.subtract(foot).dot(left) > 0;
-            Fx.plane(player.serverLevel(), c, Fx.art(me, toLeft ? "lunge_left" : "lunge_right"), foot, look, height, Fx.Motion.STAND, ticks);
-            Fx.burst(player.serverLevel(), c, foot.add(0, 0.3, 0), 7, 0.8, 8);
+            LegendaryFx.plane(player.serverLevel(), c, Fx.art(me, toLeft ? "lunge_left" : "lunge_right"), foot, look, height, Fx.Motion.STAND, ticks);
+            LegendaryFx.burst(player.serverLevel(), c, foot.add(0, 0.3, 0), 7, 0.8, 8);
         }
 
         private void cut(ServerPlayer player, Palette c, Vec3 from, LivingEntity target, double reach) {
             Vec3 at = target.getBoundingBox().getCenter(), way = new Vec3(at.x - from.x, 0, at.z - from.z);
             way = way.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : way.normalize();
-            Fx.slash(player.serverLevel(), c, -1, at.subtract(way.scale(reach * 0.85)), way, reach, 150,
+            LegendaryFx.slash(player.serverLevel(), c, -1, at.subtract(way.scale(reach * 0.85)), way, reach, 150,
                     c == TEAL ? Fx.Way.FROM_LEFT : Fx.Way.FROM_RIGHT, false, 9);
-            Fx.burst(player.serverLevel(), c, at, 8, 1.1, 9);
+            LegendaryFx.burst(player.serverLevel(), c, at, 8, 1.1, 9);
         }
 
         @Override
@@ -277,7 +278,7 @@ public final class SplitBrain extends MeleeWeapon {
             int[] next = {0};
             Lingering.start(player, "split_brain", DURATION, age -> {
                 if (!player.getMainHandItem().is(weapon)) return false;
-                if (age % 8 == 0 && age < DURATION - 16) Fx.gloom(player.serverLevel(), Palette.NIGHT, middle, RADIUS, 22);
+                if (age % 8 == 0 && age < DURATION - 16) LegendaryFx.gloom(player.serverLevel(), Palette.NIGHT, middle, RADIUS, 22);
                 if (age >= FIRST && age < SHADOWS_END && (age - FIRST) % EVERY == 0) {
                     int n = next[0]++;
                     Palette c = n % 2 == 0 ? ROSE : TEAL;
@@ -302,8 +303,8 @@ public final class SplitBrain extends MeleeWeapon {
                         foot = at.add(to.scale(1.5)).add(from.scale(beyond));
                     }
                     shadow(player, c, foot, at, 2.05, 11);
-                    Fx.crack(player.serverLevel(), c, last[0], foot, 14);
-                    Fx.bolt(player.serverLevel(), c, last[0].add(0, 1.1, 0), foot.add(0, 1.1, 0), 0.07, 5);
+                    LegendaryFx.crack(player.serverLevel(), c, last[0], foot, 14);
+                    LegendaryFx.bolt(player.serverLevel(), c, last[0].add(0, 1.1, 0), foot.add(0, 1.1, 0), 0.07, 5);
                     last[0] = foot;
                     if (target != null) {
                         struck.merge(target, 1, Integer::sum);
@@ -323,17 +324,17 @@ public final class SplitBrain extends MeleeWeapon {
         private void split(ServerPlayer player, Vec3 middle, Vec3 ahead, Vec3 left) {
             var level = player.serverLevel();
             Vec3 far = middle.add(ahead.scale(RADIUS)), back = middle.subtract(ahead.scale(12));
-            Fx.crack(level, ROSE, middle, far, 90);
-            Fx.crack(level, TEAL, middle, back, 90);
-            Fx.spikes(level, ROSE, middle.add(ahead.scale(3)).add(left.scale(0.7)), far.add(left.scale(0.7)), 1.5, 16, 36);
-            Fx.spikes(level, TEAL, middle.add(ahead.scale(3)).subtract(left.scale(0.7)), far.subtract(left.scale(0.7)), 1.5, 16, 36);
+            LegendaryFx.crack(level, ROSE, middle, far, 90);
+            LegendaryFx.crack(level, TEAL, middle, back, 90);
+            LegendaryFx.spikes(level, ROSE, middle.add(ahead.scale(3)).add(left.scale(0.7)), far.add(left.scale(0.7)), 1.5, 16, 36);
+            LegendaryFx.spikes(level, TEAL, middle.add(ahead.scale(3)).subtract(left.scale(0.7)), far.subtract(left.scale(0.7)), 1.5, 16, 36);
             // Lying flat, a drawing goes by the world's axes: these two are either side of the fighter whichever way they look.
-            Fx.floorArt(level, ROSE, Fx.art(me, "lobe_left"), middle.add(-6.5, 0, 0), 6, 0, 44);
-            Fx.floorArt(level, TEAL, Fx.art(me, "lobe_right"), middle.add(6.5, 0, 0), 6, 0, 44);
-            Fx.ring(level, ROSE, middle, RADIUS, 24);
-            Fx.ring(level, TEAL, middle, RADIUS * 0.7, 24);
-            Fx.burst(level, ROSE, middle.add(ahead.scale(4)).add(left.scale(2)).add(0, 0.5, 0), 12, 2, 14);
-            Fx.burst(level, TEAL, middle.add(ahead.scale(4)).subtract(left.scale(2)).add(0, 0.5, 0), 12, 2, 14);
+            LegendaryFx.floorArt(level, ROSE, Fx.art(me, "lobe_left"), middle.add(-6.5, 0, 0), 6, 0, 44);
+            LegendaryFx.floorArt(level, TEAL, Fx.art(me, "lobe_right"), middle.add(6.5, 0, 0), 6, 0, 44);
+            LegendaryFx.ring(level, ROSE, middle, RADIUS, 24);
+            LegendaryFx.ring(level, TEAL, middle, RADIUS * 0.7, 24);
+            LegendaryFx.burst(level, ROSE, middle.add(ahead.scale(4)).add(left.scale(2)).add(0, 0.5, 0), 12, 2, 14);
+            LegendaryFx.burst(level, TEAL, middle.add(ahead.scale(4)).subtract(left.scale(2)).add(0, 0.5, 0), 12, 2, 14);
             KitFx.sound(player, SoundEvents.WARDEN_SONIC_CHARGE, 0.9f, 1.4f);
             KitFx.sound(player, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1f, 0.6f);
         }
@@ -348,9 +349,9 @@ public final class SplitBrain extends MeleeWeapon {
                 Palette c = side > 0 ? ROSE : TEAL;
                 Vec3 foot = giantFoot(player, middle, ahead, left, side);
                 // The one on the left reaches right, and the other way round: their blades point at each other.
-                Fx.plane(player.serverLevel(), c, Fx.art(me, side > 0 ? "giant_right" : "giant_left"), foot, ahead, 9, Fx.Motion.RISE, DURATION - RISE + 4);
-                Fx.pillar(player.serverLevel(), c, foot, 1.1, 6, 16);
-                Fx.ring(player.serverLevel(), c, foot, 5, 14);
+                LegendaryFx.plane(player.serverLevel(), c, Fx.art(me, side > 0 ? "giant_right" : "giant_left"), foot, ahead, 9, Fx.Motion.RISE, DURATION - RISE + 4);
+                LegendaryFx.pillar(player.serverLevel(), c, foot, 1.1, 6, 16);
+                LegendaryFx.ring(player.serverLevel(), c, foot, 5, 14);
             }
             KitFx.sound(player, SoundEvents.WARDEN_EMERGE, 1f, 1.3f);
         }
@@ -361,19 +362,19 @@ public final class SplitBrain extends MeleeWeapon {
             for (int side = -1; side <= 1; side += 2) {
                 Palette c = side > 0 ? ROSE : TEAL;
                 Vec3 blade = giantFoot(player, middle, ahead, left, side).add(0, 8.5, 0).subtract(left.scale(4 * side));
-                Fx.slash(level, c, -1, high.add(0, side * 0.5, 0), ahead.add(left.scale(-0.35 * side)), 16, 160,
+                LegendaryFx.slash(level, c, -1, high.add(0, side * 0.5, 0), ahead.add(left.scale(-0.35 * side)), 16, 160,
                         side > 0 ? Fx.Way.FROM_LEFT : Fx.Way.FROM_RIGHT, true, 16);
-                Fx.beam(level, c, blade, giantFoot(player, middle, ahead, left, -side).add(0, 0.4, 0), 0.28, 10);
-                Kit.around(player, middle, RADIUS).stream().limit(6).forEach(target -> Fx.bolt(level, c, blade, target.getBoundingBox().getCenter(), 0.07, 8));
-                Fx.ring(level, c, middle, RADIUS * (side > 0 ? 1 : 0.6), 14);
+                LegendaryFx.beam(level, c, blade, giantFoot(player, middle, ahead, left, -side).add(0, 0.4, 0), 0.28, 10);
+                Kit.around(player, middle, RADIUS).stream().limit(6).forEach(target -> LegendaryFx.bolt(level, c, blade, target.getBoundingBox().getCenter(), 0.07, 8));
+                LegendaryFx.ring(level, c, middle, RADIUS * (side > 0 ? 1 : 0.6), 14);
             }
             for (LivingEntity target : Kit.around(player, middle, RADIUS)) {
                 Vec3 look = new Vec3(target.getX() - player.getX(), 0, target.getZ() - player.getZ());
                 look = look.lengthSqr() < 1e-4 ? ahead : look.normalize();
                 // Small on whoever is close, so that it never stands in the middle of the view.
                 double size = Math.clamp(target.position().distanceTo(player.position()) * 0.35, 1.0, 3.4);
-                Fx.plane(level, ROSE, Fx.art(me, "cross"), target.position(), look, size, Fx.Motion.STAND, 14);
-                Fx.burst(level, TEAL, target.getBoundingBox().getCenter(), 16, 2, 14);
+                LegendaryFx.plane(level, ROSE, Fx.art(me, "cross"), target.position(), look, size, Fx.Motion.STAND, 14);
+                LegendaryFx.burst(level, TEAL, target.getBoundingBox().getCenter(), 16, 2, 14);
                 Kit.hurt(player, weapon, target, GIANTS, 0.7, 0.3, 5);
             }
             KitFx.sound(player, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.7f, 1.4f);

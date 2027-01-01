@@ -41,6 +41,10 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 | **Crates as slippery as ice,** plates that catch them; sleds that hurt nobody; Short Fuse, Load Test and Few-Shot repairs | [GAME_DESIGN.md](GAME_DESIGN.md) §1b, each world's README | Game tests, some robots |
 | **Sitting out at the gate,** more than four in a lobby | [LOBBY.md](LOBBY.md) | Game tests |
 
+**After 0.2.5, the ranch polished** (james, 2027-01-01): everybody starts with no Subagent and earns the Fork from a quest on The Terraces ([SUBAGENTS.md](SUBAGENTS.md) §4), the first visit teaches quests, sewing and dyes ([RANCH.md](RANCH.md) §8), and the porch steps are rebuilt. Old profiles are not carried over (**Decided**). **Only checked:** it compiles, and `levelViews` of the homestead and The Terraces report no problems. **No game tests, no robot and no person has run it** (james: no tests this time). First to run: the game tests, the `ranch`, `book`, `lost` and `subagents` robots, `runRunSelfTest`, and a look at the new lesson steps on screen.
+
+**Expeditions and wild groves** (james, 2027-01-01, [RANCH.md](RANCH.md) §2): built. Checked: it compiles, the ranch, sewing, playground and level game tests, and a picture of each grove. **No robot and no person has played it:** not yet tried are hitting a node in a real run, the stove's second page, the Ranch page and the new chat lines. The numbers (2 runs, 3 timber, what a node gives) are first guesses. The signature dishes are served as home dishes until they have models.
+
 **Tests that fail now and then:** `lifeplaybreaksoffanywhere` and `gamestower` (the pets at the ranch; a pet left up on the trampoline tower, a tower of crates that will not stand or fall; about one run in five, also on the ranch's own branch).
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
@@ -63,6 +67,10 @@ that the ai director actually does some cool stuff so consider that in the branc
 | What | Where |
 |---|---|
 | **The chase:** arrivals, Keeper scenes and going on. WALKING CLAUDE, **First time here** and **A Keeper comes out** | [STORY.md](STORY.md) §2, §2c |
+<<<<<<< HEAD
+=======
+| **The opening:** the message and quay, personal practice chest, goal card and first-run hints. THE HUB and HUD playground boards | [STORY.md](STORY.md) §2c |
+>>>>>>> origin/claude/tutorial-opening
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |

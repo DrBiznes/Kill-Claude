@@ -21,6 +21,12 @@ public enum Dish {
     CAKE(2, Items.CAKE, Perk.TOKENS, null, Ingredient.CARROT, Ingredient.WHEAT),
     /** Any two of the four {@link Perk}s, picked by whoever cooks it. */
     FEAST(3, Items.SUSPICIOUS_STEW, null, null, Ingredient.WHEAT, Ingredient.CARROT, Ingredient.APPLE, Ingredient.FISH),
+    // The signature dishes, one for each world's wild food.
+    HONEY_CAKE(2, Items.HONEYCOMB, Perk.SWIFT, null, Ingredient.HONEYCOMB, Ingredient.HONEYCOMB, Ingredient.WHEAT),
+    COCONUT_ICE(2, Items.SNOWBALL, Perk.TOUGH, null, Ingredient.COCONUT, Ingredient.COCONUT, Ingredient.APPLE),
+    PEAR_JAM(2, Items.SWEET_BERRIES, Perk.KEEN, null, Ingredient.PRICKLY_PEAR, Ingredient.PRICKLY_PEAR, Ingredient.WHEAT),
+    HOT_COCOA(2, Items.POTION, Perk.BRISK, null, Ingredient.COCOA, Ingredient.COCOA, Ingredient.WHEAT),
+    MULBERRY_TART(2, Items.PUMPKIN_PIE, Perk.LUCKY, null, Ingredient.MULBERRY, Ingredient.MULBERRY, Ingredient.APPLE),
     APPLE_SLICES(1, Items.GOLDEN_APPLE, null, Boost.RECHARGE, Ingredient.APPLE),
     FISH_BITES(1, Items.COOKED_COD, null, Boost.PUNCH, Ingredient.FISH),
     CARROT_STICKS(2, Items.GOLDEN_CARROT, null, Boost.SIZE, Ingredient.CARROT),
@@ -91,6 +97,11 @@ public enum Dish {
 
     public static List<Dish> meals() {
         return Stream.of(values()).filter(one -> !one.treat()).toList();
+    }
+
+    /** Made with a world's wild food: they have their own page in the kitchen. */
+    public boolean wild() {
+        return needs.keySet().stream().anyMatch(Ingredient::wild);
     }
 
     public static List<Dish> treats() {

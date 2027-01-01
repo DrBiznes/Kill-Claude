@@ -108,11 +108,11 @@ public final class ExtendedThinking extends StaffSpell {
         float part = Math.min(1, held / (float) THINK_FULL);
         if (held % 8 == 1) {
             fx(p.serverLevel(), Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 0.6 + 0.9 * part, 9);
-            KitFx.sound(p, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 0.8f + part);
+            KitFx.magic(p, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 0.8f + part);
         }
         if (held == THINK_FULL) {
             fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), 0.7, 0);
-            KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.8f);
+            KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.8f);
         }
     }
 
@@ -120,8 +120,8 @@ public final class ExtendedThinking extends StaffSpell {
     static void shoot(ServerPlayer p, int held) {
         double part = Math.min(1, held / (double) THINK_FULL);
         arrow(p, p.getLookAngle(), part >= 1, Mth.lerp(part, THINK_LEAST, THINK_DAMAGE));
-        KitFx.sound(p, SoundEvents.TRIDENT_THROW.value(), 0.6f + 0.6f * (float) part, 1.8f - 0.9f * (float) part);
-        if (part >= 1) KitFx.sound(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7f, 1.6f);
+        KitFx.magic(p, SoundEvents.TRIDENT_THROW.value(), 0.6f + 0.6f * (float) part, 1.8f - 0.9f * (float) part);
+        if (part >= 1) KitFx.magic(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7f, 1.6f);
     }
 
     private static void arrow(ServerPlayer p, Vec3 way, boolean great, double damage) {
@@ -134,8 +134,8 @@ public final class ExtendedThinking extends StaffSpell {
         Vec3 look = p.getLookAngle();
         for (int i = -1; i <= 1; i++) arrow(p, look.yRot((float) Math.toRadians(i * CONCLUSION_FAN)), true, CONCLUSION_DAMAGE);
         fx(p.serverLevel(), Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 1.5, 10);
-        KitFx.sound(p, SoundEvents.TRIDENT_RIPTIDE_2.value(), 0.9f, 1.3f);
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
+        KitFx.magic(p, SoundEvents.TRIDENT_RIPTIDE_2.value(), 0.9f, 1.3f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
     }
 
     @Override
@@ -160,7 +160,7 @@ public final class ExtendedThinking extends StaffSpell {
                 ServerLevel level = owner.serverLevel();
                 Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, bolt.power(), bolt, push(bolt).scale(great ? 3 : 1), true, great ? 4 : 1);
                 fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), great ? 1.3 : 0.6, 0);
-                KitFx.sound(level, bolt.position(), SoundEvents.TRIDENT_HIT, great ? 1.0f : 0.5f, great ? 0.8f : 1.5f);
+                KitFx.magic(level, bolt.position(), SoundEvents.TRIDENT_HIT, great ? 1.0f : 0.5f, great ? 0.8f : 1.5f);
             }
 
             @Override

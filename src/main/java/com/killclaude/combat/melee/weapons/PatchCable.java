@@ -49,9 +49,9 @@ public final class PatchCable extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.7,
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
-                Hit.thrust(LAST_REACH, 1.4, LAST, LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.DOWN).lands(3).push(0.45, 0.1).hitStop(3));
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.LASH_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.LASH_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
+                Hit.thrust(LAST_REACH, 1.4, LAST, LAST_TICKS, Move.LASH_DOWN).way(Hit.Way.DOWN).lands(3).push(0.45, 0.1).hitStop(3));
     }
 
     @Override

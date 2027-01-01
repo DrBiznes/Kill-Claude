@@ -2,6 +2,7 @@ package com.killclaude.ranch.food;
 
 import com.killclaude.meta.ProfilePart;
 import com.killclaude.ranch.RanchTuning;
+import com.killclaude.ranch.Receipt;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -23,14 +24,15 @@ import java.util.stream.Stream;
  * @param meal  for the player's next run
  * @param treat for their pet's
  * @param runs  the last few runs, the newest last
+ * @param wild  which wild nodes the last run has given this player food from
  */
-public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int grown, Optional<Plate> meal, Optional<Plate> treat, List<RunNote> runs) {
+public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int grown, Optional<Plate> meal, Optional<Plate> treat, List<RunNote> runs, Receipt wild) {
     private static final int MOST = 999, KEYS = 32, RUNS = 6;
 
     /** What a garden has before its first run: one of each, so that the first visit has something to pick and cook. */
     private static final Map<String, Integer> FIRST = first();
 
-    public static final Pantry NONE = new Pantry(Map.of(), FIRST, 0, Optional.empty(), Optional.empty(), List.of());
+    public static final Pantry NONE = new Pantry(Map.of(), FIRST, 0, Optional.empty(), Optional.empty(), List.of(), Receipt.NONE);
 
     public static final ProfilePart<Pantry> PART = new ProfilePart<>("ranch_pantry", 1, RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("all", Map.of()).forGetter(Pantry::all),
@@ -38,11 +40,12 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
             Codec.INT.optionalFieldOf("grown", 0).forGetter(Pantry::grown),
             Plate.CODEC.optionalFieldOf("meal").forGetter(Pantry::meal),
             Plate.CODEC.optionalFieldOf("treat").forGetter(Pantry::treat),
-            RunNote.CODEC.listOf().optionalFieldOf("runs", List.of()).forGetter(Pantry::runs)).apply(i, Pantry::new)), NONE);
+            RunNote.CODEC.listOf().optionalFieldOf("runs", List.of()).forGetter(Pantry::runs),
+            Receipt.CODEC.optionalFieldOf("wild", Receipt.NONE).forGetter(Pantry::wild)).apply(i, Pantry::new)), NONE);
 
     private static Map<String, Integer> first() {
         Map<String, Integer> out = new HashMap<>();
-        for (Ingredient one : Ingredient.values()) out.put(one.id(), 1);
+        for (Ingredient one : Ingredient.grown()) out.put(one.id(), 1);
         return Map.copyOf(out);
     }
 
@@ -78,7 +81,12 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
 
     /** @param more below zero to use some up. It never goes below nothing, so look at {@link #count} in the same change first */
     public Pantry plus(Ingredient ingredient, int more) {
-        return new Pantry(plus(all, ingredient, more), ripe, grown, meal, treat, runs);
+        return new Pantry(plus(all, ingredient, more), ripe, grown, meal, treat, runs, wild);
+    }
+
+    /** What a wild node gave. Unchanged if this run has had that node already. */
+    public Pantry found(UUID run, String what, Ingredient ingredient, int n) {
+        return wild.has(run, what) ? this : new Pantry(plus(all, ingredient, n), ripe, grown, meal, treat, runs, wild.with(run, what));
     }
 
     // ---- The garden ----------------------------------------------------------------------------------
@@ -87,13 +95,13 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
     public Pantry grow() {
         Map<String, Integer> next = ripe;
         for (Ingredient one : RanchTuning.GROWS.get(grown % RanchTuning.GROWS.size())) next = plus(next, one, 1);
-        return new Pantry(all, next, grown + 1, meal, treat, runs);
+        return new Pantry(all, next, grown + 1, meal, treat, runs, wild);
     }
 
     /** All that is ripe of it, into the pantry. */
     public Pantry pick(Ingredient ingredient) {
         int n = ripe(ingredient);
-        return n == 0 ? this : new Pantry(plus(all, ingredient, n), plus(ripe, ingredient, -n), grown, meal, treat, runs);
+        return n == 0 ? this : new Pantry(plus(all, ingredient, n), plus(ripe, ingredient, -n), grown, meal, treat, runs, wild);
     }
 
     // ---- The kitchen ---------------------------------------------------------------------------------
@@ -138,13 +146,13 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
     public Pantry clear(boolean forPet) {
         Plate was = waiting(forPet).orElse(null);
         if (was == null) return this;
-        Pantry next = new Pantry(all, ripe, grown, forPet ? meal : Optional.empty(), forPet ? Optional.empty() : treat, runs);
+        Pantry next = new Pantry(all, ripe, grown, forPet ? meal : Optional.empty(), forPet ? Optional.empty() : treat, runs, wild);
         return was.isA() == null ? next : next.each(was.isA(), 1);
     }
 
     private Pantry put(Plate plate) {
         boolean forPet = plate.isA() != null && plate.isA().treat();
-        return new Pantry(all, ripe, grown, forPet ? meal : Optional.of(plate), forPet ? Optional.of(plate) : treat, runs);
+        return new Pantry(all, ripe, grown, forPet ? meal : Optional.of(plate), forPet ? Optional.of(plate) : treat, runs, wild);
     }
 
     // ---- Runs ----------------------------------------------------------------------------------------
@@ -159,10 +167,10 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
         for (int i = 0; i < next.size(); i++) {
             if (!next.get(i).run().equals(id)) continue;
             next.set(i, how.apply(next.get(i)));
-            return new Pantry(all, ripe, grown, meal, treat, next);
+            return new Pantry(all, ripe, grown, meal, treat, next, wild);
         }
         next.add(how.apply(RunNote.of(id)));
-        return new Pantry(all, ripe, grown, meal, treat, next);
+        return new Pantry(all, ripe, grown, meal, treat, next, wild);
     }
 
     /** That branch is done. The garden grows once the run is over. @param branch with its world, so that two layers never mean the same one */
@@ -191,7 +199,7 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
         Pantry next = this;
         for (RunNote other : runs) if (!other.run().equals(run)) next = next.over(other.run()).back(other.run());
         Optional<Plate> eats = next.meal, feeds = pet ? next.treat : Optional.empty();
-        return new Pantry(next.all, next.ripe, next.grown, Optional.empty(), pet ? Optional.empty() : next.treat, next.runs).note(run, note -> note.serve(eats, feeds));
+        return new Pantry(next.all, next.ripe, next.grown, Optional.empty(), pet ? Optional.empty() : next.treat, next.runs, next.wild).note(run, note -> note.serve(eats, feeds));
     }
 
     private Pantry back(UUID run) {
@@ -215,7 +223,7 @@ public record Pantry(Map<String, Integer> all, Map<String, Integer> ripe, int gr
     /** With that much on every bed. */
     public Pantry ripened(int each) {
         Map<String, Integer> next = new HashMap<>();
-        for (Ingredient one : Ingredient.values()) next.put(one.id(), each);
-        return new Pantry(all, next, grown, meal, treat, runs);
+        for (Ingredient one : Ingredient.grown()) next.put(one.id(), each);
+        return new Pantry(all, next, grown, meal, treat, runs, wild);
     }
 }

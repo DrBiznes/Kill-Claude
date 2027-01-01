@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
@@ -62,20 +63,20 @@ public final class MergeConflict extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.35,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.25, 0.05).step(0.2),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.25, 0.05).step(0.2),
-                Hit.sweep(REACH + 0.3, CROSS_ARC, CROSSED, CROSSED_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.3).hitStop(3));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SWORD_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.25, 0.05).step(0.2),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SWORD_LEFT).way(Hit.Way.FROM_LEFT).push(0.25, 0.05).step(0.2),
+                Hit.sweep(REACH + 0.3, CROSS_ARC, CROSSED, CROSSED_TICKS, Move.SWORD_DOWN).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.3).hitStop(3));
     }
 
     /** One side is green and the other red; the last cut is both at once. */
     @Override
     public boolean drawsSwing(ServerPlayer player, Hit hit) {
         if (hit.way == Hit.Way.BOTH) {
-            Fx.slash(player, OURS, hit.reach, hit.width, Fx.Way.FROM_RIGHT, true);
-            Fx.slash(player, THEIRS, hit.reach * 0.86, hit.width, Fx.Way.FROM_LEFT, true);
+            UncommonFx.slash(player, OURS, hit.reach, hit.width, Fx.Way.FROM_RIGHT, true);
+            UncommonFx.slash(player, THEIRS, hit.reach * 0.86, hit.width, Fx.Way.FROM_LEFT, true);
         } else {
             boolean right = hit.way == Hit.Way.FROM_RIGHT;
-            Fx.slash(player, right ? OURS : THEIRS, hit.reach, hit.width, right ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false);
+            UncommonFx.slash(player, right ? OURS : THEIRS, hit.reach, hit.width, right ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false);
         }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.35f);
         return true;
@@ -157,29 +158,29 @@ public final class MergeConflict extends MeleeWeapon {
             Vec3 centre = first != null ? first.position() : Kit.ground(player, from.add(way.scale(Math.min(far + 2.5, free))));
             List<LivingEntity> crossed = Kit.line(player, from.add(0, 1, 0), centre.add(way.scale(1.2)).add(0, 1, 0), 1.6);
 
-            MeleeItem.show(player, Move.DRAW_DOWN, 1.3, way.scale(far / GLIDE), GLIDE);
+            MeleeItem.show(player, Move.SWORD_DOWN, 1.3, way.scale(far / GLIDE), GLIDE);
             KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7f, 1.7f);
-            Fx.thrust(level, OURS, from.add(0, 0.9, 0), from.add(way.scale(Math.max(1, far))).add(0, 0.9, 0), 6);
+            UncommonFx.thrust(level, OURS, from.add(0, 0.9, 0), from.add(way.scale(Math.max(1, far))).add(0, 0.9, 0), 6);
 
             Lingering.start(player, "merge_conflict", FUSE + 2, age -> {
                 if (!player.getMainHandItem().is(weapon)) return false;
                 if (age == 1) {
                     // The two cuts, crossing on the spot.
-                    Fx.slash(level, OURS, -1, centre.add(0, 0.45, 0).subtract(way.scale(1.8)), way, 2.4, 140, Fx.Way.FROM_RIGHT, false, 9);
-                    Fx.floorArt(level, OURS, Fx.art(me, "down"), centre, X_RADIUS * 0.75, 0, FUSE + 10);
+                    UncommonFx.slash(level, OURS, -1, centre.add(0, 0.45, 0).subtract(way.scale(1.8)), way, 2.4, 140, Fx.Way.FROM_RIGHT, false, 9);
+                    UncommonFx.floorArt(level, OURS, Fx.art(me, "down"), centre, X_RADIUS * 0.75, 0, FUSE + 10);
                     for (LivingEntity target : crossed) Kit.hurt(player, weapon, target, DASH_CUT, 0.05, 0, 2);
                     KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.5f);
                 }
                 if (age == 4) {
-                    Fx.slash(level, THEIRS, -1, centre.add(0, 0.55, 0).subtract(way.scale(1.8)), way, 2.4, 140, Fx.Way.FROM_LEFT, false, 9);
-                    Fx.floorArt(level, THEIRS, Fx.art(me, "up"), centre.add(0, 0.02, 0), X_RADIUS * 0.75, 0, FUSE + 7);
+                    UncommonFx.slash(level, THEIRS, -1, centre.add(0, 0.55, 0).subtract(way.scale(1.8)), way, 2.4, 140, Fx.Way.FROM_LEFT, false, 9);
+                    UncommonFx.floorArt(level, THEIRS, Fx.art(me, "up"), centre.add(0, 0.02, 0), X_RADIUS * 0.75, 0, FUSE + 7);
                     KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.1f);
                 }
                 // The ends come up before it goes.
                 if (age == FUSE - 6) {
                     for (int i = 0; i < 4; i++) {
                         Vec3 end = centre.add((i % 2 == 0 ? 1 : -1) * X_RADIUS * 0.7, 0, (i < 2 ? 1 : -1) * X_RADIUS * 0.7);
-                        Fx.spikes(level, i == 0 || i == 3 ? OURS : THEIRS, end, end, 0.7, 1, 14);
+                        UncommonFx.spikes(level, i == 0 || i == 3 ? OURS : THEIRS, end, end, 0.7, 1, 14);
                     }
                     KitFx.sound(player, SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 1.6f);
                 }
@@ -192,14 +193,14 @@ public final class MergeConflict extends MeleeWeapon {
         private void blow(ServerPlayer player, MeleeItem weapon, Vec3 centre) {
             var level = player.serverLevel();
             double r = X_RADIUS * 0.75;
-            Fx.spikes(level, OURS, centre.add(-r, 0, -r), centre.add(r, 0, r), 1.5, 9, 14);
-            Fx.spikes(level, THEIRS, centre.add(-r, 0, r), centre.add(r, 0, -r), 1.5, 9, 14);
-            Fx.burst(level, OURS, centre.add(0, 0.8, 0), 18, 2.6, 14);
-            Fx.burst(level, THEIRS, centre.add(0, 0.8, 0), 18, 2.6, 14);
+            UncommonFx.spikes(level, OURS, centre.add(-r, 0, -r), centre.add(r, 0, r), 1.5, 9, 14);
+            UncommonFx.spikes(level, THEIRS, centre.add(-r, 0, r), centre.add(r, 0, -r), 1.5, 9, 14);
+            UncommonFx.burst(level, OURS, centre.add(0, 0.8, 0), 18, 2.6, 14);
+            UncommonFx.burst(level, THEIRS, centre.add(0, 0.8, 0), 18, 2.6, 14);
             for (LivingEntity target : Kit.around(player, centre, X_RADIUS)) {
                 Vec3 over = target.position().add(0, target.getBbHeight() + 0.5, 0);
-                Fx.sprite(level, THEIRS, Fx.art(me, "mark"), over, 0.55, 0.5, 16);
-                Fx.pillar(level, OURS, target.position(), 0.16, 2.6, 10);
+                UncommonFx.sprite(level, THEIRS, Fx.art(me, "mark"), over, 0.55, 0.5, 16);
+                UncommonFx.pillar(level, OURS, target.position(), 0.16, 2.6, 10);
                 Kit.hurt(player, weapon, target, BLOW, 0.5, 0.35, 4);
             }
             KitFx.sound(player.serverLevel(), centre, SoundEvents.MACE_SMASH_AIR, 1, 1.3f);

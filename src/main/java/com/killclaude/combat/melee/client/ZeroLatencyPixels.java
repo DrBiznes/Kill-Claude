@@ -1,5 +1,7 @@
 package com.killclaude.combat.melee.client;
 
+import com.killclaude.combat.melee.kit.client.LegendarySprites;
+import com.killclaude.combat.melee.kit.client.LegendarySprites.Row;
 import com.killclaude.combat.spell.client.FxCanvas;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
@@ -8,8 +10,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What Zero Latency is drawn with (docs/m1b/melee/zero_latency.md): solid squares of one flat colour. Nothing see-through, nothing that glows;
- * what goes away gets smaller or loses pixels, in steps. A frame is {@link #begin}, shapes, {@link #end}.
+ * What Zero Latency is drawn with (docs/m1b/melee/zero_latency.md): solid squares of one flat colour, and the flat sprites of the
+ * Legendaries ({@link LegendarySprites}). A frame is {@link #begin}, shapes, {@link #end}.
  */
 final class ZeroLatencyPixels {
     /** From light to dark. Never enemy orange, never parry purple. */
@@ -57,25 +59,10 @@ final class ZeroLatencyPixels {
         quad(at.subtract(x).subtract(y), at.add(x).subtract(y), at.add(x).add(y), at.subtract(x).add(y), rgb);
     }
 
-    /** A block with the three half edges x, y and z, shaded by face as the game's blocks are. */
-    void box(Vec3 at, Vec3 x, Vec3 y, Vec3 z, int rgb) {
-        face(at, x, y, z, shade(rgb, 0.8));
-        face(at, x.scale(-1), y, z, shade(rgb, 0.8));
-        face(at, y, x, z, rgb);
-        face(at, y.scale(-1), x, z, shade(rgb, 0.6));
-        face(at, z, x, y, shade(rgb, 0.9));
-        face(at, z.scale(-1), x, y, shade(rgb, 0.9));
-    }
-
-    private void face(Vec3 at, Vec3 out, Vec3 a, Vec3 b, int rgb) {
-        Vec3 middle = at.add(out);
-        if (out.dot(eye.subtract(middle)) <= 0) return;
-        quad(middle.subtract(a).subtract(b), middle.add(a).subtract(b), middle.add(a).add(b), middle.subtract(a).add(b), rgb);
-    }
-
+    /** A spark of one colour, darker at its rim. */
     void cube(Vec3 at, double half, int rgb) {
         if (half < 0.008 || eye.distanceToSqr(at) < 1) return;
-        box(at, new Vec3(half, 0, 0), new Vec3(0, half, 0), new Vec3(0, 0, half), rgb);
+        LegendarySprites.facing(Row.SPARK, 2, at, half * 2, 0, rgb, rgb, shade(rgb, 0.7), 1);
     }
 
     static int shade(int rgb, double by) {
@@ -120,74 +107,36 @@ final class ZeroLatencyPixels {
     }
 
     /**
-     * A tear from a to b: a stair of slices, each a flat rectangle, ink round teal round white, widest at {@code waist} of the way.
+     * A tear from a to b: the sprite of a cut stretched along it, ink round teal round white.
      *
-     * @param half  how far the teal reaches to each side at the waist, in blocks
-     * @param near  nearer to the eye than this it thins out to nothing
-     * @param every every so many slices a chip has broken off beside it, 0 for none
-     * @param seed  which way it is jagged
+     * @param half how far the teal reaches to each side at its widest, in blocks
+     * @param near nearer to the eye than this it thins out to nothing
+     * @param seed which frame of its jagged edge
      */
-    void blade(Vec3 a, Vec3 b, double half, double waist, double near, int every, int seed) {
+    void blade(Vec3 a, Vec3 b, double half, double near, int seed) {
         Vec3 along = b.subtract(a);
-        double length = along.length();
-        if (length < 0.1 || half < 0.02) return;
-        Vec3 dir = along.scale(1 / length);
-        Vec3 side = dir.cross(eye.subtract(a.add(along.scale(0.5))));
-        side = side.lengthSqr() < 1e-6 ? up : side.normalize();
-        int n = Mth.clamp((int) Math.ceil(length / 0.25), 4, 96);
+        if (along.lengthSqr() < 0.01 || half < 0.02) return;
+        Vec3 middle = a.add(along.scale(0.5)), x = along.scale(0.5), y = LegendarySprites.across(middle, along).scale(half / 0.72);
+        // In pieces, so that only what is close to the eye goes.
+        int n = 8;
         for (int i = 0; i < n; i++) {
-            double t = (i + 0.5) / n;
-            double shape = t < waist ? t / waist : (1 - t) / (1 - waist);
-            Vec3 middle = a.add(along.scale(t));
-            double thin = clear(middle, near, near + 1.6);
-            double wide = snap(half * (0.15 + 0.85 * shape) * thin + 0.02);
-            if (thin <= 0 || wide < 0.0625) continue;
-            Vec3 jag = side.scale((((i + seed) % 4 < 2) ? 1 : -1) * 0.03 * (1 + half * 2));
-            Vec3 from = a.add(along.scale(i / (double) n)).add(jag), to = a.add(along.scale((i + 1) / (double) n)).add(jag);
-            Vec3 back = middle.subtract(eye).normalize().scale(0.012);
-            band(from.add(back), to.add(back), side, -wide - 0.0625, wide + 0.0625, INK);
-            band(from, to, side, -wide, wide, TEAL);
-            band(from.subtract(back), to.subtract(back), side, -wide * 0.45, wide * 0.45, WHITE);
-            if (every > 0 && i % every == 1) {
-                double out = wide + 0.12 + hash(i * 7 + seed) * 0.3;
-                Vec3 chip = middle.add(side.scale(i % (every * 2) == 1 ? out : -out)).add(dir.scale(hash(i + seed) * 0.3 - 0.15));
-                pixel(chip, 0.0625 * thin, hash(i * 3 + seed) < 0.5 ? TEAL : PALE);
-            }
+            double u0 = i * 2.0 / n - 1, u1 = (i + 1) * 2.0 / n - 1;
+            float there = (float) clear(middle.add(x.scale((u0 + u1) / 2)), near, near + 1.6);
+            LegendarySprites.part(Row.CUT, Math.floorMod(seed, 8), middle, x, y, u0, -1, u1, 1, WHITE, TEAL, INK, there);
         }
-    }
-
-    private void band(Vec3 from, Vec3 to, Vec3 side, double low, double high, int rgb) {
-        quad(from.add(side.scale(low)), to.add(side.scale(low)), to.add(side.scale(high)), from.add(side.scale(high)), rgb);
     }
 
     /**
-     * A stair-stepped crescent in the plane of x and y round a middle, from one angle to another: white rim, pale, teal, and inside them a
-     * chequer of deep pixels, so that one sees through it without it being see-through. Its ends are thin.
+     * The sprite of a crescent in the plane of x and y round a middle, sweeping from the angle {@code from} to {@code end}, now as far as
+     * {@code now}.
      *
-     * @param left how much of it is still there, 1 to 0, in steps
+     * @param left how much of it is still there, 1 to 0
      */
-    void crescent(Vec3 middle, Vec3 x, Vec3 y, double width, double outer, double from, double to, double left, double near) {
-        int n = Math.max(2, (int) Math.ceil(Math.abs(to - from) / 0.14));
-        double kept = Math.ceil(left * 4) / 4;
-        for (int i = 0; i < n; i++) {
-            double t = (i + 0.5) / n;
-            double a0 = from + (to - from) * i / n, a1 = from + (to - from) * (i + 1) / n;
-            Vec3 w0 = x.scale(Math.cos(a0)).add(y.scale(Math.sin(a0))), w1 = x.scale(Math.cos(a1)).add(y.scale(Math.sin(a1)));
-            double thin = clear(middle.add(w0.scale(outer)), near, near + 1.5);
-            // Broad just behind its head, thin at its tail, in whole steps of two pixels.
-            double wide = Math.round(width * Math.sin(Math.PI * (0.08 + 0.84 * t)) * (0.35 + 0.65 * t) * kept * thin * 8) / 8.0;
-            if (wide <= 0) continue;
-            ring(middle, w0, w1, outer - Math.min(wide, 0.125), outer, WHITE);
-            if (wide > 0.125) ring(middle, w0, w1, outer - Math.min(wide, 0.375), outer - 0.125, PALE);
-            if (wide > 0.375) ring(middle, w0, w1, outer - Math.min(wide, 0.625), outer - 0.375, TEAL);
-            for (int k = 0; 0.625 + k * 0.1875 < wide; k++) {
-                if ((i + k) % 2 == 0) ring(middle, w0, w1, outer - 0.625 - (k + 1) * 0.1875, outer - 0.625 - k * 0.1875, k == 0 ? MID : DEEP);
-            }
-            ring(middle, w0, w1, outer, outer + 0.0625, DEEP);
-        }
-    }
-
-    private void ring(Vec3 middle, Vec3 w0, Vec3 w1, double inner, double outer, int rgb) {
-        quad(middle.add(w0.scale(inner)), middle.add(w1.scale(inner)), middle.add(w1.scale(outer)), middle.add(w0.scale(outer)), rgb);
+    void crescent(Vec3 middle, Vec3 x, Vec3 y, double width, double outer, double from, double end, double now, double left, double near) {
+        double swung = (now - from) / (end - from), half = (from + end) / 2, start = half + (from > end ? Math.PI / 2 : -Math.PI / 2);
+        Vec3 ahead = x.scale(Math.cos(half)).add(y.scale(Math.sin(half))), across = x.scale(Math.cos(start)).add(y.scale(Math.sin(start)));
+        int frame = left < 1 ? 3 + (int) ((1 - left) * 4.5) : swung < 0.45 ? 0 : swung < 0.85 ? 1 : 2;
+        float there = (float) clear(middle.add(ahead.scale(outer)), near, near + 1.5);
+        LegendarySprites.arc(middle, ahead, across, outer, Math.toDegrees(Math.abs(end - from)), width > outer * 0.15, frame, WHITE, TEAL, DEEP, there);
     }
 }

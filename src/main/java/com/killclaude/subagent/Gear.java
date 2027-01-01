@@ -20,23 +20,26 @@ import org.jetbrains.annotations.Nullable;
  * @param made   the pieces made, by id, and beside a piece of an outfit how well it is sewn, as {@code flower_crown_fine}; what a build doesn't
  *               know it keeps
  * @param paid   what the last run paid of both
+ * @param finds  what the wild nodes gave for sewing, by world (docs/RANCH.md §2b)
  * @param dyes   the colours of each pet, by {@link Herd.One#key}: five bits for each {@link Clothes.Slot}, for whatever it wears there
  */
-public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, List<String> made, Receipt paid, Map<String, Integer> dyes) {
+public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, List<String> made, Receipt paid, Map<String, Integer> dyes, Map<String, Integer> finds) {
     private static final int MOST = 999, KEYS = 32, MOST_MADE = 64, MOST_DYED = 128, DYE_BITS = 5;
 
-    public static final Gear NONE = new Gear(Map.of(), Map.of(), List.of(), Receipt.NONE, Map.of());
+    public static final Gear NONE = new Gear(Map.of(), Map.of(), List.of(), Receipt.NONE, Map.of(), Map.of());
 
     public static final ProfilePart<Gear> PART = new ProfilePart<>("subagent_gear", 1, RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("scraps", Map.of()).forGetter(Gear::scraps),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("crests", Map.of()).forGetter(Gear::crests),
             Codec.STRING.listOf().optionalFieldOf("made", List.of()).forGetter(Gear::made),
             Receipt.CODEC.optionalFieldOf("paid", Receipt.NONE).forGetter(Gear::paid),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("dyes", Map.of()).forGetter(Gear::dyes)).apply(i, Gear::new)), NONE);
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("dyes", Map.of()).forGetter(Gear::dyes),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("finds", Map.of()).forGetter(Gear::finds)).apply(i, Gear::new)), NONE);
 
     public Gear {
         scraps = fine(scraps);
         crests = fine(crests);
+        finds = fine(finds);
         made = List.copyOf(new LinkedHashSet<>(made.stream().filter(ProfilePart::isId).limit(MOST_MADE).toList()));
         Map<String, Integer> colours = new HashMap<>();
         dyes.forEach((pet, all) -> {
@@ -69,6 +72,22 @@ public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, Lis
         return crests.getOrDefault(set.world(), 0);
     }
 
+    public int finds(GearSet set) {
+        return finds.getOrDefault(set.world(), 0);
+    }
+
+    /** What a wild node gave. Unchanged if this run has had that node already. */
+    public Gear found(UUID run, String what, GearSet set, int n) {
+        if (paid.has(run, what)) return this;
+        Gear more = plusFinds(set, n);
+        return new Gear(scraps, crests, made, paid.with(run, what), dyes, more.finds);
+    }
+
+    /** For the playground and tests, and to pay with. */
+    public Gear plusFinds(GearSet set, int n) {
+        return new Gear(scraps, crests, made, paid, dyes, plus(finds, set.world(), n));
+    }
+
     // ---- Pieces ------------------------------------------------------------------------------------------
 
     public boolean has(Clothes piece) {
@@ -98,7 +117,7 @@ public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, Lis
     /** @param cloth the world whose cloth is used. For a piece of an outfit it is always its own */
     public boolean canSew(Clothes piece, GearSet cloth) {
         ClothesTier next = next(piece);
-        return next != null && scraps(cloth) >= GearSet.cloth(piece, next) && crests(cloth) >= GearSet.crests(piece, next);
+        return next != null && scraps(cloth) >= GearSet.cloth(piece, next) && finds(cloth) >= GearSet.finds(piece, next) && crests(cloth) >= GearSet.crests(piece, next);
     }
 
     private static Map<String, Integer> plus(Map<String, Integer> to, String world, int n) {
@@ -108,14 +127,14 @@ public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, Lis
     }
 
     public Gear carved(GearSet set, int scrap, int crest) {
-        return new Gear(plus(scraps, set.world(), scrap), plus(crests, set.world(), crest), made, paid, dyes);
+        return new Gear(plus(scraps, set.world(), scrap), plus(crests, set.world(), crest), made, paid, dyes, finds);
     }
 
     /** Unchanged if this run has paid for that already. */
     public Gear paid(UUID run, String what, GearSet set, int scrap, int crest) {
         if (paid.has(run, what)) return this;
         Gear more = carved(set, scrap, crest);
-        return new Gear(more.scraps, more.crests, made, paid.with(run, what), dyes);
+        return new Gear(more.scraps, more.crests, made, paid.with(run, what), dyes, finds);
     }
 
     /**
@@ -126,8 +145,8 @@ public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, Lis
     public Gear sew(Clothes piece, ClothesTier to, @Nullable GearSet cloth) {
         GearSet from = piece.set() == null ? cloth : piece.set();
         if (from == null || to != next(piece) || !canSew(piece, from)) return this;
-        Gear less = carved(from, -GearSet.cloth(piece, to), -GearSet.crests(piece, to));
-        return new Gear(less.scraps, less.crests, marked(piece, to), paid, dyes);
+        Gear less = carved(from, -GearSet.cloth(piece, to), -GearSet.crests(piece, to)).plusFinds(from, -GearSet.finds(piece, to));
+        return new Gear(less.scraps, less.crests, marked(piece, to), paid, dyes, less.finds);
     }
 
     private List<String> marked(Clothes piece, ClothesTier tier) {
@@ -140,7 +159,7 @@ public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, Lis
 
     /** For the playground and tests: that well sewn, for nothing. */
     public Gear given(Clothes piece, ClothesTier tier) {
-        return new Gear(scraps, crests, marked(piece, tier), paid, dyes);
+        return new Gear(scraps, crests, marked(piece, tier), paid, dyes, finds);
     }
 
     // ---- Dyes --------------------------------------------------------------------------------------------
@@ -159,7 +178,7 @@ public record Gear(Map<String, Integer> scraps, Map<String, Integer> crests, Lis
         Map<String, Integer> next = new HashMap<>(dyes);
         int at = slot.ordinal() * DYE_BITS;
         next.put(pet, dyes.getOrDefault(pet, 0) & ~((1 << DYE_BITS) - 1 << at) | ClothesCut.number(dye) << at);
-        return new Gear(scraps, crests, made, paid, next);
+        return new Gear(scraps, crests, made, paid, next, finds);
     }
 
     /** What this pet wears, as well sewn as its owner has it and in its own colours. */
