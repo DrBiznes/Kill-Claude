@@ -185,10 +185,10 @@ public final class Site {
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
     /**
-     * The layer's Copy Press (docs/COMBAT_AND_ITEMS.md §2.2b). It keeps the 3 by 3 by 3 round {@code pos} at foot height, and the
-     * floor one step further on towards {@code facing}, which is where its user stands ({@link LevelChecks}).
+     * The layer's one spot for a shrine that a run picks ({@link SpotShrine}). It keeps the 3 by 3 by 3 round {@code pos} at foot
+     * height, and the floor one step further on towards {@code facing}, which is where its user stands ({@link LevelChecks}).
      */
-    public record Press(BlockPos pos, Direction facing) {}
+    public record ShrineSpot(BlockPos pos, Direction facing) {}
 
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
     public record Portal(String id, AABB volume, boolean party, String to) {}
@@ -391,7 +391,7 @@ public final class Site {
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     /** One to a main area. Which item it shows is the run's seed's choice ({@link SiteLoot}). */
-    public @Nullable Press press;
+    public @Nullable ShrineSpot shrineSpot;
     public final List<Goods> goods = new ArrayList<>();
     public final List<Clerk> clerks = new ArrayList<>();
     public final List<Local> locals = new ArrayList<>();
@@ -657,9 +657,9 @@ public final class Site {
         return this;
     }
 
-    /** @param y feet. {@code facing} is the side people come from */
-    public Site copyPress(int x, int y, int z, Direction facing) {
-        press = new Press(new BlockPos(x, y, z), facing);
+    /** Where this world's Shrine of Chance or Copy Press stands, whichever the seed brings ({@link SpotShrines}). One to a world. */
+    public Site shrineSpot(int x, int y, int z, Direction facing) {
+        shrineSpot = new ShrineSpot(new BlockPos(x, y, z), facing);
         return this;
     }
 

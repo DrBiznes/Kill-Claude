@@ -601,9 +601,8 @@ public final class RunSelfTest {
             check(on(() -> next.siteOf(p) == next.hub() && p.position().distanceTo(next.entryOf(next.hub())) < 6), p.getGameProfile().getName() + " arrived at " + p.position());
         }
         check(next.woolsPlaced() == 0 && !next.bigChestOpen() && next.mountains() == 0, "something of the last layer is done already");
-        // A Shrine of Chance stands in one small chest's place on some layers, and is no chest.
         var withLuck = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), luck, next.layer());
-        int chests = on(() -> next.hub().loot().dealt().size()), lucky = withLuck.size() - (com.killclaude.rooms.level.ChestDeal.chance(next.hub().site, next.seed(), withLuck) != null ? 1 : 0),
+        int chests = on(() -> next.hub().loot().dealt().size()), lucky = withLuck.size(),
                 plain = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), 0, next.layer()).size();
         log("  luck {} came along: {} chests, {} without it", luck, chests, plain);
         if (luck <= 0) log("  no luck to take along: the host carries {} Cherry Picks", on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))));

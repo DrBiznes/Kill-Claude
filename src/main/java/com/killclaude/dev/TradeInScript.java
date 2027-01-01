@@ -50,7 +50,7 @@ final class TradeInScript {
         then(5, player -> check("sneaking trades nothing", has(player, Passive.MEMORY_LEAK) == 1, items(player)));
         click();
         then(20, player -> check("and the next click gives one of the two", has(player, Passive.MEMORY_LEAK) == 2 && has(player, Passive.BACKPORT) + has(player, Passive.HEADROOM) == 2, items(player)));
-        for (String id : new String[] {"mine", "uncommon", "rare", "common", "roll"}) go(buttons, id, 40);
+        for (String id : new String[] {"mine", "uncommon", "rare", "common", "layer3"}) go(buttons, id, 40);
         go(buttons, "clear", 5);
         then(10, player -> look(player, Vec3.atCenterOf(machine)));
         click();

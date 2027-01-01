@@ -34,8 +34,11 @@ public final class TradeIn {
     static final int OFFER_TICKS = 200;
     private static final int PATIENCE = 6;
     private static final double SWAP_REACH = 9;
-    /** How often it shows a Common, an Uncommon and a Rare. Never a Legendary: nobody has a second one to give. */
-    private static final int[] TIER_WEIGHTS = {60, 30, 10};
+    /**
+     * How often it shows a Common, an Uncommon, a Rare and a Legendary on each layer of a run, layer 1 first; later layers use the
+     * last row (docs/TIERS.md §3c). The deeper, the better, as in Risk of Rain 2. A Legendary is traded for another Legendary.
+     */
+    private static final int[][] TIER_WEIGHTS = {{75, 22, 3, 0}, {35, 48, 15, 2}, {10, 47, 35, 8}};
 
     /** What a player was asked for last. */
     private record Offer(GlobalPos machine, Passive shown, Passive give, int until) {}
@@ -54,13 +57,14 @@ public final class TradeIn {
         return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && p.move() == null && p != Passive.SWAP_SPACE && !p.shopOnly() && ItemPool.allows(p.id)).toList();
     }
 
-    /** Something for a machine to show. */
-    public static Passive roll(RandomSource random) {
-        int at = random.nextInt(Arrays.stream(TIER_WEIGHTS).sum()), tier = 0;
-        while (at >= TIER_WEIGHTS[tier]) at -= TIER_WEIGHTS[tier++];
+    /** Something for a machine on this layer of a run to show, from 1. */
+    public static Passive roll(RandomSource random, int layer) {
+        int[] weights = TIER_WEIGHTS[Math.clamp(layer, 1, TIER_WEIGHTS.length) - 1];
+        int at = random.nextInt(Arrays.stream(weights).sum()), tier = 0;
+        while (at >= weights[tier]) at -= weights[tier++];
         List<Passive> pool = pool(Tier.values()[tier]);
-        // Every tier has items that are never locked, Commons most of all.
-        if (pool.isEmpty()) pool = pool(Tier.COMMON);
+        // A tier with nothing unlocked gives the one below. Commons most of all are never locked.
+        while (pool.isEmpty() && tier > 0) pool = pool(Tier.values()[--tier]);
         return pool.get(random.nextInt(pool.size()));
     }
 
