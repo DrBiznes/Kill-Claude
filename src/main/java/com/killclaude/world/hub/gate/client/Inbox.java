@@ -4,10 +4,13 @@ import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.rooms.content.hub.HubGate;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.world.hub.opening.Errand;
+import com.killclaude.world.hub.opening.client.OpeningClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -28,6 +31,9 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
  * about it and his answer is written out. Everybody sees the same one, because it follows the world's clock. Where things are slightly
  * off, now and then somebody else answers first, with a gray star.
  *
+ * <p>A new player reads their own next errand there instead, until the opening is over ({@code inbox.pin.<errand>}). From further off
+ * than its writing can be read, it is his star alone.
+ *
  * <p>What is asked and answered are {@code killclaude.inbox.<n>.ask} and {@code .reply} in hub_gate.json, n from 1 with no gap, and
  * {@code killclaude.inbox.wrong.<n>} the same for the gray ones.
  */
@@ -43,12 +49,14 @@ public final class Inbox {
     /** Every so many messages, in the first hub, the answer isn't his. */
     private static final int WRONG_EVERY = 6;
     /** From how far it is drawn at all, and from how far with its writing. */
-    private static final double SEEN = 120, READ = 48;
+    private static final double SEEN = 120, READ = 32;
     /** A font pixel in blocks: what is asked and answered, and the small writing at top and bottom. */
     private static final double BIG = 0.036, SMALL = 0.024;
     /** The longest line of a bubble, in font pixels. */
     private static final int WRAP = 196;
-    private static final double LAYER = 0.004;
+    private static final double LAYER = 0.004, LAYER_MOST = 0.04;
+    /** One cell of the star that is all there is to see from far off. */
+    private static final double FAR_CELL = 0.4;
     private static final String[] STAR = {"...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."};
     private static final int GRAY = Ui.PLATE, BAR = Ui.SLATE_2, BUBBLE = Ui.SLATE_3;
 
@@ -95,15 +103,20 @@ public final class Inbox {
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         pose.pushPose();
-        pose.translate(middle.x - camera.x, middle.y - camera.y, middle.z - camera.z);
+        // Depth gets coarse with distance: layers a few thousandths apart flicker through each other, so they spread out as you walk off.
+        double far = middle.distanceToSqr(camera), gap = Mth.clamp(far / 150_000, LAYER, LAYER_MOST);
+        pose.translate(middle.x - camera.x, middle.y - camera.y, middle.z - camera.z + gap);
         boolean firstHub = level.dimension() == hub.dimension(false);
-        new Screen(showing(level.getGameTime(), firstHub), level.getGameTime() + partial, firstHub, pose, buffers, Minecraft.getInstance().font, new ArrayList<>()).draw(middle.distanceToSqr(camera) < READ * READ);
+        Errand errand = OpeningClient.errand();
+        Showing now = errand == Errand.NONE ? showing(level.getGameTime(), firstHub)
+                : new Showing(BASE + "pin." + errand.name().toLowerCase(Locale.ROOT), false, EACH - 1);
+        new Screen(now, level.getGameTime() + partial, firstHub, gap, pose, buffers, Minecraft.getInstance().font, new ArrayList<>()).draw(far < READ * READ);
         pose.popPose();
         buffers.endBatch(RenderType.textBackground());
         buffers.endLastBatch();
     }
 
-    private record Screen(Showing now, double time, boolean firstHub, PoseStack pose, MultiBufferSource buffers, Font font, List<Runnable> writing) {
+    private record Screen(Showing now, double time, boolean firstHub, double gap, PoseStack pose, MultiBufferSource buffers, Font font, List<Runnable> writing) {
         void draw(boolean near) {
             VertexConsumer out = buffers.getBuffer(RenderType.textBackground());
             double w = HubGate.SCREEN_WIDE / 2, h = HubGate.SCREEN_TALL / 2, edge = 0.06, top = h - edge, bottom = -h + edge;
@@ -112,6 +125,8 @@ public final class Inbox {
             if (near) {
                 bars(out, w, top, bottom, edge);
                 chat(out, w, top);
+            } else {
+                star(out, -3.5 * FAR_CELL, 3.5 * FAR_CELL, FAR_CELL, 2, Ui.CLAY);
             }
             // Letters come out of another buffer, and asking for that one closes the one for the shapes.
             writing.forEach(Runnable::run);
@@ -193,7 +208,7 @@ public final class Inbox {
         private void text(Component line, double x, double y, double pixel, int colour, boolean fromRight) {
             writing.add(() -> {
                 pose.pushPose();
-                pose.translate(x - (fromRight ? font.width(line) * pixel : 0), y, LAYER * 6);
+                pose.translate(x - (fromRight ? font.width(line) * pixel : 0), y, gap * 6);
                 pose.scale((float) pixel, (float) -pixel, (float) pixel);
                 font.drawInBatch(line, 0, 0, colour, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
                 pose.popPose();
@@ -216,7 +231,7 @@ public final class Inbox {
         }
 
         private void rect(VertexConsumer out, double x0, double y0, double x1, double y1, int layer, int colour) {
-            float z = (float) (layer * LAYER);
+            float z = (float) (layer * gap);
             out.addVertex(pose.last(), (float) x0, (float) y0, z).setColor(colour).setLight(LightTexture.FULL_BRIGHT);
             out.addVertex(pose.last(), (float) x1, (float) y0, z).setColor(colour).setLight(LightTexture.FULL_BRIGHT);
             out.addVertex(pose.last(), (float) x1, (float) y1, z).setColor(colour).setLight(LightTexture.FULL_BRIGHT);

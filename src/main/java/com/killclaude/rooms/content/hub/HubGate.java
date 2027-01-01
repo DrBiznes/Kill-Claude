@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The gate (docs/HUB.md §2): a portal frame everybody who ever played knows, as big as nobody ever built one. Claude's inbox
- * stands to its right, where the mail tubes end, and to its left is the yard where he cast the obsidian, with one block left over.
+ * stands to its right, where the mail tubes end.
  *
  * <p>Dark until a run is asked for. What fills it then is {@code world/hub/GateLight}'s.
  */
@@ -71,7 +71,6 @@ public final class HubGate {
         platform();
         frame();
         wall();
-        castingYard();
         bell();
         site.labels.put("host", HOST);
         Lodge.path(s, CX + 0.5, PLOT.z() + 16, CX + 0.5, PLOT.z() + 5, G, 3.6);
@@ -80,7 +79,7 @@ public final class HubGate {
         Lodge.lawn(s, PLOT);
         bench();
         site.camera("gate_out", CX + 0.5, G + 3, PLOT.z() + 30, CX + 0.5, G + 15, Z0).camera("gate_side", CX + 24, G + 14, PLOT.z() + 20, CX, G + 9, Z0).camera("gate_wall", WX + 3, G + 3, WZ + 8, WX + 4.5, G + 4.5, WZ)
-                .camera("gate_yard", CX + 1, G + 4, PLOT.z() + 19, CX - 11, G + 2, PLOT.z() + 9).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
+                .camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
     }
 
     private void bench() {
@@ -204,23 +203,5 @@ public final class HubGate {
     /** Where the mail's thin pipe ends (docs/HUB.md §3): over the funnel on the ridge of the inbox's roof. */
     static BlockPos cardsArrive() {
         return new BlockPos(WX + CARDS / 2, G + 11, WZ - 1);
-    }
-
-    /** Water over lava, bucket by bucket. South of the way that goes up to the ledge, which must stay clear. */
-    private void castingYard() {
-        int x = CX - 12, z = PLOT.z() + 11, y = G + 1;
-        s.clear(x - 1, y, z - 1, x + 6, y + 6, z + 4);
-        s.box(x, G - 1, z, x + 4, G, z + 3, Lodge.FOOT);
-        s.box(x, y, z, x + 4, y, z + 3, Blocks.STONE_BRICKS);
-        s.box(x + 1, y, z + 1, x + 3, y, z + 2, Blocks.LAVA_CAULDRON);
-        s.box(x + 1, y, z + 1, x + 1, y, z + 2, Blocks.OBSIDIAN);
-        for (int px : new int[] {x, x + 4}) s.box(px, y + 1, z, px, y + 4, z, Lodge.POST);
-        s.box(x, y + 5, z, x + 4, y + 5, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        for (int k = 1; k <= 2; k++) s.set(x + 2, y + 5 - k, z, Blocks.CHAIN);
-        s.set(x + 2, y + 2, z, Blocks.OBSIDIAN);
-        s.set(x + 5, y, z + 2, Blocks.CRAFTING_TABLE);
-        s.set(x + 5, y, z + 1, facing(Blocks.CHEST, Direction.EAST));
-        s.set(x - 1, y, z + 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        s.chat(x + 5, y, z + 4, "killclaude.hub." + (before ? "before" : "after") + ".sign.obsidian");
     }
 }
