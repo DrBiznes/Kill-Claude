@@ -50,6 +50,8 @@ order the text says them.
   `kit/UncommonFx` in place of `Fx`; `kit/client/UncommonFxClient` draws it, from sprites made by `art/fx/uncommon_atlas.py`. Flung rubble is still real blocks.
 - **Rare effects are flat pixel art too** (**Decided**, james, 2027-01-01): same shapes, timing, reach and colours, drawn as animated sprites in the palette's three
   tones. A Rare weapon sends its effects through `kit/RareFx` instead of `Fx`; `kit/client/RareFxClient` draws them, from `art/fx/rare_atlas.py`.
+- **A Legendary keeps its spectacle, drawn the same way:** flat animated sprites in the weapon's three colours, no blocks or bands. Its effects go through
+  `kit/LegendaryFx` (the shapes and numbers of `Fx`), drawn by `kit/client/LegendarySprites` and `LegendaryFxClient`; the frames by `art/fx/legendary_atlas.py`.
 - **A higher tier looks and plays grander.** Common: clean technique, no magic, `Palette.STEEL`. Uncommon: one trick and
   a small effect. Rare: a status of `combat/status` that builds feed on, magic seen on the blade (`aura()`), a skill one
   can see. Legendary: a skill that changes the whole arena, and magic on ordinary swings too.

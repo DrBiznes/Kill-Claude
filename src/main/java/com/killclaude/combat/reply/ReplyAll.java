@@ -1,5 +1,6 @@
 package com.killclaude.combat.reply;
 
+import com.killclaude.combat.melee.kit.LegendaryFx;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
@@ -58,8 +59,8 @@ public final class ReplyAll {
             Vec3 at = shot.getBoundingBox().getCenter();
             LivingEntity sender = ((KcEnemyProjectile) shot).owner();
             shot.discard();
-            Fx.burst(player.serverLevel(), Palette.TEAL, at, 8, 0.8, 8);
-            Fx.sprite(player.serverLevel(), Palette.TEAL, MAIL, at, 0.3, 0.3, 8);
+            LegendaryFx.burst(player.serverLevel(), Palette.TEAL, at, 8, 0.8, 8);
+            LegendaryFx.sprite(player.serverLevel(), Palette.TEAL, MAIL, at, 0.3, 0.3, 8);
             KitFx.sound(player.serverLevel(), at, SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
             if (left[0]-- > 0) reply(player, at, sender);
         }
@@ -76,17 +77,17 @@ public final class ReplyAll {
             shot.discard();
             KitFx.sound(level, at, SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
             if (senders.size() >= ReplyTuning.HOLD_MOST) {
-                Fx.burst(level, Palette.TEAL, at, 8, 0.8, 8);
+                LegendaryFx.burst(level, Palette.TEAL, at, 8, 0.8, 8);
                 continue;
             }
             senders.add(sender);
-            Fx.fly(level, Palette.TEAL, at, middle, 0.3, 4, MAIL);
+            LegendaryFx.fly(level, Palette.TEAL, at, middle, 0.3, 4, MAIL);
             KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 0.6f + senders.size() * 0.05f);
         }
         // What it keeps goes round overhead, letter by letter, and rings run out to as far as it reaches.
-        if (!senders.isEmpty()) Fx.orbit(player, Palette.TEAL, MAIL, 2.2, 2.6, senders.size(), 2);
-        if (age % 8 == 1) Fx.ring(level, Palette.TEAL, player.position(), ReplyTuning.HOLD_RANGE, 10);
-        if (age % 10 == 1) Fx.slash(level, Palette.TEAL, player.getId(), middle.add(0, 0.2, 0), KitTargeting.horizontalLook(player), 2.6, 360, Fx.Way.ROUND, false, 10);
+        if (!senders.isEmpty()) LegendaryFx.orbit(player, Palette.TEAL, MAIL, 2.2, 2.6, senders.size(), 2);
+        if (age % 8 == 1) LegendaryFx.ring(level, Palette.TEAL, player.position(), ReplyTuning.HOLD_RANGE, 10);
+        if (age % 10 == 1) LegendaryFx.slash(level, Palette.TEAL, player.getId(), middle.add(0, 0.2, 0), KitTargeting.horizontalLook(player), 2.6, 360, Fx.Way.ROUND, false, 10);
         if (age % 8 == 0) KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 0.7f + senders.size() * 0.04f);
     }
 
@@ -132,10 +133,10 @@ public final class ReplyAll {
             Vec3 way = to.getBoundingBox().getCenter().subtract(at[0]);
             boolean there = way.length() <= ReplyTuning.REPLY_SPEED + to.getBbWidth() / 2;
             Vec3 next = there ? at[0].add(way) : at[0].add(out.lerp(way.normalize(), Math.min(1, 0.25 * (i + 1))).normalize().scale(ReplyTuning.REPLY_SPEED));
-            Fx.fly(level, Palette.TEAL, at[0], next, 0.28, 2, MAIL);
+            LegendaryFx.fly(level, Palette.TEAL, at[0], next, 0.28, 2, MAIL);
             at[0] = next;
             if (!there) return true;
-            Fx.burst(level, Palette.TEAL, next, 10, 1.0, 9);
+            LegendaryFx.burst(level, Palette.TEAL, next, 10, 1.0, 9);
             KitFx.sound(level, next, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 1.1f);
             Combat.api().damage(DamageEvent.of(player, to, REPLY, DamageEvent.Kind.RANGED, damage).knockback(way.multiply(1, 0, 1).normalize().scale(0.25)).hitStop(1).proc(0.5, 1));
             return false;
@@ -149,13 +150,13 @@ public final class ReplyAll {
         ServerLevel level = player.serverLevel();
         Vec3 ahead = KitTargeting.horizontalLook(player), middle = player.position().add(0, 0.95, 0);
         Fx.Way way = round ? Fx.Way.ROUND : Fx.Way.FROM_RIGHT;
-        Fx.slash(level, Palette.TEAL, player.getId(), middle, ahead, range, arc, way, true, 9);
-        Fx.slash(level, Palette.TEAL, player.getId(), middle.add(0, -0.35, 0), ahead, range * 1.2, arc, way, false, 12);
+        LegendaryFx.slash(level, Palette.TEAL, player.getId(), middle, ahead, range, arc, way, true, 9);
+        LegendaryFx.slash(level, Palette.TEAL, player.getId(), middle.add(0, -0.35, 0), ahead, range * 1.2, arc, way, false, 12);
         int letters = round ? 9 : 4;
         for (int i = 0; i < letters; i++) {
             double a = Math.toRadians(round ? i * 360.0 / letters : arc * (i / (letters - 1.0) - 0.5));
             Vec3 out = ahead.yRot((float) a);
-            Fx.fly(level, Palette.TEAL, middle.add(out.scale(range * 0.8)), middle.add(out.scale(range + 1.6)).add(0, -0.3 + (i % 2) * 0.5, 0), 0.2, 8, MAIL);
+            LegendaryFx.fly(level, Palette.TEAL, middle.add(out.scale(range * 0.8)), middle.add(out.scale(range + 1.6)).add(0, -0.3 + (i % 2) * 0.5, 0), 0.2, 8, MAIL);
         }
     }
 
@@ -163,22 +164,22 @@ public final class ReplyAll {
     private static void flood(ServerPlayer player, int count) {
         ServerLevel level = player.serverLevel();
         Vec3 at = player.position(), ahead = KitTargeting.horizontalLook(player);
-        Fx.gloom(level, Palette.TEAL, at, 34, 44);
-        Fx.floorArt(level, Palette.TEAL, "reply_all:at", at, ReplyTuning.SEND_RADIUS + 3, 4, 40);
-        Fx.sprite(level, Palette.TEAL, "reply_all:at", at.add(ahead.scale(9)).add(0, 7, 0), 3, 2, 34);
-        Fx.ring(level, Palette.TEAL, at, ReplyTuning.SEND_RADIUS, 10);
-        Fx.ring(level, Palette.TEAL, at, 20, 24);
+        LegendaryFx.gloom(level, Palette.TEAL, at, 34, 44);
+        LegendaryFx.floorArt(level, Palette.TEAL, "reply_all:at", at, ReplyTuning.SEND_RADIUS + 3, 4, 40);
+        LegendaryFx.sprite(level, Palette.TEAL, "reply_all:at", at.add(ahead.scale(9)).add(0, 7, 0), 3, 2, 34);
+        LegendaryFx.ring(level, Palette.TEAL, at, ReplyTuning.SEND_RADIUS, 10);
+        LegendaryFx.ring(level, Palette.TEAL, at, 20, 24);
         for (int i = 0; i < 8; i++) {
             Vec3 out = new Vec3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4));
-            Fx.pillar(level, Palette.TEAL, at.add(out.scale(ReplyTuning.SEND_RADIUS)), 0.3, 5 + count * 0.3, 20);
-            Fx.bolt(level, Palette.TEAL, at.add(out.scale(ReplyTuning.SEND_RADIUS)).add(0, 14, 0), at.add(out.scale(ReplyTuning.SEND_RADIUS)).add(0, 0.2, 0), 0.18, 8);
+            LegendaryFx.pillar(level, Palette.TEAL, at.add(out.scale(ReplyTuning.SEND_RADIUS)), 0.3, 5 + count * 0.3, 20);
+            LegendaryFx.bolt(level, Palette.TEAL, at.add(out.scale(ReplyTuning.SEND_RADIUS)).add(0, 14, 0), at.add(out.scale(ReplyTuning.SEND_RADIUS)).add(0, 0.2, 0), 0.18, 8);
         }
         var random = player.getRandom();
         int letters = 50 + 2 * count;
         for (int i = 0; i < letters; i++) {
             double a = random.nextDouble() * Math.PI * 2, d = 3 + Math.sqrt(random.nextDouble()) * 17;
             Vec3 foot = at.add(Math.cos(a) * d, 0.3, Math.sin(a) * d);
-            Fx.fly(level, Palette.TEAL, foot.add(2, 7 + random.nextDouble() * 9, 1), foot, 0.45, 10 + random.nextInt(22), MAIL);
+            LegendaryFx.fly(level, Palette.TEAL, foot.add(2, 7 + random.nextDouble() * 9, 1), foot, 0.45, 10 + random.nextInt(22), MAIL);
         }
     }
 }
