@@ -86,6 +86,8 @@ public final class Snowballs {
         UUID id = SableBridge.assemble(level, from, to, middle, FreeSled.name(owner));
         if (id == null) return;
         SableBridge.setMass(level, id, MASS);
+        // What a ball does to a sled is told below; as a moving body it would hit a second time, and harder.
+        SableBridge.harmless(id, true);
         PhysicsRegistry.track(level, owner, id);
         balls.add(new Ball(id, t, lane, along));
         level.playSound(null, middle, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 4, 0.5f);

@@ -194,6 +194,8 @@ public final class SledRun {
             UUID id = SableBridge.assemble(level, pos, pos, pos, FreeSled.name(owner));
             if (id == null) continue;
             SableBridge.setMass(level, id, 0.3);
+            // Things to knock over, not hazards.
+            SableBridge.harmless(id, true);
             PhysicsRegistry.track(level, owner + "/loose", id);
         }
     }

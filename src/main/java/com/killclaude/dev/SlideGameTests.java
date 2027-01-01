@@ -1,15 +1,20 @@
 package com.killclaude.dev;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.slide.Chute;
 import com.killclaude.physics.slide.FreeSled;
 import com.killclaude.physics.slide.SlidePlot;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -27,6 +32,60 @@ public final class SlideGameTests {
     @GameTest(template = "empty", batch = "sable", timeoutTicks = 900)
     public static void sledRidesDown(GameTestHelper helper) {
         ride(helper, SlidePlot.CHUTE.moved(Vec3.atLowerCornerOf(AT)), "test/slide", 880);
+    }
+
+    private static final BlockPos RIDDEN = new BlockPos(136, 60, 400);
+
+    /** A player rides it down: their own sled, going at full speed under them, is not something that runs into them. */
+    @GameTest(template = "empty", batch = "sable", timeoutTicks = 500)
+    public static void sledDoesNotHurtItsRider(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel().getServer().getLevel(KcIds.ARENA);
+        Chute chute = SlidePlot.CHUTE.moved(Vec3.atLowerCornerOf(RIDDEN));
+        AABB room = chute.room();
+        load(level, room, true);
+        SableBridge.removeInside(level, room);
+        chute.build(1, 8, (pos, state) -> level.setBlock(pos, state, 2));
+        FreeSled sled = FreeSled.launch(level, BlockPos.containing(chute.at(6).add(0, 6, 0)), chute.at(6), chute.yaw(6), "test/ridden");
+        ServerPlayer player = TestKit.fakePlayer(helper.getLevel());
+        Vec3 start = sled.position(level).add(0, 0.6, 0);
+        player.teleportTo(level, start.x, start.y, start.z, Set.of(), 0, 0);
+        player.hasChangedDimension();
+        double[] along = {6}, fastest = {0};
+        int[] hits = {0};
+        Combat.api().registerTrigger(TriggerType.ON_DAMAGE_TAKEN, ctx -> {
+            if (ctx.owner().getUUID().equals(player.getUUID())) hits[0]++;
+        });
+        boolean[] sat = {false};
+        // Somebody who has just joined can't be hurt for sixty of their own ticks, and nobody is behind this one to tick them.
+        for (int i = 0; i < 61; i++) player.tick();
+        for (int t = 20; t < 400; t++) {
+            helper.runAtTickTime(t, () -> {
+                if (along[0] > chute.length() - 20) return;
+                Vec3 at = sled.position(level), v = SableBridge.velocity(level, sled.id);
+                if (!sat[0]) {
+                    sat[0] = sled.riders().contains(player);
+                    if (!sat[0]) {
+                        Vec3 on = at.add(0, 0.6, 0);
+                        player.teleportTo(level, on.x, on.y, on.z, Set.of(), 0, 0);
+                        return;
+                    }
+                    hits[0] = 0;
+                }
+                along[0] = chute.nearest(at, along[0]);
+                fastest[0] = Math.max(fastest[0], v.length());
+                sled.robot(SlideRobot.hands(chute, along[0], at, sled.nose(level), v));
+            });
+        }
+        helper.runAtTickTime(405, () -> {
+            TestKit.leave(player);
+            PhysicsRegistry.remove(level, "test/ridden");
+            load(level, room, false);
+            KillClaude.LOGGER.info("[slide] ridden: fastest {}, hit {} times, along {}", r(fastest[0]), hits[0], r(along[0]));
+            helper.assertTrue(sat[0], "they never sat on it");
+            helper.assertTrue(fastest[0] > 10, "it is slow: " + fastest[0]);
+            helper.assertTrue(hits[0] == 0, "their own sled hit them " + hits[0] + " times");
+            helper.succeed();
+        });
     }
 
     /** A robot rides a chute from the top to the bottom, in a test of at least {@code ticks} + 20. */

@@ -75,6 +75,12 @@ Then, on the pitch: "Lock in this design", and "Start the build".
 | "our custom 3d person view is also broken when riding the sled" | A rider has a view of its own: behind in the middle, turning with the sled | **Waiting** |
 | "a few more barrels to unlock the lift and the trapdoor [...] open for shorter amount of time" | Five barrels, was three. The hatch stays open 2 s, was 3 | **Waiting** |
 
+## Notes of 2026-12-31, on the sled rides
+
+| james said | What was done | Now |
+|---|---|---|
+| "all of our sledding branches have invisible hazards maybe [...] i get damaged when goign down the track" | It was the sled: the physics damage took it for something that ran into its own rider. Sleds, the loose snow, the pins and the balls no longer count; a snowball still does its own 2 | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

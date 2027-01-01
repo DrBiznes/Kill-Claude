@@ -82,6 +82,8 @@ public final class FreeSled {
         UUID id = SableBridge.assemble(level, deck.offset(-1, 0, -LONG), deck.offset(1, 0, LONG), deck, name(owner));
         if (id == null) return null;
         SableBridge.setMass(level, id, MASS);
+        // Or the physics damage takes a fast sled for something that has run into whoever sits on it, or on the one beside it.
+        SableBridge.harmless(id, true);
         PhysicsRegistry.track(level, owner, id);
         FreeSled made = new FreeSled(level, id, Vec3.atBottomCenterOf(deck));
         ALL.put(id, made);

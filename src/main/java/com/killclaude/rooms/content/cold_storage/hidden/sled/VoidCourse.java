@@ -292,6 +292,7 @@ public final class VoidCourse {
                 UUID id = SableBridge.assemble(site.level, foot, foot.above(2), foot, FreeSled.name("pins"));
                 if (id == null) continue;
                 SableBridge.setMass(site.level, id, 0.5);
+                SableBridge.harmless(id, true);
                 PhysicsRegistry.track(site.level, site.site.id + "/pins", id);
                 pins.add(id);
                 stood.add(SableBridge.position(site.level, id));
