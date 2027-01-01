@@ -46,6 +46,8 @@ order the text says them.
 - **A Common swing is one drawing, as the game's own sweep attack is** (**Decided**, james, 2027-01-01: the crescents of blocks were distracting). White pixels over
   two greys, no bursts, cracks or chips on an ordinary hit: only crumbs where it comes down on the floor. The shapes are in `kit/Swipe`, one for each kind of weapon,
   picked by family or by `MeleeWeapon.swipe()`; the frames are drawn by `art/fx/swipe_atlas.py`. Skills that cut use `Fx.swipe` too. The whip draws its cable as before.
+- **A Legendary keeps its spectacle, drawn the same way:** flat animated sprites in the weapon's three colours, no blocks or bands. Its effects go through
+  `kit/LegendaryFx` (the shapes and numbers of `Fx`), drawn by `kit/client/LegendarySprites` and `LegendaryFxClient`; the frames by `art/fx/legendary_atlas.py`.
 - **A higher tier looks and plays grander.** Common: clean technique, no magic, `Palette.STEEL`. Uncommon: one trick and
   a small effect. Rare: a status of `combat/status` that builds feed on, magic seen on the blade (`aura()`), a skill one
   can see. Legendary: a skill that changes the whole arena, and magic on ordinary swings too.

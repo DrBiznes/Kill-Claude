@@ -1,5 +1,6 @@
 package com.killclaude.combat.melee;
 
+import com.killclaude.combat.melee.kit.LegendaryFx;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -20,7 +21,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +31,7 @@ final class MeleeFx {
 
     /**
      * The trail of a hit of the chain, in the weapon's colours ({@link #palette}). A higher tier's is grander by itself: a Rare one flings
-     * pixels off its end, a Legendary one has a second, wider blade of light behind it.
+     * pixels off its end, a Legendary one is {@link LegendaryHit}'s.
      */
     static void hit(ServerPlayer player, MeleeItem weapon, Hit hit, float pitch, boolean full) {
         Palette c = palette(weapon);
@@ -45,24 +45,22 @@ final class MeleeFx {
             plain(player, own == null ? swipe(weapon) : own.swipe(), hit, pitch, full);
             return;
         }
+        if (legendary) {
+            LegendaryHit.hit(player, c, hit, pitch, full);
+            return;
+        }
         if (hit.shape == Hit.Shape.THRUST) {
             Fx.thrust(player, c, hit.reach);
             Vec3 tip = player.getEyePosition().add(0, -0.45, 0).add(player.getLookAngle().scale(hit.reach));
-            if (rare) Fx.burst(level, c, tip, legendary ? 14 : 7, legendary ? 1.4 : 0.8, 9);
-            if (legendary) Fx.ring(level, c, player.position().add(ahead.scale(hit.reach * 0.8)), 1.4, 9);
+            if (rare) Fx.burst(level, c, tip, 7, 0.8, 9);
             KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, pitch + (hit.reach > MeleeTuning.THRUST_REACH ? -0.15f : 0));
             return;
         }
         boolean heavy = hit.hitStop > 3;
         Fx.Way way = Fx.way(hit.way);
         Fx.slash(player, c, hit.reach, hit.way == Hit.Way.DOWN ? 0 : hit.width, way, heavy);
-        if (legendary) {
-            double height = player.getBbHeight() * 0.55 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
-            Fx.slash(level, c, player.getId(), player.position().add(0, height - 0.3, 0), ahead, hit.reach * 1.2,
-                    hit.way == Hit.Way.DOWN ? 0 : hit.width, way, false, 12);
-        }
         Vec3 end = player.position().add(ahead.scale(hit.reach * 0.85)).add(0, 0.9, 0);
-        if (rare) Fx.burst(level, c, end, legendary ? 14 : 6, legendary ? 1.6 : 0.9, 10);
+        if (rare) Fx.burst(level, c, end, 6, 0.9, 10);
         if (hit.way == Hit.Way.DOWN) {
             Fx.crack(level, c, player.position().add(ahead.scale(1.2)), player.position().add(ahead.scale(hit.reach)), full ? 22 : 14);
             for (double d = 1.5; d <= hit.reach; d += 1.4) dig(level, player.position().add(ahead.scale(d)), full ? 14 : 6);
@@ -127,10 +125,10 @@ final class MeleeFx {
      */
     static void darkening(ServerPlayer player, Vec3 at, Vec3 ahead, double reach, int ticks) {
         ServerLevel level = player.serverLevel();
-        Fx.gloom(level, Palette.NIGHT, at, 34, ticks + 24);
-        Fx.floorArt(level, Palette.NIGHT, "singularity:maw", Kit.ground(player, at), reach, 7, ticks + 2);
-        Fx.sprite(level, Palette.NIGHT, "singularity:sun", at.add(ahead.scale(18)).add(0, 12, 0), 6, -2, ticks + 6);
-        Fx.storm(level, Palette.NIGHT, Kit.ground(player, at), reach, ticks);
+        LegendaryFx.gloom(level, Palette.NIGHT, at, 34, ticks + 24);
+        LegendaryFx.floorArt(level, Palette.NIGHT, "singularity:maw", Kit.ground(player, at), reach, 7, ticks + 2);
+        LegendaryFx.sprite(level, Palette.NIGHT, "singularity:sun", at.add(ahead.scale(18)).add(0, 12, 0), 6, -2, ticks + 6);
+        LegendaryFx.storm(level, Palette.NIGHT, Kit.ground(player, at), reach, ticks);
     }
 
     /** The star over the blade: it grows in three beats, and what lies about winds in on it. */
@@ -138,18 +136,18 @@ final class MeleeFx {
         ServerLevel level = player.serverLevel();
         double part = age / (double) ticks;
         int beat = ticks / 3;
-        if (age % beat == 0 && age / beat < 3) Fx.sprite(level, Palette.NIGHT, "singularity:sun", star, 0.7 + 0.55 * (age / beat), 0.2, beat + 2);
+        if (age % beat == 0 && age / beat < 3) LegendaryFx.sprite(level, Palette.NIGHT, "singularity:sun", star, 0.7 + 0.55 * (age / beat), 0.2, beat + 2);
         if (age % 6 == 0) {
             double r = reach * (1 - part * 0.8);
-            Fx.orbit(player, Palette.NIGHT, r, 0.5 + part, 10, 8);
-            Fx.orbit(player, Palette.NIGHT, r * 0.55, 1.8 + part * 1.5, 6, 8);
+            LegendaryFx.orbit(player, Palette.NIGHT, r, 0.5 + part, 10, 8);
+            LegendaryFx.orbit(player, Palette.NIGHT, r * 0.55, 1.8 + part * 1.5, 6, 8);
         }
         if (age % 4 == 0) {
             double a = age * 2.3;
             // Cracks of light that crawl in along the floor.
             Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
             double out = reach * (1 - part * 0.7);
-            Fx.bolt(level, Palette.NIGHT, player.position().add(way.scale(out)).add(0, 0.15, 0), player.position().add(way.scale(out * 0.5)).add(0, 0.15, 0), 0.08, 4);
+            LegendaryFx.bolt(level, Palette.NIGHT, player.position().add(way.scale(out)).add(0, 0.15, 0), player.position().add(way.scale(out * 0.5)).add(0, 0.15, 0), 0.08, 4);
         }
     }
 
@@ -157,21 +155,21 @@ final class MeleeFx {
     static void collapsed(ServerPlayer player, Vec3 at, double radius, double reach) {
         ServerLevel level = player.serverLevel();
         Vec3 floor = Kit.ground(player, at);
-        Fx.ring(level, Palette.NIGHT, floor, radius, 14);
-        Fx.ring(level, Palette.NIGHT, floor, reach, 20);
-        Fx.burst(level, Palette.NIGHT, floor.add(0, 0.6, 0), 50, radius, 24);
+        LegendaryFx.ring(level, Palette.NIGHT, floor, radius, 14);
+        LegendaryFx.ring(level, Palette.NIGHT, floor, reach, 20);
+        LegendaryFx.burst(level, Palette.NIGHT, floor.add(0, 0.6, 0), 50, radius, 24);
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6 + 0.26;
             Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
-            Fx.crack(level, Palette.NIGHT, floor.add(way), floor.add(way.scale(reach)), 40);
-            Fx.spikes(level, Palette.NIGHT, floor.add(way.scale(4)), floor.add(way.scale(radius + 1)), i % 2 == 0 ? 1.7 : 0.9, 4, 34);
-            Fx.bolt(level, Palette.NIGHT, at.add(0, 22, 0), floor.add(way.scale(i % 2 == 0 ? radius : reach * 0.8)), 0.22, 9);
+            LegendaryFx.crack(level, Palette.NIGHT, floor.add(way), floor.add(way.scale(reach)), 40);
+            LegendaryFx.spikes(level, Palette.NIGHT, floor.add(way.scale(4)), floor.add(way.scale(radius + 1)), i % 2 == 0 ? 1.7 : 0.9, 4, 34);
+            LegendaryFx.bolt(level, Palette.NIGHT, at.add(0, 22, 0), floor.add(way.scale(i % 2 == 0 ? radius : reach * 0.8)), 0.22, 9);
             if (i % 2 == 0) dig(level, floor.add(way.scale(3)), 14);
         }
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4;
             Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
-            Fx.plane(level, Palette.NIGHT, "singularity:blade", floor.add(way.scale(radius + 3.5)), way.scale(-1), 9, Fx.Motion.FALL, 40);
+            LegendaryFx.plane(level, Palette.NIGHT, "singularity:blade", floor.add(way.scale(radius + 3.5)), way.scale(-1), 9, Fx.Motion.FALL, 40);
         }
         KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.5f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.5f);

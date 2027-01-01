@@ -53,9 +53,11 @@ public final class MeleeFxClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> LIVE.clear());
         NeoForge.EVENT_BUS.addListener(MeleeFxClient::render);
         NeoForge.EVENT_BUS.addListener(MeleeFxClient::gloom);
+        LegendaryFxClient.init();
     }
 
     private static void spawn(MeleeFxPayload p) {
+        if (LegendaryFxClient.take(p)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (mc.level != level) {
