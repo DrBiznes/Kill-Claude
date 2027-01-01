@@ -63,6 +63,10 @@ that the ai director actually does some cool stuff so consider that in the branc
 | What | Where |
 |---|---|
 | **The chase:** arrivals, Keeper scenes and going on. WALKING CLAUDE, **First time here** and **A Keeper comes out** | [STORY.md](STORY.md) §2, §2c |
+<<<<<<< HEAD
+=======
+| **The opening:** the message and quay, personal practice chest, goal card and first-run hints. THE HUB and HUD playground boards | [STORY.md](STORY.md) §2c |
+>>>>>>> origin/claude/tutorial-opening
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |

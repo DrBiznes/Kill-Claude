@@ -5,7 +5,6 @@ import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.world.hub.gate.GateCall;
-import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Opening;
 import com.killclaude.world.hub.study.Study;
 import java.util.List;
@@ -26,7 +25,12 @@ public final class HubStation extends BasicStation {
                     Opening.show(player);
                     LandWalk.enter(player, false);
                 }),
-                StationButton.action("lesson", "The inventory", "Claude's gift", Lesson::show),
+                StationButton.action("quay", "The quay", "skip the message", player -> {
+                    Opening.showQuay(player);
+                    LandWalk.enter(player, false);
+                }),
+                StationButton.action("practice", "Practice chest", "open, read, take and stack", LandWalk::enterAtPractice),
+                StationButton.action("goal_card", "The goal card", "wools, monument and bell", LandWalk::enterAtGoal),
                 StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
                 StationButton.action("land_after", "After", "Claude is saved", player -> LandWalk.enter(player, true)),

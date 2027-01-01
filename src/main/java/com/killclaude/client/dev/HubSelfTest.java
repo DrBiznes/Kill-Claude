@@ -56,7 +56,6 @@ import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Examples;
 import com.killclaude.world.hub.keepsakes.RunLog;
-import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Seen;
 import com.killclaude.world.hub.opening.Stop;
 import com.killclaude.world.hub.opening.client.MessageScreen;
@@ -117,6 +116,7 @@ public final class HubSelfTest {
 
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
+        Minecraft.getInstance().options.pauseOnLostFocus = false;
         MusicCheck.init();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             // Not while the game loads: the levels it asks for use our own blocks.
@@ -181,7 +181,6 @@ public final class HubSelfTest {
         fromKits(at);
         along(at, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         java.util.UUID[] run = new java.util.UUID[1];
-        noThanks();
         startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
@@ -283,9 +282,32 @@ public final class HubSelfTest {
         server("the class is mine", player -> check(Loadouts.get(player) == pick, "the teacher did not give me " + pick.id()));
         fromKits(at);
         along(at, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        noThanks();
         startRun("won_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
+    }
+
+    private static void practice() {
+        Minecraft mc = Minecraft.getInstance();
+        var pos = com.killclaude.world.hub.opening.Practice.POS;
+        var stand = Vec3.atBottomCenterOf(pos).add(0, EYE, 4);
+        var loot = Vec3.atBottomCenterOf(pos).add(com.killclaude.rooms.chest.ChestKind.SMALL.rests(net.minecraft.core.Direction.SOUTH, 0, 1));
+        step("the practice chest appears", () -> com.killclaude.world.hub.opening.client.PracticeCard.done() == 0, 10, () -> shot("practice_start"));
+        server("look at the practice chest", player -> aim(player, stand, pos.getCenter()));
+        step("open the practice chest", HubSelfTest::inWorld, 10, HubSelfTest::click);
+        step("chest opened", () -> com.killclaude.world.hub.opening.client.PracticeCard.done() == 1, 65, () -> {});
+        server("look at the practice item", player -> aim(player, stand, loot));
+        step("hold the read key", HubSelfTest::inWorld, 10, () -> mc.options.keyShift.setDown(true));
+        step("item read", () -> com.killclaude.world.hub.opening.client.PracticeCard.done() == 3, 6, () -> {
+            shot("practice_read");
+            mc.options.keyShift.setDown(false);
+            click();
+        });
+        step("both items taken", () -> com.killclaude.world.hub.opening.client.PracticeCard.done() == 7, 8,
+                () -> net.minecraft.client.KeyMapping.click(mc.options.keyInventory.getKey()));
+        step("the items stack", () -> com.killclaude.world.hub.opening.client.PracticeCard.done() == 15, 10, () -> {
+            shot("practice_stack");
+            mc.screen.onClose();
+        });
     }
 
     /** His message, Claude at the landing, the walk to the gate with him, and what he says in the first world. */
@@ -312,29 +334,28 @@ public final class HubSelfTest {
             press("killclaude.opening.message.go");
         });
         throughTheLobby();
-        step("he says hello", () -> heard.contains("killclaude.opening.landing.1"), 15, () -> shot("opening_landing"));
+        step("the quay begins", () -> heard.contains("killclaude.opening.quay.1.mailman"), 12, () -> shot("opening_mailman"));
         if (ahead) {
             along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
             step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_ahead"));
             step("that was it", () -> MyProfile.get(Seen.PART).walked(), 20, () -> KillClaude.LOGGER.info("[hubTest] heard {}", heard));
             return;
         }
-        step("come on", () -> heard.contains("killclaude.opening.landing.2"), 60, () -> {});
-        walk(at.world(new Vec3(0.5, 0, 73)));
-        step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
-        along(at, 0.5, 60, 0.5, 44, 0.5, 36);
-        step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
-        along(at, 0.5, 26);
-        step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
-        lesson();
-        along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        step("the captain speaks", () -> heard.contains("killclaude.opening.quay.5.greeter"), 15, () -> shot("opening_captain"));
+        step("Claude points to the gate", () -> heard.contains("killclaude.opening.quay.9.claude.you"), 15, () -> shot("opening_direction"));
+        practice();
+        along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        step("the goal card", com.killclaude.world.hub.opening.client.GoalCard::showing, 5, () -> {
+            shot("opening_goal");
+            scale(1);
+        });
+        step("the goal card at GUI scale 1", com.killclaude.world.hub.opening.client.GoalCard::showing, 5, () -> {
+            shot("opening_goal_scale_1");
+            scale(0);
+        });
         step("the gate", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
-        server("into a run", player -> {
-            long hosts = java.util.stream.StreamSupport.stream(player.serverLevel().getAllEntities().spliterator(), false).filter(e -> e instanceof ClaudeEntity c && c.role().equals("host")).count();
-            check(hosts == 1, "he is there " + hosts + " times");
-            check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
-        });
+        startRun("opening_start");
         // Porch stops him. Without her he says it alone.
         step("somebody stops him", () -> heard.contains("killclaude.opening.terraces.talk.1.local") || heard.contains("killclaude.opening.terraces.1"), 5, () -> shot("opening_porch"));
         server("he has come along", player -> {
@@ -343,7 +364,7 @@ public final class HubSelfTest {
             check(claude != null && claude.body() != null, "he isn't there to hear it");
             if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
         });
-        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.talk.7.claude") || heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.talk.4.claude") || heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
         step("in the first world", () -> MyProfile.get(Seen.PART).arrived("terraces"), 5, () -> {
             check(heard.stream().anyMatch(key -> key.startsWith("killclaude.opening.terraces.")), "nothing was said in the first world");
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
@@ -351,45 +372,13 @@ public final class HubSelfTest {
         });
     }
 
-    /** What Claude packed, and the three steps with the mouse. */
-    private static void lesson() {
-        Minecraft mc = Minecraft.getInstance();
-        step("his gift", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 1 && mc.player.getInventory().countItem(Items.COOKIE) == 1, 20,
-                () -> mc.setScreen(new InventoryScreen(mc.player)));
-        step("the inventory", () -> mc.screen instanceof InventoryScreen, 20, () -> {
-            shot("lesson_start");
-            over(ItemModule.item(Passive.LOW_LATENCY));
-        });
-        step("read it", () -> true, 10, () -> {
-            shot("lesson_read");
-            click(1);
-        });
-        step("marked", () -> true, 10, () -> {
-            shot("lesson_marked");
-            click(1);
-        });
-        step("gone", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, 10, () -> {
-            shot("lesson_gone");
-            over(Items.COOKIE);
-        });
-        step("take the cookie", () -> true, 5, () -> click(0));
-        step("carry it out", () -> true, 5, () -> {
-            point(mc.getWindow().getGuiScaledWidth() / 2.0, 40);
-            click(0);
-        });
-        step("all of it", () -> MyProfile.get(Lesson.PART) == Lesson.ALL && mc.player.getInventory().countItem(Items.COOKIE) == 0, 10, () -> {
-            shot("lesson_done");
-            mc.setScreen(null);
-        });
-    }
-
-    private static double mouseX, mouseY;
-
     private static void over(Item item) {
         for (Slot slot : ((InventoryScreen) Minecraft.getInstance().screen).getMenu().slots) if (slot.getItem().is(item)) point(slot.x + 8, slot.y + 8);
     }
 
     /** What the window reports when the mouse moves. Without a display to focus, moving the real one tells nobody. */
+    private static double mouseX, mouseY;
+
     private static void point(double x, double y) {
         Minecraft mc = Minecraft.getInstance();
         mouseX = x;
@@ -445,15 +434,18 @@ public final class HubSelfTest {
         player.teleportTo(player.serverLevel(), 3.5, y, -87, Set.of(), 180, 0);
     }
 
-    /** Before the first run he offers his study. This one would rather play. */
-    private static void noThanks() {
-        talk("host");
-        step("no thanks", () -> Minecraft.getInstance().screen != null, 10, () -> press("killclaude.study.offer.no"));
-    }
-
     private static void askForRun(String picture) {
         talk("host");
-        step("the start screen", () -> Minecraft.getInstance().screen instanceof GateScreen, 15, () -> shot(picture + "_screen"));
+        step("the first gate prompt", () -> {
+            var screen = Minecraft.getInstance().screen;
+            return screen instanceof GateScreen || screen != null && screen.getTitle().equals(net.minecraft.network.chat.Component.translatable("killclaude.study.offer.title"));
+        }, 5, () -> {
+            if (!(Minecraft.getInstance().screen instanceof GateScreen)) press("killclaude.study.offer.no");
+        });
+        step("the start screen", () -> Minecraft.getInstance().screen instanceof GateScreen, 15, () -> {
+            if (picture.equals("opening_start")) check(!com.killclaude.world.hub.opening.client.GoalCard.showing(), "the goal card covered the start screen");
+            shot(picture + "_screen");
+        });
     }
 
     /** Start, "Are you sure?", and then the gate does the rest. Pictures of each part of it. */
@@ -587,7 +579,6 @@ public final class HubSelfTest {
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
         server("it came along", player -> check(TestLoadout.count(player, weapon) == 1, "what was taken at the range did not leave it with me"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        noThanks();
         startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));

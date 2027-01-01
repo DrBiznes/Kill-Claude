@@ -56,6 +56,7 @@ final class Grounds {
         Cottage.lawn(s, free.x(), free.z(), free.radius(), free.y(), Blocks.CORNFLOWER);
         lifts(site, s);
         Traces.build(site, s);
+        site.camera("opening_damage", 13.5, 42.2, 126.5, 17.3, 39.2, 122.5);
         site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("canteen", -7, 48.7, 76, -9, 48.4, 69).camera("canteen_far", 2, 48.7, 90, -8, 48, 69).camera("ring", 17, 53, 102, 32, 47, 88);
     }
 

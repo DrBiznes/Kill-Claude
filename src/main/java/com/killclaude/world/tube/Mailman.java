@@ -30,7 +30,7 @@ public final class Mailman {
         int stop, next = -1;
         /** When he goes, or while he is in a tube when he arrives. */
         long at;
-        boolean riding, saidBye;
+        boolean riding, saidBye, atQuay;
         final Map<Integer, Long> visited = new HashMap<>();
         @Nullable MailmanEntity body;
     }
@@ -60,9 +60,35 @@ public final class Mailman {
         round.at = level.getGameTime();
     }
 
+    public static void hold(ServerLevel level, Vec3 at) {
+        TubeNet net = TubeNets.of(level);
+        if (net == null) return;
+        Round round = ROUNDS.computeIfAbsent(level.dimension(), k -> start(level, net, level.getGameTime()));
+        MailmanEntity body = body(level);
+        boolean fresh = body == null;
+        if (fresh) body = TubeModule.MAILMAN.get().create(level);
+        if (body == null) return;
+        body.stopRiding();
+        body.hush();
+        body.quay(at);
+        if (fresh && !level.addFreshEntity(body)) return;
+        round.body = body;
+        round.atQuay = true;
+    }
+
+    public static void release(ServerLevel level) {
+        Round round = ROUNDS.get(level.dimension());
+        if (round == null || !round.atQuay) return;
+        round.atQuay = false;
+        if (round.body != null) round.body.discard();
+        round.body = null;
+        stay(level, round, round.riding ? round.next : round.stop, level.getGameTime());
+    }
+
     static void tick(ServerLevel level, TubeNet net) {
         long now = level.getGameTime();
         Round round = ROUNDS.computeIfAbsent(level.dimension(), k -> start(level, net, now));
+        if (round.atQuay) return;
         if (round.body != null && round.body.isRemoved()) round.body = null;
         if (round.riding) {
             // He is put down by his carrier. One that stood still where nobody was near is given up.

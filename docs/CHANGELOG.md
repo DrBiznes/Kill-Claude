@@ -23,6 +23,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.
 
 **Story and talk**
+## 0.2.6
+- **The opening** starts with Claude’s picture and a conversation on the quay. A practice chest teaches items and Tokens, the gate shows how to free a Keeper, and the first run gives hints as you need them.
 - **The chase** gets closer with new arrival and Keeper conversations.
 - **Speech boxes** look like the chats beside the builds, and show who is speaking.
 - **(fix)** When people talk in turn, no box covers another or vanishes before you have read it.

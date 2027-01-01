@@ -124,6 +124,12 @@ public class ResidentEntity extends TalkingClaude {
         return true;
     }
 
+    public void metAtQuay(ServerPlayer player) {
+        if (who == null) return;
+        Quiet.left(player, who.id());
+        if (meets(player)) Profiles.change(player, Known.PART, known -> known.with(who.id()));
+    }
+
     /** Whether they have never met and have something to say about it. */
     private boolean meets(ServerPlayer player) {
         return who != null && !(after && who.before()) && Profiles.ready(player) && !Profiles.get(player, Known.PART).people().contains(who.id()) && !Lines.first(who.id()).isEmpty();

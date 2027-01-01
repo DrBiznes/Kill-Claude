@@ -12,6 +12,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.opening.FirstTimes;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -139,8 +140,10 @@ public final class Directors {
             if (offer != null) {
                 OFFERED.add(player.getUUID());
                 KcNetwork.sendToPlayer(player, offer);
+                FirstTimes.consider(player, FirstTimes.Card.OFFER);
             } else if (OFFERED.remove(player.getUUID())) {
                 KcNetwork.sendToPlayer(player, com.killclaude.net.OfferPayload.NONE);
+                FirstTimes.dismiss(player, FirstTimes.Card.OFFER);
             }
         }
     }

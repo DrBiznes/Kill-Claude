@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -53,18 +54,44 @@ public final class OpeningGameTests {
         return Stream.of(".local", ".local.you", ".claude", ".claude.off").map(line::concat).filter(Language.getInstance()::has).findFirst().orElse(null);
     }
 
+    /** The quay has a complete, ordered exchange and a line for Claude alone. */
+    @GameTest(template = "empty")
+    public static void openingQuayHasAllItsSpeakers(GameTestHelper helper) {
+        Language language = Language.getInstance();
+        String quay = Stop.BASE + "quay.";
+        List<String> speakers = List.of("mailman", "claude", "mailman", "claude", "greeter",
+                "claude", "claude", "claude.you", "claude.you");
+        List<String> lines = Stop.QUAY.lines();
+        helper.assertTrue(lines.size() == speakers.size(), "the quay has the wrong number of lines");
+        for (int i = 0; i < speakers.size(); i++) {
+            String key = quay + (i + 1) + "." + speakers.get(i);
+            helper.assertTrue(lines.get(i).equals(key), "unexpected key for quay line " + (i + 1));
+            helper.assertTrue(language.has(key), "no translation for " + key);
+        }
+        helper.assertTrue(language.has(quay + "alone.1"), "Claude has no fallback for the quay");
+        long keys = language.getLanguageData().keySet().stream().filter(key -> key.startsWith(quay)).count();
+        helper.assertTrue(keys == lines.size() + 1, "the quay has an extra translation key");
+        helper.succeed();
+    }
+
     /** From south to north, each on the ground and with something to say. */
     @GameTest(template = "empty")
     public static void openingStopsLeadToTheGate(GameTestHelper helper) {
         Site site = Levels.get(HubLayout.LAND.id(false)).join();
+        helper.assertTrue(Stop.ALL.equals(List.of(Stop.QUAY, Stop.GATE)), "the opening must go from quay to gate");
         double before = Double.MAX_VALUE;
         for (Stop stop : Stop.ALL) {
             helper.assertTrue(!stop.lines().isEmpty(), stop.id() + " has no line");
             helper.assertTrue(stop.at().z < before, stop.id() + " is not on the way");
             before = stop.at().z;
-            BlockPos feet = site.standNear(stop.at());
-            helper.assertTrue(feet != null && Math.sqrt(feet.distToCenterSqr(stop.at())) < 2, "nowhere to stand at " + stop.id() + ", nearest " + feet);
+            assertGround(helper, site, stop.at(), stop.id());
         }
+        assertGround(helper, site, Stop.MAILMAN, "the mailman's quay spot");
         helper.succeed();
+    }
+
+    private static void assertGround(GameTestHelper helper, Site site, Vec3 at, String name) {
+        BlockPos feet = site.standNear(at);
+        helper.assertTrue(feet != null && Math.sqrt(feet.distToCenterSqr(at)) < 2, "nowhere to stand at " + name + ", nearest " + feet);
     }
 }

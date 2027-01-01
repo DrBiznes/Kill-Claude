@@ -7,7 +7,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where Claude stops on the first walk, from the landing north to the gate. His lines there are
+ * Where Claude stops on the first walk, from the landing north to the gate. The quay names each speaker. Other stops use
  * {@code killclaude.opening.<id>.<n>} in src/main/lang/en_us/opening.json, n from 1.
  *
  * @param at where he stands, beside the road and never on it. From the middle of the island, like the hub's plots
@@ -15,27 +15,21 @@ import net.minecraft.world.phys.Vec3;
 public record Stop(String id, Vec3 at) {
     public static final String BASE = "killclaude.opening.";
 
-    /** The last one is the gate, where he always says his line. The others are left out for whoever runs past. */
-    public static final List<Stop> ALL = List.of(
-            new Stop("landing", new Vec3(2.5, 115, 78.5)),
-            new Stop("sign", new Vec3(3.5, 115, 70.5)),
-            new Stop("tables", new Vec3(4.5, 121, 35.5)),
-            new Stop("yard", new Vec3(2.5, 121, 20.5)),
-            new Stop("gate", HubGate.HOST));
+    public static final Stop QUAY = new Stop("quay", new Vec3(1.5, 115, 81.5));
+    public static final Vec3 MAILMAN = new Vec3(-2.5, 115, 80.5);
+    public static final Stop GATE = new Stop("gate", HubGate.HOST);
+    public static final List<Stop> ALL = List.of(QUAY, GATE);
 
     public List<String> lines() {
-        return lines(id);
+        if (this != QUAY) return lines(id);
+        return List.of("1.mailman", "2.claude", "3.mailman", "4.claude", "5.greeter", "6.claude",
+                "7.claude", "8.claude.you", "9.claude.you").stream().map(key -> BASE + "quay." + key).toList();
     }
 
     static List<String> lines(String id) {
         List<String> out = new ArrayList<>();
         while (Language.getInstance().has(BASE + id + "." + (out.size() + 1))) out.add(BASE + id + "." + (out.size() + 1));
         return out;
-    }
-
-    /** Where he hands over what the {@link Lesson} is about, as his last line there. */
-    boolean gift() {
-        return id.equals("yard");
     }
 
     public boolean last() {

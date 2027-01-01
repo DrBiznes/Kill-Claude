@@ -21,9 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** For the robot that plays runs: does the hub show a run that was won across all its layers (docs/HUB.md §4c)? */
 record WholeRunCheck(UUID id, Worlds worlds, Bestiary met, RunLog log, Unlocked deeds) {
-    /** The page is written at the win. The clock goes on until everybody is home. */
-    private static final int CHEERS = 20;
-
     static WholeRunCheck of(ServerPlayer player) {
         return new WholeRunCheck(player.getUUID(), Profiles.get(player, Worlds.PART), Profiles.get(player, Bestiary.PART), Profiles.get(player, RunLog.PART), Profiles.get(player, Unlocked.PART));
     }
@@ -41,8 +38,12 @@ record WholeRunCheck(UUID id, Worlds worlds, Bestiary met, RunLog log, Unlocked 
         RunLog.Entry page = now.log.entries().isEmpty() ? null : now.log.entries().getFirst();
         KillClaude.LOGGER.info("[runtest] the log's newest page is {}", page);
         if (now.log.total() != log.total() + 1) wrong.add("one run wrote " + (now.log.total() - log.total()) + " pages into the log");
-        if (page == null || page.end() != RunLog.End.WON || page.layer() != won.size() || !page.world().equals(last.world().id()) || last.ticks() / 20 - page.seconds() > CHEERS || page.seconds() > last.ticks() / 20 || page.kills() == 0)
-            wrong.add("a run won after " + won.size() + " layers and " + last.ticks() / 20 + " s is in the log as " + page);
+        // The log is written at the win, before the Keeper scene and the return home.
+        int secondsAtWin = last.played() / 20;
+        if (page == null || page.end() != RunLog.End.WON || page.layer() != won.size() || !page.world().equals(last.world().id())
+                || page.seconds() != secondsAtWin || page.kills() == 0) {
+            wrong.add("a run won after " + won.size() + " layers and " + secondsAtWin + " s is in the log as " + page);
+        }
         for (Deed deed : List.of(Deed.RUNS, Deed.WINS)) {
             int more = now.deeds.count(deed.id()) - deeds.count(deed.id());
             if (more != 1) wrong.add("one won run counts as " + more + " " + deed.id());

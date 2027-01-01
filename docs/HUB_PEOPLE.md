@@ -21,7 +21,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Campfire | **Sonnet 5** (the newest, so the tent is theirs. Claude himself is the Fable, so no Fable sits here), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
 | The great oak in the yard | **Old Man Mythos** (**Decided**, james, 2026-12-28: "an old man mythos in town with a beard") | Older than all the others, without a job, the same in both versions. A riddle, then a plain answer that is a real tip. A few lines about names and signatures make sense only after the ending; no more of those before the win. Afterwards he knew all along |
 | Post office | The postmaster | Invitations (§4) |
-| A tube station, another one every minute | The mailman | Rides the tubes with his bag ([HUB.md](HUB.md) §3). In `world/tube`, not in `Resident.ALL`, because he has no place of his own |
+| A tube station, another one every minute | The mailman | Rides the tubes with his bag ([HUB.md](HUB.md) §3). On a player's first visit, he stops on the quay to tell Claude about the returned letters ([STORY.md](STORY.md) §2c). In `world/tube`, not in `Resident.ALL`, because he has no place of his own |
 | Landing | The greeter | Says what is where |
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |

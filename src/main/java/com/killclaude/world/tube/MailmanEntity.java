@@ -26,6 +26,11 @@ public final class MailmanEntity extends ResidentEntity {
         settle(new Resident(ID, "", stop.faces().toYRot(), 0, false, true, false, true, () -> new ItemStack(Items.PAPER)), after, TubeStation.beside(stop));
     }
 
+    void quay(Vec3 at) {
+        leaving = false;
+        settle(new Resident(ID, "", -45, 0, false, true, false, true, () -> new ItemStack(Items.PAPER)), false, at);
+    }
+
     void leave(Vec3 cabin) {
         leaving = true;
         getNavigation().moveTo(cabin.x, cabin.y, cabin.z, 1);

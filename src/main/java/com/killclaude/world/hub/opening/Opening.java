@@ -16,6 +16,10 @@ import com.killclaude.talk.Talk;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.TalkingClaude;
+import com.killclaude.world.hub.people.People;
+import com.killclaude.world.hub.people.ResidentEntity;
+import com.killclaude.world.tube.Mailman;
 import com.killclaude.world.hub.host.HostEntity;
 import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.locals.LocalEntity;
@@ -69,6 +73,8 @@ public final class Opening {
     /** Wired by {@code client/OpeningClient}. */
     public static volatile Consumer<MessagePayload> onMessage = payload -> {};
 
+    public static volatile Consumer<GoalPayload> onGoal = payload -> {};
+
     private static @Nullable Walk walk;
     /** How long each new player has been on their own feet in the hub. */
     private static final Map<UUID, Integer> FREE = new HashMap<>();
@@ -83,20 +89,31 @@ public final class Opening {
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
             event.registrar("1").playToClient(MessagePayload.TYPE, MessagePayload.CODEC, (payload, ctx) -> onMessage.accept(payload));
-            Lesson.register(event.registrar("1"));
+            event.registrar("1").playToClient(GoalPayload.TYPE, GoalPayload.CODEC, (payload, ctx) -> onGoal.accept(payload));
+            Practice.register(event.registrar("1"));
+            FirstTimes.register(event.registrar("1"));
         });
         RunEvents.listen(Opening::told);
+        FirstTimes.init();
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> {
             tick(event.getServer());
-            Lesson.tick(event.getServer());
+            Practice.tick(event.getServer());
+            FirstTimes.tick(event.getServer());
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            FirstTimes.left(event.getEntity().getUUID());
             FREE.remove(event.getEntity().getUUID());
             SHOWN.remove(event.getEntity().getUUID());
             ARRIVED.remove(event.getEntity().getUUID());
             FIRST_TIME.remove(event.getEntity().getUUID());
-            Lesson.left(event.getEntity().getUUID());
+            if (event.getEntity() instanceof ServerPlayer player) Practice.stop(player);
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.item.ItemTossEvent event) -> {
+            if (Practice.isPractice(event.getEntity().getItem())) event.setCanceled(true);
+        });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) -> {
+            for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) Practice.stop(player);
         });
         bus.addListener((ServerStoppedEvent event) -> {
             walk = null;
@@ -105,7 +122,8 @@ public final class Opening {
             ARRIVED.clear();
             FIRST_TIME.clear();
             welcome = null;
-            Lesson.clear();
+            Practice.clear();
+            FirstTimes.clear();
         });
     }
 
@@ -116,11 +134,24 @@ public final class Opening {
 
     /** From the playground: his message and the walk, as a new player has them. The copy of their profile there forgets it. */
     public static void show(ServerPlayer player) {
-        Profiles.change(player, Seen.PART, seen -> Seen.NONE);
-        Profiles.change(player, Lesson.PART, done -> 0);
+        showQuay(player);
         FREE.remove(player.getUUID());
-        SHOWN.add(player.getUUID());
         KcNetwork.sendToPlayer(player, MessagePayload.INSTANCE);
+    }
+
+    public static void showGoal(ServerPlayer player) {
+        KcNetwork.sendToPlayer(player, GoalPayload.INSTANCE);
+    }
+
+    public static void showQuay(ServerPlayer player) {
+        Profiles.change(player, Seen.PART, seen -> Seen.NONE);
+        Practice.stop(player);
+        FREE.put(player.getUUID(), READING - BREATH);
+        SHOWN.add(player.getUUID());
+    }
+
+    public static boolean atQuay(ServerPlayer player) {
+        return due(player) && (walk == null || walk.stop == 0 && !walk.walking);
     }
 
     // ---- The walk -------------------------------------------------------------------------------
@@ -141,6 +172,7 @@ public final class Opening {
         due.forEach(p -> FREE.merge(p.getUUID(), 1, Integer::sum));
         if (walk != null) {
             if (due.isEmpty() || RunManager.busy() || !walk.tick(due)) {
+                Mailman.release(hub);
                 HubClaude.stopLeading(hub);
                 walk = null;
             }
@@ -172,8 +204,11 @@ public final class Opening {
         private boolean walking;
         /** They have run ahead of him: he is left to find his own way to the gate, and has only his line there to say. */
         private boolean overtaken;
+        private boolean solo;
+        private List<String> quay = Stop.QUAY.lines();
 
         Walk(ServerLevel hub) {
+            Mailman.hold(hub, HubLayout.LAND.world(Stop.MAILMAN));
             List<Vec3> stops = Stop.ALL.stream().skip(1).map(Opening::place).toList();
             HubClaude.lead(hub, place(Stop.ALL.getFirst()), stops, i -> {
                 if (overtaken) return;
@@ -195,14 +230,12 @@ public final class Opening {
 
         /** @return false once he is done, or alone */
         boolean tick(List<ServerPlayer> due) {
-            if (quiet > 0) {
-                quiet--;
-                return true;
-            }
             ServerPlayer front = due.stream().min(Comparator.comparingDouble(ServerPlayer::getZ)).orElseThrow();
             Vec3 now = due.stream().map(p -> HubClaude.near(p, 200)).filter(Objects::nonNull).map(Entity::position).findFirst().orElse(null);
             if (!overtaken && now != null && front.getZ() < now.z - ALONE && near(front, place(Stop.ALL.getLast()), GATE)) {
                 overtaken = true;
+                Mailman.release(front.serverLevel());
+                quiet = 0;
                 stop = Stop.ALL.size() - 1;
                 line = 0;
                 walking = false;
@@ -217,35 +250,67 @@ public final class Opening {
             Stop here = Stop.ALL.get(stop);
             if (overtaken && (now == null || now.distanceToSqr(place(here)) > 4 * 4)) return true;
             // Whoever has gone past this one doesn't want to hear about it.
-            if (!here.last() && line == 0 && front.getZ() < place(here).z - PAST) {
+            double distance = here.last() ? HEARS : 16;
+            ServerPlayer listener = due.stream().filter(p -> HubClaude.near(p, distance) != null).findFirst().orElse(null);
+            if (!here.last() && (line == 0 && front.getZ() < place(here).z - PAST || listener == null && line > 0)) {
+                Mailman.release(front.serverLevel());
+                quiet = 0;
                 walking = true;
                 return true;
             }
-            ServerPlayer listener = due.stream().filter(p -> HubClaude.near(p, HEARS) != null).findFirst().orElse(null);
-            if (listener == null) {
-                // They have walked on in the middle of it: so does he.
-                if (!here.last() && line > 0 && front.getZ() < place(here).z - 3) walking = true;
+            if (quiet > 0) {
+                quiet--;
                 return true;
             }
-            HostEntity claude = HubClaude.near(listener, HEARS);
-            List<String> lines = here.lines();
-            boolean gift = here.gift() && line == lines.size();
-            Component said = gift ? Lesson.line() : Component.translatable(lines.get(line));
-            quiet = 45 + said.getString().length();
+            if (listener == null) return true;
+            HostEntity claude = HubClaude.near(listener, distance);
+            if (claude == null) return true;
+            ServerLevel hub = listener.serverLevel();
+            if (!here.last() && line >= quay.size()) {
+                Mailman.release(hub);
+                due.stream().filter(p -> HubClaude.near(p, 16) != null).forEach(Practice::begin);
+                walking = true;
+                return true;
+            }
+            ResidentEntity mail = here.last() ? null : Mailman.body(hub);
+            ResidentEntity captain = here.last() ? null : People.find(hub, "greeter", claude.position());
+            if (!here.last() && !solo && (mail == null || captain == null) && !quay.get(line).endsWith(".you")) {
+                solo = true;
+                quay = List.of(Stop.BASE + "quay.alone.1", quay.get(7), quay.get(8));
+                line = 0;
+            }
+            List<String> lines = here.last() ? here.lines() : quay;
+            String key = lines.get(line++);
+            TalkingClaude speaker = key.endsWith(".mailman") ? mail : key.endsWith(".greeter") ? captain : claude;
+            if (key.equals(Stop.BASE + "gate.1")) {
+                List<ServerPlayer> returning = due.stream().filter(Practice::hasThings)
+                        .filter(p -> HubClaude.near(p, ALONE) != null).toList();
+                returning.forEach(Practice::stop);
+                if (returning.isEmpty()) return true;
+                Component said = Component.translatable(key);
+                quiet = Talk.say(speaker, said);
+                returning.forEach(p -> p.sendSystemMessage(Says.chat(said, false)));
+                return true;
+            }
+            Component said = Component.translatable(key);
+            quiet = Talk.say(speaker, said);
             claude.lookAt(listener);
-            claude.say(said, quiet);
+            if (mail != null) mail.face(claude.getEyePosition(), quiet);
+            if (captain != null) captain.face(claude.getEyePosition(), quiet);
+            Component chat = speaker == claude ? Says.chat(said, false)
+                    : Component.translatable("killclaude.claude.says", speaker.getName().copy().withColor(0xE8D5A8), said);
             for (ServerPlayer player : due) {
-                if (HubClaude.near(player, ALONE) != null) player.sendSystemMessage(Says.chat(said, false));
-                if (gift) Lesson.begin(player);
-                if (stop == 0) Profiles.change(player, Seen.PART, Seen::withMet);
+                if (HubClaude.near(player, here.last() ? ALONE : distance) == null) continue;
+                player.sendSystemMessage(chat);
+                if (key.equals(Stop.BASE + "gate.3")) showGoal(player);
+                if (mail != null) mail.metAtQuay(player);
+                if (captain != null) captain.metAtQuay(player);
+                if (stop == 0 && !Profiles.get(player, Seen.PART).met()) Profiles.change(player, Seen.PART, Seen::withMet);
             }
-            if (++line < lines.size() + (here.gift() ? 1 : 0)) return true;
-            if (!here.last()) {
-                walking = true;
-                return true;
-            }
+            if (!here.last() || line < lines.size()) return true;
             // Whoever is still looking at the tulips has had it too: a party has one Claude.
             due.forEach(p -> {
+                Practice.stop(p);
                 Profiles.change(p, Seen.PART, Seen::withWalked);
                 SHOWN.remove(p.getUUID());
             });
