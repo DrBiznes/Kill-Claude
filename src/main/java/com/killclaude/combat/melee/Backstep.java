@@ -2,6 +2,7 @@ package com.killclaude.combat.melee;
 
 import static com.killclaude.combat.melee.MeleeTuning.*;
 
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
@@ -37,7 +38,7 @@ final class Backstep implements Special {
         ServerLevel level = player.serverLevel();
         Vec3 middle = player.position().add(0, 1.1, 0);
         // The cut stays where it was made, while you leave.
-        Fx.slash(level, Palette.STEEL, -1, middle, use.way, BACK_REACH, BACK_ARC, Fx.Way.FROM_RIGHT, true, 10);
+        Fx.swipe(level, Swipe.SABRE, -1, middle, use.way, BACK_REACH, Fx.Way.FROM_RIGHT, true);
         com.killclaude.combat.weapon.BigFx.crumbs(level, player.position(), 8);
         LooseHits.swing(player, BACK_REACH, BACK_ARC, LooseHits.CUT);
         for (LivingEntity target : KitTargeting.cone(player, BACK_REACH, BACK_ARC)) weapon.strike(player, target, DamageEvent.Kind.MELEE, BACK_DAMAGE, 0.5, 0.15, 3);

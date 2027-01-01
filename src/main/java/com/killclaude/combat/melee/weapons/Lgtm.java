@@ -1,5 +1,6 @@
 package com.killclaude.combat.melee.weapons;
 
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.melee.Chain;
 import com.killclaude.combat.melee.Hit;
@@ -84,10 +85,9 @@ public final class Lgtm extends MeleeWeapon {
         if (hit.move != Move.PLANT) return false;
         Vec3 ahead = KitTargeting.horizontalLook(player);
         Vec3 at = player.position().add(ahead.scale(2.4));
-        Fx.slash(player, Palette.STEEL, STAMP_REACH, 0, Fx.Way.DOWN, true);
+        Fx.swipe(player, Swipe.BLUNT, STAMP_REACH, Fx.Way.DOWN, true);
         print(player, at, 1.25, 34);
-        Fx.burst(player.serverLevel(), Palette.STEEL, at.add(0, 0.3, 0), 12, 1.4, 10);
-        BigFx.crumbs(player.serverLevel(), at, 14);
+        BigFx.crumbs(player.serverLevel(), at, 10);
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.9f, 0.9f);
         KitFx.sound(player, SoundEvents.WOOD_PLACE, 1.4f, 0.5f);
         return true;

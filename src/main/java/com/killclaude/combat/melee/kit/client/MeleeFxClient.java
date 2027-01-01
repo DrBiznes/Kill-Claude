@@ -83,8 +83,10 @@ public final class MeleeFxClient {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         V.begin(event.getCamera());
+        SwipeFx.begin(event.getCamera());
         for (Live live : LIVE) draw(live, live.age + partial, partial);
         V.end();
+        SwipeFx.end();
         RubbleFx.flush();
     }
 
@@ -98,6 +100,7 @@ public final class MeleeFxClient {
         if (owner != null && live.offset != null) a = owner.getPosition(partial).add(live.offset);
         switch (p.shape()) {
             case SLASH -> slash(p, a, t, alpha);
+            case SWIPE -> SwipeFx.draw(p, a, t);
             case THRUST -> thrust(p, t, alpha);
             case RING -> ring(p, part, alpha);
             case BURST -> burst(p, t, alpha);

@@ -30,7 +30,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Common heavy: a keyboard swung as a club. Keycaps come off it at every blow, and slammed down it loses a fanful of them. No magic. */
+/** Common heavy: a keyboard swung as a club. Keycaps come off it when it comes down, and slammed down it loses a fanful of them. No magic. */
 @KitWeapon
 public final class MechanicalKeyboard extends MeleeWeapon {
     public static final double REACH = 3.3, ARC = 120, SLAP_ARC = 90;
@@ -146,7 +146,7 @@ public final class MechanicalKeyboard extends MeleeWeapon {
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
             Vec3 ahead = KitTargeting.horizontalLook(player);
             Vec3 at = targets.isEmpty() ? player.position().add(ahead.scale(2.2)).add(0, 1, 0) : targets.getFirst().getBoundingBox().getCenter();
-            me.shed(player, at, ahead, hit.way == Hit.Way.DOWN ? 4 : 2, "keys_" + hit.way + "_");
+            if (hit.way == Hit.Way.DOWN) me.shed(player, at, ahead, 3, "keys_");
             KitFx.sound(player, SoundEvents.STONE_BUTTON_CLICK_ON, 1.2f, 1.5f);
         }
 

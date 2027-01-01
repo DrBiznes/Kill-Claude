@@ -2,6 +2,7 @@ package com.killclaude.combat.melee;
 
 import static com.killclaude.combat.melee.MeleeTuning.*;
 
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
@@ -53,7 +54,7 @@ final class Charge implements Special {
         MeleeItem.show(player, Move.SLAB_DOWN, 1, Vec3.ZERO, 0);
         if (full) MeleeItem.show(player, Move.LANDED, 1, Vec3.ZERO, 0);
         Vec3 at = player.position().add(KitTargeting.horizontalLook(player).scale(BRUTE_REACH * 0.6));
-        Fx.slash(player, Palette.STEEL, BRUTE_REACH, 0, Fx.Way.DOWN, full);
+        Fx.swipe(player, Swipe.BLUNT, BRUTE_REACH, Fx.Way.DOWN, full);
         if (full) {
             Vec3 ahead = KitTargeting.horizontalLook(player);
             for (int i = -1; i <= 1; i++) Fx.crack(player.serverLevel(), Palette.STEEL, at, at.add(ahead.yRot(i * 0.7f).scale(2.4)), 18);
