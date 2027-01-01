@@ -6,6 +6,7 @@
   "mixins": [
     "BulletMixin",
     "CalmWeatherMixin",
+    "ConnectionRetryMixin",
     "DisplayAccess",
     "GameTestServerAccess",
     "HungerMixin",
@@ -27,7 +28,9 @@
     "client.ChatComponentAccess",
     "client.ChatComponentMixin",
     "client.ChatScreenAccess",
+    "client.ConnectFailMixin",
     "client.ConnectScreenMixin",
+    "client.ConnectScreenParent",
     "client.GuiAccess",
     "client.HotbarHandMixin",
     "client.HungrySprintMixin",

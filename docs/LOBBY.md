@@ -82,12 +82,21 @@ it can carry Simple Voice Chat.
 | Version | 3.0.0-beta.3, pinned exactly in `gradle.properties`. **A beta that changes fast** |
 | Needed on | Everyone. A friend joins through e4all's own connection, not through an address Minecraft could open |
 | Invite codes | A short one (`ABCD-EFGH`) from e4all's invite service, which e4all makes only when asked (we ask), and a long one (`v1_...`) that needs no service at all. We show the short one and fall back to the long one after six seconds |
-| Route | Direct between the players. There is no relay: where their networks allow no direct route, the two can't play together |
+| Route | Direct between the players. e4all 3 has no relay and no setting for one: where their networks allow no direct route, the two can't play together (below) |
 | Voice | Only over a direct route ([VOICE.md](VOICE.md)) |
 | Downloads | None: its network library for Windows, macOS and Linux is in its jar |
 
 **The risks.** It is a beta by one author, without an API: we read its session and its chat lines and drive its join screen (§3), so any update can break invites.
 If its invite service is down, hosts get the long code, which is long to paste but works. If two networks allow no direct route, those two can't play together.
+
+**When no direct route is found** (first seen 2026-12-31: both tries timed out after 15 seconds). "Relays are disabled" in the log is how e4all is built, not something we or its config set.
+In order: try again; let the other one host; both turn off any VPN; allow Java through the host's firewall. A VPN that puts both on one network (Tailscale and the like) with the long code
+should also get round it (untried). A relay would mean another mod or our own build of e4all: **Open**, ask james first.
+
+**Two faults of a failed join, and what we do** (e4all 3.0.0-beta.3, the newest on 2026-12-31). Check both whenever `e4all_version` changes:
+
+- Its second try put Minecraft's `Connection` into a second channel, which Netty refuses, so it failed at once. `mixin/ConnectionRetryMixin` allows it; the game test `joinConnectionCanBeTriedAgain` checks it.
+- The failure it then handed Minecraft had a cause without a message, which crashed the connecting thread: "Connecting to the server" stayed for good. `mixin/client/ConnectFailMixin` shows e4all's own message, and a screen with a way back for anything else that gets out of that thread.
 
 Other limits: the code changes every time; friends need a real Minecraft account (e4all can let others in with its "offline mode", which we leave off); when the host quits,
 the game ends for all.
@@ -123,6 +132,7 @@ the game ends for all.
 
 - **Nobody has been invited through e4all yet.** A host gets both kinds of code (checked on james's PC, 2026-12-30). The robots join over this machine, and the cloud can't reach another player: sending a code and joining by it are untried.
   **This is the first thing to try in 0.2.3**, with a friend on another network.
+- The second try and the failure screen have not met a real failed join yet.
 - No kick button. The host has Minecraft's `/ban` and `/whitelist`.
 
 ## 5. Testing
@@ -160,5 +170,7 @@ Two clients in one playground (inviting, a shared switch, a run together and bac
 ./gradlew runPlaygroundHost
 ./gradlew runPlaygroundGuest             # in any order; each logs [partytest] PASS
 ```
+
+**When a friend can't join,** set `debugLogging = true` in `config/e4all/e4all.toml` on both computers, try once, and take `logs/latest.log` from both. The host's says which addresses the code held and whether the friend's packets arrived.
 
 A cloud session cannot reach e4all's invite service or another player, so invites themselves are not tested there. `-PnoVoice` on any client run leaves Simple Voice Chat out.

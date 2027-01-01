@@ -19,6 +19,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.5
+**Joining a friend**
+- **(fix)** A join that fails says why, and a second try is made.
+
 **The ranch**
 - **Ranch:** wools and bosses pay timber and cloth. Errands are gone.
 - **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.
