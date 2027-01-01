@@ -88,7 +88,7 @@ public final class ColdStorage {
             ColdPlaces.build(site, s);
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             HarborTown.build(s, land);
-            ColdPlaces.printShop(site, s, land);
+            ColdPlaces.curioShop(site, s, land);
             Slide.build(site, s, land);
             Lighthouse.build(site, s);
             ColdDetails.build(site, s, land);

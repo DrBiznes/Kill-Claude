@@ -29,7 +29,7 @@ final class HarborTown {
         TAKEN.clear();
         TAKEN.add(new int[] {-88, 88, -44, 112});
         TAKEN.addAll(ColdFinds.rooms());
-        TAKEN.add(ColdPlaces.PRINT_LOT);
+        TAKEN.add(ColdPlaces.CURIO_LOT);
         water(s, land);
         whaler(s);
         rigging(s);

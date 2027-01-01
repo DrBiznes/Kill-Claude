@@ -10,6 +10,7 @@ import com.killclaude.playground.StationButton;
 import com.killclaude.playground.Yards;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.level.SpotShrines;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -40,10 +41,13 @@ public final class ShrineStation extends BasicStation {
                     go(player, COMBAT + 0.5, true, false);
                     sound(player, SoundEvents.RAID_HORN.value());
                 }),
-                StationButton.action("chance", "Shrine of Chance, every layer", "on or off, for new runs", player -> {
-                    com.killclaude.rooms.level.ChestDeal.alwaysChance = !com.killclaude.rooms.level.ChestDeal.alwaysChance;
-                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(com.killclaude.rooms.level.ChestDeal.alwaysChance
-                            ? "Every layer has a Shrine of Chance now, where a small chest would stand" : "A Shrine of Chance is back to two layers in five"), false);
+                StationButton.action("chance", "Which shrine on new layers", "seed, Chance or Copy Press", player -> {
+                    SpotShrines.Kind[] all = SpotShrines.Kind.values();
+                    SpotShrines.Kind now = SpotShrines.forced;
+                    int next = now == null ? 0 : now.ordinal() + 1;
+                    SpotShrines.forced = next < all.length ? all[next] : null;
+                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(SpotShrines.forced == null ? "The seed picks each layer's shrine again"
+                            : "Every new layer has the " + (SpotShrines.forced == SpotShrines.Kind.CHANCE ? "Shrine of Chance" : "Copy Press") + " on its shrine spot"), false);
                 }),
                 StationButton.action("raise", "Raise the mountain", "Mountain challenge", player -> {
                     go(player, MOUNTAIN + 0.5, false, true);

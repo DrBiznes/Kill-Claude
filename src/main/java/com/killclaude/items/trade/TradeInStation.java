@@ -39,7 +39,9 @@ public final class TradeInStation extends BasicStation {
         return List.of(
                 action("go", "Go to it", "and trade", (player, machine) -> {}),
                 action("mine", "Give me some", "a layer's worth", (player, machine) -> give(player)),
-                action("roll", "Another item", "as in a run", (player, machine) -> another(machine, () -> TradeIn.roll(player.getRandom()))),
+                layer(1),
+                layer(2),
+                layer(3),
                 tier("common", "A Common", Tier.COMMON),
                 tier("uncommon", "An Uncommon", Tier.UNCOMMON),
                 tier("rare", "A Rare", Tier.RARE),
@@ -48,6 +50,10 @@ public final class TradeInStation extends BasicStation {
 
     private interface Press {
         void on(ServerPlayer player, TradeInEntity machine);
+    }
+
+    private StationButton layer(int layer) {
+        return action("layer" + layer, "Layer " + layer + " item", "as in a run", (player, machine) -> another(machine, () -> TradeIn.roll(player.getRandom(), layer)));
     }
 
     private StationButton tier(String id, String label, Tier tier) {
@@ -104,6 +110,6 @@ public final class TradeInStation extends BasicStation {
             level.setBlock(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         Yards.shrine(level, machine(plot), TradeInModule.BLOCK.get());
-        if (level.getBlockEntity(machine(plot)) instanceof TradeInEntity machine) machine.show(TradeIn.roll(level.random));
+        if (level.getBlockEntity(machine(plot)) instanceof TradeInEntity machine) machine.show(TradeIn.roll(level.random, 1));
     }
 }
