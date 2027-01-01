@@ -96,6 +96,8 @@ final class HubHostScript {
             lookAtHim(player);
         });
         then(5, player -> check(REACHED.equals(List.of(0, 1)), "he led to the stops " + REACHED + ", now " + HubClaude.where(player)));
+        // He stays at the last one until he is let go.
+        then(1, player -> HubClaude.stopLeading(player.serverLevel()));
         home();
         // As long as the gate is open that comes first, and he meets nobody at the landing.
         PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> closed(player, 150)));

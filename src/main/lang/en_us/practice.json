@@ -17,5 +17,6 @@
   "killclaude.first.offer.title": "Claude has an offer",
   "killclaude.first.offer": "%s takes it, %s turns it down. It won't wait for ever",
   "killclaude.first.wool.title": "Your first wool",
-  "killclaude.first.wool": "Bring it to the monument. Two of them wake the bell"
+  "killclaude.first.wool": "Bring it to the monument. Two of them wake the bell",
+  "killclaude.goal_card.time": "The longer a run lasts, the harder it gets"
 }

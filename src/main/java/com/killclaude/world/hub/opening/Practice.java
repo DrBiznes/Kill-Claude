@@ -42,9 +42,10 @@ public final class Practice {
 
     public static final int ALL = (1 << Step.values().length) - 1;
     public static final int PRICE = 25;
-    public static final BlockPos POS = BlockPos.containing(HubLayout.LAND.world(new Vec3(2, 115, 83)));
+    private static final double FAR = 32;
+    public static final BlockPos POS = BlockPos.containing(HubLayout.LAND.world(new Vec3(2, 121, -3)));
     private static final String TAG = "killclaude_practice";
-    static final Chests.Spot SPOT = new Chests.Spot("quay", ChestKind.SMALL, POS, Direction.SOUTH, false);
+    static final Chests.Spot SPOT = new Chests.Spot("road", ChestKind.SMALL, POS, Direction.SOUTH, false);
     private static final Map<UUID, Student> students = new HashMap<>();
     static Chests chest;
     private static ServerLevel quay;
@@ -119,6 +120,12 @@ public final class Practice {
         return students.containsKey(player.getUUID());
     }
 
+    /** Whether they have opened the chest. */
+    static boolean opened(ServerPlayer player) {
+        Student student = students.get(player.getUUID());
+        return student != null && has(student.steps, Step.OPEN);
+    }
+
     public static void stop(ServerPlayer player) {
         boolean had = students.remove(player.getUUID()) != null;
         strip(player);
@@ -131,7 +138,9 @@ public final class Practice {
     static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Student student = students.get(player.getUUID());
-            if (student != null && (player.level() != quay || !player.isAlive() || player.isSpectator())) stop(player);
+            // They have gone on: what he lent them stays behind.
+            if (student != null && (player.level() != quay || !player.isAlive() || player.isSpectator()
+                    || player.position().distanceToSqr(Vec3.atCenterOf(POS)) > FAR * FAR)) stop(player);
             else if (student == null && server.getTickCount() % 20 == 0) strip(player);
         }
         if (chest != null || server.getTickCount() % 20 != 0) return;
@@ -180,7 +189,7 @@ public final class Practice {
         if (student == null || has(student.steps, step)) return;
         student.steps |= 1 << step.ordinal();
         send(player, student);
-        if (student.steps == ALL) say(player, 3);
+        if (student.steps == ALL && !Opening.sendingOff()) say(player, 3);
     }
 
     private static void did(ServerPlayer player, int ordinal) {

@@ -31,8 +31,10 @@ final class GoalLine {
 
     private static String now() {
         RunStatusPayload run = HudState.run();
-        if (run == null || run.next().isEmpty()) return "";
-        String next = run.next().get().getString();
+        // The gate's card says more than this, and lies where this does.
+        var said = run == null ? com.killclaude.world.hub.opening.client.GoalCard.showing() ? null : HudState.errand() : run.next().orElse(null);
+        if (said == null) return "";
+        String next = said.getString();
         return next.isEmpty() ? "" : next.substring(0, 1).toUpperCase(Locale.ROOT) + next.substring(1);
     }
 
@@ -57,7 +59,7 @@ final class GoalLine {
         long time = Util.getMillis();
         if (!line.equals(text)) {
             // Not for the first one of a run: the title of the world has those seconds.
-            since = text.isEmpty() ? 0 : time;
+            since = text.isEmpty() && HudState.run() != null ? 0 : time;
             text = line;
         }
         if (line.isEmpty()) return;

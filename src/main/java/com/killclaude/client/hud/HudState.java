@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 /** What the server last said about the run, the party and your own numbers. Client thread only. */
@@ -26,6 +27,17 @@ public final class HudState {
 
     static void accept(BuildsPayload payload) {
         builds = payload.builds();
+    }
+
+    private static @Nullable Component errand;
+
+    /** What a new player has to do next in the hub, where there is no run to say it (world/hub/opening). Null for nothing. */
+    public static void errand(@Nullable Component next) {
+        errand = next;
+    }
+
+    public static @Nullable Component errand() {
+        return errand;
     }
 
     static void reset() {

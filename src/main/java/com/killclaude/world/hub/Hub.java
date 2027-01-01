@@ -328,6 +328,7 @@ public final class Hub {
 
     /** His start screen ({@link GateCall}). */
     private static void ask(ServerPlayer player, ClaudeEntity claude) {
+        if (com.killclaude.world.hub.opening.Opening.planFirst(player)) return;
         if (RunManager.busy() && !GateCall.on()) {
             speak(player, claude, Component.translatable("killclaude.hub.busy"));
             return;

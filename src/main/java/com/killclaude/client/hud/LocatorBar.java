@@ -47,6 +47,7 @@ public final class LocatorBar {
     private static final ResourceLocation BELL = KcIds.id("hud/locator/bell");
     private static final ResourceLocation SHOP = KcIds.id("hud/locator/shop");
     private static final ResourceLocation SHRINE = KcIds.id("hud/locator/shrine");
+    private static final ResourceLocation TASK = KcIds.id("hud/locator/task");
     private static final ResourceLocation ARROW_UP = KcIds.id("hud/locator/arrow_up");
     private static final ResourceLocation ARROW_DOWN = KcIds.id("hud/locator/arrow_down");
     private static final ResourceLocation EDGE_LEFT = KcIds.id("hud/locator/edge_left");
@@ -104,7 +105,8 @@ public final class LocatorBar {
 
     static void render(GuiGraphics g, LocalPlayer player, int w, int h, float partialTick, long now) {
         naming = false;
-        List<MapViewPayload.Place> places = Minimap.places();
+        // On an errand the hub's places are left off, so that one thing is to be followed.
+        List<MapViewPayload.Place> places = HudState.errand() != null ? List.of() : Minimap.places();
         if (entries.stream().allMatch(LocatorPayload.Entry::mapOnly) && places.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         int cx = w / 2;
@@ -192,6 +194,7 @@ public final class LocatorBar {
             case BELL -> BELL;
             case SHOP -> SHOP;
             case SHRINE -> SHRINE;
+            case TASK -> TASK;
             default -> EXIT;
         };
         RenderSystem.enableBlend();

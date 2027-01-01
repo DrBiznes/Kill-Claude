@@ -25,17 +25,10 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Unit;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemLore;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -56,9 +49,9 @@ public final class GateCall {
     public static final String READY_KEY = "key.killclaude.ready";
     private static final long IDLE_MILLIS = 60_000;
 
-    /** Looks like a sheet with a world on it. Real paper would unlock recipes, with a toast. */
-    private static final Item CARD = Items.GLOBE_BANNER_PATTERN;
-
+    /** While somebody isn't ready: from the call to his first word about it, and from one to the next. */
+    private static final int FIRST_NAG = 20 * 10, NAGS_AGAIN = 20 * 18;
+    private static final int NAGS = 5;
     private static Phase phase = Phase.QUIET;
     /** Whoever called the run. */
     private static @Nullable UUID caller;
@@ -68,6 +61,8 @@ public final class GateCall {
     /** When the party was asked. */
     private static long calledAt;
     private static int since;
+    /** The tick of the call he says something at next, and how often he has. */
+    private static int nagAt, nags;
     private static final Set<UUID> READY = new HashSet<>();
     /** Who was part of this call at any time, so that a lost connection doesn't cost anybody their place. */
     private static final Set<UUID> CALLED = new LinkedHashSet<>();
@@ -104,6 +99,8 @@ public final class GateCall {
         goesOn = goNow = false;
         READY.clear();
         CALLED.clear();
+        nagAt = FIRST_NAG;
+        nags = 0;
     }
 
     /** From the moment a run is called until the party has gone. */
@@ -199,7 +196,6 @@ public final class GateCall {
         caller = player.getUUID();
         goesOn = left;
         since = server.getTickCount();
-        giveCard(player);
         Hub.hostSays(Hub.guests(server), Component.translatable(left ? "killclaude.gate.goes_on" : Hub.line(player.level(), "3")));
         for (ServerPlayer friend : party(server)) {
             if (friend == player) continue;
@@ -219,7 +215,6 @@ public final class GateCall {
     private static void callOff(MinecraftServer server, Component why) {
         RunManager.callOff();
         party(server).forEach(p -> p.sendSystemMessage(why));
-        Hub.guests(server).forEach(GateCall::takeCard);
         quiet();
     }
 
@@ -238,9 +233,20 @@ public final class GateCall {
                 leftAt = Util.getMillis();
                 // Whoever is still picking gets their own eyes back, to see it.
                 party.forEach(Lobby::go);
+            } else if (phase == Phase.CALLED && RunManager.heldStands() && ticks >= nagAt) {
+                nag(server, party, ticks);
             } else if (phase == Phase.LEAVING && ticks >= LEAVE_TICKS && Util.getMillis() - leftAt >= LEAVE_TICKS * 50L) go(server, party);
         }
         if (server.getTickCount() % 2 == 0) sync(server);
+    }
+
+    /** The way is open and somebody is keeping everybody: he says so, sometimes by name. */
+    private static void nag(MinecraftServer server, List<ServerPlayer> party, int ticks) {
+        Component slow = party.stream().filter(p -> !settled(p)).findFirst().map(ServerPlayer::getDisplayName)
+                .orElseGet(() -> PRETEND.entrySet().stream().filter(e -> ticks < e.getValue()).findFirst().map(e -> (Component) Component.literal(e.getKey())).orElse(null));
+        if (slow == null) return;
+        nagAt = ticks + NAGS_AGAIN;
+        Hub.hostSays(Hub.guests(server), Component.translatable("killclaude.gate.waiting." + (nags++ % NAGS + 1), slow));
     }
 
     /** Ready, or not touching anything for a minute since they were asked: then they are not waited for, and come along (docs/PLAYING_TOGETHER.md). */
@@ -250,7 +256,6 @@ public final class GateCall {
 
     private static void go(MinecraftServer server, List<ServerPlayer> party) {
         for (ServerPlayer player : party) {
-            takeCard(player);
             // What was taken at the range stays in the hub: a run starts with the kit and nothing else.
             TestLoadout.clear(player);
         }
@@ -298,23 +303,5 @@ public final class GateCall {
         PRETEND.clear();
         int at = 0;
         for (String name : names) PRETEND.put(name, at += 160);
-    }
-
-    // ---- The card ---------------------------------------------------------------------------------
-
-    /** The request, off the wall: what somebody asked Claude to build, and where you are going. */
-    private static void giveCard(ServerPlayer player) {
-        ItemStack card = new ItemStack(CARD);
-        card.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.hub.card.item"));
-        card.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("killclaude.hub.card.item.lore").withStyle(ChatFormatting.GRAY))));
-        card.set(DataComponents.HIDE_ADDITIONAL_TOOLTIP, Unit.INSTANCE);
-        card.set(DataComponents.MAX_STACK_SIZE, 1);
-        takeCard(player);
-        player.getInventory().add(card);
-    }
-
-    private static void takeCard(ServerPlayer player) {
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(CARD)) inv.setItem(i, ItemStack.EMPTY);
     }
 }

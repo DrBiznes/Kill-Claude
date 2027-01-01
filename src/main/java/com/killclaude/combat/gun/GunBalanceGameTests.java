@@ -171,7 +171,11 @@ public final class GunBalanceGameTests {
             pastIsGone();
             hold(range.target(), range.spot());
             double now = lost(range.target());
-            if (three) for (IronGolem golem : beside) others += lost(golem);
+            if (three) for (IronGolem golem : beside) {
+                // Still too: a shot's hitbox test stretches a moving target the way it drifts, and catches bullets that went past.
+                golem.setDeltaMovement(Vec3.ZERO);
+                others += lost(golem);
+            }
             else one += now;
 
             if (after >= 0) {

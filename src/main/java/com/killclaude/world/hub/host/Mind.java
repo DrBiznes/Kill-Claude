@@ -52,8 +52,6 @@ final class Mind {
     private static final int ANSWERS = 100;
     /** For {@code HostEntity}'s speed, as a factor. About 3.5 and 7 blocks a second. */
     private static final double WALK = 0.88, BRISK = 0.98, HURRY = 1.27;
-    /** Showing somebody the way, he waits when nobody is this near. */
-    private static final double WAITS = 20;
     /** Ticks from one point of a road to the next where nobody sees him walk. */
     private static final int UNSEEN = (int) (Ways.STEP / 3.5 * 20);
     /** This near he greets somebody, and again only when they were gone this long. */
@@ -582,20 +580,18 @@ final class Mind {
     }
 
     private void guide() {
-        if (body() == null) return;
-        ServerPlayer near = level.getNearestPlayer(body, 64) instanceof ServerPlayer player ? player : null;
-        boolean alone = near == null || near.distanceTo(body) > WAITS;
-        if (way != null && !alone) {
+        // He goes whether or not anybody follows, also where nobody sees him.
+        if (way != null) {
             walk();
             return;
         }
-        if (way != null) body.getNavigation().stop();
-        if (near != null && now % 10 == 0) body.face(near.getEyePosition(), 12);
-        if (way != null || alone || !lead.mayGoOn.getAsBoolean() || lead == null) return;
-        if (++lead.stop >= lead.stops.size()) {
-            stopLeading();
-            return;
-        }
+        if (body() == null) return;
+        ServerPlayer near = level.getNearestPlayer(body, 16) instanceof ServerPlayer player ? player : null;
+        if (near != null && now % 10 == 0 && !body.talking()) body.face(near.getEyePosition(), 12);
+        if (!lead.mayGoOn.getAsBoolean() || lead == null) return;
+        // At the last one he stays until he is let go.
+        if (lead.stop + 1 >= lead.stops.size()) return;
+        lead.stop++;
         Vec3 zero = site.world(Vec3.ZERO);
         way = ways.way(where().subtract(zero), lead.stops.get(lead.stop).subtract(zero)).stream().map(site::world).toList();
         at = 0;

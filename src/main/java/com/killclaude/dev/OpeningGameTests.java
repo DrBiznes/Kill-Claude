@@ -78,7 +78,8 @@ public final class OpeningGameTests {
     @GameTest(template = "empty")
     public static void openingStopsLeadToTheGate(GameTestHelper helper) {
         Site site = Levels.get(HubLayout.LAND.id(false)).join();
-        helper.assertTrue(Stop.ALL.equals(List.of(Stop.QUAY, Stop.GATE)), "the opening must go from quay to gate");
+        helper.assertTrue(Stop.ALL.equals(List.of(Stop.QUAY, Stop.CHEST, Stop.GATE)), "the opening must go from quay by the chest to gate");
+        helper.assertTrue(Language.getInstance().has(Stop.BASE + "send.1") && Language.getInstance().has(Stop.BASE + "wait.found"), "he has nothing to say at the chest");
         double before = Double.MAX_VALUE;
         for (Stop stop : Stop.ALL) {
             helper.assertTrue(!stop.lines().isEmpty(), stop.id() + " has no line");
