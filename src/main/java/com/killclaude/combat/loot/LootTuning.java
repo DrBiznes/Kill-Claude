@@ -12,6 +12,9 @@ public final class LootTuning {
     /** Out of 100: how often the last boss of a layer leaves a weapon among its passives. Never more than one (james, 2026-12-30). */
     public static final int BOSS_WEAPON = 35;
 
+    /** How often each weapon of an ordinary weapon chest is a Rare and no Uncommon, layer 1 first; later layers use the last. */
+    public static final double[] PLAIN_CHEST_RARE = {0.05, 0.2, 0.2};
+
     /** A medical chest: how many times the usual healing, and out of 100 how often a Heart Piece. */
     public static final int MEDICAL_STACK = 2, MEDICAL_HEART = 30;
     /** How much likelier the sort of weapon is that the director's note on a chest leans towards. */

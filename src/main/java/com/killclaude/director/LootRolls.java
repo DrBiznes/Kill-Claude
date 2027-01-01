@@ -53,7 +53,9 @@ public final class LootRolls {
         /** Not used by a run any more (james, 2026-12-30): no chest promises a Rare weapon. Kept for the odds table and its tests. */
         FIRST_CHEST,
         /** Also for Tokens: the only chest with weapons in it, and healing without one. */
-        WEAPON_CHEST, MEDICAL_CHEST
+        WEAPON_CHEST, MEDICAL_CHEST,
+        /** The weapon chest's two better rarities. At the end, so that no other source's seeded rolls change. */
+        WEAPON_CHEST_RARE, WEAPON_CHEST_RED
     }
 
     /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three utilities. */
@@ -202,14 +204,13 @@ public final class LootRolls {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.HEART);
             }
             // Two to choose between, or to carry both. One entry stands for every weapon, so the second asks with a list of its own.
-            // On the first layer at a small chest's odds: one weapon chest there must not be the way to a Rare (james, 2026-12-30).
-            case WEAPON_CHEST -> {
-                int odds = LootOdds.layer() <= 1 ? t : better;
-                draw(out, used, player, weapons, odds, random, Kind.WEAPON);
+            // The first is what the chest's rarity promises, the second is an ordinary chest's (WeaponLoot.register).
+            case WEAPON_CHEST, WEAPON_CHEST_RARE, WEAPON_CHEST_RED -> {
+                draw(out, used, player, weapons, t, random, Kind.WEAPON);
                 // Never the same one twice, also when the run has shown this player every weapon of the tier before.
                 for (int i = 0; i < 20; i++) {
                     List<ItemStack> second = new ArrayList<>();
-                    draw(second, new HashSet<>(), player, source, odds, random, Kind.WEAPON);
+                    draw(second, new HashSet<>(), player, Source.WEAPON_CHEST, t, random, Kind.WEAPON);
                     if (second.isEmpty() || ItemStack.isSameItemSameComponents(second.get(0), out.get(0))) continue;
                     out.addAll(second);
                     break;

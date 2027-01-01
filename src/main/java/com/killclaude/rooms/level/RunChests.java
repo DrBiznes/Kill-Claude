@@ -119,7 +119,7 @@ record RunChests(LiveSite live) implements Chests.Host {
     private static RunEvent.Source told(ChestKind kind) {
         return switch (kind) {
             case SMALL -> RunEvent.Source.SMALL_CHEST;
-            case WEAPON -> RunEvent.Source.WEAPON_CHEST;
+            case WEAPON, WEAPON_RARE, WEAPON_RED -> RunEvent.Source.WEAPON_CHEST;
             case MEDICAL -> RunEvent.Source.MEDICAL_CHEST;
             case LARGE -> RunEvent.Source.LARGE_CHEST;
             case GOLDEN -> RunEvent.Source.GOLDEN_CHEST;

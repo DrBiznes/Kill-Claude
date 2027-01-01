@@ -103,7 +103,7 @@ public final class EconomyGameTests {
             // What one of each holds, by tier.
             Map<String, double[]> holds = LootOdds.onLayer(layer, () -> {
                 Map<String, double[]> out = new java.util.LinkedHashMap<>();
-                for (ChestKind kind : List.of(ChestKind.SMALL, ChestKind.WEAPON, ChestKind.LARGE, ChestKind.GOLDEN)) out.put(kind.getSerializedName(), tiers(player, kind.source, false, false));
+                for (ChestKind kind : List.of(ChestKind.SMALL, ChestKind.WEAPON, ChestKind.WEAPON_RARE, ChestKind.WEAPON_RED, ChestKind.LARGE, ChestKind.GOLDEN)) out.put(kind.getSerializedName(), tiers(player, kind.source, false, false));
                 out.put("first", tiers(player, ChestKind.SMALL.source, true, false));
                 // One of three is taken: the best, for whoever counts Legendaries.
                 out.put("big", tiers(player, LootRolls.Source.BIG_CHEST, false, true));
@@ -115,7 +115,7 @@ public final class EconomyGameTests {
                 Site hub = Levels.get(Layers.get(world).maps().getFirst()).join();
                 double[] all = new double[Tier.values().length];
                 Map<ChestKind, Double> dealt = new EnumMap<>(ChestKind.class);
-                for (long seed = 0; seed < DEALS; seed++) for (ChestKind kind : ChestDeal.deal(hub, seed, 0).values()) dealt.merge(kind, 1.0 / DEALS, Double::sum);
+                for (long seed = 0; seed < DEALS; seed++) for (ChestKind kind : ChestDeal.deal(hub, seed, 0, layer).values()) dealt.merge(kind, 1.0 / DEALS, Double::sum);
                 // A medical chest holds nothing with a tier.
                 dealt.forEach((kind, count) -> add(all, holds.getOrDefault(kind.getSerializedName(), new double[all.length]), count));
                 add(all, holds.get("big"), 1);

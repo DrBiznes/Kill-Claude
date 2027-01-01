@@ -77,7 +77,7 @@ final class ChestViews {
         view.hear(news, now());
         switch (news.what()) {
             case OPENS -> {} // presenting
-            case FRIEND -> sound(view, "chest.open." + view.kind.getSerializedName(), 0.5f, 1);
+            case FRIEND -> sound(view, "chest.open." + view.kind.model().substring("chest_".length()), 0.5f, 1);
             case REFUSES -> sound(view, "chest.refuse", 0.7f, 1.2f);
             case IS -> {
                 if (view.flying.size() > flew) sound(view, "chest.take", 0.5f, 1.1f);
@@ -153,7 +153,7 @@ final class ChestViews {
 
     private static void presenting(ClientLevel level, ChestView view) {
         for (int i = 0; view.price > 0 && view.wind() > 0 && i < ChestView.COINS; i++) if (passes(view, ChestView.COIN + i)) sound(view, "chest.coin", 0.5f, 0.9f + 0.18f * i);
-        if (passes(view, view.wind() + 0.5)) sound(view, "chest.open." + view.kind.getSerializedName(), 0.9f, 1);
+        if (passes(view, view.wind() + 0.5)) sound(view, "chest.open." + view.kind.model().substring("chest_".length()), 0.9f, 1);
         if (view.kind != ChestKind.SUPPLY && passes(view, view.bursts() + 0.5)) bursts(level, view);
         for (ChestPayload.Item item : view.items) {
             double lands = view.starts(item) + view.rise();

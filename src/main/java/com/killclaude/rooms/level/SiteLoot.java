@@ -284,7 +284,7 @@ public final class SiteLoot implements SavePart {
     }
 
     void setup() {
-        dealt = new LinkedHashMap<>(ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen()));
+        dealt = new LinkedHashMap<>(ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen(), live.run.layer()));
         chance = ChestDeal.chance(live.site, live.run.seed(), dealt);
         if (chance != null) {
             dealt.remove(chance);

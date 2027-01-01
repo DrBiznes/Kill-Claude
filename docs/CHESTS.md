@@ -34,6 +34,8 @@ The rest is Claude's call: change it for a good reason and say why.
 a small chest can hold an Update, and Patches come from supply chests, enemies, deliveries and the canteen. **The medical chest keeps its four Patches** (**Claude's call**, ask james: it is bought as healing, and without them it is empty once the Hotfix is at version 5).
 **Claude's call:** two weapons in a weapon chest, since it is the only one.
 
+**The weapon chest is ordinary, Rare or Red** (james, 2026-12-31), with a green, blue or red light and its name in that colour up close. What each holds and how often it stands, layer by layer: [LOOT.md](LOOT.md), "Chests". Until each has a model of its own they share the weapon chest's.
+
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
 **Every layer has fourteen for Tokens: nine small, one weapon, one medical, two large and one golden; in a third of runs one of the small ones is a second weapon chest** (since 0.2.2; [LOOT.md](LOOT.md), "Chests"). All of them cost a little less than a layer's three branches and its combat shrine pay,
 and how often the better ones hold a Legendary grows with the layer ([TIERS.md](TIERS.md) §3b).

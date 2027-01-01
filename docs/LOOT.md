@@ -41,8 +41,18 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 - **Secrets** (`site.secret`, ROOMS §2d) hold the best two: the golden and one of the large chests, at spots that take two different moves. Then the large chest in the open is golden in one run out of twenty.
   A map without secrets for two moves puts its golden chest at a hidden spot and both large ones at the hardest spots left.
 
-**No chest promises a Rare or Legendary weapon** (**Decided**, james, 2026-12-30: "rare and legendary weapons are supposed to be rare and legendary"). A weapon chest rolls both its weapons at its own odds, never Common ([TIERS.md](TIERS.md) §3), and **those odds grow with the layer** (james, same day: "the early layers should not reward you with a super high level weapon just because theres potentially only one weapon chest"):
-on layer 1 each of its weapons is Rare about 8 times in 100 and Legendary almost never (the small chest's row, grade 1), on layer 2 Rare 30 in 100 and Legendary 2, from layer 3 on 34 and 6 (grade 2). The split by layer is **Claude's call**.
+**The weapon chest comes in three rarities** (**Decided**, james, 2026-12-31: "it would be nice if the weapon chest could have different rarities it could spawn as too and be more likely to spawn as a red weapon chest in the later layers", then "build it" with these odds and one price). Each weapon chest a layer deals is one of them, and it shows which before you pay: its name in its colour up close, its light from far off.
+
+| Weapon chest | Light | What's in it | Layer 1 | Layer 2 | Layer 3 and after |
+|---|---|---|---|---|---|
+| Ordinary | green (Uncommon) | two weapons, each Uncommon, or Rare 5 times in 100 on layer 1 and 20 after it | 92% | 75% | 60% |
+| Rare | blue | a Rare, and an ordinary chest's weapon | 7.5% | 22% | 31% |
+| Red | red (Legendary) | a Legendary, and an ordinary chest's weapon | 0.5% | 3% | 9% |
+
+- **All three cost the same,** so a better one is a lucky find and the sums below hold.
+- **This replaces "no chest promises a Rare or Legendary weapon"** (james, 2026-12-30: "rare and legendary weapons are supposed to be rare and legendary"): the promise is now rare instead. A red one is about as likely as a Legendary out of a weapon chest was.
+- **The party's luck** raises both, as for the golden chest. The 5 and 20 in 100 are **Claude's call**.
+- **Not done:** the three share one model, which is red, until each has its own (the Blockbench queue).
 Until then a player's first chest of a run always held one, from the first playtest (2026-12-27): "I didn't get any cool weapons".
 
 The **big chest** is something else: free, opened by the first wool. Each player chooses **one of three** from it: a movement item they lack, a Rare or Legendary weapon with its ammo, or a Rare or Legendary passive (COMBAT §2.5).

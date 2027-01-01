@@ -76,9 +76,9 @@ public record LayerSums(String world, int number, int party, double shrine, doub
         double chests = 0, shop = 0;
         Map<ChestKind, Double> dealt = new EnumMap<>(ChestKind.class);
         for (long seed = 0; seed < SEEDS; seed++) {
-            for (ChestKind kind : ChestDeal.deal(hub, seed, 0).values()) {
+            for (ChestKind kind : ChestDeal.deal(hub, seed, 0, number).values()) {
                 chests += Economy.chestPrice(kind, number) / (double) SEEDS;
-                dealt.merge(kind, 1.0 / SEEDS, Double::sum);
+                dealt.merge(kind.weapon() ? ChestKind.WEAPON : kind, 1.0 / SEEDS, Double::sum);
             }
             var stock = SiteLoot.stock(hub, seed, number).values();
             int gifts = (int) stock.stream().filter(o -> o.goods().meal() == null && o.goods().shelf() == null).count();

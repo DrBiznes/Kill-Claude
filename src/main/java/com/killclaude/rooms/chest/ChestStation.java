@@ -39,12 +39,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
-/** All seven chests in a row, to open as often as you like. */
+/** All nine chests in a row, to open as often as you like. */
 @PlaygroundStation
 public final class ChestStation extends BasicStation {
     /** Far enough to look at them from 25 blocks away. */
-    private static final int WIDTH = 24, DEPTH = 32, ROW = 28, FROM_FAR = 25;
-    private static final int[] AT = {2, 5, 8, 11, 14, 17, 21};
+    private static final int WIDTH = 30, DEPTH = 32, ROW = 28, FROM_FAR = 25;
+    private static final int[] AT = {2, 5, 8, 11, 14, 17, 20, 23, 27};
 
     /** What the chests hold, until another button says otherwise. */
     private enum Holds { REAL, ONE, FOUR, STACK, LEGENDARY, NEW }

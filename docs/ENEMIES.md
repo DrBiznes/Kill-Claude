@@ -479,6 +479,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 21. **The five Legendary guns, a last pass** ([m1b/gun_rework.md](m1b/gun_rework.md)). Claude's call, 2026-12-31. For a local session with Blockbench, once their scripts in `art/scripts/guns` have made them: **Edge Case** (`edge_case`), **Long Context**
     (`long_context`), **404** (`not_found`), **Ship It** (`ship_it`) and **Uplink** (`uplink`). Shape and texture up to Iron's Arms' own, `living` and `reload` by hand. Bone and animation names stay, also `charge_1` and on. After that the `.bbmodel` in `art/models` is the source and the script goes.
 
+**Waiting, after the jobs above: two weapon chests** ([CHESTS.md](CHESTS.md) §2). The Rare and the Red weapon chest (`chest_weapon_rare`, `chest_weapon_red`) share `chest_weapon`'s model and differ only by their light.
+Each wants a look of its own that reads from far off, the Red one the richest, and the ordinary one should then stop being red. Same bones and animation names; in code, `ChestKind.model()`.
+
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
 **Every delivery,** as the boss models do it: model and texture first, so code can go on, then the animations. `art/models/<name>.bbmodel`, geometry, animations, texture and

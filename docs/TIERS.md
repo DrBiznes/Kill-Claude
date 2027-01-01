@@ -167,7 +167,7 @@ Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **
 | Legendaries in one | Layer 1 | Layer 2 | Layer 3 | Until 0.2.2, any layer |
 |---|---|---|---|---|
 | Small chest | 0.002 | 0.004 | 0.008 | 0.016 |
-| Weapon chest | 0.006 | 0.031 | 0.086 | 0.144 |
+| Weapon chest (since 2026-12-31: a red one's chance) | 0.005 | 0.03 | 0.09 | 0.144 |
 | Large chest | 0.007 | 0.029 | 0.076 | 0.144 |
 | Golden chest | 0.025 | 0.112 | 0.295 | 0.495 |
 | Big chest, if you take the best | 0.019 | 0.087 | 0.222 | 0.372 |
@@ -191,7 +191,7 @@ Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **
 | Source | Grade | The promise |
 |---|---|---|
 | Small chest | 1 | Something useful, mostly Common |
-| Weapon chest | 1 on the first layer, then 2 | Two weapons, whatever you carry, never a Common one |
+| Weapon chest | by its rarity, not a grade ([LOOT.md](LOOT.md), "Chests") | Two weapons, whatever you carry, never a Common one |
 | Large chest | 2 | Nothing Common |
 | **Golden chest** | 3 | **Two Rare or Legendary passives, and nothing Common** |
 | Big chest | 3 | One of three to choose: a movement item, or a Rare or Legendary weapon or passive |
