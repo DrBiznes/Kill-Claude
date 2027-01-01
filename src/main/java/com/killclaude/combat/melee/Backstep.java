@@ -32,7 +32,7 @@ final class Backstep implements Special {
 
     @Override
     public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
-        MeleeItem.show(player, Move.DRAW_LEFT, 1, use.way.scale(-BACK_SPEED).add(0, BACK_UP, 0), 0);
+        MeleeItem.show(player, Move.SWORD_LEFT, 1, use.way.scale(-BACK_SPEED).add(0, BACK_UP, 0), 0);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 1.3f);
         ServerLevel level = player.serverLevel();
         Vec3 middle = player.position().add(0, 1.1, 0);

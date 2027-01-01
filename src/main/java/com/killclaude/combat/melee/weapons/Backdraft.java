@@ -66,9 +66,9 @@ public final class Backdraft extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.1,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.25, 0.05).step(0.2).hitStop(3),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.25, 0.05).step(0.2).hitStop(3),
-                Hit.sweep(REACH + 0.3, LAST_ARC, LAST, LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.3).hitStop(4));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SWORD_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.25, 0.05).step(0.2).hitStop(3),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SWORD_LEFT).way(Hit.Way.FROM_LEFT).push(0.25, 0.05).step(0.2).hitStop(3),
+                Hit.sweep(REACH + 0.3, LAST_ARC, LAST, LAST_TICKS, Move.SWORD_DOWN).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.3).hitStop(4));
     }
 
     @Override
@@ -163,7 +163,7 @@ public final class Backdraft extends MeleeWeapon {
         /** The third cut sets alight, and throws a tongue of flame up on each side of where it fell. */
         @Override
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
-            if (hit.move != Move.DRAW_DOWN) return;
+            if (hit.move != Move.SWORD_DOWN) return;
             var level = player.serverLevel();
             Vec3 ahead = KitTargeting.horizontalLook(player), right = new Vec3(-ahead.z, 0, ahead.x);
             for (int side = -1; side <= 1; side += 2) {
@@ -185,7 +185,7 @@ public final class Backdraft extends MeleeWeapon {
             use.done = true;
             var level = player.serverLevel();
             Vec3 origin = player.position(), ahead = use.way, right = new Vec3(-ahead.z, 0, ahead.x);
-            MeleeItem.show(player, Move.DRAW_DOWN, 1, Vec3.ZERO, 0);
+            MeleeItem.show(player, Move.SWORD_DOWN, 1, Vec3.ZERO, 0);
             // Low at the feet: nothing stands in the middle of the view.
             Fx.slash(level, Palette.EMBER, -1, origin.add(0, 0.35, 0), ahead, 2.6, 150, Fx.Way.FROM_RIGHT, true, 9);
             Fx.crack(level, Palette.EMBER, origin.add(ahead.scale(0.8)), origin.add(ahead.scale(START + 1)), 24);

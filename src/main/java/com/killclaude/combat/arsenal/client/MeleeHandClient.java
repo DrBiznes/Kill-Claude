@@ -188,8 +188,8 @@ public final class MeleeHandClient {
         Swing swing = swing(move);
         if (swing != null) {
             switch (move) {
-                case CUT_LEFT, JAB_LEFT -> start(OTHER, swing, speed);
-                case CUT_BOTH, DANCE -> both(swing, speed);
+                case CUT_LEFT, JAB_LEFT, DAGGER_LEFT -> start(OTHER, swing, speed);
+                case CUT_BOTH, DAGGER_BOTH, PUNCH_BOTH, DANCE -> both(swing, speed);
                 default -> start(MAIN, swing, speed);
             }
         }
@@ -211,24 +211,24 @@ public final class MeleeHandClient {
     /** What the hand does for a move of the body. */
     private static @Nullable Swing swing(Move move) {
         return switch (move) {
-            case THRUST -> Swing.THRUST;
-            case LONG_THRUST -> Swing.LONG_THRUST;
+            case THRUST, STAB, LUNGE -> Swing.THRUST;
+            case LONG_THRUST, DEEP_STAB, LONG_LUNGE -> Swing.LONG_THRUST;
             case SKEWER -> Swing.SKEWER;
-            case CUT_RIGHT, CUT_LEFT -> Swing.CUT;
-            case CUT_BOTH -> Swing.CROSS;
+            case CUT_RIGHT, CUT_LEFT, DAGGER_RIGHT, DAGGER_LEFT -> Swing.CUT;
+            case CUT_BOTH, DAGGER_BOTH, PUNCH_BOTH -> Swing.CROSS;
             case DANCE -> Swing.DANCE;
             case SLAB_RIGHT -> Swing.SLAB;
             case SLAB_LEFT -> Swing.SLAB_BACK;
             case SLAB_RAISE, LEAP -> Swing.RAISE;
             case PLUNGE, SLAB_DOWN -> Swing.SMASH;
-            case POLE_RIGHT -> Swing.POLE;
-            case POLE_LEFT -> Swing.POLE_BACK;
-            case POLE_ROUND -> Swing.ROUND;
+            case POLE_RIGHT, FLAIL_RIGHT -> Swing.POLE;
+            case POLE_LEFT, FLAIL_LEFT -> Swing.POLE_BACK;
+            case POLE_ROUND, FLAIL_ROUND -> Swing.ROUND;
             case HOOK -> Swing.HOOK;
             case BAN -> Swing.BAN;
-            case DRAW_RIGHT -> Swing.KATANA;
-            case DRAW_LEFT -> Swing.KATANA_BACK;
-            case DRAW_DOWN -> Swing.KATANA_DOWN;
+            case DRAW_RIGHT, SWORD_RIGHT, SLASH_RIGHT, LASH_RIGHT, LASH_BOTH -> Swing.KATANA;
+            case DRAW_LEFT, SWORD_LEFT, SLASH_LEFT, LASH_LEFT -> Swing.KATANA_BACK;
+            case DRAW_DOWN, SWORD_DOWN, SLASH_DOWN, LASH_DOWN -> Swing.KATANA_DOWN;
             case SHEATHE -> Swing.SHEATHE;
             case QUICKDRAW -> Swing.QUICKDRAW;
             case PICK -> Swing.PICK;

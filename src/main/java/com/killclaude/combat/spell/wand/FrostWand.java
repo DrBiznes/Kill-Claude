@@ -110,7 +110,7 @@ public final class FrostWand extends WandSpell {
             SpellBoltEntity.fire(p, FROST_BOLT, dir, SpellTuning.WAND_BOLT_SPEED, FROST_LIFE);
         }
         fx(p.serverLevel(), Shape.HIT, School.FROST, p, HAND, look, 0.35, 0);
-        KitFx.sound(p, SoundEvents.GLASS_BREAK, 0.6f, 1.8f);
+        KitFx.magic(p, SoundEvents.GLASS_BREAK, 0.6f, 1.8f);
     }
 
     /** Ice Wave: crystals break out of the floor in a line away from you, and hold what they hit. */
@@ -118,7 +118,7 @@ public final class FrostWand extends WandSpell {
         ServerLevel level = p.serverLevel();
         Vec3 dir = KitTargeting.horizontalLook(p);
         fx(level, Shape.CAST, School.FROST, p, p.position(), Vec3.ZERO, 1.1, 10);
-        KitFx.sound(p, SoundEvents.PLAYER_HURT_FREEZE, 0.9f, 0.7f);
+        KitFx.magic(p, SoundEvents.PLAYER_HURT_FREEZE, 0.9f, 0.7f);
         Set<LivingEntity> hit = new HashSet<>();
         // From the floor, so a jump cast still works. at[0] is where the last crystal stood.
         Vec3[] at = {floorUnder(level, p, p.position().add(0, 0.5, 0)).add(dir.scale(0.8))};
@@ -134,7 +134,7 @@ public final class FrostWand extends WandSpell {
             at[0] = SableBridge.toWorld(level, ground.getLocation());
             double grow = 0.55 + 0.45 * i / (WAVE_LENGTH - 1.0);
             fx(level, Shape.SPIKES, School.FROST, p, at[0], dir, 2.4 * grow, WAVE_FREEZE);
-            if (i % 2 == 0) KitFx.sound(level, at[0], SoundEvents.GLASS_BREAK, 0.8f, 0.7f + 0.04f * i);
+            if (i % 2 == 0) KitFx.magic(level, at[0], SoundEvents.GLASS_BREAK, 0.8f, 0.7f + 0.04f * i);
             Vec3 middle = at[0].add(0, 1, 0);
             for (LivingEntity e : enemiesNear(p, middle, WAVE_HALF_WIDTH)) {
                 if (!hit.add(e)) continue;

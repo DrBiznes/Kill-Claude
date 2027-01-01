@@ -59,7 +59,7 @@ public final class TwoFactor extends MeleeWeapon {
         return Chain.of(LooseHits.HAMMER, 1.45,
                 Hit.thrust(REACH, WIDTH, JAB, JAB_TICKS, Move.JAB_RIGHT).push(0.12, 0.02).step(0.1),
                 Hit.thrust(REACH, WIDTH, JAB, JAB_TICKS, Move.JAB_LEFT).push(0.12, 0.02).step(0.1),
-                Hit.sweep(REACH + 0.3, 100, BOTH, BOTH_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.25).hitStop(3));
+                Hit.sweep(REACH + 0.3, 100, BOTH, BOTH_TICKS, Move.PUNCH_BOTH).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.25).hitStop(3));
     }
 
     @Override
@@ -143,7 +143,7 @@ public final class TwoFactor extends MeleeWeapon {
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
             ServerLevel level = player.serverLevel();
             if (use.age == 0) {
-                MeleeItem.show(player, Move.CUT_BOTH, 0.8, Vec3.ZERO, 0);
+                MeleeItem.show(player, Move.PUNCH_BOTH, 0.8, Vec3.ZERO, 0);
                 // Two phantom hands, one from each side, that meet ahead.
                 Vec3 ahead = use.way, side = new Vec3(-ahead.z, 0, ahead.x), middle = player.position().add(ahead.scale(3.8)).add(0, -0.15, 0);
                 for (int s = -1; s <= 1; s += 2) {

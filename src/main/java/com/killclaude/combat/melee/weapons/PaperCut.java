@@ -61,10 +61,10 @@ public final class PaperCut extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.75,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.15, 0.02).step(0.15),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
-                Hit.sweep(REACH + 0.3, LAST_ARC, LAST, LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.5, 0.1).step(0.25).hitStop(3));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_LEFT).way(Hit.Way.FROM_LEFT).push(0.15, 0.02).step(0.15),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
+                Hit.sweep(REACH + 0.3, LAST_ARC, LAST, LAST_TICKS, Move.SLASH_DOWN).way(Hit.Way.BOTH).push(0.5, 0.1).step(0.25).hitStop(3));
     }
 
     @Override
@@ -117,7 +117,7 @@ public final class PaperCut extends MeleeWeapon {
 
         @Override
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
-            if (hit.move != Move.DRAW_DOWN) return;
+            if (hit.move != Move.SLASH_DOWN) return;
             for (LivingEntity target : targets) {
                 if (!target.isAlive()) continue;
                 Statuses.bleed(player, target, weapon.id(), BLEED, BLEED_SECONDS, 1);

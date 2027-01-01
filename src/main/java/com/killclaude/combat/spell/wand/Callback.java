@@ -88,7 +88,7 @@ public final class Callback extends WandSpell {
     static void disc(ServerPlayer p) {
         SpellBoltEntity.fire(p, DISC_BOLT, p.getLookAngle(), DISC_SPEED, DISC_OUT * 4 + 20);
         fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), 0.25, 0);
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 1.8f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 1.8f);
     }
 
     /** Promise: three big rings in a fan. Each comes back. */
@@ -98,8 +98,8 @@ public final class Callback extends WandSpell {
             SpellBoltEntity.fire(p, BIG_DISC_BOLT, look.yRot((float) Math.toRadians(i * PROMISE_FAN)), DISC_SPEED, DISC_OUT * 4 + 20);
         }
         fx(p.serverLevel(), Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 1.2, 10);
-        KitFx.sound(p, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.7f);
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.2f);
+        KitFx.magic(p, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.7f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.2f);
     }
 
     /** A ring of light: out, then home to its caster, through everyone both ways. */
@@ -115,7 +115,7 @@ public final class Callback extends WandSpell {
                 ServerLevel level = owner.serverLevel();
                 Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, damage, bolt, push(bolt), true, 1);
                 fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), 0.6, 0);
-                KitFx.sound(level, bolt.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.6f);
+                KitFx.magic(level, bolt.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.6f);
             }
 
             @Override

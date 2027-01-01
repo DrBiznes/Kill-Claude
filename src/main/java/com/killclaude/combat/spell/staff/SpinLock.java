@@ -130,14 +130,14 @@ public final class SpinLock extends StaffSpell {
     /** Spin Lock: a blade of wind, wide and short-lived, that shoves ({@link SpellBoltEntity}). */
     static void gust(ServerPlayer p) {
         SpellBoltEntity.fire(p, GUST_BOLT, p.getLookAngle(), GUST_SPEED, GUST_LIFE);
-        KitFx.sound(p, SoundEvents.BREEZE_SHOOT, 0.6f, 1.3f + p.getRandom().nextFloat() * 0.3f);
+        KitFx.magic(p, SoundEvents.BREEZE_SHOOT, 0.6f, 1.3f + p.getRandom().nextFloat() * 0.3f);
     }
 
     /** The finisher: one blade as wide as a corridor, that throws back whoever it meets. */
     static void gale(ServerPlayer p) {
         SpellBoltEntity.fire(p, GALE_BOLT, p.getLookAngle(), GUST_SPEED, GUST_LIFE + 1);
         fx(p.serverLevel(), Shape.RING, School.FROST, p, p.position().add(0, 0.2, 0), Vec3.ZERO, 3, 0);
-        KitFx.sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.9f, 1.1f);
+        KitFx.magic(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.9f, 1.1f);
     }
 
     /** One step of a whirlwind along the floor: up and down steps, and it stays where a wall or a drop is. The client walks it the same way. */
@@ -162,7 +162,7 @@ public final class SpinLock extends StaffSpell {
         // It walks as far as what you aimed at, and stays on it.
         int walks = (int) Math.clamp(aim(p, SpellTuning.AIM_RANGE).subtract(at[0]).horizontalDistance() / CYCLONE_SPEED, 0, CYCLONE_TICKS);
         fx(level, Shape.TORNADO, School.FROST, p, at[0], new Vec3(step.x, walks, step.z), CYCLONE_RADIUS, CYCLONE_TICKS);
-        KitFx.sound(level, at[0], SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.5f, 0.5f);
+        KitFx.magic(level, at[0], SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.5f, 0.5f);
         DelayedHits.repeat(1, CYCLONE_TICKS, i -> {
             if (gone(p, level)) return false;
             if (i < walks) at[0] = cycloneStep(level, at[0], step);
@@ -189,8 +189,8 @@ public final class SpinLock extends StaffSpell {
                 double hold = (far - CYCLONE_RADIUS * 0.45) * 0.15;
                 e.setDeltaMovement(round.scale(0.4).add(inward.scale(hold)).add(i < walks ? step : Vec3.ZERO).add(0, Mth.clamp((c.y + 2.2 - e.getY()) * 0.25, -0.1, 0.4), 0));
             }
-            if (i % 10 == 0) KitFx.sound(level, c, SoundEvents.BREEZE_IDLE_AIR, 1.5f, 0.6f);
-            if (last) KitFx.sound(level, c, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.5f, 0.8f);
+            if (i % 10 == 0) KitFx.magic(level, c, SoundEvents.BREEZE_IDLE_AIR, 1.5f, 0.6f);
+            if (last) KitFx.magic(level, c, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.5f, 0.8f);
             return true;
         });
     }

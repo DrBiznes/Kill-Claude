@@ -109,8 +109,8 @@ public final class DarkMode extends TomeSpell {
             Vec3 start = beside(p, p.getEyePosition(), side.scale(across * 1.1).add(ahead.scale(0.6)).add(0, 0.75 - Math.abs(across) * 0.35, 0));
             SpellBoltEntity.wait(p, NIGHT_BOLT, start, 3 + 2 * i, NIGHT_SPEED, SpellTuning.WAND_BOLT_LIFE);
         }
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 0.5f);
-        KitFx.sound(p, SoundEvents.PHANTOM_FLAP, 0.4f, 1.5f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 0.5f);
+        KitFx.magic(p, SoundEvents.PHANTOM_FLAP, 0.4f, 1.5f);
     }
 
     /** Dark Mode's big one: a cold, dark moon that drifts to where you look and bursts there ({@link SpellBoltEntity}). */
@@ -120,8 +120,8 @@ public final class DarkMode extends TomeSpell {
         fx(p.serverLevel(), Shape.CAST, School.NIGHT, p, p.position(), Vec3.ZERO, 1.3, 14);
         SpellBoltEntity moon = SpellBoltEntity.fire(p, MOON_BOLT, look, MOON_SPEED, life);
         moon.setPos(from);
-        KitFx.sound(p, SoundEvents.WARDEN_SONIC_CHARGE, 1, 1.3f);
-        KitFx.sound(p, SoundEvents.PLAYER_HURT_FREEZE, 0.8f, 0.5f);
+        KitFx.magic(p, SoundEvents.WARDEN_SONIC_CHARGE, 1, 1.3f);
+        KitFx.magic(p, SoundEvents.PLAYER_HURT_FREEZE, 0.8f, 0.5f);
     }
 
     /** What the moon does to those around it on its way. */
@@ -138,14 +138,14 @@ public final class DarkMode extends TomeSpell {
             slow(e, 40);
             fx(level, Shape.HIT, School.NIGHT, p, center(e), new Vec3(0, 1, 0), 0.8, 0);
         }
-        KitFx.sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 0.5f);
+        KitFx.magic(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 0.5f);
     }
 
     static void moonBursts(ServerPlayer p, Vec3 at) {
         ServerLevel level = p.serverLevel();
         fx(level, Shape.BLAST, School.NIGHT, p, at, Vec3.ZERO, MOON_BURST_RADIUS, 0);
-        KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 1.5f, 0.5f);
-        KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.2f);
+        KitFx.magic(level, at, SoundEvents.GLASS_BREAK, 1.5f, 0.5f);
+        KitFx.magic(level, at, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.2f);
         Push.blast(level, at, MOON_BURST_RADIUS, LooseHits.METEOR, p);
         for (LivingEntity e : enemiesNear(p, at, MOON_BURST_RADIUS)) {
             if (!clear(level, p, at, center(e))) continue;
@@ -173,7 +173,7 @@ public final class DarkMode extends TomeSpell {
             Vec3 push = push(bolt), at = bolt.position();
             Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, NIGHT_DAMAGE, bolt, push, true, 1);
             fx(level, Shape.HIT, School.NIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.7, 0);
-            KitFx.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 0.6f);
+            KitFx.magic(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 0.6f);
         }
 
         @Override

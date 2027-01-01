@@ -66,7 +66,7 @@ public final class EchoWand extends WandSpell {
 
     static void echo(ServerPlayer p) {
         SpellBoltEntity.fire(p, ECHO_BOLT, p.getLookAngle(), SpellTuning.BOLT_SPEED * 0.8, SpellTuning.BOLT_LIFE);
-        KitFx.sound(p, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.8f, 1.4f);
+        KitFx.magic(p, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.8f, 1.4f);
     }
 
     @Override
@@ -87,11 +87,11 @@ public final class EchoWand extends WandSpell {
             ServerLevel level = owner.serverLevel();
             Vec3 push = push(bolt), at = bolt.position();
             Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, ECHO_DAMAGE, bolt, push, true, 2);
-            KitFx.sound(level, center(target), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.2f);
+            KitFx.magic(level, center(target), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.2f);
             DelayedHits.later(ECHO_DELAY, () -> {
                 if (!target.isAlive() || !owner.isAlive() || target.level() != owner.level()) return;
                 KitFx.particles(level, KitFx.TEAL_BIG, center(target), 12, 0.3, 0.05);
-                KitFx.sound(level, center(target), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.8f);
+                KitFx.magic(level, center(target), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.8f);
                 Magic.hit(owner, target, KEY, DamageEvent.Kind.AREA, ECHO_DAMAGE, owner, Vec3.ZERO, true, 2);
             });
         }

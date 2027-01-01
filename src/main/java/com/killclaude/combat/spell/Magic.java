@@ -210,11 +210,11 @@ public final class Magic {
         Vec3 start = above(level, p, floor, back.add(0, SpellTuning.METEOR_HEIGHT, 0));
         fx(level, Shape.MARK, School.FIRE, p, floor, Vec3.ZERO, radius, SpellTuning.METEOR_FALL);
         fx(level, Shape.METEOR, School.FIRE, p, start, floor, radius * 0.32, SpellTuning.METEOR_FALL);
-        KitFx.sound(level, floor, SoundEvents.GHAST_SHOOT, 1.5f * loud, 0.5f);
+        KitFx.magic(level, floor, SoundEvents.GHAST_SHOOT, 1.5f * loud, 0.5f);
         DelayedHits.later(SpellTuning.METEOR_FALL, () -> {
             if (gone(p, level)) return;
-            KitFx.sound(level, floor, SoundEvents.FIRECHARGE_USE, 1.5f * loud, 0.5f);
-            KitFx.sound(level, floor, SoundEvents.GENERIC_EXPLODE.value(), 2.0f * loud, 0.7f);
+            KitFx.magic(level, floor, SoundEvents.FIRECHARGE_USE, 1.5f * loud, 0.5f);
+            KitFx.magic(level, floor, SoundEvents.GENERIC_EXPLODE.value(), 2.0f * loud, 0.7f);
             for (LivingEntity e : lands(p, floor, source, School.FIRE, radius, damage)) burn(p, e, source);
         });
     }
@@ -237,7 +237,7 @@ public final class Magic {
 
     /** A short player-side telegraph before a spell goes off. */
     public static void windUp(ServerPlayer player, int ticks, Runnable then) {
-        KitFx.sound(player, SoundEvents.EVOKER_PREPARE_ATTACK, 0.6f, 1.6f);
+        KitFx.magic(player, SoundEvents.EVOKER_PREPARE_ATTACK, 0.6f, 1.6f);
         DelayedHits.repeat(2, ticks / 2, i -> {
             if (!player.isAlive()) return false;
             if (i == ticks / 2 - 1) then.run();

@@ -71,9 +71,9 @@ public final class DaisyChain extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.POLE, 1.25,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.3, 0.1).hitStop(3),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
-                Hit.sweep(REACH, LAST_ARC, LAST, LAST_TICKS, Move.POLE_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.FLAIL_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.3, 0.1).hitStop(3),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.FLAIL_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
+                Hit.sweep(REACH, LAST_ARC, LAST, LAST_TICKS, Move.FLAIL_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4));
     }
 
     @Override

@@ -37,6 +37,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Ranch pets:** fixed pets sometimes being thrown into the sky after playing.
 
 **Melee**
+- **Swings:** new animations, each kind of weapon moving its own way.
+- **Attack sounds** are quieter, magic most of all.
 - **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and found far more often.
 - **New Legendaries to earn:** Main Branch, Split Brain and God Object.
 - **Zero Latency** stops time: dash through enemies, then every cut lands at once.

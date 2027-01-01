@@ -49,9 +49,9 @@ public final class Semicolon extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.THRUST, 1.9,
-                Hit.thrust(REACH, WIDTH, STAB, STAB_TICKS, Move.THRUST).push(0.15, 0.02),
-                Hit.thrust(REACH, WIDTH, STAB, STAB_TICKS, Move.THRUST).push(0.15, 0.02),
-                Hit.thrust(REACH + 0.3, WIDTH, DEEP, DEEP_TICKS, Move.LONG_THRUST).push(0.4, 0.1).step(0.2).hitStop(3));
+                Hit.thrust(REACH, WIDTH, STAB, STAB_TICKS, Move.STAB).push(0.15, 0.02),
+                Hit.thrust(REACH, WIDTH, STAB, STAB_TICKS, Move.STAB).push(0.15, 0.02),
+                Hit.thrust(REACH + 0.3, WIDTH, DEEP, DEEP_TICKS, Move.DEEP_STAB).push(0.4, 0.1).step(0.2).hitStop(3));
     }
 
     @Override
@@ -102,7 +102,7 @@ public final class Semicolon extends MeleeWeapon {
                 player.teleportTo(player.serverLevel(), behind.x, behind.y, behind.z, yaw, player.getXRot());
                 Fx.thrust(player.serverLevel(), com.killclaude.combat.melee.kit.Palette.STEEL, from.add(0, 1, 0), behind.add(0, 1, 0), 6);
             }
-            MeleeItem.show(player, Move.LONG_THRUST, 1, Vec3.ZERO, 0);
+            MeleeItem.show(player, Move.DEEP_STAB, 1, Vec3.ZERO, 0);
             Kit.hurt(player, weapon, target, BACKSTAB, 0.3, 0.1, 4);
             Fx.burst(player.serverLevel(), com.killclaude.combat.melee.kit.Palette.STEEL, target.getBoundingBox().getCenter(), 10, 1.0, 9);
             KitFx.sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.9f, 1.4f);

@@ -87,6 +87,6 @@ public final class StaticWand extends TomeSpell {
             fx(level, Shape.ARC, School.SHOCK, p, HAND, center(e), 0.7, 5);
             hit(p, e, KEY, DamageEvent.Kind.RANGED, STATIC_DAMAGE, p, Vec3.ZERO, true, 0);
         }
-        if (!targets.isEmpty()) KitFx.sound(p, SoundEvents.BEE_LOOP_AGGRESSIVE, 0.25f, 2.0f);
+        if (!targets.isEmpty()) KitFx.magic(p, SoundEvents.BEE_LOOP_AGGRESSIVE, 0.25f, 2.0f);
     }
 }

@@ -98,7 +98,7 @@ public final class HopCount extends WandSpell {
     static void hop(ServerPlayer p) {
         marble(p, p.getLookAngle());
         fx(p.serverLevel(), Shape.HIT, School.HOP, p, HAND, p.getLookAngle(), 0.2, 0);
-        KitFx.sound(p, KcSounds.HOP_CAST.get(), 0.45f, 0.9f + 0.2f * p.getRandom().nextFloat());
+        KitFx.magic(p, KcSounds.HOP_CAST.get(), 0.45f, 0.9f + 0.2f * p.getRandom().nextFloat());
     }
 
     private static void marble(ServerPlayer p, Vec3 way) {
@@ -110,11 +110,11 @@ public final class HopCount extends WandSpell {
     static void flood(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         fx(level, Shape.CAST, School.HOP, p, p.position(), Vec3.ZERO, 1.0, FLOOD_EVERY * FLOOD_FAN.length);
-        KitFx.sound(p, KcSounds.HOP_FLOOD.get(), 0.8f, 1.0f);
+        KitFx.magic(p, KcSounds.HOP_FLOOD.get(), 0.8f, 1.0f);
         DelayedHits.repeat(FLOOD_EVERY, FLOOD_FAN.length, i -> {
             if (gone(p, level)) return false;
             marble(p, p.getLookAngle().yRot((float) Math.toRadians(FLOOD_FAN[i])));
-            KitFx.sound(p, KcSounds.HOP_CAST.get(), 0.4f, 0.8f + 0.1f * i);
+            KitFx.magic(p, KcSounds.HOP_CAST.get(), 0.4f, 0.8f + 0.1f * i);
             return true;
         });
     }
@@ -122,7 +122,7 @@ public final class HopCount extends WandSpell {
     /** A marble came off a floor or a wall. Its click goes up a step with every bounce. */
     static void hopped(ServerPlayer p, Vec3 at, Direction face, int hops) {
         fx(p.serverLevel(), Shape.HIT, School.HOP, p, at, Vec3.atLowerCornerOf(face.getNormal()).scale(-1), 0.3 + 0.1 * hops, 0);
-        KitFx.sound(p.serverLevel(), at, KcSounds.HOP_BOUNCE.get(), 0.6f, 0.8f + 0.2f * hops);
+        KitFx.magic(p.serverLevel(), at, KcSounds.HOP_BOUNCE.get(), 0.6f, 0.8f + 0.2f * hops);
     }
 
     @Override
@@ -144,7 +144,7 @@ public final class HopCount extends WandSpell {
             Vec3 push = push(bolt), at = bolt.position();
             Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, bolt.damageNow(), bolt, push, true, 1);
             fx(level, Shape.HIT, School.HOP, owner, at, bolt.getDeltaMovement().normalize(), 0.6 + 0.15 * bolt.hops(), 0);
-            KitFx.sound(level, at, KcSounds.HOP_HIT.get(), 0.6f, 0.9f + 0.15f * bolt.hops());
+            KitFx.magic(level, at, KcSounds.HOP_HIT.get(), 0.6f, 0.9f + 0.15f * bolt.hops());
         }
 
         @Override
