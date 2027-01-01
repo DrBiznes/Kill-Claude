@@ -67,6 +67,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Stacker:** its own look, pulled down from up on new drawers in its walls.
 - **(fix)** The Stacker's shots now come at your height.
 
+## 0.2.5
+- **(fix)** King of the Castle: his sand reaches you on the towers, at every height.
+- **King of the Castle:** hold out on top, jumping and sneaking, before he leaps up.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
