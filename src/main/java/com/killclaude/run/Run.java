@@ -170,6 +170,7 @@ public final class Run {
     @NotSaved("in the packs")
     private final Set<UUID> ghosts = new HashSet<>();
     /** What last killed each of them, for the screen a lost run ends on. */
+    @NotSaved("only for the screen of a run that is over")
     private final Map<UUID, Component> killers = new java.util.HashMap<>();
     @NotSaved("they start over")
     private final Countdowns countdowns = new Countdowns();

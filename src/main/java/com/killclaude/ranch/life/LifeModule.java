@@ -25,6 +25,8 @@ public final class LifeModule {
     /** What the physics knows of the {@link Ball}. */
     public static final DeferredBlock<BallBlock> BALL = BLOCKS.registerBlock("ranch_ball", BallBlock::new,
             BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOL).noOcclusion().noLootTable().dynamicShape());
+    /** The crates they stack. They look like the push crate, which is as slippery as ice: a tower of those slides apart. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CRATE = BLOCKS.registerSimpleBlock("ranch_crate", BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOD).noLootTable());
 
     public static final DeferredHolder<EntityType<?>, EntityType<HomePet>> PET = ENTITIES.register("ranch_pet",
             () -> EntityType.Builder.<HomePet>of(HomePet::new, MobCategory.MISC).sized(0.6f, 0.7f).eyeHeight(0.5f)

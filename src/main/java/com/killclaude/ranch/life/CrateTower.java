@@ -3,7 +3,6 @@ package com.killclaude.ranch.life;
 import com.killclaude.physics.Push;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.toys.Toys;
-import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.content.hub.HubRanch;
 import java.util.ArrayList;
 import java.util.List;
@@ -134,7 +133,7 @@ final class CrateTower implements Idea {
         private boolean unload() {
             for (double[] lie : LIE) {
                 Vec3 at = meadow.world(SPOT).add(lie[0], 0.9, lie[1]);
-                UUID id = Loose.make(meadow.level, RoomBlocks.PUSH_CRATE.get().defaultBlockState(), at, Toys.CRATE_MASS, Loose.CRATES);
+                UUID id = Loose.make(meadow.level, LifeModule.CRATE.get().defaultBlockState(), at, Toys.CRATE_MASS, Loose.CRATES);
                 if (id == null) return false;
                 crates.add(id);
                 meadow.level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, at.x, at.y, at.z, 8, 0.4, 0.3, 0.4, 0.02);

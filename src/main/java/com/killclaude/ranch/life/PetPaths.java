@@ -38,6 +38,13 @@ final class PetPaths extends GroundPathNavigation {
         return path != null && path.canReach() ? path : null;
     }
 
+    /**
+     * The game calls a mob stuck that is near where it was 100 ticks ago. A way up the stairs turns back on itself, so a pet almost at the top
+     * would be taken off it. {@link HomePet} sees for itself when one stands still.
+     */
+    @Override
+    protected void doStuckDetection(Vec3 at) {}
+
     private static final class Round extends WalkNodeEvaluator {
         @Override
         public PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob) {

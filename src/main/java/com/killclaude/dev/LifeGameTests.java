@@ -153,9 +153,13 @@ public final class LifeGameTests {
 
     /** Ticks it until that is so, then goes on. Fails after so many ticks. */
     static void until(GameTestHelper helper, Meadow meadow, List<ServerPlayer> here, int most, BooleanSupplier done, String what, Runnable then) {
+        until(helper, meadow, here, most, done, () -> what, then);
+    }
+
+    private static void until(GameTestHelper helper, Meadow meadow, List<ServerPlayer> here, int most, BooleanSupplier done, java.util.function.Supplier<String> what, Runnable then) {
         meadow.tick(here);
         if (done.getAsBoolean()) then.run();
-        else if (most <= 0) helper.fail(what);
+        else if (most <= 0) helper.fail(what.get());
         else helper.runAfterDelay(1, () -> until(helper, meadow, here, most - 1, done, what, then));
     }
 
@@ -315,6 +319,6 @@ public final class LifeGameTests {
             pet.go(to, HomePet.RUN);
             check(helper, !pet.gaveUp(), "it gave up on its way to " + meadow.local(to) + " at " + meadow.local(pet.position()));
             return pet.there(to, 0.5);
-        }, "it never came to " + meadow.local(to), () -> walk(helper, meadow, a, pet, left));
+        }, () -> "it never came to " + meadow.local(to) + ", it is at " + meadow.local(pet.position()), () -> walk(helper, meadow, a, pet, left));
     }
 }

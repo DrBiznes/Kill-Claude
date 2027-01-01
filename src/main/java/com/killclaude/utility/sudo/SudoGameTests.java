@@ -5,6 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.melee.MeleeModule;
+import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.utility.UtilityItem;
 import com.killclaude.utility.UtilityModule;
