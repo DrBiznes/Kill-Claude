@@ -1,6 +1,8 @@
 package com.killclaude.rooms.content.frontier.built.few_shot;
 
+import com.killclaude.KcIds;
 import com.killclaude.rooms.content.frontier.Boards;
+import com.killclaude.world.ArenaSession;
 import com.killclaude.rooms.content.frontier.Frontier;
 import com.killclaude.rooms.content.frontier.FrontierModule;
 import com.killclaude.rooms.content.frontier.FrontierWalk;
@@ -58,10 +60,10 @@ public final class FewShot {
     /** The Pea Shooter: six in it, 0.8 s to load, and a fifth of a second between two shots. */
     public static final int LOADS = 6, RELOAD_TICKS = 16, BETWEEN_TICKS = 4;
     public static final double RANGE = 64;
-    static final int[] MARK = {0, 1400, 3200, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
+    static final int[] MARK = {0, 1000, 2200, 2000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
     /**
      * A round missed lowers its mark by this much, down to half. The README said down to 75%, but worked out shot by shot somebody
-     * who hits seven in ten passes the Barker's 2,250 only one try in three, and at six in ten almost never: nobody may be stuck
+     * who hits seven in ten passes the Barker's lowest only one try in three, and at six in ten almost never: nobody may be stuck
      * at a wool for good, so it goes on down.
      */
     static final double EASIER = 0.05, EASIEST = 0.5;
@@ -437,11 +439,23 @@ public final class FewShot {
         else if (!bag.add(own)) player.drop(own, false);
     }
 
+    /**
+     * Whoever has left the run, or the walk, has had their own things put back whole (ArenaSession). What was put by here
+     * belonged to what they left, and must not come with them.
+     */
+    public static void leftBehind(ServerPlayer player) {
+        player.getPersistentData().remove(KEPT);
+        handBack(player);
+    }
+
     /** Hears the Pea Shooter: when it may fire, where its shot went, and that loading it costs nothing. */
     public static void init() {
         // Whoever goes while the gun is lent has their own back first: before they are saved, and before what they carry falls.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) handBack(player);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) -> {
+            if (event.getFrom() == KcIds.RUN && event.getEntity() instanceof ServerPlayer player && !ArenaSession.holdsRunState(player.level())) leftBehind(player);
         });
         // And whoever comes back after a game that stopped under them.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
@@ -574,7 +588,7 @@ public final class FewShot {
                 AIMED.remove(target);
                 if (barker != null) barker.act("hit_" + PART_NAMES[target.row]);
                 fold(target);
-                if (score() >= 2000 && ++sinceCabinet >= 4) {
+                if (score() >= 1300 && ++sinceCabinet >= 4) {
                     sinceCabinet = 0;
                     // He turns round for three seconds, and his doors are open from 0.55 to 2.55 of them.
                     Target cabinet = add(level, new Target(Kind.CABINET, CABINET, 1.2, 1.56, new Vec3(BARKER_X - 0.78, F + 2.06, barkerZ)), null);
@@ -1057,13 +1071,13 @@ public final class FewShot {
 
     private static void theBarker(ServerLevel level, Map<UUID, ServerPlayer> present) {
         int best = score();
-        // From 1,000 he rolls along his rail.
-        if (best >= 1000) {
+        // From 700 he rolls along his rail.
+        if (best >= 700) {
             barkerZ += barkerWay * 0.12;
             if (barkerZ > FROM + SPAN - 2 || barkerZ < FROM + 2) barkerWay = -barkerWay;
         }
         moveBarker();
-        if (barker != null) barker.loop(best >= 1000 ? "move" : "idle");
+        if (barker != null) barker.loop(best >= 700 ? "move" : "idle");
         // The lanterns sway on their rope.
         for (Target target : TARGETS) if (target.kind == Kind.LANTERN) target.at = new Vec3(target.at.x, target.at.y, target.along + 0.35 * Math.sin((clock + target.row * 17) / 9.0));
         for (Target target : TARGETS) {
@@ -1085,9 +1099,9 @@ public final class FewShot {
             return true;
         });
         if (--nextAttack > 0) return;
-        nextAttack = best >= 2000 ? 26 : best >= 1000 ? 30 : 34;
+        nextAttack = best >= 1300 ? 26 : best >= 700 ? 30 : 34;
         // One target at a time, two from 1,000, and one more for each player after the first.
-        int many = (best >= 1000 ? 2 : 1) + SHOOTERS.size() - 1;
+        int many = (best >= 700 ? 2 : 1) + SHOOTERS.size() - 1;
         List<Shooter> who = new ArrayList<>(SHOOTERS.values());
         for (int i = 0; i < many; i++) {
             int part = sheet.nextInt(PARTS.length);

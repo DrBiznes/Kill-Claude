@@ -125,6 +125,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **First-time setup** fits every screen and tests your microphone.
 
 **Fixes**
+- **(fix)** Few-Shot asks for fewer points: 1,000, 2,200 and 2,000.
+- **(fix)** Leaving a run mid Few-Shot round no longer brings run items out.
 - **(fix)** Hosting a game shows an invite code again.
 - **(fix)** The Claudes in the hub answer when you hold a weapon.
 - **(fix)** The Skater and The Snow Globe: the keys work at once and say when to use them.

@@ -87,6 +87,12 @@ Then, on the pitch: "Lock in this design", and "Start the build".
 |---|---|---|
 | "the short fuse branch in the frontier layer is broken and confusing", "the puzzle doesnt work i cant throw or dont know what to do with the dynamite" | Use throws a stick, sneak and use changes the fuse, both shown on screen with a countdown on each stick. Plainer room text, rocks further apart with a longer window, the cart stays on its plate. A robot solves it with real throws, no person has. In the playground: The Frontier, **Short Fuse** (README §5d) | **Waiting** |
 
+## Note of 2027-01-01, on Few-Shot
+
+| james said | What was done | Now |
+|---|---|---|
+| "the point totals you have to earn to pass each one is less right now it is too hard to complete that branch" | Marks 1,400 / 3,200 / 3,000 are now 1,000 / 2,200 / 2,000, and the Barker's stages came down with them ([GAMES_AND_FINALE](layers/frontier/GAMES_AND_FINALE.md)) | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.
