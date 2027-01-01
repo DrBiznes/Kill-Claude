@@ -160,6 +160,8 @@ public final class Terraces {
         Cottagers.build(site, s);
         // The Sprout's quest, on top of whatever grew on that corner of the lawn.
         SproutGarden.build(site, s);
+        // And the Fork's, under the cherry trees by the arch.
+        ForkHides.build(site, s);
         site.roads.addAll(land.allRoads());
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);

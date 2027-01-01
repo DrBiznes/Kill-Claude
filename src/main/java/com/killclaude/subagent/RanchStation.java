@@ -11,6 +11,8 @@ import com.killclaude.ranch.Materials;
 import com.killclaude.ranch.RanchTuning;
 import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Pantry;
+import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.world.hub.OddPlaces;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,7 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The ranch with as many Subagents and as much to build with as you like, on the playground's copy of your progress. The green button at the
@@ -45,7 +48,16 @@ public final class RanchStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         List<StationButton> all = new ArrayList<>(List.of(
-                StationButton.action("new", "A new player", "nobody lives there yet", player -> go(player, 0, false)),
+                StationButton.action("new", "A new player", "no pet, nothing learned", player -> {
+                    fresh(player);
+                    go(player, 0, false);
+                }),
+                StationButton.action("step_quests", "Step: quests", "first visit, no pet yet", player -> {
+                    fresh(player);
+                    fill(player, 0, false);
+                    RanchBook.upTo(player, RanchBook.Step.QUESTS);
+                    beside(player);
+                }),
                 StationButton.action("lesson", "The first visit", "Claude explains, 3 pets", player -> {
                     fill(player, 3, false);
                     RanchBook.again(player);
@@ -101,6 +113,24 @@ public final class RanchStation extends BasicStation {
 
     private static void go(ServerPlayer player, int count, boolean paints) {
         go(player, count, paints, there -> {});
+    }
+
+    /** Nothing learned, nothing saved up, no world beaten. The pets are {@link #fill}'s. */
+    private static void fresh(ServerPlayer player) {
+        RanchBook.again(player);
+        Profiles.change(player, Gear.PART, old -> Gear.NONE);
+        Profiles.change(player, Pantry.PART, old -> Pantry.NONE);
+        Profiles.change(player, Built.PART, old -> Built.NONE);
+        Profiles.change(player, Wanted.PART, old -> Wanted.NONE);
+        Profiles.change(player, Worlds.PART, old -> Worlds.NONE);
+    }
+
+    /** To the ranch, beside the rancher, where the first visit's steps show. */
+    public static void beside(ServerPlayer player) {
+        OddPlaces.visit(player, "ranch", true, there -> {
+            Vec3 at = HubLayout.LAND.world(Vec3.atBottomCenterOf(HubRanch.BOOK)).add(2, 0, 3);
+            there.teleportTo(there.serverLevel(), at.x, at.y, at.z, Set.of(), 180, 5);
+        });
     }
 
     /** To the ranch with that many of every kind. @param then once they stand there */

@@ -133,10 +133,11 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 **Decided** (james, 2026-12-31): you go after the kind you want, each kind has a quest at its own place in a world, and doing a quest again is how you get more skins. The quests themselves, their places and every rule below are **Claude's call** until played. Several kinds share a world until there are more layers.
 
-**Everybody starts with a Fork** (`Ranch#handOut`). The other nine are earned:
+**Everybody starts with no Subagent** (**Decided**, james). All ten are earned, the Fork first:
 
 | Kind | World and place | Quest | Flourish |
 |---|---|---|---|
+| **Fork** | The Terraces, under the cherry trees west of the welcome arch | It split into four and three ran off to hide. Walk up to each | All three within 45 s of the first |
 | **Sprout** | The Terraces, up the garden steps | Its flower bed is dry. Open three sluices, and the water finds its way down | All three open within 45 s |
 | **Rocket** | The Sandbox, the dune by the combat shrine | A launcher: shove a heavy block onto the raised end of a seesaw, and it flies | It lands on the marked target |
 | **Black Hole** | The Sandbox, the north dunes | It wants everything in one place: roll six marbles into its pit | No marble leaves the dunes' floor or is reset |
@@ -151,19 +152,22 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 
 - About 2 to 4 minutes. One player can do it. It needs no movement item, no branch tool and no Subagent.
 - It can't be lost for good: what goes wrong can be tried again at once.
-- **One quest in a layer,** and it is always there: the kind somebody in the party wants (the first in the party goes first), else one most of them lack, else any.
+- **One quest in a layer,** and it is always there. The Terraces has two, Fork's and Sprout's: **somebody in the party without a Fork gets the Fork's** (**Decided**, james). Else, as everywhere, the kind somebody in the party wants (the first in the party goes first), else one most of them lack, else any.
+- **Several in one run** (**Decided**, james): each layer is its own quest, so a first run can earn the Fork on layer 1 and one each on layers 2 and 3. Each is yours once that layer's last boss falls, and waits in its bundle at the ranch.
 - **The wanted board** is in the rancher's book: every kind, where it lives and a line of how. Click **Wanted** on one.
 - **Won, it walks with the party** in its bundle, and can be borrowed for the rest of the run by a click.
 - **Beat the layer's last boss and it is yours,** for everybody in the party, each in a skin of their own. A skin you don't have of it yet, so doing it again collects them. The flourish rolls the skin twice and keeps the rarer.
 - A run lost before that boss keeps nothing (open question for james: should a won quest be kept?).
 - It stays in the main area, apart from paths, chests and the monument. A physics thing in it has a reset.
 
-**Built** (`subagent/Lost`, `subagent/quest`): a quest is one class, `<Kind>Quest`, and its place is `site.quest("<kind>", home, marks...)` in its level. What is true of each one is written under "As built". A world whose quests are not built keeps the older corner tasks: five flowers, a sandcastle, a letter, five fires or waiting, found by chance in one layer in two or three. When all nine are built, those go.
+**Built** (`subagent/Lost`, `subagent/quest`): a quest is one class, `<Kind>Quest`, and its place is `site.quest("<kind>", home, marks...)` in its level. What is true of each one is written under "As built". A world whose quests are not built keeps the older corner tasks: five flowers, a sandcastle, a letter, five fires or waiting, found by chance in one layer in two or three. When all ten are built, those go.
 
 - **The director** hears that it was helped (`Happening.HELPED`).
 - **Playground:** board *A LOST ONE*, a button for each quest.
 
 ### As built
+
+**Fork** (`ForkQuest`, `rooms/content/onboarding/ForkHides`; no person has played it). The lost one stands on the lawn west of the arch, in sight of the road up from the gate. Three little ones hide within 12 blocks of it, behind hay bales, a barrel and an azalea. One squeaks and puffs lime every 3 s, so it can be found by ear and eye. Coming within 2.2 blocks finds it, whether or not the big one was spoken to, and it hops back to its side. Nothing is clicked and nothing can go wrong.
 
 **Delivery** (`DeliveryQuest`, Claude's call, numbers first guesses). The lost one stands on the general store's walk beside the parcel (a tied green bundle); click it to take it. It stays warm 60 s. Ride under both arches with red flags, in either order (the south-west fin and the west wall), then up to the gang's camp; arches and camp count only on a horse. The action bar counts down, and a pale pillar stands over what is still to do. Cold, a fresh parcel is at the store. Flourish: 20 s or more left.
 

@@ -220,7 +220,7 @@ A play thing may be 16 blocks high. Pets count as at the ranch up to 24 blocks o
 - Over a bed near you: what is ripe, or that nothing is.
 - Over a pet, when looked at: its name, kind, skin and what it wears.
 
-**The first visit** teaches, one step at a time: open the book, take a pet, pick something ripe, cook, build. The steps show while you stand within 6 blocks of the rancher's desk. Whoever was through an earlier, shorter one is shown the new steps.
+**The first visit** teaches, one step at a time: open the book, see on its Wanted page how pets are earned, take a pet, pick something ripe, cook, build, sew a piece, dye it. The steps show while you stand within 6 blocks of the rancher's desk. Somebody new has no pet, so **nobody waits on a step they can't do** (`RanchBook.possible`): it is dim and never the next one. Sewing and dyeing are only listed once there is cloth for a piece, and a dye flower and a pet that wears something. The panel goes away while all that is left has to wait, and says "That's the ranch!" once every step is done.
 
 ## 9. Life on the ranch
 

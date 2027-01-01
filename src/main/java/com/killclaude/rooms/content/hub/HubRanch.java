@@ -114,6 +114,8 @@ public final class HubRanch {
                 .camera("ranch_kitchen", RanchHouse.X0 + 3.2, RanchHouse.H + 3.2, RanchHouse.Z0 + 8.8, RanchHouse.X0 + 5.6, RanchHouse.H + 2.0, RanchHouse.Z0 + 2)
                 .camera("ranch_house_up", CX + 19, F + 12, CZ - 31, CX + 32, F + 11, CZ - 37)
                 .camera("ranch_mill", CX + 14, F + 6, CZ + 18, CX + 37, F + 12, CZ + 31).camera("ranch_pond", CX + 22, F + 7, CZ + 24, CX + 8, F - 2, CZ + 42)
+                .camera("ranch_steps", CX + 20.5, F + 5.5, CZ - 11.5, CX + 22.5, F + 3, CZ - 21).camera("ranch_steps_side", CX + 11, F + 9, CZ - 16, CX + 24, F + 2, CZ - 21)
+                .camera("ranch_stair", RanchHouse.X0 + 12.5, RanchHouse.H + 3.2, RanchHouse.Z0 + 7.5, RanchHouse.X0 + 6, RanchHouse.H + 2.2, RanchHouse.Z0 + 1.5)
                 .camera("ranch_dummy", CX + 1, F + 4, CZ + 2, CX + 11, F + 1, CZ + 11)
                 .camera("ranch_bench", RanchHouse.X0 + 5.5, RanchHouse.UP + 2.6, RanchHouse.RIDGE + 1.5, RanchHouse.X0 + 1.5, RanchHouse.UP + 1.5, RanchHouse.RIDGE + 3)
                 // The sewing room: the west wall, the mirror's corner, and the north end by the stair.

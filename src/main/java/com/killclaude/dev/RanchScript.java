@@ -17,11 +17,15 @@ import com.killclaude.ranch.food.Ingredient;
 import com.killclaude.ranch.food.Kitchen;
 import com.killclaude.ranch.food.Pantry;
 import com.killclaude.ranch.food.Plate;
+import com.killclaude.ranch.life.Hands;
+import com.killclaude.ranch.sewing.Sewing;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.rooms.content.hub.RanchSites;
-import com.killclaude.ranch.life.Hands;
 import com.killclaude.subagent.Clothes;
+import com.killclaude.subagent.ClothesTier;
+import com.killclaude.subagent.Gear;
+import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.SubagentEntity;
@@ -40,6 +44,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -370,6 +375,15 @@ final class RanchScript {
             Garden.pick(p, Ingredient.WHEAT);
             Garden.pick(p, Ingredient.APPLE);
             Kitchen.cook(p, Plate.of(Dish.TURNOVER, List.of()));
+        });
+        // The wanted page says so when it is looked at. Then a hat from two cloth, and a dye flower for it.
+        then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.WANT, "", "")));
+        then(5, p -> {
+            Profiles.change(p, Gear.PART, old -> Gear.NONE.carved(GearSet.GARDENER, GearSet.SHOP, 0));
+            Profiles.change(p, Pantry.PART, pantry -> pantry.plus(Ingredient.DYE_FLOWER, 1));
+            String key = herd(p).all().get(2).key();
+            Sewing.did(p, Sewing.Do.sew(key, Clothes.STRAW, ClothesTier.PLAIN, GearSet.GARDENER));
+            Sewing.did(p, Sewing.Do.dye(key, Clothes.Slot.HAT, DyeColor.RED));
         });
         then(20, p -> check("and the first visit is over", RanchBook.shown().stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), Profiles.get(p, RanchBook.LESSON) + ""));
         // Every page as somebody new sees it.

@@ -10,7 +10,6 @@ import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
-import com.killclaude.run.RunManager;
 import com.killclaude.run.Temperature;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -106,21 +105,7 @@ public final class Ranch {
         return player.serverLevel().getEntitiesOfClass(PracticeDummy.class, AABB.ofSize(at, 3, 3, 3)).stream().findFirst().orElse(null);
     }
 
-    /** Everybody starts a run with a key (docs/SUBAGENTS.md §4): whoever owns nobody is handed a Fork in clay. */
-    private static void handOut(Run run) {
-        for (ServerPlayer player : run.party()) {
-            if (!Profiles.ready(player) || player.isSpectator() || !Profiles.get(player, Herd.PART).all().isEmpty()) continue;
-            Herd.give(player.getUUID(), SubagentKind.FORK, SubagentSkin.CLAY);
-            Herd.take(player, new Herd.One(SubagentKind.FORK, SubagentSkin.CLAY).key());
-            back(player);
-            player.sendSystemMessage(Component.translatable("killclaude.lost.handout", Component.keybind("key.swapOffhand")).withStyle(ChatFormatting.GOLD));
-        }
-    }
-
     private static void tick(MinecraftServer server) {
-        Run run = RunManager.current();
-        // Not again once somebody owns one, so this can look every second.
-        if (run != null && run.counts() && server.getTickCount() % 20 == 0) handOut(run);
         if (!NEW.isEmpty()) NEW.removeIf(id -> {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null || !Profiles.ready(player)) return player == null;
