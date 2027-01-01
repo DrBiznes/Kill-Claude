@@ -9,6 +9,7 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.GroveNooks;
 import com.killclaude.rooms.style.ShrineNooks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -74,6 +75,7 @@ public final class FinePrint {
         DogEars.build(site, s, plot("footnote"), land::top);
         // Beside the way up the fold, where the first thing you do is read.
         ShrineNooks.bookmark(site, s, 9, land.top(9, 86) + 1, 86, Direction.WEST);
+        GroveNooks.leaf(site, s, -12, land.top(-12, 86) + 1, 86, Direction.EAST);
         QuestPlaces.build(site, s, land);
 
         Plot entry = plot("entry");

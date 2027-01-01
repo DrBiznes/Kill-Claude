@@ -41,7 +41,7 @@ public final class ShrineStation extends BasicStation {
                     go(player, COMBAT + 0.5, true, false);
                     sound(player, SoundEvents.RAID_HORN.value());
                 }),
-                StationButton.action("chance", "Which shrine on new layers", "seed, Chance or Copy Press", player -> {
+                StationButton.action("chance", "Which shrine on new layers", "seed, Chance, Press", player -> {
                     SpotShrines.Kind[] all = SpotShrines.Kind.values();
                     SpotShrines.Kind now = SpotShrines.forced;
                     int next = now == null ? 0 : now.ordinal() + 1;

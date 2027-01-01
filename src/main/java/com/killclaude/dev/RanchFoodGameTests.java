@@ -13,6 +13,7 @@ import com.killclaude.ranch.Boosts;
 import com.killclaude.ranch.Building;
 import com.killclaude.ranch.Built;
 import com.killclaude.ranch.RanchTuning;
+import com.killclaude.ranch.Receipt;
 import com.killclaude.ranch.Sheet;
 import com.killclaude.ranch.food.Dish;
 import com.killclaude.ranch.food.Garden;
@@ -96,7 +97,7 @@ public final class RanchFoodGameTests {
         pantry = again(pantry).finished(run, "sandbox.bees");
         Pantry two = again(pantry.over(run));
         check(helper, two.grown() == 2 && ripe(two) == first + 2 * RanchTuning.GROWS.getFirst().size(), "two branches: " + two);
-        for (Ingredient one : Ingredient.values()) check(helper, two.ripe(one) > Pantry.NONE.ripe(one), "a usual run brings no " + one);
+        for (Ingredient one : Ingredient.grown()) check(helper, two.ripe(one) > Pantry.NONE.ripe(one), "a usual run brings no " + one);
         check(helper, two.over(run).equals(two), "paid twice: " + two.over(run));
         // The end came, the game broke down before the save was gone, and the run ended once more with another branch in it.
         check(helper, two.finished(run, "sandbox.mill").over(run).grown() == 3, "the third branch only");
@@ -116,13 +117,13 @@ public final class RanchFoodGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void ranchRunFeedsTwo(GameTestHelper helper) {
         for (int runs = 1; runs <= 2; runs++) {
-            Pantry grown = new Pantry(Map.of(), Map.of(), 0, Optional.empty(), Optional.empty(), List.of());
+            Pantry grown = new Pantry(Map.of(), Map.of(), 0, Optional.empty(), Optional.empty(), List.of(), Receipt.NONE);
             for (int i = 0; i < runs * 2; i++) grown = grown.grow();
             for (Ingredient one : Ingredient.values()) grown = grown.pick(one);
             Pantry all = grown;
             for (Dish meal : Dish.meals()) {
                 // Two loaves of wheat take two gardens.
-                if (runs == 1 && meal == Dish.LOAF) continue;
+                if (runs == 1 && meal == Dish.LOAF || meal.wild()) continue;
                 check(helper, all.affords(meal), "no " + meal + " from " + runs + " runs: " + all);
                 check(helper, meal == Dish.FEAST && runs == 1 || Dish.treats().stream().anyMatch(all.spend(meal)::affords), "no treat with a " + meal + " from " + runs + " runs");
             }
@@ -304,7 +305,7 @@ public final class RanchFoodGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void ranchGardenIsInReach(GameTestHelper helper) {
         List<String> bad = new ArrayList<>();
-        for (Ingredient one : Ingredient.values()) {
+        for (Ingredient one : Ingredient.grown()) {
             AABB bed = RanchGarden.bed(one);
             for (double x : new double[] {bed.minX - 1, bed.maxX + 1}) for (double z : new double[] {bed.minZ - 1, bed.maxZ + 1}) if (!HubRanch.on(x, z)) bad.add(one + " isn't at the ranch at " + x + " " + z);
             if (RanchGarden.patches(one).size() < 3) bad.add("few patches of " + one);
@@ -313,7 +314,7 @@ public final class RanchFoodGameTests {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
             AABB pond = RanchGarden.water();
             for (long trap : site.traps) if (pond.contains(Vec3.atCenterOf(BlockPos.of(trap)))) bad.add(site.id + ": no way out of the pond at " + BlockPos.of(trap).toShortString());
-            for (Ingredient one : Ingredient.values()) for (List<BlockPos> patch : RanchGarden.patches(one)) for (BlockPos at : patch) {
+            for (Ingredient one : Ingredient.grown()) for (List<BlockPos> patch : RanchGarden.patches(one)) for (BlockPos at : patch) {
                 if (!site.volume.isOpen(at.getX(), at.getY(), at.getZ())) bad.add(site.id + ": " + one + " is inside " + site.volume.at(at.getX(), at.getY(), at.getZ()) + " at " + at.toShortString());
                 if (one != Ingredient.FISH && !RanchGarden.bed(one).contains(Vec3.atCenterOf(at))) bad.add(one + " can't be clicked at " + at.toShortString());
             }

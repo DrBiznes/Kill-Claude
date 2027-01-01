@@ -11,7 +11,7 @@ What is marked **Claude's call** below is mine and james has not seen it played.
 
 Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very eager. Each has one job, wears its gear on its body, and reports back at too much length.
 
-- **The one that comes along is your equipment** (**Decided**, james), as in Risk of Rain 2: one ability, used with a key, then a wait. One comes along with each player. The others stay at the ranch.
+- **The one that comes along is your equipment** (**Decided**, james), as in Risk of Rain 2: one ability, used with a key, then a wait. One comes along with each player. The others stay at the ranch, and go on expeditions for its timber from there ([RANCH](RANCH.md) §2a).
 - **It does nothing by itself** (**Decided**, james: the old usage is scrapped). It follows, talks and waits to be called.
 - **They get a little stronger at the ranch** (**Decided**, james, 2026-12-31; it was "never"): the play things you build raise all your pets, and a treat raises one for a run ([RANCH](RANCH.md) §4, §6). Pets have no levels of their own, and clothes and skins give nothing. What a run adds is gone after it (§2a).
 - **All ten kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james). The long hunt is for outfits ([RANCH](RANCH.md) §5).
@@ -226,8 +226,8 @@ Each step is a pull request that works alone and has a button on the playground'
 - **The model** comes from `art/scripts/subagents.py`, which paints the skins (each shape once per skin, `textures/entity/subagent/<shape>/`) and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
 - **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model.
-- **A new world** gets an outfit and its cloth and crest ([RANCH](RANCH.md) §2, §5).
-- **Tests:** `SubagentGameTests`, `RanchGameTests`, `RanchBuildGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `book`, `materials` and `lost`. `runRunSelfTest` helps every lost one it meets, and counts what came home and the timber paid. With 2.0 the robot presses F in every fight, and the playtest stats count calls and their damage for each kind ([dev/PLAYTEST_STATS](dev/PLAYTEST_STATS.md)).
+- **A new world** gets an outfit, its cloth and crest, and a wild grove with a find, a food and a dish ([RANCH](RANCH.md) §2, §2b, §5).
+- **Tests:** `SubagentGameTests`, `RanchGameTests`, `RanchBuildGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `book`, `materials` and `lost`. `runRunSelfTest` helps every lost one it meets, and counts what came home and the timber paid (expeditions, so a fight must have been won). With 2.0 the robot presses F in every fight, and the playtest stats count calls and their damage for each kind ([dev/PLAYTEST_STATS](dev/PLAYTEST_STATS.md)).
 
 ### 8a. The director (**Proposed**)
 

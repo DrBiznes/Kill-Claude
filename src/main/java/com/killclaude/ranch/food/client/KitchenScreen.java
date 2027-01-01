@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,8 @@ public final class KitchenScreen extends HubScreen {
     private record Guest(@Nullable UUID id, Component name) {}
 
     private Dish picked = Dish.LOAF;
+    /** Which page of recipes is up: the home ones, or those made with wild food. */
+    private boolean wild;
     private final List<Perk> picks = new ArrayList<>();
     private int guest;
     private boolean still;
@@ -53,13 +56,20 @@ public final class KitchenScreen extends HubScreen {
         for (Dish dish : Dish.values()) {
             if (level() < dish.kitchen() || !pantry().affords(dish) || pantry().waiting(dish.treat()).isPresent()) continue;
             picked = dish;
+            wild = dish.wild();
             break;
         }
+    }
+
+    /** The recipes of the page that is up, meals first. */
+    private List<Dish> listed() {
+        return Stream.of(Dish.values()).filter(dish -> dish.wild() == wild).toList();
     }
 
     /** For the robot: that dish, with these picks, as if the mouse were nowhere. */
     public void show(Dish dish, List<Perk> with) {
         picked = dish;
+        wild = dish.wild();
         picks.clear();
         picks.addAll(with);
         still = true;
@@ -142,7 +152,13 @@ public final class KitchenScreen extends HubScreen {
     }
 
     private int rowY(Dish dish) {
-        return bodyY() + HEAD + dish.ordinal() * ROW + (dish.treat() ? HEAD + 3 : 0);
+        return bodyY() + HEAD + listed().indexOf(dish) * ROW + (dish.treat() ? HEAD + 3 : 0);
+    }
+
+    private static final int TAB = 40;
+
+    private int tabX(boolean of) {
+        return leftX() + LEFT - (of ? TAB : 2 * TAB + 2);
     }
 
     private int forY() {
@@ -187,8 +203,13 @@ public final class KitchenScreen extends HubScreen {
 
     private void recipes(GuiGraphics g, int mouseX, int mouseY) {
         Parts.heading(g, font, Component.translatable("killclaude.ranch.kitchen.meals"), leftX(), bodyY() + 1);
-        Parts.heading(g, font, Component.translatable("killclaude.ranch.kitchen.treats"), leftX(), rowY(Dish.treats().getFirst()) - HEAD + 1);
-        for (Dish dish : Dish.values()) {
+        if (!wild) Parts.heading(g, font, Component.translatable("killclaude.ranch.kitchen.treats"), leftX(), rowY(Dish.treats().getFirst()) - HEAD + 1);
+        for (boolean of : new boolean[] {false, true}) {
+            boolean over = in(mouseX, mouseY, tabX(of), bodyY(), TAB, HEAD - 1);
+            Parts.press(g, font, Component.translatable(of ? "killclaude.ranch.kitchen.tab.wild" : "killclaude.ranch.kitchen.tab.home"), tabX(of), bodyY(), TAB, HEAD - 1, wild == of, over, wild == of ? Ui.IVORY : Ui.OAT_DARK);
+            if (over) voice(says(of ? "wild" : "home"));
+        }
+        for (Dish dish : listed()) {
             int ry = rowY(dish);
             boolean mine = level() >= dish.kitchen(), can = mine && pantry().affords(dish), over = in(mouseX, mouseY, leftX(), ry, LEFT, ROW - 1);
             g.fill(leftX() + 1, ry + 1, leftX() + LEFT - 1, ry + ROW - 2, dish == picked ? Ui.SLATE_2 : Ui.SLATE);
@@ -221,8 +242,11 @@ public final class KitchenScreen extends HubScreen {
         }
         int py = ny + 38;
         Parts.heading(g, font, Component.translatable("killclaude.ranch.book.pantry"), mx, py);
-        for (Ingredient one : Ingredient.values()) {
-            int ix = mx + one.ordinal() * 21, n = pantry().count(one);
+        // What the page's recipes are made of: the garden's, or what the wild gave.
+        List<Ingredient> shown = Stream.of(Ingredient.values()).filter(one -> one.wild() == wild).toList();
+        for (int at = 0; at < shown.size(); at++) {
+            Ingredient one = shown.get(at);
+            int ix = mx + at * 21, n = pantry().count(one);
             ItemStack stack = new ItemStack(one.icon());
             g.renderItem(stack, ix, py + 8);
             g.renderItemDecorations(font, stack, ix, py + 8, "" + n);
@@ -236,7 +260,7 @@ public final class KitchenScreen extends HubScreen {
         int rx = rightX();
         if (picked.picks() > 0) {
             Parts.heading(g, font, Component.translatable("killclaude.ranch.kitchen.pick", picked.picks()), rx, bodyY() + 1);
-            for (Perk perk : Perk.values()) {
+            for (Perk perk : Perk.forFeast()) {
                 boolean on = picks.contains(perk), over = in(mouseX, mouseY, perkX(perk), perkY(perk), RIGHT / 2 - 1, SMALL);
                 Parts.press(g, font, perk.word(), perkX(perk), perkY(perk), RIGHT / 2 - 1, SMALL, on, over, on ? Ui.IVORY : Ui.OAT_DARK);
                 if (over) voice(perk.title());
@@ -337,13 +361,22 @@ public final class KitchenScreen extends HubScreen {
     }
 
     private boolean clicked(int mouseX, int mouseY) {
-        for (Dish dish : Dish.values()) {
+        for (boolean of : new boolean[] {false, true}) {
+            if (!in(mouseX, mouseY, tabX(of), bodyY(), TAB, HEAD - 1)) continue;
+            if (wild != of) {
+                wild = of;
+                picked = listed().getFirst();
+                picks.clear();
+            }
+            return true;
+        }
+        for (Dish dish : listed()) {
             if (!in(mouseX, mouseY, leftX(), rowY(dish), LEFT, ROW - 1)) continue;
             if (dish != picked) picks.clear();
             picked = dish;
             return true;
         }
-        if (picked.picks() > 0) for (Perk perk : Perk.values()) {
+        if (picked.picks() > 0) for (Perk perk : Perk.forFeast()) {
             if (!in(mouseX, mouseY, perkX(perk), perkY(perk), RIGHT / 2 - 1, SMALL)) continue;
             if (!picks.remove(perk)) {
                 // One more than it can have: the first one makes room.

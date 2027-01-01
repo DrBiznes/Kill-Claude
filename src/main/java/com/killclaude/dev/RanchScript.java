@@ -471,7 +471,7 @@ final class RanchScript {
         PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
         press(buttons, "ranch/pay_branch", 40);
         press(buttons, "ranch/pay_boss", 40);
-        then(20, p -> check("a branch and a boss are three timber", Profiles.get(p, Built.PART).timber() == 3, Profiles.get(p, Built.PART) + ""));
+        then(20, p -> check("a branch and a boss are cloth and a crest", !Profiles.get(p, Gear.PART).scraps().isEmpty() && !Profiles.get(p, Gear.PART).crests().isEmpty(), Profiles.get(p, Gear.PART) + ""));
         for (boolean rich : new boolean[] {false, true}) {
             if (rich) {
                 press(buttons, "ranch/rich", 20);
@@ -485,7 +485,7 @@ final class RanchScript {
                     then(40, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), next))));
                 }
                 then(5, p -> Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new Builder.Buy(Building.TRAMPOLINE.id(), 3))));
-                then(40, p -> check("built to the top for nineteen timber", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 3 && Profiles.get(p, Built.PART).timber() == 44, Profiles.get(p, Built.PART) + ""));
+                then(40, p -> check("built to the top for nineteen timber", Profiles.get(p, Built.PART).level(Building.TRAMPOLINE) == 3 && Profiles.get(p, Built.PART).timber() == 41, Profiles.get(p, Built.PART) + ""));
             }
             then(5, p -> screen(null));
             then(40, Playground::enter);

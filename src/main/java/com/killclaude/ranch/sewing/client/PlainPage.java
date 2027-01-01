@@ -50,12 +50,12 @@ final class PlainPage extends SewingPage {
             cell(g, x, y, wide, TALL, has ? Ui.SLATE_2 : Ui.SLATE, on ? Ui.IVORY : over ? Ui.CLAY : !has && can ? Ui.HEALTH : Ui.SLATE_3);
             BookArt.piece(g, piece, ClothesTier.PLAIN, null, x + (wide - ART) / 2, y + 2, ART);
             if (has) small(g, Component.translatable("killclaude.sewing." + (on ? "worn" : "yours")), x + wide / 2, y + TALL - 10, wide - 4, on ? Ui.IVORY : Ui.PLATE, true);
-            else price(g, world, GearSet.SHOP, 0, x + wide / 2 - 9, y + TALL - 11);
+            else price(g, world, GearSet.SHOP, 0, 0, x + wide / 2 - 9, y + TALL - 11);
             if (on) Ui.star(g, x + wide - 8, y + 2, 3, Ui.CLAY_LIGHT);
             if (!over) continue;
             tryOn(piece, ClothesTier.PLAIN);
             List<Component> rows = new ArrayList<>(List.of(piece.title()));
-            if (!has) rows.addAll(cost(world, GearSet.SHOP, 0));
+            if (!has) rows.addAll(cost(world, GearSet.SHOP, 0, 0));
             screen.tooltip(rows);
             screen.says(says(has ? screen.one() == null ? "nobody" : on ? "off" : "wear" : can ? "sew.any" : "poor.any"));
         }

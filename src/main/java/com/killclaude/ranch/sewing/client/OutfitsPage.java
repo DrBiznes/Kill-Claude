@@ -81,20 +81,20 @@ final class OutfitsPage extends SewingPage {
                 switch (state) {
                     case NOW, PAST -> small(g, Component.translatable("killclaude.sewing." + (state == State.NOW ? on ? "worn" : "yours" : "had")), tx, y + 11, room, state == State.NOW ? Ui.IVORY : Ui.PLATE, false);
                     case ROOM -> small(g, Component.translatable("killclaude.sewing.room", GearSet.room(piece, tier)), tx, y + 11, room, Ui.PLATE, false);
-                    case NEXT, POOR, LATER -> price(g, world, GearSet.cloth(piece, tier), GearSet.crests(piece, tier), tx, y + 10);
+                    case NEXT, POOR, LATER -> price(g, world, GearSet.cloth(piece, tier), GearSet.finds(piece, tier), GearSet.crests(piece, tier), tx, y + 10);
                 }
                 if (state == State.NOW && on) Ui.star(g, x + wide - 8, y + 2, 3, Ui.CLAY_LIGHT);
                 if (!over) continue;
                 tryOn(piece, tier);
                 List<Component> rows = new ArrayList<>(List.of(Component.translatable("killclaude.sewing.piece", tier.title(), piece.title())));
                 if (state == State.ROOM) rows.add(gray(Component.translatable("killclaude.sewing.needs_room", GearSet.room(piece, tier))));
-                if (state != State.NOW && state != State.PAST) rows.addAll(cost(world, GearSet.cloth(piece, tier), GearSet.crests(piece, tier)));
+                if (state != State.NOW && state != State.PAST) rows.addAll(cost(world, GearSet.cloth(piece, tier), GearSet.finds(piece, tier), GearSet.crests(piece, tier)));
                 screen.tooltip(rows);
                 screen.says(says(switch (state) {
                     case NOW -> screen.one() == null ? "nobody" : on ? "off" : "wear";
                     case PAST -> "past";
                     case NEXT -> tier == ClothesTier.PLAIN ? "sew" : "raise";
-                    case POOR -> GearSet.crests(piece, tier) > gear().crests(world) ? "poor.crest" : "poor";
+                    case POOR -> GearSet.crests(piece, tier) > gear().crests(world) ? "poor.crest" : GearSet.finds(piece, tier) > gear().finds(world) ? "poor.find" : "poor";
                     case ROOM -> "room";
                     case LATER -> "later";
                 }));

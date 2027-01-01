@@ -7,11 +7,19 @@ import java.util.List;
 public final class RanchTuning {
     private RanchTuning() {}
 
-    /** What one thing done in a run pays each player. Cloth and crests are its world's own; a world without an outfit pays timber alone. */
-    public record Pay(int timber, int cloth, int crests) {}
+    /** What one thing done in a run pays each player. Cloth and crests are its world's own; a world without an outfit pays nothing. */
+    public record Pay(int cloth, int crests) {}
 
     /** For a wool brought home, and for a layer's last boss. */
-    public static final Pay WOOL = new Pay(1, 1, 0), BOSS = new Pay(2, 0, 1);
+    public static final Pay WOOL = new Pay(1, 0), BOSS = new Pay(0, 1);
+
+    /** An expedition is over after this many runs that count, and brings this much timber. */
+    public static final int TRIP_RUNS = 2, TRIP_TIMBER = 3;
+    /** How many of the Subagents left at home can be out at once. */
+    public static final int TRIPS_MOST = 4;
+
+    /** Blows a wild node takes, and what it gives each player: of the world's find for outfits, and of what it grows for food. */
+    public static final int NODE_HITS = 3, NODE_FINDS = 2, NODE_FOOD = 3;
 
     /** Timber for level 1, 2 and 3 of a play thing. */
     static final int[] PLAY = {3, 6, 10};
@@ -39,4 +47,6 @@ public final class RanchTuning {
     /** What a meal gives: HP on top, the part of its hunger one is spared, charges, and the part of all Tokens that comes on top. */
     public static final double MEAL_HEALTH = 2, MEAL_HUNGER = 0.2, MEAL_TOKENS = 0.1;
     public static final int MEAL_CHARGES = 1;
+    /** What the signature dishes give: walking and cooldowns as parts more, damage shrugged off and crits as parts, luck in points. */
+    public static final double MEAL_SPEED = 0.07, MEAL_GUARD = 0.05, MEAL_CRIT = 0.05, MEAL_COOLDOWN = 0.1, MEAL_LUCK = 1;
 }

@@ -85,6 +85,16 @@ public final class RanchStation extends BasicStation {
                     stock(player, 60, 30, 9, 20);
                     tell(player, "Rich. The book's Ranch page shows all of it.");
                 }),
+                StationButton.action("wild", "Wild finds", "every grove's, for all", player -> {
+                    for (GearSet set : GearSet.values()) Profiles.change(player, Gear.PART, gear -> gear.plusFinds(set, 20));
+                    for (Ingredient one : Ingredient.values()) if (one.wild()) Profiles.change(player, Pantry.PART, pantry -> pantry.plus(one, 12));
+                    tell(player, "Every grove has given. The Ranch page, the sewing machine and the stove show it.");
+                }),
+                StationButton.action("trip", "A run passes", "for the pets at home", player -> {
+                    if (Profiles.get(player, Herd.PART).all().size() < 2) fill(player, 3, false);
+                    Materials.expeditions(player.server, UUID.randomUUID(), Set.of(player.getUUID()));
+                    tell(player, "Those at home have been out for one run. Timber: " + Profiles.get(player, Built.PART).timber());
+                }),
                 StationButton.action("bosses", "Every world beaten", "opens levels 2 and 3", player -> {
                     for (GearSet set : GearSet.values()) Worlds.beaten(player.getUUID(), set.world());
                     tell(player, "Layer bosses you have beaten: " + Built.bosses(Profiles.get(player, Worlds.PART)));

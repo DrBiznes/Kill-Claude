@@ -13,6 +13,7 @@ import com.killclaude.rooms.sculpt.Land.Lobe;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.GroveNooks;
 import com.killclaude.rooms.style.ShrineNooks;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Monument;
@@ -156,6 +157,8 @@ public final class Terraces {
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         // Beside the way up from the gate, past the arch.
         ShrineNooks.pavilion(site, s, 10, s.top(10, 85, LAWN + 20, LAWN - 10) + 1, 85, Direction.WEST);
+        // Across the way up, and past the chest by the arch: the wild grove.
+        GroveNooks.blossom(site, s, -12, LAWN + 1, 91, Direction.EAST);
         Cottagers.build(site, s);
         // The Sprout's quest, on top of whatever grew on that corner of the lawn.
         SproutGarden.build(site, s);

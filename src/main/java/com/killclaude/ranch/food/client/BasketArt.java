@@ -36,6 +36,8 @@ final class BasketArt {
             case APPLE -> "apples";
             case FISH -> "fish";
             case DYE_FLOWER -> "flowers";
+            // What the wild gives has no place in the basket.
+            default -> "";
         };
     }
 

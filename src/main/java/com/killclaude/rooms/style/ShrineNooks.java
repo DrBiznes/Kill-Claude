@@ -19,7 +19,7 @@ public final class ShrineNooks {
     private ShrineNooks() {}
 
     /** Places by how far ahead of the middle, towards the people, and how far across. */
-    private record Spot(Sculpt s, int x, int f, int z, Direction faces) {
+    record Spot(Sculpt s, int x, int f, int z, Direction faces) {
         int wx(int ahead, int across) {
             return x + faces.getStepX() * ahead + faces.getClockWise().getStepX() * across;
         }

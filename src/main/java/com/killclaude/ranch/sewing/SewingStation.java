@@ -48,13 +48,13 @@ public final class SewingStation {
             stock(player);
             tell(player, "40 cloth and 9 crests of each world, and 20 dye flowers more.");
         }));
-        all.add(StationButton.action("step_sew", "Step: sew", "first visit, cloth for one", player -> {
+        all.add(StationButton.action("step_sew", "Step: sew", "visit, cloth for one", player -> {
             RanchStation.fill(player, 3, false);
             Profiles.change(player, Gear.PART, old -> Gear.NONE.carved(GearSet.GARDENER, GearSet.SHOP * 2, 0));
             RanchBook.upTo(player, RanchBook.Step.SEW);
             RanchStation.beside(player);
         }));
-        all.add(StationButton.action("step_dye", "Step: dye", "first visit, a straw hat on", player -> {
+        all.add(StationButton.action("step_dye", "Step: dye", "visit, a hat on", player -> {
             RanchStation.fill(player, 3, false);
             Profiles.change(player, Gear.PART, old -> Gear.NONE.given(Clothes.STRAW, ClothesTier.PLAIN));
             Herd.dress(player, Profiles.get(player, Herd.PART).all().getFirst().key(), Clothes.STRAW);

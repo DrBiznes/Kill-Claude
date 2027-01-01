@@ -199,6 +199,7 @@ public final class SiteLoot implements SavePart {
         for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
         SpotShrines.Kind spot = SpotShrines.pick(live.site, live.run.seed());
         if (spot != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.shrineSpot.pos(), spot == SpotShrines.Kind.CHANCE ? "killclaude.loot.chance" : "killclaude.goal.copy_press"));
+        if (live.site.grove != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.grove.pos(), "killclaude.goal.grove"));
         for (Site.ChestSpot chest : dealt.keySet()) {
             if (live.facts().has(FOUND, "c" + chest.id()) && !opened(chest, player)) out.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
         }

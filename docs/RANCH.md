@@ -2,7 +2,7 @@
 
 The place between runs where the Subagents live. You grow food, cook, sew, and build things for them to play on. The pets as equipment in a run, their skins and their quests are in [SUBAGENTS.md](SUBAGENTS.md). How far along it is: [ROADMAP.md](ROADMAP.md).
 
-**Decided** (james, 2026-12-31): the whole design of §1 to §5 and that every player needs a say in how it works in a party. **Claude's call** until played: every name, number, recipe and rule not marked Decided, the details of how it was built, and the multiplayer rules of §7.
+**Decided** (james, 2026-12-31): the whole design of §1 to §5 and that every player needs a say in how it works in a party. **Decided** (james, 2027-01-01): timber comes from expeditions (§2a), what makes the best clothes and dishes from wild groves (§2b). **Claude's call** until played: every name, number, recipe and rule not marked Decided, the details of how it was built, and the multiplayer rules of §7.
 
 ## 1. The idea
 
@@ -17,24 +17,47 @@ The place between runs where the Subagents live. You grow food, cook, sew, and b
 - **Decided:** nothing tied to clothes gives a boost.
 - **Decided:** caretaking is optional. No pet gets hungry, sad, tired or sick, and nothing is lost by staying away.
 - **No real time.** The ranch moves on when you play a run, never by the clock.
-- **No trips, errands or bundles** (**Decided**). Pets bring nothing home. You earn everything by playing.
+- **Two kinds of earning** (**Decided**). **Buildings are a grind** over many runs, and short ones count. **Food and clothes are generous:** what you go and get in a run is yours at once.
 - **This changes two older rules** (**Decided**): pets now get stronger (it was "never"), and a meal boosts the player. Both stay small (§6).
 
 ## 2. What you earn, and how
 
-Everyone in the party gets the same, in runs that count. Each thing is paid once, the moment a wool is taken or a layer's last boss falls, with one line in chat. A lost run keeps what was already paid, and whoever lost the connection has it when they are back.
+Everyone in the party earns in runs that count. Each thing is paid once and is in your profile at once, so a lost run keeps it.
 
 | Material | From | Used for |
 |---|---|---|
-| **Cloth**, one kind for each world | 1 for each wool brought home | Clothes |
-| **Timber** | 1 for each wool, 2 for each layer's last boss | Building and upgrading |
-| **Crest**, one kind for each world | 1 for each layer's last boss | The best pieces of clothing |
-| **Ingredients** | Your own garden, orchard and pond (§3) | Food |
+| **Timber** | Expeditions of the pets you leave at home (§2a) | Building and upgrading |
+| **Cloth**, one kind for each world | 1 for each wool brought home | Plain and Fine clothes |
+| **Wild finds**, one for each world | 2 from each of the two outer nodes of its grove (§2b) | Fine and Grand clothes |
+| **Crest**, one kind for each world | 1 for each layer's last boss | Grand clothes |
+| **Wild food**, one for each world | 3 from the middle node of its grove | Its signature dish |
+| **Ingredients** | Your own garden, orchard and pond (§3) | The other dishes |
 
-- **Cloth and timber are apart** so that a hat never costs you an upgrade.
+- **Materials are apart** so that a hat never costs you an upgrade.
 - **Building levels are gated by how many layer bosses you have ever beaten**, not paid for with crests: level 2 needs 1, level 3 needs 4. Crests are spent on clothes only.
-- **Cloth is the old scrap** under a new name. Scraps and crests people already had carry over.
-- **A world without an outfit** pays timber alone. The stages of the ending pay nothing.
+- **Cloth is the old scrap** under a new name. Scraps, crests and timber people already had carry over.
+- **A world without an outfit** pays no cloth and has no grove. The stages of the ending pay nothing.
+
+### 2a. Expeditions
+
+- **Every pet left at home goes out** by itself, up to 4 at once. There is nothing to send or collect, and they stay to be seen at the ranch. The one that comes along doesn't go.
+- **A run counts once a fight in it is won** and it is over: won, lost or given up, however short. Leaving to go on later, or going on to the next layer, doesn't end it.
+- **A trip is over after 2 such runs** and brings 3 timber, with a line in chat. With 4 pets out that is 6 timber a run.
+- The book's Ranch page says how many are out, and how far each has got.
+
+### 2b. Wild groves
+
+One in each world with an outfit, in the main area, on the map: three nodes side by side, in a place dressed as its world. **Hit a node three times** with whatever is in your hand. Each player has their own, once a run.
+
+| World | Grove | For clothes | Food | Its dish |
+|---|---|---|---|---|
+| Terraces (Gardener) | Cherry tree with a bees' nest | Cherry blossom | Honeycomb | Honey Cake |
+| Sandbox (Sandcastle) | Palm and coral | Sea glass | Coconuts | Coconut Ice |
+| Frontier (Deputy) | Lode in the rock | Silver ore | Prickly pears | Prickly Pear Jam |
+| Cold Storage (Snowbound) | Spikes of blue ice | Frost crystals | Cocoa beans | Hot Cocoa |
+| Fine Print (Scribe) | Paper tree | Gold leaf | Mulberries | Mulberry Tart |
+
+One visit to a grove is half an outfit's Fine or a quarter of its Grand, and one and a half signature dishes.
 
 ## 3. Food
 
@@ -70,6 +93,18 @@ Each growth brings two foods and a dye flower, in turns: wheat and apple, then c
 | 2 | Fish Stew | fish, carrot | The Hotfix holds one more charge, and starts with it |
 | 2 | Carrot Cake | carrot, wheat | A tenth more of all the Tokens you get, but nothing on what is only given back |
 | 3 | Ranch Feast | wheat, carrot, apple, fish | Any two of the above |
+
+**Signature dishes,** one for each world's wild food, on the stove's second page. Each is a meal, needs kitchen level 2, and does something no other meal does. The Ranch Feast can't pick them.
+
+| Dish | Ingredients | Boost |
+|---|---|---|
+| Honey Cake | honeycomb, honeycomb, wheat | Walk 7% faster |
+| Coconut Ice | coconuts, coconuts, apple | Take 5% less damage |
+| Prickly Pear Jam | prickly pears, prickly pears, wheat | Crit 5 points more often |
+| Hot Cocoa | cocoa, cocoa, wheat | Cooldowns 10% faster |
+| Mulberry Tart | mulberries, mulberries, apple | One point of luck |
+
+Until they have models of their own they are served as the home dish nearest to them.
 
 **Treats, for your pet:** each raises one of the four stats of §4 by 15% for the run.
 
@@ -126,16 +161,16 @@ The ball, seesaw and barrel stay as free toys without a stat.
 **Decided** (james): outfits for pets as in Monster Hunter, made at a sewing machine and loom in the ranch house, with dyes. Looks only.
 
 - **Five sets, one for each world** (Gardener, Sandcastle, Deputy, Snowbound, Scribe), each a hat, a scarf and a back piece. Pieces mix freely.
-- **Three tiers** to each piece. **Plain** (cloth), **Fine** (cloth and a crest): more detail. **Grand** (more cloth and a crest), which needs sewing room 3: it glows, and **a full Grand set changes how the pet's ability looks** (below). The change is for everybody's eyes and changes nothing else.
+- **Three tiers** to each piece. **Plain** (cloth). **Fine** (cloth and the world's wild find): more detail. **Grand** (wild find and a crest), which needs sewing room 3: it glows, and **a full Grand set changes how the pet's ability looks** (below). The change is for everybody's eyes and changes nothing else.
 - **What each step costs.** A piece is raised, never bought anew:
 
 | | Hat | Scarf | Back | Whole outfit |
 |---|---|---|---|---|
 | **Plain** | 5 cloth | 2 | 4 | 11 cloth |
-| **Fine** | 3 cloth, 1 crest | 1, 1 crest | 2, 1 crest | 6 cloth, 3 crests |
-| **Grand** | 5 cloth, 1 crest | 2, 1 crest | 4, 1 crest | 11 cloth, 3 crests |
+| **Fine** | 3 cloth, 3 wild | 1, 2 wild | 2, 3 wild | 6 cloth, 8 wild |
+| **Grand** | 6 wild, 1 crest | 4 wild, 1 crest | 5 wild, 1 crest | 15 wild, 3 crests |
 
-- **The sums** (**Claude's call,** first guesses): one outfit up to Grand is 28 cloth and 6 crests of its world. All five are 140 and 30, and the twelve plain pieces 24 more. A won run crosses four of the five worlds and pays about 10 to 12 cloth and 4 crests, so everything is **about 14 won runs**. An average run of a layer and a half pays under 4 cloth. A first Plain outfit takes about four won runs, or one world finished with all its wools three or four times.
+- **The sums** (**Claude's call,** first guesses): one outfit up to Grand is 17 cloth, 23 wild finds and 3 crests of its world. A grove gives 4 a run, so six runs through a world; its three crests are three wins of it, which is what takes longest.
 - **The sewing room** (timber 5 for level 2, 9 for level 3): level 1 makes hats and scarves, level 2 back pieces and Fine, level 3 Grand. The kitchen's levels cost the same.
 - **Plain clothes:** the twelve shop pieces can be sewn for 2 cloth of any world.
 - **Dyes:** a dye flower colours what a pet wears in one place, any number of times. The colour belongs to the pet and the place, not to the piece: a red hat place stays red when another hat goes on. The same colour again, a place with nothing on it, or washing takes no flower.
@@ -171,7 +206,8 @@ The ball, seesaw and barrel stay as free toys without a stat.
 | Which play things stand on the meadow, and how big | The host's. So is the kitchen's and sewing room's look |
 | Your boosts from play things | **Your own** levels, wherever you play |
 | What you may cook and sew | Your own kitchen and sewing room levels |
-| Timber, cloth, crests, pantry, clothes, skins | Your own. Nobody can spend anybody else's |
+| Timber, cloth, wild finds, crests, pantry, clothes, skins, expeditions | Your own. Nobody can spend anybody else's |
+| A grove's nodes | Each player's own: a friend hitting theirs takes nothing from yours |
 | The garden | Your own: the same beds show each player their own crops |
 | Pets on the meadow | Everybody's, seen by everybody. 16 places, shared out evenly |
 
@@ -273,6 +309,8 @@ The numbers wait for a playtest.
 The code is `ranch`, with `ranch/food`, `ranch/play`, `ranch/sewing` and `ranch/life`; pets stay in `subagent`. Each part has its buttons on the playground's board THE RANCH ([dev/PLAYGROUND](dev/PLAYGROUND.md)).
 
 - **Pay** is `Materials`, its numbers in `RanchTuning`. Each profile part keeps a `Receipt` of what its last run paid: a run is not saved inside a branch, so without it a wool could be taken, the game quit, and the wool taken again.
+- **Expeditions** are in `Built`, with the timber, so a trip's end and its pay are one change. Nothing is "sent": whoever is at home when a run ends was out for it.
+- **A grove** is `Site.grove(...)`, dressed by `rooms/style/GroveNooks`; `LevelChecks` asks that each node can be reached. `rooms/level/Groves` puts the nodes in a run, and `ranch/Finds` gives, once for each player, run and node. Look at one with `levelViews -Plevel=<world> -Pviews=grove`.
 - **What is built** (`Building`, `Built`) lies in one profile part with the timber, so a purchase is one change. Only the next level is sold, so a click that comes twice buys once. "Layer bosses ever beaten" counts the same boss each time.
 - **The boost sheet** (`Boosts`, `Sheet`) is worked out once for each player and run, and saved with the run. The caps of §6 are enforced in `Sheet`, whatever adds to it.
 - **What stands on the ranch** (`RanchLook`) are real blocks at the host's levels. The hub is built with the empty meadow and both rooms at level 1. What is more than that, a painter puts on its spot. Until the host's profile has arrived nothing changes.
