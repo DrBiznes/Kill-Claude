@@ -1,6 +1,7 @@
 package com.killclaude.ranch.life;
 
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.subagent.Gear;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Outfit;
@@ -221,6 +222,7 @@ public final class HomePet extends SubagentEntity {
         puff(4);
         moveTo(to.x, to.y, to.z, getYRot(), 0);
         setDeltaMovement(Vec3.ZERO);
+        SableBridge.letGo(this);
         puff(4);
     }
 
@@ -289,6 +291,7 @@ public final class HomePet extends SubagentEntity {
     private void loose(boolean so) {
         noPhysics = so;
         setNoGravity(so);
+        SableBridge.letGo(this);
         if (so) {
             getNavigation().stop();
             setDeltaMovement(Vec3.ZERO);
