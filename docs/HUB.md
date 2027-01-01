@@ -524,7 +524,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 **What you can do there:**
 
 - **Pick a starting kit** at the kit bays in the gatehouse: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
-- **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
+- **On the first visit,** Claude talks to the mailman and the greeter on the quay and then goes to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude at the gate (§8a).
 - **Only watch** by **Spectate** in the start screen, or by clicking the bench beside the gate, and play again the same way ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
 - **Talk.** Nobody explains the plot (STORY §2b).
@@ -555,7 +555,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The practice range:** the board PRACTICE RANGE puts you at the counter, before or after.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
-- **The opening:** the button *The opening* on the board THE HUB shows his message and the walk again. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the message to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
+- **The opening:** the button *The opening* on the board THE HUB starts with his message. *The quay* starts with the conversation. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the message to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, takes a weapon and two copies of an item from the range's Claude, carries them off the range, and starts a run at the gate with the kit only. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, a run called off half built leaves nothing behind, and the friend drops out and comes back; a third, `runLobbyLate`, comes during the run and watches).
 - **The PvP arena:** the board PVP ARENA. *The ring* leads to the arch; fighting takes a friend. *The ring, made-up score* shows the board alone. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=arena scripts/cloud-client.sh`. Rounds, hits and that nobody dies: `dev/ArenaGameTests`.

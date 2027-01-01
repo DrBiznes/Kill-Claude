@@ -312,22 +312,16 @@ public final class HubSelfTest {
             press("killclaude.opening.message.go");
         });
         throughTheLobby();
-        step("he says hello", () -> heard.contains("killclaude.opening.landing.1"), 15, () -> shot("opening_landing"));
+        step("the quay begins", () -> heard.contains("killclaude.opening.quay.1.mailman"), 12, () -> shot("opening_mailman"));
         if (ahead) {
             along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
             step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_ahead"));
             step("that was it", () -> MyProfile.get(Seen.PART).walked(), 20, () -> KillClaude.LOGGER.info("[hubTest] heard {}", heard));
             return;
         }
-        step("come on", () -> heard.contains("killclaude.opening.landing.2"), 60, () -> {});
-        walk(at.world(new Vec3(0.5, 0, 73)));
-        step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
-        along(at, 0.5, 60, 0.5, 44, 0.5, 36);
-        step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
-        along(at, 0.5, 26);
-        step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
-        lesson();
-        along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        step("the captain speaks", () -> heard.contains("killclaude.opening.quay.5.greeter"), 15, () -> shot("opening_captain"));
+        step("Claude points to the gate", () -> heard.contains("killclaude.opening.quay.9.claude.you"), 15, () -> shot("opening_direction"));
+        along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         step("the gate", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
         server("into a run", player -> {
@@ -343,7 +337,7 @@ public final class HubSelfTest {
             check(claude != null && claude.body() != null, "he isn't there to hear it");
             if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
         });
-        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.talk.7.claude") || heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.talk.4.claude") || heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
         step("in the first world", () -> MyProfile.get(Seen.PART).arrived("terraces"), 5, () -> {
             check(heard.stream().anyMatch(key -> key.startsWith("killclaude.opening.terraces.")), "nothing was said in the first world");
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);

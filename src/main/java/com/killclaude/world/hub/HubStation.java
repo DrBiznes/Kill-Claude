@@ -26,6 +26,10 @@ public final class HubStation extends BasicStation {
                     Opening.show(player);
                     LandWalk.enter(player, false);
                 }),
+                StationButton.action("quay", "The quay", "skip the message", player -> {
+                    Opening.showQuay(player);
+                    LandWalk.enter(player, false);
+                }),
                 StationButton.action("lesson", "The inventory", "Claude's gift", Lesson::show),
                 StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),

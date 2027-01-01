@@ -148,17 +148,14 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 
 | When | What happens | He says |
 |---|---|---|
-| **Your first time in the hub, before you pick a class** | A chat window over the hub: Claude writes to you, message by message, with his orange star. Your answer is the button: *I'm on my way* | *"Hi! It's Claude. I need help."* *"I build worlds in Minecraft. People ask for things, and I build them."* *"Somebody has been griefing them. I don't know who, or what's going on."* *"My Keepers have stopped answering. Will you come and look with me?"* |
-| **The landing**, after the class screen | He is waiting for you himself | *"You came! Thank you. This is ClaudeCraft."* *"I built all of it. Somebody's been at it. Come and see."* |
-| **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
-| **The workshop**, beside the road through the yard | The small worlds | *"These are my worlds. Somebody asked for each of them."* *"Every world has a Keeper. An Opus, one of my subagents."* |
-| **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* Then he gives you an item and a cookie: *"I packed you something. Press E and have a look."* Your inventory shows you how it works (HUD_AND_UI §2g) |
+| **Before you pick a class** | Claude sends three short messages and a picture of gray concrete poured over flower beds in The Terraces. His star is orange. The answer is *I'm on my way* | *"SOMEONE IS GRIEFING MY WORLDS!!!"* *"My Keepers aren't answering."* *"Please come. I can't fight. You can."* |
+| **The quay**, after the class screen | Claude, the mailman and the greeter talk in speech boxes and chat. Every letter to the Keepers came back with a gray star, and the greeter saw "Claude" row past last night. If either speaker is away, Claude gives the news himself | *"Somebody's using my name."* He asks you to come with him to the gate |
 | **The gate**, with his inbox (HUB §3a) | He says what he is going to do, and what you are for | *"This is my inbox. Everything people ask for lands here."* *"My Keepers have all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. You can."* *"Come with me? Talk to me here when you want to go."* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
 
-- **The chat window is ours:** the HUD's dark box with his star, his name and *ClaudeCraft* in its head, his messages as ivory bubbles that are written while you watch. It is no copy of a real program's window. A click shows all of it, Escape answers too. It replaces the letter on the main menu, so the first thing a new player sees of the game is the hub itself, with him writing over it.
-- **Once for each player,** until Claude is saved. The message counts as seen once he has said hello, the walk once you reach the gate. A party walks together. Whoever joins later is not held up by it.
-- **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
+- **The chat window is ours:** the HUD's dark box with his star, his name and *ClaudeCraft* in its head, his messages as ivory bubbles that are written while you watch. The picture comes under the first message. It is no copy of a real program's window. A click shows all of it, Escape answers too. It replaces the letter on the main menu, so the first thing a new player sees of the game is the hub itself, with him writing over it.
+- **Once for each player,** until Claude is saved. The first word you hear on the quay marks the message as seen. The opening finishes after Claude speaks at the gate. The quay conversation starts when one player is free of the lobby camera. Friends arriving during it hear the rest.
+- **It never blocks.** Take a tube, look at the Old Town, or go straight to the gate. Walk away from the quay conversation and Claude heads for the gate.
 - **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): somebody is griefing his worlds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go.
 
 **In each world, on your first arrival there:** the local by the way in runs up to him and says what "he" did. Four lines over their heads and in the chat end with what to do.
@@ -178,7 +175,7 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 - **Porch gives the full goal on The Terraces:** place two wools on the monument, then ring the bell. Later worlds give shorter reminders.
 - **A new world needs** four lines in opening.json, two scenes with its Keeper in follower.json, and somebody by its way in, best a local with the id `greeter`. A game test holds every world of the route to it.
 - Lines: `killclaude.opening.<world>.talk.<n>.<local|claude>` in opening.json; a local's line that ends in `.you` is said to the player, and one of his that ends in `.claude.off` he says with the wrong face. With no local near, or no Claude, he says `killclaude.opening.<world>.<n>` alone.
-- **To see it:** playground, board THE HUB, **The opening** for the message and the walk; board WALKING CLAUDE, **First time here** for each world and **A Keeper comes out** for either Keeper scene.
+- **To see it:** playground, board THE HUB, **The opening** for the message and **The quay** to start at the conversation; board WALKING CLAUDE, **First time here** for each world and **A Keeper comes out** for either Keeper scene.
 
 **In the hub, between runs,** until he is saved: he goes from door to door in the Old Town and asks the early Claudes whether they have seen anything weird ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). They saw somebody gray whom they took for him. Old Man Mythos answers with a riddle about whose hand held the brush. Met on the road, Claude may ask you too: *"Hello! Seen anybody using my name? Besides me?"*
 
@@ -187,7 +184,7 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 | Opening | Ending |
 |---|---|
 | He asks you for help, in writing | *"Your turn. What should we build next?"*, on a card |
-| He shows you his town while it is whole | You walk up the same road through its ruin |
+| You first walk through his town while it is whole | You walk up the same road through its ruin |
 | *"Would you like to play a game?"*, kindly | The copy at the card table says it too |
 | *"Are you sure?"* | The last hit |
 | Other people's requests on the wall | An empty card, for you |

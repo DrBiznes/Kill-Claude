@@ -134,7 +134,7 @@ public final class People {
     }
 
     /** Somebody of this id near a place, or null. */
-    static ResidentEntity find(ServerLevel level, String id, Vec3 near) {
+    public static ResidentEntity find(ServerLevel level, String id, Vec3 near) {
         return level.getEntitiesOfClass(ResidentEntity.class, AABB.ofSize(near, 24, 16, 24), r -> r.isAlive() && r.role().equals(id)).stream().findFirst().orElse(null);
     }
 

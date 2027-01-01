@@ -44,9 +44,10 @@ Claude, the mailman and the greeter stand together where you land and are alread
 | `opening.quay.6.claude` | Claude | (new) | **I was in all night. I was putting sheep in order.** | 49 | mine |
 | `opening.quay.7.claude` | Claude | (new) | **Somebody's using my name. They're griefing my worlds!** | 53 | james |
 | `opening.quay.8.claude.you` | Claude, to you | You came! Thank you. This is ClaudeCraft. | **You came! Thank you. Will you help me find them?** | 48 | mine |
+| `opening.quay.9.claude.you` | Claude, to you | (new) | **We gotta go check on them. Come with me to the gate.** | 51 | james |
 | `opening.quay.alone.1` | Claude | (new) | **My letters all came back. Somebody's using my name.** | 51 | mine |
 
-- `quay.alone.1` is for when the mailman or the greeter isn't there.
+- `quay.alone.1` takes the place of lines 1 to 7 when the mailman or greeter is away. Claude still addresses the player with 8 and 9.
 - **If it feels long,** cut 4 and 6. The story still stands.
 - The last part of a key says who speaks, as in the worlds' arrivals. `.you` is said to the player.
 - Gone: `opening.landing.2` (*"I built all of it. Somebody's been at it. Come and see."*).
@@ -413,7 +414,7 @@ Replaces "He is taken after the last layer", "The finale", "The ending", "Afterw
 > | When | What happens | What it is for |
 > |---|---|---|
 > | **Before you pick a class** | A chat window over the hub. Claude writes three short messages and sends a picture of a ruined build. Your answer is the button: *I'm on my way* | Somebody is griefing, the Keepers are silent, he can't fight and you can |
-> | **The quay** | Claude, the mailman and the greeter are in the middle of it: every letter to the Keepers came back with a gray star, and the greeter saw "Claude" row past last night | *"Somebody's using my name."* |
+> | **The quay** | Claude, the mailman and the greeter are in the middle of it: every letter to the Keepers came back with a gray star, and the greeter saw "Claude" row past last night. Claude asks you to come with him to the gate | *"Somebody's using my name."* |
 > | **The practice chest** | He puts one down and gives you its price. A card ticks off: open it, read an item, take both, see them stack | Chests, Tokens and items |
 > | **The gate** | He takes his things back. One card with three pictures: two wools, the monument, the bell | The goal of every world |
 > | **The start screen** (HUB §8) | *"Hi! Would you like to play a game?"* *"Are you sure?"* | |

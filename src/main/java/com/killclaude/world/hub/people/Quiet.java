@@ -64,7 +64,7 @@ public final class Quiet {
 
     /** Whether somebody may walk up to this player with a line now. An introduction doesn't wait for {@link #BETWEEN}: it comes once in a life. */
     public static boolean mayTell(TalkingClaude speaker, ServerPlayer player, boolean introduction) {
-        if (reading(player) || speaker.talking() || somebodyTalks(speaker)) return false;
+        if (reading(player) || com.killclaude.world.hub.opening.Opening.atQuay(player) || speaker.talking() || somebodyTalks(speaker)) return false;
         return introduction || player.server.getTickCount() - TOLD.getOrDefault(player.getUUID(), -BETWEEN) >= BETWEEN;
     }
 
