@@ -132,7 +132,7 @@ the game ends for all.
 
 - **Nobody has been invited through e4all yet.** A host gets both kinds of code (checked on james's PC, 2026-12-30). The robots join over this machine, and the cloud can't reach another player: sending a code and joining by it are untried.
   **This is the first thing to try in 0.2.3**, with a friend on another network.
-- The second try and the failure screen have not met a real failed join yet.
+- The failure screen was seen in a client that joined its own closed game (2026-12-31). e4all made no second try there, so that has not run against a real join.
 - No kick button. The host has Minecraft's `/ban` and `/whitelist`.
 
 ## 5. Testing
