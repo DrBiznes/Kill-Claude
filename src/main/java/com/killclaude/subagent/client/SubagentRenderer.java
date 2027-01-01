@@ -136,8 +136,8 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
             items.renderStatic(held, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, pet.level(), pet.getId());
         }
         pose.popPose();
-        if (pet instanceof LostEntity lost) SpeechBubble.draw(pet, held.isEmpty() ? 1.2 : 1.6, lost.says().getString(), lost.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
-        if (pet instanceof HomePet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says().getString(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        if (pet instanceof LostEntity lost) SpeechBubble.draw(pet, held.isEmpty() ? 1.2 : 1.6, lost.says().getString(), SpeechBubble.Look.PET, lost.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        if (pet instanceof HomePet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says().getString(), SpeechBubble.Look.PET, home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
     }
 
     /** Whether what floats over it is the ranch's hologram. */

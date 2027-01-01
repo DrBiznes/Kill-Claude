@@ -86,6 +86,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Sculpting (`sculpt`), layer styles (`style`), building blocks (`building`), a level's life in a run (`level`), the worlds (`content/<world>`: land, layer class, branches in `built/` and `hidden/`; `content/parked`), chests (`chest`), shrines (`shrine`), combat room sets (`sets`), the floor final bosses share (`finale`). `kit`, `shell`, `def`, `bake`: old test rooms, don't build with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
+| `talk` | Conversations |
 | `subagent` | The pets: who has which, their body, their abilities |
 | `ranch` | What runs pay, what is built, food, sewing |
 | `follower` | Claude himself in a run: comes along, never fights |

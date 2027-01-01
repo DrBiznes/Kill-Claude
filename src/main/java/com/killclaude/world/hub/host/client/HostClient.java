@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.host.client;
 
+import com.killclaude.client.SpeechBubble;
 import com.killclaude.world.hub.client.HubClient;
 import com.killclaude.world.hub.host.HostEntity;
 import com.killclaude.world.hub.host.HubClaude;
@@ -36,8 +37,8 @@ public final class HostClient {
         }
 
         @Override
-        protected boolean himself(HostEntity entity) {
-            return true;
+        protected SpeechBubble.Look look(HostEntity entity) {
+            return SpeechBubble.Look.CLAUDE;
         }
 
         @Override

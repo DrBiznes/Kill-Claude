@@ -409,6 +409,31 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **Not this:** a run that is won or lost keeps its bands (§2p). The last layer of a practice run ends the run, so it gets those, and they do cover the Keeper there.
 - **Seen by nobody yet.** It compiles; no robot photographs the HUD.
 
+## 2y. People who talk (`client/SpeechBubble`, `talk`)
+
+**Asked for** (james, 2026-12-31): "rework our npc dialog boxes to be more like our floating dialog boxes around the maps and just be better in general for conversations between npcs". How is **Claude's call**.
+
+**The model** is the chat beside a build and the work order beside a damaged one (ROOM_KIT §4c, `ChatBubbles`): round light paper, dark letters, his star. Every box over a head is that now: Claude, the hub's people, shopkeepers, locals, Keepers, pets. Our dark box stays for what the game itself explains.
+
+| Who | Paper | Before the name | Letters |
+|---|---|---|---|
+| Claude himself | Ivory | His star, in clay. Gray if the line began with the wrong face | Voice |
+| Another Claude: the hub's people, shopkeepers | Oat | Their own face, from their skin | Body |
+| A Keeper, a local, a pet | Oat | A green key, a brown house, a violet paw | Body |
+
+- **The name stands over the line,** in Small, and a point under the box goes to the speaker's head.
+- **Nobody covers anybody.** The newest line hangs over its speaker. The one before it slides up, as in a chat, or aside where the screen ends, and its paper fades a little. The rules are in `talk/BubbleLayout`, without Minecraft, so game tests hold them.
+- **No name over a head** within six blocks of somebody who speaks: it was drawn into the middle of their line.
+- **From behind** (CAMERA §3) the player's own head and back count as something in the way: a box goes aside or over them. In both views a box stays in the picture as long as its speaker's head is in it.
+- **A line is never cut off by the answer.** It has half a second for every ten letters and 1.7 seconds more, 2.5 at least. Then the next one speaks, and the line before stays three seconds longer.
+- **It fits:** 124 font pixels wide, 190 if it would take more than four rows or brings its own (a haiku).
+- **It still hangs** a little towards the camera, in front of price tags, and never shows through a wall.
+
+**In a scene, say a line with `Talk.say(who, line)`.** It answers how many ticks to wait before the next one. Don't hush whoever spoke before, and don't make up a time of your own. `hush()` is for a scene that is broken off. Who can speak is a `talk/Speaker`: Claude and the hub's people, locals, Keepers. Used by the first arrival (`Opening`), Claude and a Keeper (`WalkingClaude`) and the campfire.
+**A new kind of speaker** calls `SpeechBubble.draw` at the end of its renderer, every frame, also with an empty line, and picks a `Look` or adds one.
+
+**Trying it:** playground, page PEOPLE TALKING: **Claude and a Keeper**, **Claude and Porch**, **Three at once**. Robot: `KC_SELFTEST_ONLY=talk`, two minutes, pictures `talk_*.png` from behind and through your own eyes.
+
 ## 2w. Text has to fit
 
 **Decided** (james, b6: "text not resizing to fit the window on different gui scales or just at all"). At GUI scale 4 in a small window the screen is 320 gui pixels wide, and a box made for 854 runs off it.

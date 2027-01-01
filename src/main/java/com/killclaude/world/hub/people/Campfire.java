@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.people;
 
+import com.killclaude.talk.Talk;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -90,10 +91,7 @@ public final class Campfire {
             fire.next = now + LEAST + random.nextInt(MOST - LEAST);
             return;
         }
-        round.stream().filter(r -> r != speaker).forEach(ResidentEntity::hush);
-        Component line = Component.translatable(lines.get(fire.line++));
-        speaker.speak(line);
-        int takes = 50 + line.getString().length();
+        int takes = Talk.say(speaker, Component.translatable(lines.get(fire.line++)));
         round.stream().filter(r -> r != speaker).forEach(r -> r.face(speaker.getEyePosition(), takes));
         fire.nextLine = now + takes;
     }

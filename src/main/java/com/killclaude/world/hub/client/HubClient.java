@@ -121,9 +121,9 @@ public final class HubClient {
             return 0;
         }
 
-        /** Whether this is Claude himself: only what he says is in his own letters. */
-        protected boolean himself(T entity) {
-            return false;
+        /** How their bubble shows who they are. Claude himself has a look of his own. */
+        protected SpeechBubble.Look look(T entity) {
+            return SpeechBubble.Look.face(getTextureLocation(entity));
         }
 
         @Override
@@ -136,7 +136,7 @@ public final class HubClient {
 
         @Override
         protected boolean shouldShowName(T entity) {
-            return entity.says().getString().isEmpty() && (alwaysNamed(entity) || super.shouldShowName(entity)) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
+            return entity.says().getString().isEmpty() && !SpeechBubble.hidesName(entity) && (alwaysNamed(entity) || super.shouldShowName(entity)) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
         }
 
         @Override
@@ -145,8 +145,7 @@ public final class HubClient {
             double top = entity.getBbHeight() + hat(entity) - (entity.sits() ? SEAT : 0);
             // A haiku comes in three rows.
             String line = entity.says().getString().replace(" / ", "\n");
-            if (himself(entity)) SpeechBubble.claude(entity, top, line, entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
-            else SpeechBubble.draw(entity, top, line, entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+            SpeechBubble.draw(entity, top, line, look(entity), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }
     }
 

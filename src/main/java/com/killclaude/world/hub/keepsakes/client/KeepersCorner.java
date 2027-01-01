@@ -202,7 +202,7 @@ final class KeepersCorner {
             if (now == null || !now.who().equals(each.world())) continue;
             buffers.endBatch();
             h.still(at);
-            SpeechBubble.draw(keeper, keeper.getBbHeight() * 1.2, now.text(), ticks - now.since() + partial, partial, h.pose, buffers, mc.getEntityRenderDispatcher(), mc.font);
+            SpeechBubble.draw(keeper, keeper.getBbHeight() * 1.2, now.text(), SpeechBubble.Look.KEEPER, ticks - now.since() + partial, partial, h.pose, buffers, mc.getEntityRenderDispatcher(), mc.font);
             h.end();
         }
         buffers.endBatch();
