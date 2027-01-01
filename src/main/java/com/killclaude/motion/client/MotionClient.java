@@ -128,6 +128,8 @@ public final class MotionClient {
         PlayerAnimManager all = PlayerAnimationAccess.getPlayerAnimManager(player);
         if (!all.isActive()) return;
         PlayerAnimBone bone = all.get3DTransform(new PlayerAnimBone(arm == HumanoidArm.LEFT ? "left_item" : "right_item"));
+        // The move to keep the grip in the hand, as the library's own: before the turn.
+        pose.translate(-bone.getPosX() / 16, -bone.getPosZ() / 16, bone.getPosY() / 16);
         pose.mulPose(Axis.ZP.rotation(-bone.getRotY()));
         pose.mulPose(Axis.YP.rotation(bone.getRotZ()));
         pose.mulPose(Axis.XP.rotation(-bone.getRotX()));

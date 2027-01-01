@@ -70,10 +70,10 @@ public final class SplitBrain extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.65,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.15, 0.02).step(0.15),
-                Hit.thrust(REACH + 0.4, WIDTH, CUT, CUT_TICKS, Move.THRUST).push(0.2, 0.02).step(0.2),
-                Hit.sweep(REACH + 0.2, LAST_ARC, LAST, LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.5, 0.15).step(0.25).hitStop(3));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.15, 0.02).step(0.15),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SLASH_LEFT).way(Hit.Way.FROM_LEFT).push(0.15, 0.02).step(0.15),
+                Hit.thrust(REACH + 0.4, WIDTH, CUT, CUT_TICKS, Move.STAB).push(0.2, 0.02).step(0.2),
+                Hit.sweep(REACH + 0.2, LAST_ARC, LAST, LAST_TICKS, Move.SLASH_DOWN).way(Hit.Way.BOTH).push(0.5, 0.15).step(0.25).hitStop(3));
     }
 
     @Override
@@ -223,7 +223,7 @@ public final class SplitBrain extends MeleeWeapon {
                 LegendaryFx.slash(player.serverLevel(), TEAL, player.getId(), player.position().add(0, 0.55, 0), ahead, hit.reach * 0.8, hit.width,
                         hit.way == Hit.Way.FROM_LEFT ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false, 8);
             }
-            if (hit.move != Move.DRAW_DOWN || targets.isEmpty()) return;
+            if (hit.move != Move.SLASH_DOWN || targets.isEmpty()) return;
             List<LivingEntity> echoed = List.copyOf(targets);
             LivingEntity first = echoed.stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElseThrow();
             // Outward of them and beyond, so that it never stands in the middle of the view.

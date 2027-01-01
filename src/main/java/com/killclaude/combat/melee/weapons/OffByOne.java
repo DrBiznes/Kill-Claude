@@ -62,8 +62,8 @@ public final class OffByOne extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.85,
-                cut(Move.CUT_RIGHT, Hit.Way.FROM_RIGHT), cut(Move.CUT_LEFT, Hit.Way.FROM_LEFT), cut(Move.CUT_RIGHT, Hit.Way.FROM_RIGHT),
-                Hit.sweep(CROSS_REACH, CROSS_ARC, CROSS, CROSS_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.4, 0.1).step(0.2).hitStop(3));
+                cut(Move.DAGGER_RIGHT, Hit.Way.FROM_RIGHT), cut(Move.DAGGER_LEFT, Hit.Way.FROM_LEFT), cut(Move.DAGGER_RIGHT, Hit.Way.FROM_RIGHT),
+                Hit.sweep(CROSS_REACH, CROSS_ARC, CROSS, CROSS_TICKS, Move.DAGGER_BOTH).way(Hit.Way.BOTH).push(0.4, 0.1).step(0.2).hitStop(3));
     }
 
     private static Hit cut(Move move, Hit.Way way) {
@@ -130,7 +130,7 @@ public final class OffByOne extends MeleeWeapon {
         /** The fourth cut is counted once more. */
         @Override
         public void landed(ServerPlayer player, MeleeItem weapon, Hit hit, List<LivingEntity> targets) {
-            if (hit.move != Move.CUT_BOTH || targets.isEmpty()) return;
+            if (hit.move != Move.DAGGER_BOTH || targets.isEmpty()) return;
             List<LivingEntity> counted = List.copyOf(targets);
             Lingering.start(player, "off_by_one_again", AGAIN_AFTER + 1, age -> {
                 if (!holds(player, weapon)) return false;

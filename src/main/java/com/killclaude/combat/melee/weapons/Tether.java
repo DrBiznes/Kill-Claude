@@ -60,9 +60,9 @@ public final class Tether extends MeleeWeapon {
     public Chain chain() {
         // The third comes back with a pull: what is light is dragged a step towards you.
         return Chain.of(LooseHits.CUT, 1.55,
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.CUT_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
-                Hit.sweep(REACH + 0.5, ARC + 25, LAST, LAST_TICKS, Move.CUT_BOTH).way(Hit.Way.FROM_RIGHT).lands(3).push(0, 0).hitStop(4));
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.LASH_RIGHT).way(Hit.Way.FROM_RIGHT).lands(2).push(0.2, 0.05),
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.LASH_LEFT).way(Hit.Way.FROM_LEFT).lands(2).push(0.2, 0.05),
+                Hit.sweep(REACH + 0.5, ARC + 25, LAST, LAST_TICKS, Move.LASH_BOTH).way(Hit.Way.FROM_RIGHT).lands(3).push(0, 0).hitStop(4));
     }
 
     @Override

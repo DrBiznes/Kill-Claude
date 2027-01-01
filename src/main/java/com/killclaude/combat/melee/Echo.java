@@ -42,7 +42,7 @@ final class Echo implements Special {
             use.caught = KitTargeting.lane(player, PING_REACH, PING_WIDTH).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
             KitFx.sound(player, SoundEvents.NOTE_BLOCK_BIT.value(), 1, 1.8f);
             if (use.caught == null) {
-                MeleeItem.show(player, Move.LONG_THRUST, 1, Vec3.ZERO, 0);
+                MeleeItem.show(player, Move.LONG_LUNGE, 1, Vec3.ZERO, 0);
                 UncommonFx.thrust(player, Palette.TEAL, PING_REACH);
                 return false;
             }
@@ -67,7 +67,7 @@ final class Echo implements Special {
         }
         Vec3 home = use.before.subtract(player.position()).multiply(1, 0, 1);
         int glide = (int) Math.ceil(home.length() / PING_SPEED);
-        if (glide > 0) MeleeItem.show(player, Move.THRUST, 1, home.normalize().scale(PING_SPEED), glide);
+        if (glide > 0) MeleeItem.show(player, Move.LUNGE, 1, home.normalize().scale(PING_SPEED), glide);
         return false;
     }
 

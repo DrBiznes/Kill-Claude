@@ -109,8 +109,8 @@ public final class SparkWand extends WandSpell {
     static void spark(ServerPlayer p) {
         SpellBoltEntity.fire(p, SPARK_BOLT, p.getLookAngle(), SpellTuning.WAND_BOLT_SPEED, SpellTuning.WAND_BOLT_LIFE);
         fx(p.serverLevel(), Shape.HIT, School.SHOCK, p, HAND, p.getLookAngle(), 0.25, 0);
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.8f);
-        KitFx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.8f);
+        KitFx.magic(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
     }
 
     /** Thunderstrike: a mark under what you aim at, then lightning that jumps on to everything near. */
@@ -119,12 +119,12 @@ public final class SparkWand extends WandSpell {
         Vec3 floor = floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE));
         fx(level, Shape.CAST, School.SHOCK, p, p.position(), Vec3.ZERO, 1.1, STRIKE_DELAY + 5);
         fx(level, Shape.MARK, School.SHOCK, p, floor, Vec3.ZERO, STRIKE_RADIUS, STRIKE_DELAY);
-        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.7f, 1.9f);
+        KitFx.magic(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.7f, 1.9f);
         DelayedHits.later(STRIKE_DELAY, () -> {
             if (gone(p, level)) return;
             fx(level, Shape.STRIKE, School.SHOCK, p, above(level, p, floor, new Vec3(0, 28, 0)), floor, STRIKE_RADIUS, 12);
-            KitFx.sound(level, floor, SoundEvents.TRIDENT_THUNDER.value(), 2.0f, 1.3f);
-            KitFx.sound(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1.2f);
+            KitFx.magic(level, floor, SoundEvents.TRIDENT_THUNDER.value(), 2.0f, 1.3f);
+            KitFx.magic(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1.2f);
             Vec3 middle = floor.add(0, 1, 0);
             ResourceLocation source = KEY;
             Push.blast(level, middle, STRIKE_RADIUS, LooseHits.STRIKE, p);
@@ -167,7 +167,7 @@ public final class SparkWand extends WandSpell {
             ServerLevel level = owner.serverLevel();
             Vec3 push = push(bolt), at = bolt.position();
             fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
-            KitFx.sound(level, bolt.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5f, 1.8f);
+            KitFx.magic(level, bolt.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5f, 1.8f);
             Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, SPARK_DAMAGE, bolt, push, true, 1);
             if (Luck.roll(owner, SPARK_CHAIN_CHANCE)) {
                 enemiesNear(owner, center(target), SPARK_CHAIN_RANGE).stream()

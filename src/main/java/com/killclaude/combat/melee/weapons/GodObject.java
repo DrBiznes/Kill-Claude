@@ -75,7 +75,7 @@ public final class GodObject extends MeleeWeapon {
         return Chain.of(LooseHits.HAMMER, 0.9,
                 Hit.thrust(REACH, WIDTH, PUNCH, PUNCH_TICKS, Move.JAB_RIGHT).push(0.2, 0.05).step(0.1).hitStop(3),
                 Hit.thrust(REACH, WIDTH, PUNCH, PUNCH_TICKS, Move.JAB_LEFT).push(0.2, 0.05).step(0.1).hitStop(3),
-                Hit.sweep(REACH + 0.8, 130, BOTH, BOTH_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.9, 0.3).step(0.25).hitStop(5));
+                Hit.sweep(REACH + 0.8, 130, BOTH, BOTH_TICKS, Move.PUNCH_BOTH).way(Hit.Way.BOTH).push(0.9, 0.3).step(0.25).hitStop(5));
     }
 
     @Override
@@ -163,7 +163,7 @@ public final class GodObject extends MeleeWeapon {
 
         @Override
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
-            MeleeItem.show(player, Move.CUT_BOTH, 0.7, Vec3.ZERO, 0);
+            MeleeItem.show(player, Move.PUNCH_BOTH, 0.7, Vec3.ZERO, 0);
             Vec3 ahead = KitTargeting.horizontalLook(player);
             raise(player, weapon, field(player, ahead), ahead);
             return false;

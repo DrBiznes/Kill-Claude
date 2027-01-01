@@ -16,6 +16,16 @@ public enum Move {
     BAN(20),
     /** The katana. SHEATHE lasts until the player lets go. */
     DRAW_RIGHT(10), DRAW_LEFT(10), DRAW_DOWN(13), SHEATHE(96), QUICKDRAW(16),
+    /** An ordinary sword's three. */
+    SWORD_RIGHT(10), SWORD_LEFT(10), SWORD_DOWN(13),
+    /** A pair of knives, one knife, and its stabs. */
+    DAGGER_RIGHT(8), DAGGER_LEFT(8), DAGGER_BOTH(11), SLASH_RIGHT(10), SLASH_LEFT(10), SLASH_DOWN(13), STAB(9), DEEP_STAB(12),
+    /** The rapier. */
+    LUNGE(9), LONG_LUNGE(12),
+    /** A whip, and a weight on a chain. */
+    LASH_RIGHT(8), LASH_LEFT(8), LASH_BOTH(11), LASH_DOWN(13), FLAIL_RIGHT(13), FLAIL_LEFT(13), FLAIL_ROUND(17),
+    /** Both fists. */
+    PUNCH_BOTH(11),
     /** What is thrown ({@code combat/thrown}). AIM lasts until the player lets go. */
     PICK(7), PICK_BACK(12), AIM(200), JAVELIN(12), VAULT(18),
     /** A punch with one fist or the other. */

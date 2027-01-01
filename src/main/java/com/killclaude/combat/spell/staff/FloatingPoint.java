@@ -121,7 +121,7 @@ public final class FloatingPoint extends StaffSpell {
         boolean great = type == GREAT_FLOAT_BOLT;
         SpellBoltEntity.fire(p, type, p.getLookAngle(), great ? FLOAT_SPEED * 0.75 : FLOAT_SPEED, SpellTuning.WAND_BOLT_LIFE);
         fx(p.serverLevel(), Shape.HIT, School.VOID, p, HAND, p.getLookAngle(), great ? 0.8 : 0.3, 0);
-        KitFx.sound(p, SoundEvents.SHULKER_SHOOT, great ? 0.9f : 0.5f, great ? 0.4f : 0.6f);
+        KitFx.magic(p, SoundEvents.SHULKER_SHOOT, great ? 0.9f : 0.5f, great ? 0.4f : 0.6f);
     }
 
     /**
@@ -137,8 +137,8 @@ public final class FloatingPoint extends StaffSpell {
         fx(level, Shape.CAST, School.VOID, p, p.position(), Vec3.ZERO, 1.4, ROUND_HOLD);
         fx(level, Shape.FLOAT, School.VOID, p, floor, Vec3.ZERO, ROUND_RADIUS, ROUND_HOLD);
         dig(level, floor, 40);
-        KitFx.sound(level, floor, SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, 0.6f);
-        KitFx.sound(level, floor, SoundEvents.BEACON_ACTIVATE, 1.2f, 0.5f);
+        KitFx.magic(level, floor, SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, 0.6f);
+        KitFx.magic(level, floor, SoundEvents.BEACON_ACTIVATE, 1.2f, 0.5f);
         DelayedHits.repeat(1, ROUND_HOLD, i -> {
             if (gone(p, level)) return false;
             LooseHits.pull(level, held, ROUND_RADIUS, LooseHits.BLACK_HOLE, p);
@@ -156,14 +156,14 @@ public final class FloatingPoint extends StaffSpell {
                     e.fallDistance = 0;
                     e.hurtMarked = true;
                 }
-                if (i % 8 == 4) KitFx.sound(level, held, SoundEvents.BEACON_AMBIENT, 1.2f, 0.5f + 0.02f * i);
+                if (i % 8 == 4) KitFx.magic(level, held, SoundEvents.BEACON_AMBIENT, 1.2f, 0.5f + 0.02f * i);
                 return true;
             }
             fx(level, Shape.BLAST, School.VOID, p, floor.add(0, 0.6, 0), Vec3.ZERO, ROUND_RADIUS, 0);
             fx(level, Shape.RING, School.VOID, p, floor.add(0, 0.1, 0), Vec3.ZERO, ROUND_RADIUS * 1.4, 0);
             dig(level, floor, 60);
-            KitFx.sound(level, floor, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.8f, 0.5f);
-            KitFx.sound(level, floor, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.7f);
+            KitFx.magic(level, floor, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.8f, 0.5f);
+            KitFx.magic(level, floor, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.7f);
             Push.blast(level, floor.add(0, 1, 0), ROUND_RADIUS, LooseHits.METEOR, p);
             for (LivingEntity e : caught) {
                 e.fallDistance = 0;
@@ -195,7 +195,7 @@ public final class FloatingPoint extends StaffSpell {
             Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, FLOAT_DAMAGE, bolt, toss, true, 2);
             target.fallDistance = 0;
             fx(level, Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.9, 0);
-            KitFx.sound(level, at, SoundEvents.SHULKER_BULLET_HIT, 0.8f, 0.7f);
+            KitFx.magic(level, at, SoundEvents.SHULKER_BULLET_HIT, 0.8f, 0.7f);
         }
 
         @Override
@@ -227,7 +227,7 @@ public final class FloatingPoint extends StaffSpell {
     private static void greatBursts(ServerPlayer owner, Vec3 at, LivingEntity except) {
         ServerLevel level = owner.serverLevel();
         fx(level, Shape.BLAST, School.VOID, owner, at, Vec3.ZERO, GREAT_RADIUS, 0);
-        KitFx.sound(level, at, SoundEvents.SHULKER_BULLET_HIT, 1.2f, 0.4f);
+        KitFx.magic(level, at, SoundEvents.SHULKER_BULLET_HIT, 1.2f, 0.4f);
         for (LivingEntity e : enemiesNear(owner, at, GREAT_RADIUS)) {
             if (e == except) continue;
             areaHit(owner, e, KEY, GREAT_SPLASH, heavy(e) ? Vec3.ZERO : new Vec3(0, FLOAT_TOSS, 0), 0, 0.5);

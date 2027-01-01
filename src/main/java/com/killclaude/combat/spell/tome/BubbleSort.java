@@ -99,7 +99,7 @@ public final class BubbleSort extends TomeSpell {
         // Not all the same way: a stream of them spreads a little, as bubbles do.
         Vec3 way = p.getLookAngle().add((p.getRandom().nextDouble() - 0.5) * 0.08, (p.getRandom().nextDouble() - 0.5) * 0.08, (p.getRandom().nextDouble() - 0.5) * 0.08);
         SpellBoltEntity.fire(p, BUBBLE_BOLT, way, BUBBLE_SPEED, BUBBLE_LIFE);
-        KitFx.sound(p, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.9f, 0.8f + p.getRandom().nextFloat() * 0.6f);
+        KitFx.magic(p, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.9f, 0.8f + p.getRandom().nextFloat() * 0.6f);
     }
 
     /** A bubble bursts: everyone near is hurt, the one it touched no more than the others. */
@@ -107,8 +107,8 @@ public final class BubbleSort extends TomeSpell {
         ServerLevel level = owner.serverLevel();
         fx(level, Shape.HIT, School.FROST, owner, at, new Vec3(0, -1, 0), 1.3, 0);
         fx(level, Shape.RING, School.FROST, owner, at, Vec3.ZERO, BUBBLE_RADIUS * 0.7, 0);
-        KitFx.sound(level, at, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.5f, 0.6f);
-        KitFx.sound(level, at, SoundEvents.PLAYER_SPLASH, 0.4f, 1.6f);
+        KitFx.magic(level, at, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.5f, 0.6f);
+        KitFx.magic(level, at, SoundEvents.PLAYER_SPLASH, 0.4f, 1.6f);
         for (LivingEntity e : enemiesNear(owner, at, BUBBLE_RADIUS)) {
             hit(owner, e, KEY, DamageEvent.Kind.AREA, BUBBLE_DAMAGE, owner, away(at, e, 0.15, 0.12), false, 0);
         }
@@ -121,8 +121,8 @@ public final class BubbleSort extends TomeSpell {
         fx(p.serverLevel(), Shape.CAST, School.FROST, p, p.position(), Vec3.ZERO, 1.3, 14);
         SpellBoltEntity bubble = SpellBoltEntity.fire(p, BIG_BUBBLE_BOLT, look, BIGO_SPEED, life);
         bubble.setPos(from);
-        KitFx.sound(p, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.5f, 0.6f);
-        KitFx.sound(p, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 0.6f, 0.6f);
+        KitFx.magic(p, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.5f, 0.6f);
+        KitFx.magic(p, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 0.6f, 0.6f);
     }
 
     /** Whoever the big bubble meets on its way is drawn inside and goes with it. */
@@ -143,8 +143,8 @@ public final class BubbleSort extends TomeSpell {
         ServerLevel level = p.serverLevel();
         fx(level, Shape.BLAST, School.FROST, p, at, Vec3.ZERO, BIGO_RADIUS, 0);
         fx(level, Shape.RING, School.FROST, p, floorUnder(level, p, at).add(0, 0.1, 0), Vec3.ZERO, BIGO_RADIUS * 1.5, 0);
-        KitFx.sound(level, at, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.5f, 0.5f);
-        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 1.5f);
+        KitFx.magic(level, at, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.5f, 0.5f);
+        KitFx.magic(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 1.5f);
         Push.blast(level, at, BIGO_RADIUS, LooseHits.METEOR, p);
         for (LivingEntity e : enemiesNear(p, at, BIGO_RADIUS)) {
             if (!clear(level, p, at, center(e))) continue;

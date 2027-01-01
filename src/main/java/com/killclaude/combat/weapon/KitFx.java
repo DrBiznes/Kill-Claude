@@ -37,10 +37,24 @@ public final class KitFx {
 
     /** Heard by everyone nearby, including the entity itself if it is a player. */
     public static void sound(Entity at, SoundEvent sound, float volume, float pitch) {
-        at.level().playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+        at.level().playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, soften(volume, 0.55f, 0.2f), pitch);
     }
 
     public static void sound(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
-        level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
+        level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, soften(volume, 0.55f, 0.2f), pitch);
+    }
+
+    /** As {@link #sound}, for magic, which is held down harder. */
+    public static void magic(Entity at, SoundEvent sound, float volume, float pitch) {
+        at.level().playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, soften(volume, 0.3f, 0.15f), pitch);
+    }
+
+    public static void magic(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, soften(volume, 0.3f, 0.15f), pitch);
+    }
+
+    /** Quiet sounds stay as they are; of what is over {@code knee} only a {@code part} is left. Past 2 it was all as loud anyway. */
+    private static float soften(float volume, float knee, float part) {
+        return volume <= knee ? volume : knee + (Math.min(volume, 2) - knee) * part;
     }
 }

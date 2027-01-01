@@ -118,8 +118,8 @@ public final class StackOverflow extends WandSpell {
             SpellBoltEntity.fire(p, STACK_BOLT, look.yRot((float) yaw), SpellTuning.WAND_BOLT_SPEED, SpellTuning.WAND_BOLT_LIFE);
         }
         fx(p.serverLevel(), Shape.HIT, School.SHOCK, p, HAND, look, 0.2 + 0.06 * n, 0);
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.2f + 0.18f * n);
-        if (n == STACK_MOST) KitFx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.2f + 0.18f * n);
+        if (n == STACK_MOST) KitFx.magic(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
     }
 
     /** Overflow: lightning on everyone near you that you could see, or where you aim if nobody is. */
@@ -130,7 +130,7 @@ public final class StackOverflow extends WandSpell {
                 .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(p))).limit(OVERFLOW_MOST).toList();
         Vec3 lone = near.isEmpty() ? floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE)) : null;
         fx(level, Shape.CAST, School.SHOCK, p, p.position(), Vec3.ZERO, 1.6, OVERFLOW_DELAY + 5);
-        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.8f, 1.6f);
+        KitFx.magic(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.8f, 1.6f);
         if (lone != null) fx(level, Shape.MARK, School.SHOCK, p, lone, Vec3.ZERO, OVERFLOW_LONE_RADIUS, OVERFLOW_DELAY);
         for (LivingEntity e : near) fx(level, Shape.MARK, School.SHOCK, p, floorUnder(level, p, e.position()), Vec3.ZERO, 1.2, OVERFLOW_DELAY);
         DelayedHits.later(OVERFLOW_DELAY, () -> {
@@ -151,7 +151,7 @@ public final class StackOverflow extends WandSpell {
 
     private static void overflowBolt(ServerPlayer p, ServerLevel level, Vec3 floor) {
         fx(level, Shape.STRIKE, School.SHOCK, p, above(level, p, floor, new Vec3(0, 28, 0)), floor, 1.6, 12);
-        KitFx.sound(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2f, 1.4f);
+        KitFx.magic(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2f, 1.4f);
         Push.blast(level, floor.add(0, 1, 0), 2, LooseHits.STRIKE, p);
     }
 
@@ -173,7 +173,7 @@ public final class StackOverflow extends WandSpell {
             ServerLevel level = owner.serverLevel();
             Vec3 push = push(bolt), at = bolt.position();
             fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.5, 0);
-            KitFx.sound(level, at, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.35f, 2.0f);
+            KitFx.magic(level, at, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.35f, 2.0f);
             if (target.isAlive()) Combat.api().damage(DamageEvent.of(owner, target, KEY, DamageEvent.Kind.RANGED, STACK_DAMAGE)
                     .direct(bolt).knockback(push.scale(0.5)).hitStop(0).proc(STACK_PROC, 0));
         }

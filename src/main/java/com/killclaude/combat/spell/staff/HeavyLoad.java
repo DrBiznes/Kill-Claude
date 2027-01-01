@@ -131,13 +131,13 @@ public final class HeavyLoad extends StaffSpell {
         boolean great = type == BOULDER_BOLT;
         SpellBoltEntity.wait(p, type, floor.add(0, great ? 0.5 : 0.2, 0), ROCK_RISES, great ? ROCK_SPEED * 0.8 : ROCK_SPEED, SpellTuning.WAND_BOLT_LIFE);
         dig(level, floor, great ? 30 : 14);
-        KitFx.sound(p, SoundEvents.DEEPSLATE_BREAK, 0.9f, 0.8f);
+        KitFx.magic(p, SoundEvents.DEEPSLATE_BREAK, 0.9f, 0.8f);
     }
 
     private static void rockBreaks(ServerLevel level, Vec3 at, Vec3 way) {
         fx(level, Shape.HIT, School.EARTH, null, at, way.normalize(), 0.8, 0);
         KitFx.particles(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()), at, 12, 0.2, 0.15);
-        KitFx.sound(level, at, SoundEvents.STONE_BREAK, 0.9f, 0.7f);
+        KitFx.magic(level, at, SoundEvents.STONE_BREAK, 0.9f, 0.7f);
     }
 
     /** Heavy Load's big one: a piece of the ground in front of you rises, and is thrown where you look by then. */
@@ -148,20 +148,20 @@ public final class HeavyLoad extends StaffSpell {
         fx(level, Shape.CAST, School.EARTH, p, p.position(), Vec3.ZERO, 1.2, LOAD_LIFT);
         fx(level, Shape.LIFT, School.EARTH, p, from, top, 1, LOAD_LIFT);
         dig(level, from, 50);
-        KitFx.sound(level, from, SoundEvents.DEEPSLATE_BREAK, 1.5f, 0.5f);
-        KitFx.sound(level, from, SoundEvents.WARDEN_DIG, 0.8f, 1.4f);
+        KitFx.magic(level, from, SoundEvents.DEEPSLATE_BREAK, 1.5f, 0.5f);
+        KitFx.magic(level, from, SoundEvents.WARDEN_DIG, 0.8f, 1.4f);
         DelayedHits.later(LOAD_LIFT, () -> {
             if (gone(p, level)) return;
             Vec3 floor = floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE));
             fx(level, Shape.HURL, School.EARTH, p, top, floor, 1, LOAD_FLY);
             fx(level, Shape.MARK, School.EARTH, p, floor, Vec3.ZERO, LOAD_RADIUS, LOAD_FLY);
-            KitFx.sound(level, top, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1, 0.6f);
+            KitFx.magic(level, top, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1, 0.6f);
             DelayedHits.later(LOAD_FLY, () -> {
                 if (gone(p, level)) return;
                 lands(p, floor, KEY, School.EARTH, LOAD_RADIUS, LOAD_DAMAGE);
                 dig(level, floor, 60);
-                KitFx.sound(level, floor, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f, 0.6f);
-                KitFx.sound(level, floor, SoundEvents.DEEPSLATE_BREAK, 2, 0.5f);
+                KitFx.magic(level, floor, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f, 0.6f);
+                KitFx.magic(level, floor, SoundEvents.DEEPSLATE_BREAK, 2, 0.5f);
             });
         });
     }
@@ -227,7 +227,7 @@ public final class HeavyLoad extends StaffSpell {
         ServerLevel level = owner.serverLevel();
         rockBreaks(level, at, bolt.getDeltaMovement());
         fx(level, Shape.BLAST, School.EARTH, owner, at, Vec3.ZERO, BOULDER_RADIUS, 0);
-        KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND, 1.0f, 0.8f);
+        KitFx.magic(level, at, SoundEvents.MACE_SMASH_GROUND, 1.0f, 0.8f);
         for (LivingEntity e : enemiesNear(owner, at, BOULDER_RADIUS)) {
             if (e != except) areaHit(owner, e, KEY, BOULDER_SPLASH, Vec3.ZERO, 0, 0.5);
         }

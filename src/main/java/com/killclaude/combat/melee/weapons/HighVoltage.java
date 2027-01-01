@@ -133,7 +133,7 @@ public final class HighVoltage extends MeleeWeapon {
         public boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held) {
             ServerLevel level = player.serverLevel();
             if (use.age == 0) {
-                MeleeItem.show(player, Move.CUT_BOTH, 0.9, Vec3.ZERO, 0);
+                MeleeItem.show(player, Move.PUNCH_BOTH, 0.9, Vec3.ZERO, 0);
                 RareFx.orbit(player, Palette.STORM, 0.9, 1.1, 5, SLAM_LANDS + 3);
                 KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.6f);
                 return true;

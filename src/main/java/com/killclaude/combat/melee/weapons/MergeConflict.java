@@ -63,9 +63,9 @@ public final class MergeConflict extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.CUT, 1.35,
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.25, 0.05).step(0.2),
-                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.25, 0.05).step(0.2),
-                Hit.sweep(REACH + 0.3, CROSS_ARC, CROSSED, CROSSED_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.3).hitStop(3));
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SWORD_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.25, 0.05).step(0.2),
+                Hit.sweep(REACH, ARC, CUT, CUT_TICKS, Move.SWORD_LEFT).way(Hit.Way.FROM_LEFT).push(0.25, 0.05).step(0.2),
+                Hit.sweep(REACH + 0.3, CROSS_ARC, CROSSED, CROSSED_TICKS, Move.SWORD_DOWN).way(Hit.Way.BOTH).push(0.6, 0.15).step(0.3).hitStop(3));
     }
 
     /** One side is green and the other red; the last cut is both at once. */
@@ -158,7 +158,7 @@ public final class MergeConflict extends MeleeWeapon {
             Vec3 centre = first != null ? first.position() : Kit.ground(player, from.add(way.scale(Math.min(far + 2.5, free))));
             List<LivingEntity> crossed = Kit.line(player, from.add(0, 1, 0), centre.add(way.scale(1.2)).add(0, 1, 0), 1.6);
 
-            MeleeItem.show(player, Move.DRAW_DOWN, 1.3, way.scale(far / GLIDE), GLIDE);
+            MeleeItem.show(player, Move.SWORD_DOWN, 1.3, way.scale(far / GLIDE), GLIDE);
             KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7f, 1.7f);
             UncommonFx.thrust(level, OURS, from.add(0, 0.9, 0), from.add(way.scale(Math.max(1, far))).add(0, 0.9, 0), 6);
 

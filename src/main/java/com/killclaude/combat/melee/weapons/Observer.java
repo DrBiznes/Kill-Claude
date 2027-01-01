@@ -69,8 +69,8 @@ public final class Observer extends MeleeWeapon {
     @Override
     public Chain chain() {
         return Chain.of(LooseHits.HAMMER, 1.1,
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).lands(3).push(0.3, 0.1).hitStop(3),
-                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).lands(3).push(0.3, 0.1).hitStop(3),
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.FLAIL_RIGHT).way(Hit.Way.FROM_RIGHT).lands(3).push(0.3, 0.1).hitStop(3),
+                Hit.sweep(REACH, ARC, SWEEP, SWEEP_TICKS, Move.FLAIL_LEFT).way(Hit.Way.FROM_LEFT).lands(3).push(0.3, 0.1).hitStop(3),
                 Hit.sweep(LAST_REACH, LAST_ARC, LAST, LAST_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(4).push(0.7, 0.35).hitStop(5).landing(Move.SLAB_DOWN));
     }
 

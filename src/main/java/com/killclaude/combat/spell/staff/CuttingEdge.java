@@ -129,8 +129,8 @@ public final class CuttingEdge extends StaffSpell {
         boolean great = type == REAP_BOLT;
         SpellBoltEntity.fire(p, type, p.getLookAngle(), CRESCENT_SPEED, CRESCENT_LIFE);
         fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), great ? 0.9 : 0.35, 0);
-        KitFx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, great ? 1.3f : 0.8f, great ? 0.7f : 1.3f);
-        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 1.6f);
+        KitFx.magic(p, SoundEvents.PLAYER_ATTACK_SWEEP, great ? 1.3f : 0.8f, great ? 0.7f : 1.3f);
+        KitFx.magic(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 1.6f);
     }
 
     /**
@@ -142,13 +142,13 @@ public final class CuttingEdge extends StaffSpell {
         ResourceLocation source = KEY;
         fx(level, Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 1.6, SWORD_WINDUP + SWORD_SWING);
         fx(level, Shape.SWEEP, School.LIGHT, p, p.position(), KitTargeting.horizontalLook(p), SWORD_LENGTH, SWORD_WINDUP + SWORD_SWING);
-        KitFx.sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0f, 0.7f);
-        KitFx.sound(p, SoundEvents.WARDEN_SONIC_CHARGE, 0.8f, 1.6f);
+        KitFx.magic(p, SoundEvents.BEACON_POWER_SELECT, 1.0f, 0.7f);
+        KitFx.magic(p, SoundEvents.WARDEN_SONIC_CHARGE, 0.8f, 1.6f);
         DelayedHits.later(SWORD_WINDUP, () -> {
             if (gone(p, level)) return;
             Vec3 dir = KitTargeting.horizontalLook(p), left = new Vec3(dir.z, 0, -dir.x);
-            KitFx.sound(p, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.2f, 0.6f);
-            KitFx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.5f);
+            KitFx.magic(p, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.2f, 0.6f);
+            KitFx.magic(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.5f);
             Set<LivingEntity> cut = new HashSet<>();
             DelayedHits.repeat(1, SWORD_SWING, i -> {
                 if (gone(p, level)) return false;
@@ -165,7 +165,7 @@ public final class CuttingEdge extends StaffSpell {
                     if (Math.abs(to.y) > SWORD_TALL + e.getBbHeight() / 2 || !swept(dir, to, half, passed)) continue;
                     if (!clear(level, p, c, center(e)) || !cut.add(e)) continue;
                     fx(level, Shape.HIT, School.LIGHT, p, center(e), left, 1.4, 0);
-                    KitFx.sound(level, center(e), SoundEvents.TRIDENT_HIT, 1.0f, 0.6f);
+                    KitFx.magic(level, center(e), SoundEvents.TRIDENT_HIT, 1.0f, 0.6f);
                     areaHit(p, e, source, SWORD_DAMAGE, left.scale(0.7).add(0, 0.3, 0), 5, 0.6);
                 }
                 if (i == SWORD_SWING / 2) Push.blast(level, c.add(dir.scale(SWORD_LENGTH / 2)), SWORD_LENGTH / 2, LooseHits.METEOR, p);
@@ -205,13 +205,13 @@ public final class CuttingEdge extends StaffSpell {
                 Vec3 push = push(bolt), at = bolt.position();
                 Magic.hit(owner, target, KEY, DamageEvent.Kind.RANGED, damage, bolt, push.scale(1.5), true, 2);
                 fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), 0.9, 0);
-                KitFx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
+                KitFx.magic(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
             }
 
             @Override
             public void hitBlock(ServerPlayer owner, SpellBoltEntity bolt, Vec3 at) {
                 fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 1.1, 0);
-                KitFx.sound(owner.serverLevel(), at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.7f, 1.3f);
+                KitFx.magic(owner.serverLevel(), at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.7f, 1.3f);
             }
 
             @Override

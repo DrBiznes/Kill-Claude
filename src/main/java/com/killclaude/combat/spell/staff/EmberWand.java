@@ -126,21 +126,21 @@ public final class EmberWand extends StaffSpell {
         boolean great = bolt == PYRE_BOLT;
         SpellBoltEntity.fire(p, bolt, p.getLookAngle(), SpellTuning.WAND_BOLT_SPEED * (great ? 0.7 : 0.85), SpellTuning.WAND_BOLT_LIFE);
         fx(p.serverLevel(), Shape.HIT, School.FIRE, p, HAND, p.getLookAngle(), great ? 0.8 : 0.35, 0);
-        KitFx.sound(p, SoundEvents.BLAZE_SHOOT, great ? 1.0f : 0.6f, great ? 0.8f : 1.4f);
+        KitFx.magic(p, SoundEvents.BLAZE_SHOOT, great ? 1.0f : 0.6f, great ? 0.8f : 1.4f);
     }
 
     /** Meteor: a burning rock out of the sky, or from just under the ceiling indoors. */
     static void meteor(ServerPlayer p) {
         fx(p.serverLevel(), Shape.CAST, School.FIRE, p, p.position(), Vec3.ZERO, 1.2, SpellTuning.METEOR_FALL);
-        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.7f, 1.2f);
+        KitFx.magic(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.7f, 1.2f);
         Magic.meteor(p, floorUnder(p.serverLevel(), p, aim(p, SpellTuning.AIM_RANGE)), KEY, METEOR_RADIUS, METEOR_DAMAGE, 1);
     }
 
     private static void emberSplash(ServerPlayer owner, Entity bolt, Vec3 at, LivingEntity except, double radius, double damage) {
         ServerLevel level = owner.serverLevel();
         fx(level, Shape.BLAST, School.FIRE, owner, at, Vec3.ZERO, radius, 0);
-        KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.8f, 0.9f);
-        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.35f, 1.7f);
+        KitFx.magic(level, at, SoundEvents.FIRECHARGE_USE, 0.8f, 0.9f);
+        KitFx.magic(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.35f, 1.7f);
         Push.blast(level, at, radius, LooseHits.EMBER, owner);
         for (LivingEntity e : enemiesNear(owner, at, radius)) {
             if (e == except) continue;

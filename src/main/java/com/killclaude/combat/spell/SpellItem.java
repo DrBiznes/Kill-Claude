@@ -175,7 +175,7 @@ public abstract class SpellItem extends ActionItem {
     private void pressBig(ServerPlayer player, ItemStack stack) {
         if (spell.recharge() <= 0) return;
         if (left(stack, player.level().getGameTime()) > 0) {
-            KitFx.sound(player, SoundEvents.DISPENSER_FAIL, 0.4f, 1.6f);
+            KitFx.magic(player, SoundEvents.DISPENSER_FAIL, 0.4f, 1.6f);
             return;
         }
         int windUp = spell.windUpTicks();
@@ -191,7 +191,7 @@ public abstract class SpellItem extends ActionItem {
         }
         // Committed: it goes off where the caster looks by then, unless they are gone.
         ServerLevel level = player.serverLevel();
-        KitFx.sound(player, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 0.6f, 0.8f);
+        KitFx.magic(player, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 0.6f, 0.8f);
         DelayedHits.later(windUp, () -> {
             if (Magic.gone(player, level)) return;
             spell.big(player, stack);
@@ -205,7 +205,7 @@ public abstract class SpellItem extends ActionItem {
         if (level.isClientSide || !stack.has(SpellModule.RECHARGE.get()) || left(stack, level.getGameTime()) > 0) return;
         stack.remove(SpellModule.RECHARGE.get());
         if (selected && holder instanceof ServerPlayer player) {
-            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.5f);
+            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.4f, 1.5f);
         }
     }
 
