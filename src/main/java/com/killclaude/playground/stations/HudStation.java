@@ -1,6 +1,7 @@
 package com.killclaude.playground.stations;
 
 import com.killclaude.combat.weapon.KitRegistry;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
 import com.killclaude.layout.Layers;
@@ -194,7 +195,9 @@ public final class HudStation extends BasicStation {
     /** The banner now and the page a few seconds later, as at the end of a run. */
     private static void over(ServerPlayer player, Run.Outcome how) {
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
-        KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(), Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
+        KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(), Component.translatable(key),
+                List.of(how == Run.Outcome.WIPED ? Component.translatable("killclaude.run.killed.by", EnemyEntities.KEEPER.get().getDescription())
+                        : Component.translatable(key + ".sub"))));
         ended = player.getUUID();
         endedFor = PAGE_AFTER;
         endedHow = how;
