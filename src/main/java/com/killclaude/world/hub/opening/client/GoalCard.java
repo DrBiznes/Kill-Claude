@@ -51,11 +51,12 @@ public final class GoalCard {
         }
         if (mc.options.hideGui) return;
         var font = mc.font;
-        int width = Math.min(280, g.guiWidth() - 16), cell = (width - 18) / 3;
+        int width = Math.min(280, Math.max(200, g.guiWidth() - 172)), cell = (width - 18) / 3;
         var captions = java.util.stream.IntStream.rangeClosed(1, 3)
                 .mapToObj(n -> font.split(Component.translatable(KEY + n), cell - 12)).toList();
         int rows = captions.stream().mapToInt(List::size).max().orElse(1);
-        int high = 47 + rows * 10, x = (g.guiWidth() - width) / 2, y = Math.max(8, g.guiHeight() / 8);
+        int high = 47 + rows * 10, x = (g.guiWidth() - width) / 2;
+        int y = g.guiWidth() < 372 ? 84 : Math.max(8, g.guiHeight() / 8);
         Ui.panel(g, x, y, width, high, Ui.EDGE);
         g.drawCenteredString(font, Component.translatable(KEY + "title"), x + width / 2, y + 6, Ui.CLAY);
         for (int i = 0; i < 3; i++) {

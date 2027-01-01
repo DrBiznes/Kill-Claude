@@ -37,7 +37,6 @@ public final class PracticeCard {
             if (!(e.getScreen() instanceof KcInventoryScreen) || mask < 0) return;
             var player = Minecraft.getInstance().player;
             if (player != null && player.getInventory().items.stream().anyMatch(s -> s.getCount() >= 2 && Practice.isPractice(s))) did(Practice.Step.STACK);
-            render(e.getGuiGraphics());
         });
     }
 
@@ -49,6 +48,18 @@ public final class PracticeCard {
         if (mask < 0 || (sent & 1 << step.ordinal()) != 0) return;
         sent |= 1 << step.ordinal();
         PacketDistributor.sendToServer(new Practice.Did(step.ordinal()));
+    }
+
+    public static void inventoryNote(GuiGraphics g, int x, int y, int width, int bottom) {
+        if (mask < 0 || Minecraft.getInstance().options.hideGui) return;
+        var font = Minecraft.getInstance().font;
+        String line = mask == Practice.ALL ? "done" : "stack";
+        var lines = font.split(Component.translatable(KEY + line, KeyCaps.of(Minecraft.getInstance().options.keyInventory)), width);
+        if (y + lines.size() * 10 > bottom) return;
+        for (var text : lines) {
+            g.drawString(font, text, x, y, Ui.OAT, false);
+            y += 10;
+        }
     }
 
     private static void render(GuiGraphics g) {
@@ -71,7 +82,7 @@ public final class PracticeCard {
         }
         var rows = lines.stream().map(line -> mc.font.split(line, width - 16)).toList();
         int high = 24 + rows.stream().mapToInt(linesInStep -> linesInStep.size() * 10 + 2).sum();
-        int x = g.guiWidth() - width - 6, y = (g.guiHeight() - high) / 2;
+        int x = 6, y = 16;
         Ui.panel(g, x, y, width, high, Ui.EDGE);
         g.drawString(mc.font, Component.translatable(KEY + "title"), x + 8, y + 7, Ui.CLAY, false);
         int row = y + 20;

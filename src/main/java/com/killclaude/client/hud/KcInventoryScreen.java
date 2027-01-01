@@ -192,6 +192,7 @@ public final class KcInventoryScreen extends InventoryScreen {
             if (items.height > 0) g.fill(x, ruleY, right, ruleY + 1, Ui.SLATE_3);
             rest.plates(g);
         }
+        com.killclaude.world.hub.opening.client.PracticeCard.inventoryNote(g, x, ruleY + 5 + rest.height, right - x, TOP + listHeight - 4);
         // The hotbar is the HUD's own, unless that is off.
         if (minecraft.options.hideGui || !CombatZones.isCombatZone(minecraft.player)) Ui.panel(g, width / 2 - 91, height - 22, 182, 22, Ui.EDGE);
 

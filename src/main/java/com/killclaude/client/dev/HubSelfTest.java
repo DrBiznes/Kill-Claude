@@ -181,7 +181,6 @@ public final class HubSelfTest {
         fromKits(at);
         along(at, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         java.util.UUID[] run = new java.util.UUID[1];
-        noThanks();
         startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
@@ -283,7 +282,6 @@ public final class HubSelfTest {
         server("the class is mine", player -> check(Loadouts.get(player) == pick, "the teacher did not give me " + pick.id()));
         fromKits(at);
         along(at, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        noThanks();
         startRun("won_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
     }
@@ -436,14 +434,14 @@ public final class HubSelfTest {
         player.teleportTo(player.serverLevel(), 3.5, y, -87, Set.of(), 180, 0);
     }
 
-    /** Before the first run he offers his study. This one would rather play. */
-    private static void noThanks() {
-        talk("host");
-        step("no thanks", () -> Minecraft.getInstance().screen != null, 10, () -> press("killclaude.study.offer.no"));
-    }
-
     private static void askForRun(String picture) {
         talk("host");
+        step("the first gate prompt", () -> {
+            var screen = Minecraft.getInstance().screen;
+            return screen instanceof GateScreen || screen != null && screen.getTitle().equals(net.minecraft.network.chat.Component.translatable("killclaude.study.offer.title"));
+        }, 5, () -> {
+            if (!(Minecraft.getInstance().screen instanceof GateScreen)) press("killclaude.study.offer.no");
+        });
         step("the start screen", () -> Minecraft.getInstance().screen instanceof GateScreen, 15, () -> {
             if (picture.equals("opening_start")) check(!com.killclaude.world.hub.opening.client.GoalCard.showing(), "the goal card covered the start screen");
             shot(picture + "_screen");
@@ -581,7 +579,6 @@ public final class HubSelfTest {
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
         server("it came along", player -> check(TestLoadout.count(player, weapon) == 1, "what was taken at the range did not leave it with me"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        noThanks();
         startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
