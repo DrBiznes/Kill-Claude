@@ -293,16 +293,17 @@ Through the saloon's doors, and it is larger inside. **A simple fight** (james):
 
 ### 5d. Short Fuse
 
-The mine in the foot of the Rim, and **the world's puzzle branch** (james). **The tool is a bundle of dynamite sticks** and a knife: set a stick anywhere, cut its fuse to 1, 3 or 6 seconds, light it. A blast breaks marked rock and moves anything loose (GAME_DESIGN §1b), and that goes for a stick that hasn't gone off yet.
+The mine in the foot of the Rim, and **the world's puzzle branch** (james). **The tool is a bundle of dynamite sticks:** use throws a lit one where you look (about 8 blocks), sneak and use cuts the fuse to 1, 3 or 6 seconds, and a stick shows the seconds it has left. A blast breaks marked rock and moves anything loose (GAME_DESIGN §1b), and that goes for a stick that hasn't gone off yet.
 
 | Room | What it asks |
 |---|---|
-| 1. Two walls | A wall, and behind it another. One stick each is too slow: a door on a clock shuts between them. A short fuse at the far wall and a long one at the near, lit together |
-| 2. The ore cart | A loose cart has to reach a plate up a slope. One blast isn't enough, and two at once are too much: three sticks along the track, timed like steps |
+| 1. Two rocks | Two gold rocks, 26 blocks apart, too far to throw at both from one place. One alone shuts again after 2.5 s. A long fuse at one, run, a short fuse at the other |
+| 2. The ore cart | A loose cart in a trench has to reach the plate at its top end. Sticks thrown behind it, three or four of them |
 | 3. The cave-in | A wave comes down a tunnel. Fuses laid ahead of them, cut to the time they take |
 | 4. The Stamp Mill | |
 
-- **A puzzle checks the result, not the way** (GAME_DESIGN §1b). **Sticks come back** on a rack by each door, five at a time. Your own blast hurts you for 1 and throws you.
+- **Nothing is left to guess** (james, 2027-01-01, after playing it: "the puzzle doesnt work i cant throw or dont know what to do with the dynamite"). The rack puts the sticks in your hand, a line over the hotbar names the two buttons and the fuse, and each room's text says what to do.
+- **A puzzle checks the result, not the way** (GAME_DESIGN §1b). **Sticks come back:** five from a rack by each door, and five more to whoever has none. Your own blast hurts you for 1 and throws you.
 
 **The Stamp Mill.** Five iron stamps in a timber frame that crushed ore in a steady five-beat. The bolted-on part is a gray flywheel that makes it walk.
 **Its unique thing: its stamps come down in an order you can read, and a stick under a stamp that is coming down goes off inside it.** Any other blast only rocks it. So you count the beat, and cut the fuse to it.

@@ -25,7 +25,7 @@ public final class FrontierStation extends WorldStation {
         return 2;
     }
 
-    private static void heist(ServerPlayer player, String from) {
+    private static void run(ServerPlayer player, String from) {
         Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), FrontierLayer.LAYER.maps().getFirst(), null, null, from);
         if (problem != null) player.displayClientMessage(problem, false);
     }
@@ -42,6 +42,7 @@ public final class FrontierStation extends WorldStation {
                 StationButton.action("gallery", "Ride it", "the shooting gallery", player -> FrontierWalk.enter(player, "gallery")),
                 StationButton.action("horse", "My horse", "bring it here", FrontierWalk::callHorse),
                 StationButton.action("carrots", "Carrots", "six again", FrontierWalk::carrots),
+                StationButton.action("short_fuse", "Short Fuse", "the dynamite mine", player -> run(player, "branch/short_fuse")),
                 StationButton.action("next_wool", "Next wool", "lamps, flood, whistle", Wools::next)));
         for (int heat = 1; heat <= 3; heat++) {
             int which = heat;
@@ -69,11 +70,11 @@ public final class FrontierStation extends WorldStation {
                         player.displayClientMessage(problem, true);
                     }));
         }
-        out.add(StationButton.action("heist_mail_run", "The Heist: the mail run", "the Hookshot puzzle", player -> heist(player, "branch/heist@mail_run")));
+        out.add(StationButton.action("heist_mail_run", "The Heist: the mail run", "the Hookshot puzzle", player -> run(player, "branch/heist@mail_run")));
         for (int round = 1; round <= 3; round++) {
             int which = round;
             out.add(StationButton.action("heist_boss_" + round, "The Mail Hook: round " + round, round == 1 ? "throw it a sack" : round == 2 ? "claw shut, signal arms" : "the tunnel",
-                    player -> heist(player, "heist@" + which)));
+                    player -> run(player, "heist@" + which)));
         }
         return out;
     }
