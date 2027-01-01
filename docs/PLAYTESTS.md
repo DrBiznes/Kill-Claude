@@ -14,6 +14,12 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Note of 2027-01-01, on Few-Shot
+
+| james said | What was done | Now |
+|---|---|---|
+| "the point totals you have to earn to pass each one is less right now it is too hard to complete that branch" | Marks 1,400 / 3,200 / 3,000 are now 1,000 / 2,200 / 2,000, and the Barker's stages came down with them ([GAMES_AND_FINALE](layers/frontier/GAMES_AND_FINALE.md)) | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

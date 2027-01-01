@@ -19,6 +19,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.4
+- **(fix)** Few-Shot asks for fewer points: 1,000, 2,200 and 2,000.
+- **(fix)** Leaving a run mid Few-Shot round no longer brings run items out.
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
 - **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.

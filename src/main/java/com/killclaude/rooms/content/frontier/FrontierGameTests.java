@@ -341,7 +341,12 @@ public final class FrontierGameTests {
         }
         FewShot.handBack(cal);
         helper.assertTrue(bag.countItem(net.minecraft.world.item.Items.DIAMOND_SWORD) == 1, "handing back twice made " + bag.countItem(net.minecraft.world.item.Items.DIAMOND_SWORD) + " swords");
+        // Somebody who left the run mid round: what was put by there stays there.
+        FewShot.lend(cal);
         bag.clearContent();
+        FewShot.leftBehind(cal);
+        FewShot.handBack(cal);
+        helper.assertTrue(bag.isEmpty(), "something from the run came out with them");
         helper.succeed();
     }
 }
