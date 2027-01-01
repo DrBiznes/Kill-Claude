@@ -43,7 +43,7 @@ def style(key):
 
 
 def lines():
-    texts = json.loads((LANG / "ending.json").read_text()) | json.loads((LANG / "ending/grok.json").read_text())
+    texts = json.loads((LANG / "parked/ending/ending.json").read_text()) | json.loads((LANG / "parked/ending/grok.json").read_text())
     his = r"table\.crack(ed)?|mecha\.(hello|round\.\d|meltdown|sorry\.\d|chat\.\d+)|tower\.(hello|flee\.\d|chat\.\d+)|road\.\d+|last\.(cant|hey)"
     for key, text in texts.items():
         name = key.removeprefix("killclaude.ending.")

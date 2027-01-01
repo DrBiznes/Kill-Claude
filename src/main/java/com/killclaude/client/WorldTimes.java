@@ -1,8 +1,8 @@
 package com.killclaude.client;
 
 import com.killclaude.KcIds;
-import com.killclaude.ending.boss.LastTown;
-import com.killclaude.ending.road.LongWay;
+import com.killclaude.rooms.content.parked.ending.boss.LastTown;
+import com.killclaude.rooms.content.parked.ending.road.LongWay;
 import com.killclaude.rooms.content.fine_print.FinePrint;
 import com.killclaude.rooms.content.sandbox.Sandbox;
 import java.util.List;

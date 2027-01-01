@@ -63,7 +63,7 @@ public final class KillClaudeClient {
         com.killclaude.physics.torpedo.client.TorpedoClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         com.killclaude.world.miniature.client.ShownWorldRenderer.init(modBus);
-        com.killclaude.ending.client.EndingClient.init(modBus);
+        com.killclaude.rooms.content.parked.ending.client.EndingClient.init(modBus);
         com.killclaude.client.sky.Skies.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);

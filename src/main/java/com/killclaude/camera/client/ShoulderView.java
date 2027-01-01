@@ -2,7 +2,7 @@ package com.killclaude.camera.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.ArtificeBridge;
-import com.killclaude.ending.drive.GuardianRideEntity;
+import com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity;
 import com.killclaude.physics.SableBridge;
 import io.github.leawind.perspectiveapi.api.PerspectiveBehavior;
 import io.github.leawind.perspectiveapi.api.PerspectiveContext;

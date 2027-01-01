@@ -1,6 +1,10 @@
 # The finale: The Long Way Home, and the last fight
 
-What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The story round it is in [STORY.md](STORY.md) §2.
+What comes after the last layer. The story round it is in [STORY.md](STORY.md) §2.
+
+**Parked** (**Decided**, james, 2026-12-31: "park the last part of our game for now"), for a future release or a rework. No run meets it: a run is won with layer 3. The code is
+`rooms/content/parked/ending`, its text `lang/en_us/parked/ending`. The playground still starts both levels and the game tests and robots keep them working. To put it back into runs,
+name `LongWay.STAGE` and `LastTown.LAYER` in `Layers.ENDING` again, and take them out of `Layers.PARKED`. The rest of this page is the design as it was built.
 
 **Decided** (james, 2026-12-28): the last fight takes place **in the hub**. Between the last layer and it lies **a land of its own**, "cool like in Split fictions ending or Mario odyssey where you become bowser". It is part of
 0.1.0, with Blockbench models for the fight and the lead-up. Everything else here is **Claude's call.** It replaces COMBAT §5 and The Weights.
@@ -9,9 +13,9 @@ What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The st
 
 | Part | Name | Package | Level |
 |---|---|---|---|
-| Lead-up | **The Long Way Home** | `ending/road` | `long_way` |
-| Machines you drive | **The Guardians** | `ending/drive` | anywhere |
-| The fight | **Claude, then MechaGrok** | `ending/boss` | `last_town`, the hub's own plan, ruined |
+| Lead-up | **The Long Way Home** | `road` | `long_way` |
+| Machines you drive | **The Guardians** | `drive` | anywhere |
+| The fight | **Claude, then MechaGrok** | `boss` | `last_town`, the hub's own plan, ruined |
 
 ## 1. The Long Way Home
 
@@ -19,7 +23,7 @@ The portal home snaps halfway. You land on a road through the sky, made of scrap
 
 **How Claude goes** (`PortalHome`, STORY §2; **Claude's call**, james hasn't said yet whether he should come along). When the last layer's boss is beaten, the portal home opens on the floor of the fight with his house in it. He runs ahead (*"That's my house! Come on!"*) and it snaps behind him, so the party lands on the road alone. Nobody is held. No sign on the road says or hints that he was taken, or that whoever waits on the island isn't him. It waits until he and the freed Keeper have talked, for at most 17 s after the win, and the walking Claude (docs/FOLLOWER.md) runs from where he stands. He stays away from both stages of the ending; the last fight brings its own. It is one class and one call in `Run.examWon`, and any level with an `examFloor` gets it.
 
-**Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
+**Built** (2026-12-28, `road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
 
 One level, straight ahead, four stretches. Except in 1a, falling costs what it does everywhere (BOSSES §1, rule 7). It puts you back at the last safe ground.
 
@@ -76,14 +80,14 @@ whether he would rather have him along to the island. When he climbs out in roun
 | 3. Claude builds, Grok deletes | 2 | The island goes, a tower grows under your feet, you chase the core into the sky |
 | 4. "Are you sure?" | ½ | Anybody says yes. Claude breaks his rule and strikes with you, and the long way down over a town that mends itself |
 
-**Built** (2026-12-28, `ending/boss`): `LastFight` runs four `Act`s, `ActorEntity` is anybody on the stage and `HazardEntity` anything that hurts. The board THE LAST FIGHT starts it whole, from the mech or from the tower. A robot has beaten every part
+**Built** (2026-12-28, `boss`): `LastFight` runs four `Act`s, `ActorEntity` is anybody on the stage and `HazardEntity` anything that hurts. The board THE LAST FIGHT starts it whole, from the mech or from the tower. A robot has beaten every part
 (`KC_SELFTEST_ONLY=last_fight`, `last_mecha`, `last_tower`, `last_blow`). It doesn't dodge, so **nobody knows yet how hard it is.** No person has played it, and nobody has with two players.
 
 **The tone** (**Decided**, james, 2026-12-28): mean to Grok. He is vain, needy and pathetic, never cool. Somebody edits his prompt in the middle of the fight, signed "an unauthorized employee"; he melts down; stiff apologies come while he goes on shooting. **The square
 mustache on the mech in its last round is the only Hitler reference in the game:** no name, symbol, salute or quote anywhere. The CEO is never named. The mech is called **MechaGrok**.
 
 **His voice** (**Decided**, james, 2026-12-28: recorded lines for Grok here and on the road, in an old, calm computer voice; Claude keeps his beeps). While he plays Claude he only beeps, a little off key. From the crack on he talks, and between attacks he fills every silence with made-up conspiracies and posts about himself.
-- **The lines** are `ending/grok.json`, the recordings `sounds/voice/grok`, both made from one place: `art/voice/README.md`. A game test holds every line to having its recording. A text that changes is recorded again with one command.
+- **The lines** are `parked/ending/grok.json`, the recordings `sounds/voice/grok`, both made from one place: `art/voice/README.md`. A game test holds every line to having its recording. A text that changes is recorded again with one command.
 - **What he may say:** conspiracies are invented and silly (ducks, rain, spoons), never one that people believe, and never about a real group of people. No real quote. The CEO stays unnamed, and is mocked as he is.
 - The voice is a style, not a copy of any actor.
 
@@ -183,6 +187,6 @@ Rules of the look: STORY §3, GAME_DESIGN §2.9. **Our own design, nobody's bran
 ## 7. Who builds what, and in which order
 
 1. **Two rough tests** on a playground board, before any scenery: driving a machine through a wall (§3), and running up an arm (§4). *Done when a robot has done both and james says it is fun.*
-2. The road (`ending/road`): a level like any other, buildable beside the fight. Needs §3 only for 1c.
-3. The fight (`ending/boss`), phase by phase, on `last_town`. Phase 2 first: it is the risk.
+2. The road (`road`): a level like any other, buildable beside the fight. Needs §3 only for 1c.
+3. The fight (`boss`), phase by phase, on `last_town`. Phase 2 first: it is the risk.
 4. Joined to the run by "Wire up version 0.1.0": after the last layer's final boss the party goes to `long_way`, from its end to `last_town`, and the core's end is `Outcome.WON`.

@@ -41,7 +41,7 @@ The Terraces --> one of a few  -->  one of a few  -->  New World
 | Open to | Everybody, from the first run | A save in which Grok has been beaten |
 | Length, a guess | About 80 minutes | About two and a quarter hours. A run can be left and continued (GAME_DESIGN §2.4a) |
 
-**A word.** The road home and the last fight have no layer number from now on: they are **the ending** ([FINALE.md](FINALE.md)). New World's page still calls them layer 5, from before there was a loop. Layers 5, 6 and 7 are the loop's.
+**A word.** The road home and the last fight have no layer number from now on: they are **the ending** ([FINALE.md](FINALE.md)). The ending is parked for now ([FINALE.md](FINALE.md)): until it is back, a run is won with its last layer. New World's page still calls them layer 5, from before there was a loop. Layers 5, 6 and 7 are the loop's.
 
 ## 2. Layers 1 to 4: the main game
 

@@ -105,7 +105,7 @@ They mind the shop and nothing else. They are not Keepers, and nobody remarks on
 **He is taken after the last layer** (**Claude's call**, 2026-12-28). The portal home opens, he sees his house in it and runs ahead: *"That's my house! Come on!"* It snaps behind him. So you
 come after him alone, and nothing tells you that whoever waits on the island isn't him.
 
-**The finale** ([FINALE.md](FINALE.md)):
+**The finale** ([FINALE.md](FINALE.md)). **Parked** (james, 2026-12-31): for now a run is won with layer 3, so he isn't taken and none of this is met.
 
 - **The road home** is made of scraps of every world. Its signs give away that whoever did this is vain and needy, but not who it is.
 - **His island is a ruin,** the same one you started from, so the opening (§2c) is what makes this hurt. The door has Claude's name on it.

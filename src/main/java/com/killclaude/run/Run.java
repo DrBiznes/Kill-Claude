@@ -10,7 +10,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.FinalBossEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
-import com.killclaude.ending.road.PortalHome;
+import com.killclaude.rooms.content.parked.ending.road.PortalHome;
 import com.killclaude.follower.WalkingClaude;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.RunItems;

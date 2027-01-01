@@ -21,7 +21,7 @@ import com.killclaude.camera.Films;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.melee.MeleeModule;
-import com.killclaude.ending.drive.GuardianRideEntity;
+import com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmPayload.Kind;
 import com.killclaude.physics.SableBridge;

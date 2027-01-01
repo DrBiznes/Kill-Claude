@@ -7,7 +7,7 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 
 **Versions** (**Decided**, james, 2026-12-29): minor versions (0.2.1, 0.2.2, perhaps up to 0.2.20) are fixes and playtest feedback, even when that adds content. A version like **0.3.0** is a big, focused content update: more branches behind the same doors (§3b), layer 4, the modifiers and the other ending. The `-b` builds ended with 0.2.0-b6.
 
-**In the game** (§3a has the table): three layers of a run and the ending, five worlds (The Terraces, The Sandbox, The Frontier, Cold Storage, The Fine Print), the hub as an island of its own, run saving, the invite lobby, watching, the live director with a stand-in, 86 passive items, our own camera, HUD, menus and fonts, music and sound for every layer, playtest stats.
+**In the game** (§3a has the table): three layers of a run (the ending after them is parked, §3c), five worlds (The Terraces, The Sandbox, The Frontier, Cold Storage, The Fine Print), the hub as an island of its own, run saving, the invite lobby, watching, the live director with a stand-in, 86 passive items, our own camera, HUD, menus and fonts, music and sound for every layer, playtest stats.
 
 **0.2.3** (james, 2026-12-30) gathers a day of work, local and from cloud chats, in one build ([CHANGELOG.md](CHANGELOG.md)):
 
@@ -54,7 +54,6 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 | What | Where |
 |---|---|
-| The last fight: card table, MechaGrok, the tower, "Are you sure?". A robot has won it | [FINALE.md](FINALE.md) §2 |
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
@@ -118,7 +117,7 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 | Layer 3 | The Fine Print | **Built, in runs.** Robots only |
 | Layer 3 | Latent Space | **Designed,** a future plan. Nothing built |
 | Layer 4 | New World | **Designed,** a future plan that may change after playtests. james has read it and changed it. Nothing built |
-| The ending | The Long Way Home, Mecha Grok | **Built.** A robot has won it. james hasn't played it yet |
+| The ending | The Long Way Home, Mecha Grok | **Built, parked** (§3c): no run meets it. james hasn't played it |
 | The other way | The trial that unlocks a modifier | **Designed** on New World's page, §6. Greed can be switched on freely meanwhile |
 | Between layers | Talk to the freed Keeper to go on; Tokens reset | **Decided** on 2026-12-29, in work in other threads |
 | The loop | Layers 5 and 6, the taken-over look | **An idea with rules:** james's rules are decided, the rest is proposed (WHOLE_GAME §5) |
@@ -131,10 +130,10 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 **The order** (**Decided**, james, 2026-12-29: the main game first, looping after it, layer 7 and its boss last):
 
 1. **The main game.**
-   1. 0.1.0 as it stands, layers 1 to 3 and the ending, with what the playtest of 2026-12-29 asked for. james plays the ending.
+   1. Layers 1 to 3, with what the playtest of 2026-12-29 asked for. A run is won with layer 3; the ending is parked for a later release or a rework.
    2. Cold Storage moves to layer 2.
    3. 0.3.0 begins with more branches behind the same doors, themed sets first (§3b).
-   4. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step and the ending follows layer 4. That is the first complete game.
+   4. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step, and the ending comes back after layer 4, as it was or reworked. That is the first complete game.
    All of it is built so that the loop needs no rebuilding: WHOLE_GAME §7.
 2. **The loop:** the choice at the Keep, layers 5 and 6, the taken-over look, one loop-only world, and until layer 7 exists the way home after layer 6.
 3. **Layer 7 and the new final boss,** and more loop-only worlds.
@@ -202,6 +201,10 @@ Notes, not a plan: none of it is started, and each world gets its brief when its
 - **Whoever takes it** moves the classes into the world's own package, gives the elevator its stops, and takes the stage out of `Layers.PARKED`. For The Collector: name `CollectorCourt.COLLECTOR` in the world's `finals`, drop `parked()` and the court, and give it a song, a trophy and a Keeper's line.
 - **Also kept, as sources only:** the Blockbench files and scripts of The Cache's bosses and people in `art/` (`collector`, `collector_arm`, `angler`, `magpie`, `siphon`, `figurehead`, `deck_cannon`, `evictor`, `bottling`, `keeper_cache`, `world_cache`, and `art/items/golden_things.py`). The torpedo tubes (`physics/torpedo`, ROOM_KIT §4l), the brass and verdigris blocks, the sea glass and the room that rolls (CAMERA §3a) are in the game and free.
 - **Not kept:** the land, the tide, the four branches and their rooms. They are in the history at the same commit, and nobody should build from them.
+
+**1b. Parked: the ending** (**Decided**, james, 2026-12-31). The way home and the last fight, both built, out of runs until a future release or a rework. A run is won with its last layer. Where it is, how it stays working and how it goes back: [FINALE.md](FINALE.md).
+
+**Open with it:** winning layer 3 still counts as saving Claude, so the hub, the menu and the credits change as they did after the last fight, and the credits name Grok, whom no run now shows.
 
 **2. A new world: a pagoda** (**Proposed**; the theme and three ideas are james's, 2026-12-30). A tower in the Japan of the Edo period, samurai with anime powers, and the joke is on the shows everybody has been watching: Demon Slayer and its kind, and the isekai ones. The start of a brief is [layers/training_arc/README.md](layers/training_arc/README.md).
 

@@ -71,6 +71,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** King of the Castle: his sand reaches you on the towers, at every height.
 - **King of the Castle:** hold out on top, jumping and sneaking, before he leaps up.
 
+## 0.2.5
+- **The ending is set aside for now:** a run is won after the third layer.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
