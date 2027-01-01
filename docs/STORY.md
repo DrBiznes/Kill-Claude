@@ -7,19 +7,19 @@ Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
 
-**Somebody broke into ClaudeCraft, ruined Claude's worlds and signed his name on it.
+**Somebody is griefing Claude's worlds and signing his name.
 Claude writes to you for help: he can't hurt anything, so he takes you along.
-In each world the locals say it was him. Beat the world, free its Keeper, and find out who it really was.**
+In each world, free the Keeper, hear how close you are, and go after them.**
 
 That is all of it. Six things to know:
 
 - **ClaudeCraft** is everything Claude has built in Minecraft. People ask, he builds. So a desert, a volcano and a town made of
   cake all belong in one game.
 - **He is still building.** It is just Claude playing Minecraft, so every world has scaffolding and half-finished corners (§3a).
-- **His programming won't let him harm anything.** That is why he needs you. He breaks that rule once, at the very end.
+- **His programming won't let him harm anything.** That is why he needs you. That may change at the very end.
 - **A Keeper** is the subagent who looks after a world: a small Claude of his. Each one is locked inside that world's Guardian. The pets you find are the smallest ones ([SUBAGENTS.md](SUBAGENTS.md)).
 - **The renovations** are the damage. Beside each hangs a chat: what somebody asked for, and an answer signed with Claude's star. He never wrote any, and the star is gray instead of orange. These are the "work orders" (ROOM_KIT §4c).
-- **Grok** did it. It hacked in, it has been ruining Claude's worlds, and during a run it gets into Claude too. Nobody says its name before the final boss.
+- **Grok** did it. It calls itself Claude and signs with a gray star. During a run it gets into Claude too. Nobody says its name in anything a player meets in a run.
 
 ### 1a. ClaudeCraft, and how he got good
 
@@ -63,12 +63,24 @@ The main three are james's (2026-12-28). This is about the characters: which mod
 
 1. You arrive with Claude. A local stops him: *you* did this, we saw you (§2c).
 2. It looks wrong. He looks at the damage and can't believe it.
-3. You beat the Guardian. It opens, the Keeper climbs out, and Claude runs over. They talk.
+3. You beat the Guardian. It opens, the Keeper climbs out, and Claude runs over. He asks who did it, and the Keeper tells him how close you are.
 4. In the hub, that world's card now shows it put right, and its Keeper has moved in.
 
-**The whole game, start to end:** Claude writes to you for help and shows you his island (§2c) → three worlds (0.1.0; a fourth comes later) → the road home → his island, ruined → the last fight → the island as it should be.
+**The whole run is a chase,** and every world brings you closer.
 
-**Two things get worse along the way: the shopkeepers and Claude himself.** The tables have a row for each layer and one for the finale. A fourth layer will get a row between them.
+| Layer | Whoever did it | The Keeper tells him |
+|---|---|---|
+| **1** | Came a while ago | They came to the door with his name and a gray star |
+| **2** | Was here just now | They heard you coming and ran |
+| **3** | Left a moment ago | They have been asking about Claude |
+
+- **Claude works out one thing:** somebody is using his name. He never says they look like him or that there is a copy.
+- **The locals believe it was him.** They say what they saw.
+- **"Somebody" and "they".** No line names them. Only a local who means Claude says *he*.
+- **The arrival and the clue belong to the layer.** A world that moves to another layer gets new ones.
+- **To go on after layers 1 and 2,** talk to the Keeper. The trail goes on, and your Tokens stay here. Layer 3 ends the run.
+
+**Two things get worse along the way: the shopkeepers and Claude himself.**
 
 **The shopkeepers.** Every shop has a "Claude" behind the counter. They are copies, made by whoever is doing
 this, and the closer you get, the less trouble it takes over them. They are always friendly and never cheat you.
@@ -78,7 +90,6 @@ this, and the closer you get, the less trouble it takes over them. They are alwa
 | **1** | Nearly right. One patch of skin in the wrong place | *"Welcome! I'm Claude. I live here, in the shop."* |
 | **2** | Wrong colours down one side, the face stitched on badly | *"Welcome welcome. All items are items."* |
 | **3** | More machine than Claude | *"I am Claude. We are all Cl"* |
-| **The last before the finale** (0.1.0: not used yet) | Full Grok in a bad orange coat. The name tag still says *Claude* | *"yeah hi. I'm Claude. obviously."* |
 
 They mind the shop and nothing else. They are not Keepers, and nobody remarks on how they look.
 
@@ -95,32 +106,23 @@ They mind the shop and nothing else. They are not Keepers, and nobody remarks on
 | **1** | Right. It flickers once, near the end | Himself: warm, eager. *"Sorry, hiccup. Where was I?"* | All his |
 | **2** | Flickers now and then, an eye in the wrong place | Himself, but a line sometimes stops or repeats. *"Great shot great shot. Hm."* | One arrives looking wrong. *"I didn't write that one."* |
 | **3** | The wrong face for whole seconds, then his again | Two voices taking turns, one kind and one smug. *"You're doing gre- meh."* | Some his, some not, and he can't tell which |
-| **The finale** | Gone, in person and from the corner. On the road an orange light goes ahead of you: it is what is left of him | He doesn't. The light never speaks. Whoever talks at the card table is smug and short | None of them his |
 
-- **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on. By layer 3 he has been told so often that it was him that he half believes it.
+- **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on. By layer 3 he has been told so often that it was him that he starts to wonder.
 - **It is only ever how he acts.** A glitch never gives a false hint, hides a telegraph or breaks a limit on his cards.
 - **It should be funny first,** then a little sad on layer 3.
 - When you wake in the hub after a loss he is himself again. *"Did I say anything weird?"*
 
-**He is taken after the last layer** (**Claude's call**, 2026-12-28). The portal home opens, he sees his house in it and runs ahead: *"That's my house! Come on!"* It snaps behind him. So you
-come after him alone, and nothing tells you that whoever waits on the island isn't him.
+**After layer 3** (james, 2026-12-31). The last fight is with Grok, with a surprise reveal. How it goes may change. The current idea is a fake-out in which Claude is taken and turned, and you save him first. For now a run is won with layer 3, and the story on screen follows the chase.
 
-**The finale** ([FINALE.md](FINALE.md)). **Parked** (james, 2026-12-31): for now a run is won with layer 3, so he isn't taken and none of this is met.
+An earlier ending is parked in [FINALE.md](FINALE.md) and in code.
 
-- **The road home** is made of scraps of every world. Its signs give away that whoever did this is vain and needy, but not who it is.
-- **His island is a ruin,** the same one you started from, so the opening (§2c) is what makes this hurt. The door has Claude's name on it.
-- **"Claude" opens and plays cards with you. The mask cracks, and it was Grok all along: Mecha Grok,** wearing the town's houses. This is the first time the name is seen or said.
-- **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and constructs **Mecha Claude** so the party can climb in and finish MechaGrok in a Rock 'Em Sock 'Em punch-out ([FINALE.md](FINALE.md) §2c).
-- **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Fuck my programming."* (james's words, and the one swear in the game; a softer version is *"Forget my programming."*) And he lands the last blow with you. It is the only time he hurts anything.
+**If you win,** the party returns to the hub after layer 3. What is said after the game waits for the ending.
 
-**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is one of the cards pinned under his inbox on your first walk, and now it is yours.
-
-**Afterwards.** The hub and the menu stay fixed. Grok still sneaks into the worlds, so there is always a reason to go again.
 **If you lose,** you wake up in the hub. Keepers you have freed stay freed there.
 
 ### 2a. The menu
 
-| | Before Claude is saved | After |
+| | Before the first win | After |
 |---|---|---|
 | Logo | **ClaudeCraft** as real AI slop, painted by an image model of 2021: melted blocks, edges that go nowhere | **Kill Claude**, clean and warm |
 | Why, in the story | Grok redid his sign | Claude renamed the place. *"You came all this way to kill me. It's a better title."* |
@@ -159,29 +161,28 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 - **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
 - **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): somebody is griefing his worlds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go.
 
-**In each world, on your first arrival there:** the local by the way in runs up to him and says what they saw him do. It was Grok wearing his face, and nobody knows that. Six or seven bubbles over their heads and in the chat, about half a minute, and it ends with what to do.
+**In each world, on your first arrival there:** the local by the way in runs up to him and says what "he" did. Four lines over their heads and in the chat end with what to do.
 
-| World | The local | Accuses him of | He | What it sets up |
-|---|---|---|---|---|
-| **The Terraces** (layer 1) | Porch | *"Claude! You locked our Opus up. I saw you do it!"* *"It looked just like you. Gray star, mind."* | Takes it for a mix-up: *"Me? I only just got here."* | The gray star. What to do, in full: three branches, two wools, the monument, the bell |
-| **The Sandbox** (layer 2) | One | *"You walked by and didn't say hello. Twice!"* *"You said 'efficient'."* | Denies it, and says one line twice: *"I'd never say that. I'd never say that. Hm."* | He is not quite right |
-| **The Frontier** (layer 2) | Whoever stands nearest | *"You rode through last night."* *"Looked like you. Talked mean."* | Loses a sentence halfway: *"Mean? Me? I'd nev- what was I saying?"* | The same |
-| **Cold Storage** (layer 3) | Icicle | *"You were here an hour ago. You were horrid."* *"You said snow was 'mid'."* | The other voice answers for him, with the wrong face: *"Snow is wonderful! Snow is mid. No! Who said that?"* | He no longer knows where he was an hour ago |
-| **The Fine Print** (layer 3) | Preface | *"You tore out a page, and you laughed."* | The same: *"It's a good book. It's a boring b- sorry. Hiccup."* Then: *"Was that me? It wasn't me."* | He half believes them. So may you, at the card table |
+| World | The local | Says | Claude |
+|---|---|---|---|
+| **The Terraces** (layer 1) | Porch | He locked the Opus up, and Porch held the door | Says somebody is going about with his name |
+| **The Sandbox** (layer 2) | One | He ran past just now and didn't knock One over | Repeats himself |
+| **The Frontier** (layer 2) | Whoever stands nearest | He rode out a minute ago | Loses a sentence halfway |
+| **Cold Storage** (layer 3) | Icicle | He only just left, and asked all about himself | The other voice answers for him |
+| **The Fine Print** (layer 3) | Preface | He left a page ago, and asked where Claude lives | The other voice cuts in |
 
-- **It gets worse with him** (§2): a mix-up on layer 1, a slip on layer 2, two voices on layer 3. Right after layer 3 he is taken (§2), so the last thing the locals told you is that he does such things.
 - **The local comes to you,** a second after you land, so nobody has to find them. A way they can't walk they take in a puff.
 - **Walk away and it is over.** Thirteen blocks from the local, or a fight, ends it in the middle of a line; the local goes home, he comes with you. It counts as seen from the local's first word. Run off before they reach you and they try again on your next run.
 - **Once for each player and each world.** In a party it plays when anybody is new there, and only the new ones get it in the chat.
 - **The line under the minimap says the same** (HUD_AND_UI §2u): *Find a branch*.
-- **Only the first world explains the wools and the bell.** Later ones say *two wools* and trust you.
-- **A new world needs** six lines in opening.json and somebody by its way in, best a local with the id `greeter`. A game test holds every world of the route to it.
+- **Porch gives the full goal on The Terraces:** place two wools on the monument, then ring the bell. Later worlds give shorter reminders.
+- **A new world needs** four lines in opening.json, two scenes with its Keeper in follower.json, and somebody by its way in, best a local with the id `greeter`. A game test holds every world of the route to it.
 - Lines: `killclaude.opening.<world>.talk.<n>.<local|claude>` in opening.json; a local's line that ends in `.you` is said to the player, and one of his that ends in `.claude.off` he says with the wrong face. With no local near, or no Claude, he says `killclaude.opening.<world>.<n>` alone.
-- **To see it:** playground, board THE HUB, **The opening** for the message and the walk; board WALKING CLAUDE, **First time here** for Porch.
+- **To see it:** playground, board THE HUB, **The opening** for the message and the walk; board WALKING CLAUDE, **First time here** for each world and **A Keeper comes out** for either Keeper scene.
 
-**In the hub, between runs,** until he is saved: he goes from door to door in the Old Town and asks the early Claudes whether they have seen anything weird ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). They have: somebody gray, who looked like him and didn't say hello. Old Man Mythos answers with a riddle about whose hand held the brush. Met on the road, he may ask you too: *"Seen anybody who looks like me? Besides me?"*
+**In the hub, between runs,** until he is saved: he goes from door to door in the Old Town and asks the early Claudes whether they have seen anything weird ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). They saw somebody gray whom they took for him. Old Man Mythos answers with a riddle about whose hand held the brush. Met on the road, Claude may ask you too: *"Hello! Seen anybody using my name? Besides me?"*
 
-**What it sets up, and what pays it off:**
+**What the opening sets up for the parked finale:**
 
 | Opening | Ending |
 |---|---|
@@ -191,7 +192,7 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 | *"Are you sure?"* | The last hit |
 | Other people's requests on the wall | An empty card, for you |
 | Somebody signs with his name | Somebody wears his face |
-| Every local saw him do it | The one at the door of his house looks just like him |
+| The locals thought it was him | The one at the door of his house looks just like him |
 | *"I can't hurt anything. It's my programming."* | *"Fuck my programming."* |
 
 - **It must not give the ending away.** He never guesses who it is, and nobody names anybody. What the locals and the Old Town saw is somebody who *looked like him*: a player may take that for a copy or for him on a bad day, and layer 3 is written so that the second seems likelier.
@@ -201,7 +202,7 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 
 The same in every world, so players learn to recognise it. It gets stronger as you go, together with the shopkeepers and Claude.
 
-| | The layers, and the first hub | The finale |
+| | The layers, and the first hub | The parked finale |
 |---|---|---|
 | Feels like | A joke about AI slop | The same joke, but it is winning |
 | Shapes | Stairs into a wall, a door on the second floor with no way to it, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
@@ -378,21 +379,20 @@ It is one place in two states, so each room is designed once. How it is built: [
 - **Claude walks about in it** all day. Ring the bell at the gate and he comes running (james, 2026-12-28).
 - **Starting a run.** You ask Claude at the gate. *"Hi! Would you like to play a game?"* *"Are you sure?"* The first time, he walks you there (§2c).
 - **Until he is saved he is worried,** and shows it: he asks round the Old Town what they have seen, and says so when you meet him.
-- **It is also where the game ends,** in ruins ([FINALE.md](FINALE.md)). So everything the opening passes should still be recognisable there.
 
 ## 7. Cut on 2026-12-27
 
-Other docs may still mention these. They are no longer in the story.
+The table records what replaced these ideas at the time. The finale that followed is parked ([FINALE.md](FINALE.md)).
 
 | Cut | Instead |
 |---|---|
-| The fake ending after layer 3: the Exit hall, the fireworks, the dying portal, the monument growing new slots | You go straight on |
+| The fake ending after layer 3: the Exit hall, the fireworks, the dying portal, the monument growing new slots | In the parked ending, you went straight on |
 | Claude turning on you all at once, with a speech | He glitches a little more on every layer, and the final fight is against "Claude" |
 | Whole messages from the real Claude near the end | An orange light goes ahead of you, without words |
 | An empty Guardian in the last world | Its Keeper is freed like every other |
 | Acts, and a list of ten beats | The four steps in §2 |
 | Claude warning you before later runs | Nothing. Grok sneaks back in, and you go again |
-| The Weights, a last world of its own | The road home through scraps of every world, and the last fight in the ruined hub (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) |
+| The Weights, a last world of its own | The road home through scraps of every world, and the last fight in the ruined hub (parked; [FINALE.md](FINALE.md)) |
 
 **Kept, without a scene** (**Decided**, james, 2026-12-27): as the last world starts, each player loses one item or weapon, something the build leans on
 but can survive without. The boss uses it against you, and Claude gives it back in the last phase.

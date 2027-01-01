@@ -80,10 +80,7 @@ public final class WalkingClaude {
     /** He goes and looks at what is this near to whoever he walks with, and gives up this far from them. */
     private static final double NOTICES = 16, LETS_GO = 24;
     private static final int WALK_THERE = 20 * 9, LOOKS = 20 * 4;
-    /** What he and a Keeper say: he, the Keeper, he. */
-    private static final List<String> TALK = List.of("keeper.meets", "keeper.answers", "keeper.goes");
-    /** How long one of them has if the director says it elsewhere. */
-    private static final int ELSEWHERE = 60;
+    private static final List<String> TALK = List.of("claude", "keeper", "claude", "keeper", "claude");
     private static final double WALK = 0.9, BRISK = 1.05, HURRY = 1.25;
     private static final String LINES = "killclaude.follower.";
 
@@ -145,6 +142,7 @@ public final class WalkingClaude {
     private @Nullable KeeperEntity keeper;
     /** How many lines he and the Keeper have said, and when the next one may come. */
     private int talk, talkGoesOn;
+    private String scene;
     private int flickers = 20 * 30, flickerEnds;
     private int handsFull;
     /** Until when the director speaks through him. */
@@ -258,12 +256,13 @@ public final class WalkingClaude {
 
     /** Whether he runs to a Keeper who has just come out, or still talks with them. */
     public boolean talking() {
-        if (body() == null) return false;
+        if (body() == null || run.keeperSceneExpired()) return false;
         if (keeper != null) return keeper.isAlive() && !talked();
         return !body.level().getEntitiesOfClass(KeeperEntity.class, body.getBoundingBox().inflate(48)).isEmpty();
     }
 
-    private boolean talked() {
+    /** The final line has had its full reading time. False also while he has yet to arrive. */
+    public boolean talked() {
         return talk == TALK.size() && now >= talkGoesOn;
     }
 
@@ -491,13 +490,17 @@ public final class WalkingClaude {
     private boolean greetKeeper() {
         if (keeper == null) {
             if (now % 10 != 0) return false;
-            keeper = body.level().getEntitiesOfClass(KeeperEntity.class, body.getBoundingBox().inflate(48)).stream().findFirst().orElse(null);
+            keeper = run.guide();
+            if (keeper == null) keeper = body.level().getEntitiesOfClass(KeeperEntity.class, body.getBoundingBox().inflate(48)).stream().findFirst().orElse(null);
             if (keeper == null) return false;
+            // Pick a whole conversation. The playground can replay either with an even or odd seed.
+            scene = "keeper." + run.world().id() + ((run.seed() & 1) == 0 ? ".a." : ".b.");
+            if (!Language.getInstance().has(LINES + scene + "1.claude")) scene = "keeper.any.a.";
             drop();
             body.hush();
         }
         // All said: he comes along again.
-        if (!keeper.isAlive() || talked()) return false;
+        if (!keeper.isAlive() || talked() || run.keeperSceneExpired()) return false;
         body.stance(Stance.NONE);
         double far = body.distanceTo(keeper);
         if (far > 2.6) {
@@ -515,11 +518,15 @@ public final class WalkingClaude {
             body.getNavigation().stop();
         }
         body.face(keeper.getEyePosition(), 10);
+        if (talk == 0 && !run.readyForKeeper()) return true;
         if (talk < TALK.size() && now >= talkGoesOn) {
             if (talk == 0) gesture(Gesture.CHEER);
-            String event = TALK.get(talk) + "." + run.world().id();
-            // The Keeper's is the one in the middle.
-            talkGoesOn = now + (listener != null && listener.noticed(run, event) ? ELSEWHERE : Talk.say(talk == 1 ? keeper : body, pick(event)));
+            String speaker = TALK.get(talk);
+            String event = scene + (talk + 1) + "." + speaker;
+            if (listener != null) listener.noticed(run, event);
+            int readingTicks = Talk.say(speaker.equals("keeper") ? keeper : body, Component.translatable(LINES + event));
+            talkGoesOn = now + readingTicks;
+            run.keeperSpoke(readingTicks);
             talk++;
         }
         return true;

@@ -12,6 +12,7 @@ import com.killclaude.enemy.boss.FinalBossEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.rooms.content.parked.ending.road.PortalHome;
 import com.killclaude.follower.WalkingClaude;
+import com.killclaude.talk.Talk;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
@@ -104,6 +105,7 @@ public final class Run {
     static final String FINALE = "finale/";
     /** The last fight as already won, to see what comes after it. */
     static final String WON = FINALE + "won";
+    static final String KEEPER_PREVIEW = FINALE + "keeper_preview";
     /** Before a branch: from its way in, not at its boss. */
     static final String BRANCH = "branch/";
     /** After a branch: one of its arrivals, or with its boss the round that starts with. */
@@ -221,6 +223,8 @@ public final class Run {
     private boolean overTold;
     @NotSaved("a finished run has no save")
     private int endAt, overAt;
+    @NotSaved("the Keeper scene plays only in the finished layer")
+    private int keeperDeadline;
     /** What the last boss left and nobody has picked up, looked up once a second, and the tick from which it is a goal. */
     @NotSaved("they lie in the world, and are looked up again")
     private List<ItemEntity> lyingRewards = List.of();
@@ -893,8 +897,8 @@ public final class Run {
 
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
-        if (wing.equals(WON)) {
-            practiseWin();
+        if (wing.equals(WON) || wing.equals(KEEPER_PREVIEW)) {
+            practiseWin(wing.equals(KEEPER_PREVIEW));
             return;
         }
         if (wing.startsWith(FINALE)) {
@@ -943,13 +947,26 @@ public final class Run {
     }
 
     /** The way down to the last fight, and then nobody is there. */
-    private void practiseWin() {
+    private void practiseWin(boolean previewKeeper) {
         progress.wingsEntered = true;
         hub.skip("ambush");
         toBell();
         examStarted = true;
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
-        hub.after(hub.site.examDelay + 40, () -> examWon(hub));
+        hub.after(hub.site.examDelay + 40, () -> {
+            // The skipped boss would already have let its Keeper out before the win.
+            findKeeper();
+            if (previewKeeper && keeper != null) {
+                // The bell can be outside speech range. Watch from the floor facing the Keeper.
+                Vec3 spot = keeper.position().add(0, 0.1, 7);
+                for (ServerPlayer player : party()) {
+                    hub.forgetGround(player, spot);
+                    player.setXRot(0);
+                    teleport(player, spot, 180);
+                }
+            }
+            examWon(hub);
+        });
     }
 
     /** Straight to the layer's last fight, as if these branches were done. */
@@ -1482,7 +1499,7 @@ public final class Run {
         if (!has(player) || who.level() != level) return false;
         if (!keeperWaits || player.isSpectator()) return true;
         keeper = who;
-        if (progress.ticks < endAt) {
+        if (waitingForScene()) {
             // What the win shows comes first: Claude and the Keeper have things to say to each other.
             player.displayClientMessage(Component.translatable("killclaude.keeper.busy"), true);
         } else if (askedAt == 0 || progress.ticks - askedAt > 200) {
@@ -1490,16 +1507,16 @@ public final class Run {
             lyingRewards = rewards();
             // Whoever walked past what the boss left hears of it before the question.
             for (ServerPlayer p : party()) if (hasReward(p)) p.sendSystemMessage(Component.translatable("killclaude.reward.left").withColor(0xFFC21E));
-            who.say(Component.translatable(hasReward(player) ? "killclaude.keeper.ask.reward" : "killclaude.keeper.ask"));
+            Talk.say(who, Component.translatable(hasReward(player) ? "killclaude.keeper.ask.reward" : "killclaude.keeper.ask." + Math.min(layer(), 2)));
             party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.keeper.sure"), true));
         } else if (progress.ticks - askedAt > 5) {
-            who.say(Component.translatable("killclaude.keeper.go"));
+            int farewell = Talk.say(who, Component.translatable("killclaude.keeper.go." + Math.min(layer(), 2)));
             sweepRewards();
             keeperWaits = false;
             reviveAll();
             // From here on nothing hurts them, however long the next layer takes (tick).
             Films.guard(party());
-            endAt = progress.ticks + 30;
+            endAt = progress.ticks + farewell;
         }
         return true;
     }
@@ -1571,7 +1588,7 @@ public final class Run {
     }
 
     /** The Keeper of this layer, also after they were asked: they show the next world. */
-    @Nullable KeeperEntity guide() {
+    public @Nullable KeeperEntity guide() {
         return keeper != null && keeper.isAlive() ? keeper : null;
     }
 
@@ -1585,6 +1602,14 @@ public final class Run {
     private void tickKeeper() {
         if (progress.ticks % 20 != 0) return;
         lyingRewards = rewards();
+        findKeeper();
+        if (!keeperTold && !waitingForScene()) {
+            keeperTold = true;
+            tip(Component.translatable("killclaude.keeper.tip"));
+        }
+    }
+
+    private void findKeeper() {
         if (keeper == null || !keeper.isAlive()) {
             Vec3 middle = keeperAt != null ? keeperAt : hub.site.examFloor != null ? hub.site.world(hub.site.examFloor.centre()) : entryOf(hub);
             keeper = level.getEntitiesOfClass(KeeperEntity.class, net.minecraft.world.phys.AABB.ofSize(middle, 160, 160, 160)).stream().findFirst().orElse(null);
@@ -1601,10 +1626,35 @@ public final class Run {
             keeperAt = keeper.position();
             keeper.world(world().id());
         }
-        if (!keeperTold && progress.ticks >= endAt) {
-            keeperTold = true;
-            tip(Component.translatable("killclaude.keeper.tip"));
-        }
+    }
+
+    /** Walk over while the loot flies. A late arrival still gets the whole conversation. */
+    public boolean readyForKeeper() {
+        if (outcome == null) return !finaleStarted(); // A Keeper placed directly by a playground test.
+        return progress.ticks >= rewardsAt && !keeperSceneExpired();
+    }
+
+    public boolean keeperSceneExpired() {
+        return outcome != null && progress.ticks >= keeperDeadline;
+    }
+
+    public void keeperSpoke(int readingTicks) {
+        keeperDeadline = keeperDeadline(progress.ticks, readingTicks);
+    }
+
+    /** Thirty seconds to reach the Keeper, then each line's actual reading time and three seconds to resume if interrupted. */
+    static int keeperDeadline(int now, int readingTicks) {
+        return now + (readingTicks == 0 ? 20 * 30 : readingTicks + 20 * 3);
+    }
+
+    /** Keep the original deadline for bringing out a missing Keeper. Never strand a party if Claude gets stuck. */
+    private boolean waitingForScene() {
+        WalkingClaude claude = WalkingClaude.of(this);
+        return waitingForScene(progress.ticks, keeperDeadline, endAt, guide() != null, claude != null && claude.talked());
+    }
+
+    static boolean waitingForScene(int now, int deadline, int earliest, boolean keeperPresent, boolean finished) {
+        return now < earliest || keeperPresent && !finished && now < deadline;
     }
 
     /** Whether the ending comes after this layer: Claude goes ahead then. */
@@ -1649,6 +1699,7 @@ public final class Run {
         }
         if (how != Outcome.NEXT) tell(new RunEvent.Over(how));
         overAt = progress.ticks;
+        keeperDeadline = keeperDeadline(overAt, 0);
         endAt = progress.ticks + (how == Outcome.QUIT || how == Outcome.LEFT ? 0 : how == Outcome.WON || how == Outcome.NEXT ? ending() : 80);
         if (how == Outcome.LEFT || stage() && (how == Outcome.WON || how == Outcome.NEXT)) return;
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
@@ -1699,6 +1750,10 @@ public final class Run {
         if (keeperWaits) tickKeeper();
         else if (outcome != null) {
             if (progress.ticks < endAt) return false;
+            if (outcome == Outcome.WON && !stage()) {
+                if (keeper == null) findKeeper();
+                if (waitingForScene()) return false;
+            }
             // No Keeper to ask, as before the ending: what the boss left comes along.
             if (outcome == Outcome.NEXT || outcome == Outcome.WON) sweepRewards();
             return true;
@@ -1765,7 +1820,7 @@ public final class Run {
             return lyingRewards.stream().filter(e -> e.isAlive() && player.getUUID().equals(e.getTarget()))
                     .map(e -> Locator.Mark.goal(Locator.Kind.CHEST, level.dimension(), e.position().add(0, 0.5, 0), Component.translatable("killclaude.goal.reward"), 0xFFC21E)).toList();
         }
-        if (site != null && keeperWaits && keeperAt != null && progress.ticks >= endAt) {
+        if (site != null && keeperWaits && keeperAt != null && keeperTold) {
             return List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), keeperAt.add(0, 1, 0), Component.translatable("killclaude.goal.keeper"), 0xD97757));
         }
         if (site == null || examStarted || outcome != null) return List.of();

@@ -472,7 +472,7 @@ public final class RunSelfTest {
         Run now = run;
         for (int layer = 1; layer <= LAYERS; layer++) {
             check(now.layer() == layer, "this is layer " + now.layer() + ", not " + layer);
-            if (!layer(now, number, photos && layer == 1)) {
+            if (!layer(now, number, photos && layer == 1, null)) {
                 after(map, seed, marker, before, Run.Outcome.WIPED, now, number % 2 == 1 ? layer - 1 : 0);
                 return;
             }
@@ -512,14 +512,12 @@ public final class RunSelfTest {
         for (int layer = 1; layer <= worlds.size(); layer++) {
             check(now.layer() == layer && now.world().id().equals(worlds.get(layer - 1)), "layer " + layer + " is " + now.world().id() + ", number " + now.layer());
             check(now.lastLayer() == (layer == worlds.size()) && now.beaten().size() == layer - 1, "in layer " + layer + " the last one is " + now.lastLayer() + ", beaten " + now.beaten());
-            if (!layer(now, number, false)) {
+            if (!layer(now, number, false, meal)) {
                 until("the way home", 400, () -> RunManager.current() == null);
                 check(now.outcome() == Run.Outcome.WIPED, "the run ended " + now(now));
                 return;
             }
             won.add(now);
-            Run layerNow = now;
-            on(() -> meal.during(server, layerNow)).forEach(RunSelfTest::problem);
             if (layer < worlds.size() || !Layers.ENDING.isEmpty()) now = cross(now, leaving);
         }
         for (int i = 0; i < Layers.ENDING.size(); i++) {
@@ -533,9 +531,10 @@ public final class RunSelfTest {
             if (!last) now = cross(stage, leaving);
         }
         Run end = now;
-        until("the way home", 400, () -> RunManager.current() == null);
+        until("the way home", 1400, () -> RunManager.current() == null);
         waitTicks(60);
         check(end.outcome() == Run.Outcome.WON, "the run ended " + now(end));
+        if (!end.stage()) FollowerCheck.problems(end).forEach(RunSelfTest::problem);
         for (WholeRunCheck player : kept) on(() -> player.after(server, won, end)).forEach(RunSelfTest::problem);
         on(() -> meal.after(server, won.size() * 2)).forEach(RunSelfTest::problem);
         home(end, marker, home);
@@ -573,7 +572,7 @@ public final class RunSelfTest {
             // Nothing takes them on by itself: the Keeper is asked, twice.
             waitTicks(60);
             check(on(() -> RunManager.current() == run && run.keeperWaits()), "the party was taken on before anybody talked to the Keeper");
-            until("the Keeper to take them on", 1200, () -> {
+            until("the Keeper to take them on", 1400, () -> {
                 if (run.keeper() != null) run.askKeeper(me(), run.keeper());
                 return !run.keeperWaits();
             });
@@ -619,7 +618,7 @@ public final class RunSelfTest {
     }
 
     /** Through one layer, to its last fight. @return false if they died, as the last run does */
-    private static boolean layer(Run run, int number, boolean photos) {
+    private static boolean layer(Run run, int number, boolean photos, @org.jetbrains.annotations.Nullable MealCheck served) {
         if (photos) shot("hub_start");
         goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
@@ -713,6 +712,8 @@ public final class RunSelfTest {
             check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
         }
         moves(run);
+        // The last win can send us home while the robot is still walking through the rewards.
+        if (served != null) on(() -> served.during(server, run)).forEach(RunSelfTest::problem);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
         // What the layer brought the ranch is counted once the next one stands (cross).
         if (run.lastLayer() && !(WHOLE && !Layers.ENDING.isEmpty())) LostRobot.after(true);
@@ -897,19 +898,27 @@ public final class RunSelfTest {
             });
             // Their own are out of reach while they stand there.
             int friends = on(() -> rewards(hub, friend()).size()), before = carries.get();
-            act(() -> friend().teleportTo(at.x, at.y, at.z));
+            act(() -> {
+                if (RunManager.current() == run) friend().teleportTo(at.x, at.y, at.z);
+            });
             waitTicks(30);
-            check(on(() -> rewards(hub, friend()).size()) < friends || carries.get() == before, "a friend picked up what the boss left for the host");
-            act(() -> friend().teleportTo(was.x, was.y, was.z));
+            if (on(() -> RunManager.current() == run)) check(on(() -> rewards(hub, friend()).size()) < friends || carries.get() == before, "a friend picked up what the boss left for the host");
+            act(() -> {
+                if (RunManager.current() == run) friend().teleportTo(was.x, was.y, was.z);
+            });
         }
         // Walked into, one after the other. One may be taken along with its neighbour. What has no room stays, and comes along at the crossing.
         for (var next : on(() -> rewards(hub, me()))) {
             if (on(() -> RunManager.current() != run)) break;
             // Walked into more than once: the game takes a moment to see the robot where it was put.
             for (int tries = 0; tries < 4 && on(() -> RunManager.current() == run && next.isAlive()); tries++) {
-                act(() -> me().teleportTo(next.getX() + 1.5, next.getY(), next.getZ()));
+                act(() -> {
+                    if (RunManager.current() == run && next.isAlive()) me().teleportTo(next.getX() + 1.5, next.getY(), next.getZ());
+                });
                 waitTicks(6);
-                act(() -> me().teleportTo(next.getX(), next.getY(), next.getZ()));
+                act(() -> {
+                    if (RunManager.current() == run && next.isAlive()) me().teleportTo(next.getX(), next.getY(), next.getZ());
+                });
                 waitTicks(24);
                 if (on(() -> !com.killclaude.items.PackRules.hasRoom(me().getInventory(), next.getItem()))) break;
             }
@@ -3892,7 +3901,7 @@ public final class RunSelfTest {
     }
 
     private static void after(String map, long seed, ItemStack marker, Vec3 before, Run.Outcome want, Run run, int breaks) {
-        until("the way home", 400, () -> RunManager.current() == null);
+        until("the way home", 1400, () -> RunManager.current() == null);
         waitTicks(10);
         check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
         director(want);
