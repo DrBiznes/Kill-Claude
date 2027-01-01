@@ -574,6 +574,7 @@ public final class SiteLoot implements SavePart {
             return false;
         }
         if (keeper != null) keeper.bought();
+        com.killclaude.world.hub.opening.FirstTimes.dismiss(player, com.killclaude.world.hub.opening.FirstTimes.Card.SHOP);
         if (straight) PackRules.give(player, offer.stack());
         else toss(player, pos, offer.stack());
         List<ItemStack> ammo = !meal && GunKit.isGun(offer.stack()) ? WeaponLoot.ammoFor(offer.stack()) : List.of();

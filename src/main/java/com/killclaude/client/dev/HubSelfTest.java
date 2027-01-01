@@ -357,11 +357,7 @@ public final class HubSelfTest {
         });
         step("the gate", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
-        server("into a run", player -> {
-            long hosts = java.util.stream.StreamSupport.stream(player.serverLevel().getAllEntities().spliterator(), false).filter(e -> e instanceof ClaudeEntity c && c.role().equals("host")).count();
-            check(hosts == 1, "he is there " + hosts + " times");
-            check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
-        });
+        startRun("opening_start");
         // Porch stops him. Without her he says it alone.
         step("somebody stops him", () -> heard.contains("killclaude.opening.terraces.talk.1.local") || heard.contains("killclaude.opening.terraces.1"), 5, () -> shot("opening_porch"));
         server("he has come along", player -> {
@@ -448,7 +444,10 @@ public final class HubSelfTest {
 
     private static void askForRun(String picture) {
         talk("host");
-        step("the start screen", () -> Minecraft.getInstance().screen instanceof GateScreen, 15, () -> shot(picture + "_screen"));
+        step("the start screen", () -> Minecraft.getInstance().screen instanceof GateScreen, 15, () -> {
+            if (picture.equals("opening_start")) check(!com.killclaude.world.hub.opening.client.GoalCard.showing(), "the goal card covered the start screen");
+            shot(picture + "_screen");
+        });
     }
 
     /** Start, "Are you sure?", and then the gate does the rest. Pictures of each part of it. */

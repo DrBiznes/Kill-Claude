@@ -63,6 +63,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | What | Where |
 |---|---|
 | **The chase:** arrivals, Keeper scenes and going on. WALKING CLAUDE, **First time here** and **A Keeper comes out** | [STORY.md](STORY.md) §2, §2c |
+| **The opening:** the message and quay, personal practice chest, goal card and first-run hints. THE HUB and HUD playground boards | [STORY.md](STORY.md) §2c |
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
@@ -94,7 +95,6 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **Unlocks:** the memorial wall | [UNLOCKS.md](UNLOCKS.md), [HUB.md](HUB.md) §4c |
 | **PvP, "Red Team":** designed, nothing built. **Much later** (**Decided**, james, 2026-12-31) | [PVP.md](PVP.md) |
 | **The hub:** its remaining people (paused by james, 2026-12-27, until they say so) | [HUB_PEOPLE.md](HUB_PEOPLE.md) |
-| **The opening:** message and quay, practice chest, gate, first-run cards | [dev/OPENING_SCRIPT.md](dev/OPENING_SCRIPT.md) §14 |
 | **A first-time setup beyond 0.2.3's:** brightness, the view, language once we have a second | [HUD_AND_UI.md](HUD_AND_UI.md) §6e |
 
 ### Into `main`

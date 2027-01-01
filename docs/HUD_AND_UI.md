@@ -269,6 +269,9 @@ There is no question "are you sure": the red edge is the question. An item can't
 
 **The practice chest** is on the quay and on THE HUB board as *Practice chest*. The checklist uses your bound keys and ticks off opening the chest, reading its contents, taking both items and seeing them stack in the inventory. The 25 practice Tokens can only buy this chest. At the gate, a picture card shows both wools, the monument and the bell. It closes on use, when you walk away, or after twenty seconds.
 
+**First-run cards** appear once per player at their first shop, offer and wool, when they are out of combat. One card shows at a time at the right edge, away from the offer HUD. Each closes after ten seconds or when the player buys, answers or places the wool. The HUD board has a button for each.
+
+
 ## 2h. The party's screen (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
 Asked by james for 0.2.3 (2026-12-30): "seriously redo that party screen it should be much cooler this is something you see a lot every time you start a game", and before that, that the invite

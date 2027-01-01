@@ -119,6 +119,13 @@ public final class HudStation extends BasicStation {
                     flood = flood > 0 ? 0 : FLOOD_TICKS;
                     flooded = player.getUUID();
                 }),
+                StationButton.action("first_shop", "First-run shop card", "show the shop hint", player -> com.killclaude.world.hub.opening.FirstTimes.preview(player, com.killclaude.world.hub.opening.FirstTimes.Card.SHOP)),
+                StationButton.action("first_offer", "First-run offer card", "show next to the offer", player -> {
+                    offered = player.getUUID();
+                    offerLeft = OFFER_TICKS;
+                    com.killclaude.world.hub.opening.FirstTimes.preview(player, com.killclaude.world.hub.opening.FirstTimes.Card.OFFER);
+                }),
+                StationButton.action("first_wool", "First-run wool card", "show the first wool hint", player -> com.killclaude.world.hub.opening.FirstTimes.preview(player, com.killclaude.world.hub.opening.FirstTimes.Card.WOOL)),
                 StationButton.action("offer", "Claude's offer", "30 s, Y or N", player -> {
                     offered = player.getUUID();
                     offerLeft = OFFER_TICKS;

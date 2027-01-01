@@ -11,5 +11,11 @@
   "killclaude.goal_card.title": "How to get a Keeper back",
   "killclaude.goal_card.1": "Win two branches. Each has a wool",
   "killclaude.goal_card.2": "Put both wools on the monument",
-  "killclaude.goal_card.3": "Ring the bell for the last fight"
+  "killclaude.goal_card.3": "Ring the bell for the last fight",
+  "killclaude.first.shop.title": "A shop",
+  "killclaude.first.shop": "%s something to buy it. Tokens stay in this world",
+  "killclaude.first.offer.title": "Claude has an offer",
+  "killclaude.first.offer": "%s takes it, %s turns it down. It won't wait for ever",
+  "killclaude.first.wool.title": "Your first wool",
+  "killclaude.first.wool": "Bring it to the monument. Two of them wake the bell"
 }

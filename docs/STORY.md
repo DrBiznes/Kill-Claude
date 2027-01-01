@@ -159,6 +159,8 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 - **It never blocks.** Take a tube, look at the Old Town, or go straight to the gate. Walk away from the quay conversation and Claude heads for the gate. The chest can stay shut. Press use, walk away, or wait twenty seconds to put away the goal card. The workshop, sign and oak are part of what he says when you click him.
 - **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): somebody is griefing his worlds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go.
 
+**In the first run,** three small cards come up once for each player when they need them: the shop, Claude's offer and the wool. Only the player they are for sees them. They wait for the fighting to stop.
+
 **In each world, on your first arrival there:** the local by the way in runs up to him and says what "he" did. Four lines over their heads and in the chat end with what to do.
 
 | World | The local | Says | Claude |

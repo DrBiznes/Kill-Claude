@@ -91,14 +91,18 @@ public final class Opening {
             event.registrar("1").playToClient(MessagePayload.TYPE, MessagePayload.CODEC, (payload, ctx) -> onMessage.accept(payload));
             event.registrar("1").playToClient(GoalPayload.TYPE, GoalPayload.CODEC, (payload, ctx) -> onGoal.accept(payload));
             Practice.register(event.registrar("1"));
+            FirstTimes.register(event.registrar("1"));
         });
         RunEvents.listen(Opening::told);
+        FirstTimes.init();
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> {
             tick(event.getServer());
             Practice.tick(event.getServer());
+            FirstTimes.tick(event.getServer());
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            FirstTimes.left(event.getEntity().getUUID());
             FREE.remove(event.getEntity().getUUID());
             SHOWN.remove(event.getEntity().getUUID());
             ARRIVED.remove(event.getEntity().getUUID());
@@ -119,6 +123,7 @@ public final class Opening {
             FIRST_TIME.clear();
             welcome = null;
             Practice.clear();
+            FirstTimes.clear();
         });
     }
 
