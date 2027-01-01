@@ -96,19 +96,20 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
   one two Rare or better passives. **Weapons are only in weapon chests since 2026-12-30** ([CHESTS.md](CHESTS.md) §2); what this page says of a small, large or golden chest's weapon is how it was. What the roll had below the floor comes up at the floor, on every layer.
 - **More of what you began with** (james, same day: "not guarenteed but more significantly more often"; after b6: a weapon of another sort "should be the exception"). Three in four weapons are of your starting set's sort outright (`LootTuning.KIT_WEAPON`), if their tier has one you don't carry; the rest
-  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, magic 34% to 82% with the wand (measured when magic weighed 30).
+  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 25% to 80% with the Blade, guns 39% to 85% with the revolver, magic 36% to 83% with the wand.
   **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
   Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop has other things for each player, but rolls them for nobody in particular.
 - **Three Commons pull a sort the same way** (james, b6: "like the default chance that's applied when picking a kit but you can stack it with items to really just go for melee or magic or guns").
   **Close Reading** for melee, **Bullet Points** for guns, **Spell Check** for magic. One makes 25% of your weapons its sort outright (`LootTuning.PULL`), more add less (§5), never past 90%.
   **The items roll first, and the starting set takes its three quarters of what they leave.** So an item of your own sort adds little (75% outright, 81% with one, 85% with two, never past 97.5%),
-  and an item of another sort is the way out of your set: with the Blade, guns are 13% of your weapons, 35% with one Bullet Points, 47% with two, 64% with five. Items that ask for more than every roll share it in proportion.
+  and an item of another sort is the way out of your set: with the Blade, guns are 10% of your weapons, 32% with one Bullet Points, 45% with two, 63% with five. Items that ask for more than every roll share it in proportion.
   They count in chests and at the weapon shrine. **The starting set doesn't count at the shrine, the items do** (**Claude's call:** the shrine is where you go to change sort). A chest the director leans is left alone.
-  Blade, two Close Readings and a Spell Check, 4,000 weapons: 68% melee, 26% wands, 5% guns from chests; 45%, 36% and 19% at the shrine.
+  Blade, two Close Readings and a Spell Check, 4,000 weapons: 69% melee, 27% wands, 4% guns from chests; 48%, 38% and 14% at the shrine.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Seven Legendary passives are in the game, so the tier has its full share. A locked one counts too (UNLOCKS §1).
-- **Kinds within a tier:** guns 45, magic 40, melee and thrown 12. Passives share a tier equally.
+- **Kinds within a tier:** guns 45, magic 40, melee and thrown 30. Passives share a tier equally.
+  Melee was 12 while there were 16 melee weapons; at 40 it is 30, so each comes up about as often as one did then (**Claude's call**, 2026-12-31).
   **A kind with one weapon in the tier counts half** (`LootTuning.LONE`, **Claude's call**): Dark Mode is the only Rare wand and was a third of all Rare weapons. Now about a fifth.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry.** If you carry all of a tier, you get the tier above.
