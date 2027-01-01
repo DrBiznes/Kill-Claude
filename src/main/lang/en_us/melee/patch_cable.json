@@ -1,0 +1,5 @@
+{
+  "item.killclaude.patch_cable": "Patch Cable",
+  "item.killclaude.patch_cable.desc": "A long cable. LMB: 2 long sweeps for 22, then a crack from above for 31. The tip hurts more.",
+  "item.killclaude.patch_cable.more": "Beyond 4 blocks the tip does 25 and 35. RMB cracks it straight out, 9 blocks, for 30, and 56 at its end. Every 5 seconds."
+}

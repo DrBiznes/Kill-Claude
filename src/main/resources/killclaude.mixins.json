@@ -45,6 +45,7 @@
     "client.SongChannelAccess",
     "client.SoundEngineAccess",
     "client.StartupOverlayMixin",
+    "client.StasisRenderMixin",
     "client.StoppedSongMixin",
     "client.WeatherHazeMixin",
     "client.WeatherLightMixin",

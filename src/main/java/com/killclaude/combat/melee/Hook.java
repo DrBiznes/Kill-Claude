@@ -4,6 +4,8 @@ import static com.killclaude.combat.melee.MeleeTuning.*;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemy;
@@ -32,7 +34,7 @@ final class Hook implements Special {
             use.caught = KitTargeting.lane(player, HOOK_REACH, HOOK_WIDTH).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
             if (use.caught == null) {
                 MeleeItem.show(player, Move.HOOK, 1, Vec3.ZERO, 0);
-                MeleeFx.chain(player, player.getEyePosition().add(player.getLookAngle().scale(HOOK_REACH)));
+                chain(player, player.getEyePosition().add(player.getLookAngle().scale(HOOK_REACH)), 7);
                 return false;
             }
             Vec3 way = KitTargeting.away(player, use.caught);
@@ -41,10 +43,11 @@ final class Hook implements Special {
             MeleeItem.show(player, Move.HOOK, 1, come || glide <= 0 ? Vec3.ZERO : way.scale(HOOK_SPEED), come ? 0 : Math.max(0, glide));
             weapon.strike(player, use.caught, DamageEvent.Kind.MELEE, HOOK_DAMAGE, 0, 0, 0);
             KitFx.sound(use.caught, SoundEvents.CHAIN_BREAK, 1, 0.7f);
+            Fx.burst(player.serverLevel(), Palette.STEEL, use.caught.getBoundingBox().getCenter(), 8, 0.9, 8);
         }
         LivingEntity caught = use.caught;
         if (caught == null || !caught.isAlive() || caught.level() != player.level()) return false;
-        MeleeFx.chain(player, caught.getBoundingBox().getCenter());
+        chain(player, caught.getBoundingBox().getCenter(), 2);
         double gap = gap(player, caught);
         if (gap <= 0.2 || use.age >= HOOK_TICKS) {
             // Whoever arrives needs a moment to find their feet.
@@ -66,6 +69,13 @@ final class Hook implements Special {
             player.resetFallDistance();
         }
         return true;
+    }
+
+    /** Iron links from the hand, with the hook at their end. */
+    private static void chain(ServerPlayer player, Vec3 to, int ticks) {
+        Vec3 from = player.getEyePosition().add(0, -0.55, 0).add(player.getLookAngle().scale(0.9));
+        Fx.links(player.serverLevel(), Palette.STEEL, from, to, ticks);
+        Fx.sprite(player.serverLevel(), Palette.STEEL, "git_pull:hook", to, 0.4, 0, ticks);
     }
 
     private static boolean comes(LivingEntity caught) {

@@ -71,7 +71,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |
 
 **Code notes** say how finished code works and what was tested: [m1/](m1/CONTRACT.md) (combat core, HUD, enemies, models),
-[m1b/](m1b/arsenal.md) (guns, weapons, spells), [m2b/](m2b/items.md) (items, Hookshot). Read the one for the module you change.
+[m1b/](m1b/arsenal.md) (guns, weapons, spells; a new melee weapon: [melee-kit.md](m1b/melee-kit.md)), [m2b/](m2b/items.md) (items, Hookshot). Read the one for the module you change.
 Plans mentioned in them may be old.
 
 **Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md), [Diorama](research/DIORAMA.md),

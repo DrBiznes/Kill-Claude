@@ -1,0 +1,5 @@
+{
+  "item.killclaude.off_by_one": "Off By One",
+  "item.killclaude.off_by_one.desc": "Twin knives. LMB: 3 cuts for 11 and a cross cut for 18, which is then counted once more, for 5.",
+  "item.killclaude.off_by_one.more": "RMB throws a knife 12 blocks. It cuts for 22 out and back, then runs on 4 past you. Every 7 seconds."
+}

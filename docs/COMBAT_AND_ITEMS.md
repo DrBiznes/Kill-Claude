@@ -163,7 +163,7 @@ We ship none of its files. Players install it, and we only reference its registr
 
 **The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
 (Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Seven shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), Kernel Panic and Beam Search (Rare), 404, Ship It and Uplink (Legendary; arsenal §2e). The other 35 are a frame with one to five locked modifiers:
-the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Git Pull, Ban Hammer, Zero Latency, Reply All, Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
+the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: the forty melee weapons (§2.3), Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -331,30 +331,29 @@ What exists today is the *base* weapon of each class. Later passes add many more
 tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
 the three starting weapons are Common, and the revolver and the wand do 70% of the Blade's damage for being used from afar.
 
-**Melee weapons,** four of each tier. A Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
+**There are forty melee weapons** in seven families (swords, heavy, spears, polearms, daggers, fists, whips): 12 Common, 11 Uncommon, 10 Rare, 7 Legendary. A higher tier is a grander one of its family ([m1b/arsenal.md](m1b/arsenal.md) §4f); a Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of hits that is data, and have a special on RMB (arsenal §4c).
+The whole table is in [m1b/melee-kit.md](m1b/melee-kit.md). Below are the fourteen older ones; the twenty-six in files of their own are described in `m1b/melee/` (links in arsenal §4c).
 
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
 | **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
-| **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
+| **Legacy Code** | Melee | Rare, built 2026-12-28, reworked 2026-12-31. A slab of stone whose blows bleed. RMB: a leap that breaks the ground, then two rings of old stone |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round; kept down, it keeps every shot that comes near and sends them all back at once (arsenal §4b) |
-| **Git Pull** | Melee | Uncommon, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
-| **Ban Hammer** | Melee | Rare, built 2026-12-28. Two heavy blows. RMB: light ones fly, and a wall hurts them |
-| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut. Right at the glint the blade stays live, and every cut throws a wave of light |
+| **Git Pull** | Melee | Common, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
+| **Ban Hammer** | Melee | Rare, built 2026-12-28, reworked 2026-12-31. Two heavy blows, the second marks. RMB: a giant gavel falls on a far one; light ones fly, and a wall hurts them |
+| **Zero Latency** | Melee | Legendary, built 2026-12-28, its magic reworked 2026-12-31. A katana, and a ghost blade that finishes every cut. RMB: sheathe it, wait for the glint, and time stops around you. LMB then dashes through the frozen, and every cut left hanging goes off at once. Right at the glint it lasts longer and ends in a slash across the arena (arsenal §4e) |
 | **Singularity** | Melee | Legendary, built 2026-12-29. A sword as long as two people. RMB: a dark star drags everyone within 14 blocks to your feet, and the blade falls on them |
 | **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
 | **Backslash** | Melee | Common, built 2026-12-29. A sabre: three quick cuts. RMB: a wide cut and a leap back |
 | **Brute Force** | Melee | Common, built 2026-12-29. A club: two slow blows. RMB held: a blow that grows from 40 to 100 |
-| **Cron Job** | Melee | Uncommon, built 2026-12-29. A scythe with wide sweeps. RMB: a sweep that repeats four times at the same place |
 | **Ping** | Melee | Uncommon, built 2026-12-29. A rapier: fast thin thrusts. RMB: to a far enemy, one hit, and back |
-| **Force Quit** | Melee | Rare, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
-| **Daisy Chain** | Melee | Rare, built 2026-12-29. A blade on a chain, long and narrow. RMB: a lash that jumps from enemy to enemy |
+| **Force Quit** | Melee | Uncommon, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
 | **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
-| **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
+| **Gauntlets** | Melee | Planned: fast punches; RMB parry reflects purple, staggers on a perfect time. The four fist weapons that exist have no parry |
 
 Melee weapons are found in runs like guns. They never use ammo.
 
@@ -692,7 +691,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Pointer: a thrust, the charge | 4, 8 |
 | Tab and Shift: a cut, a turn of the dance | 2.5 |
 | Legacy Code: a swing, the landing | 9, 14 |
-| Git Pull, Ban Hammer: a swing; the ban | 6, 10; 20 |
+| Git Pull, Ban Hammer: a swing | 6, 10 |
 | Zero Latency: a cut, out of the sheath | 2.5, 6 |
 | A javelin aimed to the end | 9 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |

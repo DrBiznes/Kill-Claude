@@ -1,0 +1,5 @@
+{
+  "item.killclaude.kill_switch": "Kill Switch",
+  "item.killclaude.kill_switch.desc": "LMB: 2 swings for 39, then 60 overhead, which stops nearby enemies for 0.5 seconds.",
+  "item.killclaude.kill_switch.more": "RMB presses the button: 50 damage within 4.5 blocks, stopping them for 1.5 seconds. Every 9 seconds."
+}

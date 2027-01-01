@@ -9,6 +9,7 @@ import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.OwnTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.melee.MeleeTuning;
+import com.killclaude.combat.melee.ZeroLatencyTuning;
 import com.killclaude.combat.reply.ReplyTuning;
 import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.combat.summon.SummonTuning;
@@ -45,7 +46,7 @@ public final class ItemTextGameTests {
     }
 
     /** Every number in the text, in order, against what the code says. Texts round, so a little off is fine. */
-    private static void says(List<String> wrong, String key, double... real) {
+    static void says(List<String> wrong, String key, double... real) {
         List<Double> said = new ArrayList<>();
         Matcher number = NUMBER.matcher(text(key));
         while (number.find()) said.add(Double.parseDouble(number.group()));
@@ -271,23 +272,23 @@ public final class ItemTextGameTests {
         item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
         item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);
         item(w, "tab_shift.more", MeleeTuning.DANCE_TICKS / 20.0, MeleeTuning.DANCE_DAMAGE);
-        item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.SMASH_HELD_DAMAGE);
-        item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.PLUNGE_RECHARGE / 20.0);
+        item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.WOUND * MeleeTuning.WOUND_SECONDS, MeleeTuning.WOUND_SECONDS);
+        item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.CODE_REACH, MeleeTuning.CODE_DAMAGE, MeleeTuning.PLUNGE_RECHARGE / 20.0);
         item(w, "git_pull.desc", 2, MeleeTuning.POLE_DAMAGE, MeleeTuning.ROUND_DAMAGE);
         item(w, "git_pull.more", MeleeTuning.HOOK_DAMAGE, MeleeTuning.HOOK_RECHARGE / 20.0);
-        item(w, "ban_hammer.desc", 2, MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE);
-        item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
+        item(w, "ban_hammer.desc", MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE, STACK_TRACE_BONUS * 100, MeleeTuning.BANNED_TICKS / 20.0);
+        item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WAVE_DAMAGE, MeleeTuning.BAN_WAVE_RADIUS, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
         item(w, "zip_bomb.desc", ThrownTuning.ZIP_RADIUS, ThrownTuning.ZIP_DAMAGE);
         item(w, "cherry_picks.desc", ThrownTuning.PICK_DAMAGE, ThrownTuning.PICKS);
         item(w, "cherry_picks.more", ThrownTuning.PICK_BACK_DAMAGE);
         item(w, "throw_exception.desc", ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.JAVELIN_FULL_DAMAGE);
         item(w, "throw_exception.more", 3, ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.VAULT_RECHARGE / 20.0);
-        item(w, "zero_latency.desc", 2, MeleeTuning.KATANA_DAMAGE, MeleeTuning.KATANA_LAST_DAMAGE);
-        item(w, "zero_latency.more", MeleeTuning.DRAW_DAMAGE, MeleeTuning.DRAW_REACH, MeleeTuning.DRAW_SHARP_DAMAGE, MeleeTuning.DRAW_RECHARGE / 20.0);
+        item(w, "zero_latency.desc", 2, ZeroLatencyTuning.KATANA_DAMAGE, ZeroLatencyTuning.KATANA_LAST_DAMAGE, ZeroLatencyTuning.GHOST_SHARE * 100);
+        item(w, "zero_latency.more", ZeroLatencyTuning.FIELD_REACH, ZeroLatencyTuning.FIELD_TICKS / 20.0, ZeroLatencyTuning.RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
         item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
         item(w, "reply_all.big", ReplyTuning.HOLD_TICKS / 20.0, ReplyTuning.HOLD_MOST, ReplyTuning.HOLD_RANGE, ReplyTuning.SEND_DAMAGE, ReplyTuning.SEND_EACH);
-        item(w, "zero_latency.big", MeleeTuning.WAVE_TICKS / 20.0, MeleeTuning.WAVE_REACH, MeleeTuning.WAVE_DAMAGE);
+        item(w, "zero_latency.big", ZeroLatencyTuning.FIELD_DAMAGE, ZeroLatencyTuning.PASS_DAMAGE, ZeroLatencyTuning.CUTS_COUNT, ZeroLatencyTuning.FIELD_SHARP_TICKS / 20.0, ZeroLatencyTuning.SPLIT_DAMAGE, ZeroLatencyTuning.SPLIT_REACH);
         item(w, "singularity.desc", 2, MeleeTuning.HEAVY_DAMAGE, MeleeTuning.CRUSH_DAMAGE);
         item(w, "singularity.more", MeleeTuning.COLLAPSE_REACH, MeleeTuning.COLLAPSE_DAMAGE, MeleeTuning.COLLAPSE_RECHARGE / 20.0);
         item(w, "hard_fork.desc", 2, MeleeTuning.TINE_DAMAGE, MeleeTuning.LONG_TINE_DAMAGE);
@@ -296,14 +297,10 @@ public final class ItemTextGameTests {
         item(w, "backslash.more", MeleeTuning.BACK_DAMAGE, MeleeTuning.BACK_RECHARGE / 20.0);
         item(w, "brute_force.desc", MeleeTuning.CLUB_DAMAGE, MeleeTuning.CLUB_DOWN_DAMAGE);
         item(w, "brute_force.more", MeleeTuning.BRUTE_LEAST, MeleeTuning.BRUTE_MOST, MeleeTuning.BRUTE_FULL / 20.0, MeleeTuning.BRUTE_RECHARGE / 20.0);
-        item(w, "cron_job.desc", 2, MeleeTuning.SCYTHE_DAMAGE, MeleeTuning.SCYTHE_ROUND_DAMAGE);
-        item(w, "cron_job.more", MeleeTuning.CRON_DAMAGE, MeleeTuning.CRON_RUNS, MeleeTuning.CRON_EVERY / 20.0, MeleeTuning.CRON_RECHARGE / 20.0);
         item(w, "ping.desc", 3, MeleeTuning.RAPIER_DAMAGE, MeleeTuning.RAPIER_LONG_DAMAGE);
         item(w, "ping.more", MeleeTuning.PING_REACH, MeleeTuning.PING_DAMAGE, MeleeTuning.PING_RECHARGE / 20.0);
         item(w, "force_quit.desc", 2, MeleeTuning.AXE_DAMAGE, MeleeTuning.AXE_DOWN_DAMAGE);
         item(w, "force_quit.more", MeleeTuning.QUIT_DAMAGE, MeleeTuning.QUIT_TIMES, MeleeTuning.QUIT_BELOW * 100, MeleeTuning.QUIT_RECHARGE / 20.0, MeleeTuning.QUIT_AGAIN / 20.0);
-        item(w, "daisy_chain.desc", 2, MeleeTuning.LINK_DAMAGE, MeleeTuning.LINK_LAST_DAMAGE);
-        item(w, "daisy_chain.more", MeleeTuning.LASH_REACH, MeleeTuning.LASH_DAMAGE, MeleeTuning.LASH_LINKS, MeleeTuning.LASH_RECHARGE / 20.0);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);
         item(w, "wolf_whistle.desc", SummonTuning.WOLF_BITE_DAMAGE);
         item(w, "wolf_whistle.more", SummonTuning.CAP);

@@ -41,6 +41,7 @@ public final class PlaygroundSelfTestClient {
     private static boolean rightHeld;
     /** What the script last asked for. In between, F5 may be tried. */
     private static CameraType wanted;
+    private static Boolean behind;
 
     private static void walk(Minecraft mc, String keys) {
         if (keys.isEmpty() && walking.isEmpty()) return;
@@ -230,6 +231,11 @@ public final class PlaygroundSelfTestClient {
             walk(mc, PlaygroundSelfTest.walk);
             if (rightDown) mc.options.keyUse.setDown(true);
             com.killclaude.playground.menu.client.MenuRobot.tick(mc);
+            if (PlaygroundSelfTest.ourView != behind) {
+                behind = PlaygroundSelfTest.ourView;
+                if (behind != null) CameraClient.robot(behind);
+                wanted = null;
+            }
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
             // A driven machine sets the camera itself.
@@ -247,7 +253,13 @@ public final class PlaygroundSelfTestClient {
             PlaygroundSelfTest.aimNow = CameraClient.aim();
             PlaygroundSelfTest.cameraNow = mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition());
             PlaygroundSelfTest.viewNow = CameraClient.side() ? "side" : CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
-            if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.filming ? 2 : PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
+            String asked = PlaygroundSelfTest.shot;
+            if (asked != null) {
+                PlaygroundSelfTest.shot = null;
+                shots++;
+                Screenshot.grab(mc.gameDirectory, "kc_fx_" + asked + ".png", mc.getMainRenderTarget(), message -> {});
+            }
+            if (PlaygroundSelfTest.namedOnly || shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.filming ? 2 : PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             PlaygroundSelfTest.pictures = shots;
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});

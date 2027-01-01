@@ -39,21 +39,21 @@ public final class Hit {
         this.move = move;
     }
 
-    static Hit sweep(double reach, double arc, double damage, int ticks, Move move) {
+    public static Hit sweep(double reach, double arc, double damage, int ticks, Move move) {
         return new Hit(Shape.SWEEP, reach, arc, damage, ticks, move);
     }
 
-    static Hit thrust(double reach, double width, double damage, int ticks, Move move) {
+    public static Hit thrust(double reach, double width, double damage, int ticks, Move move) {
         return new Hit(Shape.THRUST, reach, width, damage, ticks, move);
     }
 
-    Hit way(Way way) { this.way = way; return this; }
-    Hit lands(int ticks) { this.lands = ticks; return this; }
-    Hit push(double push, double lift) { this.push = push; this.lift = lift; return this; }
-    Hit step(double step) { this.step = step; return this; }
-    Hit hitStop(int ticks) { this.hitStop = ticks; return this; }
-    Hit hold(int ticks, double damage, Move landing) { this.hold = ticks; this.held = damage; this.landing = landing; return this; }
-    Hit landing(Move landing) { this.landing = landing; return this; }
+    public Hit way(Way way) { this.way = way; return this; }
+    public Hit lands(int ticks) { this.lands = ticks; return this; }
+    public Hit push(double push, double lift) { this.push = push; this.lift = lift; return this; }
+    public Hit step(double step) { this.step = step; return this; }
+    public Hit hitStop(int ticks) { this.hitStop = ticks; return this; }
+    public Hit hold(int ticks, double damage, Move landing) { this.hold = ticks; this.held = damage; this.landing = landing; return this; }
+    public Hit landing(Move landing) { this.landing = landing; return this; }
 
     /** @param waited how long it was held back */
     double damage(int waited) {

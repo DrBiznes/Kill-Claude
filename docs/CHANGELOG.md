@@ -25,6 +25,16 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
 - **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
 
+## After 0.2.4, being made
+**Melee**
+- **Forty melee weapons,** up from sixteen, now with daggers, fists and whips.
+- **New Legendaries to earn:** Main Branch, Split Brain and God Object.
+- **Zero Latency** stops time: dash through enemies, then every cut lands at once.
+- **Ban Hammer, Legacy Code, Daisy Chain and Cron Job** are reworked Rares.
+- **Git Pull** is now Common, and **Force Quit** Uncommon.
+- **Swings and skills** are redrawn in Minecraft pixel art.
+- **Playground:** try whatever you hold on a crowd or a boss. *(playground)*
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

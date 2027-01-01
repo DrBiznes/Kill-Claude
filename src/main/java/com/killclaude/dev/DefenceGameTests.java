@@ -180,7 +180,7 @@ public final class DefenceGameTests {
         });
     }
 
-    private static EnemyProjectileEntity shot(Stage s, Vec3 offset) {
+    static EnemyProjectileEntity shot(Stage s, Vec3 offset) {
         Vec3 at = Vec3.atBottomCenterOf(s.base).add(offset);
         return EnemyProjectiles.spawn(s.level, null, at, new Vec3(0, 1, 0), 6, ProjectileColor.ORANGE, 2, KcIds.id("test"), 200);
     }

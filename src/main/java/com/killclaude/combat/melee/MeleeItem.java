@@ -10,6 +10,8 @@ import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import com.killclaude.motion.Motions;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +37,7 @@ public class MeleeItem extends ActionItem {
     private static final class State {
         /** The hit that comes next. */
         int step;
+        int swings;
         /** Fractions carry, so that attack speed scales smoothly. */
         double readyAt;
         double chainEndsAt;
@@ -43,6 +46,8 @@ public class MeleeItem extends ActionItem {
         @Nullable Hit coming;
         int landsAt;
         Special.@Nullable Use use;
+        /** The weapon the use is of. */
+        @Nullable MeleeItem used;
     }
 
     /** One for each player, whichever weapon it is: changing weapons must not skip a recovery. */
@@ -50,6 +55,12 @@ public class MeleeItem extends ActionItem {
 
     public final Chain chain;
     private final Special special;
+
+    /** How many hits of the chain this player has begun, for tests. */
+    public static int swings(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        return s == null ? 0 : s.swings;
+    }
 
     public MeleeItem(Properties properties, Chain chain, Special special) {
         super(properties);
@@ -67,7 +78,7 @@ public class MeleeItem extends ActionItem {
         State s = STATES.computeIfAbsent(player.getUUID(), id -> new State());
         if (secondary) {
             special(player, s);
-        } else {
+        } else if (s.use == null || !special.pressed(player, s.use)) {
             s.wantedUntil = now(player) + EARLY;
             act(player, s, true);
         }
@@ -79,6 +90,7 @@ public class MeleeItem extends ActionItem {
         if (s == null) return;
         if (s.use != null) {
             s.use.age++;
+            s.use.primary = primaryTicks > 0;
             if (!special.tick(player, this, s.use, secondaryTicks > 0)) finish(player, s);
             return;
         }
@@ -98,13 +110,15 @@ public class MeleeItem extends ActionItem {
     }
 
     static void forget(ServerPlayer player) {
-        STATES.remove(player.getUUID());
-        Quickdraw.forget(player);
+        // Before the hands-off of the input path, which no longer finds the use after this: whatever it did to the player goes here.
+        State s = STATES.remove(player.getUUID());
+        if (s != null && s.use != null && s.used != null) s.used.special.end(player);
+        for (var weapon : MeleeModule.ALL) weapon.get().special.forget(player);
     }
 
     static void clear() {
         STATES.clear();
-        Quickdraw.clear();
+        for (var weapon : MeleeModule.ALL) weapon.get().special.clear();
     }
 
     // --- the chain ------------------------------------------------------------------------------
@@ -127,6 +141,7 @@ public class MeleeItem extends ActionItem {
         s.wantedUntil = -1;
         Hit hit = chain.hits().get(s.step);
         s.step = (s.step + 1) % chain.hits().size();
+        s.swings++;
 
         double speed = speed(player), from = s.readyAt > now - 1 ? s.readyAt : now;
         s.readyAt = from + KitTuning.scaled(hit.ticks, speed);
@@ -144,16 +159,21 @@ public class MeleeItem extends ActionItem {
         boolean thrust = hit.shape == Hit.Shape.THRUST;
         List<LivingEntity> targets = thrust ? KitTargeting.lane(player, hit.reach, hit.width) : KitTargeting.cone(player, hit.reach, hit.width);
         LooseHits.swing(player, hit.reach, thrust ? 24 : hit.width, chain.loose());
-        MeleeFx.hit(player, hit, chain.pitch(), full);
-        for (LivingEntity target : targets) strike(player, target, DamageEvent.Kind.MELEE, damage, hit.push, hit.lift, hit.hitStop);
+        MeleeFx.hit(player, this, hit, chain.pitch(), full);
+        for (LivingEntity target : targets) strike(player, target, DamageEvent.Kind.MELEE, damage * special.bladeShare(), hit.push, hit.lift, hit.hitStop);
         special.landed(player, this, hit, targets);
         if (!targets.isEmpty()) KitFx.sound(player, hit.hitStop > 3 ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, chain.pitch());
     }
 
-    /** One blow of this weapon, away from the player. */
-    void strike(ServerPlayer player, LivingEntity target, DamageEvent.Kind kind, double damage, double push, double lift, int hitStop) {
+    /** One blow of this weapon, away from the player. A boss is not moved by it: the pipeline's push knows nothing of weight. */
+    public void strike(ServerPlayer player, LivingEntity target, DamageEvent.Kind kind, double damage, double push, double lift, int hitStop) {
+        if (Stasis.onlySlows(target)) {
+            push = 0;
+            lift = 0;
+        }
         Combat.api().damage(DamageEvent.of(player, target, id(), kind, damage).hitStop(hitStop).knockback(KitTargeting.away(player, target).scale(push).add(0, lift, 0)));
-        KitFx.particles(player.serverLevel(), ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 3 + hitStop, 0.15, 0.3);
+        boolean plain = ItemTiers.byRarity(new ItemStack(this).getRarity()) == Tier.COMMON;
+        KitFx.particles(player.serverLevel(), plain ? ParticleTypes.CRIT : ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 3 + hitStop, 0.15, 0.3);
     }
 
     // --- the special ----------------------------------------------------------------------------
@@ -162,6 +182,7 @@ public class MeleeItem extends ActionItem {
         // A blow that has begun is finished first.
         if (s.use != null || s.coming != null || !ready(player)) return;
         s.use = new Special.Use();
+        s.used = this;
         s.use.way = KitTargeting.horizontalLook(player);
         s.step = 0;
         s.wantedUntil = -1;
@@ -196,7 +217,7 @@ public class MeleeItem extends ActionItem {
     }
 
     /** Its hits go by its own name, so that the shrine, the statistics and the director know them. */
-    private ResourceLocation id() {
+    public ResourceLocation id() {
         return BuiltInRegistries.ITEM.getKey(this);
     }
 }

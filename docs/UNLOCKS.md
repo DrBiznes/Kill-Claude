@@ -74,10 +74,14 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Uplink | Legendary | Defeat 50 enemies while you are in the air |
 | Singularity | Legendary | Defeat 300 enemies with a melee weapon in your hand |
 | Hard Fork | Legendary | Finish 8 branches |
+| Split Brain | Legendary | Land 200 crits |
+| God Object | Legendary | Defeat 10 enemies within 3 seconds |
+| Main Branch | Legendary | Finish 10 branches |
 | Cutting Edge | Legendary | Defeat 300 enemies with a wand or a spellbook in your hand |
 
-With the Frost Wand, Long Context, Reply All and Full Attention above that is 27 locked and 34 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
-**New weapons below Legendary stay free until james has played them.** That goes for the Rubber Duck Launcher and Pop-Up Blocker, and for the blades, thrown weapons and wands of the same days. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`).
+With the Frost Wand, Long Context, Reply All and Full Attention above that is 30 weapons locked and 76 free, of 106. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+Of the forty melee weapons six are locked, all Legendary; the seventh, Zero Latency, is free. A melee weapon in a file of its own says itself what earns it (`earn()`), and a game test fails unless exactly its Legendaries do.
+**New weapons below Legendary stay free until james has played them.** That goes for the Rubber Duck Launcher and Pop-Up Blocker, and for the blades, thrown weapons and wands of the same days. The twenty-four melee weapons of 2026-12-31 are such. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`).
 **A new Legendary weapon is locked from the start.**
 
 The numbers are first guesses. A condition should teach something the item is about.
@@ -103,7 +107,7 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 On the hub's biggest plot, `class_hall` ([HUB.md](HUB.md) §2b). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
 - **Three aisles:** weapons on the left as you come in, Common and Uncommon items on the right, Rare and Legendary items at the head, common first from the left. Each has barrels six high (`HubStorage.Aisle`).
-- **Room for twice what there is.** Things hang with a barrel between them while they can, then side by side, and only then closer and smaller. A game test fails when an aisle has room for less than twice its things, or when they no longer fit at full size. Today that is 61 weapons and 33 items in aisles that hold 125 at full size and 423 at their smallest, and 21 rare items in one that holds 75 and 243. So an aisle fails its test at 125 or 75 things, and the answer then is to let them hang closer, which is one line of the test.
+- **Room for twice what there is.** Things hang with a barrel between them while they can, then side by side, and only then closer and smaller. A game test fails when an aisle has room for less than twice its things, or when they no longer fit at full size. Today that is 106 weapons and 53 items in aisles that hold 125 at full size and 423 at their smallest, and 32 rare items in one that holds 75 and 243. So an aisle fails its test at 125 or 75 things, and the answer then is to let them hang closer, which is one line of the test.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
 - **An aisle's name and count** hang over its end wall for whoever stands in it. Nothing floats over the door.

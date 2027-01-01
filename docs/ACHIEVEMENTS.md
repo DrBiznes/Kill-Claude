@@ -77,6 +77,9 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Big Bang Release | Hit for 40 damage or more at once, 60 times | Monolith |
 | Bullet Points | Defeat 400 enemies with a gun in your hand | Stream of Consciousness |
 | Load Tested | Win the fight at 5 combat shrines | Packet Storm |
+| Of Two Minds | Land 200 crits | Split Brain |
+| It Does Everything | Defeat 10 enemies within 3 seconds | God Object |
+| Trunk Based | Finish 10 branches | Main Branch |
 
 ## 5. Trying and testing it
 

@@ -1,0 +1,7 @@
+{
+  "item.killclaude.god_object": "God Object",
+  "item.killclaude.god_object.desc": "Phantom hands punch along. LMB: 2 fists for 22, then a clap for 33 damage.",
+  "item.killclaude.god_object.more": "Each blow is thrown again by a phantom hand, which also hurts whoever stands within 2.5 blocks of the target.",
+  "item.killclaude.god_object.big": "RMB raises two hands as tall as a house. They drag all within 13 blocks together and clap for 70, then come down as fists for 110 within 8 blocks. Every 18 seconds.",
+  "killclaude.achievement.god_object": "It Does Everything"
+}

@@ -6,7 +6,8 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
-import com.killclaude.combat.weapon.BigFx;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemy;
@@ -42,7 +43,7 @@ final class Echo implements Special {
             KitFx.sound(player, SoundEvents.NOTE_BLOCK_BIT.value(), 1, 1.8f);
             if (use.caught == null) {
                 MeleeItem.show(player, Move.LONG_THRUST, 1, Vec3.ZERO, 0);
-                MeleeFx.thrust(player, PING_REACH);
+                Fx.thrust(player, Palette.TEAL, PING_REACH);
                 return false;
             }
             int glide = (int) Math.ceil(gap(player, use.caught) / PING_SPEED);
@@ -52,13 +53,17 @@ final class Echo implements Special {
         player.resetFallDistance();
         LivingEntity caught = use.caught;
         if (caught == null) return false;
-        BigFx.line(player.serverLevel(), use.before.add(0, 1, 0), player.position().add(0, 1, 0), KitFx.TEAL_SMALL, 0.5);
+        // The way it went, in chevrons behind you.
+        if (use.age % 2 == 1 && player.position().distanceToSqr(use.before) > 1) Fx.thrust(player.serverLevel(), Palette.TEAL, use.before.add(0, 0.7, 0), player.position().add(0, 0.7, 0), 6);
         if (use.age < PING_TICKS && caught.isAlive() && gap(player, caught) > 0.3 && !use.done) return true;
 
         // There, or as near as it gets: the hit, and home again.
         if (caught.isAlive() && caught.level() == player.level()) {
             weapon.strike(player, caught, DamageEvent.Kind.MELEE, PING_DAMAGE, 0.4, 0.1, 4);
             KitFx.sound(caught, SoundEvents.NOTE_BLOCK_BIT.value(), 1, 1.2f);
+            // The answer, over their head.
+            Fx.sprite(player.serverLevel(), Palette.TEAL, "ping:ping", caught.position().add(0, caught.getBbHeight() + 0.6, 0), 0.6, 0.5, 14);
+            Fx.burst(player.serverLevel(), Palette.TEAL, caught.getBoundingBox().getCenter(), 8, 0.9, 9);
         }
         Vec3 home = use.before.subtract(player.position()).multiply(1, 0, 1);
         int glide = (int) Math.ceil(home.length() / PING_SPEED);

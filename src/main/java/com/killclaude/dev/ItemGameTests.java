@@ -567,6 +567,25 @@ public final class ItemGameTests {
             player.hasChangedDimension();
             player.setGameMode(GameType.ADVENTURE);
             tick();
+            // However the test ends: a player left behind keeps their skills going, into the next test on this floor.
+            helper.testInfo.addListener(new net.minecraft.gametest.framework.GameTestListener() {
+                @Override
+                public void testStructureLoaded(net.minecraft.gametest.framework.GameTestInfo info) {}
+
+                @Override
+                public void testPassed(net.minecraft.gametest.framework.GameTestInfo info, net.minecraft.gametest.framework.GameTestRunner runner) {
+                    release();
+                }
+
+                @Override
+                public void testFailed(net.minecraft.gametest.framework.GameTestInfo info, net.minecraft.gametest.framework.GameTestRunner runner) {
+                    release();
+                }
+
+                @Override
+                public void testAddedForRerun(net.minecraft.gametest.framework.GameTestInfo first, net.minecraft.gametest.framework.GameTestInfo again,
+                                              net.minecraft.gametest.framework.GameTestRunner runner) {}
+            });
         }
 
         /**
@@ -671,16 +690,24 @@ public final class ItemGameTests {
             helper.fail(message);
         }
 
-        /** Stages that have begun and not ended. A test that fails never ends its stage, and from then on nothing is cleared. */
+        /** Stages that have begun and not ended. */
         private static int live;
+        private boolean released;
 
         void done() {
+            release();
+            helper.succeed();
+        }
+
+        /** Takes away what this stage put there, its player too. Once, whoever asks. */
+        void release() {
+            if (released) return;
+            released = true;
             live--;
             made.forEach(LivingEntity::discard);
             // And the coins of whoever fell here, which another test would count as its own.
             level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(base).inflate(24), e -> e.getItem().is(com.killclaude.items.ItemModule.TOKEN_COIN.get())).forEach(net.minecraft.world.entity.Entity::discard);
-            player.getServer().getPlayerList().remove(player);
-            helper.succeed();
+            if (player.getServer().getPlayerList().getPlayers().contains(player)) player.getServer().getPlayerList().remove(player);
         }
     }
 }

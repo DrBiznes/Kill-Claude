@@ -3,7 +3,9 @@ package com.killclaude.combat.arsenal.client;
 import com.killclaude.KcIds;
 import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.melee.MeleeModule;
+import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.MeleePayload;
 import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -91,7 +93,13 @@ public final class MeleeHandClient {
         AIM(194, 200, 1, key(5, 0.02f, 0.42f, 0.25f, 5, -84, 0)),
         JAVELIN(5, 11, 1, key(1.4f, -0.25f, 0.2f, -0.9f, 6, -90, 0), key(2.2f, -0.2f, -1.4f, -0.4f, 6, -80, 0)),
         VAULT(12, 18, 1, key(4, 0.02f, 0.45f, 0.3f, 5, -88, 0), key(6.4f, -0.25f, 0.1f, -0.9f, 6, -100, 0), key(7.4f, -0.2f, -1.4f, -0.4f, 6, -80, 0)),
-        QUICKDRAW(9, 16, 1, key(1.5f, -0.1f, 0.05f, -0.2f, -20, -75, -90), key(2.8f, 0.3f, 0.12f, 0, -80, -80, -90));
+        QUICKDRAW(9, 16, 1, key(1.5f, -0.1f, 0.05f, -0.2f, -20, -75, -90), key(2.8f, 0.3f, 0.12f, 0, -80, -80, -90)),
+        /** A short straight punch, for what is worn on the fist. */
+        JAB(3, 7, 1, key(0.5f, 0.05f, -0.02f, 0.2f, 4, -70, 0), key(1.6f, -0.3f, 0.08f, -0.45f, 8, -88, 0)),
+        /** Raised upright in front, high, and held there: the magic is called. */
+        CAST(11, 16, 1, key(2.5f, -0.28f, 0.28f, -0.05f, 8, -4, 90), key(9, -0.28f, 0.34f, -0.05f, 8, 2, 90)),
+        /** Up in both hands and driven down into the floor, point first. */
+        PLANT(12, 18, 1, key(3.5f, -0.35f, 0.4f, -0.2f, 5, -170, 0), key(5, -0.35f, -0.15f, -0.35f, 5, -172, 0));
 
         private final float hold, end;
         private final Key[] keys;
@@ -141,6 +149,11 @@ public final class MeleeHandClient {
 
     static final ModelResourceLocation SHIFT = ModelResourceLocation.standalone(KcIds.id("item/shift"));
 
+    /** The other hand's model of a twin weapon of the kit. */
+    static ModelResourceLocation off(String id) {
+        return ModelResourceLocation.standalone(KcIds.id("item/" + id + "_off"));
+    }
+
     private static final Hand MAIN = new Hand(), OTHER = new Hand();
     /** Where a weapon carries the player, and for how many ticks more. */
     private static Vec3 glide = Vec3.ZERO;
@@ -171,41 +184,20 @@ public final class MeleeHandClient {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float speed = payload.speed();
-        switch (payload.move()) {
-            case THRUST -> start(MAIN, Swing.THRUST, speed);
-            case LONG_THRUST -> start(MAIN, Swing.LONG_THRUST, speed);
-            case SKEWER -> start(MAIN, Swing.SKEWER, speed);
-            case CUT_RIGHT -> start(MAIN, Swing.CUT, speed);
-            case CUT_LEFT -> start(OTHER, Swing.CUT, speed);
-            case CUT_BOTH -> both(Swing.CROSS, speed);
-            case DANCE -> both(Swing.DANCE, speed);
-            case SLAB_RIGHT -> start(MAIN, Swing.SLAB, speed);
-            case SLAB_LEFT -> start(MAIN, Swing.SLAB_BACK, speed);
-            case SLAB_RAISE, LEAP -> start(MAIN, Swing.RAISE, speed);
-            case PLUNGE -> start(MAIN, Swing.SMASH, speed);
-            case SLAB_DOWN -> {
-                start(MAIN, Swing.SMASH, speed);
-                ImpactFx.kick(1.5f, 2);
+        Move move = payload.move();
+        Swing swing = swing(move);
+        if (swing != null) {
+            switch (move) {
+                case CUT_LEFT, JAB_LEFT -> start(OTHER, swing, speed);
+                case CUT_BOTH, DANCE -> both(swing, speed);
+                default -> start(MAIN, swing, speed);
             }
-            case POLE_RIGHT -> start(MAIN, Swing.POLE, speed);
-            case POLE_LEFT -> start(MAIN, Swing.POLE_BACK, speed);
-            case POLE_ROUND -> start(MAIN, Swing.ROUND, speed);
-            case HOOK -> start(MAIN, Swing.HOOK, speed);
-            case BAN -> start(MAIN, Swing.BAN, speed);
-            case DRAW_RIGHT -> start(MAIN, Swing.KATANA, speed);
-            case DRAW_LEFT -> start(MAIN, Swing.KATANA_BACK, speed);
-            case DRAW_DOWN -> start(MAIN, Swing.KATANA_DOWN, speed);
-            case SHEATHE -> start(MAIN, Swing.SHEATHE, speed);
-            case QUICKDRAW -> {
-                start(MAIN, Swing.QUICKDRAW, speed);
-                ImpactFx.kick(1.2f, 2);
-            }
-            case PICK -> start(MAIN, Swing.PICK, speed);
-            case PICK_BACK -> start(MAIN, Swing.PICK_BACK, speed);
-            case AIM -> start(MAIN, Swing.AIM, speed);
-            case JAVELIN -> start(MAIN, Swing.JAVELIN, speed);
-            case VAULT -> start(MAIN, Swing.VAULT, speed);
+        }
+        switch (move) {
+            case SLAB_DOWN -> ImpactFx.kick(1.5f, 2);
+            case QUICKDRAW -> ImpactFx.kick(1.2f, 2);
             case LANDED -> ImpactFx.kick(3.5f, 4);
+            default -> {}
         }
         if (payload.glide() > 0) {
             glide = payload.push();
@@ -214,6 +206,42 @@ public final class MeleeHandClient {
         } else {
             player.setDeltaMovement(player.getDeltaMovement().add(payload.push()));
         }
+    }
+
+    /** What the hand does for a move of the body. */
+    private static @Nullable Swing swing(Move move) {
+        return switch (move) {
+            case THRUST -> Swing.THRUST;
+            case LONG_THRUST -> Swing.LONG_THRUST;
+            case SKEWER -> Swing.SKEWER;
+            case CUT_RIGHT, CUT_LEFT -> Swing.CUT;
+            case CUT_BOTH -> Swing.CROSS;
+            case DANCE -> Swing.DANCE;
+            case SLAB_RIGHT -> Swing.SLAB;
+            case SLAB_LEFT -> Swing.SLAB_BACK;
+            case SLAB_RAISE, LEAP -> Swing.RAISE;
+            case PLUNGE, SLAB_DOWN -> Swing.SMASH;
+            case POLE_RIGHT -> Swing.POLE;
+            case POLE_LEFT -> Swing.POLE_BACK;
+            case POLE_ROUND -> Swing.ROUND;
+            case HOOK -> Swing.HOOK;
+            case BAN -> Swing.BAN;
+            case DRAW_RIGHT -> Swing.KATANA;
+            case DRAW_LEFT -> Swing.KATANA_BACK;
+            case DRAW_DOWN -> Swing.KATANA_DOWN;
+            case SHEATHE -> Swing.SHEATHE;
+            case QUICKDRAW -> Swing.QUICKDRAW;
+            case PICK -> Swing.PICK;
+            case PICK_BACK -> Swing.PICK_BACK;
+            case AIM -> Swing.AIM;
+            case JAVELIN -> Swing.JAVELIN;
+            case VAULT -> Swing.VAULT;
+            case JAB_RIGHT, JAB_LEFT -> Swing.JAB;
+            case CAST -> Swing.CAST;
+            case PLANT -> Swing.PLANT;
+            case WHIRL -> Swing.ROUND;
+            case LANDED -> null;
+        };
     }
 
     private static void both(Swing swing, float speed) {
@@ -237,15 +265,10 @@ public final class MeleeHandClient {
         if (held.is(ReplyModule.REPLY_ALL.get())) start(ActionInputClient.secondaryLast() ? Swing.ROUND : Swing.SWEEP);
         else if (CombatZones.isCombatZone(player)) return;
         else if (held.is(KitRegistry.BLADE.get())) start(Swing.DOWN);
-        else if (held.is(MeleeModule.POINTER.get())) start(Swing.THRUST);
-        else if (held.is(MeleeModule.TAB_AND_SHIFT.get())) start(Swing.CUT);
-        else if (held.is(MeleeModule.LEGACY_CODE.get()) || held.is(MeleeModule.BAN_HAMMER.get()) || held.is(MeleeModule.SINGULARITY.get())) start(Swing.SLAB);
-        else if (held.is(MeleeModule.HARD_FORK.get()) || held.is(MeleeModule.PING.get())) start(Swing.THRUST);
-        else if (held.is(MeleeModule.BRUTE_FORCE.get()) || held.is(MeleeModule.FORCE_QUIT.get())) start(Swing.SLAB);
-        else if (held.is(MeleeModule.CRON_JOB.get()) || held.is(MeleeModule.DAISY_CHAIN.get())) start(Swing.POLE);
-        else if (held.is(MeleeModule.BACKSLASH.get())) start(Swing.KATANA);
-        else if (held.is(MeleeModule.GIT_PULL.get())) start(Swing.POLE);
-        else if (held.is(MeleeModule.ZERO_LATENCY.get())) start(Swing.KATANA);
+        else if (held.getItem() instanceof MeleeItem weapon) {
+            Swing first = swing(weapon.chain.hits().getFirst().move);
+            if (first != null) start(first);
+        }
         else if (held.is(ThrownModule.CHERRY_PICKS.get())) start(Swing.PICK);
         else if (held.is(ThrownModule.THROW_EXCEPTION.get())) start(Swing.THRUST);
     }
@@ -265,15 +288,32 @@ public final class MeleeHandClient {
         }, weapons.toArray(Item[]::new));
     }
 
-    /** Whether somebody holds the two swords with the other hand free. With something in it, the second sword isn't shown. */
+    /** Whether somebody holds a pair with the other hand free. With something in it, the second one isn't shown. */
     static boolean second(LivingEntity holder) {
-        return holder.getMainHandItem().is(MeleeModule.TAB_AND_SHIFT.get()) && holder.getOffhandItem().isEmpty();
+        return holder.getOffhandItem().isEmpty() && hasOther(holder.getMainHandItem());
+    }
+
+    /** A sword with another sword ({@link #other}), or a weapon worn on both fists ({@code MeleeWeapon.pair}). */
+    private static boolean hasOther(ItemStack stack) {
+        var weapon = kit(stack);
+        return other(stack) != null || weapon != null && weapon.pair();
+    }
+
+    private static @Nullable com.killclaude.combat.melee.kit.MeleeWeapon kit(ItemStack stack) {
+        return stack.getItem() instanceof MeleeItem item ? com.killclaude.combat.melee.kit.MeleeWeapons.get(item.id().getPath()) : null;
+    }
+
+    /** The other one of a pair where it has a model of its own, or null: alone, or both alike. */
+    private static @Nullable ModelResourceLocation other(ItemStack stack) {
+        if (stack.is(MeleeModule.TAB_AND_SHIFT.get())) return SHIFT;
+        var weapon = kit(stack);
+        return weapon != null && weapon.twin() ? off(weapon.id()) : null;
     }
 
     /** The second sword in your own hand. */
     static void onHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player) || !event.getItemStack().is(MeleeModule.TAB_AND_SHIFT.get())) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !second(player) || !hasOther(event.getItemStack())) return;
         HumanoidArm arm = player.getMainArm().getOpposite();
         boolean left = arm == HumanoidArm.LEFT;
         PoseStack pose = event.getPoseStack();
@@ -283,10 +323,17 @@ public final class MeleeHandClient {
         pose.popPose();
     }
 
-    /** Shift. The item's own model is Tab. */
+    /** Where the weapon in your main hand is now, for what is drawn on it. */
+    static void mainHand(PoseStack pose, LocalPlayer player, ItemStack stack, float partial, float equip) {
+        transform(pose, player, player.getMainArm(), MAIN, stack, player.tickCount + partial, equip);
+    }
+
+    /** The second of a pair. The item's own model is the first. */
     static void drawSecond(ItemStack stack, ItemDisplayContext where, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
-        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(SHIFT));
+        ModelResourceLocation own = other(stack);
+        var model = own != null ? mc.getModelManager().getModel(own) : mc.getItemRenderer().getModel(stack, mc.level, null, 0);
+        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
     }
 
     private static void transform(PoseStack pose, LocalPlayer player, HumanoidArm arm, @Nullable Hand hand, ItemStack stack, float now, float equip) {

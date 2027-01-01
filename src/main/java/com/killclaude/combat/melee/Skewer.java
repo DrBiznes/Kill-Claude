@@ -4,11 +4,14 @@ import static com.killclaude.combat.melee.MeleeTuning.*;
 
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /** Pointer: a charge along the floor. Everyone in line is hit once. */
 final class Skewer implements Special {
@@ -30,7 +33,11 @@ final class Skewer implements Special {
             if (use.hit.add(target.getId())) weapon.strike(player, target, DamageEvent.Kind.MELEE, SKEWER_DAMAGE, 0.7, 0.3, 3);
         }
         if (use.age % 3 == 0) LooseHits.swing(player, SKEWER_REACH, 40, LooseHits.SKEWER);
-        for (int i = 0; i < 6; i++) KitFx.particles(player.serverLevel(), i > 3 ? KitFx.TEAL_BIG : KitFx.TEAL, player.position().add(0, 1.1, 0).add(use.way.scale(i * 0.5)), 1, 0.06, 0);
+        if (use.age % 3 == 0) {
+            Vec3 from = player.position().add(0, 0.9, 0);
+            Fx.thrust(player.serverLevel(), Palette.STEEL, from, from.add(use.way.scale(SKEWER_REACH + 0.5)), 6);
+            com.killclaude.combat.weapon.BigFx.crumbs(player.serverLevel(), player.position(), 5);
+        }
         // The client moves by itself and is a little behind, so it isn't over before the player has come to a stop.
         boolean moving = player.position().distanceToSqr(use.before) > STILL * STILL;
         use.before = player.position();

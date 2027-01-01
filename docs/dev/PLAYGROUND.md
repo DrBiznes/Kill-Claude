@@ -53,7 +53,7 @@ Press **Q** (the key for dropping things, whatever yours is; with Ctrl it still 
 
   | Page | Read from |
   |---|---|
-  | GUNS, RARE GUNS, MAGIC, BLADES + THROWN | `WeaponLoot` |
+  | GUNS, RARE GUNS, MAGIC, BLADES: COMMON, UNCOMMON, RARE, LEGENDARY | `WeaponLoot` |
   | ONE ITEM, RARE ITEM, ITEMS BY KIND (one of each that suits a build tag) | `Passive` |
   | SUPPLIES, TOOLS + BENCHED (weapons that aren't in the loot are here), GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS (without an item: set down ahead of you) | the item and block registries, `RegistryStations` |
   | ENEMIES, LINE-UP | the entity registry |
@@ -79,7 +79,7 @@ Everyone has the menu, and anyone may press anything. Items, moves and going som
 |---|---|---|
 | **Start** | the plaza, spawn `(0, 65, -46)`, facing south | Pages: PLAY A RUN, PLAYER, FRIENDS |
 | **Worlds and bosses** | | BOSS FIGHTS with every boss of the game, then for each world its own page, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS. THE DEEP and THE COLLECTOR, a scene and a boss parked for a later world. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
-| **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS |
+| **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, the four BLADES pages, WEAPON TRIALS, TARGETS |
 | **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, ITEMS BY KIND, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS, and all that is registered: SUPPLIES, TOOLS + BENCHED, GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS |
 | **Enemy lab** | south of the plaza | The M1 arena at the same coordinates as `killclaude:arena`, with **no walls**. ENEMIES, FIGHT |
 | **Moves** | east of the arena | The moves course and the jump course. MOVES, CAMERA, PLAYER MOVES |
@@ -96,7 +96,8 @@ What has ground of its own stands in rows south of the platforms, each behind a 
 ### Testing weapons
 
 Stand at the yellow line. Take a weapon from the menu and shoot east.
-- **GUNS** (Common and Uncommon), **RARE GUNS, MAGIC, BLADES + THROWN** hold every weapon a chest can drop, one button each. They read the loot list (`WeaponLoot`), so a new weapon
+- **WEAPON TRIALS** puts somebody before you with one press: **a crowd** of 15 of which some shoot, or **a boss**, one Legacy with 3000 health that is treated as a boss. **Zero Latency** has its two buttons, which hand it to you. **What I hold: a crowd** and **What I hold: a boss** try whatever is in your main hand (Zero Latency if it is empty).
+- **GUNS** (Common and Uncommon), **RARE GUNS, MAGIC** and **BLADES: COMMON / UNCOMMON / RARE / LEGENDARY** hold every weapon a chest can drop, one button each; thrown weapons are on the BLADES page of their tier. They read the loot list (`WeaponLoot`), so a new weapon
   shows up by itself. **START SETS**, with the items and loot, replace your inventory; the others add to it.
 - **TARGETS** puts up targets that can't die: **Row** (one each at 5, 10, 20, 30 and 40 blocks), **Crowd** (nine together at 10) or **Moving** (three speeds).
   **Target is a** goes through every enemy, because their sizes differ.
@@ -444,6 +445,8 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 **First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Attention Head and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 
 **Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
+
+**Melee pictures.** `KC_SELFTEST_ONLY=melee_fx KC_HELD=<ids>` photographs swings and skills from behind and from your own eyes ([../m1b/melee-kit.md](../m1b/melee-kit.md)).
 
 **Melee chains only.** `KC_SELFTEST_ONLY='chains'` holds each weapon of `combat/melee` on six Spinners, then its special, from your eyes and from the front, and logs how far it carried its holder. About 50 seconds.
 
