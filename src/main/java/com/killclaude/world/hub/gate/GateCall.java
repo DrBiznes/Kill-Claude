@@ -163,6 +163,13 @@ public final class GateCall {
             case START, GO_ON -> {
                 if (asked && !on() && leads(player)) call(player, payload.action() == GateActionPayload.Action.GO_ON);
             }
+            case WATCH -> {
+                // Whoever called the run goes with it.
+                if (asked && (!on() || !player.getUUID().equals(caller) && phase == Phase.CALLED)) Watchers.choose(player, true);
+            }
+            case PLAY -> {
+                if (asked && phase != Phase.LEAVING) Watchers.choose(player, false);
+            }
             case READY -> ready(player, true);
             case NOT_READY -> ready(player, false);
             case GO_NOW -> {

@@ -1,6 +1,5 @@
 package com.killclaude.world.hub.people;
 
-import com.killclaude.lobby.Lobby;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubPeople;
@@ -67,7 +66,7 @@ public final class Postmaster {
     }
 
     private static boolean full(ServerPlayer player) {
-        return player.server.getPlayerCount() >= Lobby.MAX_PARTY;
+        return player.server.getPlayerCount() >= player.server.getPlayerList().getMaxPlayers();
     }
 
     /** A click on the postmaster, or the bell. @return false if there is nothing to say about letters, so that they chat */

@@ -11,6 +11,7 @@ import com.killclaude.run.kits.StartingSet;
 import com.killclaude.voice.client.Voice;
 import com.killclaude.voice.client.VoiceClient;
 import com.killclaude.voice.client.VoiceMark;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,8 @@ import org.jetbrains.annotations.Nullable;
  * Over the lobby's camera, which looks at the party on the quay with the port behind them: a plate under each place in the
  * row, and one dock along the bottom with the kits, what the chosen one is, and Play. A place nobody has yet is an empty
  * plate, and the first of those is the host's invite: the code, and a click copies it. Nothing is drawn over a body, and
- * the sky stays free. The chat stands over the heads, on the left. Its look: docs/HUD_AND_UI.md §2h.
+ * the sky stays free. The chat stands over the heads, on the left. With more here than seats, a strip across the top says who plays and who
+ * watches: you move yourself with its button, and whoever hosts moves anybody by clicking their name. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
     private static final int MARGIN = 6, GAP = 4, PAD = 6;
@@ -42,6 +44,8 @@ final class LobbyScreen extends Screen {
     private static final int PLATE_WIDTH = 84, PLATE = 26, UNDER = 4;
     /** How long a plate shows that the code was just copied. */
     private static final int COPIED_MILLIS = 1500;
+    /** The strip of seats across the top: its headings, the button at its end, a name at its widest, and a line. */
+    private static final int HEADING = 56, SEAT_BUTTON = 76, NAME = 72, LINE = 13;
     private static final int DIM = 0x80C9BFAE, HOVER = 0x38D97757;
 
     /** For pictures of states this machine can't reach (dev): the invite as it would be, and whether it was just copied. */
@@ -56,6 +60,9 @@ final class LobbyScreen extends Screen {
 
     private Button go, voice;
     private InvitePlate invite;
+    /** The list's buttons, and who they were made for. */
+    private final List<Button> roster = new ArrayList<>();
+    private List<LobbyPayload.Person> listed = List.of();
 
     LobbyScreen() {
         super(Component.translatable("killclaude.lobby.title"));
@@ -73,6 +80,8 @@ final class LobbyScreen extends Screen {
         go = addRenderableWidget(new PlayButton(left + wide - side, top, side, DOCK));
         voice = addRenderableWidget(Button.builder(Component.translatable("killclaude.lobby.voice"), b -> VoiceClient.open(this)).bounds(left + wide - side, top + DOCK - row + 1, side, row - 1).build());
         invite = addRenderableWidget(new InvitePlate());
+        roster.clear();
+        listed = List.of();
         refresh();
     }
 
@@ -82,8 +91,9 @@ final class LobbyScreen extends Screen {
     }
 
     private void refresh() {
-        LobbyPayload.Member me = me();
-        if (me == null) return;
+        LobbyPayload.Person self = self();
+        if (self == null) return;
+        if (!listed.equals(LobbyClient.everyone())) list();
         go.active = LobbyClient.go() != LobbyPayload.Go.WAIT;
         go.setMessage(switch (LobbyClient.go()) {
             case WAIT -> Component.translatable("killclaude.lobby.button.wait");
@@ -91,7 +101,7 @@ final class LobbyScreen extends Screen {
             case WATCH -> Component.translatable("killclaude.lobby.button.watch");
         });
         // Voices are for company.
-        voice.visible = Voice.installed() && LobbyClient.members().size() > 1;
+        voice.visible = Voice.installed() && LobbyClient.everyone().size() > 1;
         go.setHeight(voice.visible ? DOCK - voice.getHeight() - 2 : DOCK);
         int place = invitePlace();
         invite.visible = place >= 0;
@@ -105,6 +115,71 @@ final class LobbyScreen extends Screen {
         }));
         invite.setTooltip(state == InviteLink.State.OPEN ? Tooltip.create(Component.translatable("killclaude.lobby.invite.send")) : null);
         invite.setRectangle(plateWidth(), PLATE, plateX(place), plateY());
+    }
+
+    // ---- Who plays and who watches ----------------------------------------------------------------
+
+    /** Only with more here than there are seats. With fewer, whoever just wants to watch says so at the gate. */
+    private boolean rostered() {
+        return LobbyClient.everyone().size() > LobbyStage.PLACES;
+    }
+
+    private static long playing() {
+        return LobbyClient.everyone().stream().filter(LobbyPayload.Person::plays).count();
+    }
+
+    /** Built again whenever somebody comes, goes or changes sides: a row of those who play, a row of those who watch, and what you can do. */
+    private void list() {
+        roster.forEach(this::removeWidget);
+        roster.clear();
+        listed = LobbyClient.everyone();
+        LobbyPayload.Person self = self();
+        if (self == null) return;
+        // Somebody who watches needs a way to a seat also without the strip, say when others have left.
+        if (!rostered()) {
+            if (!self.plays()) roster.add(addRenderableWidget(Button.builder(Component.translatable("killclaude.lobby.seat.take"), b -> seat(self, true))
+                    .bounds((width - SEAT_BUTTON) / 2, MARGIN, SEAT_BUTTON, 16).build()));
+            return;
+        }
+        boolean full = playing() >= LobbyStage.PLACES;
+        int room = stripWidth() - HEADING - SEAT_BUTTON - 2 * GAP;
+        for (boolean plays : new boolean[] {true, false}) {
+            List<LobbyPayload.Person> row = listed.stream().filter(p -> p.plays() == plays).toList();
+            // More watchers than there are seats share the room.
+            int each = Math.min(NAME, room / Math.max(LobbyStage.PLACES, row.size()));
+            int x = stripLeft() + HEADING, y = MARGIN + 2 + (plays ? 0 : LINE);
+            for (LobbyPayload.Person person : row) {
+                Button name = Button.builder(Component.literal(person.name()), b -> seat(person, !person.plays())).bounds(x, y, each - 2, LINE - 1).build();
+                name.active = self.host() && (person.plays() || !full);
+                if (self.host()) name.setTooltip(Tooltip.create(Component.translatable(person.plays() ? "killclaude.lobby.seat.bench" : full ? "killclaude.lobby.seat.full" : "killclaude.lobby.seat.give")));
+                roster.add(addRenderableWidget(name));
+                x += each;
+            }
+        }
+        Button mine = Button.builder(Component.translatable("killclaude.lobby.seat." + (self.plays() ? "sit_out" : full ? "full" : "take")), b -> seat(self, !self.plays()))
+                .bounds(stripLeft() + stripWidth() - SEAT_BUTTON - 2, MARGIN + 2, SEAT_BUTTON, 2 * LINE - 1).build();
+        mine.active = self.plays() || !full;
+        roster.add(addRenderableWidget(mine));
+    }
+
+    private int stripWidth() {
+        return Math.min(HEADING + LobbyStage.PLACES * NAME + SEAT_BUTTON + 2 * GAP, width - 2 * MARGIN);
+    }
+
+    private int stripLeft() {
+        return (width - stripWidth()) / 2;
+    }
+
+    private static void seat(LobbyPayload.Person who, boolean play) {
+        send(new LobbyActionPayload(play ? Action.SIT : Action.WATCH, who.id()));
+    }
+
+    private void strip(GuiGraphics graphics) {
+        if (!rostered()) return;
+        int x = stripLeft();
+        Ui.panel(graphics, x, MARGIN, stripWidth(), 2 * LINE + 3, Ui.EDGE);
+        Ui.fitted(graphics, font, Fonts.small(Component.translatable("killclaude.lobby.seat.playing", playing(), LobbyStage.PLACES)), x + PAD, MARGIN + 5, HEADING - PAD - 2, 1, Ui.IVORY, false);
+        Ui.fitted(graphics, font, Fonts.small(Component.translatable("killclaude.lobby.seat.watching")), x + PAD, MARGIN + 5 + LINE, HEADING - PAD - 2, 1, Ui.OAT, false);
     }
 
     private static InviteLink.State state() {
@@ -124,7 +199,8 @@ final class LobbyScreen extends Screen {
     /** Whether the row has places for more than me: not in a game that is closed to others. */
     private boolean company() {
         LobbyPayload.Member me = me();
-        return me != null && me.place() != LobbyStage.ALONE;
+        // Whoever watches sees the row too.
+        return me == null ? self() != null : me.place() != LobbyStage.ALONE;
     }
 
     private static boolean taken(int place) {
@@ -134,7 +210,8 @@ final class LobbyScreen extends Screen {
 
     /** The place the next friend gets, where the host's invite stands; -1 without one. */
     private int invitePlace() {
-        if (!LobbyClient.inviting() || !company() || !me().host()) return -1;
+        LobbyPayload.Person self = self();
+        if (!LobbyClient.inviting() || !company() || self == null || !self.host()) return -1;
         for (int n = 0; n < LobbyStage.PLACES; n++) if (!taken(LobbyStage.order(n))) return LobbyStage.order(n);
         return -1;
     }
@@ -143,6 +220,13 @@ final class LobbyScreen extends Screen {
         PacketDistributor.sendToServer(payload);
     }
 
+    private LobbyPayload.Person self() {
+        UUID id = minecraft.player == null ? null : minecraft.player.getUUID();
+        for (LobbyPayload.Person person : LobbyClient.everyone()) if (person.id().equals(id)) return person;
+        return null;
+    }
+
+    /** Your place in the row; none while you watch. */
     private LobbyPayload.Member me() {
         UUID id = minecraft.player == null ? null : minecraft.player.getUUID();
         for (LobbyPayload.Member member : LobbyClient.members()) if (member.id().equals(id)) return member;
@@ -156,6 +240,7 @@ final class LobbyScreen extends Screen {
             for (int place = 0; place < LobbyStage.PLACES; place++) if (place != next && !taken(place)) empty(graphics, plateX(place), plateY());
         }
         for (LobbyPayload.Member member : LobbyClient.members()) plate(graphics, member);
+        strip(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         LobbyPayload.Member me = me();
         StartingSet mine = me == null ? null : StartingSet.byId(me.set());

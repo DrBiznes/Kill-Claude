@@ -12,5 +12,12 @@
   "killclaude.lobby.invite.copied.title": "Invite code copied",
   "killclaude.lobby.invite.send": "Friends paste it under Join a friend.",
   "killclaude.lobby.invite.failed": "No code yet",
-  "killclaude.lobby.invite.retry": "Try again"
+  "killclaude.lobby.invite.retry": "Try again",
+  "killclaude.lobby.seat.playing": "Playing %1$s/%2$s",
+  "killclaude.lobby.seat.watching": "Watching",
+  "killclaude.lobby.seat.sit_out": "Sit out",
+  "killclaude.lobby.seat.take": "Take a seat",
+  "killclaude.lobby.seat.full": "Seats are full",
+  "killclaude.lobby.seat.bench": "Move to watching",
+  "killclaude.lobby.seat.give": "Give a seat"
 }

@@ -17,6 +17,8 @@
   "killclaude.gate.button.close": "Close",
   "killclaude.gate.button.yes": "Yes",
   "killclaude.gate.button.not_yet": "Not yet",
+  "killclaude.gate.button.spectate": "Spectate",
+  "killclaude.gate.button.play": "Play instead",
   "killclaude.gate.button.go_on": "Go on",
   "killclaude.gate.button.start_over": "Start over",
   "killclaude.gate.button.go_now": "Go without waiting",

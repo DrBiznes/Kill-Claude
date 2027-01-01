@@ -29,6 +29,7 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -40,6 +41,7 @@ public final class LobbyClient {
     private LobbyClient() {}
 
     private static List<LobbyPayload.Member> members = List.of();
+    private static List<LobbyPayload.Person> everyone = List.of();
     private static LobbyPayload.Go go = LobbyPayload.Go.WAIT;
     /** Client-only entity the game looks through. While it is the camera, vanilla ignores movement keys. */
     private static @Nullable Entity camera;
@@ -51,12 +53,14 @@ public final class LobbyClient {
     public static void init() {
         KcNetwork.onLobby = payload -> {
             members = payload.members();
+            everyone = payload.everyone();
             go = payload.go();
         };
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> tick());
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             members = List.of();
+            everyone = List.of();
             camera = null;
             turned = 0;
             InviteLink.reset();
@@ -71,6 +75,10 @@ public final class LobbyClient {
         // The screen writes the names.
         bus.addListener((RenderNameTagEvent event) -> {
             if (camera != null) event.setCanRender(TriState.FALSE);
+        });
+        // Whoever watches has no place in the row, and stays out of the picture.
+        bus.addListener((RenderPlayerEvent.Pre event) -> {
+            if (camera != null && members.stream().noneMatch(member -> member.id().equals(event.getEntity().getUUID()))) event.setCanceled(true);
         });
         bus.addListener((RenderGuiLayerEvent.Pre event) -> {
             // A run may take them straight out of here, and then its light closes over this too.
@@ -95,12 +103,15 @@ public final class LobbyClient {
     /**
      * For pictures (dev): a party and an invite that are made up. The server's next word about the row puts the real one back.
      *
+     * @param watching names of those who watch
      * @param button what the big button does
      * @param invite how the invite plate looks, or null for how it is
      */
-    public static void pretend(List<LobbyPayload.Member> party, LobbyPayload.Go button, @Nullable InviteLink.State invite, boolean copied) {
+    public static void pretend(List<LobbyPayload.Member> party, List<String> watching, LobbyPayload.Go button, @Nullable InviteLink.State invite, boolean copied) {
         if (net.neoforged.fml.loading.FMLEnvironment.production) return;
         members = party;
+        everyone = java.util.stream.Stream.concat(party.stream().map(m -> new LobbyPayload.Person(m.id(), m.name(), true, m.host())),
+                watching.stream().map(name -> new LobbyPayload.Person(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name, false, false))).toList();
         go = button;
         LobbyScreen.pretend = invite;
         LobbyScreen.pretendCopied = copied;
@@ -115,6 +126,10 @@ public final class LobbyClient {
         return members;
     }
 
+    static List<LobbyPayload.Person> everyone() {
+        return everyone;
+    }
+
     /** True while the lobby has the camera, the way in included. */
     public static boolean filming() {
         return camera != null || CameraClient.plays(EntranceFilm.class);
@@ -122,7 +137,7 @@ public final class LobbyClient {
 
     /** True while this player waits with their party. */
     public static boolean waiting() {
-        return !members.isEmpty();
+        return !everyone.isEmpty();
     }
 
     /** Whether the class screen is up, not a loading screen, and its big button does something. */
@@ -139,8 +154,8 @@ public final class LobbyClient {
         InviteLink.tick();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (members.isEmpty() || !Hub.isHub(mc.level)) {
-            boolean goesOn = members.isEmpty() && camera != null && camera.level() == mc.level;
+        if (everyone.isEmpty() || !Hub.isHub(mc.level)) {
+            boolean goesOn = everyone.isEmpty() && camera != null && camera.level() == mc.level;
             leave(mc);
             // The gate may have taken them straight from here.
             if (goesOn && !CameraClient.plays(GateFilm.class)) {

@@ -46,7 +46,7 @@ public final class GateScreen extends Screen {
     private final Map<StartingSet, List<ItemStack>> items = new EnumMap<>(StartingSet.class);
     private Sure sure = Sure.NO;
     private int x, y, w, inner;
-    private Button main, second;
+    private Button main, second, watch;
     /** What the mouse is on, told once everything else is drawn. */
     private ItemStack under = ItemStack.EMPTY;
     private List<FormattedCharSequence> tip = List.of();
@@ -67,9 +67,10 @@ public final class GateScreen extends Screen {
         Temperature[] levels = Temperature.values();
         int level = (levelsWide() + GAP) / levels.length - GAP;
         for (int i = 0; i < levels.length; i++) addRenderableWidget(new LevelButton(levels[i], x + PAD + i * (level + GAP), levelY() + 11, level));
-        int half = (inner - GAP) / 2;
-        second = addRenderableWidget(Button.builder(Component.empty(), b -> pressSecond()).bounds(x + PAD, y + TALL - PAD - ROW, half, ROW).build());
-        main = addRenderableWidget(Button.builder(Component.empty(), b -> pressMain()).bounds(x + PAD + half + GAP, y + TALL - PAD - ROW, half, ROW).build());
+        second = addRenderableWidget(Button.builder(Component.empty(), b -> pressSecond()).bounds(x + PAD, y + TALL - PAD - ROW, 0, ROW).build());
+        watch = addRenderableWidget(Button.builder(Component.empty(), b -> GateClient.send(new GateActionPayload(GateClient.me() == null ? Action.PLAY : Action.WATCH)))
+                .bounds(x + PAD, y + TALL - PAD - ROW, 0, ROW).build());
+        main = addRenderableWidget(Button.builder(Component.empty(), b -> pressMain()).bounds(x + PAD, y + TALL - PAD - ROW, 0, ROW).build());
         refresh();
     }
 
@@ -128,6 +129,16 @@ public final class GateScreen extends Screen {
             first = now.left() != null ? "go_on" : "start";
             other = now.left() != null ? "start_over" : "close";
         }
+        // With no more here than seats, this is where you sit out; with more, the party's screen and the bench have it.
+        watch.visible = minecraft.player.connection.getOnlinePlayers().size() <= SEATS && sure == Sure.NO
+                && (now.phase() == Phase.QUIET || called && !host());
+        watch.setMessage(Component.translatable("killclaude.gate.button." + (me == null ? "play" : "spectate")));
+        int each = (inner - (watch.visible ? 2 : 1) * GAP) / (watch.visible ? 3 : 2);
+        second.setWidth(each);
+        watch.setX(x + PAD + each + GAP);
+        watch.setWidth(each);
+        main.setWidth(each);
+        main.setX(x + w - PAD - each);
         main.setMessage(Component.translatable("killclaude.gate.button." + first));
         second.setMessage(Component.translatable("killclaude.gate.button." + other));
     }
