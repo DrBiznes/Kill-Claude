@@ -70,6 +70,27 @@ public final class Fx {
         send(level, Shape.SLASH, c, owner, middle, ahead, reach, ticks, way.ordinal() | (heavy ? 8 : 0) | (int) Math.round(arc) << 4, "");
     }
 
+    // --- the plain swings of Common weapons ------------------------------------------------------
+
+    /**
+     * A Common weapon's swing, in the manner of the game's own sweep attack ({@link Swipe}). An arc goes out to {@code reach} round the
+     * player, a thrust runs where they look.
+     */
+    public static void swipe(ServerPlayer player, Swipe swipe, double reach, Way way, boolean heavy) {
+        if (swipe.thrust() && way != Way.RISE) {
+            swipe(player.serverLevel(), swipe, player.getId(), player.getEyePosition().add(0, -0.45, 0), player.getLookAngle(), reach, way, heavy);
+            return;
+        }
+        double height = player.getBbHeight() * 0.55 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
+        swipe(player.serverLevel(), swipe.thrust() ? Swipe.SWORD : swipe, player.getId(), player.position().add(0, height, 0),
+                KitTargeting.horizontalLook(player), reach, way, heavy);
+    }
+
+    /** The same from anywhere. {@code owner} is an entity id it goes along with, or -1 to stay where it was made. */
+    public static void swipe(ServerLevel level, Swipe swipe, int owner, Vec3 middle, Vec3 ahead, double reach, Way way, boolean heavy) {
+        send(level, Shape.SWIPE, Palette.STEEL, owner, middle, ahead, reach, heavy ? 8 : 6, way.ordinal() | (heavy ? 8 : 0) | swipe.ordinal() << 4, "");
+    }
+
     /** Chevrons that shoot along a line, for a thrust or a charge. */
     public static void thrust(ServerLevel level, Palette c, Vec3 from, Vec3 to, int ticks) {
         send(level, Shape.THRUST, c, -1, from, to, from.distanceTo(to), ticks, 0, "");

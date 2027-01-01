@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.MeleeWeapon;
 import com.killclaude.combat.melee.kit.MeleeWeapons;
 import com.killclaude.combat.melee.kit.Palette;
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +41,10 @@ final class MeleeFx {
         Vec3 ahead = KitTargeting.horizontalLook(player);
         MeleeWeapon own = MeleeWeapons.get(weapon.id().getPath());
         if (own != null && own.drawsSwing(player, hit)) return;
+        if (tier == Tier.COMMON) {
+            plain(player, own == null ? swipe(weapon) : own.swipe(), hit, pitch, full);
+            return;
+        }
         if (hit.shape == Hit.Shape.THRUST) {
             Fx.thrust(player, c, hit.reach);
             Vec3 tip = player.getEyePosition().add(0, -0.45, 0).add(player.getLookAngle().scale(hit.reach));
@@ -65,6 +70,28 @@ final class MeleeFx {
             KitFx.sound(player, full ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, full ? 0.9f : 0.6f, full ? 0.8f : 1);
         }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, pitch);
+    }
+
+    /** A Common weapon's hit: the swing and nothing else, but for crumbs where one comes down on the floor. */
+    private static void plain(ServerPlayer player, Swipe swipe, Hit hit, float pitch, boolean full) {
+        boolean thrust = hit.shape == Hit.Shape.THRUST;
+        Fx.swipe(player, swipe, hit.reach, thrust ? Fx.Way.FROM_RIGHT : Fx.way(hit.way), hit.hitStop > 3);
+        if (!thrust && hit.way == Hit.Way.DOWN) {
+            dig(player.serverLevel(), player.position().add(KitTargeting.horizontalLook(player).scale(hit.reach * 0.75)), full ? 14 : 8);
+            KitFx.sound(player, full ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, full ? 0.9f : 0.6f, full ? 0.8f : 1);
+        }
+        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.75f, pitch + (thrust && hit.reach > MeleeTuning.THRUST_REACH ? -0.15f : 0));
+    }
+
+    /** The drawing of those in {@link MeleeModule} that are Common. */
+    private static Swipe swipe(MeleeItem weapon) {
+        return switch (weapon.id().getPath()) {
+            case "pointer" -> Swipe.SPEAR;
+            case "git_pull" -> Swipe.POLE;
+            case "backslash" -> Swipe.SABRE;
+            case "brute_force" -> Swipe.BLUNT;
+            default -> Swipe.SWORD;
+        };
     }
 
     /** The colours of a weapon's swings. Those in files of their own say ({@code MeleeWeapon.palette}). */

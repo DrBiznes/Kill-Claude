@@ -5,8 +5,8 @@ and their tests are as before. Dust rings, balls of motes and smooth lines are g
 
 | Weapon | Tier | What one sees now |
 |---|---|---|
-| Brute Force | Common, steel | A glint over the club when it is full. The blow is a heavy downward slash and crumbs; a full one adds three cracks, a short running ring and chips |
-| Backslash | Common, steel | One wide blocky cut that stays where it was made while you leap back |
+| Brute Force | Common, steel | A glint over the club when it is full. The blow is a plain downward swipe and crumbs; a full one adds three cracks, a short running ring and chips |
+| Backslash | Common, steel | One wide white swipe that stays where it was made while you leap back |
 | Pointer | Common, steel | Chevrons running ahead of the charge, crumbs under the feet |
 | Git Pull | Common, steel | Square iron links from the hand with a drawn hook at their end, chips where it bites |
 | Tab and Shift | Uncommon, teal | Two cuts across from each other that go round with the dance |

@@ -1,5 +1,6 @@
 package com.killclaude.combat.melee.weapons;
 
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.melee.Chain;
 import com.killclaude.combat.melee.Hit;
@@ -92,7 +93,7 @@ public final class KnuckleSandwich extends MeleeWeapon {
                 return true;
             }
             if (use.age < 3) return true;
-            Fx.slash(player, Palette.STEEL, UPPERCUT_REACH, 0, Fx.Way.RISE, true);
+            Fx.swipe(player, Swipe.FIST, UPPERCUT_REACH, Fx.Way.RISE, true);
             for (LivingEntity target : KitTargeting.cone(player, UPPERCUT_REACH, ARC)) {
                 Kit.hurt(player, weapon, target, UPPERCUT, 0.15, 0, 5);
                 Kit.launch(target, 0.85);

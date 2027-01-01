@@ -2,7 +2,7 @@ package com.killclaude.combat.weapon;
 
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.melee.kit.Fx;
-import com.killclaude.combat.melee.kit.Palette;
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.KcIds;
 import com.killclaude.combat.ActionSlot;
@@ -258,12 +258,12 @@ final class KitServer {
      */
     private static void swingFx(ServerPlayer player, int step, double range) {
         if (step == 3) {
-            Fx.slash(player, Palette.STEEL, range * 0.9, 360, Fx.Way.ROUND, true);
+            Fx.swipe(player, Swipe.SWORD, range * 0.9, Fx.Way.ROUND, true);
             KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.85f);
             KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5f, 1.8f);
             return;
         }
-        Fx.slash(player, Palette.STEEL, range * 0.9, 120, step == 1 ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false);
+        Fx.swipe(player, Swipe.SWORD, range * 0.9, step == 1 ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, step == 1 ? 1.0f : 1.15f);
     }
 
@@ -291,8 +291,7 @@ final class KitServer {
         player.swing(InteractionHand.MAIN_HAND, true);
         Motions.play(player, Motions.BLADE_RISE, 0);
         ServerLevel level = player.serverLevel();
-        Fx.slash(player, Palette.STEEL, KitTuning.RISING_RADIUS, 150, Fx.Way.RISE, true);
-        Fx.ring(level, Palette.STEEL, player.position(), KitTuning.RISING_RADIUS, 8);
+        Fx.swipe(player, Swipe.SWORD, KitTuning.RISING_RADIUS, Fx.Way.RISE, true);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.75f);
         KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 1.4f);
 

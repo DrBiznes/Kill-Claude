@@ -32,6 +32,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **Shrines**
 - Each world has one shrine spot, with a Shrine of Chance or a Copy Press.
 - The Copy Press shows better items on later layers, Legendaries included.
+**Combat**
+- **(fix)** Common melee weapons swing with simple white slashes, like the vanilla sweep.
+
 **Multiplayer**
 - **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.
 

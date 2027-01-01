@@ -50,6 +50,11 @@ public abstract class MeleeWeapon {
         return tier() == Tier.COMMON ? Palette.STEEL : Palette.TEAL;
     }
 
+    /** The drawing of its plain swing, while it is Common. */
+    public Swipe swipe() {
+        return Swipe.of(family());
+    }
+
     /**
      * For each text of the item card that holds numbers, the numbers the code uses, in the order the text says them:
      * {@code "desc"}, {@code "more"} and, for a Legendary, {@code "big"}. A test reads them.

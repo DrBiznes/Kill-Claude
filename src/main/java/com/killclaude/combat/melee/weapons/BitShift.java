@@ -1,5 +1,6 @@
 package com.killclaude.combat.melee.weapons;
 
+import com.killclaude.combat.melee.kit.Swipe;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.melee.Chain;
@@ -63,24 +64,9 @@ public final class BitShift extends MeleeWeapon {
                 Hit.sweep(CHOP_REACH, CHOP_ARC, CHOP, CHOP_TICKS, Move.SLAB_DOWN).way(Hit.Way.DOWN).lands(5).push(0.8, 0.3).step(0.25).hitStop(5));
     }
 
-    /** The chop lands low, as cracks and chips: a slash from overhead would stand in the middle of the view. */
     @Override
-    public boolean drawsSwing(ServerPlayer player, Hit hit) {
-        if (hit.way != Hit.Way.DOWN) return false;
-        var level = player.serverLevel();
-        Vec3 ahead = KitTargeting.horizontalLook(player);
-        Fx.slash(level, Palette.STEEL, -1, player.position().add(0, 0.5, 0), ahead, CHOP_REACH, CHOP_ARC + 20, Fx.Way.FROM_RIGHT, true, 11);
-        Fx.slash(level, Palette.STEEL, -1, player.position().add(0, 0.25, 0), ahead, CHOP_REACH * 0.7, CHOP_ARC + 20, Fx.Way.FROM_LEFT, true, 11);
-        for (int i = -1; i <= 1; i++) {
-            Vec3 to = ahead.yRot(i * 0.45f);
-            Fx.crack(level, Palette.STEEL, player.position().add(to), player.position().add(to.scale(CHOP_REACH - 0.5 * Math.abs(i))), 16);
-        }
-        Vec3 at = player.position().add(ahead.scale(CHOP_REACH - 0.8));
-        Fx.burst(level, Palette.STEEL, at.add(0, 0.3, 0), 14, 1.4, 10);
-        BigFx.crumbs(level, at, 14);
-        Fx.rubble(level, at, ahead, 2.2, 140, 12, Fx.floor(level, at), 22);
-        KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.7f, 1.1f);
-        return true;
+    public Swipe swipe() {
+        return Swipe.GREAT;
     }
 
     @Override
@@ -195,7 +181,7 @@ public final class BitShift extends MeleeWeapon {
             double reach = COUNTER_REACH + SHIFT_REACH * shifts, damage = COUNTER * (1 << shifts);
             Vec3 ahead = KitTargeting.horizontalLook(player);
             MeleeItem.show(player, Move.SLAB_RIGHT, 1.6, ahead.scale(0.35), 0);
-            Fx.slash(player, Palette.STEEL, COUNTER_REACH, COUNTER_ARC, Fx.Way.FROM_RIGHT, true);
+            Fx.swipe(player, Swipe.GREAT, COUNTER_REACH, Fx.Way.FROM_RIGHT, true);
             LooseHits.swing(player, reach, COUNTER_ARC, LooseHits.SLAB);
             KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
             KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.7f, 1.4f - shifts * 0.25f);
@@ -212,7 +198,7 @@ public final class BitShift extends MeleeWeapon {
                     if (!player.getMainHandItem().is(weapon)) return false;
                     if (age > 0 && age % 3 == 0) {
                         int n = age / 3;
-                        Fx.slash(level, Palette.STEEL, -1, middle.add(0, 0.12 * n, 0), ahead, COUNTER_REACH + SHIFT_REACH * n, COUNTER_ARC - 15 * n, Fx.Way.FROM_RIGHT, true, 9);
+                        Fx.swipe(level, Swipe.GREAT, -1, middle.add(0, 0.12 * n, 0), ahead, COUNTER_REACH + SHIFT_REACH * n, Fx.Way.FROM_RIGHT, true);
                         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.8f + n * 0.3f);
                     }
                     return true;
