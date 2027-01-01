@@ -40,7 +40,7 @@ public final class OpeningGameTests {
             helper.assertTrue(Language.getInstance().has(talk + "1.local"), "no local stops him in " + world);
             int lines = 0;
             while (said(talk + (lines + 1)) != null) lines++;
-            helper.assertTrue(lines >= 5, "the talk in " + world + " ends after " + lines + " lines");
+            helper.assertTrue(lines == 4, "the talk in " + world + " ends after " + lines + " lines");
             int all = lines;
             helper.assertTrue(Language.getInstance().getLanguageData().keySet().stream().filter(k -> k.startsWith(talk)).count() == all, "the talk in " + world + " has a gap, or a line with two speakers");
             helper.assertTrue(said(talk + lines).contains(".claude"), "the last word in " + world + " is not his");

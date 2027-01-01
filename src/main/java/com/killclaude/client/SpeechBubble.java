@@ -3,9 +3,12 @@ package com.killclaude.client;
 import com.google.common.collect.MapMaker;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.KeyCaps;
+import com.killclaude.client.hud.RunOver;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.rooms.text.client.FloatingBox;
 import com.killclaude.talk.BubbleLayout;
+import com.killclaude.talk.Speaker;
+import com.killclaude.world.shop.client.ShelfLook;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -22,9 +25,12 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -84,7 +90,7 @@ public final class SpeechBubble {
     private static final float PIXEL = 0.0055f, NEAR = 2, FAR = 8;
     /** How far over the head its point ends, in blocks. */
     private static final double OVER = 0.12;
-    /** How far towards the camera the bubble hangs, so that no price tag or gun on the counter covers it. */
+    /** How far towards the camera the bubble usually hangs. */
     private static final float CLOSER = 0.45f;
     private static final double SEEN = 20;
     /** How far in front of a wall it stops. */
@@ -109,6 +115,7 @@ public final class SpeechBubble {
         String line = "";
         /** As it was when the line began: his own face may be back before his line is gone. */
         final Look look;
+        boolean keeperScene;
         /** In ticks, on the level's clock. */
         double began;
         long since, seen, ended;
@@ -148,6 +155,8 @@ public final class SpeechBubble {
             double began = entity.level().getGameTime() + partialTick - age;
             if (up == null || up.ended != 0 || !up.line.equals(line) || Math.abs(up.began - began) > 5) {
                 up = new Up(now);
+                up.keeperScene = entity instanceof Speaker speaker && speaker.says().getContents() instanceof TranslatableContents text
+                        && text.getKey().startsWith("killclaude.follower.keeper.");
                 up.line = line;
                 up.began = began;
                 up.since = up.seen = time;
@@ -170,23 +179,29 @@ public final class SpeechBubble {
         Vec3 head = entity.getPosition(partialTick).add(0, top + OVER, 0), to = dispatcher.camera.getPosition().subtract(head);
         float closer = closer(entity, head, to);
         float pixel = PIXEL * (1 - closer) * Mth.clamp((float) to.length(), NEAR, FAR);
-        Vec3 from = to.scale(closer - 1);
+        Vec3 cameraToBubble = to.scale(closer - 1);
         Camera camera = dispatcher.camera;
-        float deep = (float) from.dot(new Vec3(camera.getLookVector()));
-        if (deep < 0.05f) return;
-        float unit = pixel / deep;
+        float bubbleDepth = (float) cameraToBubble.dot(new Vec3(camera.getLookVector()));
+        if (bubbleDepth < 0.05f) return;
+        if (up.keeperScene) RunOver.keeperSpeaking();
+        float unit = pixel / bubbleDepth;
         up.at = head;
-        up.home = new BubbleLayout.Box(-(float) from.dot(new Vec3(camera.getLeftVector())) / deep, (float) from.dot(new Vec3(camera.getUpVector())) / deep, w / 2f * unit, (h + TAIL) * unit, up.began);
+        up.home = new BubbleLayout.Box(-(float) cameraToBubble.dot(new Vec3(camera.getLeftVector())) / bubbleDepth, (float) cameraToBubble.dot(new Vec3(camera.getUpVector())) / bubbleDepth, w / 2f * unit, (h + TAIL) * unit, up.began);
         settle(up, time, camera, partialTick);
 
         // ---- Drawing ----
         float solid = Math.min(1, (time - up.since) / COMES) * (over ? 1 - (time - up.ended) / GOES : 1), alpha = solid * Mth.lerp(up.past, 1, PAST_INK);
         // The font draws anything fainter than this at full strength.
         if (alpha < 0.05f) return;
+        BubbleLayout.Box dialogue = new BubbleLayout.Box(up.home.x() + up.dx, up.home.y() + up.dy,
+                up.home.halfWide(), up.home.high(), up.began);
+        float scale = ShelfLook.dialogueDepth(entity, dialogue, camera, font, partialTick, bubbleDepth) / bubbleDepth;
+        // Move along the camera ray and resize by the same factor to preserve the box's projection.
+        Vec3 offset = to.scale(closer).add(cameraToBubble.scale(scale - 1));
         pose.pushPose();
-        pose.translate(to.x * closer, top + OVER + to.y * closer, to.z * closer);
+        pose.translate(offset.x, top + OVER + offset.y, offset.z);
         pose.mulPose(dispatcher.cameraOrientation());
-        pose.scale(pixel, -pixel, pixel);
+        pose.scale(pixel * scale, -pixel * scale, pixel * scale);
         pose.translate(up.dx / unit, -up.dy / unit, 0);
         int left = -w / 2, high = -h - TAIL;
         Matrix4f at = new Matrix4f(pose.last().pose()), onTop = new Matrix4f(at).translate(0, 0, ON_TOP);
@@ -233,7 +248,14 @@ public final class SpeechBubble {
         }
         // The picture's own size, whatever the field of view is right now.
         Matrix4f picture = RenderSystem.getProjectionMatrix();
-        BubbleLayout.Box there = BubbleLayout.place(boxes, player(camera, partialTick), SCREEN / Math.abs(picture.m00()), SCREEN / Math.abs(picture.m11())).getFirst();
+        float wide = SCREEN / Math.abs(picture.m00()), high = SCREEN / Math.abs(picture.m11());
+        List<BubbleLayout.Box> fixed = player(camera, partialTick);
+        if (up.keeperScene && !camera.isDetached() && camera.getEntity() instanceof Player player && !player.getMainHandItem().isEmpty()) {
+            // Keep the letters clear of a raised weapon without hiding the hand while the player loots.
+            float side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+            fixed = List.of(new BubbleLayout.Box(side * wide * 0.61f, -high, wide * 0.39f, high * 1.52f, 0));
+        }
+        BubbleLayout.Box there = BubbleLayout.place(boxes, fixed, wide, high).getFirst();
         float share = up.since == now ? 1 : 1 - (float) Math.pow(0.5, (now - up.seen) / HALFWAY);
         up.dx = Mth.lerp(share, up.dx, there.x() - up.home.x());
         up.dy = Mth.lerp(share, up.dy, there.y() - up.home.y());

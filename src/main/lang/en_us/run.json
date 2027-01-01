@@ -31,7 +31,7 @@
   "killclaude.run.end.won.sub": "That was all of it, for now",
   "killclaude.run.passed.branch": "%s passed",
   "killclaude.run.passed.layer": "%s passed",
-  "killclaude.run.end.next.sub": "Claude has more to show you",
+  "killclaude.run.end.next.sub": "The trail goes on",
   "killclaude.run.end.wiped": "Failed",
   "killclaude.run.killed.by": "Deleted by %s",
   "killclaude.run.killed.fall": "Deleted by a fall",

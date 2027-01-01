@@ -58,6 +58,11 @@ public final class RunOver {
         results = null;
     }
 
+    /** A win's bands must give way when Claude and the Keeper come into view. */
+    public static void keeperSpeaking() {
+        if (over != null && over.outcome() == Run.Outcome.WON.ordinal()) over = null;
+    }
+
     static boolean shown() {
         return over != null && Util.getMillis() - since < LONGEST_MS;
     }

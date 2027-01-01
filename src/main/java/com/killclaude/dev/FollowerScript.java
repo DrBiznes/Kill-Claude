@@ -14,10 +14,13 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
+import com.killclaude.talk.Speaker;
+import com.killclaude.talk.Talk;
 import com.killclaude.world.Playground;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -84,6 +87,53 @@ final class FollowerScript {
         });
         then(60, player -> {});
         then(20, Playground::enter);
+    }
+
+    /** The Sandbox bell is beyond speech range. Use the real preview button and watch from where it puts us. */
+    static void keeperPreview(Map<String, PlacedButton> buttons) {
+        String button = "host/keeper_sandbox_b";
+        var front = buttons.get(button).buttonPos();
+        PlaygroundSelfTest.view(40, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, button, 10);
+        then(4, new Preview()::watch);
+    }
+
+    private static final class Preview {
+        private int line = 1, tries = 900, seenAt, readBy;
+        private Run run;
+
+        void watch(ServerPlayer player) {
+            if (run == null) run = RunManager.current();
+            if (run != null && RunManager.current() != run) {
+                check(line == 6 && run.ticks() >= readBy, "Sandbox B: watched " + (line - 1) + " of 5 lines through the win");
+                return;
+            }
+            if (--tries == 0) {
+                check(false, "Sandbox B: timed out after " + (line - 1) + " lines");
+                return;
+            }
+            PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(4, this::watch));
+            if (run == null || line > 5) return;
+            KeeperEntity keeper = run.guide();
+            FollowerEntity claude = he();
+            if (keeper == null || claude == null) return;
+            boolean his = line % 2 == 1;
+            Speaker speaker = his ? claude : keeper;
+            String key = "killclaude.follower.keeper.sandbox.b." + line + (his ? ".claude" : ".keeper");
+            Component expected = Component.translatable(key);
+            if (!speaker.says().equals(expected)) return;
+            if (seenAt == 0) {
+                seenAt = run.ticks();
+                look(player, keeper.position().add(claude.position()).scale(0.5).add(0, 1.8, 0));
+            }
+            if (run.ticks() - seenAt < 40) return;
+            check(player.distanceTo(keeper) < 20 && player.distanceTo(claude) < 20, key + " in speech range");
+            PlaygroundSelfTest.shotName = "keeper_sandbox_b_" + line;
+            // Polling every five ticks can see the start up to four ticks late.
+            readBy = seenAt + Talk.takes(expected) - 5;
+            seenAt = 0;
+            line++;
+        }
     }
 
     private static void arrived(ServerPlayer player, String button, int tries) {

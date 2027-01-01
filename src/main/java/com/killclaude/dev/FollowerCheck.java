@@ -27,6 +27,7 @@ final class FollowerCheck {
     private static final class Seen {
         int ticks, near, away, longest, most, there, aloft;
         String where = "", last = "";
+        WalkingClaude follower;
         /** For how many ticks each has stood on the ground. */
         final Map<java.util.UUID, Integer> firm = new HashMap<>();
     }
@@ -50,7 +51,10 @@ final class FollowerCheck {
         seen.ticks++;
         WalkingClaude claude = WalkingClaude.of(run);
         FollowerEntity body = claude == null ? null : claude.body();
-        if (claude != null) seen.last = claude.toString();
+        if (claude != null) {
+            seen.follower = claude;
+            seen.last = claude.toString();
+        }
         if (seen.ticks % 100 == 0) {
             int bodies = (int) StreamSupport.stream(up.getFirst().serverLevel().getAllEntities().spliterator(), false).filter(FollowerEntity.class::isInstance).count();
             seen.most = Math.max(seen.most, bodies);
@@ -82,6 +86,8 @@ final class FollowerCheck {
             if (seen.most > 0) out.add("Claude walks about in the ending");
             return out;
         }
+        if (run.outcome() == Run.Outcome.WON && (seen.follower == null || !seen.follower.talked()))
+            out.add("went home before the last Keeper line had its reading time: " + seen.last);
         // He comes once somebody has stood on the ground for a second, and this robot may hop through a whole layer without doing that.
         boolean neverStood = seen.there == 0 && seen.longest < 20;
         if (seen.most != 1 && !neverStood) out.add("there were " + seen.most + " Claudes in the run");

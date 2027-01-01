@@ -18,12 +18,13 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
-## 0.2.6
+## 0.2.5
+**Story and talk**
+- **The chase** gets closer with new arrival and Keeper conversations.
 - **Speech boxes** look like the chats beside the builds, and show who is speaking.
 - **(fix)** When people talk in turn, no box covers another or vanishes before you have read it.
 - **People talking:** watch two or three of them talk. *(playground)*
 
-## 0.2.5
 **The ranch**
 - **Ranch:** wools and bosses pay timber and cloth. Errands are gone.
 - **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.

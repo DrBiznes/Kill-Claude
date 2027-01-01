@@ -367,7 +367,7 @@ public final class Opening {
             if (line >= lines.size()) return false;
             Line now = lines.get(line++);
             Component said = Component.translatable(now.key());
-            quiet = Talk.takes(said);
+            quiet = Talk.say(now.claude() ? claude.body() : local, said);
             boolean last = line == lines.size();
             ServerPlayer listener = due.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(local))).orElseThrow();
             Component chat;
@@ -379,7 +379,6 @@ public final class Opening {
                 } else {
                     claude.attend(local, quiet);
                 }
-                Talk.say(claude.body(), said);
                 // The other voice, for as long as it speaks.
                 if (now.off()) claude.talking(quiet, WalkingClaude.Face.SMUG);
                 chat = Says.chat(said, false);
@@ -387,7 +386,6 @@ public final class Opening {
                 claude.attend(local, quiet);
                 // What to do is said to the one who will do it.
                 local.attend(now.key().endsWith(".you") ? listener.position() : claude.body().position());
-                Talk.say(local, said);
                 chat = Component.translatable("killclaude.claude.says", Objects.requireNonNull(local.getCustomName()).copy().withColor(NAME), said);
             }
             due.forEach(p -> p.sendSystemMessage(chat));
@@ -400,9 +398,8 @@ public final class Opening {
             List<String> lines = Stop.lines(world);
             if (line >= lines.size()) return false;
             Component said = Component.translatable(lines.get(line++));
-            quiet = 110;
+            quiet = claude != null && claude.body() != null ? Talk.say(claude.body(), said) : Talk.takes(said);
             begun = true;
-            if (claude != null) claude.say(said);
             due.forEach(p -> p.sendSystemMessage(Says.chat(said, false)));
             return true;
         }
