@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
@@ -73,9 +74,9 @@ public final class Breakpoint extends MeleeWeapon {
         for (int side : new int[] {1}) {
             // Long and wide of the body, or from behind it hides it.
             Vec3 from = player.position().add(ahead.scale(0.6)).add(right.scale(side * 1.6)).add(0, 1.0, 0);
-            Fx.thrust(level, Palette.TEAL, from, tip.add(ahead.scale(0.4)).add(right.scale(side * 1.35)), 8);
+            UncommonFx.thrust(level, Palette.TEAL, from, tip.add(ahead.scale(0.4)).add(right.scale(side * 1.35)), 8);
         }
-        Fx.burst(level, Palette.TEAL, tip, 7, 0.9, 10);
+        UncommonFx.burst(level, Palette.TEAL, tip, 7, 0.9, 10);
         return false;
     }
 
@@ -178,10 +179,10 @@ public final class Breakpoint extends MeleeWeapon {
             Vec3 middle = barrierMiddle(player, ahead);
             List<Vec3> feet = feet(player, middle, across);
             for (Vec3 foot : feet) {
-                Fx.plane(player.serverLevel(), me.palette(), Fx.art(me, "stake"), foot, ahead, TALL, Fx.Motion.RISE, 11);
-                Fx.burst(player.serverLevel(), Palette.EARTH, foot.add(0, 0.15, 0), 7, 0.9, 10);
+                UncommonFx.plane(player.serverLevel(), me.palette(), Fx.art(me, "stake"), foot, ahead, TALL, Fx.Motion.RISE, 11);
+                UncommonFx.burst(player.serverLevel(), Palette.EARTH, foot.add(0, 0.15, 0), 7, 0.9, 10);
             }
-            Fx.crack(player.serverLevel(), me.palette(), middle.subtract(across.scale(HALF)), middle.add(across.scale(HALF)), 14);
+            UncommonFx.crack(player.serverLevel(), me.palette(), middle.subtract(across.scale(HALF)), middle.add(across.scale(HALF)), 14);
             KitFx.sound(player, SoundEvents.TRIDENT_HIT_GROUND, 1.3f, 0.7f);
             KitFx.sound(player, SoundEvents.ANVIL_LAND, 0.35f, 1.7f);
             Map<LivingEntity, Caught> caught = new HashMap<>();
@@ -189,7 +190,7 @@ public final class Breakpoint extends MeleeWeapon {
                 if (!player.getMainHandItem().is(weapon)) return false;
                 stand(player, feet, middle, across, ahead, age);
                 catchThem(player, weapon, caught, middle, ahead, across, age);
-                if (age == STANDS - 1) for (Vec3 foot : feet) Fx.burst(player.serverLevel(), me.palette(), foot.add(0, 0.7, 0), 8, 1.0, 10);
+                if (age == STANDS - 1) for (Vec3 foot : feet) UncommonFx.burst(player.serverLevel(), me.palette(), foot.add(0, 0.7, 0), 8, 1.0, 10);
                 return true;
             });
             return false;
@@ -218,14 +219,14 @@ public final class Breakpoint extends MeleeWeapon {
 
         private void stand(ServerPlayer player, List<Vec3> feet, Vec3 middle, Vec3 across, Vec3 ahead, int age) {
             if (age >= 8 && age % 4 == 0 && age < STANDS - 2) {
-                for (Vec3 foot : feet) Fx.plane(player.serverLevel(), me.palette(), Fx.art(me, "stake"), foot, ahead, TALL, Fx.Motion.STAND, Math.min(7, STANDS - age));
+                for (Vec3 foot : feet) UncommonFx.plane(player.serverLevel(), me.palette(), Fx.art(me, "stake"), foot, ahead, TALL, Fx.Motion.STAND, Math.min(7, STANDS - age));
             }
             if (age % 4 == 0 && age < STANDS - 2) {
                 int ticks = Math.min(7, STANDS - age);
                 // The line between the stakes, and a red dot at either end of it, well to the sides.
-                Fx.beam(player.serverLevel(), me.palette(), middle.subtract(across.scale(HALF)).add(0, 0.45, 0), middle.add(across.scale(HALF)).add(0, 0.45, 0), 0.05, ticks);
+                UncommonFx.beam(player.serverLevel(), me.palette(), middle.subtract(across.scale(HALF)).add(0, 0.45, 0), middle.add(across.scale(HALF)).add(0, 0.45, 0), 0.05, ticks);
                 for (int side = -1; side <= 1; side += 2) {
-                    Fx.hover(player.serverLevel(), Palette.BLOOD, Fx.art(me, "dot"), middle.add(across.scale(side * (HALF + 0.35))).add(0, 1.85, 0), 0.28, ticks, -1);
+                    UncommonFx.hover(player.serverLevel(), Palette.BLOOD, Fx.art(me, "dot"), middle.add(across.scale(side * (HALF + 0.35))).add(0, 1.85, 0), 0.28, ticks, -1);
                 }
             }
         }
@@ -256,9 +257,9 @@ public final class Breakpoint extends MeleeWeapon {
                 Kit.hurt(player, weapon, target, CATCH, 0, 0, 3);
                 Kit.stun(player, target, HALT);
                 Vec3 at = target.getBoundingBox().getCenter();
-                Fx.burst(player.serverLevel(), Palette.BLOOD, at, 12, 1.1, 10);
-                Fx.spikes(player.serverLevel(), me.palette(), target.position(), target.position(), 1.1, 1, 14);
-                Fx.hover(player.serverLevel(), me.palette(), Fx.art(me, "pause"), target.position().add(0, target.getBbHeight() + 0.45, 0), 0.19, HALT - 6, -1);
+                UncommonFx.burst(player.serverLevel(), Palette.BLOOD, at, 12, 1.1, 10);
+                UncommonFx.spikes(player.serverLevel(), me.palette(), target.position(), target.position(), 1.1, 1, 14);
+                UncommonFx.hover(player.serverLevel(), me.palette(), Fx.art(me, "pause"), target.position().add(0, target.getBbHeight() + 0.45, 0), 0.19, HALT - 6, -1);
                 KitFx.sound(player.serverLevel(), at, SoundEvents.TRIDENT_HIT, 1f, 0.8f);
             }
         }

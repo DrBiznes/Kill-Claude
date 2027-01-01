@@ -34,6 +34,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - The Copy Press shows better items on later layers, Legendaries included.
 **Combat**
 - **(fix)** Common melee weapons swing with simple white slashes, like the vanilla sweep.
+- **(fix)** Uncommon melee effects are flat pixel sprites, in the same style.
 
 **Multiplayer**
 - **(fix)** Multiplayer: invite friends with a link you copy. Voice chat is out for now.

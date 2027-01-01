@@ -37,7 +37,7 @@ public final class Fx {
     }
 
     private static void send(ServerLevel level, Shape shape, Palette c, int owner, Vec3 a, Vec3 b, double size, int ticks, int variant, String art) {
-        send(level, new MeleeFxPayload(shape, c, owner, a, b, (float) size, Math.max(1, ticks), variant, art));
+        send(level, new MeleeFxPayload(shape, c, owner, a, b, (float) size, Math.max(1, ticks), variant, UncommonFx.tag(art)));
     }
 
     // --- swings ---------------------------------------------------------------------------------

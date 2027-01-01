@@ -5,6 +5,7 @@ import static com.killclaude.combat.melee.MeleeTuning.*;
 import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.motion.Motions;
@@ -33,7 +34,7 @@ final class Dance implements Special {
         if (use.age == 0) Motions.play(player, "chain_dance", 0);
         if (use.age % DANCE_EVERY != 0) return true;
         MeleeItem.show(player, Move.DANCE, 1, Vec3.ZERO, 0);
-        MeleeFx.round(player, DANCE_RADIUS, DANCE_EVERY, use.age * 45);
+        UncommonFx.marked(() -> MeleeFx.round(player, DANCE_RADIUS, DANCE_EVERY, use.age * 45));
         LooseHits.swing(player, DANCE_RADIUS, 180, LooseHits.CUT);
         for (LivingEntity target : KitTargeting.cylinder(player, DANCE_RADIUS, KitTuning.BLADE_REACH_DOWN, KitTuning.BLADE_REACH_UP)) {
             weapon.strike(player, target, DamageEvent.Kind.AREA, DANCE_DAMAGE, 0.15, 0.05, 1);

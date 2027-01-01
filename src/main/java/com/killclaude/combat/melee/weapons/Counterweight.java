@@ -8,6 +8,7 @@ import com.killclaude.combat.melee.Move;
 import com.killclaude.combat.melee.Special;
 import com.killclaude.combat.melee.kit.Family;
 import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.UncommonFx;
 import com.killclaude.combat.melee.kit.Kit;
 import com.killclaude.combat.melee.kit.KitWeapon;
 import com.killclaude.combat.melee.kit.Lingering;
@@ -105,8 +106,8 @@ public final class Counterweight extends MeleeWeapon {
                 Motions.play(player, Move.VAULT.motion(), 0);
                 MeleeItem.show(player, Move.LANDED, 1, use.way.scale(AHEAD).add(0, UP, 0), 0);
                 Vec3 foot = player.position().add(use.way.scale(1.2));
-                Fx.ring(level, palette(), foot, 1.6, 8);
-                Fx.thrust(level, palette(), foot.add(0, 0.1, 0), foot.add(use.way.scale(1.5)).add(0, 3, 0), 9);
+                UncommonFx.ring(level, palette(), foot, 1.6, 8);
+                UncommonFx.thrust(level, palette(), foot.add(0, 0.1, 0), foot.add(use.way.scale(1.5)).add(0, 3, 0), 9);
                 Fx.rubble(level, foot, use.way.scale(-1), 2.2, 200, 7, Fx.floor(level, foot), 22);
                 KitFx.sound(player, SoundEvents.TRIDENT_THROW.value(), 1, 0.7f);
                 return true;
@@ -126,16 +127,16 @@ public final class Counterweight extends MeleeWeapon {
             Vec3 middle = player.position();
             if (use.age < DIVE) MeleeItem.show(player, Move.PLUNGE, 1, Vec3.ZERO, 0);
             MeleeItem.show(player, Move.LANDED, 1, Vec3.ZERO, 0);
-            Fx.ring(level, palette(), middle, SLAM_RADIUS, 10);
+            UncommonFx.ring(level, palette(), middle, SLAM_RADIUS, 10);
             Fx.rubble(level, middle, use.way, SLAM_RADIUS, 360, 30, Fx.floor(level, middle), 28);
             for (int i = 0; i < 8; i++) {
                 double a = i * Math.PI / 4 + 0.35;
                 Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-                Fx.crack(level, palette(), middle.add(out.scale(0.8)), middle.add(out.scale(SLAM_RADIUS)), 20);
+                UncommonFx.crack(level, palette(), middle.add(out.scale(0.8)), middle.add(out.scale(SLAM_RADIUS)), 20);
                 // Only a drop from above throws the floor up in teeth.
-                if (damage > SLAM) Fx.spikes(level, palette(), middle.add(out.scale(3)), middle.add(out.scale(SLAM_RADIUS)), 1.1, 2, 14);
+                if (damage > SLAM) UncommonFx.spikes(level, palette(), middle.add(out.scale(3)), middle.add(out.scale(SLAM_RADIUS)), 1.1, 2, 14);
             }
-            Fx.burst(level, palette(), middle.add(0, 0.4, 0), 24, 3.5, 14);
+            UncommonFx.burst(level, palette(), middle.add(0, 0.4, 0), 24, 3.5, 14);
             for (LivingEntity target : Kit.around(player, middle, SLAM_RADIUS)) {
                 Kit.hurt(player, weapon, target, damage, 0.5, 0.3, 5);
                 if (target.distanceToSqr(middle) <= STUN_RADIUS * STUN_RADIUS) Kit.stun(player, target, STUN);
