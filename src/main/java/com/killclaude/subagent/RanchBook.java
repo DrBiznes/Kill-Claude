@@ -174,7 +174,7 @@ public final class RanchBook {
     }
 
     /** For the playground: all of it once more. */
-    static void again(ServerPlayer player) {
+    public static void again(ServerPlayer player) {
         Profiles.change(player, LESSON, done -> 0);
     }
 

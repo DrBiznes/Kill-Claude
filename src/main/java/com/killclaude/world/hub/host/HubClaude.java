@@ -83,8 +83,8 @@ public final class HubClaude {
     }
 
     /**
-     * He shows somebody the way: stands at {@code from} until he may go on, then walks from stop to stop, and after the last one
-     * goes back to his own day. He waits for whoever falls behind, and meanwhile nothing else calls him away. World coordinates,
+     * He shows somebody the way: stands at {@code from} until he may go on, then walks from stop to stop, whether or not they follow,
+     * and after the last one goes back to his own day. Meanwhile nothing else calls him away. World coordinates,
      * on the ground. Not saved.
      *
      * @param reached  told the number of each stop when he gets there
@@ -112,6 +112,12 @@ public final class HubClaude {
     private static @Nullable Mind mind(ServerLevel level) {
         for (Mind mind : MINDS.values()) if (mind.level == level) return mind;
         return null;
+    }
+
+    /** Whether he is at the gate and within so many blocks of this player. */
+    public static boolean atGate(ServerPlayer player, double blocks) {
+        HostEntity claude = near(player, blocks);
+        return claude != null && atGate(claude);
     }
 
     static boolean atGate(HostEntity claude) {
@@ -155,6 +161,7 @@ public final class HubClaude {
         if (level.getBlockState(at).getBlock() instanceof BellBlock bell) bell.attemptToRing(level, at, null);
         Mind mind = wake(level);
         if (mind != null) mind.ring(player);
+        com.killclaude.world.hub.opening.Opening.rang(player);
     }
 
     // ---- For the playground ---------------------------------------------------------------------

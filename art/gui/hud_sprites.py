@@ -237,6 +237,19 @@ grid("locator/bell", [
     "...kkk...",
 ])
 
+# Somebody a new player is to talk to: a speech bubble with his mark in it.
+grid("locator/task", [
+    ".kkkkkkk.",
+    "kiiiciiik",
+    "kiiiciiik",
+    "kiiiciiik",
+    "kiiiiiiik",
+    "kiiiciiik",
+    ".kkkkkkk.",
+    "..kik....",
+    "..kk.....",
+])
+
 grid("locator/arrow_up", [
     "...k...",
     "..kWk..",

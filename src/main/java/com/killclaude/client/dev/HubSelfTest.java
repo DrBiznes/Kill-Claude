@@ -310,7 +310,7 @@ public final class HubSelfTest {
         });
     }
 
-    /** His message, Claude at the landing, the walk to the gate with him, and what he says in the first world. */
+    /** His message, Claude at the landing, the chest up the road, the ranch, the gate, and what he says in the first world. */
     private static void opening(boolean ahead) {
         Minecraft mc = Minecraft.getInstance();
         HubLayout at = HubLayout.LAND;
@@ -335,16 +335,32 @@ public final class HubSelfTest {
         });
         throughTheLobby();
         step("the quay begins", () -> heard.contains("killclaude.opening.quay.1.mailman"), 12, () -> shot("opening_mailman"));
+        errand("opening_next_claude", "claude");
         if (ahead) {
-            along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-            step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_ahead"));
-            step("that was it", () -> MyProfile.get(Seen.PART).walked(), 20, () -> KillClaude.LOGGER.info("[hubTest] heard {}", heard));
-            return;
+            // Past the chest and most of the way to the gate, before he gets there.
+            along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54);
+            step("he calls for them from the chest", () -> heard.contains("killclaude.opening.wait.1"), 90, () -> shot("opening_ahead"));
+            along(at, 0.5, -31, 0.5, -8, 0.5, 1);
+            step("he has a word about it", () -> heard.contains("killclaude.opening.wait.found"), 30, () -> shot("opening_miffed"));
+            step("he sends them on, chest shut", () -> heard.contains("killclaude.opening.send.4"), 90, () -> shot("opening_sent"));
+        } else {
+            step("the captain speaks", () -> heard.contains("killclaude.opening.quay.5.greeter"), 15, () -> shot("opening_captain"));
+            step("Claude asks them to walk", () -> heard.contains("killclaude.opening.quay.9.claude.you"), 15, () -> shot("opening_direction"));
+            along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, 2);
+            step("he offers the chest", () -> heard.contains("killclaude.opening.chest.1"), 60, () -> shot("opening_chest"));
+            practice();
+            step("he sends them on", () -> heard.contains("killclaude.opening.send.4"), 60, () -> shot("opening_sent"));
         }
-        step("the captain speaks", () -> heard.contains("killclaude.opening.quay.5.greeter"), 15, () -> shot("opening_captain"));
-        step("Claude points to the gate", () -> heard.contains("killclaude.opening.quay.9.claude.you"), 15, () -> shot("opening_direction"));
-        practice();
-        along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        errand("opening_next_ranch", "ranch");
+        server("to the ranch hand", player -> {
+            Vec3 book = Vec3.atBottomCenterOf(at.world(com.killclaude.rooms.content.hub.HubRanch.BOOK));
+            aim(player, book.add(0, EYE, 3), book.add(0, 1, 0));
+        });
+        step("beside the ranch hand", HubSelfTest::inWorld, 40, () -> shot("opening_ranch"));
+        server("their book", com.killclaude.subagent.RanchBook::open);
+        step("the book is open", () -> mc.screen != null, 10, () -> mc.screen.onClose());
+        errand("opening_next_gate", "gate");
+        server("to the gate", player -> toHost(player, at));
         step("the goal card", com.killclaude.world.hub.opening.client.GoalCard::showing, 5, () -> {
             shot("opening_goal");
             scale(1);
@@ -370,6 +386,14 @@ public final class HubSelfTest {
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
             shot("opening_terraces");
         });
+    }
+
+    /** The line under the minimap says what to do next. */
+    private static void errand(String picture, String which) {
+        step("told what is next: " + which, () -> {
+            var next = com.killclaude.client.hud.HudState.errand();
+            return next != null && next.getContents() instanceof TranslatableContents t && t.getKey().equals(Stop.BASE + "next." + which);
+        }, 20, () -> shot(picture));
     }
 
     private static void over(Item item) {

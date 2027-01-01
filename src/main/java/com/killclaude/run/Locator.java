@@ -9,8 +9,10 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -44,7 +46,9 @@ public final class Locator {
         BELL,
         SHOP,
         /** A combat or mountain shrine nobody has used. */
-        SHRINE
+        SHRINE,
+        /** Somebody a new player is to go and talk to. */
+        TASK
     }
 
     /**
@@ -83,6 +87,9 @@ public final class Locator {
             SENT_NON_EMPTY.clear();
         });
     }
+
+    /** Marks that are one player's own, asked for each time. */
+    public static final List<Function<ServerPlayer, @Nullable Mark>> OWN = new ArrayList<>();
 
     public static void put(String id, Mark mark) {
         MARKS.put(id, mark);
@@ -134,6 +141,7 @@ public final class Locator {
         List<LocatorPayload.Entry> objectives = new ArrayList<>();
         List<Mark> marks = new ArrayList<>(MARKS.values());
         if (run != null) marks.addAll(run.goals(viewer));
+        OWN.stream().map(own -> own.apply(viewer)).filter(Objects::nonNull).forEach(marks::add);
         for (Mark mark : marks) {
             if (mark.dimension() != level.dimension()) continue;
             Vec3 pos = mark.pos();

@@ -55,7 +55,8 @@ public final class GoalCard {
         var captions = java.util.stream.IntStream.rangeClosed(1, 3)
                 .mapToObj(n -> font.split(Component.translatable(KEY + n), cell - 12)).toList();
         int rows = captions.stream().mapToInt(List::size).max().orElse(1);
-        int high = 47 + rows * 10, x = (g.guiWidth() - width) / 2;
+        var time = font.split(Component.translatable(KEY + "time"), width - 16);
+        int high = 51 + (rows + time.size()) * 10, x = (g.guiWidth() - width) / 2;
         int y = g.guiWidth() < 372 ? 84 : Math.max(8, g.guiHeight() / 8);
         Ui.panel(g, x, y, width, high, Ui.EDGE);
         g.drawCenteredString(font, Component.translatable(KEY + "title"), x + width / 2, y + 6, Ui.CLAY);
@@ -76,6 +77,11 @@ public final class GoalCard {
                 g.drawString(font, text, middle - font.width(text) / 2, row, Ui.IVORY, false);
                 row += 10;
             }
+        }
+        int last = y + 47 + rows * 10;
+        for (var text : time) {
+            g.drawString(font, text, x + (width - font.width(text)) / 2, last, Ui.CLAY, false);
+            last += 10;
         }
     }
 }
