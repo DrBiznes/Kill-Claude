@@ -19,88 +19,85 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.5
-**Story and talk**
-- **A new opening:** Claude's message, a talk on the quay and a practice chest. The first run gives hints.
-- **The chase** gets closer with new arrival and Keeper conversations.
-- **Speech boxes** look like the chats beside the builds, and show who is speaking.
-- **(fix)** When people talk in turn, no box covers another or vanishes before you have read it.
-- **People talking:** watch two or three of them talk. *(playground)*
+**Your first minutes**
+- **A new opening:** Claude's message, a talk on the quay, then the ranch and the gate.
+- **Your next errand** is on screen, on the locator bar and on Claude's inbox.
+- **Practice chest:** optional, and shows how items stack.
+- **First-run hints** explain shops, Claude's offers and your first wool.
+- **The chase** has new scenes when you arrive in a world and with its Keeper.
+- **Speech boxes** look like chats, show who is speaking, and no longer cover each other.
 
-**The ranch**
+**The ranch and pets**
 - **No starting pet:** earn the Fork from a new quest on The Terraces.
-- **Materials:** wools and bosses pay cloth, pets left at home bring timber. Errands are gone.
-- **Wild groves:** one in each world, with outfit materials and food.
-- **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.
-- **Garden and kitchen:** branches make your garden grow. Cook a meal and a treat for runs.
-- **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
-- **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
-- **Several pets a run:** one from each layer whose last boss you beat.
+- **Several pets a run:** one quest in each layer, kept once its boss falls.
+- **Build up your ranch:** trampolines, sparring stage, pool and railway. Each strengthens your pets.
+- **Materials:** bosses and wools pay cloth, pets left at home bring timber. Errands are gone.
+- **Wild groves:** one in each world with an outfit, for outfit materials and food.
+- **Garden and kitchen:** grow food, then cook a meal and a treat for your run.
+- **Sewing room:** outfits in three tiers, hats, scarves and dyes.
+- **Ranch life:** everybody sees everybody's pets, which play, work and join in.
 
 **Melee**
-- **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and found far more often.
+- **Forty melee weapons,** up from sixteen, including daggers, fists, whips and polearms.
+- **They drop far more often.**
 - **New Legendaries to earn:** Main Branch, Split Brain and God Object.
 - **Zero Latency** stops time: dash through enemies, then every cut lands at once.
 - **Ban Hammer, Legacy Code, Daisy Chain and Cron Job** are reworked Rares.
 - **Git Pull** is now Common, and **Force Quit** Uncommon.
-- **New swings:** each kind of weapon moves its own way.
-- **Swings and skills** are redrawn in Minecraft pixel art.
+- **New swings and effects:** each kind moves its own way, drawn in pixel art.
 - **Attack sounds** are quieter, magic most of all.
-- **Playground:** try whatever you hold on a crowd or a boss. *(playground)*
 
 **Guns**
-- **Ten new guns** replace older builds, from a toaster to a dice-throwing briefcase. 40 guns drop now.
-- **Legendary guns** each have their own look and a big payoff as you keep firing.
+- **Ten new guns** replace older ones, from a toaster to a dice-throwing briefcase.
+- **40 guns drop,** and Legendaries have their own looks and build to a big payoff.
 - **Eight guns** have new or repainted models and effects.
 - **Higher tiers** stand out more; Common guns no longer glow.
 
 **Magic**
-- **Magic styles:** wand, staff and tome each cast their own way; a tome floats open.
-- **Staffs:** two casts, then a bigger third; their big spells wind up first.
-- **Hop Count:** a new wand of bouncing marbles, in place of the Prompt Wand.
+- **Wand, staff and tome** each cast their own way.
+- **Hop Count:** a new wand of bouncing marbles replaces the Prompt Wand.
 - **Ember Wand** is now the Ember Staff.
-- **Magic tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare, Extended Thinking Common. Damage follows.
-- **All three styles** in one button on the magic board. *(playground)*
+- **Tiers changed:** Floating Point and Overclock are Legendary, Extended Thinking Common.
 
-**Utilities and chests**
-- **Ten new utility items** replace grenades, scrolls and spellbooks: fewer, stronger, in four tiers.
-- **Supply chests** give two utilities, better deeper into a run, and strong enemies drop them.
+**Utilities, chests and shrines**
+- **Ten new utility items** replace grenades, scrolls and spellbooks.
+- **Supply chests** give two; strong enemies drop them too.
 - **Stop Button:** everyone has at least one at the start of each layer.
-- **Weapon chests come in three rarities:** green, blue Rare and red. Red is likelier later.
-- **Shrines:** each world has one spot, with a Shrine of Chance or a Copy Press.
-- **The Copy Press** shows better items on later layers, Legendaries included.
+- **Weapon chests** come in green, blue and red. Red is likelier later.
+- **Each world** has one shrine spot: Shrine of Chance or Copy Press.
+- **The Copy Press** shows better items on later layers.
 
 **Worlds and bosses**
 - **The ending is set aside for now:** a run is won after the third layer.
-- **Between layers:** the Keeper shows the next world, and you go into it as cubes.
-- **The miniature worlds** in the workshop have weather and moving parts.
-- **The Stacker:** its own look, pulled down from up on new drawers in its walls.
-- **King of the Castle:** hold out on top, jumping and sneaking, before he leaps up.
-- **The Toy Chest:** the marble room has holes and no map. Learn the way first.
-- **Jack** catches your crate and throws it back. Catch it and throw again before the clock runs out.
-- **Crates:** slippery as ice. Walk into one or shoot it and it glides. Plates catch it.
+- **Between layers:** the Keeper shows the next world, and you go in as cubes.
+- **Miniature worlds** in the workshop have weather and moving parts.
+- **The Stacker:** a new look and new drawers in its walls.
+- **King of the Castle:** hold out on top before he leaps up.
+- **The Toy Chest:** the marble room has holes and no map.
+- **Jack** is now beaten in a rally: catch your crate and throw it back.
+- **Crates** slide like ice, and floor plates catch them.
 - **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
 
-**Multiplayer**
+**Hub and playing together**
 - **Invites are links** you copy. Voice chat is out for now.
-
-**Playing and watching**
-- **Sit out at the gate:** Claude's start menu has Spectate, and Play instead to come back.
-- **More than four:** the kit screen shows who plays and who watches, and the host can swap them.
+- **More than four:** the kit screen shows who plays and who watches.
+- **Spectate** from Claude's start menu, or Play instead to come back.
+- **The casting yard** by the gate is gone.
+- **Playground:** try your weapon on a crowd or boss, and watch people talk. *(playground)*
 
 **Fixes**
-- **(fix)** Nothing hurts you while you sit on a sled, and the view from behind follows it.
-- **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
-- **(fix)** Short Fuse: dynamite is thrown, shows its fuse, and each room says what to do.
-- **(fix)** Short Fuse: the ore cart stays on its plate, and empty hands get more sticks.
-- **(fix)** Pull Request: its drawers and tray slide back sooner.
-- **(fix)** The Stacker's shots now come at your height.
-- **(fix)** King of the Castle: his sand reaches you on the towers, at every height.
-- **(fix)** Load Test: the last room's lift comes down flush with the floor.
-- **(fix)** Few-Shot asks for fewer points: 1,000, 2,200 and 2,000.
-- **(fix)** Leaving a run mid Few-Shot round no longer brings run items out.
-- **(fix)** A lost run's screen says what killed you, not that your things are safe.
-- **(fix)** Friends who rejoin keep what was unlocked for them while they were gone.
-- **(fix)** The ranch house's porch steps reach the meadow, and you can walk them.
+- **(fix)** A guest who leaves and rejoins keeps their progress and unlocks.
+- **(fix)** A lost run says what killed you, not that your things are safe.
+- **(fix)** Leaving mid Few-Shot no longer brings run items out. Its targets are lower.
+- **(fix)** Nothing hurts you on a sled, and the third person view follows it.
+- **(fix)** The Lighthouse puts a strayed sled back on the ice.
+- **(fix)** Short Fuse: dynamite shows its fuse, the cart stays put, rooms say what to do.
+- **(fix)** Pull Request's drawers and tray slide back sooner.
+- **(fix)** The Stacker's shots come at your height.
+- **(fix)** King of the Castle's sand reaches you on the towers.
+- **(fix)** Load Test: the last room's lift stops level with the floor.
+- **(fix)** Skipping Claude's setup goes on to the start screen.
+- **(fix)** You can walk up the ranch house's porch steps.
 
 ## 0.2.4
 **Subagents 2.0**
