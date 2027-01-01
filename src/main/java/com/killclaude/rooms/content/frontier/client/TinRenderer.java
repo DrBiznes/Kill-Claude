@@ -32,15 +32,16 @@ final class TinRenderer extends GeoEntityRenderer<TinEntity> {
     }
 
     /**
-     * GeckoLib turns only what lives, and tin does not: everything of tin faced south whatever way it was put. That is how the
-     * games' machines were placed, so they stay; Odds-On and his horse turn the way they ride (james, 2026-12-29: he slid sideways),
+     * GeckoLib turns only what lives, and tin does not: everything of tin faced south whatever way it was put. What must face a
+     * way is named here. The Barker faces the counter, which is what his targets' boxes are laid out for; without it they stood
+     * edge-on and a shot at one went by (james, 2027-01-01). Odds-On and his horse turn the way they ride (james, 2026-12-29: he slid sideways),
      * and the gallery's flat people turn to the counter, or a shooter sees only their edge. Its bottles and cans are a size up:
      * a third of a block wide, they were specks from the counter.
      */
     @Override
     protected void applyRotations(TinEntity tin, com.mojang.blaze3d.vertex.PoseStack pose, float age, float yaw, float partialTick, float scale) {
         boolean turns = switch (tin.kind()) {
-            case "odds_on", "clockwork_horse", "target_bandit", "target_townsfolk" -> true;
+            case "barker", "odds_on", "clockwork_horse", "target_bandit", "target_townsfolk" -> true;
             default -> false;
         };
         float size = tin.kind().equals("target_bottle") ? 1.6f : tin.kind().equals("target_can") ? 1.5f : 1;
