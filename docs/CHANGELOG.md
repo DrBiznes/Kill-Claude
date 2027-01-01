@@ -18,14 +18,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
-## 0.2.6
-- **The ranch:** wools and bosses pay timber and cloth. Errands are gone.
+## 0.2.5
+**The ranch**
+- **Ranch:** wools and bosses pay timber and cloth. Errands are gone.
 - **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.
 - **Garden and kitchen:** branches make your garden grow. Cook a meal and a treat for runs.
 - **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
 - **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
 
-## After 0.2.4, being made
 **Melee**
 - **Forty melee weapons,** up from sixteen, now with daggers, fists and whips.
 - **New Legendaries to earn:** Main Branch, Split Brain and God Object.
@@ -35,60 +35,56 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Swings and skills** are redrawn in Minecraft pixel art.
 - **Playground:** try whatever you hold on a crowd or a boss. *(playground)*
 
-## 0.2.5
 **Guns**
-- **Ten new guns** replace older builds, from a toaster to a dice-throwing briefcase.
+- **Ten new guns** replace older builds, from a toaster to a dice-throwing briefcase. 40 guns drop now.
 - **Legendary guns** each have their own look and a big payoff as you keep firing.
 - **Eight guns** have new or repainted models and effects.
 - **Higher tiers** stand out more; Common guns no longer glow.
-- **Eight builds are gone:** 40 guns drop now.
 
-## 0.2.5
+**Magic**
 - **Magic styles:** wand, staff and tome each cast their own way; a tome floats open.
 - **Staffs:** two casts, then a bigger third; their big spells wind up first.
-- **Ember Wand** is now the Ember Staff.
-- **All three styles** in one button on the magic board. *(playground)*
-- **Tomes:** spellbooks have no charges now; a basic attack, and the big spell recharges.
 - **Hop Count:** a new wand of bouncing marbles, in place of the Prompt Wand.
-- **Wand tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare.
-- **Extended Thinking** is Common. Wand damage follows the new tiers.
+- **Ember Wand** is now the Ember Staff.
+- **Magic tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare, Extended Thinking Common. Damage follows.
+- **All three styles** in one button on the magic board. *(playground)*
 
-## 0.2.5
+**Utilities and chests**
 - **Ten new utility items** replace grenades, scrolls and spellbooks: fewer, stronger, in four tiers.
 - **Supply chests** give two utilities, better deeper into a run, and strong enemies drop them.
 - **Stop Button:** everyone has at least one at the start of each layer.
+- **Weapon chests come in three rarities:** green, blue Rare and red. Red is likelier later.
 
-## 0.2.5
+**Worlds and bosses**
+- **The ending is set aside for now:** a run is won after the third layer.
 - **Between layers:** the Keeper shows the next world, and you go into it as cubes.
 - **The miniature worlds** in the workshop have weather and moving parts.
-
-## 0.2.5
-- **(fix)** Pull Request: its drawers and tray slide back sooner.
 - **The Stacker:** its own look, pulled down from up on new drawers in its walls.
-- **(fix)** The Stacker's shots now come at your height.
-
-## 0.2.5
-- **(fix)** King of the Castle: his sand reaches you on the towers, at every height.
 - **King of the Castle:** hold out on top, jumping and sneaking, before he leaps up.
+- **The Toy Chest:** the marble room has holes and no map. Learn the way first.
+- **Jack** catches your crate and throws it back. Catch it and throw again before the clock runs out.
+- **Crates:** slippery as ice. Walk into one or shoot it and it glides. Plates catch it.
+- **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
 
-## 0.2.5
-- **The ending is set aside for now:** a run is won after the third layer.
-
-## 0.2.5
-- **(fix)** Short Fuse: dynamite is thrown, shows its fuse, and each room says what to do.
-- **(fix)** Short Fuse: the ore cart stays on its plate, and empty hands get more sticks.
-
-## 0.2.4
 **Playing and watching**
 - **Sit out at the gate:** Claude's start menu has Spectate, and Play instead to come back.
 - **More than four:** the kit screen shows who plays and who watches, and the host can swap them.
-**Sleds**
-- **(fix)** Nothing hurts you while you sit on a sled.
-- **(fix)** The view from behind follows your sled.
-- **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
-- **The Lighthouse:** the hoist takes five barrels, and the hatch stays open 2 seconds.
 
-- **Crates:** slippery as ice. Walk into one or shoot it and it glides. Plates catch it.
+**Fixes**
+- **(fix)** Nothing hurts you while you sit on a sled, and the view from behind follows it.
+- **(fix)** The Lighthouse: a sled that leaves the ice is put back on it.
+- **(fix)** Short Fuse: dynamite is thrown, shows its fuse, and each room says what to do.
+- **(fix)** Short Fuse: the ore cart stays on its plate, and empty hands get more sticks.
+- **(fix)** Pull Request: its drawers and tray slide back sooner.
+- **(fix)** The Stacker's shots now come at your height.
+- **(fix)** King of the Castle: his sand reaches you on the towers, at every height.
+- **(fix)** Load Test: the last room's lift comes down flush with the floor.
+- **(fix)** Few-Shot asks for fewer points: 1,000, 2,200 and 2,000.
+- **(fix)** Leaving a run mid Few-Shot round no longer brings run items out.
+- **(fix)** A lost run's screen says what killed you, not that your things are safe.
+- **(fix)** Friends who rejoin keep what was unlocked for them while they were gone.
+
+## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.
 - **Ten kinds:** Fork, Rocket, Storm, Dragon, Black Hole, Delivery, Sawblade, Parry, Sprout and Search. Your old ones became the nearest new kind.
@@ -112,7 +108,6 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Express** is harder: the buffer moves every round.
 
 **All worlds**
-- **Weapon chests come in three rarities:** green, blue Rare and red. Red is likelier later.
 - **Chests and shrines are new:** puzzle blocks held shut by Claude's star.
 - **The Copy Press** replaces the trade-in machine and stands in every world.
 - **Each world has its own monument.**
@@ -126,9 +121,6 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **First-time setup** fits every screen and tests your microphone.
 
 **Fixes**
-- **(fix)** Few-Shot asks for fewer points: 1,000, 2,200 and 2,000.
-- **(fix)** Leaving a run mid Few-Shot round no longer brings run items out.
-- **(fix)** A lost run's screen says what killed you, not that your things are safe.
 - **(fix)** Hosting a game shows an invite code again.
 - **(fix)** The Claudes in the hub answer when you hold a weapon.
 - **(fix)** The Skater and The Snow Globe: the keys work at once and say when to use them.
@@ -138,11 +130,6 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The hub: the museum path, the ranch fence, the windmill's slope and the creek are tidied, and no tree blocks the red bridge. The waterfall bridge is gone.
 - **(fix)** The rancher's lesson panel shows only beside him.
 - **(fix)** Claude's house: the back console shows your use key, and the library has an enchanting table.
-- The Toy Chest: the marble room has holes and no map. Learn the way first.
-- Jack catches your crate and throws it back. Catch it and throw again before the clock runs out.
-- **(fix)** Your own sled, a friend's and the loose snow on the ice no longer hurt you.
-- **(fix)** Load Test: the last room's lift comes down flush with the floor.
-- **(fix)** Friends who rejoin keep what was unlocked for them while they were gone.
 
 ## 0.2.3
 **The hub**

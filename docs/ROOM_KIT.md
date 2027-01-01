@@ -144,6 +144,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Fine Print | `birch_forest` | Our own evening sky, no rain |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
+| Floating Point (**Proposed**) | `meadow` | Crisp alpine green grass and clear bright sky; alternative `old_growth_spruce_taiga` |
 | The finale: the road, the ruined hub | `windswept_hills`, as the hub before the win | |
 | The hub | `windswept_hills` before the win, `forest` after | Built ([HUB.md](HUB.md)) |
 

@@ -77,11 +77,12 @@ whether he would rather have him along to the island. When he climbs out in roun
 |---|---|---|
 | 1. "Claude" | 1½ | He opens the door: *"Hi! Would you like to play a game?"* He plays the cards he played on you all run, face up, and each is an attack. His face slips more and more |
 | 2. Grok wears the town | 4 | Three rounds. An arm of houses comes down, you run up it and break a house off |
-| 3. Claude builds, Grok deletes | 2 | The island goes, a tower grows under your feet, you chase the core into the sky |
-| 4. "Are you sure?" | ½ | Anybody says yes. Claude breaks his rule and strikes with you, and the long way down over a town that mends itself |
+| 3. **Mecha Claude** (replaces *Claude builds, Grok deletes*, §2c) | 2 | Claude constructs a giant **Mecha Claude**; the party climbs in and fights MechaGrok in a Rock 'Em Sock 'Em Robots final punch-out |
+| 4. "Are you sure?" | ½ | Anybody says yes. Claude breaks his rule and lands the final knockout punch with you, and the long way down over a town that mends itself |
 
-**Built** (2026-12-28, `boss`): `LastFight` runs four `Act`s, `ActorEntity` is anybody on the stage and `HazardEntity` anything that hurts. The board THE LAST FIGHT starts it whole, from the mech or from the tower. A robot has beaten every part
+**Built** (2026-12-28, `boss`), with the older third phase, the tower: `LastFight` runs four `Act`s, `ActorEntity` is anybody on the stage and `HazardEntity` anything that hurts. The board THE LAST FIGHT starts it whole, from the mech or from the tower. A robot has beaten every part
 (`KC_SELFTEST_ONLY=last_fight`, `last_mecha`, `last_tower`, `last_blow`). It doesn't dodge, so **nobody knows yet how hard it is.** No person has played it, and nobody has with two players.
+**When the ending comes back** the tower phase is replaced by **Mecha Claude** (§2c; **Decided**, james, 2026-12-31). Nothing of it is built, and the ending is parked until then.
 
 **The tone** (**Decided**, james, 2026-12-28): mean to Grok. He is vain, needy and pathetic, never cool. Somebody edits his prompt in the middle of the fight, signed "an unauthorized employee"; he melts down; stiff apologies come while he goes on shooting. **The square
 mustache on the mech in its last round is the only Hitler reference in the game:** no name, symbol, salute or quote anywhere. The CEO is never named. The mech is called **MechaGrok**.
@@ -123,18 +124,27 @@ lock at the shoulder → the house flies home and is mended. The lock keeps its 
 
 **Whoever stays below** keeps his other hand busy: it aims at them and not at the climbers. One player alone is never shot at on the ramp.
 
-### 2c. Phase 3: Claude builds, Grok deletes
+### 2c. Phase 3: Mecha Claude (Rock 'Em Sock 'Em punch-out)
 
-- The core shoots out of the wreck: small, fast, rude.
-- It deletes the yard from the edge inwards, in white squares that blink before they go. **Claude builds** a stair, nine steps ahead of the first player.
-- 40 blocks up, four landings 13 across. The core waits at each: three volleys of white discs, then it is open for 5 s, low enough for a sword. When it has had enough it flees higher.
-- Whoever falls is put on the last landing, for 3 damage. What lies below the last landing but one is taken away.
+**Decided** (james, 2026-12-31): instead of Claude building platforms/stairs up a tower to chase the core, **Claude constructs a giant Mecha Claude** that you and your party climb into to finish MechaGrok in a **Rock 'Em Sock 'Em Robots–style final punch-out fight**. *(The earlier tower phase — where the core deletes the yard from the edge inwards while Claude builds stairs 40 blocks up — is what is currently built in `ending/boss` until this replaces it.)*
+
+**How the party pilots Mecha Claude:**
+
+| Party size | Who controls what |
+|---|---|
+| **1 player** (solo) | Controls the **whole robot** (movement + both arms) |
+| **2 players** | **1 player:** movement (legs) · **1 player:** both arms |
+| **3 players** | **1 player:** legs (movement) · **1 player:** left arm · **1 player:** right arm |
+| **4 players** | **All four limbs separate:** left leg, right leg, left arm, right arm |
+
+- **The feel (Proposed):** chunky, readable boxing between two giant mechs in the yard — jab, hook/haymaker, block/guard, sidestep/dash, and telegraphed openings where MechaGrok's head pops up like a Rock 'Em Sock 'Em spring toy when you stagger him.
+- **Claude inside the cockpit:** he still says he won't throw a punch himself — he built the machine so *you* can steer it, calling out telegraphs and cheering on hits.
+- **Open before building:** how two separate leg players (4-player mode) coordinate walking and turning without feeling frustrating (e.g. leaning/alternating step boosts rather than fighting over steering), camera framing shared across up to four seats, how the `mecha_claude` model is split for limb animation, and what happens if a pilot disconnects mid-fight (hand their limb automatically to a remaining player or Claude's assist).
 
 ### 2d. The end
 
-- One hit left. The core freezes, everything stops, and Claude asks the party: ***"Are you sure?"*** Anybody answers yes, in the chat or by hitting it. If nobody does for 20 s, he takes that for a yes.
-- **Then Claude lands the blow with them** (**Decided**, james, 2026-12-28: he says all run that his programming won't let him harm anything, and at the end he drops that). Grok laughs that he can't. Claude says it's true. *"You know what? Fuck my programming."* (james's words, the only swear in the game, one key: `last.enough`.) He flies into the core and breaks it
-  open. It is the only time in the game he hurts anything.
+- One hit left. MechaGrok freezes (or the core in the current tower build), everything stops, and Claude asks the party: ***"Are you sure?"*** Anybody answers yes, in the chat or by hitting/punching. If nobody does for 20 s, he takes that for a yes.
+- **Then Claude lands the blow with them** (**Decided**, james, 2026-12-28: he says all run that his programming won't let him harm anything, and at the end he drops that). Grok laughs that he can't. Claude says it's true. *"You know what? Fuck my programming."* (james's words, the only swear in the game, one key: `last.enough`.) He drives the final knockout blow with you (or flies into the core in the current tower build). It is the only time in the game he hurts anything.
 - **The last hit is still the players'.** He holds it open, *"Together!"*, until somebody else hits it too. If nobody does for 12 s it bursts by itself, so that nobody can get stuck there. Board THE LAST FIGHT, button "The last blow" (`KC_SELFTEST_ONLY=last_blow`).
 - It bursts, the run is won and Claude is saved **at that moment** (`run.finishStage`). Everybody **drifts down** for about 20 s with a fortieth of their weight, while the yard and the town mend below.
 - He stands in the middle: *"Your turn. What should we build next?"* Then the hub as it is after the win, and the credits.
