@@ -193,6 +193,8 @@ final class ChestHand {
         if (mc.options.hideGui || mc.screen != null) return;
         if (holding != null && held > 2) Ui.line(g, g.guiWidth() / 2 - 10, g.guiHeight() / 2 + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
         if (pointed == null || !mc.options.keyShift.isDown()) return;
+        if (com.killclaude.world.hub.opening.Practice.isPractice(pointed.item().stack()))
+            com.killclaude.world.hub.opening.client.PracticeCard.did(com.killclaude.world.hub.opening.Practice.Step.READ);
         ItemLine.card(g, pointed.item().stack(), pointed.item().count(), hint(pointed));
     }
 }

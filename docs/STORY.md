@@ -150,6 +150,7 @@ What a new player gets, once. No cutscene, and you can run past all of it. **Cla
 |---|---|---|
 | **Before you pick a class** | Claude sends three short messages and a picture of gray concrete poured over flower beds in The Terraces. His star is orange. The answer is *I'm on my way* | *"SOMEONE IS GRIEFING MY WORLDS!!!"* *"My Keepers aren't answering."* *"Please come. I can't fight. You can."* |
 | **The quay**, after the class screen | Claude, the mailman and the greeter talk in speech boxes and chat. Every letter to the Keepers came back with a gray star, and the greeter saw "Claude" row past last night. If either speaker is away, Claude gives the news himself | *"Somebody's using my name."* He asks you to come with him to the gate |
+| **The practice chest** | Claude lends you 25 practice Tokens and a personal chest with two Low Latency items. The checklist shows how to open it, read the items, take both and see them stack | *"Practice first. My chest, my Tokens. Go on, open it."* |
 | **The gate**, with his inbox (HUB §3a) | He says what he is going to do, and what you are for | *"This is my inbox. Everything people ask for lands here."* *"My Keepers have all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. You can."* *"Come with me? Talk to me here when you want to go."* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
 

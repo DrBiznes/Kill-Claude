@@ -92,6 +92,7 @@ final class LandWalk {
         bus.addListener((ServerStoppedEvent event) -> {
             WAITING.clear();
             GATE.clear();
+            PRACTICE.clear();
             WORK.clear();
             BARS.clear();
             next = null;
@@ -99,12 +100,20 @@ final class LandWalk {
     }
 
     /** To Claude at the gate, as soon as the first version stands. */
+    private static final Set<java.util.UUID> PRACTICE = new java.util.HashSet<>();
+
+    static void enterAtPractice(ServerPlayer player) {
+        enter(player, false);
+        PRACTICE.add(player.getUUID());
+    }
+
     static void enterAtGate(ServerPlayer player) {
         enter(player, false);
         GATE.add(player.getUUID());
     }
 
     static void enter(ServerPlayer player, boolean after) {
+        PRACTICE.remove(player.getUUID());
         GATE.remove(player.getUUID());
         Levels.get(id(after));
         WAITING.put(player.getUUID(), after);
@@ -196,7 +205,7 @@ final class LandWalk {
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                 if (!WAITING.remove(player.getUUID(), after)) continue;
                 if (GATE.remove(player.getUUID())) Hub.toGate(player);
-                else Hub.visit(player, after);
+                else if (Hub.visit(player, after) && PRACTICE.remove(player.getUUID())) com.killclaude.world.hub.opening.Practice.show(player);
             }
             WAITING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         }

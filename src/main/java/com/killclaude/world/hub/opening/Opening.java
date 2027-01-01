@@ -87,20 +87,26 @@ public final class Opening {
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
             event.registrar("1").playToClient(MessagePayload.TYPE, MessagePayload.CODEC, (payload, ctx) -> onMessage.accept(payload));
-            Lesson.register(event.registrar("1"));
+            Practice.register(event.registrar("1"));
         });
         RunEvents.listen(Opening::told);
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> {
             tick(event.getServer());
-            Lesson.tick(event.getServer());
+            Practice.tick(event.getServer());
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             FREE.remove(event.getEntity().getUUID());
             SHOWN.remove(event.getEntity().getUUID());
             ARRIVED.remove(event.getEntity().getUUID());
             FIRST_TIME.remove(event.getEntity().getUUID());
-            Lesson.left(event.getEntity().getUUID());
+            if (event.getEntity() instanceof ServerPlayer player) Practice.stop(player);
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.item.ItemTossEvent event) -> {
+            if (Practice.isPractice(event.getEntity().getItem())) event.setCanceled(true);
+        });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) -> {
+            for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) Practice.stop(player);
         });
         bus.addListener((ServerStoppedEvent event) -> {
             walk = null;
@@ -109,7 +115,7 @@ public final class Opening {
             ARRIVED.clear();
             FIRST_TIME.clear();
             welcome = null;
-            Lesson.clear();
+            Practice.clear();
         });
     }
 
@@ -127,7 +133,7 @@ public final class Opening {
 
     public static void showQuay(ServerPlayer player) {
         Profiles.change(player, Seen.PART, seen -> Seen.NONE);
-        Profiles.change(player, Lesson.PART, done -> 0);
+        Practice.stop(player);
         FREE.put(player.getUUID(), READING - BREATH);
         SHOWN.add(player.getUUID());
     }
@@ -250,6 +256,7 @@ public final class Opening {
             ServerLevel hub = listener.serverLevel();
             if (!here.last() && line >= quay.size()) {
                 Mailman.release(hub);
+                due.stream().filter(p -> HubClaude.near(p, 16) != null).forEach(Practice::begin);
                 walking = true;
                 return true;
             }
@@ -280,6 +287,7 @@ public final class Opening {
             if (!here.last() || line < lines.size()) return true;
             // Whoever is still looking at the tulips has had it too: a party has one Claude.
             due.forEach(p -> {
+                Practice.stop(p);
                 Profiles.change(p, Seen.PART, Seen::withWalked);
                 SHOWN.remove(p.getUUID());
             });

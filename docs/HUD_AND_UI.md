@@ -267,7 +267,7 @@ There is no question "are you sure": the red edge is the question. An item can't
 
 **The code.** `KcInventoryScreen` extends Minecraft's `InventoryScreen` and moves its slots each frame (`mixin/client/SlotAccess`), so everything the server knows of stays as it was. `client/pack/PackGrid` (the list) and `ItemCard` are shared with the window for a full pack.
 
-**The inventory lesson** (`world/hub/opening/Lesson`) is on the THE HUB board in the playground. Choose *The inventory* to get an item and a cookie. Three steps at the foot of the list tick off as you inspect the item, right-click it twice and drag the cookie out.
+**The practice chest** is on the quay and on THE HUB board as *Practice chest*. The checklist uses your bound keys and ticks off opening the chest, reading its contents, taking both items and seeing them stack in the inventory. The 25 practice Tokens can only buy this chest.
 
 ## 2h. The party's screen (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 

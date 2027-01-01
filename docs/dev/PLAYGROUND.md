@@ -87,7 +87,7 @@ Everyone has the menu, and anyone may press anything. Items, moves and going som
 | **Physics yard** | west of the plaza, yellow curb | Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | A shuttle lane, a lift with a tower, a turntable, a water tank |
 | **Rooms and map** | north of the plaza | BAKED ROOMS are stamped there. LOCATOR |
-| **The hub** | | THE HUB (**The opening** starts with Claude’s message, **The quay** starts with the conversation, STORY §2c. The board also leads to both hub worlds and Claude's study, [HUB.md](../HUB.md) §9, §10) and everything else that stands or lives there |
+| **The hub** | | THE HUB (**The opening** starts with Claude’s message, **The quay** starts with the conversation, **Practice chest** starts at the quay with the chest ready, STORY §2c. The board also leads to both hub worlds and Claude's study, [HUB.md](../HUB.md) §9, §10) and everything else that stands or lives there |
 | **The ending** | | THE LONG WAY HOME (whole or from any stretch, [FINALE.md](../FINALE.md) §1), THE LAST FIGHT, CREDITS, BE A GUARDIAN, THE BIG ARM |
 | **New things** | | Everything else: CHESTS, CLAUDE, LINE-UP, MUSIC and more |
 

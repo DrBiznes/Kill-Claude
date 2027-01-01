@@ -17,7 +17,7 @@ public final class OpeningClient {
     private static boolean read;
 
     public static void init() {
-        LessonClient.init();
+        PracticeCard.init();
         Opening.onMessage = payload -> Minecraft.getInstance().setScreen(new MessageScreen(() -> Minecraft.getInstance().setScreen(null)));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> read = false);
     }

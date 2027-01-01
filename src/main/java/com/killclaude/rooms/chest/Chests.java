@@ -450,7 +450,7 @@ public final class Chests implements SavePart {
     }
 
     /** As if this player had never touched any of them. The host has to forget it too. */
-    void forget(ServerPlayer player) {
+    public void forget(ServerPlayer player) {
         boxes.values().forEach(players -> players.remove(player.getUUID()));
         if (host.here(player)) for (Spot spot : spots.values()) tell(player, spot, ChestPayload.What.IS);
     }
