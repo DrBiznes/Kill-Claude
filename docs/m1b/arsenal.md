@@ -447,7 +447,7 @@ Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEA
 so chests get it with no code of their own.
 
 The odds, what happens when you carry a lot, and which supplies come up are in [../TIERS.md](../TIERS.md) §3. For weapons: the tier is rolled first, then the kind
-(guns 45, magic 40, melee and thrown 12), then an item evenly within the kind.
+(guns 45, magic 40, melee and thrown 30), then an item evenly within the kind.
 
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
 

@@ -27,7 +27,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
 
 **Melee**
-- **Forty melee weapons,** up from sixteen, now with daggers, fists and whips.
+- **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and found far more often.
 - **New Legendaries to earn:** Main Branch, Split Brain and God Object.
 - **Zero Latency** stops time: dash through enemies, then every cut lands at once.
 - **Ban Hammer, Legacy Code, Daisy Chain and Cron Job** are reworked Rares.

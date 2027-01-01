@@ -48,7 +48,7 @@ public final class WeaponLoot {
 
     /** What an entry is, and how often that kind is rolled relative to the others. */
     public enum Kind {
-        GUN(45, BuildTag.GUN), MELEE_THROWN(12, BuildTag.MELEE), MAGIC(40, BuildTag.MAGIC), SUMMON(8, BuildTag.MELEE);
+        GUN(45, BuildTag.GUN), MELEE_THROWN(30, BuildTag.MELEE), MAGIC(40, BuildTag.MAGIC), SUMMON(8, BuildTag.MELEE);
 
         final double weight;
         /** The tag every weapon of the kind has. */
