@@ -58,6 +58,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Supply chests** give two utilities, better deeper into a run, and strong enemies drop them.
 - **Stop Button:** everyone has at least one at the start of each layer.
 
+## 0.2.5
+- **Between layers:** the Keeper shows the next world, and you go into it as cubes.
+- **The miniature worlds** in the workshop have weather and moving parts.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

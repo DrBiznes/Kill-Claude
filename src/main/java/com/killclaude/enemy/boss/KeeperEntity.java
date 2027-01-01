@@ -5,9 +5,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -28,12 +30,17 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class KeeperEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.COMPONENT);
     private static final EntityDataAccessor<String> WORLD = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> SHOWS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), MOVE = RawAnimation.begin().thenLoop("move");
     /** Waves first, and again this often while it has nowhere to go. */
     private static final int SETS_OFF = 40, WAVES_EVERY = 100;
+    /** Degrees in a tick, towards the party. */
+    private static final float TURNS = 20;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable Vec3 goal;
+    /** Where the party stands that is shown the next world, or null. */
+    private @Nullable Vec3 showsTo;
     private int quietAt, saysSince;
 
     public KeeperEntity(EntityType<? extends KeeperEntity> type, Level level) {
@@ -87,6 +94,7 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(SAYS, Component.empty());
         builder.define(WORLD, "");
+        builder.define(SHOWS, false);
     }
 
     @Override
@@ -100,11 +108,53 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
         this.goal = goal;
     }
 
+    /** Stops where they are and turns to the party, for good: they show the next world now ({@code camera.Ceremony}). */
+    public void show(Vec3 party) {
+        this.goal = null;
+        this.showsTo = party;
+        this.entityData.set(SHOWS, true);
+        getNavigation().stop();
+    }
+
+    /** Whether they show the next world. */
+    public boolean shows() {
+        return this.entityData.get(SHOWS);
+    }
+
+    /** Takes the next world out: {@link com.killclaude.world.miniature.ShownWorld#UNPACK_TICKS} long. */
+    public void unpack() {
+        triggerAnim("action", "unpack");
+    }
+
+    /** That belongs to a crossing, and no crossing is ever saved. */
+    @Override
+    public boolean shouldBeSaved() {
+        return !shows() && super.shouldBeSaved();
+    }
+
+    /** Usually the body comes after the head in its own time. Here all of them turns to the party. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (shows()) yBodyRot = Mth.approachDegrees(yBodyRot, yHeadRot, TURNS);
+                else super.clientTick();
+            }
+        };
+    }
+
     @Override
     protected void customServerAiStep() {
         if (this.quietAt > 0 && this.tickCount >= this.quietAt) {
             this.quietAt = 0;
             this.entityData.set(SAYS, Component.empty());
+        }
+        if (this.showsTo != null) {
+            Vec3 way = this.showsTo.subtract(position());
+            if (way.horizontalDistanceSqr() > 0.1) setYRot(Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Mth.atan2(-way.x, way.z)), TURNS));
+            setYHeadRot(getYRot());
+            return;
         }
         if (this.goal != null && distanceToSqr(this.goal) < 2) this.goal = null;
         if (this.goal != null && this.tickCount > SETS_OFF) {
@@ -138,7 +188,8 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<KeeperEntity>(this, "base", 3, state -> state.setAndContinue(state.isMoving() ? MOVE : IDLE)));
         controllers.add(new AnimationController<KeeperEntity>(this, "action", 2, state -> PlayState.STOP)
-                .triggerableAnim("wave", RawAnimation.begin().thenPlay("wave")));
+                .triggerableAnim("wave", RawAnimation.begin().thenPlay("wave"))
+                .triggerableAnim("unpack", RawAnimation.begin().thenPlay("unpack")));
     }
 
     @Override

@@ -160,7 +160,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   real choice: the third branch pays, and it makes everything harder (§3).
 - **Beating the Guardian frees the Keeper, and the Keeper takes you on** (**Decided**, james, 2026-12-29). They climb out, walk to their spot and wait, with a mark on
   the bar at the bottom. Nobody is moved by itself: the party stays as long as it likes, to open chests and use shrines and shops, while the clock runs and
-  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes: sparks, a beam, light over the screen, and the same way down in the next layer ([CAMERA.md](CAMERA.md) §4d). Only the ways into branches are shut once the
+  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes: the Keeper shows the next world as a little model, the party streams into it as cubes, the screen goes black, and they are put together again in the next layer ([CAMERA.md](CAMERA.md) §4d). Only the ways into branches are shut once the
   Guardian is down (`Run.askKeeper`, [BOSSES.md](BOSSES.md) §1a).
 - **Tokens stay in the layer they were won in** (**Decided**, james, 2026-12-29: "reset tokens between layers like ror2"). Everything else comes along.
 - **Hub monument:** a slot per branch in the game, filled over many runs.

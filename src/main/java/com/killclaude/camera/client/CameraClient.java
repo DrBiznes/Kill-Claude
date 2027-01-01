@@ -118,10 +118,10 @@ public final class CameraClient {
         bus.addListener(ShoulderAim::onGuiPost);
         filming(bus);
         bus.addListener(EventPriority.LOWEST, Crossing::before);
-        bus.addListener(EventPriority.HIGHEST, Crossing::after);
+        bus.addListener(Crossing::draw);
         bus.addListener((RenderPlayerEvent.Pre event) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (event.getEntity() == mc.player && mc.screen == null && (Projector.playing() != null || ShoulderView.INSTANCE.on())
+            if (!Cubes.drawing && event.getEntity() == mc.player && mc.screen == null && (Projector.playing() != null || ShoulderView.INSTANCE.on())
                     && mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition(event.getPartialTick())) < HEAD) event.setCanceled(true);
         });
     }
@@ -136,7 +136,7 @@ public final class CameraClient {
         });
         bus.addListener(EventPriority.HIGH, (RenderGuiLayerEvent.Pre event) -> {
             if (Projector.playing() != null && (!KEPT.contains(event.getName()) || event.getName().equals(VanillaGuiLayers.TITLE) && plays(BossFilm.class))) event.setCanceled(true);
-            // A title over the light could not be read. Its time starts when the light opens.
+            // A title over the black could not be read. Its time starts when the screen opens.
             else if (event.getName().equals(VanillaGuiLayers.TITLE) && Crossing.covered()) event.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, (MovementInputUpdateEvent event) -> {
@@ -371,7 +371,7 @@ public final class CameraClient {
         return Projector.playing() == null ? null : Projector.playing().hint(Minecraft.getInstance()).getString();
     }
 
-    /** Whether the light between two layers is over the screen. What is written on it then should wait (docs/CAMERA.md §4d). */
+    /** Whether the black between two layers is over the screen. What is written on it then should wait (docs/CAMERA.md §4d). */
     public static boolean crossing() {
         return Crossing.covered();
     }

@@ -27,7 +27,7 @@ public final class CameraStation extends BasicStation {
                 StationButton.action("entrance", "Entrance", "after the lobby", player -> Films.play(player, Kind.ENTRANCE)),
                 StationButton.action("gate", "Into the gate", "without a gate", player -> Films.play(player, Kind.GATE)),
                 StationButton.action("arrival", "Arrival", "in a new world", player -> Films.play(player, Kind.ARRIVAL)),
-                StationButton.action("crossing", "To the next layer", "away and back, here", Films::cross),
+                StationButton.action("crossing", "The whole crossing", "each time another world", Films::cross),
                 StationButton.command("boss", "Boss intro", "Line of Sight", "killclaude run boss line_of_sight"));
     }
 }

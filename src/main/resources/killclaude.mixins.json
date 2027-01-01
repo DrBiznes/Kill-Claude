@@ -41,6 +41,7 @@
     "client.ProgressAccess",
     "client.ReceivingLevelAccess",
     "client.ServerTurnMixin",
+    "client.ShadowAccess",
     "client.SlotAccess",
     "client.SongChannelAccess",
     "client.SoundEngineAccess",
