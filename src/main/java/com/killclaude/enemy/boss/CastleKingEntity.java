@@ -31,8 +31,9 @@ import org.joml.Vector3f;
 
 /**
  * The King of the Castle, The Sandbox's final boss (docs/BOSSES.md §30). Whoever stands highest is king, so it can't bear anybody above
- * it. Its bucket turns out towers of sand. Somebody on top of one makes it jump up there, and sand doesn't hold a king: it sinks
- * into the heap and is open. In round 2 it has a hill of its own, in round 3 its towers dry out and fall.
+ * it. Its bucket turns out towers of sand. Somebody climbing one is met by its {@link SandStorm}, and somebody who lasts on top of it
+ * makes the King jump up there, and sand doesn't hold a king: it sinks into the heap and is open. In round 2 it has a hill of its
+ * own, in round 3 its towers dry out and fall.
  */
 public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     public static final double HP_PER_ROUND = 160;
@@ -49,9 +50,17 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     /** How long a tower stands in round 3, and how long before that it says so. */
     private static final int DRIES = 260, CRUMBLES = 80;
 
-    private static final int STUN_TICKS = 150, ROUND_PAUSE = 50, FLIGHT = 16, SINK = 14;
-    /** Up there this long, somebody is king. */
-    private static final int REIGN = 8;
+    private static final int STUN_TICKS = 150, ROUND_PAUSE = 50, FLIGHT = 24, SINK = 14;
+    /** This long somebody has to last on top of a tower, with the storm on them, before it comes. By round. */
+    private static final int[] RAGE = {120, 150, 170};
+    /** Nobody on a tower for this long, and the storm is over. */
+    private static final int CALM = 40;
+    /** Whoever hasn't got to the top by then is left alone, and the King goes back to its other attacks for a while. */
+    private static final int LONGEST = 360, AFTER_STALL = 200;
+    /** Feet this far over the floor, on a step, is climbing: more than a jump from the ground. */
+    private static final double CLIMBING = 1.5;
+    /** Its bullet hell starts past its hill. */
+    private static final double PAST_HILL = 7.5;
     private static final double WALK = 0.12, ROAM = 7.5, KEEP_AWAY = 3.2;
 
     private static final float BUCKET_DAMAGE = 5, MOAT_DAMAGE = 4, BOW_DAMAGE = 4, FLAG_DAMAGE = 4, LEAP_DAMAGE = 5;
@@ -73,7 +82,9 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
         /** Flags come down where people stand, beat after beat. From round 2. */
         FLAGS("flags", 20),
         /** Up there is its place. */
-        LEAP("leap", 26);
+        LEAP("leap", 40),
+        /** Somebody is on a tower: lines of sand at every height ({@link SandStorm}). */
+        STORM("flags", 30);
 
         final String anim;
         final int telegraph;
@@ -86,7 +97,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
     /** What it wants players to know. Synced by its place in the list. */
     public enum Cue {
-        NONE, CLIMB, OFF, BOW;
+        NONE, CLIMB, OFF, BOW, RIDE, HOLD;
 
         public boolean isNow() {
             return this == OFF || this == BOW;
@@ -129,8 +140,10 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     private @Nullable Yard yard;
     /** Ticks each tower has stood, or -1. */
     private final int[] stood = {-1, -1, -1, -1};
-    private final int[] reign = new int[PLACES];
+    private final SandStorm storm = new SandStorm(this);
     private int hill, attackIn = 40, restFor, turn;
+    /** How long somebody has lasted on top in this storm, and how long nobody has been on any tower. */
+    private int rage, calm, stormFrom;
     private boolean levelled;
     private Vec3 from = Vec3.ZERO;
     private final Set<String> struck = new HashSet<>();
@@ -198,7 +211,6 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
     private void mark(int place, boolean stands) {
         stood[place] = stands ? 0 : -1;
-        reign[place] = 0;
         int bits = entityData.get(DATA_TOWERS);
         entityData.set(DATA_TOWERS, (byte) (stands ? bits | 1 << place : bits & ~(1 << place)));
     }
@@ -256,15 +268,10 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     private void tickTowers() {
         for (int place = 0; place < PLACES; place++) {
             if (stood[place] < 0) continue;
-            stood[place]++;
-            Vec3 top = top(place);
-            boolean up = false;
-            for (Player player : level().players()) {
-                double high = player.getY() - top.y;
-                up |= isValidTarget(player) && high > -0.3 && high < 4 && Math.hypot(player.getX() - top.x - 0.5, player.getZ() - top.z - 0.5) < WIDE + 0.9;
-            }
-            reign[place] = up ? reign[place] + 1 : 0;
-            boolean wanted = attackKind() == Attack.LEAP && place == entityData.get(DATA_PLACE) && (getEnemyState() == EnemyState.TELEGRAPH || getEnemyState() == EnemyState.ATTACK);
+            // No sand dries while the storm is on: climbing through it takes longer than a tower lasts.
+            if (!acting(Attack.STORM)) stood[place]++;
+            // Not while it is about to jump there, nor in a storm.
+            boolean wanted = acting(Attack.LEAP) && place == entityData.get(DATA_PLACE) || acting(Attack.STORM);
             if (round() < ROUNDS || wanted) continue;
             int left = DRIES - stood[place];
             if (left <= CRUMBLES && left % 10 == 0) {
@@ -276,6 +283,100 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     }
 
     // ---------------------------------------------------------------- the fight
+
+    private boolean acting(Attack kind) {
+        EnemyState state = getEnemyState();
+        return attackKind() == kind && (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK);
+    }
+
+    private static boolean overTop(Player player, Vec3 top) {
+        double high = player.getY() - top.y;
+        return high > -0.3 && high < 4 && Math.hypot(player.getX() - top.x - 0.5, player.getZ() - top.z - 0.5) < WIDE + 0.9;
+    }
+
+    /**
+     * The towers with somebody on their steps.
+     *
+     * @param standing only those somebody stands on: that is what starts a storm, and a jump doesn't end it
+     */
+    private List<SandStorm.Tower> climbed(boolean standing) {
+        List<SandStorm.Tower> out = new ArrayList<>();
+        Vec3 middle = middle();
+        for (int place = 0; place < PLACES; place++) {
+            if (!stands(place)) continue;
+            boolean on = false, onTop = false;
+            for (Player player : level().players()) {
+                if (!isValidTarget(player) || player.getY() - middle.y < CLIMBING || standing && !player.onGround()) continue;
+                for (int step = 0; step < steps(); step++) {
+                    Vec3 at = middle.add(step(place, step)).add(0.5, 0, 0.5);
+                    on |= Math.hypot(player.getX() - at.x, player.getZ() - at.z) < WIDE + 0.9;
+                }
+                onTop |= overTop(player, top(place));
+            }
+            if (!on) continue;
+            Vec3 toward = step(place, 1), top = step(place, steps() - 1);
+            out.add(new SandStorm.Tower(place, yawOf(toward.x, toward.z), yawOf(top.x, top.z), onTop));
+        }
+        return out;
+    }
+
+    /** The middle of the floor's middle block, which the steps are round. */
+    private Vec3 axis() {
+        return middle().add(0.5, 0, 0.5);
+    }
+
+    /** It does nothing but throw sand at whoever climbs, until they have lasted long enough on top or are down again. */
+    private void storm(int ticks) {
+        if (ticks == 1) {
+            storm.begin();
+            rage = calm = 0;
+        }
+        List<SandStorm.Tower> towers = climbed(false);
+        calm = towers.isEmpty() ? calm + 1 : 0;
+        if (calm > CALM) {
+            rest(20);
+            return;
+        }
+        SandStorm.Tower top = towers.stream().filter(SandStorm.Tower::onTop).findFirst().orElse(null);
+        rage = top != null ? rage + 1 : Math.max(0, rage - 1);
+        if (rage == 0 && ticks > LONGEST) {
+            stormFrom = tickCount + AFTER_STALL;
+            rest(20);
+            return;
+        }
+        if (top != null && rage >= RAGE[round() - 1]) {
+            begin(Attack.LEAP, top.place());
+            return;
+        }
+        if (!towers.isEmpty()) turnTo(towers.getFirst().toward(), 8);
+        // It boils over, the longer somebody lasts.
+        if (ticks % 4 == 0 && rage > 0 && level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY(1), getZ(), 1 + 3 * rage / RAGE[round() - 1], 0.9, 0.3, 0.9, 0);
+        }
+        storm.tick((ServerLevel) level(), axis(), round(), steps(), STEP_HIGH, towers);
+    }
+
+    /** From the floor, and from outside its hill: from on top of it everything flew over everybody's head. */
+    @Override
+    protected Barrage.Frame barrageFrame() {
+        return new Barrage.Frame() {
+            @Override
+            public Vec3 from() {
+                return new Vec3(getX(), middle().y, getZ());
+            }
+
+            @Override
+            public double out() {
+                return hill > 0 ? PAST_HILL : 1.6;
+            }
+        };
+    }
+
+    /** The floor's own bullet hell stops for the one on the towers. */
+    @Override
+    protected boolean barrageMayRun() {
+        return super.barrageMayRun() && !acting(Attack.STORM) && climbed(false).isEmpty();
+    }
 
     @Override
     protected void startRound(int round) {
@@ -315,6 +416,8 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
         }
         if (getEnemyState() != EnemyState.SPAWNING && !isFreed()) tickTowers();
         lockTelegraph(aimYaw(), MOAT_OUT, middle().y);
+        // Whatever ended it: its own leap, a new round, being brought down.
+        if (!(attackKind() == Attack.STORM && getEnemyState() == EnemyState.ATTACK)) storm.stop((ServerLevel) level());
         entityData.set(DATA_CUE, (byte) cue().ordinal());
     }
 
@@ -331,8 +434,9 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
             }
             case MOVE -> {
                 boolean home = walk();
-                int up = challenged();
-                if (up >= 0 && ticks > 10 && home) begin(Attack.LEAP, up);
+                List<SandStorm.Tower> up = climbed(true);
+                boolean again = tickCount >= stormFrom || up.stream().anyMatch(SandStorm.Tower::onTop);
+                if (!up.isEmpty() && again && ticks > 5 && home) begin(Attack.STORM, up.getFirst().place());
                 else if (target != null && home && ticks >= attackIn) choose();
             }
             case TELEGRAPH -> {
@@ -352,6 +456,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
                     case BOW -> bow(ticks);
                     case FLAGS -> flags(ticks);
                     case LEAP -> leap(ticks);
+                    case STORM -> storm(ticks);
                 }
             }
             case RECOVER -> {
@@ -370,13 +475,6 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
             }
             default -> enter(EnemyState.IDLE);
         }
-    }
-
-    /** The tower somebody is king on, or -1. */
-    private int challenged() {
-        int best = -1;
-        for (int place = 0; place < PLACES; place++) if (stood[place] >= 0 && reign[place] >= REIGN && (best < 0 || reign[place] > reign[best])) best = place;
-        return best;
     }
 
     /** In round 1 it strolls about in the middle, later it keeps to its hill. @return whether it is where it belongs */
@@ -438,8 +536,8 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
             case MOAT -> SoundEvents.BUCKET_EMPTY;
             case BOW -> SoundEvents.RAID_HORN.value();
             case FLAGS -> SoundEvents.NOTE_BLOCK_SNARE.value();
-            case LEAP -> SoundEvents.RAVAGER_ROAR;
-        }, kind == Attack.BOW ? 6f : 1.8f, kind == Attack.LEAP ? 1.4f : 1f);
+            case LEAP, STORM -> SoundEvents.RAVAGER_ROAR;
+        }, kind == Attack.BOW ? 6f : 1.8f, kind == Attack.LEAP ? 1.4f : kind == Attack.STORM ? 0.8f : 1f);
     }
 
     // ---------------------------------------------------------------- attacks
@@ -535,7 +633,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     private void leap(int ticks) {
         Vec3 to = top(entityData.get(DATA_PLACE)).add(0.5, 0, 0.5);
         double t = Math.min(1, ticks / (double) FLIGHT);
-        setPos(Mth.lerp(t, from.x, to.x), Mth.lerp(t, from.y, to.y) + 18 * t * (1 - t), Mth.lerp(t, from.z, to.z));
+        setPos(Mth.lerp(t, from.x, to.x), Mth.lerp(t, from.y, to.y) + 24 * t * (1 - t), Mth.lerp(t, from.z, to.z));
         if (ticks < FLIGHT) return;
         around(to, LEAP_RADIUS, 2, "leap", LEAP_DAMAGE);
         playEnemySound(SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.9f);
@@ -572,8 +670,9 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
         boolean acting = state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK;
         if (acting && attackKind() == Attack.LEAP) return Cue.OFF;
         if (acting && attackKind() == Attack.BOW) return Cue.BOW;
+        if (acting(Attack.STORM)) return climbed(false).stream().anyMatch(SandStorm.Tower::onTop) ? Cue.HOLD : Cue.RIDE;
         boolean shut = acting || state == EnemyState.MOVE || state == EnemyState.RECOVER;
-        return shut && towers() > 0 && sinceOpened() > 160 && challenged() < 0 ? Cue.CLIMB : Cue.NONE;
+        return shut && towers() > 0 && sinceOpened() > 160 && climbed(false).isEmpty() ? Cue.CLIMB : Cue.NONE;
     }
 
     public Cue shownCue() {
@@ -636,7 +735,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
                     if (at.y > -9000) out.add(Mark.disc(at, FLAG_RADIUS, telling ? progress : Mth.clamp(1 - left / FLAG_BEAT, 0, 1), FloorMarks.flashes(left), 0));
                 }
             }
-            case BOW -> {}
+            case BOW, STORM -> {}
         }
         return out;
     }

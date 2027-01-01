@@ -144,6 +144,7 @@ public final class RunSelfTest {
     private static boolean started;
     static volatile int ticks;
     static volatile boolean immortal = true;
+    private static volatile int timesHurt;
     static MinecraftServer server;
     private static UUID id;
     private static int problems;
@@ -160,7 +161,12 @@ public final class RunSelfTest {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             ticks++;
             if (started) {
-                for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) if (immortal && p.isAlive()) p.setHealth(p.getMaxHealth());
+                for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
+                    if (!immortal || !p.isAlive()) continue;
+                    // Counted before it is undone: all a test can tell of having been hit.
+                    if (p.getHealth() < p.getMaxHealth() - 0.5f) timesHurt++;
+                    p.setHealth(p.getMaxHealth());
+                }
                 if (GUEST) keepUp();
                 return;
             }
@@ -2584,11 +2590,7 @@ public final class RunSelfTest {
                 climbs++;
                 if (!climb(run, boss, place, middle)) falls++;
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
-                int from = ticks;
-                while (ticks - from < 160 && on(() -> boss.stands(place) && boss.shownCue() != com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF)) {
-                    PlaygroundSelfTest.holdSneak = on(() -> boss.shownCue() == com.killclaude.enemy.boss.CastleKingEntity.Cue.BOW);
-                    waitTicks(1);
-                }
+                holdOut(boss, place, middle, shots, round);
                 PlaygroundSelfTest.holdSneak = false;
                 continue;
             }
@@ -2611,6 +2613,43 @@ public final class RunSelfTest {
         PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** On top, jumping the low sand and sneaking under the high, until the King comes or the storm has had it off. */
+    private static void holdOut(com.killclaude.enemy.boss.CastleKingEntity boss, int place, Vec3 middle, java.util.Set<String> shots, int round) {
+        int from = ticks, down = 0, hurt = timesHurt, jump = 0, duck = 0;
+        boolean held = false;
+        while (ticks - from < 700 && down < 80 && on(() -> boss.stands(place) && boss.shownCue() != com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF)) {
+            var cue = on(boss::shownCue);
+            held |= cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.HOLD;
+            if (cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.RIDE && shots.add("r" + round + "_storm_ride")) quick("r" + round + "_storm_ride");
+            if (cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.HOLD && ticks - from > 70 && shots.add("r" + round + "_storm_hold")) quick("r" + round + "_storm_hold");
+            // What is about to arrive, by how high over its feet.
+            int what = on(() -> {
+                int found = 0;
+                for (var shot : me().level().getEntitiesOfClass(com.killclaude.enemy.EnemyProjectileEntity.class, me().getBoundingBox().inflate(3, 2, 3))) {
+                    Vec3 way = me().position().subtract(shot.center()).multiply(1, 0, 1);
+                    double high = shot.center().y - me().getY();
+                    if (way.length() > 2.7 || way.dot(shot.getDeltaMovement()) <= 0) continue;
+                    if (high > 0 && high < 1) found |= 1;
+                    else if (high > 1.6 && high < 2.3) found |= 2;
+                }
+                return found;
+            });
+            if ((what & 1) != 0 && jump == 0) jump = 8;
+            if ((what & 2) != 0) duck = 6;
+            PlaygroundSelfTest.holdJump = jump > 5;
+            PlaygroundSelfTest.holdSneak = duck > 0 || cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.BOW;
+            if (jump > 0) jump--;
+            if (duck > 0) duck--;
+            waitTicks(1);
+            down = on(() -> me().getY() < middle.y + 1.2) ? down + 1 : 0;
+        }
+        PlaygroundSelfTest.holdJump = false;
+        String end = on(() -> boss.shownCue() == com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF) ? "the King came"
+                : !boss.stands(place) ? "the tower is gone" : down >= 80 ? "it was off the tower" : "nothing came";
+        log("  on the tower for {} ticks, hit {} times, {}, {}; feet {} up", ticks - from, timesHurt - hurt, held ? "was on top" : "never counted as on top",
+                end, on(() -> Math.round((me().getY() - middle.y) * 10) / 10.0));
     }
 
     /** Over its hill, so that nobody is put into it. */

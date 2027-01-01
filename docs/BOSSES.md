@@ -1192,7 +1192,7 @@ The Sandbox's first final boss (`CastleKingEntity`, its floor `CastleArena`). A 
 
 **Before it:** the bell knocks the castle down (**Decided**, james), and the bare court inside its wall is the arena (`Court`).
 
-**It can't bear anybody being higher than it.** Its own attack, the bucket, turns out towers of sand with steps, each a double jump high. Stand on the top step for less than half a second, and it jumps up there after you. Sand doesn't hold a king: the tower
+**It can't bear anybody being higher than it.** Its own attack, the bucket, turns out towers of sand with steps, each a double jump high. Climb one and it rages; last on top, and it jumps up there after you. Sand doesn't hold a king: the tower
 goes, it sinks into the heap and is open for 7½ seconds, on the floor, for any weapon. **Its unique thing:** it builds the way it is beaten, out of the floor, and the arena is another one every time.
 
 | Round | Where it stands | How high you must get |
@@ -1207,14 +1207,24 @@ goes, it sinks into the heap and is open for 7½ seconds, on the floor, for any 
 | **Moat** | 1.4 s, a white ring from 5 to 20 blocks out | The tide comes in all round it | Close to it, or up on the sand |
 | **Bow!** | 1.3 s, its words | Its crown flies out as a ring at the height of your head, wherever you stand. Two of them in round 2, three in round 3 | Sneak until they have passed |
 | **Flags** (from round 2) | 1 s, then 0.8 s each, white discs | "Mine!" Three or four times, a flag where each player stands | Keep moving |
-| **Leap** | 1.3 s, white disc on the top step | It lands there and goes through | Get off. It comes down all the same once it has jumped, so there is no need to wait |
+| **Leap** | 2 s, white disc on the top step | It lands there and goes through | Get off. It comes down all the same once it has jumped, so there is no need to wait |
+| **Sandstorm** (somebody stands on a step) | 1.5 s, then each line 0.7 s: its dust where it will leave from | Lines of sand toward that tower, one a beat, until the King leaps or nobody is up there for 2 s | Below |
 
-- **What to do is shown.** *After 8 seconds without an opening* a teal ring lies on every top step and "Get higher than it!" stands over it. "Bow! (sneak)" and "Here it comes! Off the tower!" while those last.
+**The sandstorm** (`SandStorm`, asked for by james, 2026-12-31: bullet hell "at multiple layers all synced to dodge between them", and more time before it jumps). The floor's own bullet hell stops while anybody is on a tower, and this takes its place. Every line is flat, 76° wide
+and too dense to walk through, 3 damage a shot.
+
+- **Climbing:** blue lines at shin height run from the floor up to the top step and down again, one every 0.9, 0.8, 0.7 s by round. Each reaches only who is on its step: be higher, lower, or in the air. In round 3 every fourth beat has two.
+- **On top:** one every 1.1, 0.95, 0.85 s. **Blue** at the shins (jump), with one on the step below; **orange** at the head (sneak); from round 2 an orange **wall** with one gap, a step aside by turns left and right.
+- **How long on top:** 6, 7.5, 8.5 s by round, with the storm on you. Off the top, the count runs back down at the same speed; it starts again with a new storm.
+- **Camping on a lower step ends it:** after 18 s with nobody on top the King goes back to its other attacks for 10 s.
+- **A hit costs health and doesn't push you,** so nobody is knocked off a tower by it. **Round 3:** no tower dries while a storm is on.
+
+- **What to do is shown.** *After 8 seconds without an opening* a teal ring lies on every top step and "Get higher than it!" stands over it. "Bow! (sneak)" and "Here it comes! Off the tower!" while those last, and what to jump and sneak under while the storm does.
 - **Nobody gets stuck:** with no tower standing, a bucket is always the next thing it does. A bucket or its hill lifts whoever is in the way on top.
-- **For a party:** one goes up while the others keep below, and whoever is up is king.
+- **For a party:** one goes up while the others keep below, and whoever is up is king. Two towers climbed at once get the same beat.
 - **Free:** hill and towers go, the Keeper climbs out and walks off north.
 
-Numbers (first guess): 160 health a round, buckets and Leap 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because the steps are the fight.
+Numbers (first guess): 160 health a round, buckets and Leap 5, the sandstorm 3, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because the steps are the fight.
 
 **What it needs of an arena:** 18 clear blocks round the middle, 8 up. It empties the space over the floor, so it can't fight in water (not at The Terraces).
 

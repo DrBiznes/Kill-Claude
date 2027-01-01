@@ -14,6 +14,15 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-31, on the King of the Castle
+
+**Liked. Keep it:** the fight is "almost perfect".
+
+| james said | What was done | Now |
+|---|---|---|
+| "his bullet hell attacks stop hitting you when you start jumping up the platforms so he should have attacks coming out at multiple layers all synced to dodge between them in a 3d space going up these platforms and then standing on the top one so that he jumps at you but dodging the new 3d bullet hell" | On the towers he throws lines of sand at the height of each step, one beat after another; on top they ask to jump, sneak or step into a gap ([BOSSES](BOSSES.md) §30) | **Waiting** |
+| "he should take more time to jump up to you so that our bullet hell attacks are more threatening inbetween phases" | You last 6, 7.5 or 8.5 seconds on top before he comes, and his leap warns for 2 seconds in place of 1.3 | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.
