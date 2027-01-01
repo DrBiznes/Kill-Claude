@@ -5,7 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
@@ -335,8 +335,8 @@ public final class BossGameTests {
     public static void stationmasterIsUncoupledByAShot(GameTestHelper helper) {
         shootTheCoupling(helper, new BlockPos(-52, 126, -10), List.of(gun(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER)),
                 gun(GunKit.starterGun(GunTuning.BLUNDERBUSS)), player -> {
-                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpellModule.SPARK_WAND.get()));
-                    SpellModule.SPARK_WAND.get().press(player, player.getMainHandItem(), false);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Wands.SPARK_WAND.get()));
+                    Wands.SPARK_WAND.get().press(player, player.getMainHandItem(), false);
                 }));
     }
 

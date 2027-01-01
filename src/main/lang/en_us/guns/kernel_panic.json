@@ -1,0 +1,12 @@
+{
+  "item.killclaude.kernel_panic": "Kernel Panic",
+  "killclaude.gun.kernel_panic": "Kernel Panic",
+  "killclaude.gun.kernel_panic.desc": "Shells go off twice. The second blast is wider and does 160% of the first.",
+  "killclaude.gun.kernel_panic.lore": "Your enemy ran into a problem and needs to restart.",
+  "item.killclaude.shells_modifier": "Core Dump",
+  "killclaude.modifier.shells": "Shells go off twice. The second blast is wider and does %s%% of the first",
+  "killclaude.subtitle.gun.kernel_panic.shoot": "Shell lobbed",
+  "killclaude.subtitle.gun.kernel_panic.crash": "Shell crashes",
+  "killclaude.subtitle.gun.kernel_panic.count": "Shell counts down",
+  "killclaude.subtitle.gun.kernel_panic.reboot": "Forced restart"
+}

@@ -6,10 +6,10 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.ending.arm.ArmEntity;
-import com.killclaude.ending.boss.ActorEntity;
-import com.killclaude.ending.boss.LastFight;
-import com.killclaude.ending.boss.LastTown;
+import com.killclaude.rooms.content.parked.ending.arm.ArmEntity;
+import com.killclaude.rooms.content.parked.ending.boss.ActorEntity;
+import com.killclaude.rooms.content.parked.ending.boss.LastFight;
+import com.killclaude.rooms.content.parked.ending.boss.LastTown;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import java.util.Comparator;
 import java.util.List;

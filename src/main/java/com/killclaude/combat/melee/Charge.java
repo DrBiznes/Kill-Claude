@@ -6,6 +6,8 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -40,7 +42,8 @@ final class Charge implements Special {
         }
         if (use.age == BRUTE_FULL) {
             KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.8f);
-            KitFx.particles(player.serverLevel(), KitFx.TEAL_BIG, player.position().add(0, 2.6, 0), 10, 0.2, 0.05);
+            // A glint on the raised club: it is at its fullest.
+            Fx.sprite(player.serverLevel(), Palette.STEEL, "brute_force:glint", player.position().add(0, 2.8, 0), 0.45, 0, 9);
         }
         if (held && use.age < BRUTE_FULL + BRUTE_HOLD) return true;
 
@@ -50,7 +53,13 @@ final class Charge implements Special {
         MeleeItem.show(player, Move.SLAB_DOWN, 1, Vec3.ZERO, 0);
         if (full) MeleeItem.show(player, Move.LANDED, 1, Vec3.ZERO, 0);
         Vec3 at = player.position().add(KitTargeting.horizontalLook(player).scale(BRUTE_REACH * 0.6));
-        if (full) BigFx.shockwave(player.serverLevel(), at.add(0, 0.15, 0), 0.5, BRUTE_REACH, 4, KitFx.TEAL_BIG);
+        Fx.slash(player, Palette.STEEL, BRUTE_REACH, 0, Fx.Way.DOWN, full);
+        if (full) {
+            Vec3 ahead = KitTargeting.horizontalLook(player);
+            for (int i = -1; i <= 1; i++) Fx.crack(player.serverLevel(), Palette.STEEL, at, at.add(ahead.yRot(i * 0.7f).scale(2.4)), 18);
+            Fx.ring(player.serverLevel(), Palette.STEEL, at, 2.6, 8);
+            Fx.burst(player.serverLevel(), Palette.STEEL, at.add(0, 0.3, 0), 14, 1.6, 10);
+        }
         BigFx.crumbs(player.serverLevel(), at, full ? 30 : 10);
         KitFx.sound(player, full ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, 1, 0.8f);
         LooseHits.swing(player, BRUTE_REACH, BRUTE_ARC, full ? LooseHits.BAN : LooseHits.HAMMER);

@@ -1,0 +1,7 @@
+{
+  "item.killclaude.zero_latency": "Zero Latency",
+  "item.killclaude.zero_latency.desc": "LMB: 2 quick cuts for 25 each, then one for 40 damage. A ghost blade deals 40% of it a moment later.",
+  "item.killclaude.zero_latency.more": "Hold RMB until it glints, let go: time stops within 10 blocks for 3 seconds. LMB dashes and leaves a cut, RMB ends it. Every 12 seconds.",
+  "item.killclaude.zero_latency.big": "At the end all inside take 40 damage, and 25 more for each of up to 3 cuts. Let go right at the glint: 4.5 seconds, and a last slash for 45 damage within 16 blocks. Bosses are only slowed.",
+  "killclaude.zero_latency.hint": "%s Dash through them   %s Sheathe, and every cut goes off"
+}

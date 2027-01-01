@@ -32,7 +32,7 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 - **Nine of the fourteen are small** (james, 2026-12-30: "too many rare chests on each layer right now", "more common and uncommon items should be received"). Before, half of a layer's chests were weapon, large or golden ones; now five in fourteen are.
 - **Weapons are in weapon chests only** (james, 2026-12-30: "move weapons and utilities out of the normal chest item pool", "we want people mostly collecting the items"). A small, large or golden chest holds passives.
   Every layer has one weapon chest, and in about a third of runs a second one stands where a small chest would (`Economy.SECOND_WEAPON_CHEST`). Never three, and never at a spot of its own.
-  Grenades, scrolls and spellbooks are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
+  Utility items are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
 - **Every layer has the same chests, so every layer costs the same to buy out:** 645 Tokens on layer 1, 675 with a second weapon chest. A new map needs no balancing for it.
 - **A Shrine of Chance stands in place of one small chest in two layers out of five** ("Shrines" below), so that layer has thirteen chests.
 - **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck of whoever is there when the layer before is won: it goes along in the save (`Progress.luck`), so the layer deals the same chests whenever it is built again. Layer 1 has none.
@@ -41,8 +41,18 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 - **Secrets** (`site.secret`, ROOMS §2d) hold the best two: the golden and one of the large chests, at spots that take two different moves. Then the large chest in the open is golden in one run out of twenty.
   A map without secrets for two moves puts its golden chest at a hidden spot and both large ones at the hardest spots left.
 
-**No chest promises a Rare or Legendary weapon** (**Decided**, james, 2026-12-30: "rare and legendary weapons are supposed to be rare and legendary"). A weapon chest rolls both its weapons at its own odds, never Common ([TIERS.md](TIERS.md) §3), and **those odds grow with the layer** (james, same day: "the early layers should not reward you with a super high level weapon just because theres potentially only one weapon chest"):
-on layer 1 each of its weapons is Rare about 8 times in 100 and Legendary almost never (the small chest's row, grade 1), on layer 2 Rare 30 in 100 and Legendary 2, from layer 3 on 34 and 6 (grade 2). The split by layer is **Claude's call**.
+**The weapon chest comes in three rarities** (**Decided**, james, 2026-12-31: "it would be nice if the weapon chest could have different rarities it could spawn as too and be more likely to spawn as a red weapon chest in the later layers", then "build it" with these odds and one price). Each weapon chest a layer deals is one of them, and it shows which before you pay: its name in its colour up close, its light from far off.
+
+| Weapon chest | Light | What's in it | Layer 1 | Layer 2 | Layer 3 and after |
+|---|---|---|---|---|---|
+| Ordinary | green (Uncommon) | two weapons, each Uncommon, or Rare 5 times in 100 on layer 1 and 20 after it | 92% | 75% | 60% |
+| Rare | blue | a Rare, and an ordinary chest's weapon | 7.5% | 22% | 31% |
+| Red | red (Legendary) | a Legendary, and an ordinary chest's weapon | 0.5% | 3% | 9% |
+
+- **All three cost the same,** so a better one is a lucky find and the sums below hold.
+- **This replaces "no chest promises a Rare or Legendary weapon"** (james, 2026-12-30: "rare and legendary weapons are supposed to be rare and legendary"): the promise is now rare instead. A red one is about as likely as a Legendary out of a weapon chest was.
+- **The party's luck** raises both, as for the golden chest. The 5 and 20 in 100 are **Claude's call**.
+- **Not done:** the three share one model, which is red, until each has its own (the Blockbench queue).
 Until then a player's first chest of a run always held one, from the first playtest (2026-12-27): "I didn't get any cool weapons".
 
 The **big chest** is something else: free, opened by the first wool. Each player chooses **one of three** from it: a movement item they lack, a Rare or Legendary weapon with its ammo, or a Rare or Legendary passive (COMBAT §2.5).
@@ -149,6 +159,7 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 | The Sandbox's big chest | On the sand turtle's back, from the first wool on ([layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md)). The sand yacht's crates and their pay are gone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
+| A Carrot Cake eaten at the ranch | A tenth more of everything above and of what branches pay, for its player alone ([RANCH.md](RANCH.md) §3) |
 
 - **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins. A payday and a rival pay on top.
   In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.
@@ -210,7 +221,7 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 - **What the playtests said before this:** in james's own runs of b4 he finished two branches a layer, earned about 480 on layer 1 and 770 on layer 2, spent 135 and 490 of it, mostly on small chests and food, and left the golden chest shut both times (`logs/runs`).
   A handful of runs, all before Tokens stayed behind: too few to balance by, so these numbers are worked out, not measured.
 
-**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and something to throw or read out: [CHESTS.md](CHESTS.md) §2.
+**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and two utility rolls: [CHESTS.md](CHESTS.md) §2.
 
 **Since weapons left the chests** the sums above hold as they are: a second weapon chest makes a layer 30 Tokens dearer (all three branches then buy 105% of The Terraces' chests, two 75%), and a Shrine of Chance takes a small chest's 25 away and asks for more than that.
 

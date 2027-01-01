@@ -1,6 +1,7 @@
 package com.killclaude.rooms.content.frontier.hidden.short_fuse;
 
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.content.frontier.FrontierModule;
 import net.minecraft.network.chat.Component;
 import com.killclaude.enemy.boss.StampMillEntity;
 import com.killclaude.enemy.EnemyEntities;
@@ -31,9 +32,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Short Fuse, the mine in the foot of the Rim and The Frontier's puzzle branch (README §5d). The tool is a bundle of dynamite:
- * set a stick, cut its fuse to 1, 3 or 6 seconds. A blast breaks rock with gold in it and throws what is loose.
+ * throw a lit stick, cut its fuse to 1, 3 or 6 seconds. A blast breaks rock with gold in it and throws what is loose.
  *
- * <p>A first cut. Two rocks that only stay broken when both go within a second and a half; an ore cart (a crate) in a trench
+ * <p>A first cut. Two rocks that only stay broken when both go within two and a half seconds; an ore cart (a crate) in a trench
  * that blasts send to a plate; a tunnel a wave comes down, where sticks are the best weapon; and a last room with an ordinary
  * fight where The Stamp Mill will stand. The cart's slope and the clock door of the design are still to come.
  */
@@ -46,7 +47,7 @@ public final class ShortFuse {
     /** Rock a blast breaks. */
     private static final BlockState ROCK = Blocks.GILDED_BLACKSTONE.defaultBlockState();
     /** How long one of the two rocks waits for the other before it falls shut again. */
-    static final int TOGETHER = 30;
+    static final int TOGETHER = 50;
     private static final String ROCK_A = "rock_a", ROCK_B = "rock_b";
 
     static final Look MINE = new Look() {
@@ -80,7 +81,7 @@ public final class ShortFuse {
         s.look = MINE;
         Halls.lobby(site, s, 0, 0, F, Direction.SOUTH, null);
         rack(site, s, "rack", -4, 6);
-        s.text(-4, F + 2, 8, "killclaude.text.short_fuse.lobby");
+        s.text(-4, F + 2, 8, "killclaude.text.short_fuse.lobby", 3, "key.use", "key.sneak");
         walls(site, s);
         cart(site, s);
         caveIn(site, s);
@@ -127,7 +128,10 @@ public final class ShortFuse {
     }
 
     private static void take(LiveSite live) {
-        for (ServerPlayer player : live.run.party()) Dynamite.fill(player);
+        for (ServerPlayer player : live.run.party()) {
+            Dynamite.fill(player);
+            Dynamite.hold(player);
+        }
         live.sound(new BlockPos(0, F, 6), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2f, 0.8f);
         if (live.facts().mark("progress", "sticks")) live.openDoor("fuse_out");
     }
@@ -135,7 +139,16 @@ public final class ShortFuse {
     private static void setup(LiveSite live) {
         var facts = live.facts();
         if (facts.has("progress", "sticks")) live.openDoor("fuse_out");
+        live.after(40, () -> refill(live));
         if (facts.has("progress", "walls")) for (String door : List.of(ROCK_A, ROCK_B, "walls_out")) live.openDoor(door);
+    }
+
+    /** Nobody is left standing with none: a miss costs a moment, never a walk back to a rack. */
+    private static void refill(LiveSite live) {
+        if (live.facts().has("progress", "sticks")) for (ServerPlayer player : live.playersHere()) {
+            if (player.getInventory().countItem(FrontierModule.DYNAMITE.get()) == 0) Dynamite.fill(player);
+        }
+        live.after(40, () -> refill(live));
     }
 
     /** A stick went off here, in the level's own coordinates. */
@@ -172,21 +185,22 @@ public final class ShortFuse {
 
     // ---- The rooms --------------------------------------------------------------------------------
 
-    /** 1. Two rocks, twelve steps apart. One alone falls shut again. */
+    /** 1. Two rocks, too far apart to throw at both from one place. One alone falls shut again. */
     private static void walls(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-16, F, 20, 16, F + 9, 50, 2), null, F, Space.Bays.STRAIGHT);
         for (int side : new int[] {-1, 1}) {
-            int x = side * 10;
+            int x = side * 13;
             // A timber frame, and the rock in it.
             s.box(x, F, 32, x, F + 4, 32, Blocks.STRIPPED_SPRUCE_WOOD);
             s.box(x, F, 38, x, F + 4, 38, Blocks.STRIPPED_SPRUCE_WOOD);
             s.box(x, F + 4, 32, x, F + 4, 38, Blocks.STRIPPED_SPRUCE_WOOD);
             site.door(side < 0 ? ROCK_A : ROCK_B, x, F, 33, x, F + 3, 37, ROCK, true);
-            s.set(x + side * 3, F + 3, 35, Blocks.LANTERN);
-            s.set(x + side * 3, F, 35, Blocks.RAW_GOLD_BLOCK);
+            // Gold in the floor before it, and a lamp at each end: this is what a stick is for.
+            s.box(x - side * 2, F - 1, 33, x - side, F - 1, 37, Blocks.RAW_GOLD_BLOCK);
+            for (int z : new int[] {32, 38}) s.set(x - side, F + 3, z, Blocks.LANTERN);
         }
         rack(site, s, "rack_walls", 0, 24);
-        s.text(0, F + 2, 27, "killclaude.text.short_fuse.walls");
+        s.text(0, F + 2, 27, "killclaude.text.short_fuse.walls", 3, "key.use", "key.sneak");
         // Whoever comes later has sticks too.
         site.sensors.add(new Site.Sensor("sticks_again", box(-6, F, 20, 6, F + 4, 24), true, 1e9, live -> live.run.party().forEach(Dynamite::fill), null));
     }
@@ -204,10 +218,11 @@ public final class ShortFuse {
         Space.build(s, Sdf.slabRound(-12, F, 60, 12, F + 8, 92, 2), null, F, Space.Bays.STRAIGHT);
         int low = F - 3;
         s.box(-3, low - 1, 64, 3, F - 1, 89, s.look.dark);
-        s.clear(-1, low, 65, 1, F - 1, 88);
+        // It ends just past the plate, so a blast too many leaves the cart on it.
+        s.clear(-1, low, 65, 1, F - 1, PLATE_Z + 1);
         // The climb: half a block at 72, another at 78, and level from there to the shaft.
         s.box(-1, low, 72, 1, low, 77, Sculpt.slab(Blocks.DEEPSLATE_BRICK_SLAB, false));
-        s.box(-1, low, 78, 1, low, 88, s.look.dark);
+        s.box(-1, low, 78, 1, low, PLATE_Z + 1, s.look.dark);
         s.box(-1, low, PLATE_Z - 1, 1, low, PLATE_Z + 1, Blocks.CHISELED_COPPER);
         BlockState lit = s.look.light;
         site.stage("cart_lit", o -> o.box(-1, low, PLATE_Z - 1, 1, low, PLATE_Z + 1, lit));
@@ -218,7 +233,7 @@ public final class ShortFuse {
         // A ladder out, for whoever jumps in after it.
         for (int y = low; y <= F - 1; y++) s.set(1, y, 65, Sculpt.facing(Blocks.LADDER, Direction.SOUTH));
         rack(site, s, "rack_cart", 6, 63);
-        s.text(-5, F + 2, 63, "killclaude.text.short_fuse.cart");
+        s.text(-5, F + 2, 63, "killclaude.text.short_fuse.cart", 3, "key.use");
         Halls.reset(site, s, "cart", 9, F + 1, 60, Direction.SOUTH);
         site.onSetup.add(live -> {
             if (live.facts().has("plate", "cart")) {
@@ -228,14 +243,14 @@ public final class ShortFuse {
         });
     }
 
-    /** The cart counts once it lies still on the plate for a second. Down the shaft, it is put back. */
+    /** The cart counts once it lies still on the plate for a second. Blown out of its trench or through the floor, it is put back. */
     private static void watchCart(LiveSite live, int low, int still) {
         java.util.UUID cart = live.bodyId("cart");
         Vec3 at = cart == null ? null : SableBridge.position(live.level, cart), speed = cart == null ? null : SableBridge.velocity(live.level, cart);
         int now = 0;
         if (at != null && speed != null) {
             Vec3 local = at.subtract(Vec3.atLowerCornerOf(live.site.origin));
-            if (local.y < low - 3) live.resetBodies("cart");
+            if (local.y < low - 3 || local.y > F + 0.4 && Math.abs(local.x - 0.5) > 2 && speed.length() < 0.4) live.resetBodies("cart");
             else if (Math.abs(local.x - 0.5) < 1.6 && Math.abs(local.z - PLATE_Z - 0.5) < 1.6 && local.y > low + 0.5 && speed.length() < 0.4) now = still + 1;
         }
         if (now >= 4) {

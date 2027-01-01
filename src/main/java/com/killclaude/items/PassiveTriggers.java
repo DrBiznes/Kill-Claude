@@ -9,8 +9,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.Signatures;
-import com.killclaude.combat.spell.SpellItems;
-import com.killclaude.combat.spell.SpellItems.WandItem;
+import com.killclaude.combat.spell.SpellItem;
 import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.weapon.KitFx;
@@ -241,9 +240,9 @@ final class PassiveTriggers {
         ItemCooldowns cooldowns = player.getCooldowns();
         Set<Item> wands = new HashSet<>();
         for (ItemStack stack : player.getInventory().items) {
-            if (!(stack.getItem() instanceof WandItem)) continue;
+            if (!(stack.getItem() instanceof SpellItem)) continue;
             wands.add(stack.getItem());
-            SpellItems.speedUp(stack, ticks);
+            SpellItem.speedUp(stack, ticks);
         }
         for (Item wand : wands) {
             if (!cooldowns.isOnCooldown(wand)) continue;

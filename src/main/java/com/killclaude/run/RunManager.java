@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.camera.Ceremony;
 import com.killclaude.camera.Films;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
@@ -99,8 +100,8 @@ public final class RunManager {
         final List<UUID> players = new ArrayList<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
         final LoadingBar bar;
-        /** For a crossing: the ticks until the party is gone from the layer before, or -1 while they have not begun to go. */
-        int leaving = -1;
+        /** For a crossing: how the party goes from the layer before, or null while that has not begun. */
+        @Nullable Ceremony ceremony;
         @Nullable Deque<SiteStamper> stampers;
         int count;
 
@@ -421,7 +422,10 @@ public final class RunManager {
     }
 
     private static void stopPreparing() {
-        if (preparing != null) preparing.bar.hide();
+        if (preparing != null) {
+            preparing.bar.hide();
+            if (preparing.ceremony != null) preparing.ceremony.end();
+        }
         preparing = null;
     }
 
@@ -453,12 +457,13 @@ public final class RunManager {
             run.party().forEach(p.bar::show);
             return;
         }
-        // Not a cut: they are seen to go, and to come (docs/GAME_DESIGN.md §2.3a).
-        if (p.leaving < 0) {
+        // Not a cut: the Keeper shows them where they go, and they are seen to go, and to come (docs/CAMERA.md §4d). The ending has no Keeper.
+        if (p.ceremony == null) {
             p.bar.hide();
-            p.leaving = Films.leave(run.party());
+            p.ceremony = new Ceremony(run.level(), run.stage() ? null : p.choices.world().id(), run.guide());
         }
-        if (p.leaving-- > 0) return;
+        if (!p.ceremony.tick(run.party(), Watchers.of(server))) return;
+        p.ceremony.end();
         // What listens may still add to what it carries over.
         run.tell(new RunEvent.Over(Run.Outcome.NEXT));
         // Not before now: they may have picked something up since the win.
@@ -468,7 +473,7 @@ public final class RunManager {
         current = null;
         KillClaude.LOGGER.info("[run] layer {} is done after {} ticks", run.layer(), run.ticks());
         begin(server, run.level(), p);
-        if (current != null) Films.land(current.party());
+        if (current != null) Films.land(current.party(), Watchers.of(server));
     }
 
     private static void prepare(MinecraftServer server, Preparing p) {
@@ -615,6 +620,7 @@ public final class RunManager {
 
     /** Clean shutdown in the middle of a run: the levels are put back before they are saved. */
     private static void stop(MinecraftServer server) {
+        stopPreparing();
         if (current != null) {
             current.saveNow();
             current.end();
@@ -647,7 +653,7 @@ public final class RunManager {
     private static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().dimension() != KcIds.RUN) return;
         event.setCanceled(true);
-        if (current != null && current.has(player)) current.down(player);
+        if (current != null && current.has(player)) current.down(player, event.getSource());
         else player.setHealth(player.getMaxHealth());
     }
 

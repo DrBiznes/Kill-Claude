@@ -1,0 +1,5 @@
+{
+  "item.killclaude.safe_mode": "Safe Mode",
+  "item.killclaude.safe_mode.desc": "LMB: a dome for 7 seconds that enemy shots can't enter. Yours go out, and friends fit in.",
+  "entity.killclaude.safe_mode_dome": "Safe Mode"
+}

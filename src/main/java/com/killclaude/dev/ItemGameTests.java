@@ -11,7 +11,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.DamageResult;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Stat;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.Hearts;
 import com.killclaude.items.ItemModule;
@@ -342,17 +342,17 @@ public final class ItemGameTests {
     public static void killPaysTokensAndCoolsWands(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(0, 86, -10));
         s.give(Passive.WARM_CACHE, 1);
-        s.player.getInventory().add(new ItemStack(SpellModule.ECHO_WAND.get()));
+        s.player.getInventory().add(new ItemStack(Wands.ECHO_WAND.get()));
         s.tick();
-        s.player.getCooldowns().addCooldown(SpellModule.ECHO_WAND.get(), 30);
+        s.player.getCooldowns().addCooldown(Wands.ECHO_WAND.get(), 30);
         LivingEntity cursor = s.enemy(KcIds.CURSOR, new Vec3(0, 1, 3));
         int worth = Tokens.worth(cursor);
         s.check(worth == 1, "a Cursor is worth " + worth);
         s.check(s.hit(cursor, 500).killed(), "the Cursor survived");
         // 30 - 10 = 20 left: over in 21 ticks, still running in 15.
         helper.onEachTick(s::tick);
-        helper.runAtTickTime(15, () -> s.check(s.player.getCooldowns().isOnCooldown(SpellModule.ECHO_WAND.get()), "the cooldown vanished"));
-        helper.runAtTickTime(24, () -> s.check(!s.player.getCooldowns().isOnCooldown(SpellModule.ECHO_WAND.get()), "the wand was not cooled"));
+        helper.runAtTickTime(15, () -> s.check(s.player.getCooldowns().isOnCooldown(Wands.ECHO_WAND.get()), "the cooldown vanished"));
+        helper.runAtTickTime(24, () -> s.check(!s.player.getCooldowns().isOnCooldown(Wands.ECHO_WAND.get()), "the wand was not cooled"));
         helper.runAtTickTime(70, () -> {
             s.check(Tokens.balance(s.player) == worth, "purse holds " + Tokens.balance(s.player));
             s.check(s.player.getInventory().countItem(ItemModule.TOKEN_COIN.get()) == 0, "coins in the inventory");
@@ -567,6 +567,25 @@ public final class ItemGameTests {
             player.hasChangedDimension();
             player.setGameMode(GameType.ADVENTURE);
             tick();
+            // However the test ends: a player left behind keeps their skills going, into the next test on this floor.
+            helper.testInfo.addListener(new net.minecraft.gametest.framework.GameTestListener() {
+                @Override
+                public void testStructureLoaded(net.minecraft.gametest.framework.GameTestInfo info) {}
+
+                @Override
+                public void testPassed(net.minecraft.gametest.framework.GameTestInfo info, net.minecraft.gametest.framework.GameTestRunner runner) {
+                    release();
+                }
+
+                @Override
+                public void testFailed(net.minecraft.gametest.framework.GameTestInfo info, net.minecraft.gametest.framework.GameTestRunner runner) {
+                    release();
+                }
+
+                @Override
+                public void testAddedForRerun(net.minecraft.gametest.framework.GameTestInfo first, net.minecraft.gametest.framework.GameTestInfo again,
+                                              net.minecraft.gametest.framework.GameTestRunner runner) {}
+            });
         }
 
         /**
@@ -671,16 +690,24 @@ public final class ItemGameTests {
             helper.fail(message);
         }
 
-        /** Stages that have begun and not ended. A test that fails never ends its stage, and from then on nothing is cleared. */
+        /** Stages that have begun and not ended. */
         private static int live;
+        private boolean released;
 
         void done() {
+            release();
+            helper.succeed();
+        }
+
+        /** Takes away what this stage put there, its player too. Once, whoever asks. */
+        void release() {
+            if (released) return;
+            released = true;
             live--;
             made.forEach(LivingEntity::discard);
             // And the coins of whoever fell here, which another test would count as its own.
             level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(base).inflate(24), e -> e.getItem().is(com.killclaude.items.ItemModule.TOKEN_COIN.get())).forEach(net.minecraft.world.entity.Entity::discard);
-            player.getServer().getPlayerList().remove(player);
-            helper.succeed();
+            if (player.getServer().getPlayerList().getPlayers().contains(player)) player.getServer().getPlayerList().remove(player);
         }
     }
 }

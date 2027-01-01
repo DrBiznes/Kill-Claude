@@ -444,6 +444,10 @@ public final class Director implements SavePart {
         table.hurt(player);
     }
 
+    void used(ServerPlayer player, String id) {
+        watcher.used(player, id);
+    }
+
     void told(RunEvent event) {
         watcher.told(event);
     }
@@ -787,7 +791,7 @@ public final class Director implements SavePart {
         if (rehearsal == Card.DELIVERY && Watcher.needs(player).isEmpty()) player.setHealth(player.getMaxHealth() * 0.35f);
         if (rehearsal != Card.SWAP || !prepared.add(player.getUUID())) return;
         for (Passive passive : List.of(Passive.WARM_CACHE, Passive.STACK_TRACE, Passive.AIR_GAP)) player.getInventory().add(new ItemStack(ItemModule.item(passive)));
-        WeaponLoot.all().stream().filter(e -> e.tier() == Tier.COMMON && e.kind() == WeaponLoot.Kind.WAND).findFirst().ifPresent(e -> player.getInventory().add(e.stack().get()));
+        WeaponLoot.all().stream().filter(e -> e.tier() == Tier.COMMON && e.kind() == WeaponLoot.Kind.MAGIC).findFirst().ifPresent(e -> player.getInventory().add(e.stack().get()));
     }
 
     private void ended(Legal card, Table.End how) {

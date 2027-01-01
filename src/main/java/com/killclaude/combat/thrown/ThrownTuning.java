@@ -1,38 +1,8 @@
 package com.killclaude.combat.thrown;
 
-/** Numbers for the grenades and the weapons one throws. Mirrored in docs/m1b/arsenal.md §4 and §4c; change both together. */
+/** Numbers for the weapons one throws. Mirrored in docs/m1b/arsenal.md §4c; change both together. */
 public final class ThrownTuning {
     private ThrownTuning() {}
-
-    public static final double GRENADE_THROW_SPEED = 1.1;
-    public static final double GRENADE_LOB_SPEED = 0.6;
-    public static final int GRENADE_COOLDOWN = 10;
-    public static final int GRENADE_STACK = 16;
-
-    public static final int FRAG_FUSE = 30;
-    public static final int FRAG_BOUNCES = 2;
-    public static final double FRAG_BOUNCE_KEEP = 0.45;
-    /** Four light swings of the Blade, to everything near. */
-    public static final double FRAG_DAMAGE = 45.0;
-    public static final double FRAG_RADIUS = 4.0;
-    /** Damage at the edge of the radius, as a fraction. */
-    public static final double FRAG_EDGE = 0.5;
-
-    /** Stasis charge: arms when it sticks, lasts this long. */
-    public static final int STASIS_TICKS = 100;
-    public static final double STASIS_RADIUS = 5.0;
-    /** Slowness amplifier 3 = 60%. */
-    public static final int STASIS_SLOW_AMPLIFIER = 3;
-    /** Unarmed stasis charges give up after this (fell into the void). */
-    public static final int STASIS_MAX_FLIGHT = 100;
-
-    /** Zip Bomb: packs everybody near together, then bursts. */
-    public static final int ZIP_TICKS = 24;
-    public static final double ZIP_RADIUS = 7.0;
-    /** Blocks a tick, at most. */
-    public static final double ZIP_PULL = 0.55;
-    public static final double ZIP_DAMAGE = 40.0;
-    public static final double ZIP_BURST_RADIUS = 3.5;
 
     // Cherry Picks: many small ones that stay where they hit, and all of them back at once.
     public static final double PICK_DAMAGE = 9, PICK_BACK_DAMAGE = 5;

@@ -20,7 +20,7 @@ public final class Profiles {
     private static UUID session = UUID.randomUUID();
     private static final Map<UUID, HostedProfile> PROFILES = new HashMap<>();
 
-    private static HostedProfile of(UUID player) {
+    static HostedProfile of(UUID player) {
         return PROFILES.computeIfAbsent(player, id -> new HostedProfile(session));
     }
 
@@ -31,6 +31,11 @@ public final class Profiles {
 
     public static <T> T get(ServerPlayer player, ProfilePart<T> part) {
         return of(player.getUUID()).get(part);
+    }
+
+    /** Also of someone whose connection dropped, as {@link #change(UUID, ProfilePart, UnaryOperator)}. */
+    public static <T> T get(UUID player, ProfilePart<T> part) {
+        return of(player).get(part);
     }
 
     public static <T> void change(ServerPlayer player, ProfilePart<T> part, UnaryOperator<T> how) {
@@ -60,7 +65,12 @@ public final class Profiles {
     }
 
     static void left(ServerPlayer player) {
-        if (!of(player.getUUID()).left()) PROFILES.remove(player.getUUID());
+        left(player.getUUID());
+    }
+
+    /** Their record stays, also with nothing owed: a change made while they are away must be numbered after those their game has. */
+    static void left(UUID player) {
+        of(player).left();
     }
 
     static void offered(ServerPlayer player, ProfileOfferPayload offer) {

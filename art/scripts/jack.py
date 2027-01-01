@@ -92,6 +92,15 @@ def moves():
     lift=lambda h,z=0:up(on(h,(4,z),(0,-z*.5)),arms(174,-10),head((14,0,0)),horns(-12))
     A('telegraph_pitch',1.6,'hold',[(0,{}),(.25,up(on(.72),arms(40,20),horns(14)),S),(.6,lift(1.22),OUT)]+[(round(.6+.1*i,2),lift(1.22+.006*i,(-1)**i*(1+.2*i))) for i in range(1,8)]+[(1.4,up(on(1.2,(18,0),(6,0)),arms(170,-8),head((8,0,0)),horns(-20)),S),(1.6,up(on(1.24,(26,0),(8,0)),arms(172,-8),head((4,0,0)),horns(-24)),S)],[('face',0),('face_puff',.4),('face_mad',1.35)])
     A('attack_pitch',.6,'once',[(0,up(on(1.24,(26,0),(8,0)),arms(172,-8),head((4,0,0)),horns(-24))),(.05,up(on(1.3,(-44,0),(-12,0)),arms(96,0),head((16,0,0)),horns(30))),(.2,up(on(1.1,(-34,0),(-8,0)),arms(40,14),head((10,0,0)),horns(-10)),S),(.4,up(on(1,(12,0)),arms(-8,20)),S),(.6,{},S)],[('face_shout',0),('face',.45)])
+    # Somebody threw one at him: it lands in his mitts and pushes him back, then it goes up over his head, and back in a high arc.
+    got=lambda h,l,a=88:up(on(h,(l,0),(l*.3,0)),arms(a,-6),head((-l*.4,0,0)),horns(-l*.8))
+    toss=up(on(1.2,(22,0),(6,0)),arms(168,-8),head((4,0,0)),horns(-20))
+    A('telegraph_return',1.1,'hold',[(0,got(1.05,-14)),(.1,got(.74,34,96),Q),(.22,got(1.08,-8,100),S),(.34,got(1,4),S),(.6,lift(1.22),OUT),(.7,lift(1.23,3),S),(.8,lift(1.23,-3),S),(1.1,toss,S)],[('face_puff',0),('face_glad',.3),('face_shout',1)])
+    A('attack_return',.6,'once',[(0,toss),(.05,up(on(1.25,(-20,0),(-8,0)),arms(118,0),head((6,0,0)),horns(24))),(.2,up(on(1.12,(-16,0),(-4,0)),arms(80,10)),S),(.6,up(on(1,(-6,-4)),arms(78,24)),S)],[('face_shout',0),('face_glad',.2)])
+    # Arms out for the next one.
+    A('ready',.8,'loop',[(0,up(on(1,(-6,-4)),arms(78,24),horns(4))),(.2,up(on(.92,(-8,0)),arms(84,16),horns(-6)),S),(.4,up(on(1,(-6,4)),arms(78,24),horns(4)),S),(.6,up(on(.92,(-8,0)),arms(84,16),horns(-6)),S),(.8,up(on(1,(-6,-4)),arms(78,24),horns(4)),S)],[('face_glad',0)])
+    ha=lambda i:up(on(1.04 if i%2 else .86,(14 if i%2 else 6,3*(-1)**(i//2))),arms(58,-34),head((-16 if i%2 else -4,0,4*(-1)**(i//2))),horns(14 if i%2 else -12))
+    A('giggle',.8,'loop',[(round(.1*i,2),ha(i%8),S) if i else (0,ha(0)) for i in range(9)],[('face_glad',0)])
     wind=lambda a,l=18:up(on(1.06,(l,6),(4,0)),{'arm_right':((a,0,20),)},arm('left',70,0,10),head((-8,0,0)))
     A('telegraph_glove',1,'hold',[(0,{}),(.2,wind(-60),S),*[(round(.2+.1*i,2),wind(-60-90*i,18+i)) for i in range(1,8)],(1,wind(-60-690,28),S)],[('face',0),('face_mad',.15)])
     # The glove itself: out 11 blocks in a quarter of a second, and slowly back. The same numbers as in JackEntity.

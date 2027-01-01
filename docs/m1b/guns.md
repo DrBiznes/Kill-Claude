@@ -29,7 +29,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 
 | File | Job |
 |---|---|
-| `ArtificeBridge`, `OwnGuns`, `OwnModifiers` | **The only three classes that import Iron's Arms.** The last two register Token Stream and our modifiers on its API ([arsenal.md](arsenal.md) §2a, §2b). The bridge does the rest: damage conversion, aim clamp, starter ammo, gun triggers, G gating, test hooks |
+| `ArtificeBridge`, `OwnModifiers`, `own/**` | **The only code that imports Iron's Arms**, with `GunGlowLayer` on the client. The last two register Token Stream and our modifiers on its API ([arsenal.md](arsenal.md) §2a, §2b). The bridge does the rest: damage conversion, aim clamp, starter ammo, gun triggers, G gating, test hooks |
 | `GunKit` | Gun, bullet and modifier stacks by id; starter flag. No Iron's Arms types in its signatures |
 | `GunTuning` | Ids and numbers below |
 | `GunModule` | Wiring; the `killclaude:starter` data component |
@@ -63,8 +63,8 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 
 | Class | Kit now | Missing |
 |---|---|---|
-| `duelist` | Blade | Scroll of Interrupt |
-| `gunslinger` | Blackpowder Revolver (starter) + 1 random common modifier **as an item**, to install with G when the room is clear | Scroll of Interrupt |
+| `duelist` | Blade | Stop Button |
+| `gunslinger` | Blackpowder Revolver (starter) + 1 random common modifier **as an item**, to install with G when the room is clear | Stop Button |
 | `mage` | refused: Spark Wand not built | everything |
 
 Swapping class replaces the whole arena inventory. The stash is untouched.

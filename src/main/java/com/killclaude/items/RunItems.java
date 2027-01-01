@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
+import com.killclaude.ranch.food.Meals;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,10 +38,11 @@ public final class RunItems {
 
     /** After {@link #reset} and once the inventory is back, or they get their tools twice. */
     public static void giveBack(ServerPlayer player, Kept kept) {
-        Tokens.add(player, kept.tokens());
+        Tokens.giveBack(player, kept.tokens());
         Hearts.restore(player, kept.containers());
         for (Tool tool : kept.tools()) ToolServer.grant(player, tool);
         // Their health is set next, and it needs every heart to be there.
+        Meals.apply(player, true);
         ItemServer.applyNow(player);
     }
 

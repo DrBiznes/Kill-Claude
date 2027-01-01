@@ -15,17 +15,18 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The ranch house on its knoll north-east of the barn: a log ground floor, a white upper floor under a green copper roof with two
- * dormers, a porch round the south and west sides, a stone chimney, and steps down to the meadow. Both floors are furnished.
+ * dormers, a porch round the south and west sides, a stone chimney, and steps down to the meadow. Both floors are furnished: the kitchen by
+ * {@link RanchKitchen}, the west half upstairs by {@link RanchSewing}.
  */
 final class RanchHouse {
     private RanchHouse() {}
 
     private static final int CX = RanchLand.CX, CZ = RanchLand.CZ, G = RanchLand.G;
-    private static final int X0 = CX + 17, X1 = CX + 33, Z0 = CZ - 40, Z1 = CZ - 30;
+    static final int X0 = CX + 17, X1 = CX + 33, Z0 = CZ - 40, Z1 = CZ - 30;
     /** The floor you walk on, the floor upstairs, and where the roof starts. */
-    private static final int H = RanchLand.KNOLL, UP = H + 5, EAVE = H + 9;
+    static final int H = RanchLand.KNOLL, UP = H + 5, EAVE = H + 9;
     /** The ridge runs along x over this z. */
-    private static final int RIDGE = CZ - 35;
+    static final int RIDGE = CZ - 35;
     /** The front door's left edge, and the porch's outer edges. */
     private static final int DOOR = X0 + 7, FRONT = Z1 + 4, WEST = X0 - 3;
 
@@ -42,7 +43,9 @@ final class RanchHouse {
         porch(s);
         chimney(s);
         inside(s);
+        RanchKitchen.build(s);
         upstairs(s);
+        RanchSewing.build(s);
         steps(s);
     }
 
@@ -54,7 +57,7 @@ final class RanchHouse {
         }
     }
 
-    private static int roofY(int z) {
+    static int roofY(int z) {
         return EAVE + 6 - Math.abs(z - RIDGE);
     }
 
@@ -229,21 +232,6 @@ final class RanchHouse {
         for (int z = RIDGE - 1; z <= RIDGE + 2; z++) s.set(X1 - 5, H + 1, z, stairs(Blocks.DARK_OAK_STAIRS, Direction.WEST, false));
         s.set(X1 - 3, H + 1, RIDGE - 2, stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH, false));
         s.set(X1 - 3, H + 1, RIDGE + 3, stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false));
-        // The long table, laid, with benches.
-        for (int x = X0 + 3; x <= X0 + 6; x++) {
-            s.set(x, H + 1, RIDGE + 1, x == X0 + 3 || x == X0 + 6 ? Blocks.SPRUCE_FENCE.defaultBlockState() : slab(Blocks.SPRUCE_SLAB, true));
-            s.set(x, H + 1, RIDGE, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, false));
-            s.set(x, H + 1, RIDGE + 2, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false));
-        }
-        s.set(X0 + 3, H + 2, RIDGE + 1, Blocks.LANTERN);
-        s.set(X0 + 6, H + 2, RIDGE + 1, Blocks.CAKE);
-        // The kitchen in the north-west corner.
-        for (int z = Z0 + 1; z <= Z0 + 4; z++) s.set(X0 + 1, H + 1, z, facing(Blocks.BARREL, Direction.EAST));
-        s.set(X0 + 1, H + 1, Z0 + 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        s.set(X0 + 2, H + 1, Z0 + 1, Blocks.SMOOTH_STONE);
-        s.set(X0 + 3, H + 1, Z0 + 1, facing(Blocks.BARREL, Direction.SOUTH));
-        s.set(X0 + 1, H + 2, Z0 + 1, Blocks.FLOWER_POT);
-        s.set(X0 + 1, H + 3, Z0 + 4, facing(Blocks.DARK_OAK_TRAPDOOR, Direction.EAST));
         // Books along the north wall.
         for (int x = X1 - 5; x <= X1 - 1; x++) {
             s.set(x, H + 1, Z0 + 1, Blocks.BOOKSHELF);
@@ -272,7 +260,7 @@ final class RanchHouse {
         }
         for (int x = X0 + 6; x <= X0 + 10; x++) s.set(x, UP + 1, Z0 + 3, Blocks.SPRUCE_FENCE);
         for (int z = Z0 + 1; z <= Z0 + 3; z++) s.set(X0 + 10, UP + 1, z, Blocks.SPRUCE_FENCE);
-        // Two beds at the east end, a desk at the west, books between.
+        // Two beds at the east end.
         for (int z : new int[] {Z0 + 2, Z1 - 2}) {
             s.set(X1 - 1, UP + 1, z, Blocks.WHITE_WOOL);
             for (int x = X1 - 3; x <= X1 - 2; x++) s.set(x, UP + 1, z, z < RIDGE ? Blocks.RED_WOOL : Blocks.BLUE_WOOL);
@@ -280,12 +268,6 @@ final class RanchHouse {
             s.set(X1 - 1, UP + 2, z + 1, Blocks.LANTERN);
         }
         for (int x = X1 - 8; x <= X1 - 2; x++) for (int z = RIDGE - 1; z <= RIDGE + 1; z++) s.set(x, UP + 1, z, z == RIDGE ? Blocks.ORANGE_CARPET : Blocks.RED_CARPET);
-        s.set(X0 + 1, UP + 1, RIDGE, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, true));
-        s.set(X0 + 1, UP + 1, RIDGE + 1, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, true));
-        s.set(X0 + 2, UP + 1, RIDGE, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
-        s.set(X0 + 1, UP + 2, RIDGE, Blocks.LANTERN);
-        for (int x = X0 + 1; x <= X0 + 3; x++) s.set(x, UP + 1, Z1 - 1, Blocks.BOOKSHELF);
-        s.set(X0 + 2, UP + 2, Z1 - 1, Blocks.FLOWER_POT);
         for (int x : new int[] {X0 + 4, X1 - 4}) Lodge.hang(s, x, roofY(RIDGE) - 2, RIDGE, 2);
     }
 }

@@ -1,12 +1,12 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
-import com.killclaude.ending.EndingModule;
-import com.killclaude.ending.arm.FirmBlock;
-import com.killclaude.ending.arm.FirmRamp;
-import com.killclaude.ending.drive.GuardianRideEntity;
-import com.killclaude.ending.drive.Machine;
-import com.killclaude.ending.drive.Smash;
+import com.killclaude.rooms.content.parked.ending.EndingModule;
+import com.killclaude.rooms.content.parked.ending.arm.FirmBlock;
+import com.killclaude.rooms.content.parked.ending.arm.FirmRamp;
+import com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity;
+import com.killclaude.rooms.content.parked.ending.drive.Machine;
+import com.killclaude.rooms.content.parked.ending.drive.Smash;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

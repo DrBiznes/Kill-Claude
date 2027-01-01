@@ -403,6 +403,8 @@ public final class Site {
     /** What Claude tells somebody who is stuck here, by the branch's id: this site's own, or a building's ({@link #hints(String)}). */
     public final Map<String, Hints> hints = new LinkedHashMap<>();
     public final List<Sensor> sensors = new ArrayList<>();
+    /** Floor plates that stop a crate sliding onto them ({@link com.killclaude.physics.PlateCatch}); add with {@link #catchPlate}. */
+    public final List<AABB> catches = new ArrayList<>();
     public final Map<String, Body> bodies = new LinkedHashMap<>();
     /** Paths a body is sent on during the run, for the level checks. */
     public final Map<String, KinematicMover.Path> laterPaths = new HashMap<>();
@@ -482,6 +484,8 @@ public final class Site {
     public boolean mapInside;
     /** Parts of an open level where the map looks inside all the same: a building big enough to get lost in, a cave. */
     public final List<AABB> mapInsides = new ArrayList<>();
+    /** Where there is no map at all, minimap or big: it would give away what a room asks you to remember. */
+    public final List<AABB> mapHidden = new ArrayList<>();
 
     /**
      * Somewhere worth finding again, marked on the locator bar and named on the map (HUD_AND_UI §2a). No sign stands over it.
@@ -520,6 +524,12 @@ public final class Site {
 
     /** The trigger of a fight that only code starts. */
     public static final AABB NEVER = box(-999, 0, -999, -998, 1, -998);
+
+    /** A plate three across with its middle here: it catches crates. */
+    public void catchPlate(int cx, int feet, int cz) {
+        // Half a block in from the copper's edge: a crate is on the plate when its middle is over it.
+        catches.add(box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1).deflate(0.5, 0, 0.5));
+    }
 
     public static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
         return new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);
@@ -601,6 +611,11 @@ public final class Site {
     public AABB zone() {
         int[] b = volume.bounds();
         return new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1).move(origin);
+    }
+
+    /** Whether somebody whose feet are at {@code feet}, in level coordinates, has no map. */
+    public boolean mapHidden(Vec3 feet) {
+        return mapHidden.stream().anyMatch(box -> box.contains(feet.x, feet.y + 0.1, feet.z));
     }
 
     /** Whether the minimap looks inside for somebody whose feet are at {@code feet}, in level coordinates. */

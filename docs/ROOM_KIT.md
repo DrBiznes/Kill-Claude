@@ -144,6 +144,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Fine Print | `birch_forest` | Our own evening sky, no rain |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
+| Floating Point (**Proposed**) | `meadow` | Crisp alpine green grass and clear bright sky; alternative `old_growth_spruce_taiga` |
 | The finale: the road, the ruined hub | `windswept_hills`, as the hub before the win | |
 | The hub | `windswept_hills` before the win, `forest` after | Built ([HUB.md](HUB.md)) |
 
@@ -430,7 +431,8 @@ low.onWheel((player, wheel) -> ...);                 // the wheels no longer act
 
 - **It waits.** An empty sled that `SledRun` or `FreeSled.set` puts somewhere is held exactly there until a player sits on it. Ice is ice, and four sleds left to themselves slid off the top (james, 2026-12-29).
 - **What is seen** is a block and a half wide and three long, one model in its middle block (`art/models/sled.bbmodel`). Only that much bumps into things. The body is still fifteen blocks, three by five, for its weight alone: with them it turns and tips as james liked it. Its runners' springs stand 1.15 to the sides and 1.9 to the ends, as before.
-- **Green helps, red hurts,** on every ride. A `BOOST` is green ice with white arrows that run the way it pushes (`BoostBlock`). Whatever costs speed or health is marked red: a red ring goes along under each snowball. Nothing else on a slide is green or red.
+- **Green helps, red is trouble,** on every ride. A `BOOST` is green ice with white arrows that run the way it pushes (`BoostBlock`). Whatever costs speed is marked red: a red ring goes along under each snowball. Nothing else on a slide is green or red.
+- **Nothing hurts whoever sits on a sled** (james, 2026-12-31). The one danger is leaving the ice. Where there is ground round a slide, open it with `.strict()`: a sled that stands on anything else is put back, not only one that has fallen a long way.
 
 ```java
 Chute chute = new Chute(List.of(new Point(x, y, z, half, Kind.OPEN), ...));   // the way down: banks itself, crosses over itself, GAP and BOOST for jumps

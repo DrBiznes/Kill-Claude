@@ -40,29 +40,33 @@ dev command only; no kit or button hands out modifier items.
 
 ## 2. The gun pool
 
-**All 44 builds drop** (**Decided**, james, 2026-12-28: "The base guns with custom locked modifiers are also good we can keep all of those that we ahve made").
-From 2026-12-27 to then only six did, so there was nothing to choose between. Those six each have a *signature*: a trick no other gun has
-(`combat/gun/Signatures`, numbers in `OwnTuning`), with its own effects and sounds. Three more shoot something of our own (§2c). The other 35 (below) are the everyday finds. The list is the `pool(...)` lines in `GunBuilds`.
+**40 guns drop** (**Decided**, james, 2026-12-31: "I actually think we should move down to like 40 guns total at most 45"). Which eight went is **Claude's call**: Zero Day, Monolith, Context Collapse, Remote Call,
+Verbose Mode, Keep-Alive, Autopilot and Quick Reply, each much like one that stays. 19 of the 40 have a model of ours and 21 an Iron's Arms frame, and every frame of theirs is in at least one
+(**Decided**, james: keep at least one of each with modifiers, and make more of our own). 8 are Common, 13 Uncommon, 14 Rare, 5 Legendary.
+
+Ten that used to borrow a frame are guns of our own since then, with the same id, tier, unlock and damage: Hot Take (`hello_world`, once Hello World), Cold Cache, Spray and Pray, Full Stop, Breaking Change, Garbage Collector,
+Flame War, Packet Storm, Edge Case and Long Context. How a gun of ours is made, what a tier looks like and the rule for damage are in **[gun_rework.md](gun_rework.md)**.
+
+Some have a *signature*, a trick no other gun has. The rest are the everyday finds. On Iron's Arms' frames the list is the `pool(...)` lines in `GunBuilds`; ours are `own/OwnGuns.ALL`.
 
 | Gun | Rarity | Frame | Signature | Also baked |
 |---|---|---|---|---|
 | Token Stream | Common | **ours**, SMG | **Streaming**: each hit in a row adds 3% damage, up to +75% after 25; the pitch climbs with it. 25 ticks without a hit ends the row | |
 | Hot Path | Uncommon | Six Shooter | **Wildfire**: hits burn (1.5 every half second for 3 s). What dies burning flares: 8 damage within 4 blocks, and it lights its neighbours | Hair Trigger |
-| Breaking Change | Rare | Blunderbuss | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Speed you already have is kept | Blackpowder Charge, Lead Core |
-| Full Stop | Rare | Arquebus | **Punctuation**: four hits on an enemy in a row, and the fourth does triple damage with a shockwave. A miss starts the count again. Clicks count the row, which goes on through a reload. A kill with the big one fills the magazine | Steel Core |
-| Edge Case | Legendary | Blackpowder Revolver | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
-| Long Context | Legendary | Musket | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
+| Breaking Change | Rare | **ours**, shotgun | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Golden cracks in the floor hurt those the pellets missed | |
+| Full Stop | Rare | **ours**, rifle | **Punctuation**: four hits on an enemy in a row, and the fourth does triple damage with a shockwave. A miss starts the count again. Clicks count the row, which goes on through a reload. A kill with the big one fills the magazine | Steel Core |
+| Edge Case | Legendary | **ours**, pistol | **Bank Shot**: dice bounce, +50% a bounce (up to +150%). The lines they leave snap shut every 6th shot | Hair Trigger |
+| Long Context | Legendary | **ours**, lance | **Long Context**: through everything in line, 40% stronger for each enemy (up to +200%). Every 4th shot a giant scroll follows | Scope |
 
-- **Glow** (`combat/gun/client/GunGlowLayer`): every build on an Iron's Arms model is drawn again in a colour of its own
-  over the bright parts of the texture, so two guns on one frame never look the same. The highlight map is
-  made in memory from the installed texture; we still ship none of their files.
+- **Glow** (`combat/gun/client/GunGlowLayer`): from Uncommon on, a build on an Iron's Arms model is drawn again in a colour of its own over the bright parts of the texture, brighter with its tier.
+  The map is made in memory from the installed texture; we still ship none of their files. A Common doesn't glow ([gun_rework.md](gun_rework.md) §3).
 - **Full Stop counts hits, not rounds** (**Decided**, james, 2026-12-29: "its every fourth hit of an enemy in a row you cant miss inbetween"). Until then the last round of the magazine was the big one, hit or miss.
   A round that is gone without meeting an enemy is a miss, the big one at a wall too, and a low note says so. With every round on target it is the gun it was: about 40 a second.
 - **Kickback runs on the shooter's client**, which keeps the speed it has. The server only forgives the fall.
 - **Rarity is set by hand,** from how much a gun changes a fight (TIERS §2), not from its modifier count. So the four that were Legendary by count are Rare,
   and Random Seed is Uncommon: a Legendary needs a signature.
-- **A new build** is one `pool(...)` line with a tier and tags, a colour in `GunGlowLayer`, its name, `.desc` and `.lore` in `guns.json`, and a sentence for the director in
-  `ai/Facts`. Game tests ask for the texts. Its id can't have `_and_` or `_for_` in it, because trades are written with those.
+- **A new build on an Iron's Arms frame** is one `pool(...)` line with a tier, a colour and tags, its name, `.desc` and `.lore` in `guns.json`, and a sentence for the director in
+  `ai/Facts`. Game tests ask for the texts and for its line in `gun_balance.csv`. Its id can't have `_and_` or `_for_` in it, because trades are written with those.
 
 A build = an Iron's Arms frame + modifiers baked into its slots + our name, lore line and rarity.
 Baking fills the gun's own modifier container exactly the way the screen does (same component, same
@@ -71,8 +75,7 @@ patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 
 | # | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|---|
-| 1 | Hello World | Blackpowder Revolver | Gun Oil | Common | The revolver, quicker to reload |
-| 2 | Quick Reply | Six Shooter | Hair Trigger | Common | Fan the hammer |
+| 1 | Hot Take | **ours** | Gun Oil | Common | Six shots, quick to reload |
 | 3 | Long Poll | Musket | Scope | Common | Scoped single shot |
 | 4 | Hard Stop | Flintlock Pistol | Lead Core | Common | Big knockback pistol |
 | 5 | Batch Job | Blunderbuss | Steel Core | Common | Pellets pierce a line |
@@ -81,26 +84,19 @@ patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 | 8 | Live Wire | Blackpowder Revolver | Voltaic Core, Hair Trigger | Uncommon | Fast shots that chain |
 | 9 | Deep Copy | Musket | Steel Core, Lead Core | Uncommon | One slow shot through a whole line |
 | 10 | Air Gapped | Six Shooter | Wind Chamber, Gun Oil | Uncommon | Accurate in the air, quick reload |
-| 11 | Cold Cache | Flintlock Pistol | Frozen Jacket, Gun Oil | Uncommon | Freezing shrapnel burst |
+| 11 | Cold Cache | **ours** | Frozen Jacket, Gun Oil | Uncommon | Freezing shrapnel burst |
 | 13 | Linked List | Arquebus | Chain Shot, Steel Core | Uncommon | Hit enemies get chained together |
 | 14 | Pull Request | Musket | Hook Shot, Scope | Uncommon | Reels the target in |
-| 15 | Spray and Pray | Clockwork Rifle | Scattershot, Gas Vent | Uncommon | Auto shotgun |
+| 15 | Spray and Pray | **ours** | Scattershot, Gas Vent | Uncommon | Auto shotgun |
 | 16 | Bounce Rate | Blackpowder Revolver | Trick Bullet, Antigravity Powder | Uncommon | Ricochets off walls |
 | 17 | Heuristic | Six Shooter | Seeking Powder, Gun Oil | Uncommon | Homing revolver |
-| 18 | Autopilot | Arquebus | Mechanical Repeater, Gun Oil | Uncommon | The 4-shot rifle, made automatic |
-| 20 | Garbage Collector | Musket | Singularity Charge, Scope, Steel Core | Rare | Gravity well on hit |
+| 20 | Garbage Collector | **ours** | | Rare | Cubes that pull enemies in, a giant bale every third; reloading pulls too |
 | 21 | Spin Up | Clockwork Rifle | Mechanical Accelerator, Hair Trigger, Gas Vent | Rare | Damage ramps while you hold fire |
 | 22 | Ghost in the Machine | Blackpowder Revolver | Soulfire Coin, Trick Bullet, Gun Oil | Rare | Soul coins to shoot for bonus damage |
-| 23 | Packet Storm | Blunderbuss | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
+| 23 | Packet Storm | **ours** | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
 | 24 | Freeze Frame | Arquebus | Frozen Jacket, Mechanical Repeater, Gun Oil | Rare | Auto freeze rifle |
-| 25 | Flame War | Clockwork Rifle | Incendiary Tip, Scattershot, Hair Trigger | Rare | Burning bullet hose |
+| 25 | Flame War | **ours** | Incendiary Tip, Scattershot, Hair Trigger | Rare | Burning bullet hose |
 | 26 | Infinite Loop | Six Shooter | Enchanted Bullet ×2, Hair Trigger | Rare | Rarely uses ammo |
-| 27 | Zero Day | Arquebus | Seeking Powder, Steel Core, Overcharged Powder, Scope, Voltaic Core | Rare | Homing, piercing, chaining |
-| 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Rare | Pull them in, then blow them up |
-| 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Rare | Everything, at full auto |
-| 32 | Verbose Mode | **Token Stream** | Scattershot, Buffer Spring | Uncommon | Even more bullets |
-| 33 | Keep-Alive | **Token Stream** | **Cache Hit** | Uncommon | Kills keep it firing |
-| 34 | Remote Call | Musket | **Far Lookup** | Uncommon | Better the farther away you are |
 | 35 | Final Answer | Six Shooter | **Stop Sequence** | Uncommon | Count to six |
 | 36 | Cold Start | Blackpowder Revolver | **First Token**, Frozen Jacket | Rare | A freezing opener after each reload |
 | 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Uncommon | Wildly uneven damage |
@@ -114,8 +110,7 @@ keeps it from being gambled at the weapon shrine: since 2026-12-27 it uses ammo,
 
 ## 2a. Token Stream, our first own gun (2026-12-25)
 
-An SMG on Iron's Arms' API (`GunProfile` + `GunItem`), registered by us: `combat/gun/OwnGuns`, numbers
-in `OwnTuning`. Weak, fast and wide.
+An SMG on Iron's Arms' API (`GunProfile` + `GunItem`), registered by us: `combat/gun/own/tokenstream`. Weak, fast and wide.
 
 | | |
 |---|---|
@@ -126,17 +121,16 @@ in `OwnTuning`. Weak, fast and wide.
 | Modifier slots | 6, for our builds only |
 | Hit-stop | None. A stop on every hit at this rate would freeze the target for good |
 
-The model, texture, glow map and animations are written by `art/scripts/token_stream.py`: a white body, a
+The model, texture, glow map and animations are written by `art/scripts/guns/token_stream.py`: a white body, a
 glowing barrel in an open cage, a line of text scrolling along each side and tokens stacked in the magazine.
 No Blockbench was used.
 
 ## 2b. Our own modifiers (2026-12-25)
 
-The six signatures are in §2.
+The signatures are in §2.
 
 `GunModifier`s registered by us in `combat/gun/OwnModifiers`. Like the others they are only ever baked
-into builds: their items (`killclaude:<id>_modifier`) are in no loot table. Bullets carrying one leave a
-teal trail.
+into builds: their items (`killclaude:<id>_modifier`) are in no loot table.
 
 | Modifier | Does |
 |---|---|
@@ -155,15 +149,15 @@ The numbers and rules are **Claude's call**, and nobody has played them yet.
 |---|---|---|---|---|
 | **Rubber Duck Launcher** (`duck_launcher`) | Common | 18 to everybody within 2.5 blocks | One a click, 0.5 s apart; 6; 1.8 s | A duck in an arc. It bounces twice with a quack and bursts on the third touch, or on the first enemy |
 | **Pop-Up Blocker** (`popup_blocker`) | Uncommon | 5 a window | Automatic, 0.2 s apart; 20; 1.7 s | A window that sticks to whom it hits for 6 s. The fifth closes them all: 20 to everybody within 3 blocks. **Windows of several players count together** |
-| **404** (`not_found`) | Legendary | 35 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine |
+| **404** (`not_found`) | Legendary | 26 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine. Every 4th that finds somebody deletes them: 36 more, and 12 to those within 3.5 blocks |
 
 - **How it works:** Iron's Arms does everything up to the shot, so spread, damage, versions, passives and ammo work as on any gun. One baked modifier says what flies (`ArtificeBridge.OWN_SHOT`). When the
   bullet would enter the world, `ArtificeBridge` leaves it out and puts our own shot there, with the same place, way and damage.
 - **Code:** `combat/gun/shot`. `OwnShot` is the base: whom it may hit, what happens at a wall or an enemy, a hit and a splash. A splash is `AREA`, never crits and counts half for procs.
-- **A new one:** a class on `OwnShot`, a line in `ShotModule` with its `Kind`, a renderer (plain boxes in code), a modifier in `OwnModifiers`, a profile in `OwnGuns`, numbers in `OwnTuning`, then a build as in §2.
-- **They look teal** like all that is a player's. Close to your eyes a shot is drawn smaller, or it would hide what you aim at.
-- **Models:** `art/scripts/own_guns.py`, on `gun_kit.py`, which `token_stream.py` uses as well. `drawn` in the kit puts pixel drawings on the faces of a box.
-- **Checked** (`dev/OwnShotGameTests`, and `KC_SELFTEST_ONLY=own_guns` in a real client): bounces, the burst, five windows, the 404 behind a wall, the round that comes back, and pictures of each in the hand
+- **A new one:** a folder of its own ([gun_rework.md](gun_rework.md) §1).
+- **Each has colours of its own,** with teal at most as an accent (Claude's call, 2026-12-31). Close to your eyes a shot is drawn smaller, or it would hide what you aim at.
+- **Models:** one script for each in `art/scripts/guns`, on `gun_kit.py`.
+- **Checked** (the `GameTests` in each gun's folder, and `KC_SELFTEST_ONLY=own_guns` in a real client): bounces, the burst, five windows, the 404 behind a wall, the round that comes back, and pictures of each in the hand
   and in flight. **Not checked:** how they feel, how they sound, two real players' windows on one enemy.
 
 ## 2d. What a gun's bullets are multiplied by (2026-12-29)
@@ -185,7 +179,7 @@ into our pipeline (`combat/gun/GunPower`, applied in `ArtificeBridge`), by a num
 - **The guns with a signature** change their frame's damage or speed themselves, so each has one number of its own in place of those two: Hot Path 1.0, Breaking Change 1.1, Full Stop 2.0, Edge Case 2.2, Long Context 1.9.
   That puts Full Stop at about 40 a second with its last round counted, Edge Case at 40 before any bounce, and Long Context at 85 a shot and 45 a second on the first enemy in line.
 - **Only the bullet is multiplied.** What a modifier adds, a blast or a chain, stays as Iron's Arms made it.
-- **Our own guns** (§2a, §2c) have their numbers in `OwnTuning` and are not in the table: Token Stream 28, Rubber Duck Launcher 22 (a blast), Pop-Up Blocker 32, 404 44, and the four of §2e.
+- **Our own guns** (§2a, §2c) have their numbers in their folders and are not in the table. The ten that came from a frame kept its numbers, with one number each in `power()`. The others: Token Stream 28, Rubber Duck Launcher 22 (a blast), Pop-Up Blocker 32, 404 44, and the four of §2e.
 - **The tooltip of Iron's Arms** still shows the frame's own damage.
 - **Checked** by `WeaponGameTests.rangedKeepsToItsTier`, which reads the frames' numbers from Iron's Arms, so an update of theirs that changes a frame fails the test.
 
@@ -198,19 +192,19 @@ They are made like those of §2c: a shot of our own behind one baked modifier, a
 |---|---|---|---|---|
 | **Kernel Panic** (`kernel_panic`) | Rare | 14, then 22 | One a click, 0.7 s apart; 4; 2 s | A shell in an arc. Where it lands it goes off: 14 within 3 blocks, and they fly up. It lies there, a ring closes on it, and 0.6 s later it goes off again: 22 within 4.5 blocks |
 | **Beam Search** (`beam_search`) | Rare | 10 a pulse | Held, 5 pulses a second; 24; 1.6 s | A beam of 40 blocks that arrives at once. From whom it hits it forks to the 3 nearest others within 7 blocks, 5 each |
-| **Ship It** (`ship_it`) | Legendary | 57, and 4 times 5.7 | One a click, 1 s apart; 2; 2.5 s | A rocket that gets faster as it flies. 57 within 2 blocks of the blast, falling to half at 4.5. Out of the blast come 4 hotfixes: small rockets that go up and out, then each to an enemy within 14 blocks, a different one if there are enough |
-| **Uplink** (`uplink`) | Legendary | 12 a pulse | Held, 5 rounds a second; 20; 2 s | It only points. The first round marks the spot; half a second later a pillar of light comes down on it, a pulse to everybody within 2.5 blocks. Every round after that is another pulse and tells the pillar where you look: it walks there at 14 blocks a second. It goes when the rounds stop |
+| **Ship It** (`ship_it`) | Legendary | 41, and 4 times 4.1 | One a click, 1 s apart; 2; 2.5 s | A crate rocket that gets faster as it flies. 41 within 2 blocks of the blast, falling to half at 4.5. Out come 4 hotfixes to enemies within 14 blocks. Every 4th rocket drops a container on the spot: 90 within 4.5 blocks |
+| **Uplink** (`uplink`) | Legendary | 8 a pulse | Held, 5 rounds a second; 20; 2 s | A satellite comes down. The first round marks the spot; half a second later its pillar of light lands, a pulse to everybody within 2.5 blocks, and follows your aim at 14 blocks a second. Every 20th round it opens to 5 blocks with 9 pulses in one |
 
-- **A second on the one aimed at:** Kernel Panic 30, Ship It 36 and Uplink 36, which is what a blast of their tier should do (80% of 38 and of 45, [../TIERS.md](../TIERS.md) §2a); Beam Search 38. `rangedKeepsToItsTier` checks it.
+- **A second on the one aimed at,** payoffs counted: Kernel Panic 30, Ship It 35 and Uplink 36, which is what a blast of their tier should do (80% of 38 and of 45, [../TIERS.md](../TIERS.md) §2a); Beam Search 38. `GunBalanceGameTests` holds them there.
 - **Why these tiers:** Kernel Panic and Beam Search decide where you aim, at the middle of a pack. With Ship It and Uplink you plan the fight round two rockets or round where the pillar stands, and the others see it from across the map.
   COMBAT §2.2 had planned Beam Search as Uncommon; a beam that forks is more than that.
 - **What each is bad at:** Kernel Panic at whoever walks out between the blasts, Beam Search at one enemy alone, Ship It at whoever is still there after two rockets, Uplink at fast enemies, who outrun the pillar.
 - **One tap of Uplink** still brings the pillar down once. Held, the three rounds before it is down only point.
 - **A beam and a pillar are not things that fly.** One `BeamShot` or `PillarShot` stays in the world as long as its rounds come, and each round feeds it (`OwnShot.joins`). The beam is drawn on the client along its shooter's own eyes.
-- **What they look like:** a crashed computer with a fat barrel, a white rifle round a rod of light with a fork at the muzzle, a launch tube in a cardboard sleeve, and a handset with a dish. All from `art/scripts/own_guns.py`.
+- **What they look like,** and how every gun of ours is made: [gun_rework.md](gun_rework.md).
   The big effects are `combat/weapon/BigFx`, which the Legendary melee weapons use too.
-- **Sounds** are the game's own and Iron's Arms', pitched. Nobody has heard them yet.
-- **Checked** (`dev/OwnShotGameTests`, and `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=own_guns KC_GUNS=kernel_panic,beam_search,ship_it,uplink scripts/cloud-client.sh`): both blasts, the fork, the rocket's blast and all four hotfixes, the pillar's coming down, its pulses and its going. **Not checked:** how they feel and sound, Uplink indoors under a low ceiling, two players' beams on one enemy.
+- **Sounds** have names of ours and borrow the game's files. Nobody has heard them yet.
+- **Checked** (the `GameTests` in each gun's folder, and `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=own_guns KC_GUNS=kernel_panic,beam_search,ship_it,uplink scripts/cloud-client.sh`): both blasts, the fork, the rocket's blast and all four hotfixes, the pillar's coming down, its pulses and its going. **Not checked:** how they feel and sound, Uplink indoors under a low ceiling, two players' beams on one enemy.
 
 ## 3. Action items (our weapons, spells and grenades)
 
@@ -230,9 +224,9 @@ The server re-reads the held item on every input and ticks held items. Everythin
 - **The shape says which weapon it is,** in the slot too: a broad clipped blade, the reply-all icon on a pole.
 - **Size:** 15 to 45 pixels long. In your own hand it stays in the right third of the screen.
 
-**To make a new one:** a function in `art/items/melee_models.py` with its drawings and its poses, then `python art/items/melee_models.py <name>`, which writes the finished model and texture (64 x 64).
+**To make a new one:** a file `art/items/melee/<id>.py` with its drawings and poses ([melee-kit.md](melee-kit.md)). The older weapons are functions in `art/items/melee_models.py`; `python art/items/melee_models.py <name>` writes the finished model and texture (64 x 64).
 Handles stand upright and the edge faces north (-z). Keep two drawings from sharing a plane, or they flicker: move one by 0.03.
-Then add its id to `dev/HeldScript` and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
+For pictures of it held, add its id to `dev/HeldScript` (it lists the older weapons only) and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon on that list beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
 
 **In your own hand** (2026-12-28, after james: the first-person view of the new models was "off" and looked "weird"; awaiting playtest). Rules for the next one too:
 
@@ -266,14 +260,7 @@ for now). Little Claude and other companions come later. Code: `combat/summon`.
   removes itself on the tick its owner is dead, gone (logout), in another level, or out of a combat
   zone. A crash can't leave one behind.
 
-**Grenades** (stackable to 16, consumed on throw; LMB throws, RMB lobs short):
-| Item | Effect |
-|---|---|
-| **Hard Reset** | Bouncy frag. Bounces twice, fuse 1.5 s, 45 damage in 4 blocks (AREA), falls off to 50% at the edge |
-| **Zip Bomb** | Sticks where it lands, drags light enemies in from 7 blocks for 1.2 s, then bursts: 40 to everyone within 3.5 (AREA). Heavy ones stand firm. 2026-12-28, awaiting playtest |
-| **Rate Limiter** | Stasis charge. Sticks where it lands; for 5 s every enemy in 5 blocks is slowed 60% and enemy projectiles in range freeze in place, then shatter (deleted) |
-
-Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never white.
+**Grenades are gone** (2026-12-31); what one uses up is in [UTILITIES.md](../UTILITIES.md).
 
 ## 4b. Reply All (2026-12-28, Claude's call, awaiting playtest)
 
@@ -294,51 +281,77 @@ Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_model
 
 ## 4c. Melee weapons with chains (2026-12-28, Claude's call, awaiting playtest)
 
-**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. The ones below and their numbers are Claude's call.
+**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. Which weapons, and their numbers, are Claude's call.
 
-Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
+**There are forty melee weapons.** Their families and tiers are in one table, [melee-kit.md](melee-kit.md), "The forty". Fourteen are written up in this doc: the Blade (§6), Reply All (§4b) and the twelve below.
+The other twenty-six live in files of their own (`combat/melee/weapons`) and are written up in `melee/`: [swords](melee/swords.md), [heavy](melee/heavy.md), [spears](melee/spears.md), [polearms](melee/polearms.md) (Main Branch too),
+[daggers](melee/daggers.md), [fists](melee/fists.md), [whips](melee/whips.md), [Cron Job](melee/rework_cron_job.md), [Daisy Chain](melee/rework_daisy_chain.md). How the older ones look now: [restyle](melee/restyle.md), [Zero Latency](melee/zero_latency.md).
+
+The twelve: code `combat/melee`, numbers in `MeleeTuning`. For every chain weapon, these and the kit's: LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
 
 | | LMB | On one enemy | RMB |
 |---|---|---|---|
 | **Pointer,** a spear (Common) | 4 thrusts at whoever stands on the line you look along: 5 blocks, 17 each, the last 6 blocks and 28 | 40 a second | A charge of about 8 blocks. Everyone in line once, 34. 5 s |
 | **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 12 each, 19 for both. Each carries you a little ahead | 46 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 10 every 4 ticks to all within 3.2. 5 s |
-| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 48, 0.3 s after they begin. The third comes down in front, 5 blocks, 76. Held back for up to a second it does up to 120 | 54, held back 51 | A leap. Where you land the ground breaks, 66 within 4.5 blocks, light enemies fly up. 8 s |
-| **Git Pull,** a halberd with a hook (Uncommon) | Right, left: 4.2 blocks and 150° for 28 each. Then all the way round for 38 | 46 | The hook flies 16 blocks, 26. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
-| **Ban Hammer** (Rare) | A wide blow for 49, 0.3 s after it begins, and one straight down for 75 | 54 | From below, 0.35 s after the press: 76, and light ones fly. Whoever meets a wall on the way takes 40 more. 8 s |
-| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40 | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and everyone within 10 blocks is cut 0.35 s later for 70, or 110 within 0.3 s of the glint. Then the blade is live for 8 s: every cut throws a crescent of light 16 blocks, 22 to whoever the cut didn't reach. 8 s, 0.5 s if you let go too soon |
+| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 48, 0.3 s after they begin. The third comes down in front, 5 blocks, 60. Every hit opens a wound: 8 over 4 s | 54 with the wounds | A leap. Where you land the ground breaks, 66 within 4.5 blocks, light enemies fly up. Then old stone breaks out in two rings, to 9.5 blocks, 34 and two wounds to whom the landing missed. 9 s ([melee/rework_legacy_code.md](melee/rework_legacy_code.md)) |
+| **Git Pull,** a halberd with a hook (Common) | Right, left: 4.2 blocks and 150° for 24 each. Then all the way round for 33 | 40 | The hook flies 16 blocks, 23. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
+| **Ban Hammer** (Rare) | A wide blow for 46, 0.3 s after it begins, and one straight down for 69 that bans: marked, 10% more damage for 6 s | 54 with the mark | A gavel 5 blocks tall falls on whom you look at, up to 14 blocks: 90 within 2.8, 40 to the rest within 6.5, all of them banned. Light ones fly, and whoever meets a wall takes 40 more. 10 s ([melee/rework_ban_hammer.md](melee/rework_ban_hammer.md)) |
+| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40. The blade does 60% of each, and 0.3 s later its ghost does the other 40% | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and time stops within 10 blocks for 3 s: enemies and their shots hang where they are, a boss is at half speed. LMB dashes 5 to 9.5 blocks through whoever you look at and leaves a cut in the air, one about every 0.35 s. RMB again, or time running out, is the sheath: 0.5 s later everyone inside takes 40, and 25 more for each cut through them, up to three. Let go within 0.3 s of the glint it lasts 4.5 s, and 0.7 s after the cuts one last slash does 45 to all within 16 blocks. 12 s, 0.5 s if you let go too soon |
 | **Singularity,** a sword as long as two people (Legendary) | Two swings of 160° and 5.2 blocks for 58, 0.3 s after they begin. The third comes down in front for 90 | 64 | The blade goes up and a dark star lights over it. For 1.7 s everyone within 14 blocks is dragged to your feet, light ones off theirs, heavy ones a step at a time, and you walk slowly. Then it falls: 120 within 6.5 blocks. 12 s |
 | **Hard Fork,** a great trident (Legendary) | Two thrusts of 5.5 blocks for 27, then one of 6.5 for 45, at everyone on the line | 64 | Thrown at the sky. 0.8 s later it lands where you look, up to 28 blocks away, as big as a tower: 110 within 5.5 blocks. From there two cracks run out for 10 blocks and each splits in two for 10 more. 55 to whoever a crack runs under, once. 12 s |
 | **Backslash,** a sabre (Common) | Two cuts of 3.4 blocks for 14 and a third for 20 | 40 | A cut of 180° and 4 blocks for 26, and a leap back of about 6 blocks. 4 s |
 | **Brute Force,** a club (Common) | A swing for 36, 0.3 s after it begins, and one straight down for 54 | 40 | Held: you walk slower, and after 1.5 s it chimes. Let go: 40 at a tap, up to 100 at the chime, and then the floor jumps and light ones fly. 6 s |
-| **Cron Job,** a scythe (Uncommon) | Right, left: 4.6 blocks and 170° for 28 each. Then all the way round for 38 | 46 | All the way round for 30 within 5 blocks, and the same place is swept four more times, every 1.5 s, wherever you are by then. A hand on the floor shows when. 14 s |
 | **Ping,** a rapier (Uncommon) | Three thrusts of 4.5 blocks for 13, 0.3 s each, then one of 5.2 for 22 | 46 | To the nearest enemy on the line you look along, up to 14 blocks: 40, and back to where you stood. 5 s, 1 s after a miss |
-| **Force Quit,** a great axe (Rare) | Two swings for 46 and one from above for 70 | 54 | From above, 0.4 s after the press: 80 in a narrow arc, or three times that to whoever has 35% of their health or less. If it ends someone, 1.5 s instead of 10 s |
-| **Daisy Chain,** a blade on a chain (Rare) | Two sweeps of 6.5 blocks and only 70° for 36, then one of 100° for 52 | 54 | The lash: 50 to the first on the line, up to 12 blocks, and on to the nearest within 6 blocks of them, five times. 8 s, 1.5 s after a miss |
+| **Force Quit,** a great axe (Uncommon) | Two swings for 39 and one from above for 60 | 46 | From above, 0.4 s after the press: 68 in a narrow arc, or three times that to whoever has 35% of their health or less. If it ends someone, 1.5 s instead of 10 s |
 
-- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it). Until 2026-12-29 it was 40, 44, 50 and 56.
-- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath, Singularity while its blade is up (anything that shoots has 1.7 s), Hard Fork at whoever has walked on by the time it lands. The sabre is short and its leap can end in a pit, the club is slow, the scythe's job stays where it was set, the rapier hits one at a time, the axe is plain against the healthy, the chain's arc is narrow.
-- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded, Singularity crowds of light ones spread over a room, Hard Fork groups far off and rows; the sabre whatever hits back, the club single heavy ones, the scythe a doorway that enemies keep coming through, the rapier shooters that stand far apart, the axe a crowd already hurt, the chain loose groups at a distance.
+- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it, and `KitWeaponGameTests` the files of their own). Until 2026-12-29 it was 40, 44, 50 and 56.
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath, Singularity while its blade is up (anything that shoots has 1.7 s), Hard Fork at whoever has walked on by the time it lands. The sabre is short and its leap can end in a pit, the club is slow, the rapier hits one at a time, the axe is plain against the healthy.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded, Singularity crowds of light ones spread over a room, Hard Fork groups far off and rows; the sabre whatever hits back, the club single heavy ones, the rapier shooters that stand far apart, the axe a crowd already hurt.
 - **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
 - **Who counts as light:** whatever `isLaunchable` says, the same as for the slab.
 - **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
 
-**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, its swings in `MeleeHandClient` (your own hand) and in `art/motion/player_motions.py` (what others see, [../MOTION.md](../MOTION.md)). The playground, chests, shrine and statistics find it by themselves.
+**To make a new one:** a file of its own, `combat/melee/weapons/<Name>.java`, with its model, texts and tests beside it. Nothing else is edited ([melee-kit.md](melee-kit.md)).
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
-**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d were job 18. The six of 2026-12-29 (james: "many more melee") have stand-ins; they are job 20.
+**The models** of the twelve, the Blade and Reply All come from `art/items/melee_models.py`, those of the files of their own from `art/items/melee/<id>.py`. The second sword of Tab and Shift is a model of its own, `shift`. The briefs for the older ones: [../ENEMIES.md](../ENEMIES.md) §8, jobs 16 and 18 to 20, all delivered.
 
 ## 4e. The great moves of the Legendaries (2026-12-29, Claude's call, awaiting playtest)
 
 **Decided** (james, 2026-12-29): the Legendary melee weapons had weak abilities. They should have the coolness of Elden Ring's great weapons, "like rahdans thing where he pulls everyone in and giant magic stuff tied to the weapon and proper huge models".
 We take the feeling and nothing else: the moves, names and models are ours.
 
-- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency's blade stays live, Reply All keeps a storm and lets it go.
+- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the first four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency stops time and lets you cut inside it, Reply All keeps a storm and lets it go. The three since: God Object's hands, Main Branch's tree, Split Brain's two giants ([melee/fists.md](melee/fists.md), [polearms](melee/polearms.md), [daggers](melee/daggers.md)).
 - **The weapon itself appears, as big as a tower,** for Singularity and Hard Fork: the item's own model, nine and eight times its size, lit from within, falling from the sky. So a better model makes the move better by itself.
-- **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s (the katana's every 8), and the katana's waves never reach the one the cut already hit.
+- **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s, and the katana's ghost does a part of each cut, never more.
 - **Players stay teal,** with black for Singularity (COMBAT §1). Lightning is only seen.
-- **The effects are shared** with the wands: `combat/weapon/BigFx` has rings that run out, whirls, pillars, crescents, lightning that hurts nobody, and `giant` for an item of any size in the air. They are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
-- **Models:** both new weapons have stand-ins from `melee_models.py`. The real ones, and bigger ones for the other two, are job 19 of the Blockbench queue ([../ENEMIES.md](../ENEMIES.md) §8).
+- **The effects** of the first four come from `combat/weapon/BigFx` (shared with the wands: `giant` draws an item of any size in the air) and, since the pixel restyle, from the melee kit's `Fx` ([melee-kit.md](melee-kit.md)). Both are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
+- **Models:** Singularity, Hard Fork and the two older ones got their huge models on 2026-12-29 (job 19, [../ENEMIES.md](../ENEMIES.md) §8).
+- **Zero Latency stops time** (rework of 2026-12-31, the pilot of §4f; **Claude's call, awaiting playtest**; numbers in `ZeroLatencyTuning`):
+  - **It says what to do by itself.** A clock face of teal marks stands round the field and goes out mark by mark, dust hangs still, the edge of your screen darkens, shots wear a halo, and one short line shows the two buttons.
+  - **LMB is the dash** because it is the attack: it goes at whoever is nearest your look, so nobody has to aim at a place. Whoever your body passes is cut, once for each dash.
+  - **The end has a breath before it.** The sword clicks in, everything trembles for 0.5 s, then all cuts go off together. After a perfect draw the sword itself, 16 blocks long, stands up in the sky ahead and comes down across the arena.
+  - **Shots that hung there shatter** at the end. Called off, they fly on.
+  - **Nobody can be left frozen** (`Stasis`): no enemy is changed, its next tick is only skipped, and that is asked for again every tick. Another weapon in the hand, death, leaving, a new level or more than 26 blocks from the middle calls it all off, and no cut goes off. Two who hold the same enemy each hold it for themselves. Players are never held. `Stasis` is there for other weapons too.
+- **Magic you see while it is held** (`arsenal/client/WeaponAura`): a glow, tongues of light and motes along the blade, for everybody who sees you, thinner in your own hand. A Rare or Legendary gets one by a line in `ArsenalClient.auras`: three colours, a width, where its blade is and how its motes move. A thick blade also says how far its model reaches, or the pixels are buried in it. Zero Latency, Ban Hammer, Legacy Code and the weapons of the kit have one.
 - **Not checked by a person.** Tests cover who is hit, for how much and when. How it looks was seen once, in pictures a robot took.
+
+## 4f. Families, and what a tier gets (2026-12-31)
+
+**Decided** (james, 2026-12-31): the higher tiers need abilities and magic that show their rarity, as in Elden Ring, and they are grander versions of the common weapon types. The lower tiers keep their models.
+The pool was sixteen then. **Decided** (james, 2026-12-31): it grows to **forty**.
+
+**Seven families:** swords, heavy, spears, polearms, daggers, fists, whips. Which weapon is which, by tier: [melee-kit.md](melee-kit.md), "The forty". 12 are Common, 11 Uncommon, 10 Rare, 7 Legendary.
+
+**What a tier gets** (**Claude's call**):
+
+- **Common:** clean technique, no magic.
+- **Uncommon:** one trick and a small effect.
+- **Rare:** an element or status (`combat/status`) that item builds can feed on, magic on the blade, and a magic skill that is seen.
+- **Legendary:** its skill changes the whole arena, and the ordinary swings carry magic too.
+
+**The rework of the older ones is built, awaiting playtest:** Zero Latency first, as the pilot that set how big the magic looks (james played its time stop and called it a pretty good pilot), then Ban Hammer, Daisy Chain, Legacy Code and Cron Job
+([melee/](melee/rework_ban_hammer.md), `rework_*.md`). Every older skill is redrawn in the kit's pixels ([melee/restyle.md](melee/restyle.md)).
 
 ## 4d. Weapons one throws (2026-12-28, Claude's call, awaiting playtest)
 
@@ -355,8 +368,7 @@ We take the feeling and nothing else: the moves, names and models are ours.
 
 ## 5. Spells
 
-Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges
-refill on `ON_ROOM_CLEAR` and from the playground's Refill button, statuses don't exist yet (Frost is vanilla Slowness, burns
+Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, statuses don't exist yet (Frost is vanilla Slowness, burns
 are delayed hits in `combat/arsenal/DelayedHits`).
 
 **Enemies answer back.** They notice players at 48 blocks, but one hurt by a player targets out to 96 for 10 s, so a camp can't
@@ -384,7 +396,7 @@ weapon shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
   - `gunBuildsBake`: all 30 builds bake, with the right modifiers, rarity, build id and a full magazine;
   - `gunModifierLock`: G (through the real packet handler and the mixin) opens for a plain gun outside
     a zone, and stays shut for a build, and for a plain gun inside a zone;
-  - `grenadeExplodes`, `spellsWork` (Spark hits, a book spends and refills a charge, Interrupt
+  - `grenadeExplodes`, `spellsWork` (Spark hits, a tome's big spell recharges, Interrupt
     deletes enemy shots), `startingSets`.
 - Playground self-test: every Start set and Loot button answers `success 1`; no model or texture
   errors in the log.
@@ -423,7 +435,7 @@ weapons and tiers per class come later.
 
 ## 11. Not done yet
 
-- Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
+- A melee parry (COMBAT §2.3 planned it for Gauntlets; the four fist weapons have none), Content Filter shield.
 - More of our own guns (COMBAT §2.2 lists them).
 - The weapon shrine has placeholder block models.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
@@ -435,7 +447,7 @@ Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEA
 so chests get it with no code of their own.
 
 The odds, what happens when you carry a lot, and which supplies come up are in [../TIERS.md](../TIERS.md) §3. For weapons: the tier is rolled first, then the kind
-(guns 45, wands 30, books 13, melee and thrown 12), then an item evenly within the kind.
+(guns 45, magic 40, melee and thrown 12), then an item evenly within the kind.
 
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
 
@@ -454,7 +466,7 @@ The odds, what happens when you carry a lot, and which supplies come up are in [
   ([../m2b/items.md](../m2b/items.md)).
 - If the player is gone when it finishes, the weapon drops at the shrine, inside the run.
 
-**Checked** (`dev/WeaponGameTests`): all 44 builds fire and do damage; each signature does what §2 says; the shrine
+**Checked** (`dev/WeaponGameTests`): all 40 builds fire and do damage; each signature does what §2 says; the shrine
 turns every gun into another weapon of the pool; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
 range. In a real client (`KC_SELFTEST_ONLY=weapons`): the console, the shrine through a real click, and
 every pool gun held, fired and seen from the front. **Not checked:** feel, sound, balance in a real fight, co-op.

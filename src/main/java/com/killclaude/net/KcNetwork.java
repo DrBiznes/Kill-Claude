@@ -35,11 +35,10 @@ public final class KcNetwork {
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
     /** Wired by ending.EndingModule: a mouse button of whoever drives a Guardian. */
-    public static volatile BiConsumer<com.killclaude.ending.drive.DrivePayload, ServerPlayer> onDrive = (payload, player) -> {};
+    public static volatile BiConsumer<com.killclaude.rooms.content.parked.ending.drive.DrivePayload, ServerPlayer> onDrive = (payload, player) -> {};
     /** Wired by world.hub.Hub. */
     public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
-    /** Wired by subagent.Ranch, like the next. */
-    public static volatile BiConsumer<NamePayload, ServerPlayer> onName = (payload, player) -> {};
+    /** Wired by subagent.Ranch. */
     public static volatile BiConsumer<RanchPayload, ServerPlayer> onRanch = (payload, player) -> {};
     /** Wired by world.hub.study.Study. */
     public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
@@ -70,6 +69,8 @@ public final class KcNetwork {
     public static volatile Consumer<MapViewPayload> onMapView = payload -> {};
     /** Wired by combat.spell.client.SpellFx. */
     public static volatile Consumer<SpellFxPayload> onSpellFx = payload -> {};
+    /** Wired by combat.gun.own.client.OwnGunClients. */
+    public static volatile Consumer<GunFxPayload> onGunFx = payload -> {};
     /** Wired by items.client.ItemsClient. */
     public static volatile Consumer<HookLoosePayload> onHookLoose = payload -> {};
     /** Wired by lobby.client.LobbyClient. */
@@ -148,14 +149,11 @@ public final class KcNetwork {
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);
         });
-        registrar.playToServer(com.killclaude.ending.drive.DrivePayload.TYPE, com.killclaude.ending.drive.DrivePayload.CODEC, (payload, ctx) -> {
+        registrar.playToServer(com.killclaude.rooms.content.parked.ending.drive.DrivePayload.TYPE, com.killclaude.rooms.content.parked.ending.drive.DrivePayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onDrive.accept(payload, player);
         });
         registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onTravel.accept(payload, player);
-        });
-        registrar.playToServer(NamePayload.TYPE, NamePayload.CODEC, (payload, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer player) onName.accept(payload, player);
         });
         registrar.playToServer(RanchPayload.TYPE, RanchPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onRanch.accept(payload, player);
@@ -189,6 +187,7 @@ public final class KcNetwork {
         registrar.playToClient(ProcPayload.TYPE, ProcPayload.CODEC, (payload, ctx) -> onProc.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
         registrar.playToClient(SpellFxPayload.TYPE, SpellFxPayload.CODEC, (payload, ctx) -> onSpellFx.accept(payload));
+        registrar.playToClient(GunFxPayload.TYPE, GunFxPayload.CODEC, (payload, ctx) -> onGunFx.accept(payload));
         registrar.playToClient(CooldownPayload.TYPE, CooldownPayload.CODEC, (payload, ctx) -> onCooldown.accept(payload));
     }
 }

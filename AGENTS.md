@@ -20,15 +20,15 @@ base package `com.killclaude`.
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
 | Anything a run must remember | `docs/dev/SAVING.md` |
 | Branch bosses and the last boss of a layer | `docs/BOSSES.md` |
-| The end of the game: the way home, the last fight | `docs/FINALE.md` |
+| The end of the game: the way home, the last fight (parked) | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
-| Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, `docs/UTILITIES.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | The locals of a layer and their shop | `docs/LOCALS.md` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
-| **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
+| **The live AI director** (most important), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
-| The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
+| The Subagents and the ranch | `docs/SUBAGENTS.md`, `docs/RANCH.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
 | Menus, HUD, invites, voice | `docs/HUD_AND_UI.md`, `docs/LOBBY.md`, `docs/VOICE.md` |
 | Camera, player moves | `docs/CAMERA.md`, `docs/MOTION.md` |
@@ -56,7 +56,7 @@ scripts\playtest.cmd     # Windows, by double-click: version, .mrpack, play (doc
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
 ./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
-./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer and the ending, and what the profile keeps
+./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer, and what the profile keeps
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/
 ./gradlew playtestReport  # what ran out and what killed people, in runs played here -> build/playtest-report.html (docs/dev/PLAYTEST_STATS.md)
@@ -86,13 +86,14 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Sculpting (`sculpt`), layer styles (`style`), building blocks (`building`), a level's life in a run (`level`), the worlds (`content/<world>`: land, layer class, branches in `built/` and `hidden/`; `content/parked`), chests (`chest`), shrines (`shrine`), combat room sets (`sets`), the floor final bosses share (`finale`). `kit`, `shell`, `def`, `bake`: old test rooms, don't build with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
-| `subagent` | The pets that follow a player: who has which, their body, a job for each kind |
-| `follower` | Claude himself in a run: comes along, looks at what is wrong, never fights |
+| `subagent` | The pets: who has which, their body, their abilities |
+| `ranch` | What runs pay, what is built, food, sewing |
+| `follower` | Claude himself in a run: comes along, never fights |
 | `physics` | Sable bridge (the only place that imports Sable), bodies per room, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | The live director: what he sees, decides and plays, the stand-in (`docs/dev/DIRECTOR_HARNESS.md`). `ai/model`: the connection to Claude and others, the host's key, the money |
-| `stats` | What happened in each run, for balancing, and the report made from many |
+| `stats` | What happened in each run, and the report made from many |
 | `sound` | Music: the one list of songs, what plays when, the jukebox; water and air; `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
 | `credits` | The credits, after a win and on the main menu |

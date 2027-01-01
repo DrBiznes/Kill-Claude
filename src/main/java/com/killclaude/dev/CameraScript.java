@@ -1,5 +1,6 @@
 package com.killclaude.dev;
 
+import com.killclaude.combat.spell.wand.Wands;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -15,11 +16,12 @@ import static com.killclaude.dev.PlaygroundSelfTest.walk;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.camera.Ceremony;
 import com.killclaude.camera.Films;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.ending.drive.GuardianRideEntity;
+import com.killclaude.combat.melee.MeleeModule;
+import com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmPayload.Kind;
 import com.killclaude.physics.SableBridge;
@@ -40,6 +42,7 @@ import net.minecraft.world.phys.AABB;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
+import com.killclaude.world.miniature.ShownWorld;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +50,9 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -60,6 +65,10 @@ final class CameraScript {
         stand(0.5, -20.5, 0);
         // The world has just been built, and the ticks it cost are still being caught up on.
         then(60, player -> closeUp = true);
+        if ("crossing".equals(System.getenv("KC_CAMERA"))) {
+            crossings(buttons, System.getenv("KC_SELFTEST_BEHIND") == null ? "first_person" : "shoulder");
+            return;
+        }
         sees("first_person", "to begin with");
         key("v");
         sees("shoulder", "V turns it on");
@@ -106,16 +115,10 @@ final class CameraScript {
             then(kind == Kind.GATE ? 68 : kind == Kind.ENTRANCE ? 46 : 34, player -> {});
             sees("shoulder", kind + " ends behind them");
         }
-        press(buttons, "camera/crossing", 20);
-        then(110, player -> {});
-        sees("shoulder", "the crossing comes back behind them");
+        crossing(buttons, "", "", "shoulder", "from behind");
         key("v");
         sees("first_person", "and V goes back to their eyes");
-        // To the next layer: out of their eyes, the light, and back into them.
-        press(buttons, "camera/crossing", 20);
-        sees("film", "the crossing steps out");
-        then(110, player -> {});
-        sees("first_person", "and comes back");
+        crossing(buttons, "", "", "first_person", "through their eyes");
         then(12, player -> Films.play(player, Kind.ENTRANCE));
         key("J");
         sees("film", "jump doesn't skip the entrance");
@@ -139,6 +142,72 @@ final class CameraScript {
             closeUp = false;
             RunManager.leave();
         });
+    }
+
+    /**
+     * Only the way to the next layer ({@code KC_CAMERA=crossing}): standing, wearing every common and then every uncommon item, walking while
+     * they are put together, under a low roof, and with no model.
+     */
+    private static void crossings(Map<String, PlacedButton> buttons, String view) {
+        crossing(buttons, "", "terraces", view, "standing");
+        // What they wear and hold comes apart and is put together with them.
+        for (String[] set : new String[][] {{"common", "token_stream"}, {"uncommon", "long_poll"}}) {
+            press(buttons, "player/clear_inv", 5);
+            press(buttons, "items/" + set[0], 10);
+            // What had no room lies at their feet.
+            then(1, player -> player.serverLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(40)).forEach(Entity::discard));
+            then(10, player -> player.getInventory().setItem(player.getInventory().selected, GunBuilds.create(set[1])));
+            crossing(buttons, set[0].equals("common") ? "" : "wd", "sandbox", view, "with every " + set[0] + " item");
+        }
+        press(buttons, "player/clear_inv", 5);
+        stand(0.5, -20.5, 0);
+        // Two swords, one of them drawn by a layer of ours.
+        then(10, player -> player.getInventory().setItem(player.getInventory().selected, new ItemStack(MeleeModule.TAB_AND_SHIFT.get())));
+        then(20, player -> roof(player, Blocks.SMOOTH_STONE));
+        crossing(buttons, "", "frontier", view, "under a low roof");
+        then(10, player -> roof(player, Blocks.AIR));
+        crossing(buttons, "", null, view, "with no model");
+        then(20, player -> closeUp = false);
+    }
+
+    private static void roof(ServerPlayer player, net.minecraft.world.level.block.Block block) {
+        BlockPos over = BlockPos.containing(0.5, Playground.STAND_Y + 3, -20.5);
+        for (BlockPos at : BlockPos.betweenClosed(over.offset(-7, 0, -7), over.offset(7, 0, 7))) player.serverLevel().setBlock(at, block.defaultBlockState(), 18);
+    }
+
+    /**
+     * Apart, through the black and together again (docs/CAMERA.md §4d), ten pictures a second.
+     *
+     * @param keys  are held while they are put together
+     * @param world that is shown, any if empty, or null for no Keeper and no model
+     */
+    private static void crossing(Map<String, PlacedButton> buttons, String keys, @org.jetbrains.annotations.Nullable String world, String view, String what) {
+        int gone = Films.leaveTicks(1);
+        then(20, player -> PlaygroundSelfTest.filming = true);
+        if (world == null) {
+            // As between two stages of the ending: at once, and nobody shows anything.
+            Ceremony[] alone = new Ceremony[1];
+            then(1, player -> alone[0] = new Ceremony(player.serverLevel(), null, null));
+            for (int i = 0; i <= gone; i++) then(1, player -> alone[0].tick(List.of(player), List.of()));
+            sees("film", "the crossing steps out, " + what);
+            then(1, player -> Films.land(List.of(player), List.of()));
+        } else {
+            if (world.isEmpty()) press(buttons, "camera/crossing", 1);
+            else then(1, player -> Films.cross(player, world));
+            // The Keeper turns round and unpacks it.
+            then(Ceremony.TURN_TICKS + ShownWorld.UNPACK_TICKS + Films.START_TICKS, player -> {});
+            then(1, player -> KillClaude.LOGGER.info("[selftest] crossing {}: begins to come apart", what));
+            sees("film", "the crossing steps out, " + what);
+            then(gone - Films.START_TICKS, player -> {});
+        }
+        then(4, player -> {});
+        then(16, player -> walk = keys);
+        then(30, player -> KillClaude.LOGGER.info("[selftest] crossing {}: half put together", what));
+        then(40, player -> {
+            walk = "";
+            PlaygroundSelfTest.filming = false;
+        });
+        sees(view, "the crossing comes back, " + what);
     }
 
     /** Every boss's film from the board BOSS INTROS, or with {@code KC_INTRO} only that boss's. The last one is skipped, and its boss must not wait. */
@@ -253,7 +322,7 @@ final class CameraScript {
         for (String weapon : new String[] {"token_stream", "long_poll", "wand"}) {
             press(buttons, "targets/row", 30);
             then(30, player -> {
-                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.SPARK_WAND.get()) : GunBuilds.create(weapon));
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(Wands.SPARK_WAND.get()) : GunBuilds.create(weapon));
                 player.getInventory().selected = 0;
                 player.connection.send(new ClientboundSetCarriedItemPacket(0));
             });

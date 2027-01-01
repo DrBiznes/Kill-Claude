@@ -24,7 +24,7 @@ public final class ActionServer {
 
     private static boolean canAct(ServerPlayer player) {
         return player.isAlive() && !player.isRemoved() && !player.isSpectator() && CombatZones.isCombatZone(player)
-                && !com.killclaude.ending.drive.GuardianRideEntity.isDriving(player);
+                && !com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity.isDriving(player);
     }
 
     /** Public for game tests: feeds an input edge exactly like the client payload does. */

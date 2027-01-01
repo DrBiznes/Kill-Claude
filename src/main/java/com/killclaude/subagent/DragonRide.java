@@ -6,6 +6,8 @@ import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.physics.Push;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,7 +33,8 @@ final class DragonRide implements Ability {
     private static final int WAIT = 800, WIND_UP = 8, TICKS = 80, STUCK = 15;
     private static final double ROLL = 15, BURST = 35, BURST_RADIUS = 4, FASTER = 0.8, BOWL = 6;
 
-    private int ticks, still;
+    private int ticks, still, lasts;
+    private Sheet has = Sheet.NONE;
     private Vec3 last = Vec3.ZERO;
     private @Nullable FireballEntity ball;
     private final Set<Integer> rolled = new HashSet<>();
@@ -53,8 +56,10 @@ final class DragonRide implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
         if (owner.isPassenger() || owner.isFallFlying()) return false;
+        this.has = has;
+        lasts = Math.round(TICKS * has.times(Boost.LINGER));
         ticks = -WIND_UP;
         still = 0;
         ball = null;
@@ -74,7 +79,7 @@ final class DragonRide implements Ability {
         }
         if (ticks == 0) {
             pet.setInvisible(true);
-            ball = PropEntity.spawn(SubagentProps.FIREBALL.get(), owner, owner.position(), TICKS + 20, Shape.lookOf(pet));
+            ball = PropEntity.spawn(SubagentProps.FIREBALL.get(), owner, owner.position(), lasts + 20, Shape.lookOf(pet));
             ball.carry(owner, pet, FASTER);
             last = owner.position();
             KitFx.sound(level, last, SoundEvents.ENDER_DRAGON_GROWL, 0.6f, 1.5f);
@@ -92,7 +97,7 @@ final class DragonRide implements Ability {
         roll(pet, owner, moved);
         level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.5, at.z, 3, 0.25, 0.25, 0.25, 0.01);
         level.sendParticles(ParticleTypes.WAX_ON, at.x, at.y + 0.6, at.z, 2, 0.4, 0.3, 0.4, 0);
-        if (++ticks >= TICKS || still >= STUCK || away) {
+        if (++ticks >= lasts || still >= STUCK || away) {
             burst(pet, owner);
             end(pet);
             return false;
@@ -104,7 +109,7 @@ final class DragonRide implements Ability {
         for (LivingEntity enemy : Targets.near(owner, owner.position().add(0, 0.6, 0), 1.2)) {
             if (!rolled.add(enemy.getId())) continue;
             Vec3 push = moved.multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.4, 0);
-            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.MELEE, ROLL, 1, push);
+            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.MELEE, ROLL * has.times(Boost.PUNCH), 1, push);
             KitFx.sound(owner.serverLevel(), enemy.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.8f);
         }
         if (ticks % 4 == 0) Push.blast(owner.serverLevel(), owner.position().add(0, 0.3, 0), 1.8, BOWL, owner);
@@ -113,14 +118,15 @@ final class DragonRide implements Ability {
     private void burst(SubagentEntity pet, ServerPlayer owner) {
         ServerLevel level = owner.serverLevel();
         Vec3 at = owner.position().add(0, 0.7, 0);
-        for (LivingEntity enemy : Targets.near(owner, at, BURST_RADIUS)) {
+        double radius = BURST_RADIUS * has.times(Boost.SIZE);
+        for (LivingEntity enemy : Targets.near(owner, at, radius)) {
             Vec3 push = enemy.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.7).add(0, 0.35, 0);
-            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.AREA, BURST, 1, push);
+            Targets.hit(pet, owner, enemy, SOURCE, DamageEvent.Kind.AREA, BURST * has.times(Boost.PUNCH), 1, push);
         }
-        Push.blast(level, at, BURST_RADIUS, BOWL * 1.5, owner);
+        Push.blast(level, at, radius, BOWL * 1.5, owner);
         for (int i = 0; i < 32; i++) {
             double a = i * Math.PI / 16;
-            level.sendParticles(ParticleTypes.FLAME, at.x, at.y - 0.4, at.z, 0, Math.cos(a), 0, Math.sin(a), 0.35);
+            level.sendParticles(ParticleTypes.FLAME, at.x, at.y - 0.4, at.z, 0, Math.cos(a), 0, Math.sin(a), 0.35 * has.times(Boost.SIZE));
         }
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 3, 0.8, 0.4, 0.8, 0);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.2f);

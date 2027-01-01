@@ -50,7 +50,7 @@ and the finale. Each runs like a room, with its own budget, waves and a room cle
 | Elites and modifiers ([ENEMIES.md](ENEMIES.md) §5) | Chance goes up when intensity has stayed low |
 | Health and food | Need-based: weighted by party HP and hunger, with a pity timer |
 | Ammo | From the rounds each gun user has, loaded and carried. 96 is well stocked and gets none; below that the chance per kill rises to 50% for 16 bullets, with a pity timer of 6 kills. It feeds the neediest gun user within 48 blocks of the kill, whoever made it. **Rescue:** under 6 rounds for 2 s brings 24 bullets to their feet without a kill, at most every 15 s, so a sealed room never needs bullets nobody has (2026-12-27) |
-| Scrolls | Interrupt drops are likelier after a room where the projectile cap was hit |
+| Utilities | He sees what is carried, found and used up ([UTILITIES.md](UTILITIES.md) §3) |
 | Chest contents | Rolls what a paid chest gives (`LOOT.md` has the odds); leans toward kinds the player lacks (a second weapon before a fifth) |
 | Shop stock and weapon shrine rolls | Rolled here, so all loot comes from one place |
 
@@ -92,15 +92,15 @@ At the start of a layer code deals him **four** from those that work in this lay
 |---|---|---|---|
 | **Dare** | A note with a bet. Done in time: Tokens. Failed: he gets the point and you lose nothing | Which dare, for whom, 10, 20 or 30 Tokens, more on later layers | Only dares that can be won in the coming fight. At most 70 Tokens a layer for each player, about one Rare in the shop |
 | **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon. At most once a run one trade may be for a **Cursed** item, with its good and its bad half both on the note |
-| **Note on a chest** | A chest with his handwriting on it, for you | Which chest, and which sort of weapon it leans towards (gun, wand, book, melee), or that you see inside | Price, grade, kind and tier odds stay (TIERS §3) |
+| **Note on a chest** | A chest with his handwriting on it, for you | Which chest, and which sort of weapon it leans towards (gun, magic, melee), or that you see inside | Price, grade, kind and tier odds stay (TIERS §3) |
 | **Delivery** | A crate lands beside whoever needs it | For whom: healing, food or ammo | Only when somebody is short. Never an item with a tier |
 | **Rival** | One elite with a name he gave it. It pays double | The enemy from the list, its name, the fight | Inside the fight's cap. The party says yes first |
 | **House rule** | One fight with a rule of his: *low gravity*, *payday* (more enemies, double Tokens), *few and big*, *many and small* | The rule and the fight | Only rules this fight's builder allowed. Over when the fight is |
 | **The twist** | A branch or its boss in another version | One of the two or three its builder made | Settled before anyone goes in |
 | **Last bet** | At the bell or before a boss's last round: more risk, better pay | The offer | Never during the round. As the mountain shrine does today |
 
-**Built: all but the note on a chest and the twist.** Those two are not dealt yet. The first bets: win the next fight unhurt (20 Tokens), within 45 seconds (10), or with wands alone (30, only for
-someone who carries a wand and another weapon). A bet waits up to five minutes for a fight, skips bosses, and is called off without a loser if the fight is. No trade for a Cursed item yet.
+**Built: all but the note on a chest and the twist.** Those two are not dealt yet. The first bets: win the next fight unhurt (20 Tokens), within 45 seconds (10), or with magic alone (30, only for
+someone who carries a magic weapon and another weapon). A bet waits up to five minutes for a fight, skips bosses, and is called off without a loser if the fight is. No trade for a Cursed item yet.
 
 **What everybody has to say yes to** is one note for the whole party, offered only when they stand together. It counts the answers. If one doesn't use it, nothing happens. Once agreed it waits for the next ordinary fight, up to five
 minutes, and never touches a boss or the finale, except for the last bet. First numbers, to be tuned from playtests:

@@ -4,6 +4,8 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -27,7 +29,7 @@ import org.joml.Vector3f;
  */
 final class ForkSwarm implements Ability {
     static final int WAIT = 600, CLAYS = 4;
-    /** All of it, when it comes apart, and how long before the end they come back together. */
+    /** All of it, when it comes apart, and how long before the end they come back together. {@link Boost#LINGER} makes it longer, with a few more shots. */
     static final int TICKS = 160, SPLIT = 8, GATHER = 16;
     /** Each clay fires this many, one every so many ticks: 80 in all. */
     static final int SHOTS = 16, GAP = 8;
@@ -38,8 +40,14 @@ final class ForkSwarm implements Ability {
 
     private final List<ForkEntity> clays = new ArrayList<>();
     private final int[] shots = new int[CLAYS];
-    private int ticks;
+    private int ticks, lasts, most;
+    private double damage, range;
     private @Nullable SubagentEntity body;
+
+    /** A quarter of what it lasts longer goes into more shots: with Punch on top, all of it would pass the third of docs/RANCH.md §6. */
+    static int shots(float linger) {
+        return Math.round(SHOTS * (3 + linger) / 4);
+    }
 
     @Override
     public int waitTicks() {
@@ -47,8 +55,12 @@ final class ForkSwarm implements Ability {
     }
 
     @Override
-    public boolean start(SubagentEntity pet, ServerPlayer owner) {
-        if (Targets.near(owner, owner.position(), RANGE).isEmpty()) return false;
+    public boolean start(SubagentEntity pet, ServerPlayer owner, Sheet has) {
+        range = RANGE * has.times(Boost.SIZE);
+        if (Targets.near(owner, owner.position(), range).isEmpty()) return false;
+        damage = DAMAGE * has.times(Boost.PUNCH);
+        lasts = Math.round(TICKS * has.times(Boost.LINGER));
+        most = shots(has.times(Boost.LINGER));
         body = pet;
         ticks = 0;
         Arrays.fill(shots, 0);
@@ -65,9 +77,9 @@ final class ForkSwarm implements Ability {
         if (ticks == SPLIT) split(pet, owner);
         // One voice after the other says it is on it.
         if (ticks < SPLIT + CLAYS * 3 && (ticks - SPLIT) % 3 == 0) KitFx.sound(pet, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, 1.5f + 0.17f * ((ticks - SPLIT) / 3));
-        boolean gather = ticks >= TICKS - GATHER;
+        boolean gather = ticks >= lasts - GATHER;
         List<LivingEntity> wave = gather ? List.of() : wave(owner);
-        boolean aimed = Targets.aimed(owner, RANGE) != null;
+        boolean aimed = Targets.aimed(owner, range) != null;
         for (int i = 0; i < clays.size(); i++) {
             ForkEntity clay = clays.get(i);
             if (clay.isRemoved()) continue;
@@ -79,9 +91,9 @@ final class ForkSwarm implements Ability {
                 continue;
             }
             clay.face(target.position());
-            if (ticks >= SPLIT + 6 && shots[i] < SHOTS && (ticks - i * 2) % GAP == 0 && shoot(level, owner, clay, target)) shots[i]++;
+            if (ticks >= SPLIT + 6 && shots[i] < most && (ticks - i * 2) % GAP == 0 && shoot(level, owner, clay, target)) shots[i]++;
         }
-        if (ticks < TICKS) return true;
+        if (ticks < lasts) return true;
         end();
         return false;
     }
@@ -92,7 +104,7 @@ final class ForkSwarm implements Ability {
         for (int i = 0; i < CLAYS; i++) {
             ForkEntity clay = new ForkEntity(SubagentModule.FORK.get(), level);
             clay.moveTo(at.x, at.y, at.z, owner.getYRot(), 0);
-            clay.of(pet);
+            clay.of(pet, lasts);
             level.addFreshEntity(clay);
             clays.add(clay);
         }
@@ -101,10 +113,10 @@ final class ForkSwarm implements Ability {
     }
 
     /** Whom they go for: the crosshair's enemy first, then the others by how near they are to their owner. */
-    private static List<LivingEntity> wave(ServerPlayer owner) {
-        List<LivingEntity> wave = new ArrayList<>(Targets.near(owner, owner.position(), RANGE));
+    private List<LivingEntity> wave(ServerPlayer owner) {
+        List<LivingEntity> wave = new ArrayList<>(Targets.near(owner, owner.position(), range));
         wave.sort(Comparator.comparingDouble(owner::distanceToSqr));
-        LivingEntity aimed = Targets.aimed(owner, RANGE);
+        LivingEntity aimed = Targets.aimed(owner, range);
         if (aimed != null) {
             wave.remove(aimed);
             wave.addFirst(aimed);
@@ -122,14 +134,14 @@ final class ForkSwarm implements Ability {
         return want.add(0, -0.2, 0);
     }
 
-    private static boolean shoot(ServerLevel level, ServerPlayer owner, ForkEntity clay, LivingEntity target) {
+    private boolean shoot(ServerLevel level, ServerPlayer owner, ForkEntity clay, LivingEntity target) {
         Vec3 aim = KitTargeting.aimPoint(owner, target), from = clay.position().add(0, 0.3, 0);
         if (from.distanceToSqr(aim) > 1 && level.clip(new ClipContext(from, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, clay)).getType() != HitResult.Type.MISS) return false;
         Vec3 way = aim.subtract(from).normalize();
         double length = aim.distanceTo(from);
         for (double d = 0.3; d < length; d += 0.7) KitFx.particles(level, LIME, from.add(way.scale(d)), 1, 0, 0);
         KitFx.sound(level, from, SoundEvents.DISPENSER_LAUNCH, 0.25f, 1.9f + clay.getRandom().nextFloat() * 0.1f);
-        Targets.hit(clay, owner, target, SOURCE, DamageEvent.Kind.RANGED, DAMAGE, PROC, way.multiply(0.03, 0, 0.03));
+        Targets.hit(clay, owner, target, SOURCE, DamageEvent.Kind.RANGED, damage, PROC, way.multiply(0.03, 0, 0.03));
         return true;
     }
 

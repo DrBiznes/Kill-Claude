@@ -14,5 +14,7 @@
   "killclaude.boss.castle_king.cue.none": "",
   "killclaude.boss.castle_king.cue.climb": "Get higher than it!",
   "killclaude.boss.castle_king.cue.off": "Here it comes! Off the tower!",
-  "killclaude.boss.castle_king.cue.bow": "Bow! (%s)"
+  "killclaude.boss.castle_king.cue.bow": "Bow! (%s)",
+  "killclaude.boss.castle_king.cue.ride": "Climb! Jump the blue sand",
+  "killclaude.boss.castle_king.cue.hold": "Stay up! Jump blue, sneak under orange (%s), or find the gap"
 }

@@ -1,55 +1,51 @@
 package com.killclaude.camera.client;
 
+import com.killclaude.camera.Films;
+import com.killclaude.mixin.client.ShadowAccess;
+import com.killclaude.world.miniature.ShownWorld;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * From one layer to the next (docs/CAMERA.md §4d). Sparks gather round each of the party, one after the other they are drawn thin into a beam
- * and are gone, and light closes over the screen. On the other side the light opens and they come down the same way. The server only says
- * who and when ({@code camera.Films#leave}); everything seen and heard is made here.
+ * From one layer to the next (docs/CAMERA.md §4d). One after the other the party comes apart into cubes that fly into the little world the Keeper
+ * shows ({@link Cubes}), and the screen goes black. On the other side it opens, and they are put together again from the feet up. The server only
+ * says who and when ({@code camera.Films#leave}); everything seen and heard is made here.
  */
 final class Crossing {
     private Crossing() {}
 
     private enum Veil { NONE, CLOSING, SHUT, OPENING }
 
-    /** How long somebody is thin and tall before they are gone, and after they are back. */
-    private static final long STRETCH_MILLIS = 300;
     private static final long OPEN_MILLIS = 900;
-    /** After the light begins to open, the first of them lands, and the others this far apart. */
+    /** After the black begins to open, the cubes of the first gather, and those of the others this far apart. */
     private static final long LAND_AFTER_MILLIS = 250, APART_MILLIS = 200;
     /** The land around may take longer than the ground under your feet, but nobody waits for it for long. */
     private static final long LAND_MILLIS = 1500;
-    /** The next layer never took us: the light opens on wherever we are. */
+    /** The next layer never took us: the screen opens on wherever we are. */
     private static final long STUCK_MILLIS = 8000;
-    /** The light of the game's gates, at its brightest. */
-    private static final int LIGHT = 0xFAF1E4;
+    /** A model farther from the player than this is not the one they go into. */
+    private static final double MODEL_RANGE = 24;
 
-    /** Who goes, by entity, and when they are gone. They stay unseen until they land. */
-    private static final Map<Integer, Long> goes = new HashMap<>();
-    /** Who has had their flash. */
-    private static final Set<Integer> gone = new HashSet<>();
+    /** Who goes, by entity. They stay unseen until they land. */
+    private static final Map<Integer, Cubes> goes = new HashMap<>();
     /** Who stands on the other side and waits for our eyes to open, and how many land before them. */
     private static final Map<Integer, Integer> comes = new HashMap<>();
-    /** When each of them lands. */
-    private static final Map<Integer, Long> lands = new HashMap<>();
-    private static final Set<Integer> landed = new HashSet<>();
+    private static final Map<Integer, Cubes> lands = new HashMap<>();
+    /** The renderers whose shadow we have made smaller, and how big it was. All players of one build share one. */
+    private static final Map<ShadowAccess, Float> shadows = new HashMap<>();
 
     private static Veil veil = Veil.NONE;
     /** Since when the veil is as it is; while it closes, from when to when. */
@@ -57,42 +53,37 @@ final class Crossing {
     /** When the server said we stand in the next layer, or 0. */
     private static long there;
     private static @Nullable ClientLevel level;
-    /** How many of our own pushes are on the stack of the player that is drawn now. */
-    private static boolean pushed;
 
     static void reset() {
         goes.clear();
-        gone.clear();
         comes.clear();
         lands.clear();
-        landed.clear();
+        Cubes.forget();
         veil = Veil.NONE;
         there = 0;
-        pushed = false;
     }
 
-    /** Whether the screen is under the light, so that nothing written on it could be read. */
+    /** Whether the screen is under the black, so that nothing written on it could be read. */
     static boolean covered() {
         return shut() > 0.2;
     }
 
     /**
      * @param entity who
-     * @param ticks  until they are gone
-     * @param all    until the whole party is, and the server takes it away
+     * @param ticks  until they begin to come apart
+     * @param all    until the whole party is gone, and the server takes it away
      */
     static void leave(Minecraft mc, int entity, int ticks, int all) {
         long now = Util.getMillis();
-        goes.put(entity, now + ticks * 50L);
-        gone.remove(entity);
+        goes.put(entity, new Cubes(entity, true, now + ticks * 50L));
+        comes.remove(entity);
         lands.remove(entity);
         if (mc.player == null || entity != mc.player.getId()) return;
         veil = Veil.CLOSING;
         since = now;
-        closesFrom = now + ticks * 50L;
+        closesFrom = now + (ticks + Films.DISSOLVE_TICKS + Films.FLIGHT_TICKS) * 50L;
         shutAt = Math.max(closesFrom + 200, now + all * 50L - 100);
         there = 0;
-        mc.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRIGGER, 1.3f, 0.45f));
         if (!mc.player.isSpectator()) Projector.play(new LeaveFilm(() -> veil == Veil.CLOSING || veil == Veil.SHUT));
     }
 
@@ -116,15 +107,13 @@ final class Crossing {
         long now = Util.getMillis();
         if (veil != Veil.OPENING) set(shown ? Veil.OPENING : Veil.NONE);
         there = 0;
-        comes.forEach((entity, order) -> lands.put(entity, now + LAND_AFTER_MILLIS + order * APART_MILLIS));
-        landed.removeAll(comes.keySet());
+        int before = mc.player == null ? 0 : comes.getOrDefault(mc.player.getId(), 0);
+        comes.forEach((entity, order) -> lands.put(entity, new Cubes(entity, false, now + LAND_AFTER_MILLIS + order * APART_MILLIS)));
         comes.clear();
         // Whoever never came along is seen again.
         goes.clear();
-        gone.clear();
         if (!shown || mc.player == null) return;
-        mc.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRAVEL, 1.4f, 0.1f));
-        if (!mc.player.isSpectator()) Projector.play(new ArrivalFilm());
+        if (!mc.player.isSpectator()) Projector.play(new ArrivalFilm(0.75 + before * APART_MILLIS / 1000.0));
         else Projector.stop();
     }
 
@@ -144,82 +133,85 @@ final class Crossing {
         } else if (veil == Veil.OPENING && now - since > OPEN_MILLIS) set(Veil.NONE);
         else if (veil == Veil.NONE && !comes.isEmpty()) open(mc);
 
-        for (Map.Entry<Integer, Long> go : goes.entrySet()) {
-            Entity entity = level.getEntity(go.getKey());
-            if (entity == null) continue;
-            long left = go.getValue() - now;
-            if (left > 0) gather(entity, left);
-            else if (gone.add(go.getKey())) beam(entity, true);
-        }
-        goes.values().removeIf(at -> now - at > STUCK_MILLIS + LAND_MILLIS);
-        for (Map.Entry<Integer, Long> land : lands.entrySet()) {
-            Entity entity = level.getEntity(land.getKey());
-            if (entity != null && now >= land.getValue() && landed.add(land.getKey())) beam(entity, false);
-        }
-        lands.values().removeIf(at -> now - at > STRETCH_MILLIS + 1000);
+        for (Cubes cubes : both()) if (level.getEntity(cubes.entity) instanceof AbstractClientPlayer player) cubes.sounds(player);
+        goes.values().removeIf(cubes -> cubes.doneFor() > STUCK_MILLIS + LAND_MILLIS);
+        lands.values().removeIf(cubes -> cubes.doneFor() > 200);
+        if (goes.isEmpty() && lands.isEmpty()) Cubes.forget();
     }
 
-    /** Sparks out of the ground around them, more and faster as it comes nearer. */
-    private static void gather(Entity entity, long left) {
-        RandomSource random = level.random;
-        double near = 1 - Math.min(1, left / 1500.0);
-        for (int i = 0; i < 1 + (int) (near * 4); i++) {
-            double a = random.nextDouble() * Math.PI * 2, r = 0.9 - 0.4 * near;
-            level.addParticle(i % 2 == 0 ? ParticleTypes.WAX_ON : ParticleTypes.END_ROD, entity.getX() + Math.cos(a) * r, entity.getY() + random.nextDouble() * 0.4, entity.getZ() + Math.sin(a) * r,
-                    -Math.sin(a) * 0.04, 0.08 + near * 0.3, Math.cos(a) * 0.04);
+    private static List<Cubes> both() {
+        List<Cubes> all = new ArrayList<>(goes.values());
+        all.addAll(lands.values());
+        return all;
+    }
+
+    /** The little world this player goes into: the nearest one shown, if there is any. */
+    static @Nullable ShownWorld model(Entity player) {
+        ShownWorld best = null;
+        double near = MODEL_RANGE * MODEL_RANGE;
+        for (ShownWorld shown : player.level().getEntitiesOfClass(ShownWorld.class, player.getBoundingBox().inflate(MODEL_RANGE))) {
+            double far = shown.distanceToSqr(player);
+            if (far >= near) continue;
+            near = far;
+            best = shown;
         }
+        return best;
     }
 
-    /** The flash and the beam: up when they go, down when they come. */
-    private static void beam(Entity entity, boolean up) {
-        RandomSource random = level.random;
-        double x = entity.getX(), y = entity.getY(), z = entity.getZ();
-        level.addParticle(ParticleTypes.FLASH, x, y + 1, z, 0, 0, 0);
-        for (int i = 0; i < 36; i++) {
-            double high = random.nextDouble() * (up ? 2.2 : 9);
-            level.addParticle(ParticleTypes.END_ROD, x + (random.nextDouble() - 0.5) * 0.3, y + high, z + (random.nextDouble() - 0.5) * 0.3, 0, up ? 0.5 + random.nextDouble() * 0.9 : -high / 14, 0);
-        }
-        for (int i = 0; i < 14; i++) {
-            double a = random.nextDouble() * Math.PI * 2;
-            level.addParticle(ParticleTypes.WAX_ON, x, y + (up ? 1 : 0.2), z, Math.cos(a) * 3, up ? 1 : 0.5, Math.sin(a) * 3);
-        }
-        sound(entity, up ? SoundEvents.CHORUS_FRUIT_TELEPORT : SoundEvents.ENDERMAN_TELEPORT, up ? 1.5f : 0.7f);
-        sound(entity, SoundEvents.BEACON_POWER_SELECT, up ? 1.7f : 1.2f);
+    /** Everybody who goes and can be seen going. */
+    static List<AbstractClientPlayer> party() {
+        List<AbstractClientPlayer> party = new ArrayList<>();
+        if (level != null) for (int id : goes.keySet()) if (level.getEntity(id) instanceof AbstractClientPlayer player && !player.isSpectator()) party.add(player);
+        return party;
     }
 
-    private static void sound(Entity at, SoundEvent sound, float pitch) {
-        level.playLocalSound(at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, 0.9f, pitch, false);
-    }
-
-    /** 1 as they are, 0 not there, and thin and tall between. */
-    private static double shape(int entity) {
-        long now = Util.getMillis();
-        Long go = goes.get(entity), land = lands.get(entity);
-        if (comes.containsKey(entity)) return 0;
-        if (go != null) return Mth.clamp((go - now) / (double) STRETCH_MILLIS, 0, 1);
-        if (land != null) return Mth.clamp((now - land) / (double) STRETCH_MILLIS, 0, 1);
-        return 1;
-    }
-
-    /** Last of all who listen, so that nobody stops the player from being drawn after the stack was pushed. */
+    /** Last of all who listen: the body is drawn by us, as far as there is any. */
     static void before(RenderPlayerEvent.Pre event) {
-        if (goes.isEmpty() && comes.isEmpty() && lands.isEmpty()) return;
-        double shape = shape(event.getEntity().getId());
-        if (shape >= 1) return;
-        if (shape <= 0) {
+        if (Cubes.drawing) return;
+        shadows();
+        if (goes.isEmpty() && comes.isEmpty() && lands.isEmpty() || !(event.getEntity() instanceof AbstractClientPlayer player)) return;
+        if (comes.containsKey(player.getId())) {
             event.setCanceled(true);
+            shadow(event, 0);
             return;
         }
-        float wide = (float) shape, tall = (float) (1 + (1 - shape) * (1 - shape) * 3);
-        event.getPoseStack().pushPose();
-        event.getPoseStack().scale(wide, tall, wide);
-        pushed = true;
+        Cubes cubes = goes.containsKey(player.getId()) ? goes.get(player.getId()) : lands.get(player.getId());
+        if (cubes == null || (cubes.leaves ? !cubes.begun() : cubes.done())) return;
+        event.setCanceled(true);
+        shadow(event, cubes.whole());
+        if (!cubes.begun() || cubes.done()) return;
+        prepare(cubes, player, event.getPartialTick());
+        cubes.body(event.getRenderer(), player, event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
     }
 
-    static void after(RenderPlayerEvent.Post event) {
-        if (!pushed) return;
-        pushed = false;
-        event.getPoseStack().popPose();
+    /** The game draws the shadow after the body, whoever drew that. */
+    private static void shadow(RenderPlayerEvent.Pre event, float part) {
+        ShadowAccess renderer = (ShadowAccess) event.getRenderer();
+        shadows.put(renderer, renderer.killclaude$shadow());
+        renderer.killclaude$shadow(renderer.killclaude$shadow() * part);
+    }
+
+    private static void shadows() {
+        shadows.forEach(ShadowAccess::killclaude$shadow);
+        shadows.clear();
+    }
+
+    private static void prepare(Cubes cubes, AbstractClientPlayer player, float partialTick) {
+        ShownWorld model = cubes.leaves ? model(player) : null;
+        cubes.prepare(player, partialTick, model == null ? null : model.intake());
+    }
+
+    static void draw(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        shadows();
+        if (level == null || goes.isEmpty() && lands.isEmpty()) return;
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        for (Cubes cubes : both()) {
+            if (!cubes.begun() || cubes.done() || !(level.getEntity(cubes.entity) instanceof AbstractClientPlayer player)) continue;
+            prepare(cubes, player, partialTick);
+            cubes.draw(player, partialTick, event.getCamera().getPosition(), buffers);
+        }
     }
 
     /** 0 nothing covered, 1 all of it. */
@@ -235,6 +227,6 @@ final class Crossing {
 
     static void veil(GuiGraphics g) {
         int alpha = (int) Math.round(shut() * 255);
-        if (alpha > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24 | LIGHT);
+        if (alpha > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24);
     }
 }

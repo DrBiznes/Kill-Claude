@@ -32,7 +32,7 @@ public final class SledRun {
     private static final double FALLEN = 7, ASIDE = 9;
     /** From the middle of one waiting sled to the next. */
     private static final double ABREAST = 2.2;
-    private static final int LEFT_LYING = 200, NO_WAY_ON = 80, BACK_AFTER = 40;
+    private static final int LEFT_LYING = 200, NO_WAY_ON = 80, BACK_AFTER = 40, STRAYED = 12;
 
     private static final List<SledRun> ALL = new ArrayList<>();
 
@@ -42,7 +42,7 @@ public final class SledRun {
         final double home, side;
         double along, safe, mark;
         /** Ticks since it left the top, or -1; and since anybody sat on it; and since it got anywhere. */
-        int time = -1, left, stuck, gone;
+        int time = -1, left, stuck, gone, strayed;
         boolean finished;
 
         Rider(FreeSled sled, double home, double side) {
@@ -58,6 +58,7 @@ public final class SledRun {
     private final String owner;
     private final List<Rider> riders = new ArrayList<>();
     private final List<Vec3> loose;
+    private boolean strict;
     /** Told who is down, and after how many ticks. */
     private @Nullable BiConsumer<List<ServerPlayer>, Integer> finish;
     /** Told who went over the edge. */
@@ -132,6 +133,29 @@ public final class SledRun {
         return this;
     }
 
+    /**
+     * For a slide with ground round it: a sled that leaves the ice is put back, and does not only have to fall a long way. On The
+     * Lighthouse one could come off onto the mountain and sit there.
+     */
+    public SledRun strict() {
+        strict = true;
+        return this;
+    }
+
+    /** Whether a sled so far along is no longer on the chute. The end of it runs out onto the ground, and that is not leaving it. */
+    public static boolean offTheIce(ServerLevel level, Chute chute, Vec3 at, double along, int runnersDown) {
+        if (along > chute.length() - 14) return false;
+        double off = at.subtract(chute.at(along)).dot(chute.right(along)), over = at.y - chute.height(along, off);
+        if (Math.abs(off) > chute.half(along) + 1 || over < -3) return true;
+        if (runnersDown < 2) return false;
+        // Standing on something that is not the ride's ice.
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (double down = -0.5; down <= 2; down += 0.5) {
+            var block = level.getBlockState(BlockPos.containing(at.x + dx * 0.7, at.y - down, at.z + dz * 0.7)).getBlock();
+            if (block instanceof IceBlock) return false;
+        }
+        return true;
+    }
+
     /** Whoever is on the way down. */
     public List<ServerPlayer> underWay() {
         return riders.stream().filter(r -> r.time >= 0 && !r.finished).flatMap(r -> r.sled.riders().stream()).toList();
@@ -170,6 +194,8 @@ public final class SledRun {
             UUID id = SableBridge.assemble(level, pos, pos, pos, FreeSled.name(owner));
             if (id == null) continue;
             SableBridge.setMass(level, id, 0.3);
+            // Things to knock over, not hazards.
+            SableBridge.harmless(id, true);
             PhysicsRegistry.track(level, owner + "/loose", id);
         }
     }
@@ -208,7 +234,8 @@ public final class SledRun {
             if (!crew.isEmpty() && finish != null) finish.accept(crew, r.time);
         }
         boolean home = r.time < 0;
-        if (over < -FALLEN || Math.abs(off) > chute.half(r.along) + ASIDE || r.stuck > NO_WAY_ON) {
+        r.strayed = strict && offTheIce(level, chute, at, r.along, r.sled.runnersDown()) ? r.strayed + 1 : 0;
+        if (over < -FALLEN || Math.abs(off) > chute.half(r.along) + ASIDE || r.stuck > NO_WAY_ON || r.strayed > STRAYED) {
             if (crew.isEmpty()) back(r);
             else again(r, crew);
         } else if (!home && crew.isEmpty() && r.left > LEFT_LYING && level.players().stream().noneMatch(p -> p.position().distanceToSqr(at) < 9)) {
@@ -227,7 +254,7 @@ public final class SledRun {
         puff(r.sled.position(level));
         r.sled.set(level, at(s, 0), chute.yaw(s));
         r.along = r.safe = s;
-        r.stuck = 0;
+        r.stuck = r.strayed = 0;
         // It is on its way at once: standing before a jump with no speed is no fun.
         SableBridge.addVelocity(level, r.sled.id, chute.ahead(s).scale(7));
         puff(chute.at(s));
@@ -239,7 +266,7 @@ public final class SledRun {
         r.sled.set(level, at(r.home, r.side), chute.yaw(r.home));
         r.along = r.safe = r.home;
         r.time = -1;
-        r.left = r.stuck = 0;
+        r.left = r.stuck = r.strayed = 0;
         r.finished = false;
         if (riders.stream().allMatch(other -> other.time < 0)) stand();
     }

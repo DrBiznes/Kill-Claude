@@ -210,18 +210,18 @@ Each round has a set of its own behind a curtain, and its own targets. What each
 
 | Round | The set | Mark | What it asks |
 |---|---|---|---|
-| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,400** | Hold a streak. The top shelf is worth it only if you don't miss |
-| **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **3,200** | Look before you shoot. Thirty shots is fewer than there are targets |
-| **3. The Barker** | A camp at night: the gallery's own machine rolls out on a rail | **3,000** | Everything from 1 and 2, while it shoots back |
+| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,000** | Hold a streak. The top shelf is worth it only if you don't miss |
+| **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **2,200** | Look before you shoot. Thirty shots is fewer than there are targets |
+| **3. The Barker** | A camp at night: the gallery's own machine rolls out on a rail | **2,000** | Everything from 1 and 2, while it shoots back |
 
 **The Barker.** A tin showman on a rail with a megaphone, who called the scores. The bolted-on part is a gray cabinet on his back that rigs the game: targets that fold away a moment too soon.
 **Its unique thing: your score is its health, and it only shows a target when it is about to shoot.** Its hat, its megaphone and its two hands are targets, each up for the 1.0 s of warning before a cork flies from that part (a white line; 3). Hit the target and the cork doesn't come. So the bold way is the high-scoring way.
 
 | Part of the round | What is new |
 |---|---|
-| To 1,000 | One target at a time |
-| To 2,000 | Two at once, and it rolls along the rail |
-| To 3,000 | The cabinet on its back opens for 3 s after every fourth hit: 300, and it is the only way to the mark in thirty shots |
+| To 700 | One target at a time |
+| To 1,300 | Two at once, and it rolls along the rail |
+| To 2,000 | The cabinet on its back opens for 3 s after every fourth hit: 300, and it is the only way to the mark in thirty shots |
 
 - **Clear without a word of chat:** the board over the arch shows the mark, your score and your shots left. A target you could have hit glows for a moment after it folds.
 - **For a party** everybody shoots at once, each on their own lane's score, at the same targets. A target hit is hit for whoever was first. In round 3 the Barker has a target more for each player after the first.
@@ -293,16 +293,17 @@ Through the saloon's doors, and it is larger inside. **A simple fight** (james):
 
 ### 5d. Short Fuse
 
-The mine in the foot of the Rim, and **the world's puzzle branch** (james). **The tool is a bundle of dynamite sticks** and a knife: set a stick anywhere, cut its fuse to 1, 3 or 6 seconds, light it. A blast breaks marked rock and moves anything loose (GAME_DESIGN §1b), and that goes for a stick that hasn't gone off yet.
+The mine in the foot of the Rim, and **the world's puzzle branch** (james). **The tool is a bundle of dynamite sticks:** use throws a lit one where you look (about 8 blocks), sneak and use cuts the fuse to 1, 3 or 6 seconds, and a stick shows the seconds it has left. A blast breaks marked rock and moves anything loose (GAME_DESIGN §1b), and that goes for a stick that hasn't gone off yet.
 
 | Room | What it asks |
 |---|---|
-| 1. Two walls | A wall, and behind it another. One stick each is too slow: a door on a clock shuts between them. A short fuse at the far wall and a long one at the near, lit together |
-| 2. The ore cart | A loose cart has to reach a plate up a slope. One blast isn't enough, and two at once are too much: three sticks along the track, timed like steps |
+| 1. Two rocks | Two gold rocks, 26 blocks apart, too far to throw at both from one place. One alone shuts again after 2.5 s. A long fuse at one, run, a short fuse at the other |
+| 2. The ore cart | A loose cart in a trench has to reach the plate at its top end. Sticks thrown behind it, three or four of them |
 | 3. The cave-in | A wave comes down a tunnel. Fuses laid ahead of them, cut to the time they take |
 | 4. The Stamp Mill | |
 
-- **A puzzle checks the result, not the way** (GAME_DESIGN §1b). **Sticks come back** on a rack by each door, five at a time. Your own blast hurts you for 1 and throws you.
+- **Nothing is left to guess** (james, 2027-01-01, after playing it: "the puzzle doesnt work i cant throw or dont know what to do with the dynamite"). The rack puts the sticks in your hand, a line over the hotbar names the two buttons and the fuse, and each room's text says what to do.
+- **A puzzle checks the result, not the way** (GAME_DESIGN §1b). **Sticks come back:** five from a rack by each door, and five more to whoever has none. Your own blast hurts you for 1 and throws you.
 
 **The Stamp Mill.** Five iron stamps in a timber frame that crushed ore in a steady five-beat. The bolted-on part is a gray flywheel that makes it walk.
 **Its unique thing: its stamps come down in an order you can read, and a stick under a stamp that is coming down goes off inside it.** Any other blast only rocks it. So you count the beat, and cut the fuse to it.

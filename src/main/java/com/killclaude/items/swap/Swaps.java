@@ -104,7 +104,7 @@ public final class Swaps {
         Inventory inventory = player.getInventory();
         if (slot < 0 || slot >= inventory.getContainerSize() || slot == Inventory.SLOT_OFFHAND) return false;
         ItemStack old = inventory.getItem(slot);
-        if (old.isEmpty() || !PackRules.mayGo(player, slot, stack)) return false;
+        if (old.isEmpty() || !PackRules.mayGo(player, slot, stack) || com.killclaude.utility.freetrial.Loans.isLoan(old)) return false;
         ItemKind kind = ItemKind.of(old);
         if (ItemKind.of(stack) == ItemKind.PASSIVE) return kind == ItemKind.PASSIVE && !holdsRow(player, old);
         return asks(stack) && Inventory.isHotbarSlot(slot) && kind != ItemKind.TOOL && !(old.getItem() instanceof ItemKind.Bound);

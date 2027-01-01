@@ -82,18 +82,12 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 **Match these:** Load Test and its Dockhand, who throws crates (james played the branch twice and liked it both times). Moving Parts and its lifts. The chairlift, for a machine you can read, though it is not a Sable body.
 
-**Walking a crate along** (`physics/PlayerPush`, numbers in `PhysicsTuning`; **Claude's call**, 0.2.3, after james asked for it "better, smoother"):
+**A crate is a block of wood on ice** (james, 2026-12-31: as simple as base Sable, with no behaviour of its own). `killclaude:push_crate` is in `sable:slippery`, so it has Sable's ice friction: walked into or shot, it glides until something stops it.
 
-- **You have it by the side you walk at.** It goes straight away from that side, never along it, also when you come at a slant. Past a corner you have no side. More than 70 degrees off is walking past.
-- **At your own pace,** a little under it so you stay against it: a walk is 4.1 blocks a second, a sprint 4.5 at most, a sneak a third. Up to mass 1 at full pace (a crate is 0.5), heavier slower by as much as it is heavier, over mass 3 not at all.
-- **It slides.** While pushed it loses its spin and its speed to the side, so it doesn't turn, tip or tumble on a flat floor. Off a ledge it falls as before. A barrel on a roll keeps its spin and is not braked: it is pushed to roll (ROOM_KIT §4g).
-- **It starts a moment before you reach it** (0.4 blocks, and more the faster you come), so you walk into something already under way, and **it stops with you:** braked hard once you slow down for three ticks running, stand or turn away. It ends about a quarter of a block farther ahead of you than it was while you pushed.
-- **On a deck that moves,** speeds count on the deck: riding it is not walking, and a crate pushed across it keeps the deck's own speed.
-- **Two on one side** push no faster than one. From opposite sides they hold each other up; at a corner it goes off at a slant.
-- **Hits still win.** Anything that drives it faster than a push could (a shot, a blast, a throw) lets it fly, and Tool Use takes it out of a pusher's hands. The pusher gets the kill for what it lands on.
-- **Why it was rough before:** it got a kick once a game tick, capped below a walk, so the floor's grip took speed off between kicks and the walker ran into it again and again. It was only pushed within 0.4 blocks, and a client sees a body a moment late, so a crate at speed kept leaving that reach, was braked, and was caught again. And it went the way the player moved, which against a side is along it.
-- **Others see it** (MOTION §1a): leant in, both hands on it.
-- **Checked:** game test `sablePlayerPush`, and a robot with a real client (`KC_SELFTEST_ONLY=push`): the crate held 3.94 blocks a second to the hundredth, with the walker 0.3 blocks behind its side as the server sees them, and ended 0.55 ahead of them after the stop; at a slant it went straight on. No person has pushed one yet; a sprint, two pushers and a client far from the server were not tried.
+- **The one thing we add** (`physics/PlayerPush`): base Sable gives a player no way to move a body by walking into it. A body slower than its pusher is brought up to their pace (4.5 blocks a second at most), straight away from the side they are at. Nothing steers, brakes or steadies it after that. Up to mass 1 at full pace, heavier slower by as much as it is heavier, over mass 3 not at all.
+- **The kick gets the kill,** and others see the pusher lean in (MOTION §1a).
+- **A shot sends it far:** on a flat floor about 11 blocks for a light shot and 15 for a heavy one, where it was 0.2 and 8.
+- **Plates catch crates** (james, 2026-12-31; `physics/PlateCatch`): one that comes onto a floor plate is stopped there, and walking into it does nothing for a second, so whoever pushed it on can stop behind it. Then it is loose again.
 
 **How far it is:** explosions, feet, the Hookshot, Tool Use, bosses, guns, spells and blades move loose bodies, all by one rule (`physics/Push`, ROOM_KIT §4g). Enemies' shots and thrown kegs don't yet. The first toys, a rolling barrel, a stone to tip and a swing, are in the playground.
 
@@ -160,7 +154,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   real choice: the third branch pays, and it makes everything harder (§3).
 - **Beating the Guardian frees the Keeper, and the Keeper takes you on** (**Decided**, james, 2026-12-29). They climb out, walk to their spot and wait, with a mark on
   the bar at the bottom. Nobody is moved by itself: the party stays as long as it likes, to open chests and use shrines and shops, while the clock runs and
-  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes: sparks, a beam, light over the screen, and the same way down in the next layer ([CAMERA.md](CAMERA.md) §4d). Only the ways into branches are shut once the
+  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes: the Keeper shows the next world as a little model, the party streams into it as cubes, the screen goes black, and they are put together again in the next layer ([CAMERA.md](CAMERA.md) §4d). Only the ways into branches are shut once the
   Guardian is down (`Run.askKeeper`, [BOSSES.md](BOSSES.md) §1a).
 - **Tokens stay in the layer they were won in** (**Decided**, james, 2026-12-29: "reset tokens between layers like ror2"). Everything else comes along.
 - **Hub monument:** a slot per branch in the game, filled over many runs.
@@ -176,7 +170,7 @@ A run is four layers and an ending. The whole game, with the loop that comes aft
 | Layer 2 | **The Sandbox or The Frontier,** drawn by the seed. Cold Storage joins them after 0.1.0 (**Decided**, james, 2026-12-28) | 12 to 15 min |
 | Layer 3 | **Cold Storage or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Latent Space takes Cold Storage's place with the layer 4 update | 12 to 15 min |
 | Layer 4 | **New World,** always (**Decided**, james, 2026-12-28). Not in 0.1.0 | 17 min |
-| Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier | 16 min |
+| Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier. **Parked for now** (james, 2026-12-31) | 16 min |
 
 About 80 minutes for new players. No world comes up twice in a run.
 
@@ -215,7 +209,7 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 
 ### 2.6 The last world starts
 - **The Rebalance** (**Decided**, james, 2026-12-27; no scene): as the last layer starts, each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
-- After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
+- After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). **Parked** (james, 2026-12-31): for now the run is won with that Guardian. There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
 
 ### 2.7 Layer 4, and the taken-over look
 *Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28).*
@@ -272,7 +266,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).
 - **Co-op:** enemy health and numbers scale with the party. Puzzles work alone.
-- **Between runs:** challenges unlock items, weapons, classes, branches and worlds into the pool. Never raw stats. Claude remembers you.
+- **Between runs:** challenges unlock items, weapons, classes, branches and worlds into the pool. Never raw stats, with one exception (**Decided**, james, 2026-12-31): the ranch's small boosts from food and play things ([RANCH.md](RANCH.md) §6). Claude remembers you.
 
 ## 4. Open questions
 

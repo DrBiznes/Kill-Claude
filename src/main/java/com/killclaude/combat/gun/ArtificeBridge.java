@@ -8,7 +8,7 @@ import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
-import com.killclaude.combat.gun.shot.ShotModule;
+import com.killclaude.combat.gun.shot.ShotKind;
 import com.killclaude.items.Passive;
 import com.killclaude.items.ProcFeed;
 import com.killclaude.items.fx.ItemFx;
@@ -53,8 +53,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnGuns}
- * and {@link OwnModifiers} import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
+ * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnModifiers}
+ * and our own guns ({@code own}) import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
  * those files are what change.
  *
  * <ul>
@@ -107,13 +107,13 @@ public final class ArtificeBridge {
     // --- Our own shots --------------------------------------------------------------------------------
 
     /** On a shot that isn't a bullet: what flies instead ({@code combat/gun/shot}). */
-    static final ComponentType<ShotModule.Kind> OWN_SHOT = new ComponentType<>(KcIds.id("own_shot"), () -> null);
+    public static final ComponentType<ShotKind<?>> OWN_SHOT = new ComponentType<>(KcIds.id("own_shot"), () -> null);
 
     /** Iron's Arms has no way to shoot something else, so its bullet is stopped at the door and ours takes its place, its way and its damage. */
     private static void onBulletJoins(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof Bullet bullet) || !(bullet.getOwner() instanceof ServerPlayer shooter)) return;
         ShotProfile profile = bullet.getProfile();
-        ShotModule.Kind kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
+        ShotKind<?> kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
         if (kind == null || !CombatZones.isCombatZone(shooter)) return;
         event.setCanceled(true);
         com.killclaude.combat.gun.shot.OwnShot shot = kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage() * GunPower.of(profile.itemStack()), bullet.position(), bullet.getDeltaMovement());
@@ -341,6 +341,21 @@ public final class ArtificeBridge {
     public static void readyForTest(ServerPlayer shooter) {
         io.redspace.irons_artifice.item.FireDelayState.clear(shooter);
         shooter.setOldPosAndRot();
+    }
+
+    /** Stands still and has no recoil, whatever the last shot did, so that every shot of a test goes where it is aimed. */
+    public static void steadyForTest(ServerPlayer shooter) {
+        shooter.setData(io.redspace.irons_artifice.registry.DataAttachmentRegistry.RECOIL, io.redspace.irons_artifice.data.RecoilState.NONE);
+        shooter.setOldPosAndRot();
+    }
+
+    /** Whether the wait after the last shot is over. */
+    public static boolean restedForTest(ServerPlayer shooter) {
+        return io.redspace.irons_artifice.item.FireDelayState.remaining(shooter) == 0;
+    }
+
+    public static boolean isReloading(ItemStack gun) {
+        return gun.getItem() instanceof GunItem && GunItem.isReloading(gun);
     }
 
     /** Starts a reload as if the player pressed the key. */

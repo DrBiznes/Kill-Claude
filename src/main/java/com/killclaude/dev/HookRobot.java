@@ -60,7 +60,8 @@ final class HookRobot {
 
     /** A run whose aim it is, and in through its door. */
     static void enter(String id) {
-        start(id);
+        // Not at its boss: whoever starts there has the tool already.
+        start(id, "branch/" + id);
         act(() -> {
             String slot = run.dealt().entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey();
             run.travel(run.hub(), "wing:" + slot, run.party());
@@ -159,12 +160,12 @@ final class HookRobot {
         waitTicks(10);
         quick("pull_request_2_handle");
         pull(on(() -> site.handles().entity("west")));
-        waitTicks(50);
+        waitTicks(34);
         quick("pull_request_2_steps");
         leap(new Vec3(0.5, 2.5, 90), 78, "the first drawer");
         waitTicks(6);
         pull(on(() -> site.handles().entity("east")));
-        waitTicks(50);
+        waitTicks(34);
         check(on(() -> SableBridge.bodyUnder(me()) != null), "fell off the first drawer while pulling the second: " + on(() -> local(me().position())));
         // Straight up to the anchor would be from too far: over to the second first.
         leap(new Vec3(0.5, 2.5, 100), 87, "the second drawer");
@@ -333,25 +334,52 @@ final class HookRobot {
                 .min(Comparator.comparingDouble(p -> Vec3.atCenterOf(site.site.world(p)).distanceTo(me().position()))).orElse(null);
     }
 
-    /** In front of a handle that can be pulled, and pulls it. */
+    /** In the last round the handles are on two sides: which of them is next. */
+    private static boolean otherSide;
+
+    /** Out of a wall comes a drawer, up onto it by its anchor, and the handle on the boss that shows from there. */
     private static void handle(StackerEntity boss, Vec3 centre) {
-        until("a handle", 300, () -> !boss.handles().isEmpty());
-        HandleEntity handle = on(() -> boss.handles().getFirst());
-        act(() -> {
-            Vec3 out = handle.aimPoint().subtract(centre).multiply(1, 0, 1).normalize().scale(11);
-            run.teleport(me(), centre.add(out), 0);
-        });
+        until("the stacker to be up with its handles", 300, () -> boss.handles().size() > 0 || boss.getEnemyState() == EnemyState.MOVE);
+        double yaw = on(() -> (double) boss.getYRot()) + (boss.round() == 2 ? 180 : boss.round() == 3 ? (otherSide ? -90 : 90) : 0);
+        Vec3 way = com.killclaude.enemy.KcEnemyEntity.dirOfYaw((float) yaw);
+        // A handle that faces straight along one of the two is seen from either drawer of that side: the one I am nearer.
+        Vec3 me = on(() -> local(me().position()));
+        int x = Math.abs(way.x) < 0.4 ? (me.x < 0.5 ? -1 : 1) : way.x < 0 ? -1 : 1;
+        int z = Math.abs(way.z) < 0.4 ? (me.z < 258.5 ? -1 : 1) : way.z < 0 ? -1 : 1;
+        String id = "boss_" + (z < 0 ? "n" : "s") + (x < 0 ? "w" : "e");
+        boolean there = on(() -> local(me().position()).y > 13 && local(me().position()).x * x > 6 && (local(me().position()).z - 258.5) * z > 4);
+        if (!there) {
+            teleport(new Vec3(0.5 + 3 * x, 9, 258.5 + 8 * z));
+            until("the drawer " + id + "'s handle", 300, () -> site.handles().entity(id) != null && site.handles().entity(id).isReady());
+            pull(on(() -> site.handles().entity(id)));
+            waitTicks(28);
+            // What it shoots may have knocked me under the drawer, where the anchor is hidden.
+            teleport(new Vec3(0.5 + 3 * x, 9, 258.5 + 8 * z));
+            waitTicks(2);
+            grab(new BlockPos(8 * x, 19, 258 + 8 * z));
+            letGo();
+            waitTicks(14);
+            Vec3 on = on(() -> local(me().position()));
+            check(on.y > 13, "not up on " + id + ": " + on);
+        }
+        until("a handle on the boss", 100, () -> !boss.handles().isEmpty());
+        HandleEntity handle = on(() -> boss.handles().stream().min(Comparator.comparingDouble(h -> h.position().distanceTo(me().position()))).orElseThrow());
         PlaygroundSelfTest.aimAt = handle::aimPoint;
-        waitTicks(6);
+        waitTicks(4);
         quick("pull_request_boss_r" + on(boss::round) + "_handle");
         pull(handle);
+        if (boss.round() == 3) otherSide = !otherSide;
     }
 
     // ---- Moves ----------------------------------------------------------------------------------
 
     static void start(String id) {
+        start(id, id);
+    }
+
+    private static void start(String id, String at) {
         act(() -> RunSelfTest.server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "terraces", RunSelfTest.SEED, StartingSet.BLADE, id));
+        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "terraces", RunSelfTest.SEED, StartingSet.BLADE, at));
         if (refused != null) throw new RunSelfTest.Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         run = RunManager.current();

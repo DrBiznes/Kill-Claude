@@ -1,0 +1,5 @@
+{
+  "item.killclaude.heap_dump": "Heap Dump",
+  "item.killclaude.heap_dump.desc": "A great shovel. LMB: 2 wide blows for 26, then a chop into the floor for 42 damage.",
+  "item.killclaude.heap_dump.more": "RMB scoops up the floor and flings the rubble 9 blocks ahead for 34, knocking them back. Every 8 seconds."
+}

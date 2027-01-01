@@ -91,6 +91,7 @@ replaces the old one, so a crash leaves a whole save. No backup is kept, because
 - What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet. What they put down themselves can still be taken by anyone, but not items (COMBAT §2.2c): those are their owner's alone, also in a save from before that rule.
 - Whoever comes back has all their hearts before their health is set (`RunItems.giveBack`), or things that heal would be used up on hearts that were never missing.
 - No save is written while a weapon is in the weapon shrine or an item hangs on somebody's cursor: they are in nobody's pack.
+- The ranch has two (`ranch`, RANCH §12): `ranch_boosts`, everybody's boosts, goes along to the next layer; `ranch_paid`, what this layer paid for, doesn't. What a player ate and which branches their garden grows for is in no save: it is noted in their profile under the run's id (RANCH §12b), and `Run.kept()` tells whether a save has made it final.
 - A shop's `ShopPlan` is a save part and not drawn from the seed again, because the director may have changed it.
 - Whoever was in the run and isn't here can still join later, with what they had. A new friend comes in with their own starting set.
 - Everyone stands where they stood, unless that is a doorway, the edge of a fight or not firm ground. Then it is the nearest entrance.

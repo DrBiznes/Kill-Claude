@@ -264,6 +264,7 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 
 - **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable in the workshop, a round observatory between the main road and the town square: eight places on the ground floor, nine round the shaft on the floor below. Its card is like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
   played it, and when you were last there. **The card shows only when you stand within four blocks or look at the table** (ROOM_KIT §4c). What floats there by itself is one chat by the way in.
+- **The Keeper carries the same model** on the way between layers ([CAMERA.md](CAMERA.md) §4d), so there is one model of each world, never two (**Decided**, james, 2026-12-31). Each has weather that moves, a landmark and a moving thing seen from every side, and an empty bone `intake` where the party goes in. It still fits 24 × 24 on the table. All five are written by their scripts (`art/scripts/hub_models.py`, `hub_worlds.py`, `hub_worlds_two.py`); edit those, not their output. **Nobody has seen them in the game or in Blockbench.**
 - **Behind each table hangs that world's branch wool,** on the wall: a small cube of wool for each branch you have finished, a peg for each you haven't. It is what the monument showed, by world. A new branch gets its peg by itself (`Layer.branches`).
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
@@ -493,7 +494,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes** and the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
-| **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs, errands and clothes | Its page to james first. Then beside weapons and enemies |
+| **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs, and clothes | Its page to james first. Then beside weapons and enemies |
 | **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the places in `HubWorlds` | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
 | **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
 
@@ -525,7 +526,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Pick a starting kit** at the kit bays in the gatehouse: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
 - **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude at the gate (§8a).
-- **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
+- **Only watch** by **Spectate** in the start screen, or by clicking the bench beside the gate, and play again the same way ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
 - **Talk.** Nobody explains the plot (STORY §2b).
 - **Meet your friends** at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). The invite itself is in [LOBBY.md](LOBBY.md).
 - Nothing hurts you for good, you never get hungry, and furniture can't be used, only doors.

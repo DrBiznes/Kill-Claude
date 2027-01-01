@@ -308,7 +308,7 @@ public final class DirectorGameTests {
         var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
         var bag = player.getInventory();
         bag.clearContent();
-        List<WeaponLoot.Entry> wands = WeaponLoot.all().stream().filter(e -> e.kind() == WeaponLoot.Kind.WAND).toList();
+        List<WeaponLoot.Entry> wands = WeaponLoot.all().stream().filter(e -> e.kind() == WeaponLoot.Kind.MAGIC).toList();
         bag.setItem(0, wands.get(0).stack().get());
         Trade weapon = new Trade(List.of(wands.get(0).id()), wands.get(1).id());
         helper.assertTrue(!weapon.make(player) && wands.get(0).id().equals(Trade.id(bag.getItem(0))), "took their only weapon");

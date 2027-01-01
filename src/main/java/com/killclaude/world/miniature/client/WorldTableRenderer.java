@@ -40,11 +40,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.instance.InstancedAnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
@@ -56,8 +58,8 @@ import software.bernie.geckolib.util.RenderUtil;
  * computer has earned them (docs/HUB.md §4a). A place whose world they can't know of yet is a bench with things on it.
  */
 public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableBlock.Table> {
-    private static final ResourceLocation TABLE = KcIds.id("world_table"), SHEET = KcIds.id("world_sheet");
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), UNFINISHED = RawAnimation.begin().thenLoop("unfinished"), REVEAL = RawAnimation.begin().thenPlayAndHold("reveal");
+    static final ResourceLocation TABLE = KcIds.id("world_table"), SHEET = KcIds.id("world_sheet");
+    static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), UNFINISHED = RawAnimation.begin().thenLoop("unfinished"), REVEAL = RawAnimation.begin().thenPlayAndHold("reveal");
     /** When in the sheet's way up the world under it may show, and when the sheet is gone. In seconds. */
     private static final double WORLD_SHOWS = 0.6, SHEET_GONE = 1.2;
     private static final double TOP = 12 / 16.0;
@@ -80,13 +82,14 @@ public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableB
                     new Thing(Blocks.WHITE_WOOL.defaultBlockState(), 0.25f, 0.35, 0.4, 30), new Thing(Blocks.STONE_BRICKS.defaultBlockState(), 0.25f, -0.4, -0.45, -10)));
 
     /** One model being drawn, with a clock of its own. */
-    private static final class Piece implements GeoAnimatable {
+    static final class Piece implements GeoAnimatable {
         private final AnimatableInstanceCache cache = new InstancedAnimatableInstanceCache(this);
-        private RawAnimation plays = IDLE;
+        /** Null for one that stands still. */
+        @Nullable RawAnimation plays = IDLE;
 
         @Override
         public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-            controllers.add(new AnimationController<>(this, 0, state -> state.setAndContinue(plays)));
+            controllers.add(new AnimationController<>(this, 0, state -> plays == null ? PlayState.STOP : state.setAndContinue(plays)));
         }
 
         @Override
@@ -235,7 +238,7 @@ public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableB
         pose.popPose();
     }
 
-    private static GeoObjectRenderer<Piece> model(ResourceLocation id) {
+    static GeoObjectRenderer<Piece> model(ResourceLocation id) {
         GeoObjectRenderer<Piece> renderer = new GeoObjectRenderer<>(new DefaultedBlockGeoModel<>(id));
         ResourceLocation glow = id.withPath(path -> "textures/block/" + path + "_glowmask.png");
         if (Minecraft.getInstance().getResourceManager().getResource(glow).isPresent()) renderer.addRenderLayer(new AutoGlowingGeoLayer<>(renderer));

@@ -100,6 +100,13 @@ public final class Parts {
         g.drawString(font, Fonts.small(text), tx, ty - 1, Ui.OAT_DARK, false);
     }
 
+    /** A small flat button with one word on it, like a tab. @param on for the one of several that is picked */
+    public static void press(GuiGraphics g, Font font, Component label, int bx, int by, int wide, int tall, boolean on, boolean over, int colour) {
+        g.fill(bx + 1, by + 1, bx + wide - 1, by + tall - 1, on ? Ui.SLATE_2 : Ui.SLATE);
+        Ui.edge(g, bx, by, wide, tall, on ? Ui.IVORY : over ? Ui.CLAY : Ui.SLATE_3);
+        Ui.fitted(g, font, Fonts.small(label), bx + wide / 2, by + (tall - 7) / 2, wide - 4, 1, colour, true);
+    }
+
     /** A thin bar for how far a task is, with its numbers at the right end. */
     public static void progress(GuiGraphics g, Font font, int tx, int ty, int wide, int have, int need) {
         Component numbers = Fonts.small(Math.min(have, need) + " / " + need);

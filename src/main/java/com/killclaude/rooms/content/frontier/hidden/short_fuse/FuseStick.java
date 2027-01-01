@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.frontier.hidden.short_fuse;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -52,6 +53,9 @@ public class FuseStick extends Entity {
         }
         int left = fuse() - 1;
         entityData.set(FUSE, left);
+        // The seconds left, over it: this is how a fuse is learnt.
+        setCustomName(Component.literal(Integer.toString((left + 19) / 20)));
+        setCustomNameVisible(true);
         if (left > 0) return;
         discard();
         ServerLevel level = (ServerLevel) level();

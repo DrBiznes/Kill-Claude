@@ -73,7 +73,7 @@ public final class RegistryStations implements Stations.Many {
     /** On none of the pages for blocks, gun parts, passives or weapons. */
     private static boolean plain(Item item) {
         String id = BuiltInRegistries.ITEM.getKey(item).getPath();
-        return !(item instanceof BlockItem) && !(item instanceof ModifierItem) && !(item instanceof PassiveItem) && WeaponLoot.all().stream().noneMatch(entry -> entry.id().equals(id));
+        return !(item instanceof BlockItem) && !(item instanceof ModifierItem) && !(item instanceof PassiveItem) && !(item instanceof com.killclaude.utility.UtilityItem) && WeaponLoot.all().stream().noneMatch(entry -> entry.id().equals(id));
     }
 
     private static List<StationButton> items(Predicate<Item> which) {

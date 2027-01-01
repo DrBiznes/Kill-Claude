@@ -8,7 +8,7 @@
   "killclaude.watch.off": "You're playing again.",
   "killclaude.watch.off.now": "You're playing again, from the next run on. %s the bench again to watch this one.",
   "killclaude.watch.full": "Four are playing already, so there's no room for you yet.",
-  "killclaude.watch.fifth": "Four are playing already, so you're watching. If somebody makes room, the bench by the gate lets you play.",
+  "killclaude.watch.fifth": "Four are playing already, so you're watching. If somebody makes room, take their seat here or at the bench by the gate.",
   "killclaude.watch.said.on": "%s is watching.",
   "killclaude.watch.said.off": "%s is playing.",
   "killclaude.watch.playing": "You're in the run. You can choose to watch in the hub.",

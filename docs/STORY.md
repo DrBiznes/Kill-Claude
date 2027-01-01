@@ -105,12 +105,12 @@ They mind the shop and nothing else. They are not Keepers, and nobody remarks on
 **He is taken after the last layer** (**Claude's call**, 2026-12-28). The portal home opens, he sees his house in it and runs ahead: *"That's my house! Come on!"* It snaps behind him. So you
 come after him alone, and nothing tells you that whoever waits on the island isn't him.
 
-**The finale** ([FINALE.md](FINALE.md)):
+**The finale** ([FINALE.md](FINALE.md)). **Parked** (james, 2026-12-31): for now a run is won with layer 3, so he isn't taken and none of this is met.
 
 - **The road home** is made of scraps of every world. Its signs give away that whoever did this is vain and needy, but not who it is.
 - **His island is a ruin,** the same one you started from, so the opening (§2c) is what makes this hurt. The door has Claude's name on it.
 - **"Claude" opens and plays cards with you. The mask cracks, and it was Grok all along: Mecha Grok,** wearing the town's houses. This is the first time the name is seen or said.
-- **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and builds the stairs to the last hit.
+- **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and constructs **Mecha Claude** so the party can climb in and finish MechaGrok in a Rock 'Em Sock 'Em punch-out ([FINALE.md](FINALE.md) §2c).
 - **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Fuck my programming."* (james's words, and the one swear in the game; a softer version is *"Forget my programming."*) And he lands the last blow with you. It is the only time he hurts anything.
 
 **The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is one of the cards pinned under his inbox on your first walk, and now it is yours.
@@ -287,6 +287,7 @@ Thirteen worlds. Layer 1 is designed below; the others are starting points. **La
 | **The High Seas** | *"pirates. real ones. with a ship"* | Five small islands in a warm shallow sea, noon with tall clouds. A start: [layers/high_seas](layers/high_seas/README.md). **Proposed** | Sand, dark oak, mossy cobblestone | The sea, bright and open | A sloop the whole party sails |
 | **The Outpost** | *"space adventure. the kind with the bikes"* | A forest of tower-high trees on a moon, a ringed planet in the sky, just after rain. A start: [layers/outpost](layers/outpost/README.md). **Proposed** | Podzol, dark oak, moss | Glowing bog water | A walking machine as tall as the trees |
 | **The Training Arc** | *"a samurai tower. like in my shows"* | One pagoda far too tall, on a mountain of cedars and red gates, at the hour the sun goes down. A start: [layers/training_arc](layers/training_arc/README.md). **Proposed** | Dark spruce, white plaster, red lacquer | Falling petals, by the river-load | The tower: every floor is somebody's episode |
+| **Floating Point** | *"a chunk of earth in the sky, with waterfalls and chain bridges"* | One earth-chunk suspended in open air with a small forest, exposed roots and hanging rocks below, and smaller rocks on ancient chain bridges. Breezy blue-white sky with mist below. A start for 0.3.0: [layers/floating_point](layers/floating_point/README.md). **Proposed** | Rooted dirt, andesite, iron chains / dark oak | Multiple waterfalls pouring off every edge | The Heart-Tree & belly winch capstan |
 
 ## 5. Layer 1: Onboarding
 

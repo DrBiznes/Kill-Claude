@@ -99,6 +99,8 @@ public final class MapFeed {
         if (!CombatZones.isCombatZone(player)) return View.NONE;
         Site site = site(player, run);
         if (site == null) return extraInside ? View.INSIDE : View.OPEN;
-        return site.mapInside(player.position().subtract(Vec3.atLowerCornerOf(site.origin))) ? View.INSIDE : View.OPEN;
+        Vec3 feet = player.position().subtract(Vec3.atLowerCornerOf(site.origin));
+        if (site.mapHidden(feet)) return View.NONE;
+        return site.mapInside(feet) ? View.INSIDE : View.OPEN;
     }
 }

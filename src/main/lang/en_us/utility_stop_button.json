@@ -1,0 +1,6 @@
+{
+  "item.killclaude.stop_button": "Stop Button",
+  "item.killclaude.stop_button.desc": "LMB: every enemy shot in the room is gone, and enemies near you are thrown back. No damage.",
+  "item.killclaude.stop_button.more": "Kept if there is nothing to stop.",
+  "entity.killclaude.stop_button_slam": "Stop Button"
+}

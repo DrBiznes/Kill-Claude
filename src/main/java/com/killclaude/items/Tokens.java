@@ -6,6 +6,7 @@ import com.killclaude.director.Economy;
 import com.killclaude.director.FightRules;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.ranch.food.Meals;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.stats.Stats;
@@ -38,7 +39,16 @@ public final class Tokens {
         return player.hasData(ItemModule.TOKENS.get()) ? player.getData(ItemModule.TOKENS.get()) : 0;
     }
 
+    /** Whoever had Carrot Cake at the ranch gets a tenth more ({@code ranch/food/Meals}). */
     public static void add(ServerPlayer player, int amount) {
+        if (amount <= 0) return;
+        int more = Meals.more(player, amount);
+        set(player, balance(player) + amount + more);
+        if (more > 0) Stats.earned(player, more, "meal");
+    }
+
+    /** What they had already, for somebody who comes back into a run. */
+    static void giveBack(ServerPlayer player, int amount) {
         if (amount > 0) set(player, balance(player) + amount);
     }
 

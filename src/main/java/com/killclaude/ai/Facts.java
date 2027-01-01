@@ -1,11 +1,15 @@
 package com.killclaude.ai;
 
+import com.killclaude.combat.gun.own.OwnGuns;
+import com.killclaude.combat.spell.Spell;
+import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
 import com.killclaude.layout.Wings;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,14 +30,9 @@ public final class Facts {
     private static final Map<String, String> WEAPONS = new LinkedHashMap<>();
 
     static {
-        WEAPONS.put("token_stream", "gun, fast stream of weak bullets");
+        // A gun of our own says it itself.
+        OwnGuns.ALL.forEach(gun -> WEAPONS.put(gun.id(), gun.fact()));
         WEAPONS.put("hot_path", "gun, sets things on fire and the fire spreads");
-        WEAPONS.put("breaking_change", "shotgun with a kick that throws you back");
-        WEAPONS.put("full_stop", "heavy gun, slow and hard");
-        WEAPONS.put("edge_case", "revolver whose bullets bounce off walls");
-        WEAPONS.put("long_context", "long rifle with a scope");
-        WEAPONS.put("hello_world", "revolver, plain and quick to reload");
-        WEAPONS.put("quick_reply", "revolver, very fast shots");
         WEAPONS.put("long_poll", "scoped musket, one shot at a time");
         WEAPONS.put("hard_stop", "pistol, one heavy shot that knocks back");
         WEAPONS.put("batch_job", "shotgun whose pellets go through enemies");
@@ -42,64 +41,34 @@ public final class Facts {
         WEAPONS.put("live_wire", "fast revolver, lightning jumps between enemies");
         WEAPONS.put("deep_copy", "musket, one heavy shot through a whole line");
         WEAPONS.put("air_gapped", "revolver made for shooting in the air");
-        WEAPONS.put("cold_cache", "pistol, freezes and bursts into ice");
         WEAPONS.put("linked_list", "rifle that chains enemies together");
         WEAPONS.put("pull_request", "musket that reels in whatever it hits");
-        WEAPONS.put("spray_pray", "automatic shotgun, wild");
         WEAPONS.put("bounce_rate", "revolver whose bullets bounce three times");
         WEAPONS.put("heuristic", "revolver whose bullets seek enemies");
-        WEAPONS.put("autopilot", "heavy rifle, automatic");
-        WEAPONS.put("garbage_collector", "musket, opens a gravity well that pulls enemies in");
         WEAPONS.put("spin_up", "automatic rifle, stronger the longer it fires");
         WEAPONS.put("ghost_in_the_machine", "revolver, throws soul coins to shoot");
-        WEAPONS.put("packet_storm", "shotgun, a cloud of pellets with lightning");
         WEAPONS.put("freeze_frame", "automatic rifle, freezes and bursts into ice");
-        WEAPONS.put("flame_war", "automatic, sprays burning bullets");
         WEAPONS.put("infinite_loop", "revolver, very fast, some shots are free");
-        WEAPONS.put("zero_day", "rifle, seeking bullets that pierce and spread lightning");
-        WEAPONS.put("context_collapse", "musket, pulls everyone together and explodes");
-        WEAPONS.put("monolith", "automatic rifle, ice and lightning, stronger the longer it fires");
-        WEAPONS.put("verbose_mode", "fast stream of bullets, four at a time, wide");
-        WEAPONS.put("keep_alive", "fast stream of bullets, kills refill it");
-        WEAPONS.put("remote_call", "musket, stronger the farther away");
         WEAPONS.put("final_answer", "revolver, the last shot does triple damage");
         WEAPONS.put("cold_start", "revolver, freezes, first shot after a reload does double");
         WEAPONS.put("random_seed", "automatic rifle, every shot does random damage");
         WEAPONS.put("edge_network", "scoped rifle, stronger the farther away");
         WEAPONS.put("stream_of_consciousness", "fast stream of bullets with lightning, kills refill it");
-        WEAPONS.put("duck_launcher", "launcher, rubber ducks that bounce twice and burst among a group");
-        WEAPONS.put("popup_blocker", "automatic, windows stick to an enemy and the fifth closes them all with a bang");
-        WEAPONS.put("not_found", "pistol whose bullets vanish and turn up behind the nearest enemy, even through walls");
-        WEAPONS.put("kernel_panic", "grenade launcher whose shell goes off twice, the second blast bigger; best on packs that stand together");
-        WEAPONS.put("beam_search", "beam gun that forks from whom it hits to three enemies near them; wants a pack");
-        WEAPONS.put("ship_it", "rocket launcher, two slow rockets with a huge blast and four small homing rockets after it");
-        WEAPONS.put("uplink", "marks a spot and a pillar of light comes down that follows the aim slowly; hurts everybody in it, weak against fast enemies");
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");
-        WEAPONS.put("legacy_code", "a huge slow stone sword, wide heavy swings, can leap and smash the ground");
+        WEAPONS.put("legacy_code", "a huge slow stone sword whose every blow leaves a bleeding wound, can leap and smash the ground so that two rings of stone break out all round");
         WEAPONS.put("git_pull", "a halberd, wide sweeps, its hook pulls light enemies in and pulls them to heavy ones");
-        WEAPONS.put("ban_hammer", "a huge hammer, slow, one blow sends light enemies flying and walls hurt them");
-        WEAPONS.put("zero_latency", "a katana, quick cuts, can sheathe it and cut everyone within ten blocks at once, and after a well-timed draw every cut throws a wave of light far ahead");
+        WEAPONS.put("ban_hammer", "a huge hammer, its second blow marks enemies so they take more, can drop a giant gavel on a far enemy that flings light ones into walls");
+        WEAPONS.put("zero_latency", "a katana, quick cuts a ghost blade repeats, can sheathe it to stop time within ten blocks for a few seconds, dash through the frozen enemies and set all the cuts off at once; bosses are only slowed");
         WEAPONS.put("singularity", "a sword as long as two people, slow huge swings, can raise it to drag every enemy within fourteen blocks to its feet and crush them there");
         WEAPONS.put("hard_fork", "a great trident, long thrusts, can throw it at the sky so it lands as big as a tower where they look and splits the ground into four cracks");
         WEAPONS.put("backslash", "a sabre, three quick cuts, can cut wide and leap back out of reach");
         WEAPONS.put("brute_force", "a club, two slow blows, can hold a blow back until it does more than twice as much");
-        WEAPONS.put("cron_job", "a scythe, wide sweeps, can set a sweep to repeat four times at one spot whether they stay there or not");
         WEAPONS.put("ping", "a rapier, fast thin thrusts, can dart to an enemy up to fourteen blocks off, hit it and be back where they stood");
         WEAPONS.put("force_quit", "a great axe, slow heavy blows, one blow does triple to enemies at a third of their health or less and is ready again at once after a kill");
-        WEAPONS.put("daisy_chain", "a sword of links on a chain, long narrow sweeps, can lash one enemy and have the hit jump on to five more nearby");
-        WEAPONS.put("heavy_load", "wand, throws rocks out of the floor and now and then a whole piece of the ground");
-        WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");
-        WEAPONS.put("prompt_wand", "wand, plain straight bolts, and a lance through everyone in a line");
-        WEAPONS.put("stack_overflow", "wand, each cast in a row sends one more seeking spark up to five, and lightning on everyone near");
-        WEAPONS.put("callback", "wand, rings of light that fly out and come back through everyone, and three big ones at once");
-        WEAPONS.put("bubble_sort", "wand, slow bubbles that burst on whatever they touch, and one huge bubble that carries light enemies off and bursts");
-        WEAPONS.put("extended_thinking", "wand, hold to draw an arrow of light that hits harder the longer it is held, and three full arrows at once");
-        WEAPONS.put("spin_lock", "wand, blades of wind at short range that shove enemies back, and a whirlwind that takes light enemies round with it");
-        WEAPONS.put("floating_point", "wand, heavy balls that throw enemies into the air, and a circle where everyone floats up and is thrown at the floor");
-        WEAPONS.put("overclock", "wand, a stream of fire at close range, and rings of fire pillars that break out round its owner");
-        WEAPONS.put("cutting_edge", "wand, wide crescents of light that go through everyone, and a sword of light ten blocks long swung across the room");
+        for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) WEAPONS.put(weapon.id(), weapon.fact());
+        for (Spell spell : SpellModule.pool()) WEAPONS.put(spell.id, spell.style() + ", " + spell.about());
         WEAPONS.put("cherry_picks", "small throwing picks, they stick in enemies and walls and all fly back at once");
         WEAPONS.put("throw_exception", "a javelin, aimed long it goes through a whole row, can leap back and throw three");
     }
@@ -125,6 +94,9 @@ public final class Facts {
     static @Nullable String name(String id) {
         for (Passive passive : Passive.values()) if (passive.id.equals(id)) return ItemModule.item(passive).getDescription().getString();
         for (WeaponLoot.Entry entry : WeaponLoot.all()) if (entry.id().equals(id)) return entry.stack().get().getHoverName().getString();
+        for (net.minecraft.world.item.Item utility : com.killclaude.utility.UtilityModule.all()) {
+            if (BuiltInRegistries.ITEM.getKey(utility).getPath().equals(id)) return utility.getDescription().getString();
+        }
         return null;
     }
 

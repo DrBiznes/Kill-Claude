@@ -37,7 +37,6 @@ public final class Unlocks {
         lock("frost_wand", Deed.SHRINES, 2);
         lock("long_context", Deed.WINS, 1);
         lock("reply_all", Deed.BOSSES, 6);
-        lock("book_of_full_attention", Deed.SPELL_KILLS, 150);
         lock("warm_boot_band", Deed.BIG_HITS, 20);
         lock("cold_boot_band", Deed.COLD_KILLS, 15);
         lock("positive_feedback", Deed.CRITS, 100);
@@ -48,7 +47,6 @@ public final class Unlocks {
         lock("swap_space", Deed.ITEMS_CARRIED, 15);
         // Guns that play in a way of their own. Each asks for what it is good at, so whoever gets it knows what to do with it.
         lock("air_gapped", Deed.AIR_KILLS, 15);
-        lock("remote_call", Deed.FAR_KILLS, 15);
         lock("heuristic", Deed.GUN_KILLS, 100);
         lock("random_seed", Deed.GOLDEN_CHESTS, 1);
         lock("final_answer", Deed.BOSSES, 2);
@@ -59,18 +57,16 @@ public final class Unlocks {
         lock("ghost_in_the_machine", Deed.DOWNS, 5);
         lock("infinite_loop", Deed.RUNS, 10);
         lock("garbage_collector", Deed.CROWD, 6);
-        lock("context_collapse", Deed.ITEMS_CARRIED, 20);
-        lock("zero_day", Deed.CRITS, 300);
-        lock("monolith", Deed.BIG_HITS, 60);
         lock("stream_of_consciousness", Deed.GUN_KILLS, 400);
         lock("packet_storm", Deed.SHRINES, 5);
-        // Every Legendary weapon but one gun, one blade and one wand: Edge Case, Zero Latency and Stack Overflow (james, 2026-12-30).
-        // Long Context, Reply All and the Book of Full Attention are above.
+        // Every Legendary weapon but one gun, one blade and one wand: Edge Case, Zero Latency and Overclock (james, 2026-12-30).
+        // Long Context and Reply All are above.
         lock("not_found", Deed.FAR_KILLS, 100);
         lock("ship_it", Deed.BIG_HITS, 150);
         lock("uplink", Deed.AIR_KILLS, 50);
         lock("singularity", Deed.MELEE_KILLS, 300);
         lock("hard_fork", Deed.BRANCHES, 8);
+        lock("floating_point", Deed.SPELL_KILLS, 200);
         lock("cutting_edge", Deed.SPELL_KILLS, 300);
         // Every Legendary passive but Cascading Failure. Two ask for the smaller item they go with.
         lock("orphan_process", Deed.CROWD, 5);
@@ -79,6 +75,11 @@ public final class Unlocks {
         lock("fan_out", Passive.WEBHOOK, 2);
         lock("broadcast_storm", Passive.CHAIN_OF_THOUGHT, 2);
         lock("critical_path", Passive.HIGH_CONFIDENCE, 4);
+        // Melee weapons in files of their own say for themselves what earns them.
+        for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) {
+            var earn = weapon.earn();
+            if (earn != null) lock(weapon.id(), earn.deed(), earn.times());
+        }
     }
 
     private static void lock(String item, Deed deed, int times) {

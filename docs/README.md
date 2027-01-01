@@ -23,6 +23,8 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The finale of the game: the way home and the last fight | [FINALE.md](FINALE.md) |
 | The boss of each branch, the final bosses of a layer | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
+| The three magic styles, and a brief for every spell | [MAGIC_BRIEFS.md](MAGIC_BRIEFS.md) |
+| The utility items: the ten, their tiers, where they come from | [UTILITIES.md](UTILITIES.md) |
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
 | The locals of each layer, what they say, and the shop they run | [LOCALS.md](LOCALS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
@@ -45,7 +47,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | **Future plans.** A world for layer 3 that goes out with layer 4, and an idea kept for later | [layers/latent_space/](layers/latent_space/README.md), [layers/benchmark/](layers/benchmark/README.md) |
 | The Frontier's design, a world that is built | [layers/frontier/](layers/frontier/README.md), with LAND.md and GAMES_AND_FINALE.md beside it |
 | What a world's theme has to give it | [STORY.md](STORY.md) §4, *Theme first* |
-| **Future plans.** Worlds that are only a start: a pirate sea, science fiction with the speeder, a samurai tower out of an anime | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md), [layers/training_arc/](layers/training_arc/README.md) |
+| **Future plans.** Worlds that are only a start: a pirate sea, science fiction with the speeder, a samurai tower out of an anime, a floating island ecosystem | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md), [layers/training_arc/](layers/training_arc/README.md), [layers/floating_point/](layers/floating_point/README.md) |
 | **Future plans.** What is parked for worlds to come, and room for a world with its own gravity | [ROADMAP.md](ROADMAP.md) §3c, [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6a |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
@@ -53,6 +55,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Achievements: their names, the toast, the chat line and the list | [ACHIEVEMENTS.md](ACHIEVEMENTS.md) |
 | Claude himself coming along in a run: what he does there, and how other code reaches him | [FOLLOWER.md](FOLLOWER.md) |
 | The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
+| The ranch between runs: food, play things, clothes, ranch life, the ranch in a party | [RANCH.md](RANCH.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
 | The camera: tilt, shakes, the view over the shoulder, films | [CAMERA.md](CAMERA.md) |
@@ -61,6 +64,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Sound and music | [SOUND.md](SOUND.md) |
 | Inviting friends | [LOBBY.md](LOBBY.md) |
 | Voice chat | [VOICE.md](VOICE.md) |
+| PvP: its own hub, modes, kits and maps | [PVP.md](PVP.md) |
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | What a player keeps between runs: how to add to it | [dev/PROFILE.md](dev/PROFILE.md) |
@@ -70,7 +74,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |
 
 **Code notes** say how finished code works and what was tested: [m1/](m1/CONTRACT.md) (combat core, HUD, enemies, models),
-[m1b/](m1b/arsenal.md) (guns, weapons, spells), [m2b/](m2b/items.md) (items, Hookshot). Read the one for the module you change.
+[m1b/](m1b/arsenal.md) (guns, weapons, spells; a new melee weapon: [melee-kit.md](m1b/melee-kit.md)), [m2b/](m2b/items.md) (items, Hookshot). Read the one for the module you change.
 Plans mentioned in them may be old.
 
 **Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md), [Diorama](research/DIORAMA.md),

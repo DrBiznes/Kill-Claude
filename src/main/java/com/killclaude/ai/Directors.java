@@ -62,6 +62,11 @@ public final class Directors {
         return Mode.PAGE;
     }
 
+    /** A utility item did its job: he hears of it. */
+    public static void used(ServerPlayer player, String id) {
+        if (director != null && run != null && run.has(player)) director.used(player, id);
+    }
+
     public static void init() {
         HubChat.init();
         WalkingClaude.listen((of, event) -> of == run && director != null && director.noticed(event));
@@ -209,8 +214,8 @@ public final class Directors {
     /** A made-up moment, to try a brain on without playing. */
     public static Situation example(long seed, int layer, Act.Voice voice) {
         Situation.Person one = new Situation.Person("P1", "Alex", 14, 20, 38, List.of("Hot Path", "Blade"), List.of("Air Gap x2", "Headroom"), "70% shots, mostly in the air",
-                List.of(), 0, false, Watcher.MAIN_AREA, 2, 1);
-        Situation.Person two = new Situation.Person("P2", "Sam", 6, 20, 12, List.of("Spark Wand", "Frost Wand"), List.of("Warm Cache"), "", List.of("health"), 1, false, Watcher.MAIN_AREA, 0, 0);
+                List.of(), 0, false, Watcher.MAIN_AREA, 2, 1, "Fish Stew (one more Hotfix charge)");
+        Situation.Person two = new Situation.Person("P2", "Sam", 6, 20, 12, List.of("Spark Wand", "Frost Wand"), List.of("Warm Cache"), "", List.of("health"), 1, false, Watcher.MAIN_AREA, 0, 0, "");
         List<Legal> legal = List.of(
                 new Legal(Card.DARE, "unhurt", "P1", true, 20, "Win the next fight without being hurt, for 20 Tokens."),
                 new Legal(Card.DARE, "hurry", "P2", true, 10, "Win the next fight within 45 seconds, for 10 Tokens."),

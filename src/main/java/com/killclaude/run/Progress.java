@@ -43,6 +43,9 @@ final class Progress implements SavePart {
     /** Who has paid for a chest. */
     @Saved("progress")
     final Set<UUID> bought = new HashSet<>();
+    /** Who has had this layer's Stop Button ({@code Run.topUp}). Saved, so leaving and going on gives no second one. */
+    @Saved("progress")
+    final Set<UUID> supplied = new HashSet<>();
     /** How long the run has lasted. */
     @Saved("progress")
     int ticks;
@@ -93,7 +96,7 @@ final class Progress implements SavePart {
 
     /** Another number whenever something happened. The clock doesn't count. */
     int changes() {
-        return Objects.hash(held, placed, bigChestOpen, hadBigChest, bought, wingsEntered, drafts, branches, beaten, mountains, kills, chests, rooms);
+        return Objects.hash(held, placed, bigChestOpen, hadBigChest, bought, wingsEntered, drafts, branches, supplied, beaten, mountains, kills, chests, rooms);
     }
 
     @Override
@@ -123,6 +126,7 @@ final class Progress implements SavePart {
         tag.putBoolean("BigChest", bigChestOpen);
         tag.put("HadBigChest", ids(hadBigChest));
         tag.put("Bought", ids(bought));
+        tag.put("Supplied", ids(supplied));
         tag.putBoolean("Entered", wingsEntered);
         tag.putInt("Drafts", drafts);
         tag.putInt("Branches", branches);
@@ -142,7 +146,7 @@ final class Progress implements SavePart {
     @Override
     public CompoundTag carry(HolderLookup.Provider registries) {
         CompoundTag tag = save(registries);
-        for (String key : List.of("Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
+        for (String key : List.of("Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains", "Supplied")) tag.remove(key);
         tag.putInt("WoolsBefore", woolsBefore + placed.size());
         tag.putInt("Luck", luckLeaving);
         return tag;
@@ -170,6 +174,7 @@ final class Progress implements SavePart {
         finds.addAll(findsRead);
         hadBigChest.addAll(hadRead);
         bought.addAll(boughtRead);
+        supplied.addAll(ids(tag, "Supplied"));
         bigChestOpen = tag.getBoolean("BigChest");
         wingsEntered = tag.getBoolean("Entered");
         drafts = tag.getInt("Drafts");

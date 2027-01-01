@@ -152,8 +152,8 @@ public final class SubagentGameTests {
         Herd.give(player.getUUID(), SubagentKind.ROCKET, SubagentSkin.SAND);
         Herd.givePaint(player.getUUID(), SubagentSkin.MAGMA);
         Herd.take(player, one.key());
-        Ranch.paint(player, SubagentSkin.GOLD);
-        Ranch.paint(player, SubagentSkin.MAGMA);
+        Ranch.paint(player, Profiles.get(player, Herd.PART).get(one.key()), SubagentSkin.GOLD);
+        Ranch.paint(player, Profiles.get(player, Herd.PART).get(one.key()), SubagentSkin.MAGMA);
         Ranch.back(player);
         SubagentEntity body = Subagents.body(player);
         check(helper, body != null && body.kind() == SubagentKind.ROCKET && body.skin() == SubagentSkin.MAGMA, "back is " + (body == null ? null : body.kind() + " in " + body.skin()));

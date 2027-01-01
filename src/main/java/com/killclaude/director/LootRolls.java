@@ -8,8 +8,10 @@ import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.staff.Staffs;
+import com.killclaude.combat.spell.tome.Tomes;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.summon.SummonModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
@@ -51,10 +53,12 @@ public final class LootRolls {
         /** Not used by a run any more (james, 2026-12-30): no chest promises a Rare weapon. Kept for the odds table and its tests. */
         FIRST_CHEST,
         /** Also for Tokens: the only chest with weapons in it, and healing without one. */
-        WEAPON_CHEST, MEDICAL_CHEST
+        WEAPON_CHEST, MEDICAL_CHEST,
+        /** The weapon chest's two better rarities. At the end, so that no other source's seeded rolls change. */
+        WEAPON_CHEST_RARE, WEAPON_CHEST_RED
     }
 
-    /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
+    /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three utilities. */
     public enum Kind {
         /** Guns, melee, wands, books, summons: something you fight with. */
         WEAPON,
@@ -64,8 +68,8 @@ public final class LootRolls {
         HEART,
         /** Patches and Updates for the Hotfix ({@link com.killclaude.items.Hotfix}). */
         HEALING,
-        /** Grenades and scrolls: used up. Only a branch's supply chests hand them out. */
-        CONSUMABLE,
+        /** Utility items (docs/UTILITIES.md): used up, tiered. Only a branch's supply chests hand them out. */
+        UTILITY,
         FOOD,
         AMMO,
         /** An item that gives a move, picked without a tier: only the big chest asks for one. */
@@ -165,12 +169,12 @@ public final class LootRolls {
         switch (source) {
             case CHEST -> {
                 draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);
-                draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
+                draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.UTILITY : Kind.HEALING);
                 draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.AMMO : Kind.FOOD);
             }
             case HIDDEN_CHEST -> {
                 draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.WEAPON);
-                draw(out, used, player, source, better, random, random.nextInt(100) < 50 ? Kind.HEART : Kind.CONSUMABLE);
+                draw(out, used, player, source, better, random, random.nextInt(100) < 50 ? Kind.HEART : Kind.UTILITY);
             }
             // To choose one from: a move they don't have yet, against the best of what makes them stronger.
             case BIG_CHEST -> {
@@ -183,7 +187,7 @@ public final class LootRolls {
                 draw(out, used, player, source, t, random, Kind.WEAPON);
                 draw(out, used, player, source, t, random, Kind.ITEM);
             }
-            // Weapons are in the weapon chest only, and what is thrown or read out in a branch's supply chests (james, 2026-12-30).
+            // Weapons are in the weapon chest only, and the utilities in a branch's supply chests (james, 2026-12-30).
             case SMALL_CHEST -> {
                 draw(out, used, player, source, t, random, Kind.ITEM);
                 // Now and then an Update for the Hotfix, never Patches: those are a branch's supplies. Whoever needs no Update finds a passive.
@@ -200,14 +204,13 @@ public final class LootRolls {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.HEART);
             }
             // Two to choose between, or to carry both. One entry stands for every weapon, so the second asks with a list of its own.
-            // On the first layer at a small chest's odds: one weapon chest there must not be the way to a Rare (james, 2026-12-30).
-            case WEAPON_CHEST -> {
-                int odds = LootOdds.layer() <= 1 ? t : better;
-                draw(out, used, player, weapons, odds, random, Kind.WEAPON);
+            // The first is what the chest's rarity promises, the second is an ordinary chest's (WeaponLoot.register).
+            case WEAPON_CHEST, WEAPON_CHEST_RARE, WEAPON_CHEST_RED -> {
+                draw(out, used, player, weapons, t, random, Kind.WEAPON);
                 // Never the same one twice, also when the run has shown this player every weapon of the tier before.
                 for (int i = 0; i < 20; i++) {
                     List<ItemStack> second = new ArrayList<>();
-                    draw(second, new HashSet<>(), player, source, odds, random, Kind.WEAPON);
+                    draw(second, new HashSet<>(), player, Source.WEAPON_CHEST, t, random, Kind.WEAPON);
                     if (second.isEmpty() || ItemStack.isSameItemSameComponents(second.get(0), out.get(0))) continue;
                     out.addAll(second);
                     break;
@@ -239,6 +242,25 @@ public final class LootRolls {
             }
         }
         return out;
+    }
+
+    /** Utilities come at the layer's own grade: deeper in a run, better tiers (docs/UTILITIES.md §3). */
+    public static int utilityGrade(int layer) {
+        return Math.clamp(layer, MIN_GRADE, MAX_GRADE);
+    }
+
+    /** How many utility rolls a supply chest holds. */
+    public static final int SUPPLY_UTILITIES = 2;
+
+    /** What a branch's supply chest holds for one player: ammo for a gun user, else food; Patches; and the utilities. */
+    public static List<ItemStack> supply(ServerPlayer player, int layer, long seed) {
+        return LootOdds.onLayer(layer, () -> {
+            boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
+            List<ItemStack> out = new ArrayList<>(List.of(one(player, gun ? Kind.AMMO : Kind.FOOD, 1, seed), one(player, Kind.HEALING, 1, seed)));
+            for (int i = 0; i < SUPPLY_UTILITIES; i++) out.add(one(player, Kind.UTILITY, utilityGrade(layer), seed + i * 0x5EEDL));
+            out.removeIf(ItemStack::isEmpty);
+            return out;
+        });
     }
 
     /** One stack of one kind, or an empty one: the Pacer's drops, and the shop's shelves with nobody in particular (null). */
@@ -335,14 +357,9 @@ public final class LootRolls {
     public static void registerFallbacks() {
         for (GunBuilds.GunBuild build : GunBuilds.all()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
-        fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
-        fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
-        fallback("book_attention", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
+        fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(Staffs.EMBER_WAND.get()));
+        fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(Wands.FROST_WAND.get()));
         fallback("whistle", Kind.WEAPON, 1.0, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
-        fallback("interrupt", Kind.CONSUMABLE, 2.0, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 2));
-        fallback("hard_reset", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 3));
-        fallback("rate_limiter", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));
         // A vanilla stand-in: golden apples are absorption.
         fallback("golden_apples", Kind.HEART, 1.0, () -> new ItemStack(Items.GOLDEN_APPLE, 2));
         fallback("beef", Kind.FOOD, 1.0, () -> new ItemStack(Items.COOKED_BEEF, 4));

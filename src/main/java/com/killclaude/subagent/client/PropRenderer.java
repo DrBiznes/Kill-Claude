@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.ranch.sewing.client.GrandLook;
 import com.killclaude.subagent.PropEntity;
 import com.killclaude.subagent.SubagentProps;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.util.Color;
 
 /**
  * The Subagents' props. The fireball and the shield stay with their owner as they are drawn, not where the server last had them, and the
@@ -30,6 +32,11 @@ final class PropRenderer<T extends PropEntity> extends GeoEntityRenderer<T> {
     }
 
     @Override
+    public Color getRenderColor(T prop, float partialTick, int light) {
+        return Color.ofOpaque(GrandLook.tint(prop));
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(T prop) {
         return skins.of(prop.skin());
     }
@@ -40,7 +47,7 @@ final class PropRenderer<T extends PropEntity> extends GeoEntityRenderer<T> {
         Entity owner = prop.level().getEntity(prop.ownerId());
         boolean shield = prop.getType() == SubagentProps.SHIELD.get();
         if (owner != null && (shield || prop.getType() == SubagentProps.FIREBALL.get())) {
-            Vec3 want = shield ? owner.getEyePosition(partialTick).add(owner.getViewVector(partialTick).scale(1.3)).add(0, -0.45, 0) : owner.getPosition(partialTick);
+            Vec3 want = shield ? owner.getEyePosition(partialTick).add(owner.getViewVector(partialTick).scale(1.3)).add(0, -0.45 * prop.big(), 0) : owner.getPosition(partialTick);
             Vec3 off = want.subtract(prop.getPosition(partialTick));
             pose.translate(off.x, off.y, off.z);
         }
@@ -66,6 +73,7 @@ final class PropRenderer<T extends PropEntity> extends GeoEntityRenderer<T> {
         // It and the shield are smaller than modelled, so that they are seen past.
         if (prop.getType() == SubagentProps.FLOWER.get()) pose.scale(0.6f, 0.6f, 0.6f);
         if (prop.getType() == SubagentProps.SHIELD.get()) pose.scale(0.55f, 0.55f, 0.55f);
+        pose.scale(prop.big(), prop.big(), prop.big());
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing));
     }
 }

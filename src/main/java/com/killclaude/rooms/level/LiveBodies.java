@@ -3,6 +3,7 @@ package com.killclaude.rooms.level;
 import com.killclaude.KillClaude;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.PlateCatch;
 import com.killclaude.physics.PlatformGuard;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.run.Run;
@@ -37,6 +38,8 @@ final class LiveBodies {
     private final Map<String, KinematicMover.Path> pathOverrides = new HashMap<>();
     /** Sensors that something is on. */
     private final Set<String> pressed = new HashSet<>();
+    /** For each of the site's catching plates, the crates that lie on it. */
+    private final Map<Integer, Set<UUID>> lying = new HashMap<>();
     /** Bodies that are gone for the rest of the run. */
     private final Set<String> dropped = new HashSet<>();
     /** Bodies about to be built, and for how many passes their chunks have been ticking. */
@@ -66,6 +69,7 @@ final class LiveBodies {
 
     void tick(List<ServerPlayer> here) {
         if (!awake) return;
+        catchCrates();
         if (live.ticks() % 5 == 0) tickSensors(here);
         removeStrays();
         if (live.ticks() % 10 == 0) nearby();
@@ -255,6 +259,13 @@ final class LiveBodies {
             removeBody(body);
             buildBody(body);
         }
+    }
+
+    /** Every tick, unlike the sensors: a sliding crate is across a plate in a moment. */
+    private void catchCrates() {
+        if (site.catches.isEmpty()) return;
+        List<SableBridge.Body> loose = SableBridge.bodies(level);
+        for (int i = 0; i < site.catches.size(); i++) PlateCatch.tick(level, site.world(site.catches.get(i)), loose, lying.computeIfAbsent(i, k -> new HashSet<>()));
     }
 
     private void tickSensors(List<ServerPlayer> here) {

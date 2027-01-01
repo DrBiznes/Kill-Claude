@@ -5,6 +5,9 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -36,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -53,7 +57,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * F, its {@link Ability}. At the ranch it walks.
  */
 public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEntity, Dressed {
-    /** FLY wherever there can be a fight (docs/SUBAGENTS.md §3). WALK and RIDE at the ranch, DOWN only for those that live there. */
+    /** FLY wherever there can be a fight (docs/SUBAGENTS.md §3). WALK and RIDE at the ranch, where those at home are a {@code ranch/life/HomePet}. DOWN only for the lost. */
     public enum Mode { WALK, RIDE, DOWN, FLY }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
@@ -62,6 +66,10 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private static final EntityDataAccessor<Byte> HAT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SCARF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> BACK = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    /** How that is sewn and dyed, a {@link ClothesCut}. */
+    private static final EntityDataAccessor<Integer> CUT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
+    /** In the middle of its ability, for whoever draws it. */
+    private static final EntityDataAccessor<Boolean> BUSY = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
@@ -96,21 +104,42 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         setPersistenceRequired();
     }
 
-    static AttributeSupplier.Builder attributes() {
+    public static AttributeSupplier.Builder attributes() {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, SubagentTuning.HEALTH).add(Attributes.MOVEMENT_SPEED, SubagentTuning.SPEED)
                 .add(Attributes.STEP_HEIGHT, 1.0).add(Attributes.FOLLOW_RANGE, 32);
     }
 
-    protected void look(SubagentKind kind, SubagentSkin skin) {
+    public void look(SubagentKind kind, SubagentSkin skin) {
         entityData.set(KIND, (byte) kind.ordinal());
         entityData.set(SKIN, (byte) skin.ordinal());
     }
 
-    protected void wear(Outfit outfit) {
+    public void wear(Outfit outfit) {
         entityData.set(HAT, (byte) (outfit.hat() == null ? 0 : outfit.hat().ordinal() + 1));
         entityData.set(SCARF, (byte) (outfit.scarf() == null ? 0 : outfit.scarf().ordinal() + 1));
         entityData.set(BACK, (byte) (outfit.back() == null ? 0 : outfit.back().ordinal() + 1));
+        cut(outfit.cut());
         setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
+    }
+
+    /** Also on a client alone, for one that no server knows. */
+    public void cut(ClothesCut cut) {
+        entityData.set(CUT, cut.bits());
+    }
+
+    @Override
+    public ClothesCut cut() {
+        return new ClothesCut(entityData.get(CUT));
+    }
+
+    /** On both sides: whether it is doing its one thing right now. */
+    public boolean busy() {
+        return entityData.get(BUSY);
+    }
+
+    /** What is written on its name tag, or empty. */
+    public String tag() {
+        return getCustomName() == null ? "" : getCustomName().getString();
     }
 
     @Override
@@ -162,6 +191,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         builder.define(HAT, (byte) 0);
         builder.define(SCARF, (byte) 0);
         builder.define(BACK, (byte) 0);
+        builder.define(CUT, 0);
+        builder.define(BUSY, false);
         builder.define(HELD, ItemStack.EMPTY);
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
@@ -197,7 +228,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return entityData.get(HELD);
     }
 
-    void showHeld(ItemStack stack) {
+    protected void showHeld(ItemStack stack) {
         entityData.set(HELD, stack);
     }
 
@@ -258,8 +289,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         if (set == null || isInvisible() || tickCount % 8 != 0) return;
         ParticleOptions what = switch (set) {
             case GARDENER -> ParticleTypes.CHERRY_LEAVES;
-            case SANDCASTLE -> ParticleTypes.WAX_ON;
-            case DEPUTY -> ParticleTypes.FLAME;
+            case SANDCASTLE -> new DustParticleOptions(new Vector3f(0.93f, 0.87f, 0.68f), 0.7f);
+            // Straw, and not a flame: orange is a shot that is coming.
+            case DEPUTY -> new DustParticleOptions(new Vector3f(0.80f, 0.66f, 0.38f), 0.7f);
             case SNOWBOUND -> ParticleTypes.SNOWFLAKE;
             case SCRIBE -> ParticleTypes.ENCHANT;
         };
@@ -352,13 +384,13 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return here;
     }
 
-    /** Its owner pressed F and it is ready. @return the wait that follows in ticks, or 0 if there is nothing for it to do, which costs nothing */
-    int use(ServerPlayer owner) {
+    /** Its owner pressed F and it is ready. @param has what the ranch makes better @return the wait that follows in ticks, or 0 if there is nothing for it to do, which costs nothing */
+    int use(ServerPlayer owner, Sheet has) {
         if (ability == null || using) return 0;
         boolean trial = Ranch.at(owner);
         if (trial && mode() != Mode.FLY) mode(Mode.FLY);
         if (mode() != Mode.FLY) return 0;
-        if (!ability.start(this, owner)) {
+        if (!ability.start(this, owner, has)) {
             if (trial) {
                 mode(Mode.WALK);
                 popTo(owner);
@@ -366,7 +398,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             return 0;
         }
         using = true;
-        return ability.waitTicks();
+        entityData.set(BUSY, true);
+        return Math.round(ability.waitTicks() * has.times(Boost.RECHARGE));
     }
 
     boolean using() {
@@ -376,6 +409,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private void letGo() {
         if (using && ability != null) ability.drop();
         using = tight = false;
+        entityData.set(BUSY, false);
         errand = null;
         // A Dragon, a Black Hole and others hide it for as long as they last.
         setInvisible(false);
@@ -558,11 +592,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         play(trick != null && random.nextInt(3) == 0 ? trick : "wave");
     }
 
-    void chirp(float pitch) {
+    public void chirp(float pitch) {
         KitFx.sound(this, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, pitch);
     }
 
-    void puff(int count) {
+    public void puff(int count) {
         if (level() instanceof ServerLevel server) KitFx.particles(server, ParticleTypes.POOF, position().add(0, 0.35, 0), count, 0.2, 0.02);
     }
 
@@ -582,9 +616,14 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         };
     }
 
+    /** One loop instead of all that {@link #mode} says, or null. The pets at home have some of their own. */
+    protected @Nullable RawAnimation base() {
+        return null;
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "base", 3, state -> state.setAndContinue(switch (mode()) {
+        controllers.add(new AnimationController<>(this, "base", 3, state -> state.setAndContinue(base() != null ? base() : switch (mode()) {
             case RIDE -> RIDING;
             case DOWN -> LYING;
             case FLY -> FLYING;

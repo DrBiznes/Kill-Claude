@@ -20,7 +20,8 @@ import com.killclaude.combat.gun.OwnModifiers;
 import com.killclaude.combat.gun.OwnTuning;
 import com.killclaude.combat.loot.TierPower;
 import com.killclaude.combat.loot.WeaponLoot;
-import com.killclaude.combat.spell.SpellTuning;
+import com.killclaude.combat.spell.Spell;
+import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownTuning;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemServer;
@@ -114,18 +115,19 @@ public final class WeaponGameTests {
         GunRange range = GunRange.at(helper, new BlockPos(0, 86, -10), 17);
         float[] plain = {0};
         helper.runAtTickTime(5, () -> {
-            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.MUSKET));
-            check(helper, range.fire(), "musket did not fire");
+            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.ARQUEBUS));
+            check(helper, range.fire(), "arquebus did not fire");
         });
         helper.runAtTickTime(15, () -> {
             plain[0] = range.dealt();
             range.reset();
-            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("remote_call"));
-            check(helper, range.fire(), "remote_call did not fire");
+            range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("edge_network"));
+            ArtificeBridge.readyForTest(range.player()); // the Arquebus takes 20 ticks between two shots
+            check(helper, range.fire(), "edge_network did not fire");
         });
         helper.runAtTickTime(25, () -> {
-            double expected = (1 + OwnModifiers.farLookupBonus(17)) * GunPower.of(GunBuilds.create("remote_call")) / GunPower.of(GunKit.gun(GunTuning.MUSKET));
-            KillClaude.LOGGER.info("[weapons] musket {} vs remote_call {} at 17 blocks (expected x{})", plain[0], range.dealt(), expected);
+            double expected = (1 + OwnModifiers.farLookupBonus(17)) * GunPower.of(GunBuilds.create("edge_network")) / GunPower.of(GunKit.gun(GunTuning.ARQUEBUS));
+            KillClaude.LOGGER.info("[weapons] arquebus {} vs edge_network {} at 17 blocks (expected x{})", plain[0], range.dealt(), expected);
             check(helper, plain[0] > 0 && GunRange.near(range.dealt(), plain[0], expected), "far lookup: " + plain[0] + " -> " + range.dealt());
             range.done(helper);
         });
@@ -136,7 +138,7 @@ public final class WeaponGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
     public static void cacheHitRefunds(GameTestHelper helper) {
         GunRange range = GunRange.at(helper, new BlockPos(0, 94, -10), 4);
-        ItemStack gun = GunBuilds.create("keep_alive");
+        ItemStack gun = GunBuilds.create("stream_of_consciousness");
         int full = GunKit.magazineCapacity(gun);
         range.player().setItemInHand(InteractionHand.MAIN_HAND, gun);
         for (int i = 0; i < 5; i++) {
@@ -225,39 +227,10 @@ public final class WeaponGameTests {
         double common = TierPower.ranged(Tier.COMMON), uncommon = TierPower.ranged(Tier.UNCOMMON), rare = TierPower.ranged(Tier.RARE), legendary = TierPower.ranged(Tier.LEGENDARY);
         for (var frame : GunTuning.ARTIFICE_GUNS) tier(helper, frame.getPath(), ArtificeBridge.perSecond(GunKit.gun(frame)), common);
 
-        // Token Stream: each hit in a row adds to the next, and the reload ends the row.
-        double stream = 0;
-        for (int i = 0; i < OwnTuning.TOKEN_STREAM_MAGAZINE; i++) stream += OwnTuning.TOKEN_STREAM_DAMAGE * (1 + OwnTuning.STREAM_PER_HIT * Math.min(i, OwnTuning.STREAM_MAX_HITS));
-        tier(helper, "token_stream", magazine(stream, OwnTuning.TOKEN_STREAM_MAGAZINE, OwnTuning.TOKEN_STREAM_FIRE_DELAY, OwnTuning.TOKEN_STREAM_RELOAD_TICKS), common);
-        tier(helper, "duck_launcher", magazine(OwnTuning.DUCK_MAGAZINE * OwnTuning.DUCK_DAMAGE, OwnTuning.DUCK_MAGAZINE, OwnTuning.DUCK_FIRE_DELAY, OwnTuning.DUCK_RELOAD_TICKS), common * TierPower.AREA);
-        double windows = OwnTuning.WINDOW_MAGAZINE * OwnTuning.WINDOW_DAMAGE * (1 + OwnTuning.WINDOW_BANG / OwnTuning.WINDOWS);
-        tier(helper, "popup_blocker", magazine(windows, OwnTuning.WINDOW_MAGAZINE, OwnTuning.WINDOW_FIRE_DELAY, OwnTuning.WINDOW_RELOAD_TICKS), uncommon);
-        tier(helper, "not_found", magazine(OwnTuning.LOST_MAGAZINE * OwnTuning.LOST_DAMAGE, OwnTuning.LOST_MAGAZINE, OwnTuning.LOST_FIRE_DELAY, OwnTuning.LOST_RELOAD_TICKS), legendary);
+        // What the guns of a run do is measured by firing them (GunBalanceGameTests).
 
-        // The big ones. A blast counts for less on the one it was aimed at, as the duck's does.
-        tier(helper, "kernel_panic", magazine(OwnTuning.PANIC_MAGAZINE * OwnTuning.PANIC_DAMAGE * (1 + OwnTuning.PANIC_AGAIN), OwnTuning.PANIC_MAGAZINE, OwnTuning.PANIC_FIRE_DELAY, OwnTuning.PANIC_RELOAD_TICKS), rare * TierPower.AREA);
-        tier(helper, "beam_search", magazine(OwnTuning.BEAM_MAGAZINE * OwnTuning.BEAM_DAMAGE, OwnTuning.BEAM_MAGAZINE, OwnTuning.BEAM_FIRE_DELAY, OwnTuning.BEAM_RELOAD_TICKS), rare);
-        double rocket = OwnTuning.SHIP_DAMAGE * (1 + OwnTuning.SHIP_HOTFIXES * OwnTuning.SHIP_HOTFIX);
-        tier(helper, "ship_it", magazine(OwnTuning.SHIP_MAGAZINE * rocket, OwnTuning.SHIP_MAGAZINE, OwnTuning.SHIP_FIRE_DELAY, OwnTuning.SHIP_RELOAD_TICKS), legendary * TierPower.AREA);
-        // The rounds that are fired before the pillar is down only point; its coming down is a pulse.
-        int pulses = 1 + OwnTuning.UPLINK_MAGAZINE - (OwnTuning.UPLINK_LOCK + OwnTuning.UPLINK_FIRE_DELAY - 1) / OwnTuning.UPLINK_FIRE_DELAY;
-        tier(helper, "uplink", magazine(pulses * OwnTuning.UPLINK_DAMAGE, OwnTuning.UPLINK_MAGAZINE, OwnTuning.UPLINK_FIRE_DELAY, OwnTuning.UPLINK_RELOAD_TICKS), legendary * TierPower.AREA);
-
-        tier(helper, "spark_wand", wand(SpellTuning.SPARK_DAMAGE, SpellTuning.SPARK_COOLDOWN, SpellTuning.STRIKE_DAMAGE, SpellTuning.STRIKE_RECHARGE), common * TierPower.SEEKING);
-        tier(helper, "ember_wand", wand(SpellTuning.EMBER_DAMAGE, SpellTuning.EMBER_COOLDOWN, SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE, uncommon * TierPower.AREA);
-        tier(helper, "frost_wand", wand(SpellTuning.FROST_SHARDS * SpellTuning.FROST_DAMAGE, SpellTuning.FROST_COOLDOWN, SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE), uncommon);
-        tier(helper, "heavy_load", wand(SpellTuning.ROCK_DAMAGE, SpellTuning.ROCK_COOLDOWN, SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE), uncommon);
-        tier(helper, "dark_mode", wand(SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, SpellTuning.NIGHT_COOLDOWN, SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE), rare);
-        tier(helper, "prompt_wand", wand(SpellTuning.PROMPT_DAMAGE, SpellTuning.PROMPT_COOLDOWN, SpellTuning.LANCE_DAMAGE, SpellTuning.LANCE_RECHARGE), common);
-        tier(helper, "callback", wand(2 * SpellTuning.DISC_DAMAGE, SpellTuning.DISC_COOLDOWN, 2 * SpellTuning.PROMISE_DAMAGE, SpellTuning.PROMISE_RECHARGE), common);
-        tier(helper, "bubble_sort", wand(SpellTuning.BUBBLE_DAMAGE, SpellTuning.BUBBLE_COOLDOWN, SpellTuning.BIGO_DAMAGE, SpellTuning.BIGO_RECHARGE), uncommon * TierPower.AREA);
-        // Extended Thinking: one whole arrow after the other, and one of the three of its big spell.
-        tier(helper, "extended_thinking", wand(SpellTuning.THINK_DAMAGE, SpellTuning.THINK_FULL + SpellTuning.THINK_COOLDOWN, SpellTuning.CONCLUSION_DAMAGE, SpellTuning.CONCLUSION_RECHARGE), uncommon);
-        tier(helper, "spin_lock", wand(SpellTuning.GUST_DAMAGE, SpellTuning.GUST_COOLDOWN, SpellTuning.CYCLONE_DAMAGE * (SpellTuning.CYCLONE_TICKS / SpellTuning.CYCLONE_EVERY), SpellTuning.CYCLONE_RECHARGE), rare);
-        tier(helper, "floating_point", wand(SpellTuning.FLOAT_DAMAGE, SpellTuning.FLOAT_COOLDOWN, SpellTuning.ROUND_DAMAGE, SpellTuning.ROUND_RECHARGE), rare);
-        tier(helper, "overclock", wand(SpellTuning.BREATH_DAMAGE, SpellTuning.BREATH_COOLDOWN, SpellTuning.RUNAWAY_DAMAGE, SpellTuning.RUNAWAY_RECHARGE), rare * TierPower.AREA);
-        tier(helper, "cutting_edge", wand(SpellTuning.CRESCENT_DAMAGE, SpellTuning.CRESCENT_COOLDOWN, SpellTuning.SWORD_DAMAGE, SpellTuning.SWORD_RECHARGE), legendary);
-        tier(helper, "stack_overflow", wand(SpellTuning.STACK_MOST * SpellTuning.STACK_DAMAGE, SpellTuning.STACK_COOLDOWN, SpellTuning.OVERFLOW_DAMAGE, SpellTuning.OVERFLOW_RECHARGE), legendary * TierPower.SEEKING);
+        // Every magic weapon that drops says what it does itself, and how much of its tier's number that should be.
+        for (Spell spell : SpellModule.pool()) tier(helper, spell.id, spell.perSecond(), TierPower.ranged(spell.tier) * spell.share());
 
         tier(helper, "cherry_picks", ThrownTuning.PICK_DAMAGE * 20 / ThrownTuning.PICK_COOLDOWN, common);
         tier(helper, "throw_exception", ThrownTuning.JAVELIN_DAMAGE * 20 / ThrownTuning.JAVELIN_COOLDOWN, uncommon);
@@ -265,27 +238,8 @@ public final class WeaponGameTests {
         helper.succeed();
     }
 
-    private static double magazine(double damage, int rounds, int delay, int reload) {
-        return damage * 20 / (rounds * delay + reload);
-    }
-
-    private static double wand(double damage, int cooldown, double big, int recharge) {
-        return damage * 20 / cooldown + big * 20 / recharge;
-    }
-
     private static void tier(GameTestHelper helper, String weapon, double is, double should) {
         KillClaude.LOGGER.info("[weapons] {} does {} a second, its tier asks for {}", weapon, Math.round(is * 10) / 10.0, Math.round(should * 10) / 10.0);
         check(helper, TierPower.fits(is, should), weapon + " does " + is + " a second, not about " + should);
-    }
-
-    /** The plain Token Stream: magazine, tier, and the bullets it drops with. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
-    public static void tokenStreamBasics(GameTestHelper helper) {
-        ItemStack gun = GunBuilds.create("token_stream");
-        check(helper, GunKit.magazineCapacity(gun) == OwnTuning.TOKEN_STREAM_MAGAZINE, "magazine " + GunKit.magazineCapacity(gun));
-        check(helper, GunBuilds.get("token_stream").tier() == Tier.COMMON, "tier");
-        check(helper, WeaponLoot.ammoFor(gun).stream().mapToInt(ItemStack::getCount).sum() == 90, "ammo " + WeaponLoot.ammoFor(gun));
-        helper.succeed();
     }
 }

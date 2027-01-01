@@ -1,6 +1,8 @@
 package com.killclaude.combat.weapon;
 
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.melee.kit.Fx;
+import com.killclaude.combat.melee.kit.Palette;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.KcIds;
 import com.killclaude.combat.ActionSlot;
@@ -56,6 +58,14 @@ final class KitServer {
 
     private static final Map<UUID, State> STATES = new HashMap<>();
 
+    /** The Blade's rising slash is ready at once ({@link KitModule#readyRising}). */
+    static void readyRising(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        if (s != null) s.risingReadyAt = 0;
+        player.getCooldowns().removeCooldown(KitRegistry.BLADE.get());
+        sendCooldown(player, ActionSlot.SECONDARY, 0, 0);
+    }
+
     static void forget(ServerPlayer player) {
         STATES.remove(player.getUUID());
     }
@@ -74,7 +84,7 @@ final class KitServer {
 
     private static boolean canAct(ServerPlayer player) {
         return player.isAlive() && !player.isRemoved() && !player.isSpectator() && CombatZones.isCombatZone(player)
-                && !com.killclaude.ending.drive.GuardianRideEntity.isDriving(player);
+                && !com.killclaude.rooms.content.parked.ending.drive.GuardianRideEntity.isDriving(player);
     }
 
     private static int now(ServerPlayer player) {
@@ -232,7 +242,7 @@ final class KitServer {
                     .knockback(new Vec3(away.x * push, lift, away.z * push));
             if (cleave) event.hitStop(KitTuning.BLADE_CLEAVE_HIT_STOP);
             Combat.api().damage(event);
-            KitFx.particles(level, ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), cleave ? 8 : 4, 0.15, 0.3);
+            KitFx.particles(level, ParticleTypes.CRIT, target.getBoundingBox().getCenter(), cleave ? 8 : 4, 0.15, 0.3);
         }
         if (!hits.isEmpty()) {
             // The landing sound climbs with the combo; the spin lands heavy.
@@ -243,63 +253,24 @@ final class KitServer {
 
 
     /**
-     * Each hit reads on its own, Zelda-style, with no HUD (docs/m1b/arsenal.md §6): hit 1 slashes one way
-     * and down, hit 2 the other way and up, hit 3 is a full spin. The arc is drawn over a few ticks so it
-     * moves, and the pitch climbs with the combo.
+     * Each hit reads on its own, Zelda-style, with no HUD (docs/m1b/arsenal.md §6): hit 1 slashes one way and down, hit 2 the other way,
+     * hit 3 is a full spin, and the pitch climbs with the combo. Plain steel: the Blade is Common.
      */
     private static void swingFx(ServerPlayer player, int step, double range) {
-        ServerLevel level = player.serverLevel();
-        Vec3 forward = KitTargeting.horizontalLook(player);
-        // Looking up or down tilts where the arc is drawn, so it sits where the player is aiming.
-        double height = player.getBbHeight() * 0.55 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
-        double reach = range * 0.85;
-
         if (step == 3) {
-            // The spin: a full teal circle drawn round the player over four ticks, sweeps on every side.
-            int points = 32, ticks = 4;
-            for (int t = 0; t < ticks; t++) {
-                int from = t * points / ticks, to = (t + 1) * points / ticks;
-                Runnable draw = () -> {
-                    if (!player.isAlive()) return;
-                    Vec3 centre = player.position().add(0, height, 0);
-                    for (int i = from; i < to; i++) {
-                        Vec3 dir = forward.yRot((float) Math.toRadians(i * 360.0 / points - 90));
-                        KitFx.particles(level, KitFx.TEAL, centre.add(dir.scale(reach)), 1, 0.02, 0);
-                        if (i % 8 == 0) KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(dir.scale(range * 0.55)), 1, 0, 0);
-                    }
-                };
-                if (t == 0) draw.run();
-                else com.killclaude.combat.arsenal.DelayedHits.later(t, draw);
-            }
+            Fx.slash(player, Palette.STEEL, range * 0.9, 360, Fx.Way.ROUND, true);
             KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.85f);
             KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5f, 1.8f);
             return;
         }
-        // Hit 1 sweeps from the right, high to low; hit 2 from the left, low to high.
-        double fromDeg = step == 1 ? -60 : 60, toDeg = -fromDeg;
-        double fromY = step == 1 ? 0.45 : -0.35, toY = -fromY;
-        int points = 12, ticks = 3;
-        for (int t = 0; t < ticks; t++) {
-            int a = t * points / ticks, b = (t + 1) * points / ticks;
-            Runnable draw = () -> {
-                if (!player.isAlive()) return;
-                Vec3 centre = player.position().add(0, height, 0);
-                for (int i = a; i < b; i++) {
-                    double f = i / (double) (points - 1);
-                    Vec3 dir = forward.yRot((float) Math.toRadians(fromDeg + (toDeg - fromDeg) * f));
-                    Vec3 p = centre.add(dir.scale(reach)).add(0, fromY + (toY - fromY) * f, 0);
-                    KitFx.particles(level, i == points / 2 ? KitFx.TEAL_BIG : KitFx.TEAL, p, 1, 0.01, 0);
-                }
-                if (a <= points / 2 && points / 2 < b) KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(forward.scale(range * 0.5)), 1, 0, 0);
-            };
-            if (t == 0) draw.run();
-            else com.killclaude.combat.arsenal.DelayedHits.later(t, draw);
-        }
+        Fx.slash(player, Palette.STEEL, range * 0.9, 120, step == 1 ? Fx.Way.FROM_RIGHT : Fx.Way.FROM_LEFT, false);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, step == 1 ? 1.0f : 1.15f);
     }
 
     private static void risingSlash(ServerPlayer player, State s, int now) {
-        int cooldown = Mth.ceil(KitTuning.scaled(KitTuning.RISING_COOLDOWN, stat(player, Stat.COOLDOWN_RATE)));
+        // Under sudo it is back the next tick.
+        int cooldown = com.killclaude.utility.sudo.Sudo.active(player) ? 1
+                : Mth.ceil(KitTuning.scaled(KitTuning.RISING_COOLDOWN, stat(player, Stat.COOLDOWN_RATE)));
         s.risingTotal = cooldown;
         s.risingReadyAt = now + cooldown;
         // The client refills its own air jump when it receives this fresh SECONDARY cooldown.
@@ -320,11 +291,8 @@ final class KitServer {
         player.swing(InteractionHand.MAIN_HAND, true);
         Motions.play(player, Motions.BLADE_RISE, 0);
         ServerLevel level = player.serverLevel();
-        Vec3 feet = player.position();
-        for (int i = 0; i < 4; i++) {
-            KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, feet.add(0, 0.4 + i * 0.6, 0), 1, 0.35, 0);
-        }
-        KitFx.particles(level, KitFx.TEAL, feet.add(0, 0.2, 0), 14, 0.6, 0);
+        Fx.slash(player, Palette.STEEL, KitTuning.RISING_RADIUS, 150, Fx.Way.RISE, true);
+        Fx.ring(level, Palette.STEEL, player.position(), KitTuning.RISING_RADIUS, 8);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.75f);
         KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 1.4f);
 
@@ -341,7 +309,7 @@ final class KitServer {
             }
             Combat.api().damage(DamageEvent.of(player, target, KcIds.ATK_BLADE_RISING, DamageEvent.Kind.MELEE, KitTuning.RISING_DAMAGE)
                     .knockback(impulse));
-            KitFx.particles(level, ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 6, 0.15, 0.3);
+            KitFx.particles(level, ParticleTypes.CRIT, target.getBoundingBox().getCenter(), 6, 0.15, 0.3);
         }
     }
 

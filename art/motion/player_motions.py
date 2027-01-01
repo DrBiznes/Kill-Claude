@@ -13,6 +13,8 @@ A bone that isn't named keeps doing what Minecraft has it do: legs go on walking
 import json
 from pathlib import Path
 
+from magic_motions import magic
+
 OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/killclaude/player_animations/motions.json"
 WAIST = {"model": {"waist": {"pivot": [0, 12, 0]}}, "parents": {"torso": "waist", "right_arm": "waist", "left_arm": "waist"}}
 STRIKE, SOFT = "easeOutCubic", "easeInOutSine"
@@ -141,6 +143,37 @@ MOTIONS = {
         right_item={0: (62, 0, 0), 1: (62, 0, 0)},
         left_item={0: (62, 0, 0), 1: (62, 0, 0)}),
     # Legacy Code: the wind-up is real, the server's blow lands at 6.
+    # Fists: short and straight, the other hand up to guard.
+    "chain_jab_right": blow(3, 7,
+        waist={0: (4, 20, 0), 1.6: (10, -30, 0)},
+        right_arm={0: (-60, 20, 0), 0.5: (-50, 30, 0), 1.6: (-92, -8, 0)},
+        left_arm={0: (-85, 30, 0), 1.6: (-80, 45, 0)}),
+    "chain_jab_left": blow(3, 7,
+        waist={0: (4, -20, 0), 1.6: (10, 30, 0)},
+        left_arm={0: (-60, -20, 0), 0.5: (-50, -30, 0), 1.6: (-92, 8, 0)},
+        right_arm={0: (-85, -30, 0), 1.6: (-80, -45, 0)}),
+    # Skills. CAST: the weapon straight up over the head, and held.
+    "chain_cast": blow(11, 16,
+        body_at={0: (0, 0, 0), 2.5: (0, 0.5, 0)},
+        waist={0: (0, 0, 0), 2.5: (-14, 0, 0), 9: (-16, 0, 0)},
+        right_arm={0: (-60, 0, 0), 2.5: (-178, 0, -4), 9: (-182, 0, -4)},
+        left_arm={0: (-20, 0, 0), 2.5: (-20, 0, -55), 9: (-25, 0, -65)},
+        right_item={0: (30, 0, 0), 2.5: (0, 0, 0), 9: (0, 0, 0)}),
+    # PLANT: up in both hands and down into the floor, on one knee.
+    "chain_plant": blow(12, 18,
+        body_at={0: (0, 0, 0), 3.5: (0, 1, 0), 5: (0, -4, 0)},
+        waist={0: (0, 0, 0), 3.5: (-14, 0, 0), 5: (28, 0, 0)},
+        right_arm={0: (-60, 0, 0), 3.5: (-170, 0, -10), 5: (-55, 0, -12)},
+        left_arm={0: (-60, 20, 0), 3.5: (-170, 0, 14), 5: (-55, 0, 16)},
+        right_leg={0: (0, 0, 0), 5: (-60, 0, 4)},
+        left_leg={0: (0, 0, 0), 5: (45, 0, -4)},
+        right_item={0: (30, 0, 0), 3.5: (150, 0, 0), 5: (155, 0, 0)}),
+    # WHIRL: once round with the weapon held out.
+    "chain_whirl": blow(10, 17,
+        body={0: (0, 0, 0), 1.3: (0, 40, 0), 8: (0, -360, 0), 8.01: (0, 0, 0)},
+        right_arm={0: (-85, 60, 0), 8: (-85, 60, 0)},
+        left_arm={0: (-85, -60, 0), 8: (-85, -60, 0)},
+        right_item={0: (62, 0, 0), 8: (62, 0, 0)}),
     "chain_slab_right": blow(11, 18,
         waist={0: (4, 10, 0), 4.6: (-10, 55, 6), 8: (18, -50, -4)},
         right_arm={0: (-50, 10, 0), 4.6: (-120, 45, 15), 6.2: (-85, 5, 0), 8: (-60, -28, 0)},
@@ -325,6 +358,8 @@ MOTIONS = {
         right_leg=((16, 0, 3), (8, 0, 0), 0.25),
         left_leg=((26, 0, -3), (-8, 0, 0), 0.25)),
 }
+
+MOTIONS.update(magic(blow, sway))
 
 if __name__ == "__main__":
     OUT.parent.mkdir(parents=True, exist_ok=True)

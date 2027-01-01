@@ -15,6 +15,8 @@ public final class LobbyStage {
     /** How far north of the row the camera stands, and how far over their feet: four fit with their plates, and the harbour, its beacons and the horizon show over their heads. */
     public static final double CAMERA_BACK = 9, CAMERA_UP = 2;
     public static final Vec3 CAMERA = ROW.add(0, CAMERA_UP, -CAMERA_BACK);
+    /** Where whoever watches stands while the screen is up: out of the picture. */
+    public static final Vec3 BEHIND = ROW.add(0, 0, -CAMERA_BACK - 2);
     /** South. */
     public static final float CAMERA_YAW = 0;
     /** Vertical, whatever the player's own setting. */

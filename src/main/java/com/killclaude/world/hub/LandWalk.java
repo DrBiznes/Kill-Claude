@@ -3,6 +3,7 @@ package com.killclaude.world.hub;
 import com.killclaude.KcIds;
 import com.killclaude.rooms.content.hub.Homestead;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.ranch.RanchLook;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
@@ -134,6 +135,7 @@ final class LandWalk {
         if (stands(after)) return true;
         if (!piece.test(WORK.computeIfAbsent(after, k -> new SiteStamper(level, Levels.get(id(after)).join())))) return false;
         WORK.put(after, null);
+        RanchLook.rebuilt(level.getServer(), after);
         if (Playground.owns(level.getServer())) wayBack(level);
         return true;
     }

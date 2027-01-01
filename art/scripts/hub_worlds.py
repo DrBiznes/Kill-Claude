@@ -1,14 +1,17 @@
-"""Two more miniature worlds for the hub (docs/HUB.md 4b): Cold Storage and The Cache. At most 24 x 24 x 24, front to the north.
+"""The miniature worlds of the hub's tables (docs/HUB.md §4a), which the Keeper also shows between layers (docs/CAMERA.md §4d):
+The Terraces, The Sandbox (both from hub_models.py) and Cold Storage. At most 24 x 24 x 24, front to the north.
+Each has weather, a landmark and a moving thing seen from every side, and an empty bone `intake` where a party streams in.
 
     python3 art/scripts/hub_worlds.py      needs Pillow
 
-Like the first two in hub_models.py: `idle` is the finished world, `unfinished` the other, each hides the other's bones. This one writes
-the geometry and animations as well.
+`idle` is the finished world, `unfinished` the other, each hides the other's bones. This one writes the geometry and animations as well.
 """
 import json
 from hub_models import *
+OURS=dict(MAT)   # the two imports below repaint some of these for their own models
 from mecha_kit import CLEAR, pack, unflicker
 from subagents import ASSETS, animations, geo
+MAT.update(OURS)
 
 ALL6=(*SIDES,'up','down')
 GLOW=h('FFD98A'); GLOWL=h('FFF0C0')
@@ -22,6 +25,7 @@ MAT['rock']=(h('5E6670'),h('7C8590'),h('434A53'),h('6C747F'),h('3A4048'))
 MAT['sea']=(h('3C93B0'),h('8AD0DE'),h('2C7591'),h('4BA6C1'),h('2C7591'))
 MAT['coral']=(h('E8637E'),h('FF97A8'),h('B94560'),h('F27A92'),h('B94560'))
 MAT['coral2']=(h('F09A3E'),h('FFC27A'),h('BF7024'),h('F7AD58'),h('BF7024'))
+MAT['ray']=(h('FFF0C0'),h('FFF0C0'),h('FFD98A'),h('FFF0C0'),h('FFD98A'))
 def lit(im,*boxes): [im.paste(GLOW,b) for b in boxes]; [im.putpixel((b[0],b[1]),GLOWL) for b in boxes if b[0]<im.size[0] and b[1]<im.size[1]]
 def rows_of(w=2,step=3,y0=2,dy=4,k=2):
     def f(im):
@@ -29,6 +33,7 @@ def rows_of(w=2,step=3,y0=2,dy=4,k=2):
         for y in range(y0,H-k+1,dy):
             for x in range(1,W-w+1,step): lit(im,(x,y,min(W,x+w),y+k))
     return f
+FLAKES=((-10,22,-9),(-5,23,-4),(1,21,-10),(7,23,-9),(-11,21,2),(10,22,-2),(-7,19,8),(5,20,-6),(9,19,9),(-2,18,-8),(-9,17,-2),(2,20,10),(-3,22,7),(10,18,-11))
 def cold():
     ICE=strata(('FFFFFF','E4EDF5'),('CDEBF6','B9E1F0'),('9CCFE6','8AC2DC'),('7DB8D3','6FAECB')); SNOWY=speckle('F2F6FA','FFFFFF','FFFFFF','DCE7F0','CDEBF6','CDEBF6')
     def frozen(im): im.paste(h('B9E1F0'),(0,0,*im.size)); [im.putpixel((x,y),h('E4F5FB')) for x in range(im.size[0]) for y in range(im.size[1]) if (x*2+y*3)%11<2]
@@ -43,38 +48,52 @@ def cold():
     def frame(im): W,H=im.size; keep=im.copy(); im.paste(CLEAR,(0,0,W,H)); [im.putpixel((x,y),keep.getpixel((x,y))) for x in range(W) for y in range(H) if x in(0,W-1) or y in(0,H-1) or y%4==0 or x==W//2]
     def bridge(im): lit(im,*((x,1,x+1,3) for x in range(1,im.size[0],2)))
     def holes(im): lit(im,*((x,1,x+1,2) for x in range(2,im.size[0]-1,3)))
+    def stripes(im):
+        for y in range(im.size[1]):
+            if (y//3)%2==0: im.paste(MAT['hull'][0] ,(0,y,im.size[0],y+1))
+    def door(im): stripes(im); grid(im,0,im.size[1]-5,[".dd.","dwwd","dwwd","dwwd","dwwd"],{'d':h('2F1F12'),'w':GLOW})
+    def lantern(im): W,H=im.size; im.paste(GLOW,(0,0,W,H)); [im.paste(S1,(x,0,x+1,H)) for x in(0,W-1)]
+    def dim(im): W,H=im.size; im.paste(h('3A3E49'),(0,0,W,H))
     hotel=lambda P,k=None:[Cube((5,4,-1),(6,5,9),'ice',P,k),Cube((5.5,9,0),(5,4,7),'ice',P,k),Cube((6,13,1),(4,4,5),'ice',P,k)]
     F={k:frame for k in ALL6 if k!='down'}   # its underside would lie in the snow
+    SEA={'north':door,'south':stripes,'east':stripes,'west':stripes}
+    lamp=lambda name,P: Bone(name,'lighthouse',(0,20,4),[Cube((-2,19,2),(4,2,4),'warm' if name=='lamp' else 'tar',{f:P for f in SIDES})])
     return [Bone('root',None,Z),
-      Bone('land','root',Z,[Cube((-12,0,-12),(24,4,24),'ice',{**ground(SNOWY,ICE)}),Cube((-4.5,4.02,-11),(9,0,19),'ice',{'up':frozen},['up']),
-        # Snow along the rim, and a berg behind.
-        *[Cube((x,4,z),sz,'snow') for x,z,sz in((-12,8,(8,2,4)),(-12,5,(3,1,3)),(-4,9,(5,1,3)),(8,-12,(4,1,3)),(11,-9,(1,1,6)),(-12,-12,(2,1,2)))],Cube((-11,6,8.5),(5,4,3),'ice'),Cube((-10,10,9),(3,3,2),'ice'),Cube((-10.5,13,9),(2,1,2),'snow'),
-        *[Cube((x,4,z),(2,1,1),'ice') for x,z in((-5.5,-5),(4,-8),(-5.2,3))]]),
+      Bone('land','root',Z,[Cube((-12,0,-12),(24,4,24),'ice',{**ground(SNOWY,ICE)}),Cube((-4.5,4.02,-12),(9,0,12),'ice',{'up':frozen},['up']),
+        # Snow along the rim, a berg behind, and the rock the light stands on.
+        *[Cube((x,4,z),sz,'snow') for x,z,sz in((-12,9,(8,2,3)),(4,10,(5,1,2)),(8,-12,(4,1,1)),(11,9,(1,1,3)),(-12,-12,(2,1,2)))],Cube((-12,6,9),(5,4,3),'ice'),Cube((-11,10,9),(3,3,2),'ice'),Cube((-11,13,9),(2,1,2),'snow'),
+        *[Cube((x,4,z),(2,1,1),'ice') for x,z in((-5.5,-8),(3,-9),(-4,-2))],
+        Cube((-4,4,1),(8,2,7),'rock'),Cube((-3,6,2),(6,1,5),'snow'),Cube((-1.5,4,-1),(3,1,2),'oak2'),Cube((-1.5,5,0),(3,1,1),'oak2')]),
+      # The light: red and white, its door to the front.
+      Bone('lighthouse','root',(0,6,4),[Cube((-2,6,2),(4,12,4),'snow',SEA),Cube((-3,18,1),(6,1,6),'tar'),Cube((-2.5,21,1.5),(5,1,5),'hull'),Cube((-1.5,22,2.5),(3,1,3),'hull'),Cube((-.5,23,3.5),(1,1,1),'tar')]),
+      lamp('lamp',lantern),lamp('lamp_off',dim),
+      # Two beams that go round.
+      Bone('beam','lighthouse',(0,20,4),[Cube((x,19.5,3.5),(3,1,1),'ray') for x in(2.5,-5.5)]+[Cube((5.5,19,3),(2,2,2),'ray'),Cube((-7.5,19,3),(2,2,2),'ray')]),
       # Stuck, and tilted a little.
-      Bone('ship','root',(0,4,-1),[Cube((-3,3,-7),(6,3,15),'tar'),Cube((-3.5,6,-7),(7,2,15),'hull',{'east':holes,'west':holes}),Cube((-2.5,4,-9),(5,4,2),'hull'),Cube((-1.5,4.7,-10.5),(3,3,2),'hull'),Cube((-.5,7,-11.4),(1,2,2),'tar'),Cube((-3,8,-6.5),(6,1,14),'oak'),
-        Cube((-2.5,9,-1),(5,3,7),'ivory',{f:rows_of(1,2,1,9,1) for f in SIDES}),Cube((-3,12,-2),(6,3,4),'ivory',{f:bridge for f in SIDES}),Cube((-3.2,15,-2.2),(6,1,4),'hull'),Cube((-1,12,2.5),(2,5,3),'hull',{'up':lambda im:im.paste(S1,(0,0,*im.size))}),Cube((-1.2,15.4,2.3),(2,1,3),'tar'),
-        Cube((-.5,9,-5),(1,6,1),'tar'),Cube((-1.5,13,-5.4),(3,1,2),'tar'),Cube((1.6,9,-5.5),(1,1,2),'copper')]),
-      Bone('globe','root',(-8,4,-6),[Cube((-11,4,-9),(6,2,6),'oak2'),Cube((-10.5,6,-8.5),(5,1,5),'snow'),Cube((-8.5,7,-6.5),(1,1,1),'beam'),Cube((-9.5,8,-7.5),(3,2,3),'leaf'),Cube((-8.5,10,-6.5),(1,1,1),'leaf')]),
-      Bone('glass','globe',(-8,9,-6),[Cube((-11,6.5,-9),(6,6,6),'ice',G),Cube((-10,12.4,-8),(4,1,4),'ice',G)]),
-      *[Bone(f'flake_{i}','globe',(x,12,z),[Cube((x-.5,11.4,z-.5),(1,1,1),'snow')]) for i,(x,z) in enumerate(((-9.6,-7.6),(-6.8,-4.6),(-9.4,-4.8),(-6.6,-7.4)),1)],
+      Bone('ship','root',(-7.5,4,-1),[Cube((-10.5,3,-7),(6,3,15),'tar'),Cube((-11,6,-7),(7,2,15),'hull',{'east':holes,'west':holes}),Cube((-10,4,-9),(5,4,2),'hull'),Cube((-9,4.7,-10.5),(3,3,2),'hull'),Cube((-8,7,-11),(1,2,2),'tar'),Cube((-10.5,8,-6.5),(6,1,14),'oak'),
+        Cube((-10,9,-1),(5,3,7),'ivory',{f:rows_of(1,2,1,9,1) for f in SIDES}),Cube((-10.5,12,-2),(6,3,4),'ivory',{f:bridge for f in SIDES}),Cube((-10.7,15,-2.2),(6,1,4),'hull'),Cube((-8.5,12,2.5),(2,5,3),'hull',{'up':lambda im:im.paste(S1,(0,0,*im.size))}),Cube((-8.7,15.4,2.3),(2,1,3),'tar'),
+        Cube((-8,9,-5),(1,6,1),'tar'),Cube((-9,13,-5.4),(3,1,2),'tar'),Cube((-5.9,9,-5.5),(1,1,2),'copper')]),
+      Bone('globe','root',(8,4,-8),[Cube((5,4,-11),(6,2,6),'oak2'),Cube((5.5,6,-10.5),(5,1,5),'snow'),Cube((7.5,7,-8.5),(1,1,1),'beam'),Cube((6.5,8,-9.5),(3,2,3),'leaf'),Cube((7.5,10,-8.5),(1,1,1),'leaf')]),
+      Bone('glass','globe',(8,9,-8),[Cube((5,6.5,-11),(6,6,6),'ice',G),Cube((6,12.4,-10),(4,1,4),'ice',G)]),
+      *[Bone(f'flake_{i}','globe',(x,12,z),[Cube((x-.5,11.4,z-.5),(1,1,1),'snow')]) for i,(x,z) in enumerate(((6.4,-9.6),(9.2,-6.6),(6.6,-6.8),(9.4,-9.4)),1)],
+      *[Bone(f'snow_{i}','root',(x,y,z),[Cube((x-.5,y,z-.5),(1,1,1),'white')]) for i,(x,y,z) in enumerate(FLAKES,1)],
       Bone('hotel','root',(8,4,3),hotel({f:rows_of(1,2,1,4,2) for f in SIDES})+[Cube((4.6,9,-.6),(1,1,8),'snow'),Cube((6,17,1),(4,1,5),'snow'),Cube((7.5,18,3),(1,3,1),'ice'),Cube((7,4,-2),(2,3,1),'warm')]),
-      Bone('frame','root',(8,4,3),hotel(F,list(F))+[Cube((4,4,-2),(1,9,1),'brass'),Cube((11,4,-2),(1,9,1),'brass'),Cube((3.5,9,-2.4),(9,1,2),'wood')]),
-      Bone('smoke_1','root',(0,17,3),[Cube((-1,17,2.5),(2,1,2),'grey')]),Bone('smoke_2','root',(0,17,3),[Cube((-.5,17,3),(1,1,1),'grey')])]
+      Bone('frame','root',(8,4,3),hotel(F,list(F))+[Cube((4,4,-2),(1,9,1),'brass'),Cube((11,4,-2),(1,9,1),'brass'),Cube((3.5,9,-2.4),(8,1,2),'wood')]),
+      Bone('smoke_1','root',(8,17,3),[Cube((7,17,2.5),(2,1,2),'grey')]),Bone('smoke_2','root',(8,17,3),[Cube((7.5,17,3),(1,1,1),'grey')]),
+      Bone('intake','root',(0,8,1.4))]
 def cold_anims():
-    v=variants(('hotel','glass','flake_1','flake_2','flake_3','flake_4','smoke_1','smoke_2'),('frame',)); tilt={'ship':{'rotation':hold((-4,0,6),0,4)}}
-    done={**v(True),**tilt}
+    flakes=[f'snow_{i}' for i in range(1,len(FLAKES)+1)]
+    v=variants(('hotel','glass','lamp','beam','flake_1','flake_2','flake_3','flake_4','smoke_1','smoke_2',*flakes),('frame','lamp_off'))
+    done=v(True)
     for i,lap in((1,2),(2,4),(3,2),(4,1)): done.update(falling(4,lap,4,f'flake_{i}'))
-    for i,t0 in((1,0),(2,1)):
-        pos,sc=[],[]
-        for a in(0,2):
-            t=a+t0
-            pos+=[(t,(-1.5,-.5,0)),(t+1.6,(-3.5,4.5,1.5))]; sc+=[(t,(.3,)*3),(t+.5,ON),(t+1.6,(.2,)*3),(t+1.65,OFF)]
-            if t+1.9<4: pos.append((t+1.9,(-1.5,-.5,0))); sc.append((t+1.9,OFF))
-        ks=lambda q,r:sorted({**({0:r} if q[0][0]>0 else {}),**{k:w for k,w in q if k<=4},4:r}.items())
-        pos=[(round(t,2),p) for t,p in pos if t<=3.95]; sc=[(round(t,2),p) for t,p in sc if t<=3.95]
-        done[f'smoke_{i}']={'position':ks(pos,(-1.5,-.5,0)),'scale':ks(sc,(.3,)*3 if t0==0 else OFF)}
-    done['ship']['rotation']=[(0,(-4,0,6)),(2,(-4,0,5)),(4,(-4,0,6))]
-    return {'idle':(4,'loop',done),'unfinished':(4,'loop',{**v(False),**tilt})}
+    for i,(x,y,z) in enumerate(FLAKES):
+        floor=10 if i==6 else 5
+        done.update(drift(f'snow_{i+1}',(i*.618+.13)%1,(1 if x<9 else -1,floor-y,0),.8))
+    done.update(drift('smoke_1',.2,(2,5,1.5),0,2)); done.update(drift('smoke_2',.7,(2,5,1.5),0,2))
+    done['beam']={**done['beam'],**orbit('beam')['beam']}
+    tilt=[(0,(-3,0,3.5)),(2,(-3,0,2.5),S),(4,(-3,0,3.5),S)]
+    done['ship']={'rotation':tilt}
+    return {'idle':(4,'loop',done),'unfinished':(4,'loop',{**v(False),'ship':{'rotation':hold((-3,0,3.5),0,4)}})}
 def cache():
     SAND=speckle('EBD6A4','F6E7C2','F6E7C2','D6BC84','D6BC84','BFA268'); SIDE=strata(('EBD6A4','D6BC84'),('D6BC84','C9AC72'),('8F8268','7A6E57'),('5E6670','545B65'))
     ROCKY=speckle('5E6670','6C747F','6C747F','4E555F','4E555F','4F7D7A')
@@ -106,14 +125,21 @@ def cache_anims():
     done['water']={'position':[(0,Z),(2,(0,1,0),S),(4,Z,S)]}
     done['wreck']={'rotation':[(0,Z),(1,(0,0,3),S),(3,(0,0,-3),S),(4,Z,S)]}
     return {'idle':(4,'loop',done),'unfinished':(4,'loop',v(False))}
-WORLDS={'world_cold_storage':(cold,cold_anims,{GLOW,GLOWL,*MAT['warm']}),'world_cache':(cache,cache_anims,{GLOW,GLOWL})}
+# The Cache left the game (ROADMAP §3c). Its model is kept above and is no longer written.
+WORLDS={'world_terraces':(terraces,terraces_anims,{IV,h('FFD98A')}),'world_sandbox':(sandbox,sandbox_anims,{h('FFD98A'),h('FFF0C0')}),
+ 'world_cold_storage':(cold,cold_anims,{GLOW,GLOWL,*MAT['warm']})}
 def main():
     size,box=(128,256),[2.5,2.5,.75]; block=ASSETS/'textures/block'
     for name,(build,anims,shine) in WORLDS.items():
         bones,moves=build(),anims(); unflicker(bones); print(name,'texture used',pack(bones,size),'of',size[1]); tex,_=paint(bones,size); glow=Image.new('RGBA',size)
-        for x in range(size[0]):
-            for y in range(size[1]):
-                if tex.getpixel((x,y)) in shine: glow.putpixel((x,y),tex.getpixel((x,y)))
+        for b in bones:
+            for c in b.c:
+                for f,(x,y,w,k) in places(c).items():
+                    if c.faces and f not in c.faces: continue
+                    for i in range(x,x+w):
+                        for j in range(y,y+k):
+                            colour=tex.getpixel((i,j))
+                            if colour in shine and (colour!=IV or b.n=='face'): glow.putpixel((i,j),colour)
         tex.save(block/f'{name}.png'); glow.save(block/f'{name}_glowmask.png')
         model=bbmodel(name,bones,moves,box,(tex,glow),size); model['geckolib_model_type']='Block'
         (ROOT/f'art/models/{name}.bbmodel').write_text(json.dumps(model),newline='\n')

@@ -1,13 +1,13 @@
 # Roadmap
 
-The one place that says what is happening. Last rewritten 2026-12-30, for 0.2.3: what is built was taken out. Whoever lands something updates it in the same
+The one place that says what is happening. Last rewritten 2026-12-31, for 0.2.5: what is built was taken out. Whoever lands something updates it in the same
 pull request. Thread names in the tables are chats of one Claude project: a chat working alone can't reach them, and picks the work up from the doc its row names ([dev/ONE_CHAT.md](dev/ONE_CHAT.md)).
 
 ## 1. Where we are
 
 **Versions** (**Decided**, james, 2026-12-29): minor versions (0.2.1, 0.2.2, perhaps up to 0.2.20) are fixes and playtest feedback, even when that adds content. A version like **0.3.0** is a big, focused content update: more branches behind the same doors (§3b), layer 4, the modifiers and the other ending. The `-b` builds ended with 0.2.0-b6.
 
-**In the game** (§3a has the table): three layers of a run and the ending, five worlds (The Terraces, The Sandbox, The Frontier, Cold Storage, The Fine Print), the hub as an island of its own, run saving, the invite lobby, watching, the live director with a stand-in, 86 passive items, our own camera, HUD, menus and fonts, music and sound for every layer, playtest stats.
+**In the game** (§3a has the table): three layers of a run (the ending after them is parked, §3c), five worlds (The Terraces, The Sandbox, The Frontier, Cold Storage, The Fine Print), the hub as an island of its own, run saving, the invite lobby, watching, the live director with a stand-in, 86 passive items, our own camera, HUD, menus and fonts, music and sound for every layer, playtest stats.
 
 **0.2.3** (james, 2026-12-30) gathers a day of work, local and from cloud chats, in one build ([CHANGELOG.md](CHANGELOG.md)):
 
@@ -25,6 +25,23 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 **0.2.4** answers james's notes on 0.2.3, row by row in [PLAYTESTS.md](PLAYTESTS.md): The Heist as a Hookshot branch, Last Call's stockroom and the piano's new waves, the Few-Shot sets, The Express, a monument for each world, a side view that aims, a Magic Lantern that explains itself. Robots have been through them, no person.
 
 **Subagents 2.0 is in 0.2.4 too** (**Decided**, james, 2026-12-30): the pets become equipment on the F key, and the Site Map's job moves to one of them. The plan and what of it is built: [SUBAGENTS.md](SUBAGENTS.md) §7.
+
+**0.2.5** (james, 2026-12-31) gathers everything since 0.2.4 in one build ([CHANGELOG.md](CHANGELOG.md)). It builds and the game tests pass, but for a few that fail now and then (below). **No robot has been through the joined build yet, and no person has played it:** what a row says was tried on its own branch.
+
+| What | Where it is written | Who has tried it |
+|---|---|---|
+| **The ranch redesigned:** food, play things that raise all pets, outfits for looks. Open for james: §11 | [RANCH.md](RANCH.md) | Robots. The picture review stopped part way: never looked at are the large GUI size, the dye pot and mirror, room levels 2 and 3, Grand outfits and clothes on pets, the garden, pets' life, anything from behind |
+| **Forty melee weapons** in seven families, three new earned Legendaries, the magic redrawn in pixels | [m1b/melee-kit.md](m1b/melee-kit.md) | A robot's screenshots. james tried Zero Latency's time stop before the redraw |
+| **Forty guns,** ten of them new | [m1b/gun_rework.md](m1b/gun_rework.md) | Robots |
+| **Three magic styles,** 14 weapons. The books and scrolls are gone (**Decided**) | [MAGIC.md](MAGIC.md), [MAGIC_BRIEFS.md](MAGIC_BRIEFS.md) | Screenshots |
+| **Ten utility items** in place of grenades, scrolls and books. **Not built:** the director handing one out, and Breakpoint | [UTILITIES.md](UTILITIES.md) | A robot; screenshots |
+| **Weapon chests in three rarities** | [CHESTS.md](CHESTS.md) §2 | Game tests |
+| **The way between layers:** the Keeper's little world and the cubes, polished miniatures. Still to do: a look in Blockbench at the pedestal, the Keeper's `unpack` and the five miniatures, the sounds by ear | [CAMERA.md](CAMERA.md) §4d, [HUB.md](HUB.md) §4a | A robot. Its checks of a boss film and of "renovated leads to the tables" fail |
+| **Bosses:** The Stacker's look and drawers, the King of the Castle's sand, Jack's rally and the marble room's holes | [BOSSES.md](BOSSES.md) | Robots. The one in Pull Request crosses the step drawers at 8 s, not at the 6 s they have now |
+| **Crates as slippery as ice,** plates that catch them; sleds that hurt nobody; Short Fuse, Load Test and Few-Shot repairs | [GAME_DESIGN.md](GAME_DESIGN.md) §1b, each world's README | Game tests, some robots |
+| **Sitting out at the gate,** more than four in a lobby | [LOBBY.md](LOBBY.md) | Game tests |
+
+**Tests that fail now and then:** `lifeplaybreaksoffanywhere` and `gamestower` (the pets at the ranch; a pet left up on the trampoline tower, a tower of crates that will not stand or fall; about one run in five, also on the ranch's own branch).
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
@@ -45,12 +62,12 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 | What | Where |
 |---|---|
-| The last fight: card table, MechaGrok, the tower, "Are you sure?". A robot has won it | [FINALE.md](FINALE.md) §2 |
 | The Fine Print and The Frontier: robots have won them | Their READMEs |
 | Leaving a run and coming back; watching a run; only the same build gets in | [dev/SAVING.md](dev/SAVING.md), [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a |
 | The hub's rebuilt town: workshop, great hall, museum, Keepers' corner, the stones | [HUB.md](HUB.md) §2f |
 | The new harbour: gatehouse, breakwaters, party screen, the Harbour Star | [HUB.md](HUB.md) §2e |
 | The view from behind, in whole runs and films | [CAMERA.md](CAMERA.md) |
+| **The forty melee weapons:** feel, sound, balance, two players, how much of the view their magic covers. BLADES pages, WEAPON TRIALS → What I hold | [m1b/melee-kit.md](m1b/melee-kit.md) |
 | Items 2.0: both waves, the worn models, the effects ladder. Open rows in PLAYTESTS | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §3e, §3f |
 | The director's overhaul for 0.1.0: **the real Claude hasn't said a word in it yet** | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | The money of 0.2.2 and the loot of 0.2.3 | [LOOT.md](LOOT.md), "The sums" |
@@ -58,8 +75,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **Next, in this order** (**Claude's call**, after james's order of 2026-12-27 and 2026-12-29):
 
-1. **What the playtest of 0.2.3 says.**
-2. **An item is one definition** (**Decided**, james, 2026-12-29: "before any more items or weapons are added to the game"). Its tier, stacking, numbers, the numbers its text shows, its hit tags, what it hooks into, its worn place and its effect sit in one entry, where today they are spread over `Passive`, `ItemTuning`, `Procs`, `Wave`, `Wave2`, the lang file and the worn files. All 86 items move over with no change in play; the game tests must pass unchanged. Weapons get the same where it is cheap. **No new item or weapon before it.**
+1. **The robots through the joined 0.2.5, then what its playtest says.**
+2. **An item is one definition** (**Decided**, james, 2026-12-29: "before any more items or weapons are added to the game"). Its tier, stacking, numbers, the numbers its text shows, its hit tags, what it hooks into, its worn place and its effect sit in one entry, where today they are spread over `Passive`, `ItemTuning`, `Procs`, `Wave`, `Wave2`, the lang file and the worn files. All 86 items move over with no change in play; the game tests must pass unchanged. Weapons get the same where it is cheap. **No new item or weapon before it.** The melee weapons in files of their own are close to this already; the Blade, Reply All, the twelve in `MeleeModule` and the guns and wands are not.
 3. **Cold Storage:** its branches' revisions after james's playtest of 2026-12-29 ([its README](layers/cold_storage/README.md) §13), then its move to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)). The Fine Print then has layer 3 to itself until another world joins it; next there: the Loose Leaf and a fourth branch.
 4. **0.3.0:** more branches behind the same doors (§3b), then layer 4 (§3).
 
@@ -74,7 +91,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **Layer 1 revisions:** tools stay in their branch, secrets reached with movement items. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c) | COMBAT §2.7, ROOMS §2d |
 | **Sound:** old direct sound calls moved to names of ours (S4), then the director's moments (S5) | [SOUND.md](SOUND.md) |
 | **Unlocks:** the memorial wall | [UNLOCKS.md](UNLOCKS.md), [HUB.md](HUB.md) §4c |
-| **The hub:** its remaining people, errands and clothes for the pets (paused by james, 2026-12-27, until they say so) | [HUB_PEOPLE.md](HUB_PEOPLE.md) |
+| **PvP, "Red Team":** designed, nothing built. **Much later** (**Decided**, james, 2026-12-31) | [PVP.md](PVP.md) |
+| **The hub:** its remaining people (paused by james, 2026-12-27, until they say so) | [HUB_PEOPLE.md](HUB_PEOPLE.md) |
 | **A first-time setup beyond 0.2.3's:** brightness, the view, language once we have a second | [HUD_AND_UI.md](HUD_AND_UI.md) §6e |
 
 ### Into `main`
@@ -108,7 +126,7 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 | Layer 3 | The Fine Print | **Built, in runs.** Robots only |
 | Layer 3 | Latent Space | **Designed,** a future plan. Nothing built |
 | Layer 4 | New World | **Designed,** a future plan that may change after playtests. james has read it and changed it. Nothing built |
-| The ending | The Long Way Home, Mecha Grok | **Built.** A robot has won it. james hasn't played it yet |
+| The ending | The Long Way Home, Mecha Grok | **Built, parked** (§3c): no run meets it. james hasn't played it |
 | The other way | The trial that unlocks a modifier | **Designed** on New World's page, §6. Greed can be switched on freely meanwhile |
 | Between layers | Talk to the freed Keeper to go on; Tokens reset | **Decided** on 2026-12-29, in work in other threads |
 | The loop | Layers 5 and 6, the taken-over look | **An idea with rules:** james's rules are decided, the rest is proposed (WHOLE_GAME §5) |
@@ -121,10 +139,10 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 **The order** (**Decided**, james, 2026-12-29: the main game first, looping after it, layer 7 and its boss last):
 
 1. **The main game.**
-   1. 0.1.0 as it stands, layers 1 to 3 and the ending, with what the playtest of 2026-12-29 asked for. james plays the ending.
+   1. Layers 1 to 3, with what the playtest of 2026-12-29 asked for. A run is won with layer 3; the ending is parked for a later release or a rework.
    2. Cold Storage moves to layer 2.
    3. 0.3.0 begins with more branches behind the same doors, themed sets first (§3b).
-   4. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step and the ending follows layer 4. That is the first complete game.
+   4. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step, and the ending comes back after layer 4, as it was or reworked. That is the first complete game.
    All of it is built so that the loop needs no rebuilding: WHOLE_GAME §7.
 2. **The loop:** the choice at the Keep, layers 5 and 6, the taken-over look, one loop-only world, and until layer 7 exists the way home after layer 6.
 3. **Layer 7 and the new final boss,** and more loop-only worlds.
@@ -193,7 +211,13 @@ Notes, not a plan: none of it is started, and each world gets its brief when its
 - **Also kept, as sources only:** the Blockbench files and scripts of The Cache's bosses and people in `art/` (`collector`, `collector_arm`, `angler`, `magpie`, `siphon`, `figurehead`, `deck_cannon`, `evictor`, `bottling`, `keeper_cache`, `world_cache`, and `art/items/golden_things.py`). The torpedo tubes (`physics/torpedo`, ROOM_KIT §4l), the brass and verdigris blocks, the sea glass and the room that rolls (CAMERA §3a) are in the game and free.
 - **Not kept:** the land, the tide, the four branches and their rooms. They are in the history at the same commit, and nobody should build from them.
 
+**1b. Parked: the ending** (**Decided**, james, 2026-12-31). The way home and the last fight, both built, out of runs until a future release or a rework. A run is won with its last layer. Where it is, how it stays working and how it goes back: [FINALE.md](FINALE.md). When it comes back, **Mecha Claude,** a co-op Rock 'Em Sock 'Em punch-out, takes the place of the tower (**Decided**, james, 2026-12-31; FINALE §2c).
+
+**Winning layer 3 counts as saving Claude meanwhile** (**Decided**, james, 2026-12-31: leave it as built), so the hub, the menu and the credits change as they did after the last fight, and the credits go on naming Grok.
+
 **2. A new world: a pagoda** (**Proposed**; the theme and three ideas are james's, 2026-12-30). A tower in the Japan of the Edo period, samurai with anime powers, and the joke is on the shows everybody has been watching: Demon Slayer and its kind, and the isekai ones. The start of a brief is [layers/training_arc/README.md](layers/training_arc/README.md).
+
+**2a. A new world: a floating island ecosystem** (**Proposed**, 2026-12-31, for 0.3.0). One earth-chunk suspended in air with waterfalls pouring off multiple edges, a small forest on top, exposed roots and hanging rocks underneath, and smaller floating rocks linked by ancient chain bridges, built around Hookshot and Tool Use. The start of a brief is [layers/floating_point/README.md](layers/floating_point/README.md).
 
 **3. Room for a world that brings rules of its own** (**Claude's call**). james wants a later world with its own gravity, small cube planets you walk all the way round, as in Super Mario Galaxy, with Sable doing the physics. [Latent Space](layers/latent_space/README.md) is the nearest plan we have. Nothing is built for it. What the layout has to allow, and what is in the way today, is in [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6a. The short of it: such a world is still one `Layer` in `rooms/content/<world>/`, and its machinery is a package of its own beside the land, never a special case in `run` or `rooms/level`.
 
@@ -220,8 +244,11 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a) | Our first choice plays |
 | **The sand turtle in The Sandbox:** is the long way round worth riding, the seat in the corner worth the trip, and should The Challenge of the Mountain be up there? (**Claude's call,** [layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md) §2, §3). THE SANDBOX page: **Turtle asleep**, **Turtle wakes** | Yes to all three |
 | **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
+| **Launch Pad** throws a player about 6 blocks up, which can clear low walls during a fight (UTILITIES §4). Fine, or lower? | Fine |
+| **Push to Prod's rack** can be climbed for the 6 s it stays, outside fights too (UTILITIES §4). Fine, or only in a fight? | Fine |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 | **The next two sets:** The Stockyard, The Cannery? (**Proposed**, §3b) | Yes |
+| **PvP,** when it is taken up: its name and the two opening modes ([PVP.md](PVP.md) §9) | Red Team; Duel and Crate Fight |
 
 ## 6. Open, for a playtest to answer
 

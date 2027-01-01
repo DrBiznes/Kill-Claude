@@ -12,7 +12,8 @@ import com.killclaude.combat.arsenal.ActionServer;
 import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.reply.ReplyModule;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.staff.Staffs;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
@@ -42,8 +43,8 @@ final class PushScript {
         use(buttons, "blade", () -> new ItemStack(KitRegistry.BLADE.get()), 1.3, 45, hold, stop);
         use(buttons, "reply all", () -> new ItemStack(ReplyModule.REPLY_ALL.get()), 1.3, 10, p -> input(p, false, true), p -> input(p, false, false));
         use(buttons, "token stream", () -> GunBuilds.create("token_stream"), 0, 40, hold, stop);
-        use(buttons, "spark", () -> new ItemStack(SpellModule.SPARK_WAND.get()), 0, 40, p -> input(p, false, true), p -> input(p, false, false));
-        use(buttons, "ember", () -> new ItemStack(SpellModule.EMBER_WAND.get()), 0, 30, p -> input(p, false, true), p -> input(p, false, false));
+        use(buttons, "spark", () -> new ItemStack(Wands.SPARK_WAND.get()), 0, 40, p -> input(p, false, true), p -> input(p, false, false));
+        use(buttons, "ember", () -> new ItemStack(Staffs.EMBER_WAND.get()), 0, 30, p -> input(p, false, true), p -> input(p, false, false));
         press(buttons, "player/clear_inv", 5);
         press(buttons, "toys/reset", 10);
     }

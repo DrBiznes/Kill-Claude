@@ -27,7 +27,7 @@ public final class FrontierLayer {
             "A bar-room brawl in a saloon. Weapons count for little: the party fights with Tool Use, which grabs and throws the kegs.");
 
     public static final Wing SHORT_FUSE = new Wing(ShortFuse.ID, ShortFuse::build, com.killclaude.enemy.EnemyEntities.STAMP_MILL.id(), Blocks.RED_WOOL, 0xC0392B,
-            "A mine, and the world's puzzle. The party is lent dynamite: set a stick, cut its fuse to 1, 3 or 6 seconds. Blasts break gold-flecked rock, throw an ore cart along its trench and hurt enemies; timing them is the puzzle.");
+            "A mine, and the world's puzzle. The party is lent dynamite: throw a lit stick, cut its fuse to 1, 3 or 6 seconds. Blasts break gold-flecked rock, throw an ore cart along its trench and hurt enemies; timing them is the puzzle.");
 
     public static final Wing HEIST = new Wing(Heist.ID, Heist::build, com.killclaude.enemy.EnemyEntities.MAIL_HOOK.id(), Blocks.GRAY_WOOL, 0x7D8590,
             "A train robbery with the Hookshot, which it lends: a fight in and on two passenger cars, where a red signal arm sweeps one half of the roofs; a puzzle over two gaps, where mail sacks on posts go by, or hooks to swing on, and a weight on a scale says which; and a fight in the dining car. A sack a player hooks can be thrown at enemies. Whoever falls off is put back.");

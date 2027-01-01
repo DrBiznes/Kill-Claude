@@ -54,6 +54,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
     private int lifetime = 60;
     private int age;
     private boolean stopped;
+    private boolean pushes = true;
 
     public EnemyProjectileEntity(EntityType<? extends EnemyProjectileEntity> type, Level level) {
         super(type, level);
@@ -97,6 +98,11 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
 
     public boolean isQuestion() {
         return this.entityData.get(DATA_QUESTION);
+    }
+
+    /** It hurts and leaves whoever it hits where they are: for places where being moved is worse than the hit. */
+    public void withoutPush() {
+        this.pushes = false;
     }
 
     /** BLUE ground wave: hugs the floor and is dodged by jumping. */
@@ -165,7 +171,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
             if (!player.isAlive() || player.isSpectator()) continue;
             if (wave && player.getY() > getY() + GROUND_WAVE_HIT_HEIGHT) continue;
             Vec3 flat = new Vec3(velocity.x, 0, velocity.z);
-            Vec3 push = flat.lengthSqr() > 1.0e-6 ? flat.normalize().scale(0.3).add(0, 0.08, 0) : Vec3.ZERO;
+            Vec3 push = this.pushes && flat.lengthSqr() > 1.0e-6 ? flat.normalize().scale(0.3).add(0, 0.08, 0) : Vec3.ZERO;
             Combat.api().damage(DamageEvent.of(owner(), player, this.sourceId, DamageEvent.Kind.RANGED, this.damage)
                     .direct(this).knockback(push));
             pop(center());

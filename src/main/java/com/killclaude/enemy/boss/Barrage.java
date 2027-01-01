@@ -117,6 +117,11 @@ final class Barrage {
         default Vec3 way(Vec3 flat) {
             return flat;
         }
+
+        /** How far from its middle they start: past whatever it sits on. */
+        default double out() {
+            return OUT;
+        }
     }
 
     private final BossEntity boss;
@@ -202,7 +207,7 @@ final class Barrage {
         }
         if (into % 5 == 0) level.playSound(null, from.x, from.y, from.z, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.HOSTILE, 2f, 1.9f + into * 0.045f);
         // A ring that closes on it, so the eye is on where they will come from.
-        double out = OUT + 3.5 * -into / WARNING;
+        double out = frame.out() + 3.5 * -into / WARNING;
         for (int i = 0; i < 20; i++) {
             Vec3 at = from.add(frame.way(KcEnemyEntity.dirOfYaw(i * 18 + into * 7)).scale(out));
             level.sendParticles(WARN, at.x, at.y + HEIGHT, at.z, 1, 0, 0, 0, 0);
@@ -282,7 +287,7 @@ final class Barrage {
 
     private void shoot(ServerLevel level, Vec3 from, float yaw, double speed, ProjectileColor colour, int life, boolean wave) {
         Vec3 way = frame.way(KcEnemyEntity.dirOfYaw(yaw));
-        EnemyProjectiles.spawn(level, boss, from.add(way.scale(OUT)).add(0, wave ? 0.3 : HEIGHT, 0), way, speed, colour, DAMAGE, id, life, wave);
+        EnemyProjectiles.spawn(level, boss, from.add(way.scale(frame.out())).add(0, wave ? 0.3 : HEIGHT, 0), way, speed, colour, DAMAGE, id, life, wave);
     }
 
     /** Nothing of it is left in the air: whoever brought it down gets to hit it. */

@@ -45,11 +45,11 @@ A wall of drawers as high as a house. Claude put everything away: *"Every single
 
 | Room | What happens |
 |---|---|
-| **The bridge** | An orange handle on the far wall. Hold the hook on it for half a second and a drawer nineteen long slides out to you. Walk over |
-| **The steps** | Two drawers, one from each side wall, and an anchor over the far end. The anchor is out of range from the ledge and from the first drawer. They stay out for eleven seconds and rattle before they go |
+| **The bridge** | An orange handle on the far wall. Hold the hook on it for half a second and a drawer nineteen long slides out to you, for four seconds. Run over |
+| **The steps** | Two drawers, one from each side wall, and an anchor over the far end. The anchor is out of range from the ledge and from the first drawer. They stay out for six seconds and rattle before they go (james, 2026-12-31: eleven was "too much time to mess up") |
 | **The tray** | A tray with an anchor on it hangs at the far side. Pull its handle, it comes to you, hook the anchor, and it takes you home over the drop |
 | **Sorting** | A fight in three waves. Two handles in the walls each let a row of sacks fall on whoever stands under it |
-| **The Stacker** | Somebody who sits on three drawers. Each has a handle |
+| **The Stacker** | Somebody who sits on three drawers, pulled down from up on the four drawers in the walls |
 
 **How a handle works.** Anything can own one: a drawer, a row of sacks, a boss. It shows when it can be pulled. If several people pull one, it comes out once.
 
@@ -69,7 +69,7 @@ Only the finished branch counts for the run. While you are in it, `live.facts()`
 | | |
 |---|---|
 | **Sees** | The sentence in `Wings`. Events worth having: a weight hit an enemy, somebody fell three times in the chain, a drawer went back in with somebody on it |
-| **Can choose** | *Garbage Collection:* sand (as built) or old sand (anchors hold a third shorter, and give twice the Tokens). *Pull Request:* the drawers stay eleven seconds, or seven with a bet on it. **Not built** |
+| **Can choose** | *Garbage Collection:* sand (as built) or old sand (anchors hold a third shorter, and give twice the Tokens). *Pull Request:* the step drawers stay six seconds, or four with a bet on it. **Not built** |
 | **Never here** | Low gravity, wind, and anything that takes the tool in your hand |
 | **Spots** | A note at the door and one over the stand. A crate can land in the middle of the fight room. Never over the chain, the steps or the tray |
 | **Moments** | The first crumbling anchor: he knew. The last drawer of the Stacker: he had been looking for that |
@@ -83,7 +83,7 @@ They are hidden branches, so walls, posts, ceiling and light are enough (ROOM_KI
 
 - **Checked by a robot with the real client:** both branches from the door to the wool, every pull aimed, fired and held. Both bosses in three rounds, opened only with weights and handles. The levels' own checks find nothing.
 - **Not checked:** no person has played either. Two players at once. How hard they are: a robot aims better than you do.
-- **Stand-ins:** the Sweeper wears the Hall Monitor's model, the Stacker the High Striker's, and the handle is a few boxes. Briefs: BOSSES §23 and §25.
+- **Stand-ins:** the Sweeper wears the Hall Monitor's model, and the handle is a few boxes. The Stacker has its own. Briefs: BOSSES §23 and §25.
 
 **Start two robots at least 40 seconds apart:** they read the same launch files, and started together one gets the other's branch.
 

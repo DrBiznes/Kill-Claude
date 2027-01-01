@@ -148,10 +148,14 @@ public final class HookBranchGameTests {
         });
     }
 
-    /** One handle, one behind it, then two that have to be pulled in a row. */
+    /** One handle, one behind it, then two that have to be pulled in a row, all from a drawer's height. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stackerComesDownByItsHandles(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-20, 94, -10));
+        // Higher than a stage clears: the handles and the player are at a drawer's height, and the arena's own rock there stops the hook.
+        for (BlockPos at : BlockPos.betweenClosed(s.base.offset(-16, 1, -10), s.base.offset(16, 20, 22))) {
+            if (!s.level.getBlockState(at).isAir()) s.level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
         StackerEntity boss = EnemyEntities.STACKER.get().create(s.level);
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.moveTo(centre.x, centre.y, centre.z, 0, 0);
@@ -159,7 +163,8 @@ public final class HookBranchGameTests {
         s.level.addFreshEntity(boss);
         int[] fired = {-100}, height = new int[4];
         boolean[] seen = new boolean[4];
-        Vec3[] stand = {null};
+        // Up where a wall drawer would have them: from the floor its handles don't show.
+        Vec3[] stand = {centre.add(0, StackerEntity.DRAWER_TOP, -9)};
         helper.onEachTick(() -> {
             s.player.setHealth(s.player.getMaxHealth());
             // The stage is smaller than the fight: whatever pushes the player, they stay where they fire from.
@@ -181,7 +186,7 @@ public final class HookBranchGameTests {
             height[boss.round()] = Math.max(height[boss.round()], (int) Math.round(boss.getY() - centre.y));
             HandleEntity handle = boss.handles().getFirst();
             Vec3 at = handle.aimPoint().add(handle.aimPoint().subtract(centre).multiply(1, 0, 1).normalize().scale(4));
-            stand[0] = new Vec3(at.x, centre.y, at.z);
+            stand[0] = new Vec3(at.x, centre.y + StackerEntity.DRAWER_TOP, at.z);
             s.player.setPos(stand[0]);
             s.fire(handle.aimPoint());
             fired[0] = now;

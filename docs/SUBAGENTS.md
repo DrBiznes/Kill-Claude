@@ -2,10 +2,10 @@
 
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 
-**This page is the plan for 2.0.** Its ten kinds, finding and the ranch are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
+**This page is the plan for 2.0.** Its ten kinds and finding are built and await a playtest (§7). **Decided** (james, 2026-12-30): "scrapped there current usage and turned them into permenant earnable ror2 equipments", "a hotkey activated new ability with custom animation or texture or effect or model coming from the subagent", on the F key, with "the rarity in skins and earnable styles and the ranch stuff it can do like monster hunter but changed for the new 2.0 style". Why: playtesters did not engage with pets that work by themselves.
 What is marked **Claude's call** below is mine and james has not seen it played. **Every number is a first guess.**
 
-The ranch, skins, clothes, outfits, errands, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
+**Outside a run everything is [RANCH.md](RANCH.md)** (**Decided**, james, 2026-12-31): food, play things, clothes and the ranch itself. Skins, book and finding are **built, awaiting playtest**. The code is `subagent`, its numbers `SubagentTuning`.
 
 ## 1. What they are
 
@@ -13,8 +13,8 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 - **The one that comes along is your equipment** (**Decided**, james), as in Risk of Rain 2: one ability, used with a key, then a wait. One comes along with each player. The others stay at the ranch.
 - **It does nothing by itself** (**Decided**, james: the old usage is scrapped). It follows, talks and waits to be called.
-- **They never get stronger** (**Decided**, james, 2026-12-27): no levels. You collect kinds, skins and outfits, not power. What makes an ability stronger is found in the run and gone after it (§2a).
-- **All ten kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james). The long hunt is for outfits (§5b).
+- **They get a little stronger at the ranch** (**Decided**, james, 2026-12-31; it was "never"): the play things you build raise all your pets, and a treat raises one for a run ([RANCH](RANCH.md) §4, §6). Pets have no levels of their own, and clothes and skins give nothing. What a run adds is gone after it (§2a).
+- **All ten kinds are equal** (**Claude's call**). No kind is rare. Rarity is in skins, paint and clothes (**Decided**, james). The long hunt is for outfits ([RANCH](RANCH.md) §5).
 - **It can't be hurt** (**Claude's call**). A pet that is knocked out would be a key that does nothing. It is never lost (**Decided**, james).
 
 ## 2. The kinds
@@ -41,6 +41,7 @@ Ten kinds (**Decided**, james, 2026-12-30), each one ability, after the equipmen
 - **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it.
 - **Two of the same kind in a party** each have their own wait.
 - **The size of it:** a use should be worth about what a good grenade is, so that the key is a moment and not the build. Fights are not made harder because everybody has one.
+- **What the ranch makes of them** (§2d): the numbers above are with an empty ranch.
 - **What the old nine become** (profiles keep them): Scout is Fork, Torch is Dragon, Wizard is Storm, Medic is Sprout; Fetch, Carry and Distract are each Black Hole, and a second one is another kind in the same skin. Rocket and Search stay.
 
 ### 2b. Look, animation, effect and gear (**Claude's call**, built, awaiting playtest)
@@ -83,9 +84,31 @@ The dish of Search is gear, so the pet has it all along. Synced with the shape (
 
 **Both views** (CAMERA §3): seen through your own eyes, the Dragon shows from behind for as long as it lasts, and the Parry's pane stays thin enough to see the hit coming.
 
+### 2d. What the ranch makes better
+
+[RANCH](RANCH.md) §4 says what a player gets. What it does to each ability, in code and with a test each (`SubagentBoostGameTests`). **Claude's call.** In brackets: nothing built, every play thing at level 3, and the most there can ever be.
+
+| Kind | Punch | Size | Linger |
+|---|---|---|---|
+| **Fork** | Damage of a shot | Who they notice: 24, 27.6, 31.2 blocks | 8 s, 9.2 s, 10.4 s, the last two with one more shot from each clay. Whole use with Punch: 80, 94, 106 |
+| **Rocket** | Hit 8, 8.8, 10. Splash 3, 3.3, 3.75 | Blast radius 2, 2.3, 2.6 | Fuel for 4 s, 4.6 s, 5.2 s |
+| **Storm** | 60, 66, 75, and 15, 16.5, 18.75 beside it | 3, 3.45, 3.9 blocks | Stun 2 s, 2.3 s, 2.6 s. A boss is still not stunned |
+| **Dragon** | Roll 15, 16.5, 18.75. Burst 35, 38.5, 43.75 | The burst: 4, 4.6, 5.2 blocks. The ball is no wider, so it fits where you do | 4 s, 4.6 s, 5.2 s |
+| **Black Hole** | Spit 30, 33, 37.5 | It pulls from 8, 9.2, 10.4 blocks. The spit still reaches 5 | 4 s, 4.6 s, 5.2 s |
+| **Delivery** | Landing 50, 55, 62.5 | It hits within 1.6, 1.84, 2.08 blocks. The machine is as big as ever | Stays 12 s, 13.8 s, 15.6 s |
+| **Sawblade** | 30, 33, 37.5 each way | A bigger saw: cuts 0.7, 0.8, 0.9 to each side | Flies 16, 18.4, 20.8 blocks out |
+| **Parry** | Gives back 75%, 83%, 94% of the wait. Never all of it | A bigger pane, with room for a friend within 1.5 and 3 blocks: their hits are caught too | 15, 16, 17 ticks |
+| **Sprout** | Heals 1, 1.1, 1.25 a second | 6, 6.9, 7.8 blocks | 8 s, 9.2 s, 10.4 s |
+| **Search** | | Three finds, then four from 15% on, never five | |
+
+- **The wait** is shortened once, when F is pressed, so the face beside the hotbar, the pet itself and what a Parry gives back all count from the same number.
+- **The boosts are the owner's,** worked out by the server when F is pressed. With a pet a friend lent you, your own ranch counts.
+- **A bigger Black Hole is no worse beside a gap:** whoever only the bigger one reaches stops at an edge.
+- **Parry at half the percentage** means whole ticks: railway level 1 gives it nothing, levels 2 and 3 one tick.
+
 ### 2a. What the run can add (**Proposed**)
 
-Passive items that work on the Subagent, in the normal chests, so that it belongs to a build and all power stays in the run. Three to begin with:
+Passive items that work on the Subagent, in the normal chests, so that it belongs to a build. Three to begin with:
 
 - **Second Opinion:** every third use happens twice.
 - **Background Task:** the wait is a quarter shorter.
@@ -101,7 +124,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **In a run it flies round you like a drone in Risk of Rain 2** (**Decided**, james, 2026-12-30). Not at your shoulder: "too many things around the player model already our effects and item models". It keeps 3 to 5 blocks from you and above head height, drifts, and never sits between you and your crosshair. It flies through nothing solid, and pops to you when it is further than 16 blocks or has lost you. It needs no walking and no pathfinding in a run.
 - **An aimed ability comes from where the pet is,** at what your crosshair is on (**Decided**, james). If the pet can't see that from its place, it first flies to where it can, for half a second at most.
 - **An ability that is not aimed** goes off where it makes sense (**Decided**, james: "can just go off on there own or the pet repositions to be near you"). Round you: it darts to you first, and that is its wind-up. Anywhere else: where the pet is. The table in §2 says which.
-- **At the ranch they walk,** as built: the meadow, the toys and the greeting are where walking has room.
+- **At the ranch they walk and play,** and everybody sees everybody's: they live on the server ([RANCH](RANCH.md) §9, §13).
 - **It is in nobody's way:** no shot, sword, door or pressure plate notices it, it pushes nothing, and nothing hurts it.
 - **A few short lines**, over the hotbar. They can be hushed.
 - **Animations:** all have `fly`, `ready` and `no`, and each ability has its own (§2b), in `art/scripts/subagents.py`. So does its effect: particles, a sound in `KcSounds`, and its models.
@@ -159,89 +182,22 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **Dragon.** A stove by the cocoa hut and four beacons along the high street, to the east. The wind comes from the north: 5.5 s of lull, then 3 s of gust. Full, the flame lasts 2.5 s of gust in the open and grows again behind a wall (7 blocks to the north) or under a roof (6 up). Seven board windbreaks stand along the way, with boards on the ground where it is safe. The flame rides beside the carrier's right hand, shrinks as it weakens, and leans and streams south when the wind has it. A line over the hotbar shows its strength and which of the four it is: out of the wind, open, a gust is coming, the wind has it. Walking up lights a beacon. A flame gone out is had again by walking up to any fire that burns.
 - **Storm.** The whaler's three masts, each the same way up: a ladder to the first yard, a plank out to a post, its ladder to the second yard, a plank back and a ladder to the mast head, where a click on the copper raises the rod. A drop of more than 4 blocks sets the climber back on the last boards, unhurt, and ends the flourish. A raised rod gives 12 s of slow falling for the way down. The lost one sits on the deck by the gangway.
 
-**Sprout and the wanted board** (built, no person has played or seen them). Sprout: garden steps on the south-east lawn of The Terraces (`SproutGarden`), a cistern, three troughs and a dry bed. Each sluice has a lever (the gate takes the click too) and can be shut again; water reaches as far as the sluices are open from the top, and all three make the bed bloom. The 45 s of the flourish run between the first and the last of the three open sluices, so shutting and opening them again is another try. It is likely shorter than 2 minutes. The board is a fourth tab in the rancher's book, over the whole page; **Wanted** again takes the choice back.
+**Sprout and the wanted board** (built, no person has played or seen them). Sprout: garden steps on the south-east lawn of The Terraces (`SproutGarden`), a cistern, three troughs and a dry bed. Each sluice has a lever (the gate takes the click too) and can be shut again; water reaches as far as the sluices are open from the top, and all three make the bed bloom. The 45 s of the flourish run between the first and the last of the three open sluices, so shutting and opening them again is another try. It is likely shorter than 2 minutes. The board is the page Wanted of the rancher's book; **Wanted** again takes the choice back.
 
-## 5. Skins, clothes and errands
+## 5. Skins
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
-- **Three are earned** as pots of paint for any of them: Gold (win a full run), Wool (finish every branch), Magma (win a full run on Meltdown). An album at the rancher shows what is missing.
-- **Clothes:** a hat, a scarf and a piece on the back, and a name tag with up to 16 letters. Six hats and six scarves come from shopping; fifteen more pieces are made (§5b). Whoever owns a piece has it for all of theirs. They wear them in a run too, and everybody sees it. A Wizard takes its own hat off for another.
-- **Errands:** while you play, one of those at home goes somewhere for each branch you finish, up to three. That counts when the run ends, won or lost, and after each layer. They wait at the ranch, hold up a parcel and hand it over when you click them. Three wait at most, and what they bring is always new:
-  - **Shopping** brings one of the shop's twelve pieces.
-  - **Digging** brings something for the meadow: a trampoline that works, a campfire, a gnome that turns while you look away, a skeleton, crystals, a pinwheel.
-  - **Travelling** brings a postcard, four from each world, with a real view of it.
+- **Three are earned** as paints for any of them: Gold (win a full run), Wool (finish every branch), Magma (win a full run on Meltdown). An album in the rancher's book shows what is missing.
+- **Tricks** (**Built**; `Herd.One#trick`). One that has been along for a whole run waves, and one that has won a run with you spins. Tricks are for show.
+- **Its record.** The book writes down for each one how many runs it was along for to their end, how many were won, and how often you called it in runs that count.
 
-26 things in all, so about ten runs until everything is there (**Claude's call**).
+### 5b. Clothes and outfits
 
-**Errands you send** (**Built**). In the book each of yours has three errand slots. Click one, and that is where it goes while you play; the same again lets it choose. Whoever was sent somewhere goes before the others, as long as that place still has something. Nobody has to: with no orders it is as it was.
-
-**The errand board** (**Built**; `HubRanch#errands`, `client/RanchBoard`). Right of the rancher's desk, each player's own: a column for each errand with how much of it is brought home and the faces of those sent there, and under it how many wait on the meadow. Click a column and all of yours go there; the same again and they choose.
-
-**Tricks** (**Built**; `Herd.One#trick`). One that has been along for a whole run waves, and one that has won a run with you spins. It shows its best trick when you take it along, when a fight is won, when it greets you at the ranch, and when you click it in the book. Tricks are for show and change nothing in a fight.
-
-**Its record.** The book writes down for each one how many runs it was along for to their end, how many of those were won, and how many things it brought home (`Herd.One#runs`, `wins`, `errands`). Also how often you called it in runs that count.
-
-### 5b. Outfits and the tailor
-
-**Built, awaiting playtest** (**Claude's call**, from james's ask of 2026-12-31 for "stuff for them to wear monster hunter style" in place of rare kinds). The code is `GearSet`, `Gear`, `Carving`.
-
-- **Five outfits, one for each world,** each a hat, a scarf and a piece for the back:
-
-| Outfit | World | Hat, scarf, back |
-|---|---|---|
-| Gardener | The Terraces | Flower crown, vine scarf, leaf cape |
-| Sandcastle | The Sandbox | Bucket helm, towel, shell pack |
-| Deputy | The Frontier | Sheriff hat, bandana, bedroll |
-| Snowbound | Cold Storage | Fur hood, muffler, ice wings |
-| Scribe | The Fine Print | Quill cap, ribbon, scroll pack |
-
-- **You hunt for the parts.** Each wool brought home gives one **scrap** of that world, to everybody in the party. Each layer's last boss gives one **crest**. Only runs that count, and nothing twice.
-- **The tailor's bench** at the ranch (the loom) opens the book's third tab. A hat costs 5 scraps and 1 crest, a scarf 2 scraps, a back piece 4 scraps. So an outfit is eleven wools and one layer beaten.
-- **A whole outfit** on one of yours gives it a soft stream of particles that everybody sees. It changes nothing in a fight (§1).
-- **Pieces can be mixed.** What is made, any of yours can wear.
-- **Kept** in the profile part `subagent_gear`.
+[RANCH.md](RANCH.md) §5: five outfits in three tiers, twelve plain pieces, dyes for each pet, all from the ranch's sewing room (RANCH §15). Looks only. `Outfit` is what one wears, `ClothesCut` how it is sewn and dyed; whatever a pet turns into carries both (`Shape`). A whole Grand outfit gives its ability a theme (`GrandLook`), which keeps to §2b: a new ability gets it by itself if its shape is a `Dressed`.
 
 ## 6. The ranch
 
-On the main island (**Decided**, james), HUB §2a's plot `ranch`. Up to twelve run around in their clothes, the rest nap in the barn. There are a ball, a barrel and a seesaw for them (GAME_DESIGN §1b).
-They greet you with a report. Click one to take it along or send it home, without a menu. **Sneak and click one to pet it:** hearts, a line, a wave or its trick, and nothing else. The rancher is a Claude. Everybody sees their own at the ranch, and the ones that follow the others.
-
-**With 2.0 the ranch is where you choose your key** (**Claude's call**): which ability you take into the run, and in which skin and clothes it is seen doing it.
-
-- **A training dummy on the meadow.** F works at the ranch only beside it, so that every kind you own can be tried before a run. It shows the damage, never hits back, keeps no best score and has no wait.
-- **Those at home exist only in their owner's game** (`client/RanchLife`), and so do the toys, the album and the paint. The server learns of a click and makes the one that comes along.
-- **Toys:** walk into the ball to kick it. Two ride the seesaw, and whoever sits at the other end flies when you step on it. One runs on top of the rolling barrel. Nothing of it can be broken or pushed out.
-- **The album** is a board of faces, one for each kind in each skin. A question mark is one you don't have.
-- **The wardrobe** has the shop's pieces: click a hat or a scarf with one along, and it wears it. The same again takes it off. The desk at its right end writes name tags.
-- **The postcards** hang on a board of their own.
-- **Paint:** click a pot with one along, and it is painted. The same pot again washes it off. An empty pot says how it is earned.
-
-### 6a. The rancher's book and the first visit
-
-**Built** (james, 2026-12-29: "a ui or tutorial from the rancher claude if you walk into the ranch", "probably most importantly").
-
-- **Click the rancher** and his book opens (`RanchBook`, `client/RanchBookScreen`; its look is HUD_AND_UI §2m). Left, a face for each of yours. Middle, the one you picked. Right, **Take along** or **Send home**, its name tag, and three tabs: **Ability**, **Looks** (hats, scarves, paint and errands: what you own can be clicked, what you don't is a question mark) and **Tailor** (§5b).
-- **The Ability tab** says what F does, how to use it well, the wait and how often you have called it. Click the one in the middle and it plays its ability's animation. A kind you don't own yet is a page too, greyed, so that you know what to look for.
-- **Any of yours can be dressed, painted and named from the book,** not only the one that is along.
-- **Claude's line at the top is the help.** It says what the mouse is on, how a missing thing is earned, and for somebody new what to do next.
-- **Two things stay on the meadow,** because they are moments: a new one opens its bundle there, and one that is back from an errand hands its parcel over there.
-- **The first visit.** The rancher turns to whoever comes within 16 blocks for the first time and says one line. While you stand by him (6 blocks of his desk), the steps show at the left edge until each was done: open his book, take one along, give one a name tag. A fourth: press F at the dummy.
-- **Kept** in the profile part `ranch_lesson`, a bit for each step.
-- **Playground:** *First visit* on the board RANCH. *Scraps for the tailor* there fills the bench. Robot: `KC_SELFTEST_ONLY=book`.
-
-**What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, outfits, scraps and crests, paint, album, toys, postcards and errands.
-In the run's save ([dev/SAVING](dev/SAVING.md)), a lost one you have helped, who has taken it, how long each wait still is, and what has already paid scraps.
-
-### 6b. The place
-
-**Claude's call** (james, 2026-12-31: a ranch house and barn that may look unlike the rest of the hub, all out). Built in code, not yet walked by a person.
-
-- **The meadow** stays flat and open where they run, inside an eight-cornered rail fence, with every board on its rim under its own little roof. You come in under an arch with their face on it, between cherry trees.
-- **The barn** closes the east side: red with white trim, a gambrel roof, a cupola and weathervane, a silo, a hayloft up a ladder and six stalls with the hay beds (`RanchBarn`).
-- **The ranch house** stands on a knoll north-east of it: two floors, both furnished, a porch round two sides, a chimney and a green copper roof (`RanchHouse`).
-- **Round about** (`RanchGrounds`): a windmill on a rise, a pond with a dock, willow and bridge, a creek falling to the strait, an orchard, a field and a paddock.
-- **The dummy** has a training yard in the south-east of the meadow. **The tailor's bench** is under the wardrobe's roof.
-- **The land** is shaped for it (`RanchLand`): the knoll, the rise, level ground behind the barn and hills at the back. No tree sprouts there by itself.
+[RANCH.md](RANCH.md): what you do there, what your pets do there, and how it works in a party. The errands, boards and wardrobe of 0.2.4 are gone (RANCH §10). The meadow, barn, house and grounds stay (`HubRanch`, `RanchBarn`, `RanchHouse`, `RanchGrounds`, `RanchLand`).
 
 ## 7. How 2.0 gets built
 
@@ -254,7 +210,7 @@ Each step is a pull request that works alone and has a button on the playground'
    Short of §2b: sounds and particles are Minecraft's own; the room doesn't dim or fill out every beat; the Fork's four each wear the whole headset.
    As built: the Dragon bursts early when stopped dead, also against a plain wall. A Parry also stops further hits in the same window, but not burn ticks. A Black Hole or Sprout with nothing to do costs nothing.
 5. **Finding**, the older corner tasks. **Built** (0.2.4), being replaced by the quests of §4.
-6. **The ranch** (§5b, §6, §6a). **Built, awaiting playtest** (0.2.4): the dummy, the book's tabs, the fourth step of the first visit, calls in the record, and the outfits in place of super rare kinds.
+6. **The ranch** is [RANCH.md](RANCH.md). It replaced the one of 0.2.4; the dummy, the book and the outfits were kept (its §10).
 7. **Items for it** (§2a), if james says yes to them.
 8. **The director** (§8a).
 
@@ -265,10 +221,9 @@ Each step is a pull request that works alone and has a button on the playground'
 - **A new kind** is one line in `SubagentKind`, its ability, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
 - **The model** comes from `art/scripts/subagents.py`, which paints the skins (each shape once per skin, `textures/entity/subagent/<shape>/`) and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
-- **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model. The wardrobe has a hook for each, so `HubRanch#HATS` grows with it.
-- **Something new to dig up** is one line in `Find`, its place in `HubRanch#FINDS` and a drawing in `client/RanchFinds`.
-- **A new world** gets four postcards: `Postcard`, and `art/scripts/postcards.py`, which makes them from pictures of the level.
-- **Tests:** `SubagentGameTests`, `RanchGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `errands` and `lost`. `runRunSelfTest` helps every lost one it meets and counts what came home. With 2.0 the robot presses F in every fight, and the playtest stats count calls and their damage for each kind ([dev/PLAYTEST_STATS](dev/PLAYTEST_STATS.md)).
+- **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model.
+- **A new world** gets an outfit and its cloth and crest ([RANCH](RANCH.md) §2, §5).
+- **Tests:** `SubagentGameTests`, `RanchGameTests`, `RanchBuildGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `book`, `materials` and `lost`. `runRunSelfTest` helps every lost one it meets, and counts what came home and the timber paid. With 2.0 the robot presses F in every fight, and the playtest stats count calls and their damage for each kind ([dev/PLAYTEST_STATS](dev/PLAYTEST_STATS.md)).
 
 ### 8a. The director (**Proposed**)
 

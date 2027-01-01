@@ -131,7 +131,7 @@ final class ArenaCommands {
         ItemStack weapon = com.killclaude.combat.loot.WeaponVersions.found(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get());
         out.add(weapon);
         if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
-        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.CONSUMABLE}) {
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.UTILITY}) {
             out.add(LootRolls.one(player, kind, tier, player.getRandom().nextLong()));
         }
         return out;
@@ -140,18 +140,17 @@ final class ArenaCommands {
     private static List<ItemStack> weapons() {
         List<ItemStack> out = new ArrayList<>();
         out.add(new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get()));
-        out.add(new ItemStack(ThrownModule.HARD_RESET.get(), 8));
         return out;
     }
 
-    /** Spellbook charges back to full (stand-in for room clear) and the grenade stacks topped up. */
+    /** Big spells ready again and bullets topped up. */
     private static int refill(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        int books = SpellModule.refillBooks(player);
+        int magic = SpellModule.recharge(player);
         // Also tops up bullets (the old Ammo button lives here now).
         for (ItemStack ammo : GunKit.bullets(GunTuning.ARENA_BULLETS)) player.getInventory().add(ammo);
-        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.arena.refill", books), false);
-        return books;
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.arena.refill", magic), false);
+        return magic;
     }
 
     private static List<ItemStack> withAmmo(List<ItemStack> guns) {

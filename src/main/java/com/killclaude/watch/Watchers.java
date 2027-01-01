@@ -92,6 +92,11 @@ public final class Watchers {
         return CHOSE.contains(id);
     }
 
+    /** Whether a seat is free for somebody who watches. */
+    public static boolean hasRoom(MinecraftServer server) {
+        return !limited(server) || players(server) < Lobby.MAX_PARTY;
+    }
+
     /** Is in the run's world, watching. */
     public static boolean isWatching(ServerPlayer player) {
         return WATCHING.contains(player.getUUID());
@@ -137,7 +142,7 @@ public final class Watchers {
             if (fresh) tellOthers(player, "killclaude.watch.said.on");
         } else {
             if (!CHOSE.contains(id)) return;
-            if (limited(player.server) && players(player.server) >= Lobby.MAX_PARTY) {
+            if (!hasRoom(player.server)) {
                 player.sendSystemMessage(Component.translatable("killclaude.watch.full"));
                 return;
             }

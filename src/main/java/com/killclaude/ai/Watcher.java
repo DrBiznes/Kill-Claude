@@ -274,6 +274,11 @@ public final class Watcher {
         hurt.add(player.getUUID());
     }
 
+    void used(ServerPlayer player, String id) {
+        String name = Facts.name(id);
+        if (name != null) about(player.getUUID(), Happening.Kind.USED, name);
+    }
+
     /** What the run tells by itself. The rest is found out by looking. */
     void told(RunEvent event) {
         switch (event) {
@@ -494,7 +499,7 @@ public final class Watcher {
             if (weapon || ItemTiers.of(stack) != null) (weapon ? weapons : items).merge(Referee.plain(stack.getHoverName().getString(), 40), stack.getCount(), Integer::sum);
         }
         return new Situation.Person(seen.tag, seen.name, Math.round(player.getHealth()), Math.round(player.getMaxHealth()), com.killclaude.items.Tokens.balance(player),
-                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site, seen.betsWon, seen.betsLost);
+                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site, seen.betsWon, seen.betsLost, com.killclaude.ranch.food.Meals.ate(player));
     }
 
     private static List<String> counted(Map<String, Integer> things) {

@@ -2,8 +2,18 @@ package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.client.SpeechBubble;
+import com.killclaude.client.hud.Ui;
+import com.killclaude.meta.client.MyProfile;
+import com.killclaude.ranch.client.Holo;
+import com.killclaude.ranch.life.HomePet;
+import com.killclaude.ranch.life.Toy;
+import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.ForkEntity;
+import com.killclaude.subagent.Gear;
+import com.killclaude.subagent.GearSet;
 import com.killclaude.subagent.LostEntity;
+import com.killclaude.subagent.Outfit;
+import com.killclaude.subagent.Ranch;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.SubagentSkin;
@@ -74,6 +84,8 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
     /** Sits on the shoulder as it is drawn in this frame, not where it was at the last tick. */
     @Override
     public Vec3 getRenderOffset(SubagentEntity pet, float partialTick) {
+        Vec3 lifted = pet.getVehicle() instanceof Toy toy ? RanchToys.carried(toy, partialTick) : null;
+        if (lifted != null) return lifted.subtract(pet.getPosition(partialTick));
         Player carrier = carrier(pet);
         return carrier == null ? super.getRenderOffset(pet, partialTick) : SubagentEntity.shoulder(carrier, partialTick).subtract(pet.getPosition(partialTick));
     }
@@ -82,6 +94,8 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
     public void preRender(PoseStack pose, SubagentEntity pet, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
             boolean isReRender, float partialTick, int light, int overlay, int colour) {
         super.preRender(pose, pet, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+        // No server knows those at home, so how their clothes are sewn and dyed comes from their owner's profile.
+        if (pet instanceof RanchPet home && !isReRender) home.cut(MyProfile.get(Gear.PART).cut(home.key(), new Outfit(home.hat(), home.scarf(), home.back(), "")).cut());
         // The model is shared, so every bone is set for every pet.
         String own = GEAR + pet.kind().id();
         model.getBone("body").ifPresent(body -> {
@@ -123,16 +137,58 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         }
         pose.popPose();
         if (pet instanceof LostEntity lost) SpeechBubble.draw(pet, held.isEmpty() ? 1.2 : 1.6, lost.says().getString(), lost.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
-        if (pet instanceof RanchPet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        if (pet instanceof HomePet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says().getString(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
     }
 
-    /** Over its hat, not across it. */
+    /** Whether what floats over it is the ranch's hologram. */
+    private static boolean atRanch(SubagentEntity pet) {
+        return pet instanceof HomePet || !(pet instanceof LostEntity) && Ranch.at(pet);
+    }
+
+    @Override
+    public boolean shouldShowName(SubagentEntity pet) {
+        return atRanch(pet) ? pet == entityRenderDispatcher.crosshairPickEntity : super.shouldShowName(pet);
+    }
+
+    /** Over its hat, not across it. At the ranch it is a hologram with what it wears, and nothing at all while it speaks. */
     @Override
     protected void renderNameTag(SubagentEntity pet, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+        if (atRanch(pet)) {
+            if (pet instanceof HomePet home && !home.says().getString().isEmpty()) return;
+            pose.pushPose();
+            // Up as one sees it, and not in the world: whoever looks down at one at their feet would have it over the edge of the screen.
+            double half = ClothesLayer.top(pet.kind()) / 32;
+            pose.translate(0, half, 0);
+            Holo.panel(pose, buffers, Math.sqrt(entityRenderDispatcher.distanceToSqr(pet)), half + (pet.hat() == null ? 0.25 : 0.5), about(pet));
+            pose.popPose();
+            return;
+        }
         pose.pushPose();
         if (pet.hat() != null) pose.translate(0, ClothesLayer.top(pet.kind()) / 16 - 0.2, 0);
         super.renderNameTag(pet, name, pose, buffers, light, partialTick);
         pose.popPose();
+    }
+
+    /** Which friend it lives with, or null for one of your own. */
+    private static @Nullable Component whose(SubagentEntity pet) {
+        Minecraft game = Minecraft.getInstance();
+        if (!(pet instanceof HomePet home) || game.player == null || home.whose() == null || home.of(game.player) || game.getConnection() == null) return null;
+        var owner = game.getConnection().getPlayerInfo(home.whose());
+        return owner == null ? null : Component.translatable("killclaude.ranch.life.whose", owner.getProfile().getName());
+    }
+
+    /** Its name, what it is, and what it wears. */
+    private static Holo.Panel about(SubagentEntity pet) {
+        Component whose = whose(pet);
+        if (pet.wrapped()) return Holo.Panel.of(Component.translatable("killclaude.ranch.wrapped")).row(whose != null ? whose : Component.translatable("killclaude.ranch.wrapped.how", Component.keybind("key.use")));
+        String tag = pet.tag();
+        Holo.Panel panel = (tag.isEmpty() ? Holo.Panel.of(pet.kind().title()).row(pet.skin().title()) : Holo.Panel.of(Component.literal(tag)).row(Component.translatable("killclaude.ranch.name", pet.kind().title(), pet.skin().title())))
+                .coloured(pet.skin() == SubagentSkin.STARRY ? 0xFFF2B632 : Ui.IVORY);
+        if (whose != null) panel = panel.row(whose);
+        GearSet whole = Outfit.whole(pet.hat(), pet.scarf(), pet.back());
+        if (whole != null) return panel.row(Component.translatable("killclaude.ranch.outfit", whole.title()));
+        for (Clothes piece : new Clothes[] {pet.hat(), pet.scarf(), pet.back()}) if (piece != null) panel = panel.row(piece.title());
+        return panel;
     }
 
     static ResourceLocation texture(SubagentSkin skin) {

@@ -86,6 +86,8 @@ public final class FxCanvas {
                 case LIGHT -> new Palette(0xFFFFFF, 0x7DFFEA, 0x11A79C, Cell.RUNE_LIGHT);
                 // Sand and stone, well away from the enemies' orange.
                 case EARTH -> new Palette(0xFFF6DE, 0xD8C08A, 0x57493A, Cell.RUNE_LIGHT);
+                // Green glass, which no other wand and no enemy warning uses.
+                case HOP -> new Palette(0xF4FFE0, 0x8CF25A, 0x1F8A3C, Cell.RUNE_LIGHT);
                 // Black with a silver rim, never purple.
                 case NIGHT -> new Palette(0xF6F8FC, 0xB4BECC, 0x0B0E15, Cell.RUNE_VOID);
             };
@@ -165,7 +167,7 @@ public final class FxCanvas {
     }
 
     /** A square lying in the plane of two unit vectors. {@code half} is half its width. */
-    void plane(Layer layer, Cell cell, Vec3 at, Vec3 x, Vec3 y, double half, double turn, int rgb, float alpha) {
+    public void plane(Layer layer, Cell cell, Vec3 at, Vec3 x, Vec3 y, double half, double turn, int rgb, float alpha) {
         if (alpha <= 0.004f) return;
         double c = Math.cos(turn) * half, s = Math.sin(turn) * half;
         Vec3 px = x.scale(c).add(y.scale(s));
@@ -193,7 +195,7 @@ public final class FxCanvas {
     }
 
     /** A plain sphere that writes depth, so that whatever goes round it goes behind it. */
-    void ball(Vec3 at, double r, int rgb) {
+    public void ball(Vec3 at, double r, int rgb) {
         int rows = 8, cols = 14;
         for (int i = 0; i < rows; i++) {
             double a0 = Math.PI * i / rows - Math.PI / 2, a1 = Math.PI * (i + 1) / rows - Math.PI / 2;

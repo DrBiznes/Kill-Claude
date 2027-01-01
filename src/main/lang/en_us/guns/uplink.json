@@ -1,0 +1,15 @@
+{
+  "item.killclaude.uplink": "Uplink",
+  "killclaude.gun.uplink": "Uplink",
+  "killclaude.gun.uplink.desc": "Calls a satellite: its light comes down on a spot and follows your aim. Every 20th round it opens up wide.",
+  "killclaude.gun.uplink.lore": "Somebody up there is on your side. Mostly.",
+  "item.killclaude.uplink_modifier": "Uplink",
+  "killclaude.modifier.uplink": "Marks a spot. %s seconds later a pillar of light comes down and follows your aim",
+  "killclaude.subtitle.gun.uplink.shoot": "Uplink sends",
+  "killclaude.subtitle.gun.uplink.called": "Satellite answers",
+  "killclaude.subtitle.gun.uplink.came_down": "Light comes down",
+  "killclaude.subtitle.gun.uplink.hums": "Light hums",
+  "killclaude.subtitle.gun.uplink.opened": "Light opens up",
+  "killclaude.subtitle.gun.uplink.left": "Satellite leaves",
+  "killclaude.subtitle.gun.uplink.beamed": "Somebody is beamed up"
+}

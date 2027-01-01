@@ -5,7 +5,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemKind;
@@ -98,13 +98,13 @@ public final class PackGameTests {
                 check(helper, lying.isAlive() && lying.getItem().getCount() == stack.getCount() && hands(inv) == 0, stack + " was picked up into a full pack");
             }
             inv.clearContent();
-            inv.add(new ItemStack(SpellModule.SPARK_WAND.get()));
+            inv.add(new ItemStack(Wands.SPARK_WAND.get()));
             inv.add(new ItemStack(Items.BREAD));
             inv.add(new ItemStack(ItemModule.HOOKSHOT.get()));
             check(helper, hands(inv) == 3, "a weapon, food and a tool belong on the hotbar");
 
             // Nine things on the hotbar and nothing in the pack: what is used from the hand waits outside.
-            for (ItemStack stack : List.of(new ItemStack(SpellModule.SPARK_WAND.get()), GunKit.gun(GunTuning.MUSKET), new ItemStack(Items.BREAD, 3), new ItemStack(ItemModule.HOOKSHOT.get()))) {
+            for (ItemStack stack : List.of(new ItemStack(Wands.SPARK_WAND.get()), GunKit.gun(GunTuning.MUSKET), new ItemStack(Items.BREAD, 3), new ItemStack(ItemModule.HOOKSHOT.get()))) {
                 inv.clearContent();
                 for (int i = 0; i < 9; i++) inv.setItem(i, new ItemStack(KitRegistry.BLADE.get()));
                 ItemStack left = stack.copy();
@@ -127,7 +127,7 @@ public final class PackGameTests {
             // A weapon only goes to the hands. One that lies in the pack from before can be fetched.
             Inventory inv = player.getInventory();
             inv.clearContent();
-            ItemStack wand = new ItemStack(SpellModule.SPARK_WAND.get());
+            ItemStack wand = new ItemStack(Wands.SPARK_WAND.get());
             inv.setItem(9, wand.copy());
             player.inventoryMenu.clicked(9, 4, ClickType.SWAP, player);
             check(helper, inv.getItem(4).is(wand.getItem()), "the number key did not bring a wand to the hotbar");
@@ -161,7 +161,7 @@ public final class PackGameTests {
             player.inventoryMenu.clicked(MENU_OFFHAND, 1, ClickType.THROW, player);
             player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP_ALL, player);
             check(helper, player.inventoryMenu.getCarried().isEmpty() && inv.getItem(OFFHAND).is(Items.RED_WOOL) && inv.countItem(Items.RED_WOOL) == 1, "a click took the wool out of the off hand");
-            ItemStack wand = new ItemStack(SpellModule.SPARK_WAND.get());
+            ItemStack wand = new ItemStack(Wands.SPARK_WAND.get());
             inv.setItem(4, wand.copy());
             player.inventoryMenu.clicked(MENU_HOTBAR + 4, OFFHAND, ClickType.SWAP, player);
             player.inventoryMenu.clicked(10, OFFHAND, ClickType.SWAP, player);

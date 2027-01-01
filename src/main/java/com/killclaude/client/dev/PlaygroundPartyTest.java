@@ -49,7 +49,7 @@ public final class PlaygroundPartyTest {
     private static boolean done;
 
     public static void init() {
-        if (!ROLE.isEmpty()) NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
+        if (!ROLE.isEmpty() && !RanchPartyTest.ON) NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
     }
 
     private static void tick(Minecraft mc) {

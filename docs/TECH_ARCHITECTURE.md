@@ -135,10 +135,12 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 |---|---|
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
 | `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
-| `combat/spell/**` | Wands, spellbooks, scrolls: `Spells` casts them, `SpellItems` are the items, numbers in `SpellTuning`, effects in `client` ([MAGIC.md](MAGIC.md)) |
+| `combat/spell/**` | Wands, staffs and tomes: one file per spell in `wand`, `staff`, `tome`, shared helpers in `Magic`, effects in `client` ([MAGIC.md](MAGIC.md) §3) |
+| `utility/**` | The utility items ([UTILITIES.md](UTILITIES.md)) |
+| `combat/spell/**` | Wands: `Spells` casts them, `SpellItems` are the items, numbers in `SpellTuning`, effects in `client` ([MAGIC.md](MAGIC.md)) |
 | `run/kits` | Starting item sets (`StartingSet`). There are no classes (COMBAT §2.1) |
 | `combat/arsenal/**` | Shared input path for our own weapons and spell items (`ActionItem`), delayed-hit queue |
-| `combat/thrown/**` | Grenades |
+| `utility/**` | The utility items ([UTILITIES.md](UTILITIES.md)) |
 
 - **Gun builds.** A build is a gun stack with a modifier set written by us, plus a name, lore and
   rarity. Builds are data (`GunBuild`: frame id, modifier ids, name key, rarity) resolved through
@@ -154,8 +156,7 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
   in combat zones.
 - **Spell items.**
   - Wands use vanilla `ItemCooldowns`, so the hotbar shows the sweep for free.
-  - Spellbook charges are an item data component shown through the item bar, refilled by `ON_ROOM_CLEAR`.
-  - Scrolls are stackable consumables.
+  - A magic weapon's recharge is an item data component shown through the item bar.
   - All casting is server-side on use. Only animations are client-side.
 - **Triggers.** New triggers `ON_SHOT`, `ON_RELOAD`, `ON_EMPTY` come from Iron's Arms events
   (`GunShootEvent.Post`, reload result, empty magazine). `ON_CAST` comes from our spell items.
@@ -177,7 +178,7 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 | `GrabController` | Tool Use's server-side hold spring, launch and shove (COMBAT §2.7a). The hold runs before every physics substep, after the platforms |
 | `ToolUseItem` | The item: an `ActionItem` that maps RMB and LMB onto `GrabController`. Registered by `PhysicsModule` |
 | `PhysicsDamage` | Every game tick: a fast loose body overlapping a living entity becomes a capped `DamageEvent` (kind `PHYSICS`), credited to whoever launched, shoved or holds it. It polls boxes; Sable's collision callbacks are per block type and do not report entities |
-| `PlayerPush` | Every game tick: a walking player puts a small impulse into each light body in the way. Sable makes bodies solid to players but does not let players move them |
+| `PlayerPush` | Every game tick: a walking player brings each light body in the way up to their pace, once. Sable makes bodies solid to players but does not let players move them |
 | `PhysicsTuning` | Every number of the above, in one file |
 
 - **Everything server-side.** Clients get Sable's own sync. We send no custom packets for physics.

@@ -293,7 +293,12 @@ public final class Halls {
     /** A deck that rises {@code rise} and comes back. */
     public static void lift(Site site, Sculpt s, String id, int x0, int z0, int x1, int z1, int feet, int rise, double speed, double dwell) {
         // A hair above the floor it left, so its underside never grinds on what is below.
-        deck(site, s, id, x0, z0, x1, z1, feet, KinematicMover.shuttle(new Vec3(0, 0.05, 0), new Vec3(0, rise, 0), speed, dwell));
+        lift(site, s, id, x0, z0, x1, z1, feet, 0.05, rise, speed, dwell);
+    }
+
+    /** A {@link #lift} that stops {@code rest} above the floor at the bottom: 0 for one that crates are pushed onto, over a hole. */
+    public static void lift(Site site, Sculpt s, String id, int x0, int z0, int x1, int z1, int feet, double rest, int rise, double speed, double dwell) {
+        deck(site, s, id, x0, z0, x1, z1, feet, KinematicMover.shuttle(new Vec3(0, rest, 0), new Vec3(0, rise, 0), speed, dwell));
         int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
         site.link(cx, feet, cz, cx, feet + rise, cz);
     }
@@ -334,6 +339,7 @@ public final class Halls {
         s.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, Blocks.CHISELED_COPPER);
         BlockState lit = s.look.light;
         site.stage(id + "_lit", o -> o.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, lit));
+        site.catchPlate(cx, feet, cz);
         site.sensors.add(new Site.Sensor(id, Site.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1), false, CRATE_MASS * 0.8, live -> {
             if (!live.facts().mark("plate", id)) return;
             live.stage(id + "_lit");

@@ -16,7 +16,7 @@ and builds that feel different in the hands, not just in the numbers.
 4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this. The one exception is a boss's bullet hell (BOSSES §1b), which may fill the floor: up to 90.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
-   Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
+   the Stop Button (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
    deliberately not imported (open question for playtest).
 7. **Physics follows the same rules (decided 2026-11-20).**
    - Moving hazards (swinging blades, falling platforms, rolling boulders) telegraph like attacks:
@@ -33,8 +33,8 @@ and builds that feel different in the hands, not just in the numbers.
 - **Guns are built on Iron's Arms 'n Artifice.** It is a required dependency. Every gun in a
   run is one we pre-built on its gun and modifier systems. Players never mod guns themselves (§2.2,
   decided 2026-11-30).
-- **Spells are our own** and come as items. There is no spell button: you switch to a wand, spellbook
-  or scroll in the hotbar.
+- **Spells are our own** and come as items. There is no spell button: you switch to a wand, staff
+  or tome in the hotbar.
 - We do **not** use Iron's Spells 'n Spellbooks.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
 
@@ -69,9 +69,9 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 
   | Kind | What | Hotbar | Pack |
   |---|---|---|---|
-  | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes | **no** |
-  | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes | **no** |
-  | Utility | Stays, with charges or a long recharge: spellbooks | yes | **no** |
+  | Weapon | What you fight with all the time: blades, guns, magic, thrown, summoning | yes | **no** |
+  | Consumable | Used up, or refilled by finding more: healing, food, Heart Containers | yes | **no** |
+  | Utility | The utility items, used up ([UTILITIES.md](UTILITIES.md)) | yes | **no** |
   | Tool | Opens the way: Hookshot, Tool Use | yes | **no** |
   | Ammo | Bullets | **no** | yes |
   | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
@@ -97,7 +97,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
   `Inventory.add` or `PackRules.give` (§2.2c), never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
-- Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
+- Otherwise organise it however you like. Utility items stack to 2 to 5 by tier. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
 - Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
@@ -109,7 +109,7 @@ there is no armour, and passives do its work (§2.9).
 
 The player picks a **class**, in the invite lobby or in the hub's class room, and can switch there between runs.
 A class is a **starting item set** and nothing more: a weapon, a Hotfix (§2.9),
-1 Scroll of Interrupt and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
+1 Stop Button and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
 - It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
 - Everyone has Double Jump; the other moves are items found during the run (§2.5).
@@ -161,9 +161,9 @@ We ship none of its files. Players install it, and we only reference its registr
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
-(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Seven shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), Kernel Panic and Beam Search (Rare), 404, Ship It and Uplink (Legendary; arsenal §2e). The other 35 are a frame with one to five locked modifiers:
-the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Git Pull, Ban Hammer, Zero Latency, Reply All, Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
+**The pool: 40 guns** (**Decided**, james, 2026-12-31: "like 40 guns total at most 45"). 19 have a model of ours, among them all five Legendaries: Edge Case, Long Context, 404, Ship It and Uplink. The other 21 are
+one of Iron's Arms' seven frames with one to three locked modifiers, the everyday finds, and each frame is in at least one. **Rarity shows** (**Decided**, james: low tiers grounded, Legendaries with showstopping effects;
+the steps are Claude's call, [m1b/gun_rework.md](m1b/gun_rework.md) §3). The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: the forty melee weapons (§2.3), Cherry Picks, Throw Exception, the magic pool. Utility items are in [UTILITIES.md](UTILITIES.md).
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -178,14 +178,13 @@ first guess, tune in playtest):
 | Arquebus | Rare | 4 shots; the most modifier slots, so the frame for our biggest builds |
 | Clockwork Rifle | Rare | The only AUTO gun, 10 rounds |
 
-**Example builds** (Breaking Change has a new set by now; names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
+**Example builds** (modifier names as in [m1b/guns.md](m1b/guns.md)):
 
 | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|
 | **Live Wire** | Blackpowder Revolver | Voltaic Core + Hair Trigger | Uncommon | Fast revolver whose shots chain |
 | **Deep Copy** | Musket | Steel Core + Lead Core | Uncommon | One slow shot through a whole line |
 | **Air Gapped** | Six Shooter | Wind Chamber + Gun Oil | Uncommon | Accurate in the air, quick reload |
-| **Breaking Change** | Blunderbuss | Blackpowder Charge + Overcharged Powder + Lead Core | Rare | Pellets that explode |
 
 Builds use Iron's Arms' own gun models, which is allowed: it is their item, with their art, under
 our name and lore. Only guns we register ourselves need our own art.
@@ -198,7 +197,7 @@ our name and lore. Only guns we register ourselves need our own art.
 | Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
 | **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, model redone 2026-12-27 |
-| **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
+| **Hot Take** | Common | Iron's Arms SEMI | A toaster that fires toast (`hello_world`). On a stand-in model since 2026-12-31 |
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28** |
 | **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28** |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
@@ -243,14 +242,14 @@ and the build-craft is which guns suit the passives you have.
 - **Aim.** Iron's Arms trusts the client's fire direction. We clamp it to the server-side look in
   combat zones.
 - **Readability.** Iron's Arms bullets are fast streaks. Enemy projectiles are slow, glowing orbs
-  in the colour language, so they read differently. Our own guns stay teal.
+  in the colour language, so they read differently. Our own guns have colours of their own, with teal as an accent (Claude's call, 2026-12-31).
 
 ### 2.2a Versions and the weapon shrine
 
 **Decided** (james, 2026-12-28): weapons from later layers are stronger, you can upgrade a favourite, and the shrine that used to reroll guns is where that happens.
 
 **Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 25% of the first one's damage, which is what a layer adds to enemy health, so a weapon you never touch
-falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
+falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Starting weapons have versions too.
 
 **The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a card over it, readable from ten blocks, says what
 you would get and what it **costs**: in gold, red with what you have if you can't pay, and there before you hold anything it takes (james after b6, 2026-12-29: "it should be clear how much the cost is"). The gamble's card also says what the next try will cost. There is no menu.
@@ -260,14 +259,14 @@ The combat and the mountain shrine say "Free" under their names.
 |---|---|---|
 | What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version. Higher 25, 30 and 35% of the time by layer; from Rare to Legendary 2, 5 and 10% ([TIERS](TIERS.md) §3b) |
 | Price on layer 1's scale | 20 Tokens for each version it goes up | 15, 25, 35 Tokens for your first three on that layer. Then 100, 300, 900 |
-| Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
+| Takes | Any weapon, starting ones too | Guns, melee weapons and magic. No starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
 - **Three gambles a layer each, then it is too dear to go on** (**Decided**, james, 2026-12-29: "limited to like three or four tries per person max and then become super cost prohibitive"). The fourth costs half of what a branch pays, the fifth more than a layer does
   (`Economy.REROLL_FAIR`, `REROLL_STEEP`, `REROLL_STEEPER`). Three and not four because every layer has a shrine: that is up to twelve in a run.
 - The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
   is four blows of a hammer on your weapon.
-- Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
+- Someone who gambles a melee weapon or magic and gets a gun gets bullets with it.
 - The numbers, what each machine takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
 
 Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
@@ -303,7 +302,7 @@ Code: `items/trade`.
 ### 2.2c Items are personal, and a full pack swaps
 
 **Decided** (james, 2026-12-28): items that work by being carried "are only recieved by those who opened the chest and can only be destroyed to make room for another item instead". No trading, no giving to a friend.
-Weapons, food, scrolls, grenades, tools and ammo are not meant: they can be thrown down and shared as in Minecraft.
+Weapons, food, utility items, tools and ammo are not meant: they can be thrown down and shared as in Minecraft.
 
 - **It is about everything of the kind Passive** (§2), so Heart Pieces too (**Claude's call**).
 - **Thrown out, an item comes straight back,** and a line says why. If it has to lie on the ground, because the pack is full, only its owner can pick it up (`PackRules.give`).
@@ -325,42 +324,40 @@ Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
-guns, blades (melee), utility (grenades, scrolls, books, shields) and summoner
+guns, blades (melee), magic, utility items ([UTILITIES.md](UTILITIES.md)), shields and summoner
 (bows were cut, §2.3a, and so were the Chakram and Force Push: **Decided**, james, 2026-12-28).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
 tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
 the three starting weapons are Common, and the revolver and the wand do 70% of the Blade's damage for being used from afar.
 
-**Melee weapons,** four of each tier. A Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
+**There are forty melee weapons** in seven families (swords, heavy, spears, polearms, daggers, fists, whips): 12 Common, 11 Uncommon, 10 Rare, 7 Legendary. A higher tier is a grander one of its family ([m1b/arsenal.md](m1b/arsenal.md) §4f); a Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of hits that is data, and have a special on RMB (arsenal §4c).
+The whole table is in [m1b/melee-kit.md](m1b/melee-kit.md). Below are the fourteen older ones; the twenty-six in files of their own are described in `m1b/melee/` (links in arsenal §4c).
 
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
 | **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
-| **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
+| **Legacy Code** | Melee | Rare, built 2026-12-28, reworked 2026-12-31. A slab of stone whose blows bleed. RMB: a leap that breaks the ground, then two rings of old stone |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round; kept down, it keeps every shot that comes near and sends them all back at once (arsenal §4b) |
-| **Git Pull** | Melee | Uncommon, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
-| **Ban Hammer** | Melee | Rare, built 2026-12-28. Two heavy blows. RMB: light ones fly, and a wall hurts them |
-| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut. Right at the glint the blade stays live, and every cut throws a wave of light |
+| **Git Pull** | Melee | Common, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
+| **Ban Hammer** | Melee | Rare, built 2026-12-28, reworked 2026-12-31. Two heavy blows, the second marks. RMB: a giant gavel falls on a far one; light ones fly, and a wall hurts them |
+| **Zero Latency** | Melee | Legendary, built 2026-12-28, its magic reworked 2026-12-31. A katana, and a ghost blade that finishes every cut. RMB: sheathe it, wait for the glint, and time stops around you. LMB then dashes through the frozen, and every cut left hanging goes off at once. Right at the glint it lasts longer and ends in a slash across the arena (arsenal §4e) |
 | **Singularity** | Melee | Legendary, built 2026-12-29. A sword as long as two people. RMB: a dark star drags everyone within 14 blocks to your feet, and the blade falls on them |
 | **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
 | **Backslash** | Melee | Common, built 2026-12-29. A sabre: three quick cuts. RMB: a wide cut and a leap back |
 | **Brute Force** | Melee | Common, built 2026-12-29. A club: two slow blows. RMB held: a blow that grows from 40 to 100 |
-| **Cron Job** | Melee | Uncommon, built 2026-12-29. A scythe with wide sweeps. RMB: a sweep that repeats four times at the same place |
 | **Ping** | Melee | Uncommon, built 2026-12-29. A rapier: fast thin thrusts. RMB: to a far enemy, one hit, and back |
-| **Force Quit** | Melee | Rare, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
-| **Daisy Chain** | Melee | Rare, built 2026-12-29. A blade on a chain, long and narrow. RMB: a lash that jumps from enemy to enemy |
+| **Force Quit** | Melee | Uncommon, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
-| **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
-| **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
+| **Gauntlets** | Melee | Planned: fast punches; RMB parry reflects purple, staggers on a perfect time. The four fist weapons that exist have no parry |
 
 Melee weapons are found in runs like guns. They never use ammo.
 
 **Offhand shield: Content Filter** (Rare, and part of the unlockable Shield set).
 - An offhand item. Hold RMB to raise it (vanilla shield rule: it only works when the main-hand item
-  has no RMB action of its own). So it pairs with most guns and scrolls, but not with the
+  has no RMB action of its own). So it pairs with most guns, but not with the
   Blade. That trade-off is part of the build.
 - Blocks enemy projectiles from the front. Each block drains its charge bar (the item bar); it refills
   over time and breaks for 5 s at zero.
@@ -402,36 +399,32 @@ weapon class. It is also how companions come in.
 Our own magic, with **no mana** (**Decided**, james, 2026-12-27). A spell should look like the biggest thing in the room.
 Few spells, a lot of work in each. Numbers and how effects are drawn: [MAGIC.md](MAGIC.md).
 
-To cast, you switch to a spell item and press a button. There are three kinds:
+**Three styles you feel apart** (**Decided**, james, 2026-12-31; how each moves is Claude's call). A **wand** flicks from one hand at full speed. A **staff** takes both: two casts and a finisher, or a held charge, and its big spell winds up for half a second. A **tome** floats open beside you while your other hand directs it.
+
+To cast, you switch to a spell item and press a button:
 
 | Kind | Buttons | Recharge | Role |
 |---|---|---|---|
-| **Wand** | LMB: a quick attack, unlimited, hold to repeat. RMB: the wand's **big spell** | The big spell comes back in 6 to 10 s, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
-| **Spellbook** | LMB | 1 or 2 charges, back on room clear (item bar) | One huge spell you save for a bad fight |
-| **Scroll** | LMB | Single use, stacks to 16 | Cheap panic buttons |
+| **Wand**, **staff**, **tome** | LMB: the basic attack, unlimited. RMB: the **big spell** ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §2) | The big spell comes back by itself, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
 
 | Spell item | Kind | School | What it does |
 |---|---|---|---|
 | **Spark Wand** | Wand | Shock | Seeking sparks. Big spell: **Thunderstrike**, lightning where you aim that jumps on through the crowd. Wand set |
-| **Ember Wand** | Wand | Ignite | Fireballs that burst and burn. Big spell: **Meteor** |
+| **Ember Staff** | Staff | Ignite | Two fireballs and a great one; they burst and burn. Big spell: **Meteor** |
 | **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
-| **Book of Garbage Collection** | Book, 2 | Void | A black hole drags enemies together, swallows their shots, then bursts |
-| **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
-| **Heavy Load** | Wand | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
-| **Dark Mode** | Wand | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
+| **Heavy Load** | Staff | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
+| **Dark Mode** | Tome | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
 | **Callback** | Wand | Light | A ring that flies out and comes back through everyone. Big spell: three big rings |
-| **Bubble Sort** | Wand | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
-| **Extended Thinking** | Wand | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
-| **Spin Lock** | Wand | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
-| **Floating Point** | Wand | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
-| **Overclock** | Wand | Fire | A stream of fire. Big spell: rings of fire pillars round you |
-| **Cutting Edge** | Wand | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
-| **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
-| **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
+| **Bubble Sort** | Tome | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
+| **Extended Thinking** | Staff | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
+| **Spin Lock** | Staff | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
+| **Floating Point** | Staff | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
+| **Overclock** | Tome | Fire | A stream of fire. Big spell: rings of fire pillars round you |
+| **Cutting Edge** | Staff | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
 
-They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
+They are meant to be combined: an Ice Wave holds a crowd still for a gun. What is used up instead of cast is in [UTILITIES.md](UTILITIES.md).
 
-**Later, one at a time and with the same care:** an echo wand whose hits repeat, turrets, decoys, Overclock.
+**Later:** 24 more ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §4).
 
 You never swap items to dodge: jumps, Slam, Wall Kick and Leap are input combos that work whatever is in your hand (§2.5). The Glider is
 something to hold, because that is traversal or a panic button.
@@ -523,16 +516,12 @@ that turns your speed with a small push, and keeping speed through landings is a
 **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**, whatever they carry, and only Leap clears it.
 64 Skip Connections go exactly as far as one (robot, to the tenth of a block). And no wool may be reached through open air without going through a door that starts shut: `LevelGameTests.noMoveSkipsAWing` checks every level.
 
-### 2.6 Interrupt (our "blank", a scroll)
+### 2.6 The Stop Button (our "blank")
 
-The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy projectile in the
-room (all colours) and pushes nearby enemies back. It deals no damage.
-- It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
-  items under pressure, so there's no dedicated key.
-- All starting items include 1. Claude hands each player 1 more at the start of every layer ("in case you
-  need a break"). Shops sell more, and they are an uncommon chest roll.
+The panic button, the commonest utility ([UTILITIES.md](UTILITIES.md)). It deletes every enemy projectile in the room (all colours) and pushes nearby enemies back. It deals no damage.
+- There's no dedicated key: you switch to it like any item. Minecraft players already swap items under pressure.
+- Every starting set has 1.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
-- An Interrupt also resets timed puzzle hazards.
 
 ### 2.7 Tools (each belongs to its branch)
 
@@ -604,6 +593,9 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 - Holding is the vanilla "use item" duration. Nothing new needs to be networked; the hold point is
   computed on the server.
 
+**Catch: the same button.** What a boss throws to be caught (Jack's return, BOSSES §38) is taken from 5 blocks away and up to 55° beside
+your look, by pressing or holding grab (`GrabController.offer`). Nothing else is caught like that.
+
 **Launch (*return*): LMB while holding.**
 - One impulse, with a 0.6 s cooldown shown on the hotbar as the vanilla item cooldown.
 - **It lands on the crosshair** (**Claude's call,** 0.2.3; james, 2026-12-30: the branch "has some issues with aiming with our third person
@@ -664,7 +656,7 @@ Items may scale it later ("Echo": the launch fires twice).
 - **Aim note:** a crate thrown at a small enemy's middle hits the floor first and skids. Aim at
   head height. Watch for this in the playtest; a little aim help may be wanted.
 - **Walking into a body** pushes it (`PlayerPush`, GAME_DESIGN §1b): at the walker's own pace up to mass 1, slower by as much as it
-  is heavier, and nothing over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
+  is heavier, and nothing over mass 3 moves. A crate then glides on, as on ice.
 - **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
   telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
 - **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Charge
@@ -686,34 +678,33 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 
 | What | Strength |
 |---|---|
-| A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
+| A bullet or a spell's bolt | A fifth of its damage, 0.8 to 5: a crate is as slippery as ice, so one light shot sends it gliding |
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Reply All: a swing, all the way round | 4, 7 |
 | Pointer: a thrust, the charge | 4, 8 |
 | Tab and Shift: a cut, a turn of the dance | 2.5 |
 | Legacy Code: a swing, the landing | 9, 14 |
-| Git Pull, Ban Hammer: a swing; the ban | 6, 10; 20 |
+| Git Pull, Ban Hammer: a swing | 6, 10 |
 | Zero Latency: a cut, out of the sheath | 2.5, 6 |
 | A javelin aimed to the end | 9 |
-| Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
-| Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
+| Ember's splash, Full Stop's shockwave, Backprop, Stop Button | 3, 8, 8, 8 |
+| Slam, a lightning strike, a meteor | 10, 10, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
 | Black hole | Pulls light things in, then 12 |
-| Full Attention's beam | 2 a hit |
 
 A swing pushes the way you look, an explosion away from its middle and a little up. Walls protect. Moving platforms never budge.
 
 ### 2.8 Loot flow and synergies
 
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
-  thrown), spell items, passives, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
+  thrown), spell items, passives, offhand items, and extras: food, healing, ammo. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, weapon shrine (§2.2a) and Guardian come on top.
 - Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
 - **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:
   - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
   - Chain of Thought + Static Wand: +1 arc.
-  - Recursion + Kernel Panic: the grenade explodes three times.
+  - Recursion + Kernel Panic: its shot explodes three times.
 
   Target: about one synergy per weapon.
 
@@ -749,6 +740,7 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 - **The game says "drinks"**, the code and this doc say charges: they are the same thing.
 - **Three passives make it better** (§3): *Backport* heals the friends near you as well, *Hot Reload* turns a heal into an attack, *Rollback* spends it on a hit that would have killed you.
 - **For the director:** `Hotfix.charges(player)` of `Hotfix.capacity(player)`. "No healing left" means 0. A delivery of healing is Patches, and someone with an empty Hotfix counts as in need.
+- **One more charge** for a run comes from a Fish Stew ([RANCH.md](RANCH.md) §3).
 - **Saved** on the item itself, version and charges, so a run has nothing extra to remember. A run from an older build turns its Hotfixes into one and its Patches into charges.
 - All healing goes through `CombatApi.heal`. Code `items/Hotfix`, numbers in `ItemTuning`.
 
@@ -837,7 +829,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Turbo Button | **Built.** +6% movement speed, attack speed and fire rate, up to 21% |
 | Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
 | Common | High Confidence | **Built.** +10% crit chance |
-| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or wands for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
+| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or magic for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
 | Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
 | Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
@@ -849,7 +841,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
 | Uncommon | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
-| Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
+| Common | Warm Cache | Kills take 0.5 s off every magic weapon's cooldown and recharge |
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
 | Uncommon | Chain of Thought | **Built.** 20% chance that a hit jumps on to three more enemies for 60% of its damage |
@@ -870,7 +862,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
-| Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
+| Legendary | Bottomless Context | Big spells come back 25% sooner; utilities have a 25% chance not to be used up |
 | Uncommon | Warm Boot Band | **Built.** A hit of 25 or more burns everyone within 4 blocks for 300% of it over 3 s. Again after 10 s |
 | Uncommon | Cold Boot Band | **Built.** The same hit sets off an ice blast for 250% of it and slows the enemy. Again after 10 s |
 | Legendary | Fan-Out | **Built.** Webhook, Autocomplete and Orphan Process send three bolts for every one |
@@ -897,15 +889,15 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
 | **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A gun for close up. Load Balancer is its Rare (§3f) |
 | **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | Return Call is its Rare (§3f) |
-| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
-| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | First Impression is its Common (§3f) |
+| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Staff, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Staff, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
+| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Staff's meteor | First Impression is its Common (§3f) |
 | **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A second weapon. Jump Table, Hang Time and Terminal Velocity fill the rest (§3f) |
 | **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | Exception Handler fills it (§3f) |
 | **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | Package Manager (§3f) |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
-- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), and Ember Staff's meteor (28) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
 - **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
@@ -929,7 +921,7 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 |---|---|---|
 | `.desc` | What it does and the number that matters, in whole sentences: at most 110 letters, which is two lines of the box | Above the hotbar while you look at it in a chest, and first on the card |
 | `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
-| `.big` | A wand's RMB spell | The card |
+| `.big` | A magic weapon's RMB spell | The card |
 | `.stack` | What copies add, and of what. "Each copy: +4 bolt damage." or "2 copies: 26% chance. Limit: 90%." | The card |
 
 A gun's short line is `killclaude.gun.<build>.desc`.
@@ -1123,7 +1115,7 @@ Every one answers the question of §3a, "what does it do for something I already
 | **Checkpoint** | Common | Clearing a room heals 2 hearts | +2 hearts each | Everyone | On room clear |
 | **Unit Test** | Uncommon | A crit heals half a heart, once a second | Half a heart more each | Crit, Bleed | On crit |
 | **Mark and Sweep** | Uncommon | An enemy that falls while bleeding heals 1 heart | +1 heart each | Bleed | On kill, asks for bleed |
-| **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout, grenades | Asks for the explosion tag |
+| **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout | Asks for the explosion tag |
 | **Jump Table** | Uncommon | A double jump sends out a ring: 6 damage within 3 blocks, and a push | +6 damage each | Sky | On jump |
 | **Return Call** | Rare | A bolt that defeats its enemy flies on to the next one | One more enemy each | Missiles | Asks for the bolt tag |
 | **Load Balancer** | Rare | Lightning jumps to 2 more enemies, and each jump hits 15% harder than the one before | +2 jumps each | Chain | Asks for the lightning tag |
@@ -1133,10 +1125,9 @@ Every one answers the question of §3a, "what does it do for something I already
 Notes on the first wave:
 - **Four names changed on the way in,** because a wand, two guns and a gun modifier had them: Callback became Return Call, Freeze Frame became Frost Byte, Garbage Collector became Mark and Sweep, Cache Hit became Heap Space.
 - **Built** (code: `items/Wave`; tests: `dev/WaveGameTests`). Robots have run it, no person has played it. Give them from BUILDS in the playground, the six buttons that begin with NEW.
-- **Payload does not widen a grenade,** whose reach is Iron's Arms' own: it only hits harder there.
 - **A frozen enemy is switched off the plain way** (Minecraft's no-AI flag). One that was in the middle of an attack may look odd when it thaws; to be seen in play.
 - **Load Balancer is not what was first said.** "Lightning loses nothing as it jumps" meant nothing: Chain of Thought never lost any. So it grows as it goes. Broadcast Storm reaches 2 more enemies with it.
-- **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring, and grenades. A new explosive item gets it without a line of code.
+- **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring. A new explosive item gets it without a line of code.
 - **Healing is small and capped by time or by kills** (Unit Test once a second, Checkpoint once a room). The Medic build stays the one that heals a party.
 - **Golden hearts of Heap Space and the Failover Necklace add up** and are one bar.
 
@@ -1145,7 +1136,7 @@ Notes on the first wave:
 | Item | Tier | One copy | More copies | For | Trigger or tag |
 |---|---|---|---|---|---|
 | **Last Token** | Rare | The last shot of a magazine does 3 times its damage | 2 times more each | Guns, Sniper | On empty |
-| **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Wands | On cast |
+| **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Magic | On cast |
 | **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks for 8 | +8 each | Guns up close, Payload | On reload, explosion |
 | **Follow-Through** | Uncommon | Every third swing sends a wave 6 blocks ahead of the blade: 6 damage | +6 each | Melee | On swing |
 | **Thermal Throttle** | Uncommon | Slowed and chilled enemies deal 20% less damage to you and take 15% more damage from you | +15% damage taken each; they deal up to 50% less | Frost | On weakness, asks for cold |

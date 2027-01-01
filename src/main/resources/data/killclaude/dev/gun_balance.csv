@@ -1,0 +1,43 @@
+# What every gun did before the rework, measured by GunBalanceGameTests (docs/m1b/gun_rework.md §5). Not to be edited by hand:
+# a gun that changed on purpose, with a decision behind it in docs/m1b/arsenal.md, gets its line from build/gametests/gun_balance.csv.
+# gun, damage a second to one enemy, to two more beside it, items set off a second, ticks from one full magazine to the next
+air_gapped,34.16,0.00,2.506,34.0
+batch_job,27.50,0.00,2.991,32.0
+beam_search,37.50,37.50,2.399,128.0
+bounce_rate,30.36,0.00,1.200,100.0
+breaking_change,30.25,11.24,2.991,32.0
+cold_cache,37.33,2.46,0.606,33.0
+cold_start,38.64,0.00,1.200,100.0
+deep_copy,29.38,0.00,0.323,62.0
+duck_launcher,22.50,45.00,1.250,96.0
+edge_case,38.26,8.70,1.739,69.0
+edge_network,33.42,0.00,0.611,131.0
+final_answer,40.76,0.00,2.242,38.0
+flame_war,53.90,0.00,3.333,60.0
+freeze_frame,36.48,0.00,0.667,120.0
+full_stop,37.68,4.49,0.748,107.0
+garbage_collector,32.05,0.00,0.323,62.0
+ghost_in_the_machine,36.00,0.00,1.304,92.0
+hard_stop,27.32,0.00,0.488,41.0
+hello_world,30.00,0.00,1.304,92.0
+heuristic,34.16,0.00,2.506,34.0
+hot_path,34.06,0.00,3.695,32.0
+infinite_loop,46.11,0.00,2.725,35.5
+kernel_panic,30.33,60.67,1.250,96.0
+linked_list,30.63,0.00,0.611,131.0
+live_wire,37.02,4.88,1.463,82.0
+long_context,43.85,0.00,0.513,39.0
+long_poll,26.71,0.00,0.323,62.0
+not_found,44.44,0.00,1.270,126.0
+packet_storm,41.25,11.45,3.438,32.0
+popup_blocker,31.58,28.07,2.653,114.0
+pull_request,29.38,0.00,0.323,62.0
+random_seed,46.43,0.00,2.392,64.0
+ship_it,35.08,54.49,1.319,91.0
+spin_up,46.84,0.00,2.272,60.0
+spray_pray,38.50,0.00,3.092,70.0
+steady_state,28.00,0.00,2.187,70.0
+straight_line,27.85,0.00,0.611,131.0
+stream_of_consciousness,26.37,7.89,2.702,90.0
+token_stream,28.50,0.00,2.702,90.0
+uplink,36.00,72.00,2.045,120.0

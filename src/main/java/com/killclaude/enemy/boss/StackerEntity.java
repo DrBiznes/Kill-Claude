@@ -29,14 +29,23 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The Stacker, boss of Pull Request (docs/BOSSES.md). It sits on a stack of drawers out of everybody's reach. Pull the lowest one
- * out from under it and it falls beside the stack. The handle is on its front in round 1, on its back in round 2, and in
- * round 3 there is one on either side, and both have to come soon after each other.
+ * The Stacker, boss of Pull Request (docs/BOSSES.md). It sits on a stack of drawers out of everybody's reach, with an orange
+ * handle on itself that only somebody up on one of the room's wall drawers can pull. Pulled, it comes off the stack and lands
+ * beside it. The handle is on its front in round 1, on its back in round 2, and in round 3 there is one on either side, and
+ * both have to come soon after each other.
  */
 public class StackerEntity extends BossEntity {
     public static final double HP_PER_ROUND = 140;
     /** After the first handle of round 3, so long for the second. */
-    public static final int PAIR_TICKS = 140;
+    public static final int PAIR_TICKS = 200;
+    /** How high over the floor somebody stands on a wall drawer. */
+    public static final int DRAWER_TOP = 5;
+    /** From this high up its handles can be pulled. */
+    private static final double UP = 4;
+    /** From its middle to a handle, and how high on it that is. */
+    private static final double HANDLE_OUT = 2.2, HANDLE_HEIGHT = 1.6;
+    /** Between two of its slamming a drawer. */
+    private static final int SHUT_REST = 240;
     /** Each drawer of the stack is this high. Any higher and the stack hides it from whoever stands close. */
     public static final int STEP = 2;
     public static final double STACK_RADIUS = 2.9;
@@ -50,10 +59,11 @@ public class StackerEntity extends BossEntity {
     /** How far round the beam goes. */
     private static final double BEAM_ARC = 115;
     /** Jumped over, so it is blue. */
+    private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(1f, 0.54f, 0.12f), 1.4f);
     private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(0.25f, 0.6f, 1f), 1.6f);
 
     private enum Attack {
-        HAMMER(18), PUCKS(18), GUST(22);
+        HAMMER(18), PUCKS(18), GUST(22), SHUT(28);
 
         final int telegraph;
 
@@ -76,6 +86,12 @@ public class StackerEntity extends BossEntity {
 
         /** How many drawers the stack has from now on, 0 to 3. */
         void setStack(int drawers);
+
+        /** Sends home the wall drawer that somebody at {@code at} stands on. */
+        default void shut(Vec3 at) {}
+
+        /** Sends all of them home. */
+        default void shutAll() {}
     }
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(StackerEntity.class, EntityDataSerializers.BYTE);
@@ -90,6 +106,11 @@ public class StackerEntity extends BossEntity {
     private @Nullable Vec3 fallTo;
     private int attackIn = 40;
     private int beamWay = 1;
+    private int shutAgain;
+    /** Where whoever it means to shake off stands. */
+    private Vec3 shutAt = Vec3.ZERO;
+    /** How high over the floor the beam goes round. */
+    private double beamLevel;
     /** On its way back up. */
     private boolean climbing = true;
 
@@ -132,6 +153,27 @@ public class StackerEntity extends BossEntity {
         return arena().centre().add(0, STEP * drawers(), 0);
     }
 
+    /** Up on a drawer, or on the way there. */
+    private boolean up(net.minecraft.world.entity.Entity who) {
+        return who.getY() - arena().centre().y >= UP;
+    }
+
+    /** Its bullet hell comes at whatever height its target stands at, from outside the stack. */
+    @Override
+    protected Barrage.Frame barrageFrame() {
+        return new Barrage.Frame() {
+            @Override
+            public Vec3 from() {
+                return arena().centre().add(0, target != null && up(target) ? DRAWER_TOP : 0, 0);
+            }
+
+            @Override
+            public double out() {
+                return STACK_RADIUS + 0.8;
+            }
+        };
+    }
+
     // ---------------------------------------------------------------- its handles
 
     /** Degrees from the way it looks to its handle or handles in this round. */
@@ -143,24 +185,25 @@ public class StackerEntity extends BossEntity {
         };
     }
 
-    private void tickHandles(ServerLevel server, boolean up) {
+    private void tickHandles(ServerLevel server, boolean shown) {
         float[] sides = sides();
+        boolean reached = shown && foes().stream().anyMatch(this::up);
         for (int i = 0; i < handles.length; i++) {
-            if (!up || i >= sides.length) {
+            if (!shown || i >= sides.length) {
                 if (handles[i] != null) handles[i].discard();
                 handles[i] = null;
                 continue;
             }
             float yaw = getYRot() + sides[i];
             // Pulled halfway it stands out further.
-            Vec3 at = arena().centre().add(dirOfYaw(yaw).scale(STACK_RADIUS + (tickCount < out[i] ? 1.4 : 0.5))).add(0, STEP / 2.0, 0);
+            Vec3 at = top().add(dirOfYaw(yaw).scale(HANDLE_OUT + (tickCount < out[i] ? 0.7 : 0))).add(0, HANDLE_HEIGHT, 0);
             if (handles[i] == null || handles[i].isRemoved()) {
                 int which = i;
-                handles[i] = HandleEntity.put(server, at, yaw, player -> pulled(which));
+                handles[i] = HandleEntity.put(server, at, yaw, player -> pulled(which, player));
                 handles[i].addTag(Site.RUN_TAG);
             }
             handles[i].place(at, yaw);
-            handles[i].setReady(tickCount >= out[i]);
+            handles[i].setReady(reached && tickCount >= out[i]);
         }
     }
 
@@ -169,7 +212,12 @@ public class StackerEntity extends BossEntity {
         return java.util.Arrays.stream(handles).filter(h -> h != null && !h.isRemoved() && h.isReady()).toList();
     }
 
-    private void pulled(int which) {
+    private void pulled(int which, ServerPlayer by) {
+        // Somebody else may be up there while this one reaches from the floor.
+        if (!up(by)) {
+            clink();
+            return;
+        }
         float[] sides = sides();
         boolean other = sides.length == 1 || tickCount < out[1 - which];
         if (!other) {
@@ -185,7 +233,7 @@ public class StackerEntity extends BossEntity {
         topple(dirOfYaw(getYRot()));
     }
 
-    /** The lowest drawer goes, and it lands on the side it was pulled out on. */
+    /** It comes off the stack, which loses a drawer for it, and lands on the side it was pulled. */
     private void topple(Vec3 way) {
         switch (getEnemyState()) {
             case IDLE, MOVE, TELEGRAPH, ATTACK, RECOVER -> {
@@ -213,6 +261,7 @@ public class StackerEntity extends BossEntity {
         java.util.Arrays.fill(out, 0);
         shove(0.5);
         pushOffStack();
+        arena().shutAll();
         arena().setStack(drawers());
         climbing = true;
         attackIn = pause;
@@ -263,10 +312,14 @@ public class StackerEntity extends BossEntity {
         switch (state) {
             case MOVE -> {
                 if (target == null) return;
-                turnTo(yawOf(target.getX() - getX(), target.getZ() - getZ()), TURN[round() - 1]);
+                float to = yawOf(target.getX() - getX(), target.getZ() - getZ());
+                if (round() < ROUNDS) turnTo(to, TURN[round() - 1]);
+                // Then square to the room, so that each handle faces two drawers. With one pulled it stays put.
+                else if (tickCount >= out[0] && tickCount >= out[1]) turnTo(Math.round(to / 90) * 90, TURN[round() - 1]);
                 if (ticks >= attackIn) begin(choose(target), target);
             }
             case TELEGRAPH -> {
+                if (attackKind() == Attack.SHUT) rattle(ticks);
                 if (ticks < telegraphDuration()) return;
                 setEnemyState(EnemyState.ATTACK);
                 triggerAction("attack_" + attackKind().anim());
@@ -295,7 +348,8 @@ public class StackerEntity extends BossEntity {
 
     private Attack choose(Player player) {
         double away = Math.hypot(player.getX() - getX(), player.getZ() - getZ());
-        if (away < SLAM_NEAR && last != Attack.HAMMER) return Attack.HAMMER;
+        if (up(player) && round() >= 2 && tickCount >= shutAgain) return Attack.SHUT;
+        if (!up(player) && away < SLAM_NEAR && last != Attack.HAMMER) return Attack.HAMMER;
         return last == Attack.PUCKS ? Attack.GUST : Attack.PUCKS;
     }
 
@@ -304,18 +358,34 @@ public class StackerEntity extends BossEntity {
         entityData.set(DATA_ATTACK, (byte) kind.ordinal());
         // It looks where it looks: getting behind it is worth something. Only the beam starts beside the player.
         float yaw = getYRot();
+        if (kind == Attack.SHUT) {
+            shutAgain = tickCount + SHUT_REST;
+            shutAt = player.position();
+        }
+        beamLevel = up(player) ? DRAWER_TOP : 0;
         if (kind == Attack.GUST) {
             beamWay = random.nextBoolean() ? 1 : -1;
             yaw = (float) (yawOf(player.getX() - getX(), player.getZ() - getZ()) - beamWay * BEAM_ARC * 0.4);
         }
-        lockTelegraph(yaw, kind == Attack.GUST ? (float) arena().radius() : 0, arena().centre().y);
+        lockTelegraph(yaw, kind == Attack.GUST ? (float) arena().radius() : 0, arena().centre().y + beamLevel);
         enter(EnemyState.TELEGRAPH);
         triggerAction("telegraph_" + kind.anim());
         playEnemySound(switch (kind) {
             case HAMMER -> SoundEvents.ARMOR_EQUIP_IRON.value();
             case PUCKS -> SoundEvents.CROSSBOW_LOADING_START.value();
             case GUST -> SoundEvents.BEACON_POWER_SELECT;
+            case SHUT -> SoundEvents.BELL_BLOCK;
         }, 1.6f, 0.8f);
+    }
+
+    /** The warning that a drawer is about to go: orange round whoever it is under, and knocking. */
+    private void rattle(int ticks) {
+        if (!(level() instanceof ServerLevel server) || ticks % 4 != 0) return;
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            server.sendParticles(WARN, shutAt.x + Math.cos(a) * 1.8, shutAt.y + 0.15, shutAt.z + Math.sin(a) * 1.8, 1, 0, 0, 0, 0);
+        }
+        server.playSound(null, shutAt.x, shutAt.y, shutAt.z, SoundEvents.WOODEN_TRAPDOOR_CLOSE, getSoundSource(), 1.4f, 1.3f);
     }
 
     private void attack(int ticks) {
@@ -325,12 +395,19 @@ public class StackerEntity extends BossEntity {
                 if (ticks >= 12) next(30);
             }
             case PUCKS -> {
-                if (ticks == CONTACT) bags.throwAt(foes(), round(), arena().centre(), arena().radius() - 1);
+                if (ticks == CONTACT) bags.throwAt(foes(), round(), arena().centre(), arena().radius() - 1, player -> arena().centre().y + (up(player) ? DRAWER_TOP : 0));
                 if (ticks >= 12) next(40);
             }
             case GUST -> {
                 beam(ticks);
                 if (ticks >= BEAM_TICKS) next(35);
+            }
+            case SHUT -> {
+                if (ticks == CONTACT) {
+                    arena().shut(shutAt);
+                    playEnemySound(SoundEvents.BARREL_CLOSE, 2f, 0.6f);
+                }
+                if (ticks >= 12) next(30);
             }
         }
     }
@@ -356,13 +433,13 @@ public class StackerEntity extends BossEntity {
         if (!(level() instanceof ServerLevel server)) return;
         Vec3 centre = arena().centre(), way = dirOfYaw((float) (aimYaw() + beamWay * BEAM_ARC * ticks / BEAM_TICKS));
         for (double d = STACK_RADIUS + 0.4; d < arena().radius(); d += 0.55) {
-            server.sendParticles(BEAM, centre.x + way.x * d, centre.y + 0.25, centre.z + way.z * d, 1, 0.02, 0.05, 0.02, 0);
+            server.sendParticles(BEAM, centre.x + way.x * d, centre.y + beamLevel + 0.25, centre.z + way.z * d, 1, 0.02, 0.05, 0.02, 0);
         }
         if (ticks % 8 == 0) playEnemySound(SoundEvents.BEACON_AMBIENT, 2f, 1.6f);
         for (ServerPlayer player : foes()) {
             Vec3 to = player.position().subtract(centre);
             double along = to.x * way.x + to.z * way.z, beside = Math.abs(to.x * way.z - to.z * way.x);
-            if (along < STACK_RADIUS || along > arena().radius() + 1 || beside > 0.6 || to.y > 0.55 || !struck.add(player.getUUID())) continue;
+            if (along < STACK_RADIUS || along > arena().radius() + 1 || beside > 0.6 || to.y > beamLevel + 0.55 || to.y < beamLevel - 0.5 || !struck.add(player.getUUID())) continue;
             Combat.api().damage(DamageEvent.of(this, player, KcIds.id("stacker_beam"), DamageEvent.Kind.AREA, BEAM_DAMAGE).knockback(new Vec3(0, 0.45, 0)));
         }
     }
@@ -386,7 +463,7 @@ public class StackerEntity extends BossEntity {
 
     @Override
     protected List<String> attackNames() {
-        return List.of("hammer", "pucks", "gust");
+        return List.of("hammer", "pucks", "gust", "shut");
     }
 
     @Override

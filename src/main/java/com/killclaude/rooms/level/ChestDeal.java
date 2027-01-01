@@ -32,9 +32,10 @@ public final class ChestDeal {
      * can do so far: moves are found on the way. On a map without those, the golden one is at a hidden spot and the large one at the
      * hardest spot left. Every map has the same chests in all ({@link Economy#CHESTS}), so every layer costs the same to buy out.
      *
-     * @param luck the party's when the layer began ({@link Luck}): more chests, and good ones likelier
+     * @param luck  the party's when the layer began ({@link Luck}): more chests, and good ones likelier
+     * @param layer of the run, from 1: the deeper, the likelier a Rare or Red weapon chest
      */
-    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed, double luck) {
+    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed, double luck, int layer) {
         // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
         Random random = new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L));
         List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
@@ -85,6 +86,9 @@ public final class ChestDeal {
             out.put(secrets.get(0).spot(), ChestKind.GOLDEN);
             out.put(secrets.get(1).spot(), ChestKind.LARGE);
         }
+        // Their rarity last, from numbers of its own, so that it moves no chest.
+        Random rarity = new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0x9A7E5L));
+        out.replaceAll((spot, kind) -> kind == ChestKind.WEAPON ? Economy.weaponChest(rarity.nextDouble(), layer, luck) : kind);
         return out;
     }
 

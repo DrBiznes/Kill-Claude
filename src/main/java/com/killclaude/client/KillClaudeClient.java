@@ -31,6 +31,7 @@ public final class KillClaudeClient {
         GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
+        com.killclaude.utility.client.UtilityClient.init(modBus);
         com.killclaude.items.fx.client.ItemFxClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
         com.killclaude.combat.loot.client.ShrineCards.init(modBus);
@@ -43,6 +44,7 @@ public final class KillClaudeClient {
         HudClient.init(modBus);
         com.killclaude.camera.client.CameraClient.init(modBus, container);
         com.killclaude.motion.client.MotionClient.init(modBus);
+        com.killclaude.combat.spell.client.style.MagicStyles.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);
@@ -60,7 +62,8 @@ public final class KillClaudeClient {
         com.killclaude.world.plane.client.PlaneClient.init(modBus);
         com.killclaude.physics.torpedo.client.TorpedoClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
-        com.killclaude.ending.client.EndingClient.init(modBus);
+        com.killclaude.world.miniature.client.ShownWorldRenderer.init(modBus);
+        com.killclaude.rooms.content.parked.ending.client.EndingClient.init(modBus);
         com.killclaude.client.sky.Skies.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
@@ -77,6 +80,9 @@ public final class KillClaudeClient {
         com.killclaude.world.shop.client.ShelfLook.init(modBus);
         com.killclaude.world.locals.client.LocalClient.init(modBus);
         com.killclaude.subagent.client.SubagentClient.init(modBus);
+        com.killclaude.ranch.play.client.PlayClient.init(modBus);
+        com.killclaude.ranch.food.client.FoodClient.init();
+        com.killclaude.ranch.sewing.client.SewingClient.init();
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
@@ -104,6 +110,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.PartyRobot.init();
         com.killclaude.client.dev.ProfileSelfTest.init();
         com.killclaude.client.dev.PlaygroundPartyTest.init();
+        com.killclaude.client.dev.RanchPartyTest.init();
         com.killclaude.client.dev.HubSelfTest.init();
         com.killclaude.client.dev.WornShots.init();
         com.killclaude.client.dev.FaceShots.init();

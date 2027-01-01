@@ -4,6 +4,8 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.PlayerAlly;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.ranch.Boost;
+import com.killclaude.ranch.Sheet;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -45,13 +47,14 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
     private static final DustParticleOptions SILVER = new DustParticleOptions(new Vector3f(0.82f, 0.85f, 0.90f), 0.8f);
     private static final int LIFE = 100;
 
-    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(SawbladeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> BIG = SynchedEntityData.defineId(SawbladeEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Long> LOOK = SynchedEntityData.defineId(SawbladeEntity.class, EntityDataSerializers.LONG);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Set<UUID> cut = new HashSet<>();
     private @Nullable UUID ownerId;
     private Vec3 way = Vec3.ZERO;
-    private double gone;
+    private double gone, range = SawbladeThrow.RANGE, damage = SawbladeThrow.DAMAGE;
     private boolean back;
 
     public SawbladeEntity(EntityType<? extends SawbladeEntity> type, Level level) {
@@ -59,11 +62,14 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
         this.noPhysics = true;
     }
 
-    static SawbladeEntity launch(ServerPlayer owner, Vec3 from, Vec3 way, int look) {
+    static SawbladeEntity launch(ServerPlayer owner, Vec3 from, Vec3 way, long look, Sheet has) {
         SawbladeEntity saw = new SawbladeEntity(SubagentModule.SAW.get(), owner.level());
         saw.ownerId = owner.getUUID();
         saw.entityData.set(LOOK, look);
         saw.way = way;
+        saw.range = SawbladeThrow.RANGE * has.times(Boost.LINGER);
+        saw.damage = SawbladeThrow.DAMAGE * has.times(Boost.PUNCH);
+        saw.entityData.set(BIG, has.times(Boost.SIZE));
         saw.setPos(from);
         // Its face, with the eyes in the middle, is towards whoever throws it.
         saw.setYRot(owner.getYRot());
@@ -90,7 +96,7 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
             }
             to = from.add(home.normalize().scale(SawbladeThrow.SPEED));
         } else {
-            to = from.add(way.scale(Math.min(SawbladeThrow.SPEED, SawbladeThrow.RANGE - gone)));
+            to = from.add(way.scale(Math.min(SawbladeThrow.SPEED, range - gone)));
             BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (wall.getType() != HitResult.Type.MISS) {
                 if (wall.getDirection() == Direction.UP && way.multiply(1, 0, 1).lengthSqr() > 0.01) {
@@ -98,7 +104,7 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
                     to = wall.getLocation().add(0, 0.2, 0);
                 } else {
                     to = wall.getLocation().subtract(way.scale(0.3));
-                    gone = SawbladeThrow.RANGE;
+                    gone = range;
                 }
                 KitFx.particles(level, ParticleTypes.CRIT, wall.getLocation(), 6, 0.1, 0.2);
             }
@@ -109,12 +115,12 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
         KitFx.particles(level, SILVER, from, 2, 0.05, 0);
         // A whine that falls on the way out and rises again on the way back.
         if (tickCount % 3 == 0) {
-            float far = (float) Math.min(1, to.distanceTo(owner.getEyePosition()) / SawbladeThrow.RANGE);
+            float far = (float) Math.min(1, to.distanceTo(owner.getEyePosition()) / range);
             KitFx.sound(level, to, SoundEvents.GRINDSTONE_USE, 0.35f, 2.0f - far * 0.7f);
         }
         if (!back) {
             gone += from.distanceTo(to);
-            if (gone >= SawbladeThrow.RANGE - 0.01) {
+            if (gone >= range - 0.01) {
                 back = true;
                 cut.clear();
             }
@@ -123,12 +129,13 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
 
     private void cut(ServerPlayer owner, Vec3 from, Vec3 to) {
         AABB path = new AABB(from, to);
-        for (LivingEntity enemy : Targets.near(owner, path.getCenter(), from.distanceTo(to) / 2 + SawbladeThrow.WIDE + 1)) {
-            AABB box = enemy.getBoundingBox().inflate(SawbladeThrow.WIDE);
+        double wide = SawbladeThrow.WIDE * big();
+        for (LivingEntity enemy : Targets.near(owner, path.getCenter(), from.distanceTo(to) / 2 + wide + 1)) {
+            AABB box = enemy.getBoundingBox().inflate(wide);
             if (!box.contains(from) && !box.contains(to) && box.clip(from, to).isEmpty()) continue;
             if (!cut.add(enemy.getUUID())) continue;
             Vec3 along = to.subtract(from).normalize();
-            Targets.hit(this, owner, enemy, SOURCE, DamageEvent.Kind.RANGED, SawbladeThrow.DAMAGE, SawbladeThrow.PROC, along.multiply(0.15, 0, 0.15));
+            Targets.hit(this, owner, enemy, SOURCE, DamageEvent.Kind.RANGED, damage, SawbladeThrow.PROC, along.multiply(0.15, 0, 0.15));
             if (level() instanceof ServerLevel level) KitFx.particles(level, ParticleTypes.CRIT, enemy.getBoundingBox().getCenter(), 10, 0.2, 0.3);
             KitFx.sound(enemy, SoundEvents.AXE_STRIP, 0.8f, 1.6f);
         }
@@ -136,11 +143,17 @@ public class SawbladeEntity extends Entity implements GeoEntity, PlayerAlly, Sha
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(LOOK, 0);
+        builder.define(LOOK, 0L);
+        builder.define(BIG, 1f);
+    }
+
+    /** How much bigger than modelled it is, and how much wider it cuts. */
+    public float big() {
+        return entityData.get(BIG);
     }
 
     @Override
-    public int look() {
+    public long look() {
         return entityData.get(LOOK);
     }
 

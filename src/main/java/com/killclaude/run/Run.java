@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.killclaude.camera.Films;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Economy;
 import com.killclaude.director.FightRules;
@@ -9,7 +10,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.FinalBossEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
-import com.killclaude.ending.road.PortalHome;
+import com.killclaude.rooms.content.parked.ending.road.PortalHome;
 import com.killclaude.follower.WalkingClaude;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.RunItems;
@@ -57,6 +58,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import com.killclaude.utility.stopbutton.StopButtonItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,6 +73,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -164,6 +169,9 @@ public final class Run {
     /** Downed and not brought back yet. Not the same as being a spectator, which anyone testing can switch to. */
     @NotSaved("in the packs")
     private final Set<UUID> ghosts = new HashSet<>();
+    /** What last killed each of them, for the screen a lost run ends on. */
+    @NotSaved("only for the screen of a run that is over")
+    private final Map<UUID, Component> killers = new java.util.HashMap<>();
     @NotSaved("they start over")
     private final Countdowns countdowns = new Countdowns();
     /** The branch on the main area's own map that the party is in, or null. */
@@ -648,7 +656,7 @@ public final class Run {
     /** Tokens for everyone in the party, ghosts and those who dropped out too. */
     public void pay(RunEvent.Pay reason, int tokens, Component why) {
         tell(new RunEvent.Paid(reason, tokens));
-        away.replaceAll((id, gone) -> gone.paid(tokens));
+        away.replaceAll((id, gone) -> gone.paid(tokens + com.killclaude.ranch.food.Meals.moreAway(id, id(), tokens)));
         for (ServerPlayer player : party()) {
             Tokens.add(player, tokens);
             player.sendSystemMessage(Component.translatable("killclaude.loot.pay", tokens, why).withStyle(ChatFormatting.GOLD));
@@ -846,6 +854,7 @@ public final class Run {
         if (ArenaSession.enter(player, kit, level, at, in.yaw()) != ArenaSession.EnterResult.ENTERED) return false;
         RunItems.reset(player);
         party.add(player.getUUID());
+        topUp(player);
         tell(new RunEvent.Arrived(player.getUUID(), false, false));
         puts(player, hub);
         hub.forgetGround(player, at);
@@ -853,6 +862,11 @@ public final class Run {
         ground.giveBack(player);
         title(player, world().title(), world().subtitle());
         return true;
+    }
+
+    /** A Stop Button at the start of each layer for whoever has none, once a layer (docs/UTILITIES.md §3). */
+    private void topUp(ServerPlayer player) {
+        if (progress.supplied.add(player.getUUID())) StopButtonItem.topUp(player);
     }
 
     /** For somebody who should have been there from the start: with their own set, beside whoever is standing. */
@@ -1270,8 +1284,18 @@ public final class Run {
         tell(new RunEvent.Up(player.getUUID(), placeOf(player)));
     }
 
+    /** What to tell somebody about their death: whoever did it, else how. Null where there is nothing worth saying. */
+    public static @Nullable Component killedBy(ServerPlayer player, DamageSource source) {
+        net.minecraft.world.entity.Entity by = source.getEntity();
+        if (by != null && by != player) return Component.translatable("killclaude.run.killed.by", by.getDisplayName());
+        String how = source.is(DamageTypeTags.IS_FALL) ? "fall" : source.is(DamageTypeTags.IS_FIRE) ? "fire"
+                : source.is(DamageTypeTags.IS_DROWNING) ? "drown" : source.is(DamageTypeTags.IS_EXPLOSION) ? "explosion"
+                : source.is(DamageTypeTags.IS_FREEZING) ? "cold" : source.is(DamageTypes.FELL_OUT_OF_WORLD) ? "void" : null;
+        return how == null ? null : Component.translatable("killclaude.run.killed." + how);
+    }
+
     /** Lethal damage. The caller has already cancelled the death. */
-    void down(ServerPlayer player) {
+    void down(ServerPlayer player, DamageSource source) {
         player.setHealth(1);
         player.removeAllEffects();
         player.clearFire();
@@ -1286,6 +1310,9 @@ public final class Run {
             return;
         }
         ghosts.add(player.getUUID());
+        Component killer = killedBy(player, source);
+        if (killer != null) killers.put(player.getUUID(), killer);
+        else killers.remove(player.getUUID());
         tell(new RunEvent.Down(player.getUUID(), placeOf(player)));
         // In the ending they wait until it calls reviveAll.
         if (where.get(player.getUUID()) == hub && building == null && !stage()) {
@@ -1327,7 +1354,7 @@ public final class Run {
     }
 
     /** Whether there is a save to come back to. */
-    boolean kept() {
+    public boolean kept() {
         return saving.exists();
     }
 
@@ -1470,6 +1497,8 @@ public final class Run {
             sweepRewards();
             keeperWaits = false;
             reviveAll();
+            // From here on nothing hurts them, however long the next layer takes (tick).
+            Films.guard(party());
             endAt = progress.ticks + 30;
         }
         return true;
@@ -1539,6 +1568,11 @@ public final class Run {
     /** The Keeper who waits, once they are out and somebody is near. */
     public @Nullable KeeperEntity keeper() {
         return keeperWaits && keeper != null && keeper.isAlive() ? keeper : null;
+    }
+
+    /** The Keeper of this layer, also after they were asked: they show the next world. */
+    @Nullable KeeperEntity guide() {
+        return keeper != null && keeper.isAlive() ? keeper : null;
     }
 
     /** As if the Keeper had been asked twice: for tests that only want to see what comes after. */
@@ -1620,8 +1654,11 @@ public final class Run {
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : audience()) {
             // Their own banner (client/hud/RunOver), not a title: it stays until the way out. A layer passed is a line at the top (client/hud/Passed).
+            // Under a loss, what killed them. Whoever never went down, as a watcher, gets the verdict alone.
+            Component killer = killers.get(player.getUUID());
+            List<Component> under = how != Outcome.WIPED ? List.of(Component.translatable(key + ".sub")) : killer == null ? List.of() : List.of(killer);
             if (how != Outcome.QUIT) KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(),
-                    how == Outcome.NEXT ? Component.translatable("killclaude.run.passed.layer", world().title()) : Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
+                    how == Outcome.NEXT ? Component.translatable("killclaude.run.passed.layer", world().title()) : Component.translatable(key), under));
             level.playSound(null, player.blockPosition(), how == Outcome.WON || how == Outcome.NEXT ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.WITHER_DEATH,
                     SoundSource.PLAYERS, 0.5f, 1f);
         }
@@ -1657,6 +1694,8 @@ public final class Run {
         countdowns.begin(party);
         if (clockRunning()) progress.clock++;
         for (LiveSite site : sites.values()) site.tick();
+        // The Keeper has their answer: they are on the way to the next layer.
+        if (outcome == Outcome.NEXT && !keeperWaits && !stage()) Films.guard(party);
         if (keeperWaits) tickKeeper();
         else if (outcome != null) {
             if (progress.ticks < endAt) return false;
@@ -1896,6 +1935,7 @@ public final class Run {
         site.forgetGround(player, spot);
         had.pack().giveTo(player);
         ground.giveBack(player);
+        topUp(player);
         List<Item> held = progress.held.stream().map(wing -> Wings.get(wing).wool().asItem()).toList();
         Stream.concat(Wings.all().stream(), dealt.values().stream().map(Wings::get)).filter(wing -> !held.contains(wing.wool().asItem()))
                 .forEach(wing -> removeWool(player.getInventory(), wing.id()));

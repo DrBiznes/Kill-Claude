@@ -1,0 +1,24 @@
+{
+  "gun.duck_launcher.shoot": {
+    "subtitle": "killclaude.subtitle.gun.duck_launcher.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.jump",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.duck_launcher.quack": {
+    "subtitle": "killclaude.subtitle.gun.duck_launcher.quack",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.4
+      }
+    ]
+  }
+}

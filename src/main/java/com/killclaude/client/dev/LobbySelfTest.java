@@ -56,7 +56,7 @@ public final class LobbySelfTest {
     private static final int TIMEOUT_TICKS = 20 * 900;
 
     private static List<LobbyPayload.Member> members = List.of();
-    private static int shown, alone, empty, called, standing, leaving;
+    private static int seat, shown, alone, empty, called, standing, leaving;
     /** The guest has picked something: its game may remember the wand from last time. */
     private static boolean picking;
     private static boolean left, calledOff, looked;
@@ -132,7 +132,15 @@ public final class LobbySelfTest {
                     if (picking && members.size() == 2 && members.get(1).set().equals("wand") && stepTicks > 60) next(mc, "chosen");
                 } else if (stepTicks == 20) {
                     send(new LobbyActionPayload(Action.CHOOSE, "revolver"));
-                } else if (members.size() == 2 && stepTicks > 60) {
+                } else if (seat == 0 && members.size() == 2 && stepTicks > 30) {
+                    // Sits out, and the row is the host's alone.
+                    send(new LobbyActionPayload(Action.WATCH, mc.player.getUUID()));
+                    seat = 1;
+                } else if (seat == 1 && members.size() == 1 && inLobby) {
+                    Screenshot.grab(mc.gameDirectory, "lobby_guest_watching.png", mc.getMainRenderTarget(), message -> {});
+                    send(new LobbyActionPayload(Action.SIT, mc.player.getUUID()));
+                    seat = 2;
+                } else if (seat == 2 && members.size() == 2 && stepTicks > 80) {
                     send(new LobbyActionPayload(Action.CHOOSE, "wand"));
                     // Before the host has gone, so this must do nothing.
                     send(new LobbyActionPayload(Action.PLAY));

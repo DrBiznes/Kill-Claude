@@ -83,12 +83,12 @@ last as long as it deserves?
 | **The Playhouse**, "speaking up" | **The Prompter** ([its page](layers/onboarding/PLAYHOUSE.md)), a prompter's box | Ropes that let scenery down | Its own shout comes back from scenery in front of it | It picks places without scenery, then the shout blows the flat away and takes two |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Garbage Collection** (The Sandbox), "letting go" | **The Sweeper**, a street sweeper that can't leave anything lying about | Hookshot, things that fall | It runs under whatever is about to fall; a weight on its lid opens it | One weight, then two soon after each other, then three |
-| **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | You pull the bottom drawer out from under it | The handle is in front, then behind, then there are two |
+| **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | From up on a wall drawer you pull it off the pile | The handle is in front, then behind, then there are two |
 | **The Hourglass** (The Sandbox) | **The Egg Timer** (§26) | Sand that runs out | It gets stuck in the neck when it stands on the ring as the sand goes | It hops, then the glass runs by itself |
 | **The Toy Boat** (The Sandbox) | **The Skipper** (§28) | A deck that tips | It slides into the mast | An anchor to knock loose, then waves |
 | **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
-| **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
+| **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | A rally with one of his own crates | He hides under his lid, then his box rolls away |
 | **The Heist** (The Frontier) | **The Mail Hook** ([its page](layers/frontier/README.md), §5e), a crane arm on a mail van | Hookshot, things that go past | Its claw holds one thing: a mail sack, thrown at it or left where it reaches | It keeps its claw shut between grabs, then there are no more posts and it throws its own mail |
 | **Last Call** (The Frontier) | **The Player Piano** ([its page](layers/frontier/README.md), §5c), an upright that plays itself | Tool Use, kegs | A keg thrown into its open top tears the roll | It takes two kegs, then the bar's shutter is over its top and two more kegs on brass plates hold it up, as its branch's stockroom taught |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
@@ -972,61 +972,41 @@ Hitbox as the Hall Monitor's. The top of the lid is where weights land, so it is
 
 It put everything of Claude's into drawers, the drawers on one pile, and itself on top. It can't come down any more without something falling over.
 
-**The room:** round, radius 19, with the pile in the middle: three drawers, each 2 high and 6 across. Four normal anchors hang round it, for getting to the other side quickly.
+**The room:** round, radius 19, with the pile in the middle: three drawers, each 2 high and 6 across. **Four drawers in the walls,** each with an orange handle. A pulled one slides out 10 blocks,
+5 up, stays 5 seconds and goes home. Over where each ends hangs an anchor: hook it, let go, and you land on the drawer. (james, 2026-12-31: "the sliding and resseting platforms should be a part of it".)
 
-**Shut:** it sits on the pile, out of reach, and turns slowly to face someone.
+**Shut:** it sits on the pile, out of reach, and turns to face someone. Its own handle only shows while somebody is up at a drawer's height, so from the floor there is nothing to pull.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Hammer** | 0.9 s | Throws back whoever hugs the pile, and a blue ring runs out over the floor | Jump it |
-| **Pucks** | 0.9 s, orange rings on the floor | Bags come down where people stand | Keep moving |
-| **Gust** (from round 2) | 1.1 s, blue line on the floor | A low beam turns through 115 degrees for 3 seconds | Jump it, or go round with it |
+| **Hammer** | 0.9 s, only at somebody on the floor | Throws back whoever hugs the pile, and a blue ring runs out over the floor | Jump it |
+| **Pucks** | 0.9 s, orange rings | Bags come down where people stand, on a drawer too | Keep moving |
+| **Gust** | 1.1 s, blue line | A low beam turns through 115 degrees for 3 seconds, at its target's height | Jump it, or go round with it |
+| **Slam** (from round 2) | 1.4 s, orange ring and knocking on your drawer | Sends your drawer home. At most every 12 seconds | Pull its handle first, or get off |
 
-**Opening it:** the bottom drawer has an orange handle. Hook it, hold on for half a second, the drawer goes and it falls off beside the pile. It lies there for 7½ seconds, on the floor, for any weapon.
+**The bullet hell** (§1b: rings, gates, flower) starts just outside the pile, at the height its target stands: the floor, or a drawer. (Before 2026-12-31 it flew over the top of the pile and could hit nobody.)
 
-| Round | Drawers | Handle |
+**Opening it:** pull a wall drawer, get up on it, hook the handle on the boss and hold on for half a second. It comes off the pile, which loses a drawer, and lies beside it for 7½ seconds, on the
+floor, for any weapon. All wall drawers go home when it climbs back.
+
+| Round | Pile | Handle |
 |---|---|---|
 | 1 | 3 | In front, under its nose |
-| 2 | 2 | Behind it. It turns more slowly than you swing |
-| 3 | 1 | One on each side. The second within 7 seconds of the first |
+| 2 | 2 | On its back. It turns more slowly than you get about |
+| 3 | 1 | One on each side, and it sits square to the room. The second within 10 seconds of the first; with one pulled it stays put |
 
 **Free:** it is on the floor and nothing fell over.
 
-Numbers (first guess): 140 health a round, bags 4, Gust 4, ring and Hammer 3.
+Numbers (first guess): 140 health a round, bags 4, Gust 4, ring and Hammer 3. No person has fought it in this shape.
 
-## 25. Model brief: the Stacker
+## 25. The Stacker's model
 
-GeckoLib Animated Model, object id `stacker`. Everything technical, and the renovation's look, as in §4 and §6. Until then it wears the High Striker's model.
+**Built** 2026-12-31: `art/scripts/stacker.py` writes it. A small, wide tin clerk with long arms: a chest of three drawers for a body, a head like a card index with a face and a pencil behind one ear,
+a brass stub out of each side for the handle to hang on. Bolted on: a stamp for the left hand (`box_1`, gone after round 1), a cold lamp on a stalk (`box_2`, after round 2), a gray filing frame
+round the drawers (`box_3`, at the end). The animations are the usual ones with `telegraph_` and `attack_` for `hammer`, `pucks`, `gust` and `shut`.
 
-**Look.**
-- *The helper:* a small, wide tin clerk with long arms: a chest of three little drawers for a body, each with a round knob, a head like a card index with two dot eyes and a smile on the label, a pencil behind one ear.
-  Terracotta, birch and brass.
-- *The renovation:* a gray filing frame round the chest that keeps the drawers shut, a cold lamp on a stalk over the head, a stamp in place of the left hand.
-
-Hitbox as the High Striker's. It is seen from below most of the time, so the face and the lamp lean forward, and the underside is finished.
-
-| Bone | Parent | Contents |
-|---|---|---|
-| `root` | — | empty; hurt and spawn |
-| `body` | `root` | the chest |
-| `drawer_1`, `drawer_2`, `drawer_3` | `body` | its drawers, slide forward 6 px |
-| `head`, `pencil` | `body` | the card index, the pencil |
-| `arm_left`, `arm_right` | `body` | long arms, hands reach the floor when it sits |
-| `box_1` | `arm_left` | the stamp. Gone after round 1 |
-| `box_2` | `head` | the lamp and its stalk. Gone after round 2 |
-| `box_3` | `body` | the frame. Gone at the end |
-
-| Animation | Length | Loop | What it does |
-|---|---|---|---|
-| `idle`, `move` | 3.0 s | loop | Sits, legs dangling, sorts cards; `move` is the same, looking round |
-| `spawn` | 2.0 s | once | Climbs up over the back edge and sits down |
-| `telegraph_hammer`, `attack_hammer` | 0.9 s hold, 0.5 s | once | Stamp raised high, then down on the pile |
-| `telegraph_pucks`, `attack_pucks` | 0.9 s hold, 0.5 s | once | Pulls a drawer open and grabs; throws a handful up |
-| `telegraph_gust`, `attack_gust` | 1.1 s hold, 3.2 s | once | Draws in and all drawers shut; blows, all drawers open |
-| `stunned` | 2.0 s | loop | On its back on the floor, legs up, cards coming down |
-| `break`, `hurt`, `freed`, `happy`, `death` | as the High Striker | | `freed`: feels the floor with both hands, checks behind it, lies down flat |
-
-**And the handle,** object id `hook_handle`: a D-shaped grip on a round plate, 16 px, in the orange of the hook points (`#FFB52E`, glowing) on dark steel. Bones `plate`, `grip`; `grip` tips out 25° while it is held, by code. It now is a few boxes drawn by `HandleRenderer`.
+**Still open: the handle's own model,** object id `hook_handle`: a D-shaped grip on a round plate, 16 px, in the orange of the hook points (`#FFB52E`, glowing) on dark steel. Bones `plate`, `grip`;
+`grip` tips out 25° while it is held, by code. It now is a few boxes drawn by `HandleRenderer`.
 
 ## 26. The Egg Timer
 
@@ -1192,7 +1172,7 @@ The Sandbox's first final boss (`CastleKingEntity`, its floor `CastleArena`). A 
 
 **Before it:** the bell knocks the castle down (**Decided**, james), and the bare court inside its wall is the arena (`Court`).
 
-**It can't bear anybody being higher than it.** Its own attack, the bucket, turns out towers of sand with steps, each a double jump high. Stand on the top step for less than half a second, and it jumps up there after you. Sand doesn't hold a king: the tower
+**It can't bear anybody being higher than it.** Its own attack, the bucket, turns out towers of sand with steps, each a double jump high. Climb one and it rages; last on top, and it jumps up there after you. Sand doesn't hold a king: the tower
 goes, it sinks into the heap and is open for 7½ seconds, on the floor, for any weapon. **Its unique thing:** it builds the way it is beaten, out of the floor, and the arena is another one every time.
 
 | Round | Where it stands | How high you must get |
@@ -1207,14 +1187,24 @@ goes, it sinks into the heap and is open for 7½ seconds, on the floor, for any 
 | **Moat** | 1.4 s, a white ring from 5 to 20 blocks out | The tide comes in all round it | Close to it, or up on the sand |
 | **Bow!** | 1.3 s, its words | Its crown flies out as a ring at the height of your head, wherever you stand. Two of them in round 2, three in round 3 | Sneak until they have passed |
 | **Flags** (from round 2) | 1 s, then 0.8 s each, white discs | "Mine!" Three or four times, a flag where each player stands | Keep moving |
-| **Leap** | 1.3 s, white disc on the top step | It lands there and goes through | Get off. It comes down all the same once it has jumped, so there is no need to wait |
+| **Leap** | 2 s, white disc on the top step | It lands there and goes through | Get off. It comes down all the same once it has jumped, so there is no need to wait |
+| **Sandstorm** (somebody stands on a step) | 1.5 s, then each line 0.7 s: its dust where it will leave from | Lines of sand toward that tower, one a beat, until the King leaps or nobody is up there for 2 s | Below |
 
-- **What to do is shown.** *After 8 seconds without an opening* a teal ring lies on every top step and "Get higher than it!" stands over it. "Bow! (sneak)" and "Here it comes! Off the tower!" while those last.
+**The sandstorm** (`SandStorm`, asked for by james, 2026-12-31: bullet hell "at multiple layers all synced to dodge between them", and more time before it jumps). The floor's own bullet hell stops while anybody is on a tower, and this takes its place. Every line is flat, 76° wide
+and too dense to walk through, 3 damage a shot.
+
+- **Climbing:** blue lines at shin height run from the floor up to the top step and down again, one every 0.9, 0.8, 0.7 s by round. Each reaches only who is on its step: be higher, lower, or in the air. In round 3 every fourth beat has two.
+- **On top:** one every 1.1, 0.95, 0.85 s. **Blue** at the shins (jump), with one on the step below; **orange** at the head (sneak); from round 2 an orange **wall** with one gap, a step aside by turns left and right.
+- **How long on top:** 6, 7.5, 8.5 s by round, with the storm on you. Off the top, the count runs back down at the same speed; it starts again with a new storm.
+- **Camping on a lower step ends it:** after 18 s with nobody on top the King goes back to its other attacks for 10 s.
+- **A hit costs health and doesn't push you,** so nobody is knocked off a tower by it. **Round 3:** no tower dries while a storm is on.
+
+- **What to do is shown.** *After 8 seconds without an opening* a teal ring lies on every top step and "Get higher than it!" stands over it. "Bow! (sneak)" and "Here it comes! Off the tower!" while those last, and what to jump and sneak under while the storm does.
 - **Nobody gets stuck:** with no tower standing, a bucket is always the next thing it does. A bucket or its hill lifts whoever is in the way on top.
-- **For a party:** one goes up while the others keep below, and whoever is up is king.
+- **For a party:** one goes up while the others keep below, and whoever is up is king. Two towers climbed at once get the same beat.
 - **Free:** hill and towers go, the Keeper climbs out and walks off north.
 
-Numbers (first guess): 160 health a round, buckets and Leap 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because the steps are the fight.
+Numbers (first guess): 160 health a round, buckets and Leap 5, the sandstorm 3, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because the steps are the fight.
 
 **What it needs of an arena:** 18 clear blocks round the middle, 8 up. It empties the space over the floor, so it can't fight in water (not at The Terraces).
 
@@ -1428,17 +1418,25 @@ Hitbox 2.4 × 3.6. About 34 px wide, 58 high.
 
 ## 38. Jack
 
-The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built.** A robot beats him in 92 s with real grabs and throws, no person has fought him.
+The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built.** james has beaten the first version. The rally only a robot has played: 110 and 164 s with real throws and catches, one return missed on purpose.
 
 **The room:** The Toy Chest's last one, radius 18, with its six loose crates. Everybody has Tool Use.
 
-**He opens when a crate hits him** while he looks out of his box: he falls over the edge and hangs there for 7 seconds. Thrown, pushed or swung all count (`physics/BodyTarget`), and it has to be a player's doing. His own throws give you the crates. The lid stops everything.
+**You beat him in a rally** (james, 2026-12-31, of the first version, where one crate was enough: "its too easy [...] throwing the box and then him throwing it back and you gotta catch it"). A crate thrown at him while he looks out of his box he **catches** and throws **back** at whoever threw it, in a slow, high arc. **Catch it** with Tool Use and throw it again before the clock runs out. The last hit of the rally knocks him over the edge, and he hangs there for 7 seconds. The numbers are Claude's call.
 
-| Round | What is new |
-|---|---|
-| 1 | He is always out |
-| 2 | **He hides.** 3 s under his lid with a little tune, then out for 9½ s. Have a crate ready |
-| 3 | **His box has wheels.** Under the lid it rolls to another corner first, and he pops out there |
+| Round | Hits it takes | Time to throw it, once caught | What is new |
+|---|---|---|---|
+| 1 | 2 | 4 s | He is always out |
+| 2 | 3 | 3.5 s | **He hides.** 3 s under his lid with a little tune, then out for 9½ s. Have a crate ready |
+| 3 | 4 | 3 s | **His box has wheels.** Under the lid it rolls to another corner first, and he pops out there |
+
+- **Faster each time:** his throw goes 9, 11, then 13 blocks a second along the floor, and is in the air for at least 1.1, 0.95, then 0.8 s.
+- **A miss, a clock run out or a lost crate** ends the rally. He giggles for 1.5 s and the count starts again. You have 0.7 s after it lands to still catch it, and one thrown before the clock ran out may still arrive. One that hits you hurts as any crate does.
+- **The catch is forgiving** (`GrabController.offer`): press or hold the button while you face the crate, up to 55° beside your look, and it is yours from 5 blocks away. It stops dead in your hand, so its speed can't break the grip. Only his return is caught like that. Every other crate still has to be on the crosshair.
+- **While a rally runs** he stays out, stays where he is and does nothing else, his bullet hell included, and no other crate counts.
+- **What you see:** a square over him for every hit it takes, teal for those he has had. While he winds up, a ring on the floor where it will come down. On its way "Catch it!" and a ring that closes in on the crate, white once it is in reach. In your hand a bar over the crate and a bigger one under "Throw it back!", red in the last second, with a tick that speeds up.
+- The lid stops everything. Only a thrown or pushed crate counts, not one you hold (`physics/BodyTarget`), and it has to be a player's doing.
+- **Nothing can be left over:** the easy catch lapses by itself after two ticks, and a rally whose crate or player is gone ends by its clock. In code: `JackEntity.Rally`.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
@@ -1446,9 +1444,9 @@ The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, 
 | **Glove** | 1.0 s, white line of 11 | A boxing glove on a spring | Step aside |
 | **Roll** (round 3) | 1.3 s, a wide white line | The box rolls along it | Off the line |
 
-- **What to do is shown:** a teal ring round the nearest crate and "Throw it at him!" while he is out.
+- **How to begin is shown:** a teal ring round the nearest crate and "Throw it at him!" while he is out and no rally runs.
 - He never takes a crate that somebody stands next to. Crates that leave the room come back.
-- **For a party:** a crate for each. **The director** never changes gravity or takes crates away here.
+- **For a party:** a crate for each to begin with, and anyone may catch what comes back. It goes to whoever threw last. **The director** never changes gravity or takes crates away here.
 
 Numbers (first guess): 130 health a round, Glove 4, Roll 3.
 
@@ -1480,6 +1478,8 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 | `pop`, `duck` | 0.4 s, 0.3 s, once | Out with the arms up; in, and the lid falls shut |
 | `spawn` | 2.0 s, once | The box drops in, the crank turns, he pops out at 1.6 s |
 | `telegraph_pitch`, `attack_pitch` | 1.6 s hold, 0.6 s once | Both arms up under the crate; throws at 0.05 s |
+| `telegraph_return`, `attack_return` | 1.1 s hold, 0.6 s once | Catches a crate in both mitts and is pushed back, lifts it over his head; tosses it at 0.05 s |
+| `ready`, `giggle` | 0.8 s, loops | Arms out for the next one, bouncing; holds his belly and laughs, after a miss |
 | `telegraph_glove`, `attack_glove` | 1.0 s hold, 0.95 s once | Winds up one arm; leans after it, glove furthest out at 0.25 s |
 | `telegraph_roll`, `attack_roll` | 1.3 s hold, 0.4 s loop | Lid shut, box rocking on its wheels; rolling |
 | `stunned` | 2.0 s, loop | Hanging over the front edge, arms down, bells swinging |

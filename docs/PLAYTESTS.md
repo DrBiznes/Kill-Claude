@@ -14,6 +14,85 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Utility items redesign, 2026-12-31
+
+james's request, word for word:
+
+> Let's do a ground-up redesign of the utility items that come out of our resupply chests. This is strictly for utility items (plus any related starting kit and resupply/utility chest adjustments, depending on what we decide).
+>
+> Because weapons are now rarer in our game, players are going to rely on and burn through utility items much more often. Instead of trying to salvage what we have, we want to wipe the slate clean—deleting all current utility items and building a fresh, genuinely fun roster from scratch.
+>
+> Here are the goals:
+> 1. Delete all current utility items and aim for a tight, high-impact roster of around 10 total utility items (including scrolls, if we keep them). Every single item should feel fun, distinct, and worth popping in combat or exploration.
+> 2. Get rid of tomes completely.
+> 3. Figure out what to do with scrolls and our starting kit scroll—either keep scrolls as part of the ~10 utility items (preserving the starting kit scroll), OR cut scrolls completely and reskin/rework the starting kit item into something else that fits the new utility lineup.
+> 4. Explore giving utility items a tier system (similar to weapons) so they scale and stay relevant at higher tiers instead of falling off late-game. Weigh the scope of updating our utility/resupply chests to support tiered utility drops so we can decide if it's worth doing.
+>
+> Constraints:
+> - Keep the final roster around 10 distinct, memorable utilities—quality and fun factor over bloat.
+> - Design them around the reality that weapons are scarcer, so utilities carry real gameplay weight.
+>
+> Workflow:
+> Start by inspecting our current utility items, tomes, scrolls, starting kit items, and resupply/utility chest configs so we have a clear picture of everything that's being removed or touched. Then brainstorm with me first: let's decide whether to keep scrolls or replace the starting kit scroll and cut them, weigh whether tiered utilities + chest updates are worth the scope, and pitch concepts for the ~10-item lineup. Don't delete or edit anything yet—once we lock in the design, we'll plan how to split the cleanup, new item builds, starting kit updates, and chest changes across sub-agents.
+
+Then, on the pitch: "Lock in this design", and "Start the build".
+
+| james said | What was done | Now |
+|---|---|---|
+| The whole request | The design is [UTILITIES.md](UTILITIES.md). Step 1: the old utilities and tomes are deleted, the new ten are registered, only the Stop Button works | **Waiting** |
+## Notes of 2026-12-31, on The Toy Chest, for 0.2.4
+
+| james said | What was done | Now |
+|---|---|---|
+| "for the section where the marbles are falling from the ceiling can you put a few holes in the ground for people to fall into that way you have to remember where to walk since you will be looking up anyways thats the challenge of this room now" | Five holes in the marble room. A straight walk ends in one, a way round is always open, and whoever falls is back on the dry floor before that stretch with their crate ([NOON_AND_TOYS](layers/sandbox/NOON_AND_TOYS.md) §3) | **Waiting** |
+| Jack is "too easy you just throw the box at him three times we gotta make it a times thing or something else with throwing the box and then him throwing it back and you gotta catch it" | A rally: he throws it back, you catch it and throw again before a clock runs out, two, three and four hits a round ([BOSSES](BOSSES.md) §38) | **Waiting** |
+
+## Notes of 2026-12-31, on Pull Request
+
+**Liked. Keep it:** "the basic concept is okay pulling the boss down", and it should not be "too similar to the other hookshot boss".
+
+| james said | What was done | Now |
+|---|---|---|
+| "the platforms should go back in earlier you have too much time to mess up and jump between them right now" | The bridge stays 4 s (was 7), the step drawers 6 (11), the tray 3½ (6) | **Waiting** |
+| The boss "needs its own model and a bit of a rework like the sliding and resseting platforms should be a part of it somehow" | Its own model. Four drawers in the walls, and its handle can only be pulled from up on one (BOSSES §24) | **Waiting** |
+| "the bullet hell attacks are too high up to actually hit you" | The shots start at the height of whoever it aims at, floor or drawer | **Waiting** |
+
+## Notes of 2026-12-31, on the King of the Castle
+
+**Liked. Keep it:** the fight is "almost perfect".
+
+| james said | What was done | Now |
+|---|---|---|
+| "his bullet hell attacks stop hitting you when you start jumping up the platforms so he should have attacks coming out at multiple layers all synced to dodge between them in a 3d space going up these platforms and then standing on the top one so that he jumps at you but dodging the new 3d bullet hell" | On the towers he throws lines of sand at the height of each step, one beat after another; on top they ask to jump, sneak or step into a gap ([BOSSES](BOSSES.md) §30) | **Waiting** |
+| "he should take more time to jump up to you so that our bullet hell attacks are more threatening inbetween phases" | You last 6, 7.5 or 8.5 seconds on top before he comes, and his leap warns for 2 seconds in place of 1.3 | **Waiting** |
+
+## Notes of 2026-12-31, on the sleds
+
+| james | What was done | State |
+|---|---|---|
+| "you are invulnerable when on a sled [...] the challenge is then just staying on the track" | A rider takes no damage, on every ride. Snowballs still knock the sled back | **Waiting** |
+| "improve the you get reset back to the start if you fail and fall off the track for The LIghthouse"; the floating courses are fine | A Lighthouse sled that stands on anything but ice, or is beside or under the track, is put back after 0.6 s, a little before where it left, as on the floating courses. Not to the very top | **Waiting** |
+| "our custom 3d person view is also broken when riding the sled" | A rider has a view of its own: behind in the middle, turning with the sled | **Waiting** |
+| "a few more barrels to unlock the lift and the trapdoor [...] open for shorter amount of time" | Five barrels, was three. The hatch stays open 2 s, was 3 | **Waiting** |
+
+## Notes of 2026-12-31, on the sled rides
+
+| james said | What was done | Now |
+|---|---|---|
+| "all of our sledding branches have invisible hazards maybe [...] i get damaged when goign down the track" | It was the sled: the physics damage took it for something that ran into its own rider. Sleds, the loose snow, the pins and the balls no longer count; a snowball still does its own 2 | **Waiting** |
+
+## Notes of 2027-01-01, on Short Fuse
+
+| james said | What was done | Now |
+|---|---|---|
+| "the short fuse branch in the frontier layer is broken and confusing", "the puzzle doesnt work i cant throw or dont know what to do with the dynamite" | Use throws a stick, sneak and use changes the fuse, both shown on screen with a countdown on each stick. Plainer room text, rocks further apart with a longer window, the cart stays on its plate. A robot solves it with real throws, no person has. In the playground: The Frontier, **Short Fuse** (README §5d) | **Waiting** |
+
+## Note of 2027-01-01, on Few-Shot
+
+| james said | What was done | Now |
+|---|---|---|
+| "the point totals you have to earn to pass each one is less right now it is too hard to complete that branch" | Marks 1,400 / 3,200 / 3,000 are now 1,000 / 2,200 / 2,000, and the Barker's stages came down with them ([GAMES_AND_FINALE](layers/frontier/GAMES_AND_FINALE.md)) | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.
@@ -170,8 +249,11 @@ Only the rows of the thread "Balance weapon tiers and upgrades". The other threa
 | "i did blade and the new weapons are pretty powerful i got a legacy code and it was really strong through layer 3" | Melee was doing two to six times what guns and wands did. One number for each tier, melee and ranged, and every weapon set to it (TIERS §2a) | **Waiting** |
 | "make the legendary and rarer ones stronger and v2 upgrades for early game weapons required to make them keep up with later layers" | Legendary is 60% over Common, was 40%. A version is worth 25%, was 15%, and enemy health rises with it, so an old weapon falls a fifth behind each layer (TIERS §2a) | **Waiting** |
 | "try to get dps similar around tiers of wepaons for magic and melee and guns just generally so one starting kit doesnt feel overpowered" | Guns and wands do 70% of melee at each tier. The revolver went from 12 a second to 28, the Spark Wand from 18 to 24, the Blade stays at 42 | **Waiting** |
-| "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common) and Stack Overflow (Legendary) are new (MAGIC §2) | **Waiting** |
+| "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common, since replaced by Hop Count) and Stack Overflow are new (MAGIC §2) | **Waiting** |
+| The magic weapons' "tier placement doesn't match their coolness factor" | Ember and Stack Overflow are Rare, Floating Point and Overclock Legendary, Extended Thinking Common, damage set to match (MAGIC §2) | **Waiting** |
+| "prompt wand needs to be reworked its annoying to use bad sounds and just boring design" | Replaced by Hop Count: bouncing marbles, a handful on RMB, new model and soft sounds (MAGIC §2) | **Waiting** |
 | "there should also be a better transition between layers just a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done" | The party is seen going, one after the other, into a beam, light closes over the screen, and they come down the same way in the next layer (CAMERA §4d) | **Waiting** |
+| (2026-12-31) The crossing is "too derivitive of ror2". "disolve the player in some way and then black screen for loaidng and then reform the player"; "little world is the best and into cubes"; the miniatures "just need polish. like adding the weather and a bit more work". Then: "the item models of our passives that you wear on your player are a part of the animation too" | The Keeper unpacks the next world's miniature, the party goes into it as cubes with all they wear and hold, and is rebuilt after a black screen (CAMERA §4d). The five miniatures have weather and something moving (HUB §4a). Playground: CAMERA board, **The whole crossing** | **Waiting** |
 | The sand yacht "feels very weak compared to the cool thing from the other levels" and "takes up a lot of space in the level with very little benefit". Of the turtle in the playground: "its great no notes so cool", "it being blocks is fine", it "could also move a bit faster", and it "needs to really be integrated into the sandbox terrain", perhaps with "a path that goes all around the map and to an area you couldnt get to before with some shrine of the mountain or something up there" | The sand turtle is in The Sandbox and the yacht is out. It wakes on the first wool with the big chest on its back, goes 5.5 blocks a second on average (was 4.3), and its round leads through the whole north and up to a corner seat with The Challenge of the Mountain ([layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md)) | **Waiting** |
 
 ### The Hotfix

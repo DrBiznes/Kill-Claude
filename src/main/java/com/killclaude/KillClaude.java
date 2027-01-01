@@ -32,6 +32,7 @@ public final class KillClaude {
         com.killclaude.rooms.sets.SetPlay.init();
         com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
         com.killclaude.items.ItemModule.init(modBus);
+        com.killclaude.utility.UtilityModule.init(modBus);
         com.killclaude.items.fx.ItemFx.init(modBus);
         com.killclaude.combat.loot.WeaponLootModule.init(modBus);
         com.killclaude.items.trade.TradeInModule.init(modBus);
@@ -63,6 +64,7 @@ public final class KillClaude {
         com.killclaude.world.shop.Shopkeepers.init(modBus);
         com.killclaude.world.locals.Locals.init(modBus);
         com.killclaude.subagent.SubagentModule.init(modBus);
+        com.killclaude.ranch.RanchModule.init(modBus);
         com.killclaude.lobby.Lobby.init();
         com.killclaude.camera.Films.init();
         com.killclaude.rooms.RoomsModule.init(modBus);
@@ -81,7 +83,8 @@ public final class KillClaude {
         com.killclaude.world.plane.PlaneModule.init(modBus);
         com.killclaude.physics.torpedo.TorpedoModule.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
-        com.killclaude.ending.EndingModule.init(modBus);
+        com.killclaude.world.miniature.ShownWorld.init(modBus);
+        com.killclaude.rooms.content.parked.ending.EndingModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
         com.killclaude.run.MapFeed.init();

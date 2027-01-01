@@ -2,7 +2,7 @@
 
 For whoever adds something that outlives a run: unlocked music, subagents, unlocks, achievements, the bestiary, records. The code is `meta`. Why it is one profile, and not one store for each feature: [TECH_ARCHITECTURE](../TECH_ARCHITECTURE.md) §8b.
 
-**Status:** built. Its parts are worlds, finished branches, unlocked items ([UNLOCKS.md](../UNLOCKS.md)), Subagents ([SUBAGENTS.md](../SUBAGENTS.md)), which miniature worlds in the hub have been uncovered (HUB §4a), and the enemies met and the log of runs for the museum and the lighthouse ([HUB](../HUB.md) §4c). Real runs count.
+**Status:** built. Its parts are worlds, finished branches, unlocked items ([UNLOCKS.md](../UNLOCKS.md)), Subagents ([SUBAGENTS.md](../SUBAGENTS.md)), the ranch ([RANCH](../RANCH.md) §12 and §12b: `ranch_built` with timber and levels, `ranch_pantry` with food, garden, dishes and what the last six runs did to them, cloth, crests, clothes and dyes in `subagent_gear`, the first visit in `ranch_lesson`), which miniature worlds in the hub have been uncovered (HUB §4a), and the enemies met and the log of runs for the museum and the lighthouse ([HUB](../HUB.md) §4c). Real runs count.
 
 ## Add your part
 
@@ -27,7 +27,7 @@ public static final ProfilePart<Tracks> PART = new ProfilePart<>("tracks", 1, Tr
 2. **The data comes from somebody else's computer.** Your record's constructor puts numbers back into their range and drops ids that make no sense (`ProfilePart.isId`). Don't throw there: a part that can't be read is locked, not repaired.
 3. **Keep ids you don't know,** if they look like ids. They may be from a newer build.
 4. **The change is a function of the old value and nothing else.** It can run later (the profile is still on its way, or the player is away) and again (the connection was lost). So add to what you are given (`n -> n + 1`) instead of setting a number you worked out earlier, and take the time or a random number before you call.
-5. **Only what a run was not balanced on.** Never raw power (GAME_DESIGN). The Subagents that fight are the one exception, by james ([SUBAGENTS](../SUBAGENTS.md) §2).
+5. **Only what a run was not balanced on.** Never raw power (GAME_DESIGN). The exceptions, by james: the Subagents that fight ([SUBAGENTS](../SUBAGENTS.md) §2) and the ranch's small boosts ([RANCH](../RANCH.md) §6).
 6. **At most 24 KiB for a part.** A change that would go over is refused, with an error in the log.
 7. **Raise the version when the shape changes,** and give the part an `Upgrade`. The id never changes.
 8. **What differs between players is drawn on each one's own screen,** with `MyProfile`. The hub is one place with up to four players in it.
@@ -38,6 +38,9 @@ public static final ProfilePart<Tracks> PART = new ProfilePart<>("tracks", 1, Tr
 - **On joining,** the player's game sends every part to the host. The host decides all changes, and each goes back at once.
 - **A lost connection loses nothing.** Every change has a number. The host remembers it until the player's game says it has it, and makes it again when they are back. The number is stored with the part, so none is made twice. What is still owed is forgotten when the host closes the game.
 - **An older build** neither reads nor writes a part or a file from a newer one. What is earned then counts for that visit only.
+- **What is paid in a run** needs a note in the same part (`ranch/Receipt`: the run and what it paid for). Nothing is saved inside a branch, so a wool can be taken, the game quit, and the wool taken again.
+- **Data of something that went** may be folded in on reading, without a new version: the errands' parcels in `subagents` became clothes (`Herd`). A 0.2.4 build can't read `ranch_lesson` once a later step is set, and shows the first visit again.
+- **More said about an old thing without a new version:** how well a piece of clothing is sewn stands beside it in the same list (`flower_crown`, `flower_crown_fine`), because a build keeps ids it doesn't know. Dyes are a new field with a default. The build before reads both, but writes the part back without the dyes: only colours are lost by going back.
 - **What has left the game** stays in the file under its id and is shown nowhere: no table, no bay, no trophy. The Cache, its branches and its bosses are the first (0.2.2). The lighthouse's log still names such a world, from the lang key `killclaude.map.<id>`, which stays. `aWorldThatLeftTheGameIsKept` checks that such a profile loads. A saved run needs nothing: it is dropped with its build ([SAVING](SAVING.md)).
 - **What the host checks:** the number and size of parts, ids, how deep the data nests. The numbers inside are the part's own job (rule 2).
 - **What nobody checks:** whether a player has earned what their file says. It is their own game and there is nobody to beat.

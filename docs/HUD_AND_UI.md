@@ -287,6 +287,7 @@ with her smile beside whoever stands there, between two breakwaters and their be
 - **The dock,** from left to right, is what you do, in the order you do it: the **kits** as a column of buttons (icon, name; the one you have gets an ivory edge and a star, not grey, because grey means "you can't press this");
   **what that kit is,** in a sentence, with every item it starts with beside it, each with its own tooltip; and **Play**, the one main action, the biggest button with the biggest word.
   Friends read *Waiting for host* on it until the host has gone in, late ones *Watch the run*.
+- **The seats, only with more than four in the game:** a strip across the top, in the sky: a row of names who play, a row who watch, and **Sit out** / **Take a seat** at its end. The host clicks a name to move it. Nothing of it covers a body.
 - **Voice chat** is a small button under Play, only with company and with Simple Voice Chat installed. It opens our voice menu ([VOICE.md](VOICE.md)).
 - **Few words** (james, 2026-12-30: "less writing and recommendation text on our setup screens, more utilitarian"). No title, no captions, no line that explains a button.
 - **The chat** stands over the party's heads on the left, on the sky: under them it would lie on the plates.
@@ -302,7 +303,7 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 
 ## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
 
-- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right.
+- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right. With four or fewer in the game a third stands between them: **Spectate**, or **Play instead** for whoever watches.
 - **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the cap of the key to press (§1b). It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 
@@ -316,14 +317,23 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
 - Playground: **Swap screen** on the page ITEMS. Each press offers something else.
 
-## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
+## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [RANCH.md](RANCH.md) §8)
 
 One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
-- **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
-- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one. Kinds you don't have are greyed and can be picked.
-- **Middle:** the one you picked as it is in the world, turning its head to the mouse. The mouse on it shows its record.
-- **Right:** three tabs and two buttons. **Ability** is text. **Looks** has slots for hats, scarves, paint and the three errands. **Tailor** has a row for each outfit: its name (gold once whole), the scraps and crests you hold, and its three pieces, with the price on the mouse. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on. Under it the four tabs: **Pets, Ranch, Wanted, Skins**. Each is a `BookPage` of its own.
+- **Pets, left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, a star for the one that comes along, a bundle for a new one. Kinds you don't have are greyed and can be picked.
+- **Pets, middle:** the one you picked as it is in the world, turning its head to the mouse. The mouse on it shows its record.
+- **Pets, right:** three small tabs and two buttons. **Ability** is text. **Clothes** has the pieces you own, by where they are worn. **Skin** has this kind in every skin, and the three paints. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **Ranch** (`ranch/client/RanchPage`): what you hold on top, then a card for each building with its level, what the next one gives, and its price.
+- **Skins:** a row for each kind, a column for each skin, and the paints. A click on one you have turns to it.
+- **The kitchen** (`ranch/food/client/KitchenScreen`) has a screen of its own, opened at the stove and built the same way. **Left:** the meals and treats, a star on what you can cook now, the level it needs on what you can't. **Middle:** the picked dish, what it needs and all you have. **Right:** what it gives (for the feast, the two you pick), whom it is for, the button, and what waits for your next run, each with an x that turns it into ingredients again. A friend's offer appears under it with *Take it* and *Keep mine*.
+- **The sewing room's screen** (`ranch/sewing/client/SewingScreen`) is the same panel with its own four tabs, one for each thing in the room: **Outfits, Hats and scarves, Dye pot, Mirror**.
+  - **Left, on every tab:** one of yours on a turntable, wearing whatever the mouse is on. Arrows go to the next one.
+  - **Outfits:** a chip for each world with its cloth and crests, then a row for each piece and a column for each tier. Green edge: can be sewn now. Lit: the tier you have. A price is green where there is enough. The mouse on a column's name dresses the pet in the whole tier.
+  - **Hats and scarves:** the same chips pick the cloth. **Dye pot:** what it has on, sixteen colours, *Wash*, and the three paints. **Mirror:** every piece there is; the ones not yours are dark, and can be tried on.
+  - **Foot:** the room's level and what the next one adds.
 - **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
+- **Holograms** (`ranch/client/Holo`): the ranch's one style for what floats in the world. A see-through slate panel with a clay line under it, the title in the display font, small gray rows, and icons with a number. It turns to you, stays as big on the screen up to 8 blocks away, and fades out from 11 to 16. What isn't built yet is a faint clay outline.
 
 ## 2n. Moving and sizing the HUD (`client/hud/HudLayout`, `HudLayoutScreen`)
 
@@ -359,7 +369,7 @@ Asked for by james (playtest of 28 Dec): "improved ui for post game like dying a
 - **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
 - **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
 - **A layer is passed:** no ending and no title: a line at the top (§2x). The bands stayed far too long for something that is not an end (james, b6), and the title after them was still too much (james, 30 Dec).
-- **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
+- **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. A lost run's second line is what killed you (*Deleted by …*), each player their own; with nothing to name there is none (james, 31 Dec). It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
 - **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
 - One payload for these moments (`RunScreenPayload`: DOWN, OVER, RESULTS; PASSED is §2x).
 - **Not built:** following a teammate's view by a key; a page with every player's numbers side by side.
@@ -371,8 +381,8 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **`HubScreen`** is the frame: the panel of 400 by 212, the person's face and one line, the gray foot, no pause, and it shuts when you walk off (`here()`). A screen draws its columns in `draw` and calls `about(...)` for whatever the mouse is on. **That line is the only help,** so everything that can be clicked says something.
 - **`Grid`** is the left column: cells to pick from, the wheel, an ivory edge for the picked one, clay under the mouse, and a colour of your own for something rare.
 - **`Parts`** has the rest: the `stage` in the middle with a `figure` that turns its head to the mouse or an `item` that turns (gray for what is not yours), its `captions`, `slot` with a question mark for what you don't own, rows of `text`, a `heading` and a `progress` bar for a task.
-- **First seen on the practice range's screen** (HUB §2c). `Parts.item` had the item swinging out of sight and was fixed there. The figure, `slot` with a question mark and `progress` are still unseen. The book itself moves over when the ranch thread has a quiet moment.
-- **Built with it:** the storekeeper's ledger (`meta/unlock/client/LedgerScreen`: pages as a row of tabs over the grid, a switch for *all*, *to do*, *done*, an item on the stage, the task and its bar on the right) the kit teachers' screen (`world/hub/kits/client/KitScreen`: no grid, three stages side by side with a row of slots and a button under each) and the curator's bestiary (`world/hub/keepsakes/client/BestiaryScreen`: two pages as tabs, a figure in every cell and a cloth for who is still unknown). A robot has photographed all three. The book itself moves over when the ranch thread has a quiet moment.
+- **First seen on the practice range's screen** (HUB §2c). `Parts.item` had the item swinging out of sight and was fixed there. The figure, `slot` with a question mark and `progress` were still unseen then.
+- **Built with it:** the storekeeper's ledger (`meta/unlock/client/LedgerScreen`: pages as a row of tabs over the grid, a switch for *all*, *to do*, *done*, an item on the stage, the task and its bar on the right) the kit teachers' screen (`world/hub/kits/client/KitScreen`: no grid, three stages side by side with a row of slots and a button under each) and the curator's bestiary (`world/hub/keepsakes/client/BestiaryScreen`: two pages as tabs, a figure in every cell and a cloth for who is still unknown). A robot has photographed all three. **The book is built on it too** since the ranch's step 1.
 - **Tabs and buttons of ours** are a box of `SLATE_2` with the same edges as a cell: ivory for the one that is on, clay under the mouse. The ledger and the bestiary each draw their own for now; the next one is the moment to move them into `Parts`.
 
 ## 2v. Titles (`client/hud/Titles`)
@@ -443,13 +453,13 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 | Nothing, or anything not named here | Nothing |
 | **A gun** | **Iron's Arms' own crosshair,** with nothing of ours on it: no dot, hit mark or bar (**Decided**, james, 2026-12-28: "get out of the way") |
 | A blade or a whip | An edge on each side |
-| A wand, spellbook or scroll | Four sparks |
+| A magic weapon | Four sparks |
 | Something to throw | Two rungs below, to aim over |
 | Tool Use | Four corners. Faint with nothing in reach, teal on what it can take (a loose object, or a Stub in the ground), closed in round what it holds. The server says which (`ToolGripPayload`), because only it knows what is loose and light enough |
 | The Hookshot | One pixel. Its marks are on its targets, in the same corners: teal takes you there, **gold** brings it to you, a grey one with a number is too far, small diamonds are the other anchors |
 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
-- **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
+- **A thin bar below** fills while a magic weapon's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
 - **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
 - It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Seen from the side it is the pointer the mouse moves, with four white corners round it and three pips leading to it from your head (`Crosshair.pointer`, [CAMERA.md](CAMERA.md) §3b).
 - F3 still shows Minecraft's axes.
@@ -474,6 +484,7 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 
   The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
   building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
+  **A room that asks you to remember what is on the floor** gets a box in `site.mapHidden`: no minimap and no big map there (the Toy Chest's marble room).
 - **The mail tubes show on both maps** (user, 2026-12-29), orange with a dark copper edge and a ball over each station (james, 2026-12-30: "orange lines on the map instead of white") (`client/map/MapTubes`). Diorama draws blocks and the
   tubes are none, so we draw them over its ground from the world's `TubeNet`: a new line or a moved station shows by itself. Not on the minimap under a roof.
   On the big map a station's name shows while you point at its ball.

@@ -41,6 +41,7 @@ final class DockhandArena {
             int x = cx + SIDES[i][0] * PLATE, z = cz + SIDES[i][1] * PLATE;
             s.box(x - 2, feet - 1, z - 2, x + 2, feet - 1, z + 2, s.look.dark);
             s.box(x - 1, feet - 1, z - 1, x + 1, feet - 1, z + 1, Blocks.CHISELED_COPPER);
+            site.catchPlate(x, feet, z);
             stage(site, "yard_lit_" + i, x, feet, z, s.look.light.getBlock());
             stage(site, "yard_held_" + i, x, feet, z, Blocks.VERDANT_FROGLIGHT);
         }

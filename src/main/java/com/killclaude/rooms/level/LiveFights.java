@@ -69,6 +69,12 @@ final class LiveFights {
         return battles.containsKey(fightId);
     }
 
+    /** Whether a fight's middle or one of its living enemies is this close. World coordinates. */
+    boolean near(Vec3 at, double range) {
+        return battles.values().stream().anyMatch(battle -> battle.centre().distanceToSqr(at) < range * range
+                || battle.enemies().stream().map(level::getEntity).anyMatch(e -> e != null && e.isAlive() && e.position().distanceToSqr(at) < range * range));
+    }
+
     /** Whether a fight is going on in one of these boxes. Level coordinates. */
     boolean inside(List<AABB> boxes) {
         return battles.values().stream().anyMatch(battle -> within(boxes, battle));

@@ -6,7 +6,9 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.items.ItemModule;
+import com.killclaude.utility.UtilityModule;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Starting item sets (COMBAT §2.1). There are no classes: a set is only what is in your inventory at
- * the Gate: one weapon, the Hotfix, a Scroll of Interrupt and a bit of food, with no label, stats or restrictions. Everything
+ * the Gate: one weapon, the Hotfix, a Stop Button and a bit of food, with no label, stats or restrictions. Everything
  * else is found during the run (RoR2 / Isaac style). Picked from a pedestal in the Armory (M6); for
  * now with {@code /killclaude arena <set>} and the playground's Kits console.
  */
@@ -47,7 +49,7 @@ public enum StartingSet {
         return switch (this) {
             case BLADE -> WeaponLoot.Kind.MELEE_THROWN;
             case REVOLVER -> WeaponLoot.Kind.GUN;
-            case WAND -> WeaponLoot.Kind.WAND;
+            case WAND -> WeaponLoot.Kind.MAGIC;
         };
     }
 
@@ -85,10 +87,10 @@ public enum StartingSet {
             case BLADE -> BuiltInRegistries.ITEM.getOptional(KcIds.BLADE).ifPresentOrElse(item -> items.add(GunKit.starter(new ItemStack(item))),
                     () -> KillClaude.LOGGER.warn("Starting item {} is not registered", KcIds.BLADE));
             case REVOLVER -> items.add(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
-            case WAND -> items.add(GunKit.starter(new ItemStack(SpellModule.SPARK_WAND.get())));
+            case WAND -> items.add(GunKit.starter(new ItemStack(Wands.SPARK_WAND.get())));
         }
         items.add(new ItemStack(ItemModule.HOTFIX.get()));
-        items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));
+        items.add(new ItemStack(UtilityModule.STOP_BUTTON.get()));
         if (this == REVOLVER) items.addAll(GunKit.bullets(GunTuning.STARTING_BULLETS));
         items.add(new ItemStack(Items.BREAD, BREAD));
         items.removeIf(ItemStack::isEmpty);

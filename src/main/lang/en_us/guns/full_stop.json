@@ -1,0 +1,12 @@
+{
+  "item.killclaude.full_stop": "Full Stop",
+  "killclaude.gun.full_stop": "Full Stop",
+  "killclaude.gun.full_stop.desc": "Heavy. 4 hits in a row: the fourth drops a giant period for 300% with a shockwave. A miss resets it.",
+  "killclaude.gun.full_stop.lore": "A strong opening. A stronger ending.",
+  "item.killclaude.punctuation_modifier": "Punctuation",
+  "killclaude.modifier.punctuation": "Hit %s times in a row and the last drops a giant period: %s%% damage with a shockwave. A miss starts the count again. Kill with the period and the gun is full",
+  "killclaude.subtitle.gun.full_stop.shoot": "Typewriter clacks",
+  "killclaude.subtitle.gun.full_stop.clack": "Key clacks",
+  "killclaude.subtitle.gun.full_stop.slam": "Period slams down",
+  "killclaude.subtitle.gun.full_stop.bell": "Typewriter rings"
+}

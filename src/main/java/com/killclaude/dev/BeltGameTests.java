@@ -6,7 +6,7 @@ import com.killclaude.combat.belt.BeltSwitchEntity;
 import com.killclaude.combat.belt.BeltTuning;
 import com.killclaude.combat.belt.Belts;
 import com.killclaude.combat.gun.ArtificeBridge;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
@@ -57,8 +57,8 @@ public final class BeltGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void aWandHitsTheSwitch(GameTestHelper helper) {
         turns(helper, new BlockPos(-20, 110, -10), 8, s -> {
-            s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpellModule.SPARK_WAND.get()));
-            SpellModule.SPARK_WAND.get().press(s.player, s.player.getMainHandItem(), false);
+            s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Wands.SPARK_WAND.get()));
+            Wands.SPARK_WAND.get().press(s.player, s.player.getMainHandItem(), false);
         });
     }
 

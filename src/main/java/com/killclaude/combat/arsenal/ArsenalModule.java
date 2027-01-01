@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * Wiring for our own weapons, grenades and spell items (docs/m1b/arsenal.md): the shared input path,
+ * Wiring for our own weapons and wands (docs/m1b/arsenal.md): the shared input path,
  * the delayed-hit queue, and the thrown and spell modules. Init after {@code CombatModule}.
  */
 public final class ArsenalModule {
@@ -29,7 +29,6 @@ public final class ArsenalModule {
         ReplyModule.init(modBus);
         MeleeModule.init(modBus);
         modBus.addListener(ArsenalModule::registerPayloads);
-        SpellModule.registerTriggers();
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) ActionServer.tick(player);

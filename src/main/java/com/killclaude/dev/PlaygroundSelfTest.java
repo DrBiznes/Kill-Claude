@@ -100,6 +100,8 @@ public final class PlaygroundSelfTest {
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
             // Frame time with three other players and twelve enemies on screen.
             Map.entry("crowd", CrowdScript::crowd),
+            // The UTILITIES page, and each of the ten used once, with a picture.
+            Map.entry("utilities", UtilityScript::utilities),
             // Items going off on six enemies that stand still: missiles, lightning, blasts, kills, and a hit taken.
             Map.entry("procs", ProcScript::procs),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
@@ -196,8 +198,14 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
             Map.entry("held", HeldScript::held),
+            // Every melee weapon swinging and using its skill, in named pictures. KC_HELD=ids for some.
+            Map.entry("melee_fx", MeleeFxScript::shots),
             // The great moves of the four Legendary melee weapons, each once among enemies, from behind.
             Map.entry("great_moves", GreatMovesScript::greatMoves),
+            // Zero Latency alone, filmed: the ghost of the chain, a perfect draw and a later one.
+            Map.entry("zero_latency", GreatMovesScript::zeroLatency),
+            Map.entry("weapon_trials", GreatMovesScript::weaponTrials),
+            Map.entry("zero_latency_eyes", GreatMovesScript::zeroLatencyEyes),
             Map.entry("more_melee", GreatMovesScript::moreMelee),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
@@ -209,6 +217,8 @@ public final class PlaygroundSelfTest {
             Map.entry("builds", FirstLotScript::builds),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
+            // The three magic styles photographed, pose by pose.
+            Map.entry("magic", MagicPoseScript::poses),
             // A robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).
             Map.entry("jumps", MoveScripts::jumps),
             // The third swing leaps where the movement keys point (client/dev/BladeRobot).
@@ -244,12 +254,34 @@ public final class PlaygroundSelfTest {
             Map.entry("ropes", RopeScript::ropes),
             // The Subagents: each at its work, on the shoulder, knocked out and back.
             Map.entry("subagents", SubagentScript::subagents),
-            // The ranch: a full one, taking one along with a real click, paint, and home again.
+            // The ranch's sewing room: a click on each thing in it, pieces made, raised and dyed as the screen asks for it, and every page.
+            Map.entry("sewing", SewingScript::sewing),
+            // The rack with every piece in every tier, and each whole Grand outfit on four abilities.
+            Map.entry("grand", SewingScript::grand),
+            // What was made in Blockbench for it: the room at each level, and the three pieces of clothing in every tier.
+            Map.entry("sewmodels", SewingScript::models),
+            // The ranch: a full one, taking one along with a real click, what floats over it, and home again.
             Map.entry("ranch", RanchScript::ranch),
-            // The ranch with everything they can bring, three back from errands, one dressed and named.
-            Map.entry("errands", RanchScript::errands),
-            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it.
+            // The four play things at each level, all of them or one alone.
+            Map.entry("play", buttons -> RanchScript.play(buttons, com.killclaude.ranch.play.PlayModule.THINGS)),
+            Map.entry("play_trampoline", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.TRAMPOLINE))),
+            Map.entry("play_stage", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.SPARRING_STAGE))),
+            Map.entry("play_pool", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.SWIMMING_POOL))),
+            Map.entry("play_railway", buttons -> RanchScript.play(buttons, List.of(com.killclaude.ranch.Building.RAILWAY))),
+            // A person on the play things: bouncing, climbing, sliding, diving, ringing, riding.
+            Map.entry("play_use", RanchScript::use),
+            // What the pets do at home, one after the other. KC_LIFE picks some.
+            Map.entry("life", LifeScript::life),
+            // What a person does with them, with real clicks and a gun in hand: fetch, a toss, the seesaw, the swing and the crates.
+            Map.entry("life_hands", LifeHandsScript::hands),
+            // What a won branch and boss pay for the ranch, and the book's page about it.
+            Map.entry("materials", RanchScript::materials),
+            // The garden at the ranch: nothing, one, three and six ripe on every bed, picked with real clicks, and a cast from the dock.
+            Map.entry("garden", GardenScript::garden),
+            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it. Each of its pages.
             Map.entry("book", RanchScript::book),
+            // The kitchen in the ranch house: a click on its stove, every state of its screen, and dishes cooked in it.
+            Map.entry("kitchen", KitchenScript::kitchen),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.
@@ -309,7 +341,7 @@ public final class PlaygroundSelfTest {
             Map.entry("last_blow", b -> LastFightRobot.play(b, "blow")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
-            // Everything the main areas want clicked, with a sword and with a grenade in hand.
+            // Everything the main areas want clicked, with a sword and with a thrown item in hand.
             Map.entry("run_armed", ArmedScript::clicks),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
@@ -337,7 +369,7 @@ public final class PlaygroundSelfTest {
 
         for (String id : new String[] {"blade", "revolver", "wand"}) press(buttons, "sets/" + id, 10);
         for (PlacedButton b : PlaygroundBuilder.placedButtons()) {
-            if (Set.of("guns", "magic", "melee").contains(b.board())) press(buttons, b.key(), 6);
+            if (Set.of("guns", "magic", "melee", "melee_uncommon", "melee_rare", "melee_legendary").contains(b.board())) press(buttons, b.key(), 6);
         }
         press(buttons, "targets/refill", 10);
         press(buttons, "player/clear_inv", 5);
@@ -489,6 +521,11 @@ public final class PlaygroundSelfTest {
     /** The movement keys the client holds for the Blade's third swing, "" for none, null for no swinging (client/dev/BladeRobot). */
     public static volatile String bladeKeys;
 
+    /** A picture the self-test client takes now, under this name after "magic_". */
+    public static volatile String snap;
+    /** The client plays left-handed. */
+    public static volatile boolean leftHanded;
+
     static void look(ServerPlayer player, Vec3 at) {
         player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
     }
@@ -524,6 +561,16 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
+    /** How many there are by now: the number of the next one. */
+    public static volatile int pictures;
+    /** A picture by this name, now. */
+    public static volatile String shot;
+    /** Behind or through the player's eyes, with the game's own camera. Null: as the client was started. */
+    public static volatile Boolean ourView;
+    /** Only the pictures that are asked for by name. */
+    public static volatile boolean namedOnly;
+    /** A script wants one picture now, under this name. */
+    public static volatile String shotName;
     /** A picture every second tick, for a clip. */
     public static volatile boolean filming;
 

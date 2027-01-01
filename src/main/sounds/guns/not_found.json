@@ -1,0 +1,79 @@
+{
+  "gun.not_found.shoot": {
+    "subtitle": "killclaude.subtitle.gun.not_found.shoot",
+    "sounds": [
+      {
+        "name": "irons_artifice:item.six_shooter.shoot",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "gun.not_found.gone": {
+    "subtitle": "killclaude.subtitle.gun.not_found.gone",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.not_found.found": {
+    "subtitle": "killclaude.subtitle.gun.not_found.found",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.not_found.nobody": {
+    "subtitle": "killclaude.subtitle.gun.not_found.nobody",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bass",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "gun.not_found.hit": {
+    "subtitle": "killclaude.subtitle.gun.not_found.hit",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.break",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "gun.not_found.deleted": {
+    "subtitle": "killclaude.subtitle.gun.not_found.deleted",
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.deplete",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.not_found.killed": {
+    "subtitle": "killclaude.subtitle.gun.not_found.killed",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.9
+      }
+    ]
+  }
+}

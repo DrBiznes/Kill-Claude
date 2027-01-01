@@ -28,6 +28,16 @@ public final class TestRun {
         return new TestRun(level, site, RunChoices.start(List.of(layer), 4711).onMap(site.id).deal(dealt), new SaveFile(save), false);
     }
 
+    /** Through several layers, in the first of them. */
+    public static TestRun begin(ServerLevel level, List<String> route, Site site, Path save) {
+        return new TestRun(level, site, RunChoices.start(route, 4711).onMap(site.id), new SaveFile(save), false);
+    }
+
+    /** All of a tick of the run. @return whether it is over, or can go on to the next layer */
+    public boolean tick() {
+        return run.tick();
+    }
+
     /** Saved, left, and opened again. */
     public TestRun again() {
         if (!run.saveNow()) throw new IllegalStateException("This is no moment to save");

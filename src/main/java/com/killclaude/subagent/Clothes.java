@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What a Subagent can wear (docs/SUBAGENTS.md §5): a hat, a scarf and something on its back. Those without a {@link GearSet} are brought from
- * the shop, the others are made at the tailor's bench from what a world's branches leave. How a piece looks is in {@code client/ClothesArt}.
+ * the shop, the others are sewn in the ranch's sewing room from what a world's branches leave. How a piece looks is in {@code ranch/sewing/look}.
  * Whoever owns a piece has it for all of theirs. Add new ones at the end: the number goes over the network.
  */
 public enum Clothes {
@@ -58,12 +58,12 @@ public enum Clothes {
         return slot == HAT;
     }
 
-    /** The shop's hats or scarves, as they lie in the wardrobe from left to right. */
+    /** The plain hats or scarves, which belong to no outfit. They came from the shop. */
     public static Clothes[] all(boolean hats) {
         return Stream.of(values()).filter(piece -> piece.set == null && piece.hat() == hats).toArray(Clothes[]::new);
     }
 
-    /** Everything the errands can bring. */
+    /** All of the plain ones. */
     public static Clothes[] shop() {
         return Stream.of(values()).filter(piece -> piece.set == null).toArray(Clothes[]::new);
     }

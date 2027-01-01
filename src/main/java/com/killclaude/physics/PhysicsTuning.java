@@ -25,6 +25,12 @@ public final class PhysicsTuning {
     /** The grip breaks when the body is this far from its hold point (something is in the way) or from the holder. */
     public static final double GRIP_BREAK = 5.0, GRIP_BREAK_HOLDER = 11.0;
 
+    // ---- Tool Use: catching what is thrown to be caught (GrabController.offer) -------------------
+    /** From the eyes to the body's middle. At the edge of the cone that is still less than {@link #GRIP_BREAK} from the hold point. */
+    public static final double CATCH_RANGE = 5.0;
+    /** Cosine of how far beside the look it may be (55 degrees), and how near it is taken whichever way they look. */
+    public static final double CATCH_CONE = 0.57, CATCH_CLOSE = 1.6;
+
     // ---- Tool Use: launch and shove -------------------------------------------------------------
     /** Speed given to a body of mass 1 or less; heavier ones get proportionally less. */
     public static final double LAUNCH_SPEED = 22.0;
@@ -68,34 +74,20 @@ public final class PhysicsTuning {
     public static final double HIT_MAX_SPEED = 12.0;
 
     // ---- Walking into things (PlayerPush) -------------------------------------------------------
-    /** A pushed body goes at this share of its pusher's own pace, so they stay against it, and never faster than the most. */
-    public static final double PUSH_PACE = 0.95, PUSH_MAX_SPEED = 4.5;
+    /** The most a walking player brings a body to. */
+    public static final double PUSH_MAX_SPEED = 4.5;
     /** Up to this mass a body goes at full pace. A heavier one goes slower by as much as it is heavier; over the most it ignores a walking player. */
     public static final double PUSH_EASY_MASS = 1.0, PUSH_MAX_MASS = 3.0;
-    /** How fast a pushed body gains speed, and how fast it loses it when the pusher slows or lets go. Blocks per second, per second. */
-    public static final double PUSH_START = 30.0, PUSH_STOP = 40.0;
-    /** How far in front of a player a body may be to be taken by its side, in blocks, and how many seconds of their walk are added to that. */
-    public static final double PUSH_REACH = 0.4, PUSH_EARLY = 0.075;
-    /** Seconds a client may be behind: what a player does shows this late, so a body in hand is kept over a gap of twice this times its speed. */
+    /** How far in front of a player a body may be to be taken by its side, in blocks. */
+    public static final double PUSH_REACH = 0.4;
+    /** Seconds a client may be behind: a body in hand is kept over a gap of twice this times its speed. */
     public static final double PUSH_LAG = 0.15;
-    /** A body this far ahead of its pusher (plus the lag times its speed) still goes at full pace. Farther, it slows towards the pusher's own speed over one reach. */
-    public static final double PUSH_LEAD = 0.15;
-    /** A pusher lets go when they have lost this share of their speed or more in each of so many game ticks running, and are slower than this share of the pace the body should have. */
-    public static final double PUSH_SLOWING = 0.9, PUSH_LET_GO = 0.7;
-    public static final int PUSH_SLOWING_TICKS = 3;
-    /** Share of a game tick's movement taken into the pusher's smoothed speed. */
-    public static final double PUSH_FOLLOW = 0.5;
     /** Walking at a side less squarely than this (the cosine: 0.35 is 70 degrees off) is walking past it. */
     public static final double PUSH_SQUARE = 0.35;
-    /** A pusher who stands still keeps a body that runs faster than this for so many game ticks, and a slower one, which has not started for them yet, for so many. */
-    public static final double PUSH_RUNNING = 1.5;
-    public static final int PUSH_KEPT_TICKS = 2, PUSH_START_KEPT_TICKS = 6;
-    /** While pushed, a body loses its spin and its speed to the side at these rates, per second: it slides and does not tumble. */
-    public static final double PUSH_CALM = 12.0, PUSH_STRAIGHT = 10.0;
-    /** Rising or falling faster than this, a body is not pushed or braked. */
-    public static final double PUSH_FALLING = 1.5;
-    /** For how long after the last push a body is braked. */
-    public static final int PUSH_BRAKE_TICKS = 12;
+    /** The server sees a client's walk in bursts: what they have in hand stays theirs through this many game ticks without a step. */
+    public static final int PUSH_KEPT_TICKS = 6;
+    /** For so long after a plate caught a crate, walking into it does not move it ({@link PlateCatch}). */
+    public static final int CATCH_TICKS = 20;
     /** Game ticks of pushing before the pose shows, and without before it goes. */
     public static final int PUSH_POSE_IN_TICKS = 2, PUSH_POSE_OUT_TICKS = 4;
 }

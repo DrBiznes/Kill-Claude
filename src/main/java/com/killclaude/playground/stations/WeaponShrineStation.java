@@ -3,7 +3,7 @@ package com.killclaude.playground.stations;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponShrine;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.staff.Staffs;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.items.Tokens;
 import com.killclaude.playground.BasicStation;
@@ -36,7 +36,7 @@ public final class WeaponShrineStation extends BasicStation {
         out.add(StationButton.action("go", "Go to it", "with 200 Tokens", WeaponShrineStation::go));
         out.add(with("gun", "With a gun", () -> GunBuilds.create("live_wire")));
         out.add(with("blade", "With the Blade", () -> new ItemStack(KitRegistry.BLADE.get())));
-        out.add(with("wand", "With a wand", () -> new ItemStack(SpellModule.EMBER_WAND.get())));
+        out.add(with("wand", "With a wand", () -> new ItemStack(Staffs.EMBER_WAND.get())));
         for (int layer = 1; layer <= LootTuning.VERSIONS; layer++) {
             int to = layer;
             out.add(StationButton.action("layer" + layer, "Layer " + layer, "finds are v" + layer, player -> {

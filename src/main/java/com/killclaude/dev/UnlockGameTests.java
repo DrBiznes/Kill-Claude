@@ -61,7 +61,7 @@ public final class UnlockGameTests {
                     "every " + shown.tier() + " of the " + shown.section() + " is locked");
         }
         // A Legendary gun, blade and wand each (james, 2026-12-30).
-        for (WeaponLoot.Kind kind : new WeaponLoot.Kind[] {WeaponLoot.Kind.GUN, WeaponLoot.Kind.MELEE_THROWN, WeaponLoot.Kind.WAND}) {
+        for (WeaponLoot.Kind kind : new WeaponLoot.Kind[] {WeaponLoot.Kind.GUN, WeaponLoot.Kind.MELEE_THROWN, WeaponLoot.Kind.MAGIC}) {
             check(helper, WeaponLoot.all().stream().filter(e -> e.kind() == kind && e.tier() == com.killclaude.items.Tier.LEGENDARY && !locked.contains(e.id())).count() == 1,
                     "not one Legendary of the kind " + kind + " is there from the start");
         }

@@ -31,15 +31,21 @@ public final class KcSounds {
     /** The same warning for the same kind of attack: something comes down, along a line, out of the air, or out of itself. */
     public static final DeferredHolder<SoundEvent, SoundEvent> WARN_SLAM = sound("warn.slam"), WARN_LINE = sound("warn.line"), WARN_THROW = sound("warn.throw"), WARN_BLAST = sound("warn.blast");
 
+    /** Hop Count: soft throws and glassy clicks, no beeps. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOP_CAST = sound("wand.hop.cast"), HOP_BOUNCE = sound("wand.hop.bounce"), HOP_HIT = sound("wand.hop.hit"), HOP_FLOOD = sound("wand.hop.flood");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_NAME = sound("boss.name"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
 
     /** An achievement's toast: two soft notes, the second a fifth up (docs/SOUND.md §4). Played twice, once for each note. */
     public static final DeferredHolder<SoundEvent, SoundEvent> ACHIEVEMENT = sound("ui.achievement");
 
-    /** What our own guns shoot ({@code combat/gun/shot}). */
-    public static final DeferredHolder<SoundEvent, SoundEvent> DUCK_SHOOT = sound("gun.duck.shoot"), DUCK_QUACK = sound("gun.duck.quack"),
-            WINDOW_SHOOT = sound("gun.window.shoot"), WINDOW_OPEN = sound("gun.window.open"), WINDOW_CLOSE = sound("gun.window.close"),
-            LOST_GONE = sound("gun.lost.gone"), LOST_FOUND = sound("gun.lost.found"), LOST_NOBODY = sound("gun.lost.nobody");
+    /** What the guns of ours share ({@code combat/gun/own}): a hit of a Rare or better, and a payoff that is one step away, lost, or here. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_IMPACT = sound("gun.kit.impact"), GUN_CHARGED = sound("gun.kit.charged"), GUN_LOST = sound("gun.kit.lost"), GUN_PAYOFF = sound("gun.kit.payoff");
+
+    /** A sound of one gun, {@code gun.<gun>.<name>}, for that gun's own folder. */
+    public static DeferredHolder<SoundEvent, SoundEvent> gun(String gun, String name) {
+        return sound("gun." + gun + "." + name);
+    }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(KcIds.id(name)));

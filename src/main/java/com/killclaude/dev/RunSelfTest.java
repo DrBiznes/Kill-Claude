@@ -144,6 +144,7 @@ public final class RunSelfTest {
     private static boolean started;
     static volatile int ticks;
     static volatile boolean immortal = true;
+    private static volatile int timesHurt;
     static MinecraftServer server;
     private static UUID id;
     private static int problems;
@@ -160,7 +161,12 @@ public final class RunSelfTest {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             ticks++;
             if (started) {
-                for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) if (immortal && p.isAlive()) p.setHealth(p.getMaxHealth());
+                for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
+                    if (!immortal || !p.isAlive()) continue;
+                    // Counted before it is undone: all a test can tell of having been hit.
+                    if (p.getHealth() < p.getMaxHealth() - 0.5f) timesHurt++;
+                    p.setHealth(p.getMaxHealth());
+                }
                 if (GUEST) keepUp();
                 return;
             }
@@ -284,6 +290,7 @@ public final class RunSelfTest {
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else if (BOSS.equals("branch/last_call")) LastCallRobot.branch(server);
                     else if (BOSS.equals("buttons/last_call")) LastCallRobot.buttons(server);
+                    else if (BOSS.equals("buttons/toy_chest")) NoonRobot.buttons();
                     else if (BOSS.equals("branch/short_fuse")) ShortFuseRobot.branch(server);
                     else if (BOSS.equals("branch/heist")) HeistRobot.branch(server);
                     else if (BOSS.equals("final/express")) ExpressRobot.fight(server);
@@ -488,6 +495,7 @@ public final class RunSelfTest {
         Vec3 home = on(() -> me().position());
         // The friend drops out on the way, and in the playground that forgets their copy of the profile (docs/dev/PROFILE.md).
         List<WholeRunCheck> kept = on(() -> (GUEST ? List.of(me()) : party()).stream().map(WholeRunCheck::of).toList());
+        MealCheck meal = on(() -> MealCheck.serve(me()));
         List<Run> won = new ArrayList<>();
         Component refused = on(() -> RunManager.start(server, party(), null, seed, StartingSet.BLADE));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
@@ -510,6 +518,8 @@ public final class RunSelfTest {
                 return;
             }
             won.add(now);
+            Run layerNow = now;
+            on(() -> meal.during(server, layerNow)).forEach(RunSelfTest::problem);
             if (layer < worlds.size() || !Layers.ENDING.isEmpty()) now = cross(now, leaving);
         }
         for (int i = 0; i < Layers.ENDING.size(); i++) {
@@ -527,6 +537,7 @@ public final class RunSelfTest {
         waitTicks(60);
         check(end.outcome() == Run.Outcome.WON, "the run ended " + now(end));
         for (WholeRunCheck player : kept) on(() -> player.after(server, won, end)).forEach(RunSelfTest::problem);
+        on(() -> meal.after(server, won.size() * 2)).forEach(RunSelfTest::problem);
         home(end, marker, home);
         log("whole run with seed {} is won after {} s", seed, end.ticks() / 20);
     }
@@ -592,14 +603,14 @@ public final class RunSelfTest {
         }
         check(next.woolsPlaced() == 0 && !next.bigChestOpen() && next.mountains() == 0, "something of the last layer is done already");
         // A Shrine of Chance stands in one small chest's place on some layers, and is no chest.
-        var withLuck = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), luck);
+        var withLuck = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), luck, next.layer());
         int chests = on(() -> next.hub().loot().dealt().size()), lucky = withLuck.size() - (com.killclaude.rooms.level.ChestDeal.chance(next.hub().site, next.seed(), withLuck) != null ? 1 : 0),
-                plain = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), 0).size();
+                plain = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), 0, next.layer()).size();
         log("  luck {} came along: {} chests, {} without it", luck, chests, plain);
         if (luck <= 0) log("  no luck to take along: the host carries {} Cherry Picks", on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))));
         check(luck > 0 && Math.abs(next.luckThen() - luck) < 0.01, "the party's luck was " + luck + " and the next layer began with " + next.luckThen());
         check(chests == lucky && (next.stage() || lucky > plain), "luck " + luck + " should bring " + lucky + " chests, and there are " + chests);
-        // Leaving a won layer is no end of a run, and nobody comes back from errands.
+        // Leaving a won layer is no end of a run, and the ranch gets nothing for it.
         if (run.stage()) return next;
         if (!leaving) LostRobot.after(true);
         ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
@@ -703,7 +714,7 @@ public final class RunSelfTest {
         }
         moves(run);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
-        // The errands are over once the next layer stands (cross).
+        // What the layer brought the ranch is counted once the next one stands (cross).
         if (run.lastLayer() && !(WHOLE && !Layers.ENDING.isEmpty())) LostRobot.after(true);
         return true;
     }
@@ -2584,11 +2595,7 @@ public final class RunSelfTest {
                 climbs++;
                 if (!climb(run, boss, place, middle)) falls++;
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
-                int from = ticks;
-                while (ticks - from < 160 && on(() -> boss.stands(place) && boss.shownCue() != com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF)) {
-                    PlaygroundSelfTest.holdSneak = on(() -> boss.shownCue() == com.killclaude.enemy.boss.CastleKingEntity.Cue.BOW);
-                    waitTicks(1);
-                }
+                holdOut(boss, place, middle, shots, round);
                 PlaygroundSelfTest.holdSneak = false;
                 continue;
             }
@@ -2611,6 +2618,43 @@ public final class RunSelfTest {
         PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** On top, jumping the low sand and sneaking under the high, until the King comes or the storm has had it off. */
+    private static void holdOut(com.killclaude.enemy.boss.CastleKingEntity boss, int place, Vec3 middle, java.util.Set<String> shots, int round) {
+        int from = ticks, down = 0, hurt = timesHurt, jump = 0, duck = 0;
+        boolean held = false;
+        while (ticks - from < 700 && down < 80 && on(() -> boss.stands(place) && boss.shownCue() != com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF)) {
+            var cue = on(boss::shownCue);
+            held |= cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.HOLD;
+            if (cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.RIDE && shots.add("r" + round + "_storm_ride")) quick("r" + round + "_storm_ride");
+            if (cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.HOLD && ticks - from > 70 && shots.add("r" + round + "_storm_hold")) quick("r" + round + "_storm_hold");
+            // What is about to arrive, by how high over its feet.
+            int what = on(() -> {
+                int found = 0;
+                for (var shot : me().level().getEntitiesOfClass(com.killclaude.enemy.EnemyProjectileEntity.class, me().getBoundingBox().inflate(3, 2, 3))) {
+                    Vec3 way = me().position().subtract(shot.center()).multiply(1, 0, 1);
+                    double high = shot.center().y - me().getY();
+                    if (way.length() > 2.7 || way.dot(shot.getDeltaMovement()) <= 0) continue;
+                    if (high > 0 && high < 1) found |= 1;
+                    else if (high > 1.6 && high < 2.3) found |= 2;
+                }
+                return found;
+            });
+            if ((what & 1) != 0 && jump == 0) jump = 8;
+            if ((what & 2) != 0) duck = 6;
+            PlaygroundSelfTest.holdJump = jump > 5;
+            PlaygroundSelfTest.holdSneak = duck > 0 || cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.BOW;
+            if (jump > 0) jump--;
+            if (duck > 0) duck--;
+            waitTicks(1);
+            down = on(() -> me().getY() < middle.y + 1.2) ? down + 1 : 0;
+        }
+        PlaygroundSelfTest.holdJump = false;
+        String end = on(() -> boss.shownCue() == com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF) ? "the King came"
+                : !boss.stands(place) ? "the tower is gone" : down >= 80 ? "it was off the tower" : "nothing came";
+        log("  on the tower for {} ticks, hit {} times, {}, {}; feet {} up", ticks - from, timesHurt - hurt, held ? "was on top" : "never counted as on top",
+                end, on(() -> Math.round((me().getY() - middle.y) * 10) / 10.0));
     }
 
     /** Over its hill, so that nobody is put into it. */
@@ -4057,6 +4101,9 @@ public final class RunSelfTest {
         return back;
     }
 
+    /** What was eaten before the run that is left and gone on with. */
+    private static MealCheck meal;
+
     private static Run back(Run run, String when) {
         act(RunManager::leave);
         check(run.outcome() == Run.Outcome.LEFT, "leaving " + when + " ended the run: " + run.outcome());
@@ -4074,6 +4121,7 @@ public final class RunSelfTest {
         waitTicks(60);
         check(back.id().equals(run.id()), "another run came back");
         until("a moment to save after coming back " + when, 600, back::saveNow);
+        if (meal != null) on(() -> meal.during(server, back)).forEach(RunSelfTest::problem);
         toolsStay(back, "after coming back " + when);
         return back;
     }
@@ -4101,6 +4149,7 @@ public final class RunSelfTest {
     /** One run, left and opened again at every stage up to the win, and two whose save has to be gone. */
     private static void leaveAndReturn() {
         List<ProgressCheck> progress = progressNow();
+        meal = on(() -> MealCheck.serve(me()));
         Run run = startToLeave(SEED);
         // The next run would be another one. This one must not care.
         act(() -> Temperature.choose(server, Temperature.values()[(TEMPERATURE.ordinal() + 1) % Temperature.values().length]));
@@ -4171,6 +4220,8 @@ public final class RunSelfTest {
         waitTicks(20);
         remembered(progress, run, List.of(run.dealt().get(slots.get(0)), wing));
         StatsCheck.problems(run, 8, 2).forEach(RunSelfTest::problem);
+        on(() -> meal.after(server, 2)).forEach(RunSelfTest::problem);
+        meal = null;
         log("left at every stage and won");
 
         for (boolean dies : new boolean[] {true, false}) {

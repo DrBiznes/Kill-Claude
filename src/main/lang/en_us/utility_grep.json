@@ -1,0 +1,7 @@
+{
+  "item.killclaude.grep": "Grep",
+  "item.killclaude.grep.desc": "A pulse that shows chests, secrets and hidden enemies through walls.",
+  "killclaude.grep.found": "grep: %s enemies, %s chests, %s secrets",
+  "killclaude.grep.nothing": "grep: no matches.",
+  "killclaude.grep.already": "grep is still running."
+}

@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.ranch.sewing.client.GrandLook;
 import com.killclaude.subagent.RocketEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -9,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.util.Color;
 
 /** The Rocket's rocket, nose first. */
 final class RocketRenderer extends GeoEntityRenderer<RocketEntity> {
@@ -16,6 +18,11 @@ final class RocketRenderer extends GeoEntityRenderer<RocketEntity> {
 
     RocketRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent_rocket")));
+    }
+
+    @Override
+    public Color getRenderColor(RocketEntity rocket, float partialTick, int light) {
+        return Color.ofOpaque(GrandLook.tint(rocket));
     }
 
     @Override

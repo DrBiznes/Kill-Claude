@@ -4,11 +4,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * An outfit of three pieces, one set for each world (docs/SUBAGENTS.md §5b), made at the tailor's bench as armour is in Monster Hunter: what a
- * world's branches leave is its scrap, and its last boss leaves a crest. Outfits are for show and never change what a Subagent does.
+ * An outfit of three pieces, one set for each world (docs/SUBAGENTS.md §5b), sewn in the ranch's sewing room as armour is made in Monster Hunter:
+ * a world's branches leave its cloth, and its last boss leaves a crest. Outfits are for show and never change what a Subagent does.
  */
 public enum GearSet {
     GARDENER("terraces"), SANDCASTLE("sandbox"), DEPUTY("frontier"), SNOWBOUND("cold_storage"), SCRIBE("fine_print");
@@ -28,6 +29,17 @@ public enum GearSet {
         return world;
     }
 
+    /** Of its world's cloth. */
+    public DyeColor colour() {
+        return switch (this) {
+            case GARDENER -> DyeColor.GREEN;
+            case SANDCASTLE -> DyeColor.YELLOW;
+            case DEPUTY -> DyeColor.BROWN;
+            case SNOWBOUND -> DyeColor.LIGHT_BLUE;
+            case SCRIBE -> DyeColor.PURPLE;
+        };
+    }
+
     public Component title() {
         return Component.translatable("killclaude.gear." + id());
     }
@@ -45,17 +57,28 @@ public enum GearSet {
         return Stream.of(Clothes.values()).filter(piece -> piece.set() == this).toList();
     }
 
-    public static int scraps(Clothes piece) {
+    /** Cloth of any one world for a hat or scarf that belongs to no outfit. */
+    public static final int SHOP = 2;
+
+    /** Cloth for this step alone: to make it Plain, or to raise it by one (docs/RANCH.md §5 has the sums). */
+    public static int cloth(Clothes piece, ClothesTier to) {
+        if (piece.set() == null) return SHOP;
+        boolean fine = to == ClothesTier.FINE;
         return switch (piece.slot()) {
-            case HAT -> 5;
-            case SCARF -> 2;
-            case BACK -> 4;
+            case HAT -> fine ? 3 : 5;
+            case SCARF -> fine ? 1 : 2;
+            case BACK -> fine ? 2 : 4;
         };
     }
 
-    /** Only the hat takes a crest, so the last boss of a world is what finishes a set. */
-    public static int crests(Clothes piece) {
-        return piece.slot() == Clothes.Slot.HAT ? 1 : 0;
+    /** Raising a piece takes one, making it takes none. */
+    public static int crests(Clothes piece, ClothesTier to) {
+        return piece.set() == null || to == ClothesTier.PLAIN ? 0 : 1;
+    }
+
+    /** The level its owner's sewing room has to have for this step. */
+    public static int room(Clothes piece, ClothesTier to) {
+        return to == ClothesTier.GRAND ? 3 : to == ClothesTier.FINE || piece.slot() == Clothes.Slot.BACK ? 2 : 1;
     }
 
     public static @Nullable GearSet of(String world) {

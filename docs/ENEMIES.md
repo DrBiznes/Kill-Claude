@@ -256,7 +256,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 
 ## 7. Models without Blockbench
 
-For shapes of up to about ten boxes. A Python script in `art/scripts/` writes the geometry, the animations, the texture and the glowmask, as `token_stream.py` does for the gun. Commit
+For shapes of up to about ten boxes. A Python script in `art/scripts/` writes the geometry, the animations, the texture and the glowmask, as the scripts in `art/scripts/guns` do for our guns. Commit
 the script; edit it, not its output. Technical rules, palette and fixed animation names are as in [m1/models.md](m1/models.md) and [§8](#8-the-blockbench-queue).
 Look at it in the game client from the front, the side and 20 blocks away.
 
@@ -323,8 +323,15 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `player_piano.py`, `stamp_mill.py`, `mail_hook.py` | The bosses of Last Call, Short Fuse and The Heist |
 | `mail_sack.py` | The Heist's mail sack |
 | `drifter.py` | The Drifters, The Frontier's locals, and their ten hats |
-| `own_guns.py pea_shooter` | The Pea Shooter, a gun like the others of that script |
+| `guns/pea_shooter.py` | The Pea Shooter, made like the guns of a run |
 | `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
+| `ranch_kit.py` | Nothing by itself: what the ranch's models are built from. Materials, round shapes, moves, and with `--look` pictures of a model without Blockbench |
+| `ranch_play.py` | The ranch's play things (batch R): `ranch_engine`, `ranch_cart`, `ranch_car`, `ranch_springboard`, `ranch_mat_2x3`, `_4x3` and `_5x5`, `ranch_ring_lamp`, `ranch_ring_bell`, `ranch_straw_head`, `ranch_bathing_ring` |
+| `ranch_kitchen.py` | The ranch's kitchen and garden (batch R3): `ranch_stove`, `ranch_pot`, `ranch_dishes`, `dock_rod`, `ranch_fish`, `harvest_basket` |
+| `ranch_sewing.py` | The ranch's sewing room (batch R4): `ranch_sewing_machine`, `ranch_loom`, `ranch_dye_pot`, `ranch_mirror` |
+| `ranch_clothes.py` | Pets' clothes (batch R4): `clothes_ice_wings`, `clothes_leaf_cape`, `clothes_quill_cap` |
+| `ranch_life.py` | What the pets play and work with (batch L): `ranch_ball`, `ranch_drum`, `ranch_banner`, `ranch_cup`, `ranch_referee`, `ranch_guitar`, `ranch_crate`, `ranch_roof_patch`, `ranch_rod`. `--pet` draws each on a pet |
+| `ranch_blockbench.py` | Nothing by itself: takes the ranch's models through Blockbench, one after the other. Validates, draws and exports them, and touches no other tab |
 
 **What code has to know**
 
@@ -346,6 +353,37 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The Drifters** (`drifter.py`): the townsfolk's bones and moves, and `roll` 0.8, a loop to follow `hide` with while they get away (one turn is 2.6 blocks). **Code shows one `hat_` bone and hides the rest:** `sheriff`, `bonnet`, `bowler`, `ten_gallon`, and the gang's `boss`, `battered`, `flat_cap`, `straw`, `narrow`, `fisher`. Paints `drifter_1` straw, `_2` brown, `_3` sage, `_4` lint. Loops of their own, with what they hold: `polish` (`hold_star`, `hold_rag`), `measure` (`hold_tape`), `read` (`hold_book`), `write` (`hold_book`, `hold_pencil`), `sleep`, `wait` (`hold_case`), `whittle` (`hold_knife`).
 - **The six Keepers** (`keeper_looks.py`): `keeper_terraces` (sun hat with a tulip), `keeper_sandbox` (bucket), `keeper_cold_storage` (scarf), `keeper_cache` (diving mask and snorkel), `keeper_fine_print` (nightcap), `keeper_frontier` (cowboy hat). Geometry and texture each, 64 × 64, **no glow mask**, as the Keeper has none that glows. Every bone of the Keeper is there unchanged, and `keeper.animation.json` drives them all. The new bone is `worn`, under `body`; the scarf's end is `worn_end` and the nightcap's tail `worn_tail`, if code ever wants to swing them.
 - **The Outliner** (`outliner.py`, 0.7 × 1.9): `telegraph_draw` 2.5 runs on the spot with its point on the floor; the code moves it, either way round. `sharpen` is a loop of 2 s.
+
+**The ranch's models.** All in `entity`, geometry, animations and textures. Origin on the floor in the middle, front −Z. No glow mask unless it says so. **A bone that code turns or shows has no keys in any animation.**
+
+- **The engine** (`ranch_engine`, 1.0 × 1.6 × 1.7): the origin is on the rails. Smoke leaves 25.7 px up and 7.5 px before the middle. `wheel_1` and `wheel_2` turn by minus for forward. The bone `rods` goes round once in `move`, which is one turn of the wheels and 1.57 blocks: set the wheels to −360° × time ÷ 0.8 there, or the rods leave their pins. `whistle` is steam from 0.05 to 0.5 s, out of the cab's roof and not the funnel. It blinks, and has a mouth for the whistle.
+- **The car** (`ranch_car`, 1.0 × 0.9, 1.3 long, 1.57 with its couplings, which go into those of the next car): textures `ranch_car` (red), `ranch_car_cream`, `ranch_car_teal`. A lantern swings behind.
+- **The cart** (`ranch_cart`, 1.05 × 0.8, as long as the car): lever and flag stick out over the 0.8, the flag to 1.7. In `move` the handle behind the lever is down at 0.2 s and the one before it at 0.6 s.
+- **The springboard** (`ranch_springboard`, 1.0 × 0.4 × 3.0): the free end is in front (−Z), the fixed end behind. The plank's top is exactly 0.4 up and flat; only the clamp behind stands 1.5 px higher. It is three bones in a chain, `board`, `board_2` (from 6 px behind the middle) and `board_3` (from 8 px before it), so that it bends. In `spring` the tip is 6 px down at 0.1 s and 5 px up at 0.25 s.
+- **The mats:** three models, not one, `ranch_mat_2x3`, `ranch_mat_4x3` and `ranch_mat_5x5`, wide × long, all 0.3 high. The cloth lies in rings, `mat_1` (outermost) to `mat_4`, `_5` and `_8`, each inside the one before, under the bone `mat`, which no animation moves. `bounce`: the middle is 9.6 px down at 0.1 s and 3 px over the top at 0.25 s, the edge stays. It needs half a block of room below.
+- **The ring lamp** (`ranch_ring_lamp`, glow mask): it hangs, and its origin is 0.9 below the top of the hook. Shines to the front (−Z). `head` is code's; `sweep` swings the bones round it, 38° to each side, so use one or the other. Hide `light` when it is off. `flash` is brightest at 0.05 and 0.2 s.
+- **The bell** (`ranch_ring_bell`): the bell hangs to its own left of the post. Struck at 0.05 and 0.35 s of `ring`.
+- **The straw head** (`ranch_straw_head`): 0.81 wide with its mittens and 1.0 high with a hat. Show one of `hat_1` (straw), `hat_2` (bowler), `hat_3` (cap) or none. In `cheer` it hops twice, highest at 0.25 and 0.75 s. Give the ten different starting times.
+- **The bathing ring** (`ranch_bathing_ring`): textures `ranch_bathing_ring` (yellow) and `ranch_bathing_ring_teal`. The ring is 1.1 across and 6 px high, the hole 9 to 10 px, open below; the head stands up to 0.8 and the beak 3 px out in front. The rocking is on a bone `ring`, which holds the head: hang a pet that sits in it on that.
+- **The stove** (`ranch_stove`, glow mask; level 1 is 1.4 × 1.7, level 2 is 2.06 × 1.8, level 3 is 2.06 × 2.6): the top is 20 px up on all three, so the pot stands 1.25 blocks up, over the hobs at 9 px to each side on levels 2 and 3 and 4.5 px on level 1. The eyes are round plates on the front (`hobs`), a second pair is painted on the top. `cook`: the door rattles harder until each puff, the ring is a small bell on the front rail. Hide two of the three `level_` bones.
+- **The pot** (`ranch_pot`, glow mask: specks in the broth): 0.8 without its handles and the spoon, which sticks out to 1.1. In `stir` the lid stands open on the back rim and the spoon goes round once a second. `done`: the lid leaves at 0.05 s, turns over once and is back at 0.45 s.
+- **The dishes** (`ranch_dishes`): show one food, `plate` or `tin`, and `steam` or not; the foods are under a bone `food`. The feast lies on its own board on the plate. The stew's tail and the carrot sticks reach 0.6, not 0.5. `eaten` bites at 0.1, 0.35 and 0.6 s, the food is gone at 0.7 and stays gone while the animation holds.
+- **The rod stand** (`dock_rod`): the rod leans to the front (−Z), so its front is the water and whoever fishes stands behind. 1.6 high. The tip is 9.5 px before the middle and 24 up, the line hangs 24 px down from it with a bone `float` at its end, and stays plumb while the rod bends. Its scale is nought in `idle`. `cast` and `bite` hold: `wait` goes on after the one, `pull` starts from where the other ends, right down at 0.1 s and jerking.
+- **The fish** (`ranch_fish`): 0.74 long with its tail fin, 0.5 high with the back fin, the body alone 0.55 × 0.3. The great eye is on its own left. It rests with its belly at 0.
+- **The harvest basket** (`harvest_basket`): rim at 0.46, 0.8 with everything in it. The flowers' own bone is `blooms`, under `flowers`, and stirs in `idle` (2.0 s). `gain` hops the bone `basket`, highest at 0.15 s.
+- **The sewing machine** (`ranch_sewing_machine`): the wheel is at the right hand of whoever sits before it. The hanging strip is a bone `cloth_end` under `cloth`. In `sew` the cloth grows away behind the needle and the strip gets shorter until 1.4 s, then both slip back. The needle is down at 0.1 s and every 0.2 s after. `rod`, `spool` and `machine` move too.
+- **The loom** (`ranch_loom`): the shuttle lies at the right hand and is over at 0.45 s of `weave`, back at 1.45. The beater is down at 0.75 and 1.75 s. Tint `cloth`; its pattern is lighter and darker gray.
+- **The dye pot** (`ranch_dye_pot`): the pot is 1.06 × 0.95 without handles, 1.3 with them, and the paddle stands up to 1.4. Tint `dye` and `drips`; the bubbles are under `dye` and take its colour only if code tints them with it. In `dip` the plop is at 0.15 s and the drips have run by 0.8. The coals are nearly black with a few dull red ones, no glow mask.
+- **The mirror** (`ranch_mirror`): 1.38 wide, 1.62 with the hat, 0.56 deep. The hat hangs on the post at the right hand of whoever looks in, so it stays while the glass tilts, and wobbles after it. `glint` is a bone under `glass`, seen from 3.4 to 4.3 s of `idle`.
+- **The clothes** (`clothes_ice_wings`, `clothes_leaf_cape`, `clothes_quill_cap`): show one of `plain`, `fine`, `grand`. A bone's name can stand in a model only once, so everything under them ends in the look: `wing_left_fine`, `tip_left_fine`, `row_1_grand`, `quill_plain`. The animations move all three looks alike. What takes the dye hangs on bones whose names start with `dye_`, pale gray, so an undyed piece needs a colour too: ice `A6D6EA`, leaves `7AA84A`, felt `465894`. Each has one glow mask, and only `grand` has anything in it; on `dye_` bones it is white and wants the same tint. Left is the pet's own left (−X in Blockbench).
+  - Wings: 23 × 14.5 × 2.7 px. Cape: the rows hang on each other, `row_3` under `row_2` under `row_1`; the collar of petals stands 2.5 px over the body. Cap: 11 × 11 × 10 px, quill at the right, tassel at the left.
+- **Ranch life's props** (batch L): a pet that holds one stands behind it, at +Z, and looks the same way. All stand with y 0 at their foot, the tie excepted, so a `Prop`, which is placed by its middle, has to be let down by half the height.
+  - `ranch_ball`: 11.5 px round, the bone `ball` turns about 5.75 up. `ranch_cup`: 0.5 wide with its ears. `ranch_crate`: 0.55 high when heaped, `load_1` apples, `load_2` carrots, `load_3` empty but for straw and a core.
+  - `ranch_drum`: 0.7 wide and deep with the sticks and the strap (`strap`), which reach back to the pet. `beat`: left at 0.1 and 0.5 s, right at 0.3 and 0.7.
+  - `ranch_banner`: the poles stand 12.1 px to each side, their red grips 3 to 6 px up, and no animation moves them. The cloth is not tied to them: if code tilts a pole, tilt the cloth too, or turn the whole model.
+  - `ranch_referee`: the origin goes on the pet's front, 3 px up (0, 3, −3 on the body). The tie is 0.4 × 0.2, the whistle hangs 5 px below. `blow`: at the mouth from 0.2 to 0.6 s.
+  - `ranch_guitar`: lies on its back, strings up, neck to the front. Turned by yaw −76 and roll 38 it sits across a pet. `ranch_roof_patch`: lies flat, outside up; `nailed` lands at 0.1, 0.3 and 0.5 s.
+  - `ranch_rod`: upright. `rod` turns about the grip, 4 px up. It bends at `bend` and `bend_2`, and `tip`, 22.2 px up, hangs on those: take the line's start from the bone, not from a number. The jerks of `bite` are at 0.1, 0.3 and 0.5 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
@@ -389,7 +427,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests, second set ([CHESTS.md](CHESTS.md) §5): done.
 4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses and final boss, then batch D. The King of the Castle, the Egg Timer, the Skipper, Brain Freeze, Jack and batch D: done. Left: the Sweeper and the Stacker with the hook's handle (BOSSES §23 and §25), only once james has played them and likes them.
+5. The Sandbox: its bosses and final boss, then batch D. The King of the Castle, the Egg Timer, the Skipper, Brain Freeze, Jack and batch D: done. Left: the Sweeper (BOSSES §23), only once james has played it and likes it, and the hook's handle (§25).
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
@@ -403,7 +441,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
     - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
     - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
-17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). **Done** (2026-12-28): `art/scripts/own_guns.py`, seen in the game by a robot. What was asked for:
+17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). **Done** (2026-12-28): `art/scripts/guns`, seen in the game by a robot. What was asked for:
     - **Rubber Duck Launcher** (`duck_launcher`): a toy that somebody took seriously. A wide short barrel of bright yellow, a clear drum with six ducks looking out, a teal collar at the muzzle.
     - **Pop-Up Blocker** (`popup_blocker`): office grey plastic with a small old monitor on top that faces the player. The magazine is a stack of windows with teal title bars.
     - **404** (`not_found`): an elegant pistol with pieces missing. Parts of the slide hang in the air where the rest should be, with teal edges. A Legendary, so it should look wrong on purpose.
@@ -438,6 +476,11 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Force Quit** (`force_quit`, Rare): a great axe of 2.6 blocks. The blade is a window's corner with the cross of its close button cut clean through, glowing.
     - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
     - **Delivered 2026-12-29,** the `_stand_in` helper is gone. Hand heights are the stand-ins' except Daisy Chain, whose leather is at −4 to −13 (hand at −11, third person 0.95), so that five links fit above it. Cron Job's blade is 22 pixels to the north and Force Quit's 16, the widest of the melee weapons. Not yet seen in the game's `held` run.
+21. **The five Legendary guns, a last pass** ([m1b/gun_rework.md](m1b/gun_rework.md)). Claude's call, 2026-12-31. For a local session with Blockbench, once their scripts in `art/scripts/guns` have made them: **Edge Case** (`edge_case`), **Long Context**
+    (`long_context`), **404** (`not_found`), **Ship It** (`ship_it`) and **Uplink** (`uplink`). Shape and texture up to Iron's Arms' own, `living` and `reload` by hand. Bone and animation names stay, also `charge_1` and on. After that the `.bbmodel` in `art/models` is the source and the script goes.
+
+**Waiting, after the jobs above: two weapon chests** ([CHESTS.md](CHESTS.md) §2). The Rare and the Red weapon chest (`chest_weapon_rare`, `chest_weapon_red`) share `chest_weapon`'s model and differ only by their light.
+Each wants a look of its own that reads from far off, the Red one the richest, and the ordinary one should then stop being red. Same bones and animation names; in code, `ChestKind.model()`.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
@@ -498,6 +541,62 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | E2 | **Cold Start** | 0.9 × 1.7 | A tall crew machine with its arms round itself, shivering. The block of ice is drawn by code (`ColdStartRenderer`), 1.15 × 2.0 | `body`, `arm_left`, `arm_right`, `legs` | `jump` 1.0 s: shakes, crouches → in the air for 0.45 s, lands. `idle` is the frozen pose |
 
 Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
+
+**Batch R: The ranch's play things** ([RANCH.md](RANCH.md) §4). **All in the game** (`ranch/play/client`). Toys somebody made with care in a barn: painted timber, brass and tin, warm red, cream, copper green and clay, nothing sleek. 16 pixels a block. All are entities or props of ours, so no model needs `hurt`, `death` or `spawn`. Names in `geo/entity` start with `ranch_`. In the order they are wanted.
+
+| # | Model | Size (blocks, wide × high × long) | What it is | Bones code uses | Animations | Used |
+|---|---|---|---|---|---|---|
+| R1 | **Engine** (`ranch_engine`) | 1.0 × 1.6 × 1.6 | A tank engine no taller than its driver: green boiler, brass dome, a tall funnel, a copper cab open at the back with a step to stand on. Two eyes and a line for its face on the front of the boiler, like theirs | `wheel_1`, `wheel_2` (turn about x, 0.5 across, code turns them), `funnel` (smoke leaves its top), `bell`, `seat` (the cab floor, 0.4 over the rails, 0.35 behind the middle) | `idle` 2.0 loop, puffing at the platform; `move` 0.8 loop, rods and a sway; `whistle` 0.6 | Railway 2 and 3, the front |
+| R2 | **Car** (`ranch_car`) | 1.0 × 0.9 × 1.4 | An open wagon with two benches one behind the other, a brass rail round it, a coupling at both ends. Three paints: red, cream, teal | `wheel_1`, `wheel_2`, `seat_1` (0.38 before the middle), `seat_2` (0.38 behind), both 0.4 over the rails | `idle` 2.0 loop, `move` 0.8 loop: rattles | Railway 2 (two), 3 (three) |
+| R3 | **Cart** (`ranch_cart`) | 1.0 × 0.8 × 1.4 | A mine cart somebody put cushions in, with a pump lever in the middle and a flag on a stick | `wheel_1`, `wheel_2`, `lever`, `flag`, `seat_1`, `seat_2` as in the car | `idle` 2.0 loop, `move` 0.8 loop: the lever pumps | Railway 1, alone |
+| R4 | **Springboard** (`ranch_springboard`) | 1.0 × 0.4 × 3.0 | A bent plank with a cream mat at its end, on a brass roller and two coil springs | `board` (origin at its fixed end; it bends about there) | `idle` still, `spring` 0.7: down at 0.1, up at 0.25, then trembles out | Trampoline 3 (two), swimming pool 3 (two). Its top is where one walks, level with the platform's floor |
+| R5 | **Trampoline mat** (`ranch_mat`) | 2 × 0.3 × 3, 4 × 0.3 × 3 and 5 × 0.3 × 5 | Dark blue cloth with a clay sunburst, springs all round | `mat` (its middle sinks) | `idle` still, `bounce` 0.6: 0.6 deep at 0.1, over the top at 0.25 | Trampoline 1 (4 × 3), 2 (three of 2 × 3), 3 (5 × 5). Lies in a frame of blocks |
+| R6 | **Ring lamp** (`ranch_ring_lamp`) | 0.8 × 0.9 × 0.8 | A theatre lamp on a hook, tin outside, brass inside, four shutters | `head` (code turns it about y and x), `light` (glow mask) | `idle` still, `sweep` 4.0 loop, `flash` 0.4 | Sparring stage 3, four under the beam |
+| R7 | **Bell** (`ranch_ring_bell`) | 0.6 × 0.9 × 0.4 | A brass bell on a post with a rope to pull | `bell`, `rope` | `idle` still, `ring` 0.8, struck at 0.05 and 0.35 | Sparring stage 2 and 3, at the ring's front corner. People ring it |
+| R8 | **Straw head** (`ranch_straw_head`) | 0.6 × 0.9 × 0.6 | A scarecrow from the waist up on a stick: a straw sack with button eyes, a hat, two mitten hands. Four hats: straw, bowler, cap, none | `body`, `head`, `arms`, `hat_1` to `hat_3` (code shows one) | `idle` 3.0 loop, `cheer` 1.0 loop: arms up, hops; `boo` 1.0 loop | Sparring stage 3, the back rows of the benches, ten of them |
+| R9 | **Bathing ring** (`ranch_bathing_ring`) | 1.1 × 0.4 × 1.1 | A rubber ring with a duck's head in front. Two paints: yellow, teal | `head` | `idle` 3.0 loop, rocking on water; `squeak` 0.3 | Swimming pool 1 to 3, one or two on the water. A pet sits in it |
+
+**Batch L: Ranch life** ([RANCH.md](RANCH.md) §9). Props the pets play and work with at home. **All in the game** (`ranch/life/Prop`). The same toys' look as Batch R: painted timber, brass, warm red, cream, copper green and clay, 16 pixels a block, nothing sleek. All are props of ours: no `hurt`, `death` or `spawn`. A pet is 0.6 wide and 0.6 high without its gear, and its arms are two-pixel stubs, so what it holds floats in front of it or over its head. In the order they are wanted.
+
+| # | Model | Size (blocks, wide × high × long) | What it is | Bones code uses | Animations | Used |
+|---|---|---|---|---|---|---|
+| L1 | **Ball** (`ranch_ball`) | 0.72 round | A patched leather ball, clay and cream, one patch sewn on crooked. As round as boxes get, and it has to look right from every side, because it really rolls | `ball` (origin in its middle, code turns it) | `idle` still | On the meadow, fetch, volleyball |
+| L2 | **Fishing rod** (`ranch_rod`) | 0.1 × 1.4 × 0.3 | A stick with a cotton reel and a red cork. The line is drawn by code | `rod` (origin at its grip), `tip` (where the line begins), `reel` | `idle` 2.0 loop, `bite` 0.6 loop: the tip jerks | Fishing off the dock |
+| L3 | **Apple crate** (`ranch_crate`) | 0.7 × 0.5 × 0.5 | A slatted crate, heaped. Three loads: apples, carrots, empty | `load_1` to `load_3` (code shows one) | `idle` still | Carried over the head from the field to the kitchen |
+| L4 | **Winner's cup** (`ranch_cup`) | 0.4 × 0.5 × 0.3 | A tin mug somebody painted gold, with two ears and a star that is not quite in the middle | `cup` | `idle` still | The bout's winner, the race |
+| L5 | **Referee's whistle and bow tie** (`ranch_referee`) | 0.4 × 0.2 × 0.1 | A striped bow tie with a brass whistle on a string, worn under the chin (front of the body at 3 pixels up) | `tie`, `whistle` | `idle` still, `blow` 0.8 | The sparring stage |
+| L6 | **Drum** (`ranch_drum`) | 0.6 × 0.5 × 0.6 | A marching drum, red and cream with rope lacing, on a strap | `drum`, `stick_left`, `stick_right` | `idle` still, `beat` 0.8 loop | Whoever leads the parade |
+| L7 | **Banner** (`ranch_banner`) | 1.6 × 1.4 × 0.1 | Two poles with a cloth between them, a hand-painted clay sunburst and wobbly bunting. No words | `pole_left`, `pole_right`, `cloth_1` to `cloth_3` | `wave` 1.6 loop | The parade, two carry it. The race's finish |
+| L8 | **Little guitar** (`ranch_guitar`) | 0.3 × 0.2 × 0.8 | A cigar box with a neck and three strings | `guitar` | `idle` still, `strum` 0.4 loop | The singalong at the campfire |
+| L9 | **Patch for the barn roof** (`ranch_roof_patch`) | 2.0 × 0.3 × 2.0 | Three crossed boards with bent nails and one that says nothing | `board_1` to `board_3` | `idle` still, `nailed` 0.6: they land one after the other | After the vending machine came through |
+
+**Batch R3: the ranch's kitchen and garden** ([RANCH.md](RANCH.md) §3, §12b). **All in the game** (`ranch/food/client`). Props, not enemies: origin on the floor in the middle, front −Z, no `hurt`, `death` or `spawn`. **Look:** the ranch house's own things, warm: spruce, clay brick, copper, cream enamel, never the crew's casing. In this order.
+
+| # | Model | Box (blocks) | Silhouette | Parts code shows or hides | Animations | Where |
+|---|---|---|---|---|---|---|
+| R3-1 | **The dishes** (`ranch_dishes`) | 0.8 × 0.5 | Nine dishes in one model, each on the same clay plate with a cream rim, readable from 4 blocks: a round loaf with a cut slice, a golden half-moon turnover, a deep bowl of stew with a fish tail sticking out, a carrot cake with a slice gone, the feast (a low board with a little of everything). For pets, on a small tin plate with a paw-less pixel face stamped in: apple slices in a fan, three fish bites on a stick, carrot sticks in a cup, a jar of honey oats | `plate`, `tin`; one of `loaf`, `turnover`, `stew`, `cake`, `feast`, `apple_slices`, `fish_bites`, `carrot_sticks`, `honey_oats`; `steam` (code hides it once cold) | `idle` 2.0 s (loop, only the steam moves), `serve` 0.6 s (drops the last 4 px, the plate rings, lands at 0.25 s), `eaten` 0.8 s (the food shrinks bite by bite, three bites, the plate stays) | On the long table in the ranch house, one for you and one for your pet |
+| R3-2 | **The stove** (`ranch_stove`) | 2 × 1.6, level 3 up to 2.6 | A cast-iron stove that has a face without trying: two round hobs as eyes, the oven door as a mouth. It grows with the kitchen: small and black on four feet; a wide one of clay brick with copper rails; a cream enamel range with a copper hood and a clock | `level_1`, `level_2`, `level_3` (one shown), `fire` (glows), `door` | `idle` 2.0 s (loop, the fire breathes), `cook` 2.4 s (once: the door rattles, the lid of the pot is code's, puffs at 0.4, 1.0 and 1.6 s, a ring at 2.2 s) | Kitchen, north wall. A click opens the kitchen's screen |
+| R3-3 | **The pot** (`ranch_pot`) | 0.8 × 0.8 | A copper pot with a lid too small for it and a long wooden spoon | `lid`, `spoon`, `broth` (glows a little) | `idle` 3.0 s (loop, the lid lifts once), `stir` 2.0 s (loop, for a pet at work, RANCH §9), `done` 0.6 s (lid jumps off at 0.1 s and falls back) | On the stove |
+| R3-4 | **The rod stand** (`dock_rod`) | 1.0 × 1.4 | A rod in a stand made from half a barrel, a tin of bait beside it | `rod_1` to `rod_3` (bends), `line` (hidden until a cast), `reel` | `idle` 2.0 s (loop), `cast` 0.5 s (line out at 0.3 s), `wait` 1.0 s (loop), `bite` 0.4 s (bends right down), `pull` 0.6 s (fish out at 0.2 s) | End of the dock. A click casts |
+| R3-5 | **The fish** (`ranch_fish`) | 0.6 × 0.3 | A plump river fish, silver and clay, one eye far too big | `body`, `tail`, `fin_left`, `fin_right` | `swim` 1.0 s (loop), `flap` 0.4 s (loop, in the air) | Under the dock while the pond has any, and in the air when caught |
+| R3-6 | **The harvest basket** (`harvest_basket`) | 0.9 × 0.7 | A round basket of willow. What you have fills it | `wheat`, `carrots`, `apples`, `fish`, `flowers` | `idle`, `gain` 0.3 s (a hop) | By the kitchen door, each player's own pantry |
+
+**Batch R4: the sewing room at the ranch** ([RANCH.md](RANCH.md) §5). **All seven are in the game** (RANCH §15). R4-1 to R4-4 are furniture: no hurt, death or spawn, and all face the way they are looked at from. Warm wood, brass and undyed linen, 16 pixels a block.
+
+| # | Model | Box (blocks) | Silhouette | Parts that move | Animations and use |
+|---|---|---|---|---|---|
+| R4-1 | **Sewing machine** (`ranch_sewing_machine`) | 1.4 × 1.6, 0.9 deep | A black and gold machine with a round hand wheel, on an iron treadle table. A strip of cloth hangs off its front | `wheel`, `needle`, `treadle`, `cloth` | `idle` 4.0 (loop, cloth stirs). `sew` 1.6 (loop): treadle rocks, wheel turns twice, needle eight times, cloth creeps. Played when a piece is made or raised |
+| R4-2 | **Loom** (`ranch_loom`) | 2.0 × 2.0, 1.0 deep | An upright frame with a half woven cloth on it and a bench board below | `beater`, `shuttle`, `warp_1`, `warp_2`, `cloth` | `idle` 4.0 (loop). `weave` 2.0 (loop): the shuttle goes over and back, the beater follows, the warps swap. `cloth` is a bone of its own with a pale texture, so that code can tint it in a world's colour |
+| R4-3 | **Dye pot** (`ranch_dye_pot`) | 1.2 × 1.3 | A fat copper pot on three legs over coals, a wooden paddle in it, coloured drips down its side | `paddle`, `dye`, `bubble_1` to `bubble_3`, `drips` | `idle` 3.0 (loop, a slow bubble). `stir` 1.2 (loop). `dip` 1.0: a plop, a splash, the drips run. `dye` and `drips` are pale, code tints them. The coals must not be a bright orange floor |
+| R4-4 | **Mirror** (`ranch_mirror`) | 1.3 × 2.2, 0.5 deep | An oval standing mirror on a swivel in a carved frame, a hat hung on one corner | `glass`, `hat` | `idle` 6.0 (loop, a glint crosses the glass). `tilt` 0.8. No real reflection: a soft pale picture of a room |
+
+Clothes that blocks can't show well. Each hangs on the pet's bone `body` as the block version does (`subagent/client/ClothesLayer`), with its own origin where that piece's list has zero. Three looks in one model, as bones `plain`, `fine` and `grand`, of which code shows one. What takes the dye is a bone or texture of its own in pale gray; `grand` has a glow mask.
+
+| # | Model | Box (pixels) | Silhouette | Parts that move | Animations |
+|---|---|---|---|---|---|
+| R4-5 | **Ice Wings** (`clothes_ice_wings`) | 22 × 14 × 3 | Two wings of long ice feathers. Plain has three a side, fine five and a rim of snow, grand seven, clear and lit from inside | `wing_left`, `wing_right`, each with `tip` | `idle` 3.0 (loop, breathes), `fly` 0.8 (loop, small beats) |
+| R4-6 | **Leaf Cape** (`clothes_leaf_cape`) | 11 × 9 × 4 | Overlapping leaves in rows like scales, longer in the middle. Fine has blossoms along the hem, grand a collar of petals | `row_1` to `row_3` | `idle` 3.0 (loop), `fly` 1.0 (loop, the hem trails) |
+| R4-7 | **Quill Cap** (`clothes_quill_cap`) | 12 × 10 × 10 | A scholar's cap with one great curved quill. In blocks the quill is a stair, and it should be a curve | `quill`, `tassel` | `idle` 4.0 (loop, the quill nods, the tassel swings) |
 
 ## 9. Open
 
