@@ -1,6 +1,8 @@
 package com.killclaude.ai;
 
 import com.killclaude.combat.gun.own.OwnGuns;
+import com.killclaude.combat.spell.Spell;
+import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
@@ -65,17 +67,7 @@ public final class Facts {
         WEAPONS.put("ping", "a rapier, fast thin thrusts, can dart to an enemy up to fourteen blocks off, hit it and be back where they stood");
         WEAPONS.put("force_quit", "a great axe, slow heavy blows, one blow does triple to enemies at a third of their health or less and is ready again at once after a kill");
         for (var weapon : com.killclaude.combat.melee.kit.MeleeWeapons.all()) WEAPONS.put(weapon.id(), weapon.fact());
-        WEAPONS.put("heavy_load", "wand, throws rocks out of the floor and now and then a whole piece of the ground");
-        WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");
-        WEAPONS.put("prompt_wand", "wand, plain straight bolts, and a lance through everyone in a line");
-        WEAPONS.put("stack_overflow", "wand, each cast in a row sends one more seeking spark up to five, and lightning on everyone near");
-        WEAPONS.put("callback", "wand, rings of light that fly out and come back through everyone, and three big ones at once");
-        WEAPONS.put("bubble_sort", "wand, slow bubbles that burst on whatever they touch, and one huge bubble that carries light enemies off and bursts");
-        WEAPONS.put("extended_thinking", "wand, hold to draw an arrow of light that hits harder the longer it is held, and three full arrows at once");
-        WEAPONS.put("spin_lock", "wand, blades of wind at short range that shove enemies back, and a whirlwind that takes light enemies round with it");
-        WEAPONS.put("floating_point", "wand, heavy balls that throw enemies into the air, and a circle where everyone floats up and is thrown at the floor");
-        WEAPONS.put("overclock", "wand, a stream of fire at close range, and rings of fire pillars that break out round its owner");
-        WEAPONS.put("cutting_edge", "wand, wide crescents of light that go through everyone, and a sword of light ten blocks long swung across the room");
+        for (Spell spell : SpellModule.pool()) WEAPONS.put(spell.id, spell.style() + ", " + spell.about());
         WEAPONS.put("cherry_picks", "small throwing picks, they stick in enemies and walls and all fly back at once");
         WEAPONS.put("throw_exception", "a javelin, aimed long it goes through a whole row, can leap back and throw three");
     }

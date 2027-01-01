@@ -43,6 +43,16 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Higher tiers** stand out more; Common guns no longer glow.
 - **Eight builds are gone:** 40 guns drop now.
 
+## 0.2.5
+- **Magic styles:** wand, staff and tome each cast their own way; a tome floats open.
+- **Staffs:** two casts, then a bigger third; their big spells wind up first.
+- **Ember Wand** is now the Ember Staff.
+- **All three styles** in one button on the magic board. *(playground)*
+- **Tomes:** spellbooks have no charges now; a basic attack, and the big spell recharges.
+- **Hop Count:** a new wand of bouncing marbles, in place of the Prompt Wand.
+- **Wand tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare.
+- **Extended Thinking** is Common. Wand damage follows the new tiers.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

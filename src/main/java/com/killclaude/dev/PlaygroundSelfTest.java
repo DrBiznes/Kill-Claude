@@ -215,6 +215,8 @@ public final class PlaygroundSelfTest {
             Map.entry("builds", FirstLotScript::builds),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
+            // The three magic styles photographed, pose by pose.
+            Map.entry("magic", MagicPoseScript::poses),
             // A robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).
             Map.entry("jumps", MoveScripts::jumps),
             // The third swing leaps where the movement keys point (client/dev/BladeRobot).
@@ -516,6 +518,11 @@ public final class PlaygroundSelfTest {
     public static volatile String jumping;
     /** The movement keys the client holds for the Blade's third swing, "" for none, null for no swinging (client/dev/BladeRobot). */
     public static volatile String bladeKeys;
+
+    /** A picture the self-test client takes now, under this name after "magic_". */
+    public static volatile String snap;
+    /** The client plays left-handed. */
+    public static volatile boolean leftHanded;
 
     static void look(ServerPlayer player, Vec3 at) {
         player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);

@@ -60,13 +60,14 @@ public final class Unlocks {
         lock("garbage_collector", Deed.CROWD, 6);
         lock("stream_of_consciousness", Deed.GUN_KILLS, 400);
         lock("packet_storm", Deed.SHRINES, 5);
-        // Every Legendary weapon but one gun, one blade and one wand: Edge Case, Zero Latency and Stack Overflow (james, 2026-12-30).
+        // Every Legendary weapon but one gun, one blade and one wand: Edge Case, Zero Latency and Overclock (james, 2026-12-30).
         // Long Context, Reply All and the Book of Full Attention are above.
         lock("not_found", Deed.FAR_KILLS, 100);
         lock("ship_it", Deed.BIG_HITS, 150);
         lock("uplink", Deed.AIR_KILLS, 50);
         lock("singularity", Deed.MELEE_KILLS, 300);
         lock("hard_fork", Deed.BRANCHES, 8);
+        lock("floating_point", Deed.SPELL_KILLS, 200);
         lock("cutting_edge", Deed.SPELL_KILLS, 300);
         // Every Legendary passive but Cascading Failure. Two ask for the smaller item they go with.
         lock("orphan_process", Deed.CROWD, 5);

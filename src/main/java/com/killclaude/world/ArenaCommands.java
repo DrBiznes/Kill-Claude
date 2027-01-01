@@ -144,14 +144,14 @@ final class ArenaCommands {
         return out;
     }
 
-    /** Spellbook charges back to full (stand-in for room clear) and the grenade stacks topped up. */
+    /** Big spells ready again and the grenade stacks topped up. */
     private static int refill(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        int books = SpellModule.refillBooks(player);
+        int magic = SpellModule.recharge(player);
         // Also tops up bullets (the old Ammo button lives here now).
         for (ItemStack ammo : GunKit.bullets(GunTuning.ARENA_BULLETS)) player.getInventory().add(ammo);
-        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.arena.refill", books), false);
-        return books;
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.arena.refill", magic), false);
+        return magic;
     }
 
     private static List<ItemStack> withAmmo(List<ItemStack> guns) {

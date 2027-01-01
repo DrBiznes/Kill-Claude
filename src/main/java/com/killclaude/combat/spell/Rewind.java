@@ -75,8 +75,8 @@ final class Rewind {
             if (level.noCollision(player, player.getBoundingBox().move(moment.at.subtract(here)).deflate(0.05))) to = moment;
         }
         if (to == null) return false;
-        Spells.fx(level, Shape.STREAK, School.LIGHT, player, here.add(up), to.at.add(up), 1, 14);
-        Spells.fx(level, Shape.RING, School.LIGHT, player, to.at.add(0, 0.15, 0), Vec3.ZERO, 3, 0);
+        Magic.fx(level, Shape.STREAK, School.LIGHT, player, here.add(up), to.at.add(up), 1, 14);
+        Magic.fx(level, Shape.RING, School.LIGHT, player, to.at.add(0, 0.15, 0), Vec3.ZERO, 3, 0);
         player.stopRiding();
         player.teleportTo(level, to.at.x, to.at.y, to.at.z, Set.of(), player.getYRot(), player.getXRot());
         player.setDeltaMovement(Vec3.ZERO);

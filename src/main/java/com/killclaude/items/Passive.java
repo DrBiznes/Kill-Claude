@@ -9,7 +9,7 @@ import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.StatSheet.Op;
 import com.killclaude.combat.gun.GunKit;
-import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.combat.spell.SpellItem;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -33,7 +33,7 @@ public enum Passive {
     TURBO_BUTTON("turbo_button", Tier.COMMON, Stacking.upTo(3.5), BuildTag.of(BuildTag.SPEED, BuildTag.RAPID)),
     AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
     STACK_TRACE("stack_trace", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT)),
-    WARM_CACHE("warm_cache", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.WAND, BuildTag.AREA)),
+    WARM_CACHE("warm_cache", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.MAGIC, BuildTag.AREA)),
     LAZY_LOADING("lazy_loading", Tier.COMMON, Stacking.upTo(20), BuildTag.of(BuildTag.GUN)),
     FINE_TUNE("fine_tune", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
     AIR_GAP("air_gap", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.TANKY)),
@@ -53,7 +53,7 @@ public enum Passive {
     /** Each makes one sort of weapon likelier wherever one is rolled: {@code WeaponLoot.pulls}. */
     CLOSE_READING("close_reading", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.MELEE)),
     BULLET_POINTS("bullet_points", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.GUN)),
-    SPELL_CHECK("spell_check", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.WAND)),
+    SPELL_CHECK("spell_check", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.MAGIC)),
     // What builds are made of: Procs
     /** Luck itself, and what it does to everything else, is {@link Luck}. */
     LUCKY_SEED("lucky_seed", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
@@ -78,7 +78,7 @@ public enum Passive {
     CHERRY_PICK("cherry_pick", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
     // What makes the Hotfix better: HotfixPassives
     BACKPORT("backport", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
-    HOT_RELOAD("hot_reload", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.WAND)),
+    HOT_RELOAD("hot_reload", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.MAGIC)),
     ROLLBACK("rollback", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
     // Each is the special of one world's own shop and comes from nowhere else (docs/LOCALS.md §4): Specials
     PRETRAINING("pretraining", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
@@ -116,7 +116,7 @@ public enum Passive {
     HANG_TIME("hang_time", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.RAPID)),
     // Items 2.0, the second wave (§3f): the triggers nothing used, and the payoffs of shock, frost and the sky. What they do is in Wave2.
     LAST_TOKEN("last_token", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.HEAVY)),
-    RECURSION("recursion", Tier.RARE, Stacking.upTo(4), BuildTag.of(BuildTag.WAND, BuildTag.CHANCE)),
+    RECURSION("recursion", Tier.RARE, Stacking.upTo(4), BuildTag.of(BuildTag.MAGIC, BuildTag.CHANCE)),
     FLUSH("flush", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.AREA)),
     FOLLOW_THROUGH("follow_through", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.MELEE, BuildTag.AREA)),
     THERMAL_THROTTLE("thermal_throttle", Tier.UNCOMMON, Stacking.upTo(2.5), BuildTag.of(BuildTag.EFFECT, BuildTag.TANKY)),
@@ -174,7 +174,7 @@ public enum Passive {
         return switch (this) {
             case CLOSE_READING -> com.killclaude.combat.loot.WeaponLoot.Kind.MELEE_THROWN;
             case BULLET_POINTS -> com.killclaude.combat.loot.WeaponLoot.Kind.GUN;
-            case SPELL_CHECK -> com.killclaude.combat.loot.WeaponLoot.Kind.WAND;
+            case SPELL_CHECK -> com.killclaude.combat.loot.WeaponLoot.Kind.MAGIC;
             default -> null;
         };
     }
@@ -200,14 +200,14 @@ public enum Passive {
     boolean useful(ServerPlayer player) {
         return switch (this) {
             case LAZY_LOADING, RETRY -> player.getInventory().contains(GunKit::isGun);
-            case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
+            case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItem);
             case FAN_OUT -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
             case BUG_REPORT -> Procs.leavesEffects(player);
             case RETURN_CALL -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
             case LOAD_BALANCER -> ItemServer.count(player, CHAIN_OF_THOUGHT) + ItemServer.count(player, BROADCAST_STORM) + ItemServer.count(player, STATIC_CHARGE) > 0;
             case MARK_SWEEP -> ItemServer.count(player, MEMORY_LEAK) + ItemServer.count(player, SEGFAULT) > 0;
             case LAST_TOKEN, FLUSH -> player.getInventory().contains(GunKit::isGun);
-            case RECURSION -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
+            case RECURSION -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItem);
             // A second one opens nothing.
             case SWAP_SPACE -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;

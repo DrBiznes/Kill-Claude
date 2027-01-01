@@ -29,7 +29,7 @@ public record ShopPlan(Theme theme, @Nullable String aside, @Nullable UUID aside
         /** A bit of everything: whatever the seed picked. */
         ANYTHING(),
         /** For whoever shoots: guns, wands, and what helps them. */
-        RANGED(BuildTag.GUN, BuildTag.WAND),
+        RANGED(BuildTag.GUN, BuildTag.MAGIC),
         /** For staying alive, close up. */
         STURDY(BuildTag.TANKY, BuildTag.HEALING, BuildTag.MELEE);
 

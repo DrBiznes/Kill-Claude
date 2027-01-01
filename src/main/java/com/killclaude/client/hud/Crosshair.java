@@ -3,7 +3,8 @@ package com.killclaude.client.hud;
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.melee.MeleeItem;
-import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.combat.spell.ScrollItem;
+import com.killclaude.combat.spell.SpellItem;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.WhipItem;
 import com.killclaude.combat.thrown.GrenadeItem;
@@ -156,7 +157,7 @@ public final class Crosshair {
     private static Frame frameOf(ItemStack held) {
         Item item = held.getItem();
         if (item instanceof MeleeItem || item instanceof KitWeaponItem || item instanceof WhipItem) return Frame.BLADE;
-        if (item instanceof SpellItems.WandItem || item instanceof SpellItems.SpellbookItem || item instanceof SpellItems.ScrollItem) return Frame.SPELL;
+        if (item instanceof SpellItem || item instanceof ScrollItem) return Frame.SPELL;
         if (item instanceof GrenadeItem) return Frame.THROW;
         if (item instanceof ToolUseItem) return Frame.TOOL;
         return item instanceof HookshotItem ? Frame.HOOK : Frame.NONE;
@@ -178,9 +179,9 @@ public final class Crosshair {
 
     /** How far whatever is in the hand has come back, 0 to 1, or -1 when there is nothing to wait for. */
     private static float ready(ItemStack held, float partial) {
-        SpellItems.Recharge recharge = held.get(SpellModule.RECHARGE.get());
+        SpellItem.Recharge recharge = held.get(SpellModule.RECHARGE.get());
         if (recharge != null) {
-            long ticks = SpellItems.left(held, SpellItems.clientTime.getAsLong());
+            long ticks = SpellItem.left(held, SpellItem.clientTime.getAsLong());
             return ticks <= 0 ? -1 : 1 - Math.max(0, ticks - partial) / recharge.total();
         }
         return wait < BAR_MIN_WAIT || held.getItem() != waitingFor ? -1 : 1 - left;

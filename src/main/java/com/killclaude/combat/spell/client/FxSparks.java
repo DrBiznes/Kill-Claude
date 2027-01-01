@@ -11,7 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /** The loose bits of a spell: sparks, embers, frost, smoke. Our own list, because vanilla particles can't be stretched or lit. */
-final class FxSparks {
+public final class FxSparks {
     private FxSparks() {}
 
     private static final int MAX = 2400;
@@ -20,7 +20,7 @@ final class FxSparks {
     static final RandomSource RANDOM = RandomSource.create();
     private static final List<Spark> LIVE = new ArrayList<>();
 
-    static final class Spark {
+    public static final class Spark {
         private Vec3 at, before, speed;
         private final Cell cell;
         private final Layer layer;
@@ -46,20 +46,20 @@ final class FxSparks {
         }
 
         /** Blocks per tick, per tick; positive falls. */
-        Spark gravity(double g) { gravity = g; return this; }
-        Spark drag(double d) { drag = d; return this; }
+        public Spark gravity(double g) { gravity = g; return this; }
+        public Spark drag(double d) { drag = d; return this; }
         /** Final size over first size; the default shrinks to nothing. */
-        Spark grow(double g) { grow = g; return this; }
-        Spark alpha(float a) { alpha = a; return this; }
+        public Spark grow(double g) { grow = g; return this; }
+        public Spark alpha(float a) { alpha = a; return this; }
         /** Three flat colours in turn instead of a blend, the way fire is drawn. */
-        Spark burning(int rgb) { middle = rgb; return this; }
+        public Spark burning(int rgb) { middle = rgb; return this; }
         /** Drawn as a line along its flight. */
-        Spark streak() { streak = true; return this; }
+        public Spark streak() { streak = true; return this; }
         /** Falls in toward a point instead of flying free. */
-        Spark toward(Vec3 p) { toward = p; return this; }
+        public Spark toward(Vec3 p) { toward = p; return this; }
     }
 
-    static Spark add(Layer layer, Cell cell, Vec3 at, Vec3 speed, double size, int life, int from, int to) {
+    public static Spark add(Layer layer, Cell cell, Vec3 at, Vec3 speed, double size, int life, int from, int to) {
         Spark s = new Spark(layer, cell, at, speed, size, life, from, to);
         ParticleStatus status = Minecraft.getInstance().options.particles().get();
         boolean skip = status == ParticleStatus.MINIMAL ? RANDOM.nextInt(4) != 0 : status == ParticleStatus.DECREASED && RANDOM.nextInt(2) != 0;
@@ -68,11 +68,11 @@ final class FxSparks {
         return s;
     }
 
-    static Vec3 any() {
+    public static Vec3 any() {
         return new Vec3(RANDOM.nextGaussian(), RANDOM.nextGaussian(), RANDOM.nextGaussian()).normalize();
     }
 
-    static double range(double lo, double hi) {
+    public static double range(double lo, double hi) {
         return lo + RANDOM.nextDouble() * (hi - lo);
     }
 

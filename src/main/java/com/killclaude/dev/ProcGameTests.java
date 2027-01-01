@@ -78,7 +78,7 @@ public final class ProcGameTests {
         s.near(Luck.of(s.player), 0, "luck without the seed");
         // The three that pull a sort of weapon (docs/TIERS.md §3): alone, with the starting set, and at the weapon shrine, where the set doesn't count.
         var loot = com.killclaude.combat.loot.WeaponLoot.Kind.values();
-        int melee = com.killclaude.combat.loot.WeaponLoot.Kind.MELEE_THROWN.ordinal(), wand = com.killclaude.combat.loot.WeaponLoot.Kind.WAND.ordinal();
+        int melee = com.killclaude.combat.loot.WeaponLoot.Kind.MELEE_THROWN.ordinal(), wand = com.killclaude.combat.loot.WeaponLoot.Kind.MAGIC.ordinal();
         s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, true)[melee], 0.75, "the Blade's own pull");
         s.give(Passive.CLOSE_READING, 2);
         s.give(Passive.SPELL_CHECK, 1);

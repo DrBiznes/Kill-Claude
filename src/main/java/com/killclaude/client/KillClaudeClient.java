@@ -43,6 +43,7 @@ public final class KillClaudeClient {
         HudClient.init(modBus);
         com.killclaude.camera.client.CameraClient.init(modBus, container);
         com.killclaude.motion.client.MotionClient.init(modBus);
+        com.killclaude.combat.spell.client.style.MagicStyles.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);

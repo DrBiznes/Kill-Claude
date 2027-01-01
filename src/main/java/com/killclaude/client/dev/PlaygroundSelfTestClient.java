@@ -253,6 +253,16 @@ public final class PlaygroundSelfTestClient {
             PlaygroundSelfTest.aimNow = CameraClient.aim();
             PlaygroundSelfTest.cameraNow = mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition());
             PlaygroundSelfTest.viewNow = CameraClient.side() ? "side" : CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
+            var arm = PlaygroundSelfTest.leftHanded ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT;
+            if (mc.options.mainHand().get() != arm) {
+                mc.options.mainHand().set(arm);
+                mc.options.broadcastOptions();
+            }
+            String snap = PlaygroundSelfTest.snap;
+            if (snap != null) {
+                PlaygroundSelfTest.snap = null;
+                Screenshot.grab(mc.gameDirectory, "magic_" + snap + ".png", mc.getMainRenderTarget(), message -> {});
+            }
             String asked = PlaygroundSelfTest.shot;
             if (asked != null) {
                 PlaygroundSelfTest.shot = null;

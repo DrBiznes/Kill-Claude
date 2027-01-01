@@ -102,7 +102,7 @@ public final class ChestStation extends BasicStation {
                 }),
                 action("note", "Claude's note", "on two of them", (player, row) -> {
                     row.shutFor(player);
-                    row.chests.note(ChestKind.WEAPON.id, player, Component.literal("You keep running out of arrows."), WeaponLoot.Kind.WAND, false);
+                    row.chests.note(ChestKind.WEAPON.id, player, Component.literal("You keep running out of arrows."), WeaponLoot.Kind.MAGIC, false);
                     row.chests.note(ChestKind.LARGE.id, player, Component.literal("I looked. It's good."), null, true);
                 }));
     }

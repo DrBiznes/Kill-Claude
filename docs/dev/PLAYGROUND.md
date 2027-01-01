@@ -102,7 +102,7 @@ Stand at the yellow line. Take a weapon from the menu and shoot east.
 - **TARGETS** puts up targets that can't die: **Row** (one each at 5, 10, 20, 30 and 40 blocks), **Crowd** (nine together at 10) or **Moving** (three speeds).
   **Target is a** goes through every enemy, because their sizes differ.
 - The number over a target is damage per second. When you stop for a moment, chat says what the burst did: damage, hits, seconds.
-- **Endless ammo** is a switch. **Refill** fills magazines and spellbook charges.
+- **Endless ammo** is a switch. **Refill** fills magazines and readies big spells.
 
 ### Testing enemies
 

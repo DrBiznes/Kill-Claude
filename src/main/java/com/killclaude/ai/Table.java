@@ -2,7 +2,7 @@ package com.killclaude.ai;
 
 import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.DamageEvent;
-import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.combat.spell.SpellItem;
 import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.PassiveItem;
@@ -440,7 +440,7 @@ final class Table {
         DamageEvent damage = ctx.damage();
         if (damage == null || ctx.procDepth() > 0 || damage.kind == DamageEvent.Kind.STATUS || !fightingFor(ctx.owner(), "wands_only")) return;
         Item with = BuiltInRegistries.ITEM.get(damage.sourceId);
-        if (!(with instanceof SpellItems.WandItem) && !(with instanceof PassiveItem)) broken = true;
+        if (!(with instanceof SpellItem) && !(with instanceof PassiveItem)) broken = true;
     }
 
     // ---- The end ---------------------------------------------------------------------------------

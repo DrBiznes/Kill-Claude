@@ -29,7 +29,6 @@ public final class ArsenalModule {
         ReplyModule.init(modBus);
         MeleeModule.init(modBus);
         modBus.addListener(ArsenalModule::registerPayloads);
-        SpellModule.registerTriggers();
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) ActionServer.tick(player);

@@ -12,7 +12,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 - **Everybody earns for themselves,** also in a friend's run. A guest who does what an item asks for keeps it at home.
 - **An item without a condition is there from the start.** Half or more are, which a game test checks, and at least one in every tier of weapons and passives, so nobody rolls a Legendary and gets something worse.
 - **Every Legendary passive is locked but one** (**Decided**, james, 2026-12-28): Cascading Failure.
-- **Every Legendary weapon is locked but one gun, one blade and one wand** (**Decided**, james, 2026-12-30; which three is Claude's call): Edge Case, Zero Latency and Stack Overflow. A game test checks it.
+- **Every Legendary weapon is locked but one gun, one blade and one wand** (**Decided**, james, 2026-12-30; which three is Claude's call): Edge Case, Zero Latency and Overclock. A game test checks it.
 - **Unlocking never changes the odds of a tier** ([TIERS.md](TIERS.md) §9). It makes a tier more varied.
 - **An item once earned stays earned,** also if its condition changes later.
 - **Losing counts.** At least one condition comes to you by playing at all, and one by going down.
@@ -24,7 +24,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Item | Tier | What to do |
 |---|---|---|
 | Retry | Common | Finish 3 runs. Losing counts |
-| Warm Cache | Common | Defeat 40 enemies with a wand or a spellbook in your hand |
+| Warm Cache | Common | Defeat 40 enemies with a magic weapon in your hand |
 | Lazy Loading | Common | Carry 5 weapons at once in a run |
 | Checksum Ring | Common | Win a fight with two hearts or less left |
 | Gradient Descent | Uncommon | Finish the branch The Drop Tower |
@@ -45,7 +45,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Broadcast Storm | Legendary | Carry 2 Chains of Thought at once |
 | Critical Path | Legendary | Carry 4 High Confidences at once |
 | Reply All | Legendary | Defeat 6 bosses |
-| Full Attention | Legendary | Defeat 150 enemies with a wand or a spellbook in your hand |
+| Full Attention | Legendary | Defeat 150 enemies with a magic weapon in your hand |
 | Long Context | Legendary | Win a run |
 
 **Weapons** (**Decided**, james, 2026-12-28, that more of them are unlocked; which and how is Claude's call):
@@ -73,7 +73,8 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Split Brain | Legendary | Land 200 crits |
 | God Object | Legendary | Defeat 10 enemies within 3 seconds |
 | Main Branch | Legendary | Finish 10 branches |
-| Cutting Edge | Legendary | Defeat 300 enemies with a wand or a spellbook in your hand |
+| Floating Point | Legendary | Defeat 200 enemies with a magic weapon in your hand |
+| Cutting Edge | Legendary | Defeat 300 enemies with a magic weapon in your hand |
 
 With the Frost Wand, Long Context, Reply All and Full Attention above that is 30 weapons locked and 76 free, of 106. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
 Of the forty melee weapons six are locked, all Legendary; the seventh, Zero Latency, is free. A melee weapon in a file of its own says itself what earns it (`earn()`), and a game test fails unless exactly its Legendaries do.

@@ -8,6 +8,9 @@ import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.staff.Staffs;
+import com.killclaude.combat.spell.tome.Tomes;
+import com.killclaude.combat.spell.wand.Wands;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.items.BuildTag;
@@ -335,10 +338,10 @@ public final class LootRolls {
     public static void registerFallbacks() {
         for (GunBuilds.GunBuild build : GunBuilds.all()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
-        fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
-        fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
-        fallback("book_attention", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
+        fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(Staffs.EMBER_WAND.get()));
+        fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(Wands.FROST_WAND.get()));
+        fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(Tomes.BOOK_OF_GARBAGE_COLLECTION.get()));
+        fallback("book_attention", Kind.WEAPON, 1.0, () -> new ItemStack(Tomes.BOOK_OF_FULL_ATTENTION.get()));
         fallback("whistle", Kind.WEAPON, 1.0, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
         fallback("interrupt", Kind.CONSUMABLE, 2.0, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 2));
         fallback("hard_reset", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 3));
