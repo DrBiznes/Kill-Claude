@@ -482,6 +482,8 @@ public final class Site {
     public boolean mapInside;
     /** Parts of an open level where the map looks inside all the same: a building big enough to get lost in, a cave. */
     public final List<AABB> mapInsides = new ArrayList<>();
+    /** Where there is no map at all, minimap or big: it would give away what a room asks you to remember. */
+    public final List<AABB> mapHidden = new ArrayList<>();
 
     /**
      * Somewhere worth finding again, marked on the locator bar and named on the map (HUD_AND_UI §2a). No sign stands over it.
@@ -601,6 +603,11 @@ public final class Site {
     public AABB zone() {
         int[] b = volume.bounds();
         return new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1).move(origin);
+    }
+
+    /** Whether somebody whose feet are at {@code feet}, in level coordinates, has no map. */
+    public boolean mapHidden(Vec3 feet) {
+        return mapHidden.stream().anyMatch(box -> box.contains(feet.x, feet.y + 0.1, feet.z));
     }
 
     /** Whether the minimap looks inside for somebody whose feet are at {@code feet}, in level coordinates. */

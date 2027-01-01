@@ -40,6 +40,12 @@ Then, on the pitch: "Lock in this design", and "Start the build".
 | james said | What was done | Now |
 |---|---|---|
 | The whole request | The design is [UTILITIES.md](UTILITIES.md). Step 1: the old utilities and tomes are deleted, the new ten are registered, only the Stop Button works | **Waiting** |
+## Notes of 2026-12-31, on The Toy Chest, for 0.2.4
+
+| james said | What was done | Now |
+|---|---|---|
+| "for the section where the marbles are falling from the ceiling can you put a few holes in the ground for people to fall into that way you have to remember where to walk since you will be looking up anyways thats the challenge of this room now" | Five holes in the marble room. A straight walk ends in one, a way round is always open, and whoever falls is back on the dry floor before that stretch with their crate ([NOON_AND_TOYS](layers/sandbox/NOON_AND_TOYS.md) §3) | **Waiting** |
+| Jack is "too easy you just throw the box at him three times we gotta make it a times thing or something else with throwing the box and then him throwing it back and you gotta catch it" | A rally: he throws it back, you catch it and throw again before a clock runs out, two, three and four hits a round ([BOSSES](BOSSES.md) §38) | **Waiting** |
 
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 

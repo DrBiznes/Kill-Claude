@@ -19,10 +19,17 @@ final class Cues {
 
     /** @param now it can be done this moment: bigger, teal, and beating */
     static void words(Component text, boolean now, float time, double up, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
-        float scale = 0.055f * (now ? 1.25f + 0.08f * Mth.sin(time * 0.35f) : 1);
         pose.pushPose();
         pose.translate(0, up, 0);
         pose.mulPose(dispatcher.cameraOrientation());
+        words(text, now, time, pose, buffers, font);
+        pose.popPose();
+    }
+
+    /** The same in a space that faces the camera already, its middle at 0. */
+    static void words(Component text, boolean now, float time, PoseStack pose, MultiBufferSource buffers, Font font) {
+        float scale = 0.055f * (now ? 1.25f + 0.08f * Mth.sin(time * 0.35f) : 1);
+        pose.pushPose();
         pose.scale(scale, -scale, scale);
         float left = -font.width(text) / 2f;
         int colour = now ? TEXT_NOW : TEXT;

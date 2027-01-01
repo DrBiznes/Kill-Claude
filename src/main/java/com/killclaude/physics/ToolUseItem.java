@@ -31,9 +31,7 @@ public final class ToolUseItem extends ActionItem {
     public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
         if (secondary) {
             if (GrabController.grab(player)) {
-                sound(player, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
-                SableBridge.Body body = SableBridge.info(player.serverLevel(), GrabController.held(player));
-                if (body != null) ToolFx.taken(player.serverLevel(), body.position());
+                taken(player);
             } else {
                 sound(player, SoundEvents.DISPENSER_FAIL, 0.5f, 1.4f);
             }
@@ -51,6 +49,12 @@ public final class ToolUseItem extends ActionItem {
         }
     }
 
+    private static void taken(ServerPlayer player) {
+        sound(player, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
+        SableBridge.Body body = SableBridge.info(player.serverLevel(), GrabController.held(player));
+        if (body != null) ToolFx.taken(player.serverLevel(), body.position());
+    }
+
     @Override
     public void release(ServerPlayer player, ItemStack stack, boolean secondary, int heldTicks) {
         if (secondary && GrabController.release(player)) sound(player, SoundEvents.BEACON_DEACTIVATE, 0.4f, 1.8f);
@@ -58,6 +62,7 @@ public final class ToolUseItem extends ActionItem {
 
     @Override
     public void heldTick(ServerPlayer player, ItemStack stack, int primaryTicks, int secondaryTicks) {
+        if (secondaryTicks > 0 && GrabController.catchNow(player)) taken(player);
         GrabController.tell(player);
     }
 

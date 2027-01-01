@@ -88,7 +88,7 @@ last as long as it deserves?
 | **The Toy Boat** (The Sandbox) | **The Skipper** (§28) | A deck that tips | It slides into the mast | An anchor to knock loose, then waves |
 | **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
-| **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
+| **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | A rally with one of his own crates | He hides under his lid, then his box rolls away |
 | **The Heist** (The Frontier) | **The Mail Hook** ([its page](layers/frontier/README.md), §5e), a crane arm on a mail van | Hookshot, things that go past | Its claw holds one thing: a mail sack, thrown at it or left where it reaches | It keeps its claw shut between grabs, then there are no more posts and it throws its own mail |
 | **Last Call** (The Frontier) | **The Player Piano** ([its page](layers/frontier/README.md), §5c), an upright that plays itself | Tool Use, kegs | A keg thrown into its open top tears the roll | It takes two kegs, then the bar's shutter is over its top and two more kegs on brass plates hold it up, as its branch's stockroom taught |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
@@ -1428,17 +1428,25 @@ Hitbox 2.4 × 3.6. About 34 px wide, 58 high.
 
 ## 38. Jack
 
-The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built.** A robot beats him in 92 s with real grabs and throws, no person has fought him.
+The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built.** james has beaten the first version. The rally only a robot has played: 110 and 164 s with real throws and catches, one return missed on purpose.
 
 **The room:** The Toy Chest's last one, radius 18, with its six loose crates. Everybody has Tool Use.
 
-**He opens when a crate hits him** while he looks out of his box: he falls over the edge and hangs there for 7 seconds. Thrown, pushed or swung all count (`physics/BodyTarget`), and it has to be a player's doing. His own throws give you the crates. The lid stops everything.
+**You beat him in a rally** (james, 2026-12-31, of the first version, where one crate was enough: "its too easy [...] throwing the box and then him throwing it back and you gotta catch it"). A crate thrown at him while he looks out of his box he **catches** and throws **back** at whoever threw it, in a slow, high arc. **Catch it** with Tool Use and throw it again before the clock runs out. The last hit of the rally knocks him over the edge, and he hangs there for 7 seconds. The numbers are Claude's call.
 
-| Round | What is new |
-|---|---|
-| 1 | He is always out |
-| 2 | **He hides.** 3 s under his lid with a little tune, then out for 9½ s. Have a crate ready |
-| 3 | **His box has wheels.** Under the lid it rolls to another corner first, and he pops out there |
+| Round | Hits it takes | Time to throw it, once caught | What is new |
+|---|---|---|---|
+| 1 | 2 | 4 s | He is always out |
+| 2 | 3 | 3.5 s | **He hides.** 3 s under his lid with a little tune, then out for 9½ s. Have a crate ready |
+| 3 | 4 | 3 s | **His box has wheels.** Under the lid it rolls to another corner first, and he pops out there |
+
+- **Faster each time:** his throw goes 9, 11, then 13 blocks a second along the floor, and is in the air for at least 1.1, 0.95, then 0.8 s.
+- **A miss, a clock run out or a lost crate** ends the rally. He giggles for 1.5 s and the count starts again. You have 0.7 s after it lands to still catch it, and one thrown before the clock ran out may still arrive. One that hits you hurts as any crate does.
+- **The catch is forgiving** (`GrabController.offer`): press or hold the button while you face the crate, up to 55° beside your look, and it is yours from 5 blocks away. It stops dead in your hand, so its speed can't break the grip. Only his return is caught like that. Every other crate still has to be on the crosshair.
+- **While a rally runs** he stays out, stays where he is and does nothing else, his bullet hell included, and no other crate counts.
+- **What you see:** a square over him for every hit it takes, teal for those he has had. While he winds up, a ring on the floor where it will come down. On its way "Catch it!" and a ring that closes in on the crate, white once it is in reach. In your hand a bar over the crate and a bigger one under "Throw it back!", red in the last second, with a tick that speeds up.
+- The lid stops everything. Only a thrown or pushed crate counts, not one you hold (`physics/BodyTarget`), and it has to be a player's doing.
+- **Nothing can be left over:** the easy catch lapses by itself after two ticks, and a rally whose crate or player is gone ends by its clock. In code: `JackEntity.Rally`.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
@@ -1446,9 +1454,9 @@ The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, 
 | **Glove** | 1.0 s, white line of 11 | A boxing glove on a spring | Step aside |
 | **Roll** (round 3) | 1.3 s, a wide white line | The box rolls along it | Off the line |
 
-- **What to do is shown:** a teal ring round the nearest crate and "Throw it at him!" while he is out.
+- **How to begin is shown:** a teal ring round the nearest crate and "Throw it at him!" while he is out and no rally runs.
 - He never takes a crate that somebody stands next to. Crates that leave the room come back.
-- **For a party:** a crate for each. **The director** never changes gravity or takes crates away here.
+- **For a party:** a crate for each to begin with, and anyone may catch what comes back. It goes to whoever threw last. **The director** never changes gravity or takes crates away here.
 
 Numbers (first guess): 130 health a round, Glove 4, Roll 3.
 
@@ -1480,6 +1488,8 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 | `pop`, `duck` | 0.4 s, 0.3 s, once | Out with the arms up; in, and the lid falls shut |
 | `spawn` | 2.0 s, once | The box drops in, the crank turns, he pops out at 1.6 s |
 | `telegraph_pitch`, `attack_pitch` | 1.6 s hold, 0.6 s once | Both arms up under the crate; throws at 0.05 s |
+| `telegraph_return`, `attack_return` | 1.1 s hold, 0.6 s once | Catches a crate in both mitts and is pushed back, lifts it over his head; tosses it at 0.05 s |
+| `ready`, `giggle` | 0.8 s, loops | Arms out for the next one, bouncing; holds his belly and laughs, after a miss |
 | `telegraph_glove`, `attack_glove` | 1.0 s hold, 0.95 s once | Winds up one arm; leans after it, glove furthest out at 0.25 s |
 | `telegraph_roll`, `attack_roll` | 1.3 s hold, 0.4 s loop | Lid shut, box rocking on its wheels; rolling |
 | `stunned` | 2.0 s, loop | Hanging over the front edge, arms down, bells swinging |
