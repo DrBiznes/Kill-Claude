@@ -1,5 +1,6 @@
 package com.killclaude.follower.client;
 
+import com.killclaude.client.SpeechBubble;
 import com.killclaude.follower.FollowerEntity;
 import com.killclaude.follower.WalkingClaude;
 import com.killclaude.world.hub.client.HubClient;
@@ -31,8 +32,8 @@ public final class FollowerClient {
         }
 
         @Override
-        protected boolean himself(FollowerEntity entity) {
-            return true;
+        protected SpeechBubble.Look look(FollowerEntity entity) {
+            return entity.wrongFace() ? SpeechBubble.Look.FORGED : SpeechBubble.Look.CLAUDE;
         }
 
         @Override

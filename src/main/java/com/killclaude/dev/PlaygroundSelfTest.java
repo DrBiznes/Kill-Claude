@@ -151,6 +151,8 @@ public final class PlaygroundSelfTest {
             Map.entry("miniatures", MiniatureScript::miniatures),
             // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
             Map.entry("people", HubPeopleScript::people),
+            // Our people talking with each other on the page PEOPLE TALKING, from behind and through the player's eyes: talk_*.png.
+            Map.entry("talk", TalkScript::talk),
             // The music board: every moment's song, a boss's rounds, a small fight, and the jukebox by hand.
             Map.entry("music", MusicScript::music),
             // Who lives in the Old Town, the stall, the bridge, the mine and on the jetty.
@@ -161,6 +163,7 @@ public final class PlaygroundSelfTest {
             Map.entry("host_people", HubHostScript::people),
             // And coming along into a run.
             Map.entry("follower", FollowerScript::along),
+            Map.entry("keeper_preview", FollowerScript::keeperPreview),
             // The first arrival in a run: the local by the way in runs up to him and says what to do.
             Map.entry("welcome", FollowerScript::welcome),
             Map.entry("host_chat", HubHostScript::chat),

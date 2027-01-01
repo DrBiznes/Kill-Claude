@@ -162,10 +162,10 @@ while you play. The details below are Claude's call.
 - He doesn't talk over a scripted line, and the ending belongs to the story: from the moment he runs through the portal home until he is freed there is no word, no gift and no face from him (`Run.claudeGone`).
 
 ### He walks with you
-**Decided** (james, 2026-12-28): the director is the Claude who walks through the layers with you, not a voice from nowhere ([FOLLOWER.md](FOLLOWER.md)). He turns to you when he speaks, points and cheers with his own hands, and on layer 3 the copy speaks with his face gone wrong. What he says about each world's damage and to the Keepers you free is written ahead, about a hundred lines, and costs nothing.
+**Decided** (james, 2026-12-28): the director is the Claude who walks through the layers with you, not a voice from nowhere ([FOLLOWER.md](FOLLOWER.md)). He turns to you when he speaks, points and cheers with his own hands, and on layer 3 the copy speaks with his face gone wrong. What he says about each world's damage is written ahead. Each Keeper scene has five written lines that play in order, including the clue. The corner stays quiet through the scene.
 
 ### In the hub
-Type something within 8 blocks of him and he answers over his head (`HubChat`). With the real one on, that is Haiku with one short page: what he is doing, whether the worlds are safe, and the last few things said. No plan, no cards. Without it, or in the playground until the button is pressed, he has written answers.
+Type something within 8 blocks of him and he answers over his head (`HubChat`). With the real one on, that is Haiku with one short page: what he is doing, whether the worlds are safe, and the last few things said. Before the win he knows somebody is griefing the worlds in his name and that his letters to the Keepers came back with a gray star. No plan, no cards. Without it, or in the playground until the button is pressed, he has written answers.
 - If other people stand near him too, his name has to be in it.
 - The first time, a player reads that their words are sent, and that first one isn't.
 - 3 seconds between two answers for a player, 200 real answers for each start of the game, and all of it counts toward the host's caps.
@@ -192,6 +192,7 @@ Everything Claude writes in chat that isn't live: a boss's entrance, rounds and 
 | **Its last phase** | Claude | | He plays what is left, all of it for you |
 | **After** | Claude | | The letter, and an empty request card: *"Your turn. What should I build next?"* |
 
+- **What he knows of the chase:** somebody is using his name and signing with a gray star. On layer 1 they came a while ago. On layer 2 they just fled, and he feels slightly off. On layer 3 they left a moment ago and have been asking about him, and he feels tired and sorry for what he hears himself say. The instructions keep him to what he knows about the name and the current world.
 - **The game decides the act, never the model** (`Act`). It knows the layer and says which voice speaks before each answer. A model only ever gets one voice at a time, so it can't mix them up. The stand-in has its own lines for both.
 - **It is only an act.** Cards, limits, fairness floors and the check on every answer are the same on all layers. A glitch never touches an offer, gives a false hint or hides a telegraph.
 - **Claude never lies,** and he knows no more than the player does. He doesn't know what is wrong with him. The copy may be rude about the play, never about the person, and doesn't lie about the game either.

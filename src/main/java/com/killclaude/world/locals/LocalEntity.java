@@ -1,6 +1,7 @@
 package com.killclaude.world.locals;
 
 import com.killclaude.combat.PlayerAlly;
+import com.killclaude.talk.Speaker;
 import com.killclaude.world.shop.Vendor;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * Somebody who lives in a layer: does their one thing, looks up and says a line when you come near, and hides from a fight.
  * You walk through them, shots pass through them, and nothing hurts them.
  */
-public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly, Vendor {
+public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly, Vendor, Speaker {
     /** What they are up to on top of their one thing. */
     public enum Mood { USUAL, HIDING, CHEERING }
 
@@ -242,6 +243,7 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
     }
 
     /** One line of a talk somebody else leads. */
+    @Override
     public void say(Component line, int ticks) {
         entityData.set(SAYS, line, true);
         quietAt = tickCount + ticks;
@@ -391,20 +393,18 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.6f);
     }
 
+    @Override
     public void hush() {
         quietAt = tickCount;
         entityData.set(SAYS, Component.empty());
     }
 
-    public boolean talking() {
-        return !says().getString().isEmpty();
-    }
-
-    /** Empty while they are quiet. */
+    @Override
     public Component says() {
         return entityData.get(SAYS);
     }
 
+    @Override
     public int saysFor() {
         return tickCount - saysSince;
     }
@@ -491,7 +491,7 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
         controllers.add(new AnimationController<LocalEntity>(this, "base", 4, state -> state.setAndContinue(switch (mood()) {
             case HIDING -> HIDE;
             case CHEERING -> CHEER;
-            case USUAL -> state.isMoving() ? MOVE : talking() && act() != Act.SIT ? TALK : ACTS[act().ordinal()];
+            case USUAL -> state.isMoving() ? MOVE : speaking() && act() != Act.SIT ? TALK : ACTS[act().ordinal()];
         })));
         controllers.add(new AnimationController<LocalEntity>(this, "action", 3, state -> PlayState.STOP).triggerableAnim("wave", WAVE));
     }

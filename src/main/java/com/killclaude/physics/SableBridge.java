@@ -3,6 +3,8 @@ package com.killclaude.physics;
 import com.killclaude.KillClaude;
 import com.killclaude.mixin.SableSectionsAccess;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.LivingEntityMovementExtension;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.block.BlockSubLevelCollisionShape;
 import dev.ryanhcode.sable.api.block.BlockWithSubLevelCollisionCallback;
@@ -429,6 +431,15 @@ public final class SableBridge {
     public static @Nullable UUID bodyUnder(Entity entity) {
         SubLevel body = Sable.HELPER.getTrackingSubLevel(entity);
         return body == null || body.isRemoved() ? null : body.getUniqueId();
+    }
+
+    /**
+     * For an entity that is put somewhere by hand: it no longer stands on any body and keeps none of one's speed. Sable only uses that speed up
+     * while the entity moves by itself, so one that is held for a while would be thrown by it when it is let go.
+     */
+    public static void letGo(Entity entity) {
+        if (entity instanceof EntityMovementExtension moved) moved.sable$setTrackingSubLevel(null);
+        if (entity instanceof LivingEntityMovementExtension living) living.sable$getInheritedVelocity().zero();
     }
 
     /** The way up of the body an entity stands on, if it stands on this block of it, or null. Safe on either side. */

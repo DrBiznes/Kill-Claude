@@ -48,7 +48,7 @@ final class HubPeopleScript {
             });
             // They talk by themselves: three pictures of a scene.
             for (int i = 0; i < 3; i++) then(75, player -> look(player, spot(player, "campfire")));
-            then(5, player -> check(player.serverLevel().getEntities(People.RESIDENT.get(), ResidentEntity::talking).size() <= 1, "one at a time, " + version));
+            then(5, player -> check(player.serverLevel().getEntities(People.RESIDENT.get(), ResidentEntity::speaking).size() <= 1, "one at a time, " + version));
             for (String id : new String[] {"sonnet5", "sonnet45", "haiku45"}) portrait(id);
 
             then(0, player -> stand(player, HubLayout.LAND.world(HubPeople.SPOTS.get("post_office").at())));

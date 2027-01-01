@@ -369,7 +369,7 @@ Asked for by james (playtest of 28 Dec): "improved ui for post game like dying a
 - **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
 - **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
 - **A layer is passed:** no ending and no title: a line at the top (§2x). The bands stayed far too long for something that is not an end (james, b6), and the title after them was still too much (james, 30 Dec).
-- **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. A lost run's second line is what killed you (*Deleted by …*), each player their own; with nothing to name there is none (james, 31 Dec). It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
+- **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. A lost run's second line is what killed you (*Deleted by …*), each player their own; with nothing to name there is none (james, 31 Dec). It stays until the way out, eight seconds at most. On a win it clears when the Keeper conversation comes into view. Not for leaving, and not in the ending, which has its own.
 - **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
 - One payload for these moments (`RunScreenPayload`: DOWN, OVER, RESULTS; PASSED is §2x).
 - **Not built:** following a teammate's view by a key; a page with every player's numbers side by side.
@@ -406,8 +406,33 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **What it no longer says:** *Take it back to the monument*. The line under the minimap says that (§2u).
 - It waits like a title while a crossing covers the screen (`Titles.hold`). It is a part of the layout (§2n). Everybody who is in the run or watching it gets it.
 - **Sent as** `RunScreenPayload`: PASSED with the branch's name and colour, or OVER with the outcome NEXT.
-- **Not this:** a run that is won or lost keeps its bands (§2p). The last layer of a practice run ends the run, so it gets those, and they do cover the Keeper there.
+- **Not this:** a run that is won or lost gets bands (§2p). On a win they give way when the Keeper conversation comes into view.
 - **Seen by nobody yet.** It compiles; no robot photographs the HUD.
+
+## 2y. People who talk (`client/SpeechBubble`, `talk`)
+
+**Asked for** (james, 2026-12-31): "rework our npc dialog boxes to be more like our floating dialog boxes around the maps and just be better in general for conversations between npcs". How is **Claude's call**.
+
+**The model** is the chat beside a build and the work order beside a damaged one (ROOM_KIT §4c, `ChatBubbles`): round light paper, dark letters, his star. Every box over a head is that now: Claude, the hub's people, shopkeepers, locals, Keepers, pets. Our dark box stays for what the game itself explains.
+
+| Who | Paper | Before the name | Letters |
+|---|---|---|---|
+| Claude himself | Ivory | His star, in clay. Gray if the line began with the wrong face | Voice |
+| Another Claude: the hub's people, shopkeepers | Oat | Their own face, from their skin | Body |
+| A Keeper, a local, a pet | Oat | A green key, a brown house, a violet paw | Body |
+
+- **The name stands over the line,** in Small, and a point under the box goes to the speaker's head.
+- **Nobody covers anybody.** The newest line hangs over its speaker. The one before it slides up, as in a chat, or aside where the screen ends, and its paper fades a little. The rules are in `talk/BubbleLayout`, without Minecraft, so game tests hold them.
+- **No name over a head** within six blocks of somebody who speaks: it was drawn into the middle of their line.
+- **From behind** (CAMERA §3) the player's own head and back count as something in the way: a box goes aside or over them. In both views a box stays in the picture as long as its speaker's head is in it. In a Keeper conversation in first person, the held weapon also counts as something in the way.
+- **A line is never cut off by the answer.** It has half a second for every ten letters and 1.7 seconds more, 2.5 at least. Then the next one speaks, and the line before stays three seconds longer.
+- **It fits:** 124 font pixels wide, 190 if it would take more than four rows or brings its own (a haiku).
+- **In shops,** price tags and floating stock cover dialogue where they overlap. The shelf item line and detail card also draw over dialogue. A box usually hangs a little towards the camera, and walls still cover it.
+
+**In a scene, say a line with `Talk.say(who, line)`.** It answers how many ticks to wait before the next one. Don't hush whoever spoke before, and don't make up a time of your own. `hush()` is for a scene that is broken off. Who can speak is a `talk/Speaker`: Claude and the hub's people, locals, Keepers. Used by the first arrival (`Opening`), Claude and a Keeper (`WalkingClaude`) and the campfire.
+**A new kind of speaker** calls `SpeechBubble.draw` at the end of its renderer, every frame, also with an empty line, and picks a `Look` or adds one.
+
+**Trying it:** playground, page PEOPLE TALKING: **Claude and a Keeper**, **Claude and Porch**, **Three at once**. Robot: `KC_SELFTEST_ONLY=talk`, two minutes, pictures `talk_*.png` from behind and through your own eyes.
 
 ## 2w. Text has to fit
 

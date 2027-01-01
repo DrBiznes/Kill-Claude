@@ -19,12 +19,19 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.5
+**Story and talk**
+- **The chase** gets closer with new arrival and Keeper conversations.
+- **Speech boxes** look like the chats beside the builds, and show who is speaking.
+- **(fix)** When people talk in turn, no box covers another or vanishes before you have read it.
+- **People talking:** watch two or three of them talk. *(playground)*
+
 **The ranch**
 - **Ranch:** wools and bosses pay timber and cloth. Errands are gone.
 - **Play things:** build trampolines, a sparring stage, a pool and a railway. Your pets get stronger.
 - **Garden and kitchen:** branches make your garden grow. Cook a meal and a treat for runs.
 - **The sewing room:** outfits in three tiers, plain hats and scarves, and dyes.
 - **Ranch life:** everybody sees everybody's pets at home, with far more to do there.
+- **Ranch pets:** fixed pets sometimes being thrown into the sky after playing.
 
 **Melee**
 - **Forty melee weapons,** up from sixteen, with daggers, fists and whips, and found far more often.

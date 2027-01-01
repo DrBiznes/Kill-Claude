@@ -21,7 +21,7 @@ None of them is a Claude, so none can be taken for the shopkeepers of [SHOPKEEPE
 
 - **Eight or nine in each main area, one of them in the shop,** each at one spot with one loop: sweeps, waters, sits, digs, looks through a spyglass, walks to and fro over a few blocks. Not in branches or on the arena.
 - **Never in the way:** you can walk through them, shots pass through them, nothing goes for them and nothing hurts them.
-- **They look at you** when you come near and say one line. A right click gets another, never the same twice in a row. The bubble is the shopkeepers'.
+- **They look at you** when you come near and say one line. A right click gets another, never the same twice in a row. The bubble is everybody's (HUD_AND_UI §2y).
 - **In a fight within 24 blocks** they hide, as in §1, and say nothing.
 - **When the last boss is beaten** they cheer, and from then on their lines are the glad ones.
 

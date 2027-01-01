@@ -71,7 +71,29 @@ public final class FloatingBox {
         return Math.round((argb >>> 24) * alpha) << 24 | argb & 0xFFFFFF;
     }
 
-    static void fill(VertexConsumer box, Matrix4f at, float x0, float y0, float x1, float y1, int argb) {
+    /** How much the first rows of a bubble are shorter on each side: its round corners. */
+    private static final int[] ROUND = {3, 2, 1};
+
+    /** The paper of a chat bubble, with round corners. */
+    public static void rounded(VertexConsumer box, Matrix4f at, int x, int y, int wide, int high, int argb) {
+        for (int i = 0; i < ROUND.length; i++) {
+            fill(box, at, x + ROUND[i], y + i, x + wide - ROUND[i], y + i + 1, argb);
+            fill(box, at, x + ROUND[i], y + high - i - 1, x + wide - ROUND[i], y + high - i, argb);
+        }
+        fill(box, at, x, y + ROUND.length, x + wide, y + high - ROUND.length, argb);
+    }
+
+    /** Claude's star, seven by seven. */
+    public static final String[] STAR = {"...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."};
+
+    /** A small drawing in one colour, a pixel for each {@code #}. */
+    public static void pixels(VertexConsumer box, Matrix4f at, String[] drawing, int x, int y, int argb) {
+        for (int row = 0; row < drawing.length; row++) for (int i = 0; i < drawing[row].length(); i++) {
+            if (drawing[row].charAt(i) == '#') fill(box, at, x + i, y + row, x + i + 1, y + row + 1, argb);
+        }
+    }
+
+    public static void fill(VertexConsumer box, Matrix4f at, float x0, float y0, float x1, float y1, int argb) {
         box.addVertex(at, x0, y0, 0).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
         box.addVertex(at, x0, y1, 0).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
         box.addVertex(at, x1, y1, 0).setColor(argb).setLight(LightTexture.FULL_BRIGHT);

@@ -1,5 +1,6 @@
 package com.killclaude.world.hub;
 
+import com.killclaude.talk.Speaker;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** A Claude who talks in a bubble over their head, and can sit down. */
-public abstract class TalkingClaude extends ClaudeEntity {
+public abstract class TalkingClaude extends ClaudeEntity implements Speaker {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(TalkingClaude.class, EntityDataSerializers.COMPONENT);
     private static final EntityDataAccessor<Boolean> SITS = SynchedEntityData.defineId(TalkingClaude.class, EntityDataSerializers.BOOLEAN);
 
@@ -43,7 +44,7 @@ public abstract class TalkingClaude extends ClaudeEntity {
         if (tickCount % 5 == 0 && tickCount >= quietAt && talking()) entityData.set(SAYS, Component.empty());
     }
 
-    /** @param ticks how long the bubble stays */
+    @Override
     public void say(Component line, int ticks) {
         entityData.set(SAYS, line, true);
         quietAt = tickCount + ticks;
@@ -55,6 +56,7 @@ public abstract class TalkingClaude extends ClaudeEntity {
         say(line, 60 + line.getString().length());
     }
 
+    @Override
     public void hush() {
         quietAt = tickCount;
         entityData.set(SAYS, Component.empty());
@@ -65,21 +67,18 @@ public abstract class TalkingClaude extends ClaudeEntity {
         lookUntil = tickCount + ticks;
     }
 
-    public boolean talking() {
-        return !entityData.get(SAYS).getString().isEmpty();
-    }
-
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (SAYS.equals(key)) saysSince = tickCount;
     }
 
-    /** Empty while they are quiet. */
+    @Override
     public Component says() {
         return entityData.get(SAYS);
     }
 
+    @Override
     public int saysFor() {
         return tickCount - saysSince;
     }

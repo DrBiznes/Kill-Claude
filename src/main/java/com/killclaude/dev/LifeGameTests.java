@@ -103,6 +103,9 @@ public final class LifeGameTests {
     /** The real ranch, where the hub has it, once for all of these tests. The dimension of the hub doesn't exist here. */
     static ServerLevel ranch(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        // A test that failed has not taken its players off the ranch, and the pets of the next one would make room for them.
+        AABB there = AABB.ofSize(land().world(HubRanch.MIDDLE), 160, 90, 160);
+        for (ServerPlayer stayed : List.copyOf(level.players())) if (there.contains(stayed.position())) TestKit.leave(stayed);
         Site land = land();
         BlockPos from = land.world(new BlockPos(WEST, 0, NORTH)), to = land.world(new BlockPos(EAST, 0, SOUTH));
         for (int x = (from.getX() >> 4) - 1; x <= (to.getX() >> 4) + 1; x++) for (int z = (from.getZ() >> 4) - 1; z <= (to.getZ() >> 4) + 1; z++) {

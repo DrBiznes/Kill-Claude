@@ -220,7 +220,8 @@ public final class SubagentBoostGameTests {
                 r.enemies.forEach(enemy -> enemy.setHealth(500));
                 RocketEntity.launch(r.player, gone, at.add(0, 0.4, 0), new Vec3(0, -1, 0), 0, go.has);
                 RocketEntity.launch(r.player, direct, direct.position().add(0, 0.3, -1.5), new Vec3(0, 0, 1), 0, go.has);
-                up[0] = RocketEntity.launch(r.player, gone, r.spot(0, 0).add(0, 30, 0), new Vec3(0, 1, 0), 0, go.has);
+                // High over every other test's stage: they stay in the world, and some are above this one.
+                up[0] = RocketEntity.launch(r.player, gone, r.spot(0, 0).add(0, 100, 0), new Vec3(0, 1, 0), 0, go.has);
             });
             helper.runAtTickTime(from + 20, () -> {
                 r.reaches(go, r.lost(nearer) > 0, r.lost(farther) > 0);

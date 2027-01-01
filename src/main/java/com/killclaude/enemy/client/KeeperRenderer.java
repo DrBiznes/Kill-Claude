@@ -62,6 +62,6 @@ public class KeeperRenderer extends GeoEntityRenderer<KeeperEntity> {
     @Override
     public void render(KeeperEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         super.render(entity, yaw, partialTick, pose, buffers, light);
-        SpeechBubble.draw(entity, entity.getBbHeight(), entity.says().getString(), entity.saysFor() + partialTick, partialTick, pose, buffers, this.entityRenderDispatcher, getFont());
+        SpeechBubble.draw(entity, entity.getBbHeight(), entity.says().getString(), SpeechBubble.Look.KEEPER, entity.saysFor() + partialTick, partialTick, pose, buffers, this.entityRenderDispatcher, getFont());
     }
 }

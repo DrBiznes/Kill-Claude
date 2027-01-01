@@ -55,10 +55,24 @@ public final class FollowerGameTests {
         helper.assertTrue(claude != null && !claude.isPickable() && !claude.canBeHitByProjectile() && !claude.isPushable() && !claude.canBeCollidedWith(), "somebody can run into him");
         helper.assertTrue(!claude.hurt(helper.getLevel().damageSources().generic(), 5), "he can be hurt");
         String base = "killclaude.follower.";
-        for (String event : new String[] {"arrive", "sees", "no_fighting", "after_fight", "keeper.meets", "keeper.answers", "keeper.goes"}) helper.assertTrue(Language.getInstance().has(base + event + ".1"), "nothing to say for " + event);
+        for (String event : new String[] {"arrive", "sees", "no_fighting", "after_fight"}) helper.assertTrue(Language.getInstance().has(base + event + ".1"), "nothing to say for " + event);
+        for (List<String> worlds : Layers.ROUTE) for (String world : worlds) {
+            checkScene(helper, base + "keeper." + world + ".a.");
+            checkScene(helper, base + "keeper." + world + ".b.");
+        }
+        checkScene(helper, base + "keeper.any.a.");
         Language.getInstance().getLanguageData().forEach((key, line) -> {
-            if (key.startsWith(base)) helper.assertTrue(line.length() <= 60 && !line.contains("Grok"), key + " is too long or says too much");
+            if (key.startsWith(base)) helper.assertTrue(line.length() <= 60 && !line.toLowerCase(java.util.Locale.ROOT).contains("grok"), key + " is too long or says too much");
         });
         helper.succeed();
+    }
+
+    private static void checkScene(GameTestHelper helper, String prefix) {
+        Language language = Language.getInstance();
+        for (int i = 1; i <= 5; i++) {
+            String key = prefix + i + (i % 2 == 0 ? ".keeper" : ".claude");
+            helper.assertTrue(language.has(key) && !language.getOrDefault(key).isBlank(), "missing " + key);
+        }
+        helper.assertTrue(language.getLanguageData().keySet().stream().filter(key -> key.startsWith(prefix)).count() == 5, "extra line in " + prefix);
     }
 }

@@ -28,7 +28,7 @@ skin that starts a little messed up and ends as a full Grok look. Who he is in t
 | Right-click him | Says something. The first time, what the shelves are about today |
 | Hit him, with anything in hand | Covers his face and complains. He can't be hurt or pushed |
 
-With several players he looks at the nearest one; his bubble is there for everyone. It is drawn in the look of our HUD, a little towards the camera, so that no price tag covers it.
+With several players he looks at the nearest one; his bubble is there for everyone. It looks like everybody's (HUD_AND_UI §2y) and hangs a little towards the camera, so that no price tag covers it.
 
 ## 3. His lines
 

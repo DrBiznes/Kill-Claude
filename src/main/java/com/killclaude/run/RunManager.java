@@ -371,11 +371,20 @@ public final class RunManager {
 
     /** Through these layers, with the last fight of the first one as already won, for practice. */
     public static @Nullable Component startWon(MinecraftServer server, Collection<ServerPlayer> players, List<String> route, long seed) {
+        return startWon(server, players, route, seed, Run.WON);
+    }
+
+    /** See a particular Keeper scene from up close in the playground. */
+    public static @Nullable Component previewKeeper(MinecraftServer server, Collection<ServerPlayer> players, String world, boolean sceneB) {
+        return startWon(server, players, List.of(world), sceneB ? 1L : 0L, Run.KEEPER_PREVIEW);
+    }
+
+    private static @Nullable Component startWon(MinecraftServer server, Collection<ServerPlayer> players, List<String> route, long seed, String practice) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
         if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
         lastMap = null;
         lastRoute = List.copyOf(route);
-        return start(server, players, RunChoices.start(route, seed), null, Run.WON, Run.Trial.NONE);
+        return start(server, players, RunChoices.start(route, seed), null, practice, Run.Trial.NONE);
     }
 
     private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {

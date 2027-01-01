@@ -564,6 +564,8 @@ public final class Director implements SavePart {
             if (System.nanoTime() - p.started < limit) return p;
             return failed(p, "too slow", Model.Problem.SLOW);
         }
+        // Hold a completed chat reply until the Keeper is done. Unfinished calls still time out above.
+        if (p == talking && run.ticks() < keeperUntil && !p.answer.isCompletedExceptionally()) return p;
         Decision raw;
         try {
             raw = p.answer.join();
@@ -642,6 +644,8 @@ public final class Director implements SavePart {
     // ---- Speaking --------------------------------------------------------------------------------
 
     private void answer(Decision d, Pending p) {
+        // A passing remark can go stale during the scene. Player replies wait in poll instead.
+        if (run.ticks() < keeperUntil) return;
         Ask ask = p.ask;
         Act.Voice voice = p.situation.voice();
         Decision.Reply reply = d.reply();
