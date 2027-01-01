@@ -1,4 +1,4 @@
-"""Builds the wands' and spellbooks' 3D models, their shared texture, and the scroll icon (docs/MAGIC.md §3).
+"""Builds the wands' 3D models and their shared texture (docs/MAGIC.md §3).
 
     python art/items/spell_models.py
 
@@ -329,14 +329,6 @@ def _ball_on_cover(mat, x, y, size):
 
 # id -> (the cover's material, its trim, what stands on its front)
 BOOKS = {
-    # A hole with a bright rim, tilted ring round it.
-    "book_of_garbage_collection": ("plum", "brass", [
-        box(8, 8, 10.4, 5.4, 5.4, 0.6, "void"), box(8, 8, 10.38, 5.4, 5.4, 0.6, "void", ("z", 45)),
-        box(8, 8, 10.8, 3.5, 3.5, 0.6, "ink"), box(8, 8, 10.78, 3.5, 3.5, 0.6, "ink", ("z", 45)), box(8, 8, 10.9, 8, 0.7, 0.8, "void", ("z", 22.5))]),
-    # An open eye with rays.
-    "book_of_full_attention": ("ivory", "brass", [
-        box(8, 8, 10.4, 7.2, 2.4, 0.6, "brass"), box(8, 8, 10.38, 4.6, 4.2, 0.6, "brass"), box(8, 8, 10.7, 3.4, 3.4, 0.6, "light"), box(8, 8, 10.68, 3.3, 3.3, 0.6, "light", ("z", 45)),
-        box(8, 8, 11.0, 1.3, 1.3, 0.6, "ink")] + [box(x, y, 10.4, 0.7, 2.2, 0.5, "light", ("z", a)) for x, y, a in ((8, 12.3, 0), (5, 11.6, 22.5), (11, 11.6, -22.5), (8, 3.7, 0), (5, 4.4, -22.5), (11, 4.4, 22.5))]),
     # A crescent moon, silver on black: a disc with another of the cover's colour over it, up and to the side.
     "dark_mode": ("ink", "silver", _ball_on_cover("silver", 8, 8, 5.6) + [box(9.5, 9.4, 10.85, 4.4, 4.4, 0.6, "ink"), box(9.5, 9.4, 10.83, 4.4, 4.4, 0.6, "ink", ("z", 45)),
                                                                         box(11.4, 4.6, 10.4, 0.8, 0.8, 0.5, "light", ("z", 45)), box(5, 12, 10.4, 0.7, 0.7, 0.5, "light", ("z", 45))]),
@@ -346,12 +338,6 @@ BOOKS = {
     # A flame over a chip.
     "overclock": ("char", "steel", [box(8, 6.2, 10.4, 5, 5, 0.6, "steel"), box(8, 6.2, 10.7, 3, 3, 0.5, "ink")]
                   + [box(x, 6.2, 10.3, 7, 0.5, 0.4, "brass") for x in (8,)] + [box(8, 10.6, 10.5, 3, 3, 0.6, "fire", ("z", 45)), box(8, 12.4, 10.6, 1.6, 1.6, 0.6, "fire", ("z", 45))]),
-    # A snowflake.
-    "book_of_cold_storage": ("steel", "silver", [box(8, 8, 10.4, 8, 0.8, 0.6, "frost", ("z", a)) for a in (-45, 0, 45)] + [box(8, 8, 10.45, 0.8, 8, 0.6, "frost")] + _ball_on_cover("frost", 8, 8, 2)),
-    # One that becomes two, then four.
-    "book_of_fork_bomb": ("wood", "brass", [box(8, 4.4, 10.4, 0.8, 3, 0.5, "brass"), box(8, 6, 10.4, 4.4, 0.8, 0.5, "brass")]
-                          + [box(x, 7.4, 10.4, 0.8, 3, 0.5, "brass") for x in (6, 10)] + [box(x, 9, 10.4, 2.4, 0.8, 0.5, "brass") for x in (6, 10)]
-                          + [p for x in (4.8, 7.2, 8.8, 11.2) for p in _ball_on_cover("fire", x, 11, 1.2)]),
     # A bolt of charge.
     "static_wand": ("steel", "brass", [box(9, 11, 10.4, 1.6, 4.4, 0.6, "shock", ("z", -22.5)), box(8, 8.4, 10.4, 4.6, 1.3, 0.6, "shock"), box(7, 5.6, 10.4, 1.6, 4.4, 0.6, "shock", ("z", -22.5))]),
 }
@@ -366,13 +352,9 @@ def books():
 # id -> (cover, its edge, the mark on it, the pages). Any other tome shows "plain".
 TOMES = {
     "plain": ((84, 58, 108), (214, 160, 64), (125, 255, 234), (240, 228, 198)),
-    "book_of_garbage_collection": ((58, 20, 46), (214, 160, 64), (255, 92, 166), (240, 228, 198)),
-    "book_of_full_attention": ((236, 232, 220), (214, 160, 64), (24, 190, 176), (252, 246, 226)),
     "dark_mode": ((14, 16, 26), (176, 194, 212), (244, 248, 255), (176, 182, 200)),
     "bubble_sort": ((86, 164, 220), (240, 250, 255), (255, 255, 255), (230, 246, 252)),
     "overclock": ((54, 38, 38), (222, 82, 28), (255, 200, 60), (240, 214, 170)),
-    "book_of_cold_storage": ((70, 108, 160), (200, 232, 255), (246, 253, 255), (224, 240, 248)),
-    "book_of_fork_bomb": ((92, 62, 44), (214, 160, 64), (255, 190, 50), (240, 228, 198)),
     "static_wand": ((44, 62, 92), (44, 236, 216), (214, 255, 250), (232, 240, 236)),
 }
 
@@ -415,30 +397,6 @@ def tome_textures():
         img.save(out / f"{name}.png")
 
 
-SCROLL = ["................", "...kkkkkkkkk....", "..kWwwwwwwwWk...", "..kkWWWWWWWkk...", "...kwwwwwwwk....", "...kw.....wk....",
-          "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kwwwwwwwk....", "..kkWWWWWWWkkk..",
-          "..kWwwwwwwwWkck.", "...kkkkkkkkkkCk.", "............ckc.", "................"]
-# 5 x 5, set into the sheet, and the two colours it is written in.
-GLYPHS = {"interrupt": (("c...c", ".c.c.", "..C..", ".c.c.", "c...c"), (214, 46, 74), (255, 150, 160)),
-          "undo": (("..c..", ".cc..", "cCCc.", ".cc.c", "..ccc"), (16, 140, 134), (31, 212, 192)),
-          "firewall": (("ccccc", "C.C.C", "ccccc", ".C.C.", "ccccc"), (31, 170, 160), (120, 235, 220)),
-          "meteor_shower": (("...c.", "..c.c", "CC.c.", "CCc..", ".C..."), (222, 120, 28), (196, 58, 30))}
-
-
-def scroll(name, glyph, ink, bright):
-    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": ink, "C": bright}
-    img = Image.new("RGBA", (16, 16))
-    for y, row in enumerate(SCROLL):
-        for x, ch in enumerate(row):
-            if 5 <= y <= 9 and 5 <= x <= 9:
-                ch = glyph[y - 5][x - 5]
-                ch = "w" if ch == "." else ch
-            if ch != ".":
-                img.putpixel((x, y), colours[ch] + (255,))
-    img.save(ASSETS / f"textures/item/scroll_of_{name}.png")
-    (ASSETS / f"models/item/scroll_of_{name}.json").write_text(json.dumps(
-        {"parent": "minecraft:item/generated", "textures": {"layer0": f"killclaude:item/scroll_of_{name}"}}, indent=2) + "\n")
-
 
 texture()
 wands()
@@ -446,5 +404,3 @@ for made in (hop_count, callback, ember_wand, heavy_load, extended_thinking, spi
     made()
 books()
 tome_textures()
-for name, (glyph, ink, bright) in GLYPHS.items():
-    scroll(name, glyph, ink, bright)

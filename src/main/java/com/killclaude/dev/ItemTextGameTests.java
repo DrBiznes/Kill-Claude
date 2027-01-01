@@ -265,9 +265,6 @@ public final class ItemTextGameTests {
 
         item(w, "heart_container.desc", CONTAINER_HP / 2);
         item(w, "heart_piece.desc", PIECES_PER_CONTAINER);
-        item(w, "hard_reset.desc", ThrownTuning.FRAG_DAMAGE, ThrownTuning.FRAG_RADIUS);
-        item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
-        item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
         item(w, "blade.more", KitTuning.RISING_DAMAGE, KitTuning.RISING_COOLDOWN / 20.0);
         item(w, "pointer.desc", 3, MeleeTuning.THRUST_DAMAGE, MeleeTuning.LONG_THRUST_DAMAGE);
@@ -280,7 +277,6 @@ public final class ItemTextGameTests {
         item(w, "git_pull.more", MeleeTuning.HOOK_DAMAGE, MeleeTuning.HOOK_RECHARGE / 20.0);
         item(w, "ban_hammer.desc", MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE, STACK_TRACE_BONUS * 100, MeleeTuning.BANNED_TICKS / 20.0);
         item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WAVE_DAMAGE, MeleeTuning.BAN_WAVE_RADIUS, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
-        item(w, "zip_bomb.desc", ThrownTuning.ZIP_RADIUS, ThrownTuning.ZIP_DAMAGE);
         item(w, "cherry_picks.desc", ThrownTuning.PICK_DAMAGE, ThrownTuning.PICKS);
         item(w, "cherry_picks.more", ThrownTuning.PICK_BACK_DAMAGE);
         item(w, "throw_exception.desc", ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.JAVELIN_FULL_DAMAGE);
@@ -309,10 +305,6 @@ public final class ItemTextGameTests {
         item(w, "tagging_whip.desc", SummonTuning.WHIP_DAMAGE, SummonTuning.TAG_COMPANION_BONUS * 100, SummonTuning.TAG_TICKS / 20.0);
 
         for (Spell spell : SpellModule.spells()) spell.says().forEach((line, real) -> item(w, spell.id + "." + line, real));
-        item(w, "scroll_of_undo.desc", SpellTuning.UNDO_TICKS / 20.0);
-        item(w, "scroll_of_firewall.desc", SpellTuning.WALL_TICKS / 20.0);
-        item(w, "scroll_of_firewall.more", SpellTuning.WALL_WIDTH, SpellTuning.WALL_DAMAGE * 20 / SpellTuning.FIREWALL_DAMAGE_EVERY);
-        item(w, "scroll_of_meteor_shower.desc", SpellTuning.SHOWER_ROCKS, SpellTuning.SHOWER_DAMAGE);
 
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);

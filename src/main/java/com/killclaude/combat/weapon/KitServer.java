@@ -58,6 +58,14 @@ final class KitServer {
 
     private static final Map<UUID, State> STATES = new HashMap<>();
 
+    /** The Blade's rising slash is ready at once ({@link KitModule#readyRising}). */
+    static void readyRising(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        if (s != null) s.risingReadyAt = 0;
+        player.getCooldowns().removeCooldown(KitRegistry.BLADE.get());
+        sendCooldown(player, ActionSlot.SECONDARY, 0, 0);
+    }
+
     static void forget(ServerPlayer player) {
         STATES.remove(player.getUUID());
     }
@@ -260,7 +268,9 @@ final class KitServer {
     }
 
     private static void risingSlash(ServerPlayer player, State s, int now) {
-        int cooldown = Mth.ceil(KitTuning.scaled(KitTuning.RISING_COOLDOWN, stat(player, Stat.COOLDOWN_RATE)));
+        // Under sudo it is back the next tick.
+        int cooldown = com.killclaude.utility.sudo.Sudo.active(player) ? 1
+                : Mth.ceil(KitTuning.scaled(KitTuning.RISING_COOLDOWN, stat(player, Stat.COOLDOWN_RATE)));
         s.risingTotal = cooldown;
         s.risingReadyAt = now + cooldown;
         // The client refills its own air jump when it receives this fresh SECONDARY cooldown.

@@ -31,6 +31,7 @@ public final class KillClaudeClient {
         GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
+        com.killclaude.utility.client.UtilityClient.init(modBus);
         com.killclaude.items.fx.client.ItemFxClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
         com.killclaude.combat.loot.client.ShrineCards.init(modBus);

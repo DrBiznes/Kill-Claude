@@ -33,26 +33,17 @@ final class SpellScript {
     static void spells(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        for (boolean outside : new boolean[] {false, true}) {
-            then(1, player -> frontCamera = outside);
-            cast("firewall", SpellModule.SCROLL_OF_FIREWALL.get(), false, 1, 50, false);
-        }
-        then(1, player -> frontCamera = false);
-        cast("undo", SpellModule.SCROLL_OF_UNDO.get(), false, 1, 16, false);
         cast("cherry picks", com.killclaude.combat.thrown.ThrownModule.CHERRY_PICKS.get(), false, 50, 4);
         cast("javelin", com.killclaude.combat.thrown.ThrownModule.THROW_EXCEPTION.get(), false, 24, 24);
-        cast("zip bomb", com.killclaude.combat.thrown.ThrownModule.ZIP_BOMB.get(), false, 1, 60);
-        cast("meteor shower", SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 84);
         // Every magic weapon that drops: its basic attack, then its big spell (Spell#demo says for how long).
         for (Spell spell : SpellModule.pool()) {
             Spell.Demo demo = spell.demo();
             cast(spell.id, SpellModule.item(spell), false, demo.hold(), demo.watch());
             cast(spell.id + ", big", SpellModule.item(spell), true, 1, demo.big());
         }
-        // Two big ones as another player would see them.
+        // The same big one as another player would see it.
         then(1, player -> frontCamera = true);
         cast("thunderstrike, seen from outside", Wands.SPARK_WAND.get(), true, 1, 24);
-        cast("beam, seen from outside", Tomes.BOOK_OF_FULL_ATTENTION.get(), true, 1, 50);
         then(1, player -> {
             frontCamera = false;
             closeUp = false;

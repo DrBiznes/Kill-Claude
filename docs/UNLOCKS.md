@@ -17,7 +17,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 - **An item once earned stays earned,** also if its condition changes later.
 - **Losing counts.** At least one condition comes to you by playing at all, and one by going down.
 - **The playground gives every item,** and a run started there too, unless the board says otherwise.
-- **Not part of it:** healing, scrolls, grenades, armour and what a class starts with.
+- **Not part of it:** healing, utility items, armour and what a class starts with.
 
 ## 2. What the locked ones ask for
 
@@ -45,7 +45,6 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Broadcast Storm | Legendary | Carry 2 Chains of Thought at once |
 | Critical Path | Legendary | Carry 4 High Confidences at once |
 | Reply All | Legendary | Defeat 6 bosses |
-| Full Attention | Legendary | Defeat 150 enemies with a magic weapon in your hand |
 | Long Context | Legendary | Win a run |
 
 **Weapons** (**Decided**, james, 2026-12-28, that more of them are unlocked; which and how is Claude's call):

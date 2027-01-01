@@ -133,7 +133,8 @@ public final class WeaponLoot {
         int weapons = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (isWeapon(stack)) weapons++;
+            // What a Free Trial lends is not theirs.
+            if (isWeapon(stack) && !com.killclaude.utility.freetrial.Loans.isLoan(stack)) weapons++;
         }
         return weapons;
     }
@@ -148,9 +149,8 @@ public final class WeaponLoot {
     // --- Rolling --------------------------------------------------------------------------------------
 
     /**
-     * Fills {@link LootRolls}' WEAPON and CONSUMABLE kinds. Weapons are one entry per grade rather than one per
-     * item, because {@link #pick} chooses the item. The shrine source only ever gives guns. Supplies have no tier:
-     * a better grade gives more of them.
+     * Fills {@link LootRolls}' WEAPON kind. Weapons are one entry per grade rather than one per
+     * item, because {@link #pick} chooses the item. The shrine source only ever gives guns.
      */
     static void register() {
         Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST, LootRolls.Source.EXAM));
@@ -159,13 +159,6 @@ public final class WeaponLoot {
             entry("weapons", grade, chests, WEAPONS, Tier.COMMON);
             entry("good_weapons", grade, good, WEAPONS, Tier.UNCOMMON);
             entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN), Tier.COMMON);
-            supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
-            supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
-            supply("zip_bomb", grade, 30, ThrownModule.ZIP_BOMB, 1 + grade);
-            supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
-            supply("scroll_of_undo", grade, 20, SpellModule.SCROLL_OF_UNDO, grade == 3 ? 2 : 1);
-            supply("scroll_of_firewall", grade, 20, SpellModule.SCROLL_OF_FIREWALL, 2);
-            supply("scroll_of_meteor_shower", grade, 15, SpellModule.SCROLL_OF_METEOR_SHOWER, grade == 1 ? 1 : 2);
         }
         // A last boss's weapon is a rare event, so a rarer weapon: Uncommon or better on the first layer, Rare or better after it.
         LootRolls.register(new LootRolls.Entry("weapons/boss", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0, EnumSet.of(LootRolls.Source.EXAM),
@@ -177,10 +170,6 @@ public final class WeaponLoot {
     private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {
         LootRolls.register(new LootRolls.Entry("weapons/" + id + grade, LootRolls.Kind.WEAPON, grade, grade, 1.0, sources,
                 (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), Luck.of(player), random)), random, kinds).stack().get(), false));
-    }
-
-    private static void supply(String id, int grade, double weight, Supplier<? extends Item> item, int count) {
-        LootRolls.register("supply/" + id + grade, LootRolls.Kind.CONSUMABLE, grade, grade, weight, () -> new ItemStack(item.get(), count));
     }
 
     /** The bullets that come with a looted gun. */

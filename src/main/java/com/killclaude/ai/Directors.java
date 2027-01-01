@@ -62,6 +62,11 @@ public final class Directors {
         return Mode.PAGE;
     }
 
+    /** A utility item did its job: he hears of it. */
+    public static void used(ServerPlayer player, String id) {
+        if (director != null && run != null && run.has(player)) director.used(player, id);
+    }
+
     public static void init() {
         HubChat.init();
         WalkingClaude.listen((of, event) -> of == run && director != null && director.noticed(event));

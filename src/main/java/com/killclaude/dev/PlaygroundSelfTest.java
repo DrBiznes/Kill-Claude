@@ -100,6 +100,8 @@ public final class PlaygroundSelfTest {
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
             // Frame time with three other players and twelve enemies on screen.
             Map.entry("crowd", CrowdScript::crowd),
+            // The UTILITIES page, and each of the ten used once, with a picture.
+            Map.entry("utilities", UtilityScript::utilities),
             // Items going off on six enemies that stand still: missiles, lightning, blasts, kills, and a hit taken.
             Map.entry("procs", ProcScript::procs),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
@@ -339,7 +341,7 @@ public final class PlaygroundSelfTest {
             Map.entry("last_blow", b -> LastFightRobot.play(b, "blow")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
-            // Everything the main areas want clicked, with a sword and with a grenade in hand.
+            // Everything the main areas want clicked, with a sword and with a thrown item in hand.
             Map.entry("run_armed", ArmedScript::clicks),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
@@ -567,6 +569,8 @@ public final class PlaygroundSelfTest {
     public static volatile Boolean ourView;
     /** Only the pictures that are asked for by name. */
     public static volatile boolean namedOnly;
+    /** A script wants one picture now, under this name. */
+    public static volatile String shotName;
     /** A picture every second tick, for a clip. */
     public static volatile boolean filming;
 

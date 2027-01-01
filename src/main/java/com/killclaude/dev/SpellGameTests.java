@@ -11,8 +11,6 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.spell.Lasting;
-import com.killclaude.combat.spell.ScrollItem;
-import com.killclaude.combat.spell.Scrolls;
 import com.killclaude.combat.spell.StaffSpell;
 import com.killclaude.combat.spell.staff.EmberWand;
 import com.killclaude.combat.spell.SpellItem;
@@ -25,8 +23,6 @@ import com.killclaude.combat.spell.staff.FloatingPoint;
 import com.killclaude.combat.spell.staff.HeavyLoad;
 import com.killclaude.combat.spell.staff.SpinLock;
 import com.killclaude.combat.spell.staff.Staffs;
-import com.killclaude.combat.spell.tome.BookOfFullAttention;
-import com.killclaude.combat.spell.tome.BookOfGarbageCollection;
 import com.killclaude.combat.spell.tome.BubbleSort;
 import com.killclaude.combat.spell.tome.DarkMode;
 import com.killclaude.combat.spell.tome.Overclock;
@@ -55,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Wands, books and scrolls (docs/MAGIC.md). */
+/** Wands (docs/MAGIC.md). */
 @GameTestHolder(KillClaude.MODID)
 public final class SpellGameTests {
     private SpellGameTests() {}
@@ -78,9 +74,9 @@ public final class SpellGameTests {
         Wands.SPARK_WAND.get().press(player, player.getMainHandItem(), false);
         check(helper, player.getCooldowns().isOnCooldown(Wands.SPARK_WAND.get()), "wand has no cooldown after a cast");
 
-        ItemStack book = new ItemStack(Tomes.BOOK_OF_COLD_STORAGE.get());
+        ItemStack book = new ItemStack(Tomes.DARK_MODE.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, book);
-        Tomes.BOOK_OF_COLD_STORAGE.get().press(player, book, true);
+        Tomes.DARK_MODE.get().press(player, book, true);
         check(helper, book.has(SpellModule.RECHARGE.get()), "a tome's big spell started no recharge");
         check(helper, SpellModule.recharge(player) >= 1 && !book.has(SpellModule.RECHARGE.get()), "the refill left the tome recharging");
 
@@ -90,17 +86,13 @@ public final class SpellGameTests {
         }
         helper.runAtTickTime(20, () -> {
             check(helper, token.getHealth() < startHp || !token.isAlive(), "spark missed the token (hp " + token.getHealth() + ")");
-            int deleted = Scrolls.interrupt(player);
-            check(helper, deleted >= 1, "interrupt deleted nothing");
-            check(helper, level.getEntities((Entity) null, new AABB(base).inflate(40), e -> e instanceof KcEnemyProjectile).isEmpty(),
-                    "enemy shots left after interrupt");
             token.discard();
             leave(player);
             helper.succeed();
         });
     }
 
-    /** The wands' big spells: Thunderstrike hurts, one press spends it, Ice Wave holds what it hits, and a black hole pulls. */
+    /** The wands' big spells: Thunderstrike hurts, one press spends it and Ice Wave holds what it hits. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 160)
     public static void bigSpellsWork(GameTestHelper helper) {
@@ -138,19 +130,8 @@ public final class SpellGameTests {
             check(helper, target.getHealth() < hp[0], "Ice Wave missed");
             check(helper, target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Ice Wave did not slow");
             target.discard();
-            LivingEntity token = token(level, Vec3.atBottomCenterOf(base.offset(4, 1, 8)));
-            ((Mob) token).setNoAi(false); // without AI it would not move at all, pulled or not
-            ItemStack book = new ItemStack(Tomes.BOOK_OF_GARBAGE_COLLECTION.get());
-            player.setItemInHand(InteractionHand.MAIN_HAND, book);
-            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atBottomCenterOf(base.offset(0, 1, 8)));
-            Tomes.BOOK_OF_GARBAGE_COLLECTION.get().press(player, book, true);
-            helper.runAfterDelay(30, () -> {
-                Vec3 hole = Vec3.atBottomCenterOf(base.offset(0, 1, 8));
-                check(helper, !token.isAlive() || token.position().distanceTo(hole) < 2.5, "the black hole did not pull: " + token.position().distanceTo(hole));
-                token.discard();
-                leave(player);
-                helper.succeed();
-            });
+            leave(player);
+            helper.succeed();
         });
     }
 
@@ -362,48 +343,11 @@ public final class SpellGameTests {
         });
     }
 
-    /** Garbage Collection's motes drift in on what is there; Full Attention's ray burns while it is held and no longer. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "spells_tomes", timeoutTicks = 160)
-    public static void tomeAttacksWork(GameTestHelper helper) {
-        Stage s = new Stage(helper, NEW);
-        s.sheetNoCrit();
-        s.cannotDie();
-        LivingEntity target = standing(s, 0, 7);
-        double[] hp = new double[1];
-        Runnable aim = () -> {
-            s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
-            hp[0] = target.getHealth();
-        };
-        helper.onEachTick(s::tick);
-        cast(helper, s, 5, Tomes.BOOK_OF_GARBAGE_COLLECTION.get(), false, aim);
-        helper.runAtTickTime(70, () -> s.near(hp[0] - target.getHealth(), BookOfGarbageCollection.MOTES * BookOfGarbageCollection.MOTE_DAMAGE, "the motes"));
-        int held = 10 * BookOfFullAttention.RAY_EVERY;
-        helper.runAtTickTime(80, () -> {
-            aim.run();
-            SpellItem tome = Tomes.BOOK_OF_FULL_ATTENTION.get();
-            s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tome));
-            s.player.getCooldowns().removeCooldown(tome);
-            for (int i = 1; i <= held; i++) tome.heldTick(s.player, s.player.getMainHandItem(), i, 0);
-        });
-        // Every tick of the hold at once, so only the first pulse gets past the enemy's moment of grace.
-        helper.runAtTickTime(82, () -> s.check(hp[0] - target.getHealth() >= BookOfFullAttention.RAY_DAMAGE, "the ray did " + (hp[0] - target.getHealth())));
-        helper.runAtTickTime(100, () -> {
-            target.discard();
-            s.done();
-        });
-    }
-
     /** A book saved with charges still loads, and the retired Book of Firewall comes back as the scroll. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void oldMagicSavesStillLoad(GameTestHelper helper) {
-        ItemStack old = new ItemStack(Tomes.BOOK_OF_GARBAGE_COLLECTION.get());
-        old.set(SpellModule.CHARGES.get(), 1);
-        ItemStack back = ItemStack.parse(helper.getLevel().registryAccess(), old.save(helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
-        check(helper, back.is(Tomes.BOOK_OF_GARBAGE_COLLECTION.get()), "a saved book with charges came back as " + back);
         var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
-        check(helper, items.get(KcIds.id("book_of_firewall")) == SpellModule.SCROLL_OF_FIREWALL.get(), "the retired book is " + items.get(KcIds.id("book_of_firewall")));
         check(helper, items.get(KcIds.id("prompt_wand")) == Wands.HOP_COUNT.get(), "the Prompt Wand is " + items.get(KcIds.id("prompt_wand")));
         helper.succeed();
     }
@@ -481,80 +425,7 @@ public final class SpellGameTests {
         }
     }
 
-    /** Undo goes back and heals but not through a wall that wasn't there, the firewall stops shots of any colour, and the shower rains. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "spells_scrolls", timeoutTicks = 300)
-    public static void scrollsWork(GameTestHelper helper) {
-        Stage s = new Stage(helper, NEW);
-        s.sheetNoCrit();
-        s.cannotDie();
-        helper.onEachTick(() -> {
-            s.tick();
-            // Nobody ticks a test's player.
-            net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(s.player);
-        });
-        Vec3 home = s.player.position();
-        float[] had = {0};
-        // Walks four blocks and is hurt on the way.
-        for (int i = 1; i <= 20; i++) {
-            Vec3 at = home.add(0, 0, i * 0.2);
-            helper.runAtTickTime(10 + i, () -> s.player.setPos(at));
-        }
-        helper.runAtTickTime(12, () -> {
-            had[0] = s.player.getHealth();
-            s.player.setHealth(had[0] / 2);
-        });
-        helper.runAtTickTime(40, () -> read(s, SpellModule.SCROLL_OF_UNDO.get()));
-        helper.runAtTickTime(42, () -> {
-            s.check(s.player.position().distanceTo(home) < 0.5, "undone to " + s.player.position().subtract(home));
-            s.near(s.player.getHealth(), had[0], "the health it gave back");
-            s.check(s.player.getMainHandItem().isEmpty(), "the scroll is still there");
-        });
-        BlockPos wall = BlockPos.containing(home.add(0, 0, 2));
-        for (int i = 1; i <= 20; i++) {
-            Vec3 at = home.add(0, 0, i * 0.2);
-            helper.runAtTickTime(50 + i, () -> s.player.setPos(at));
-        }
-        helper.runAtTickTime(75, () -> {
-            for (int x = -4; x <= 4; x++) for (int y = 0; y < 4; y++) s.level.setBlockAndUpdate(wall.offset(x, y, 0), net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState());
-            read(s, SpellModule.SCROLL_OF_UNDO.get());
-        });
-        helper.runAtTickTime(77, () -> {
-            s.check(s.player.getZ() > wall.getZ() + 1, "it went through a closed door");
-            for (int x = -4; x <= 4; x++) for (int y = 0; y < 4; y++) s.level.removeBlock(wall.offset(x, y, 0), false);
-            s.player.setPos(home);
-            s.player.setYRot(0);
-            s.player.setXRot(0);
-        });
-        int[] before = {0};
-        helper.runAtTickTime(90, () -> read(s, SpellModule.SCROLL_OF_FIREWALL.get()));
-        helper.runAtTickTime(95, () -> {
-            for (ProjectileColor colour : SHOTS) {
-                EnemyProjectiles.spawn(s.level, null, home.add(colour.ordinal() - 1, 1.2, 9), new Vec3(0, 0, -1), 12, colour, 1f, KcIds.id("test"), 200);
-            }
-            before[0] = shots(s);
-        });
-        helper.runAtTickTime(115, () -> {
-            s.check(before[0] == SHOTS.length, before[0] + " shots to begin with");
-            s.check(shots(s) == 0, shots(s) + " shots came through the wall");
-        });
-        LivingEntity[] target = {null};
-        helper.runAtTickTime(190, () -> {
-            target[0] = standing(s, 0, 8);
-            s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target[0].getBoundingBox().getCenter());
-            read(s, SpellModule.SCROLL_OF_METEOR_SHOWER.get());
-        });
-        helper.runAtTickTime(190 + SpellTuning.SHOWER_ROCKS * SpellTuning.SHOWER_EVERY + SpellTuning.METEOR_FALL + 6, () -> {
-            double lost = 1000 - target[0].getHealth();
-            s.check(lost > 2 * SpellTuning.SHOWER_DAMAGE, "the shower only did " + lost);
-            target[0].discard();
-            s.done();
-        });
-    }
-
     private static final BlockPos NEW = new BlockPos(16, 102, -10);
-    /** White is only ever a mark on the floor. */
-    private static final ProjectileColor[] SHOTS = java.util.Arrays.stream(ProjectileColor.values()).filter(c -> c != ProjectileColor.WHITE).toArray(ProjectileColor[]::new);
 
     private static int shots(Stage s) {
         return s.level.getEntities((Entity) null, new AABB(s.player.blockPosition()).inflate(20), e -> e instanceof KcEnemyProjectile).size();
@@ -565,12 +436,6 @@ public final class SpellGameTests {
         e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
         e.setHealth(1000);
         return e;
-    }
-
-    private static void read(Stage s, ScrollItem scroll) {
-        s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scroll));
-        s.player.getCooldowns().removeCooldown(scroll);
-        scroll.press(s.player, s.player.getMainHandItem(), false);
     }
 
     private static void cast(GameTestHelper helper, Stage s, int tick, SpellItem wand, boolean big, Runnable aim) {

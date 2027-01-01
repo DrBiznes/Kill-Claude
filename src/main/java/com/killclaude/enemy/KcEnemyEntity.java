@@ -98,6 +98,9 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     /** What it looks at instead of the players, and for how long. */
     private @Nullable Entity lure;
     private int lured;
+    /** A stand-in for a player that it hunts instead of them, and for how long. */
+    private @Nullable Player bait;
+    private int baited;
 
     // Client-only telegraph clock (smooth between synced values).
     private EnemyState clientLastState = EnemyState.SPAWNING;
@@ -310,6 +313,15 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     /** Nearest living non-spectator player, re-evaluated every 10 ticks; sticky unless another is clearly closer. */
     private void updateTarget() {
         if (!isValidTarget(this.target)) this.target = null;
+        if (this.bait != null) {
+            if (--this.baited > 0 && isValidTarget(this.bait)) {
+                this.target = this.bait;
+                return;
+            }
+            // Over: straight back to the players.
+            if (this.target == this.bait) this.target = null;
+            this.bait = null;
+        }
         if (this.target != null && --this.retargetIn > 0) return;
         this.retargetIn = RETARGET_INTERVAL;
         if (!CombatZones.isCombatZone(level())) {
@@ -333,6 +345,21 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
             if (current <= range * range && bestSqr > current * 0.5625) best = this.target;
         }
         this.target = best;
+    }
+
+    // ---------------------------------------------------------------- bait
+
+    /**
+     * For that long it hunts this stand-in as it would a player: walks at it and aims at it. The stand-in is in no world, so
+     * nothing hits it. Bosses don't fall for it. It ends early once the stand-in is removed.
+     *
+     * @return whether it did
+     */
+    public boolean bait(Player standIn, int ticks) {
+        if (this instanceof com.killclaude.enemy.boss.BossEntity || getEnemyState() == EnemyState.DYING) return false;
+        this.bait = standIn;
+        this.baited = ticks;
+        return true;
     }
 
     // ---------------------------------------------------------------- distraction

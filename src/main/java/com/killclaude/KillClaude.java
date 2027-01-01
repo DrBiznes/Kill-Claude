@@ -32,6 +32,7 @@ public final class KillClaude {
         com.killclaude.rooms.sets.SetPlay.init();
         com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
         com.killclaude.items.ItemModule.init(modBus);
+        com.killclaude.utility.UtilityModule.init(modBus);
         com.killclaude.items.fx.ItemFx.init(modBus);
         com.killclaude.combat.loot.WeaponLootModule.init(modBus);
         com.killclaude.items.trade.TradeInModule.init(modBus);

@@ -15,8 +15,6 @@ import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunModule;
 import com.killclaude.combat.gun.GunTuning;
-import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.run.kits.StartingSet;
 import java.util.HashSet;
 import java.util.List;
@@ -28,13 +26,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The gun lock, the gun builds, a grenade and the starting sets (docs/m1b/arsenal.md). */
+/** The gun lock, the gun builds and the starting sets (docs/m1b/arsenal.md). */
 @GameTestHolder(KillClaude.MODID)
 public final class ArsenalGameTests {
     private ArsenalGameTests() {}
@@ -86,30 +82,7 @@ public final class ArsenalGameTests {
         helper.succeed();
     }
 
-    /** A Hard Reset dropped at a Token's feet explodes on its fuse and hurts it. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
-    public static void grenadeExplodes(GameTestHelper helper) {
-        ServerLevel level = arena(helper);
-        BlockPos base = floor(helper, new BlockPos(0, 94, -10));
-        ServerPlayer player = fakePlayer(helper.getLevel());
-        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 60f); // looking down
-        LivingEntity token = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 2)));
-        float startHp = token.getHealth();
-        ItemStack stack = new ItemStack(ThrownModule.HARD_RESET.get(), 3);
-        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
-        ThrownModule.HARD_RESET.get().press(player, stack, true);
-        check(helper, player.getMainHandItem().getCount() == 2, "grenade not used up");
-        helper.runAtTickTime(70, () -> {
-            check(helper, token.getHealth() < startHp || !token.isAlive(), "token not hurt by the grenade (hp " + token.getHealth() + ")");
-            token.discard();
-            leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** Every starting set is one weapon, the Hotfix and a Scroll of Interrupt, with some bread; only the Revolver brings bullets. */
+    /** Every starting set is one weapon, the Hotfix and a Stop Button, with some bread; only the Revolver brings bullets. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void startingSets(GameTestHelper helper) {
@@ -120,7 +93,7 @@ public final class ArsenalGameTests {
             items.removeIf(GunKit::isBullet);
             check(helper, items.removeIf(s -> s.is(net.minecraft.world.item.Items.BREAD) && s.getCount() == StartingSet.BREAD), set.id() + ": no food");
             check(helper, items.size() == 3 && items.get(1).is(com.killclaude.items.ItemModule.HOTFIX.get()), set.id() + ": starts with " + items);
-            check(helper, items.get(items.size() - 1).is(SpellModule.SCROLL_OF_INTERRUPT.get()), set.id() + ": no Interrupt last");
+            check(helper, items.get(items.size() - 1).is(com.killclaude.utility.UtilityModule.STOP_BUTTON.get()), set.id() + ": no Stop Button last");
         }
         check(helper, StartingSet.byId("gunslinger") == StartingSet.REVOLVER, "legacy id gunslinger");
         check(helper, BuiltInRegistries.ITEM.getKey(StartingSet.BLADE.startingItems().get(0).getItem()).equals(KcIds.BLADE), "blade set");

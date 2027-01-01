@@ -53,6 +53,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Wand tiers:** Floating Point and Overclock are Legendary, Ember and Stack Overflow Rare.
 - **Extended Thinking** is Common. Wand damage follows the new tiers.
 
+## 0.2.5
+- **Ten new utility items** replace grenades, scrolls and spellbooks: fewer, stronger, in four tiers.
+- **Supply chests** give two utilities, better deeper into a run, and strong enemies drop them.
+- **Stop Button:** everyone has at least one at the start of each layer.
+
 ## 0.2.4
 **Subagents 2.0**
 - **Subagents are equipment:** yours flies beside you and turns into its ability on F. Everybody starts with a Fork.

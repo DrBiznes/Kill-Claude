@@ -131,7 +131,7 @@ final class ArenaCommands {
         ItemStack weapon = com.killclaude.combat.loot.WeaponVersions.found(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get());
         out.add(weapon);
         if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
-        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.CONSUMABLE}) {
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.UTILITY}) {
             out.add(LootRolls.one(player, kind, tier, player.getRandom().nextLong()));
         }
         return out;
@@ -140,11 +140,10 @@ final class ArenaCommands {
     private static List<ItemStack> weapons() {
         List<ItemStack> out = new ArrayList<>();
         out.add(new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get()));
-        out.add(new ItemStack(ThrownModule.HARD_RESET.get(), 8));
         return out;
     }
 
-    /** Big spells ready again and the grenade stacks topped up. */
+    /** Big spells ready again and bullets topped up. */
     private static int refill(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         int magic = SpellModule.recharge(player);

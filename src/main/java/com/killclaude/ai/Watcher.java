@@ -274,6 +274,11 @@ public final class Watcher {
         hurt.add(player.getUUID());
     }
 
+    void used(ServerPlayer player, String id) {
+        String name = Facts.name(id);
+        if (name != null) about(player.getUUID(), Happening.Kind.USED, name);
+    }
+
     /** What the run tells by itself. The rest is found out by looking. */
     void told(RunEvent event) {
         switch (event) {

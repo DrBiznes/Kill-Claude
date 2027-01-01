@@ -18,7 +18,7 @@ import java.util.Set;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-/** Every wand, staff and tome of {@link WeaponLoot}: a new one that can drop is here without a line of code. Scrolls are with the supplies ({@link RegistryStations}). */
+/** Every wand, staff and tome of {@link WeaponLoot}: a new one that can drop is here without a line of code. */
 @PlaygroundStation
 public final class MagicStation extends BasicStation {
     public MagicStation() {
@@ -30,7 +30,7 @@ public final class MagicStation extends BasicStation {
         List<StationButton> buttons = new ArrayList<>();
         // One of each style on the hotbar, to go from one to the next.
         buttons.add(StationButton.action("three_styles", "All three styles", "wand, staff, tome", player -> {
-            for (Spell spell : List.of(Tomes.BOOK_OF_FULL_ATTENTION.get().spell(), Staffs.EMBER_WAND.get().spell(), Wands.SPARK_WAND.get().spell())) {
+            for (Spell spell : List.of(Tomes.DARK_MODE.get().spell(), Staffs.EMBER_WAND.get().spell(), Wands.SPARK_WAND.get().spell())) {
                 Hands.give(player, new ItemStack(SpellModule.item(spell)));
             }
         }).with(() -> new ItemStack(Staffs.EMBER_WAND.get())));

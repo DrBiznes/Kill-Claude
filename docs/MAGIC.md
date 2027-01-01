@@ -2,7 +2,7 @@
 
 What each spell does, its numbers, and how the effects are drawn. The design intent is in
 [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.4, the plan for 40 magic weapons in [MAGIC_BRIEFS.md](MAGIC_BRIEFS.md). A spell's numbers live in its own
-file (§3), shared ones and the scrolls' in `combat/spell/SpellTuning`; change code and this page together.
+file (§3), shared ones in `combat/spell/SpellTuning`; change code and this page together.
 Written 2026-12-27. Checked by robots and screenshots only: how it feels and sounds awaits playtest two.
 
 ## 1. What we decided
@@ -59,27 +59,11 @@ Stack Overflow 33 at five sparks, Overclock 36 (area), Heavy Load 32, Spin Lock 
 Heavy Load and Dark Mode are of 2026-12-28, Stack Overflow of 2026-12-29 and Hop Count of 2026-12-31; all four are Claude's call and wait for a playtest.
 
 
-**The two books are tomes** (**Decided**, james, 2026-12-31: no charges; the LMB and the numbers are Claude's call, not played).
+**The two old books, Cold Storage, Fork Bomb and every scroll are gone** (**Decided**, james, 2026-12-31: books and scrolls both go); what one uses up is in [UTILITIES.md](UTILITIES.md). The Stop Button does what the Scroll of Interrupt did.
 
-| Tome | Rarity | LMB | RMB, the big spell |
-|---|---|---|---|
-| **Book of Garbage Collection** | Rare | 3 motes of void, 5 each, every 10 ticks. They circle out from you for 0.7 s, then drift in on the nearest enemy within 18. A mote counts as half a hit for items | **Black hole**, 14 s. After 0.6 s, for 3 s: drags in enemies within 8, swallows shots within 3.5, 2 every 0.5 s, then bursts for 20 in 5 |
-| **Book of Full Attention** | Epic (Legendary) | Held: a thin ray of light, 6 every 3 ticks to the first enemy on it, 32 blocks. You walk at full speed. A pulse counts as 0.35 of a hit for items | **The great beam**, 16 s. After 0.7 s, for 3 s: it follows your look, 48 blocks, through every enemy, 5 every 3 ticks, and deletes shots it touches. You move at 50%; the thin ray waits; putting the book away ends it |
+**Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen.
 
-| Scroll (no tier) | In a chest | What it does |
-|---|---|---|
-| **Interrupt** (COMBAT §2.6) | 1, or 2 | Every enemy shot in the room is gone, and enemies near you are pushed back |
-| **Undo** | 1, or 2 | Back to where you were 3 s ago, with the best health you had in that time |
-| **Firewall** | 2 | A wall of light 4 blocks ahead for 8 s, 9 wide and 3 high. No enemy shot of any colour comes through, yours do. Whoever walks through takes 5 every half second |
-| **Meteor Shower** | 1, or 2 | 10 meteors in 2.5 s, each near where you look just then: 20 in the middle of 3 blocks, 10 at the edge, and burns |
-
-**A wand is what you do all the time, a scroll is for one bad moment** (**Decided** that some spells are scrolls with charges, james, 2026-12-28; which ones is Claude's call). A stack is its charges.
-Undo goes back along the way you came (`Rewind`), so it stops at a door that has closed since, and a jump through a portal ends what it remembers. It never takes health away. If there is nothing to undo the scroll isn't used up.
-Pulse, Blink and Snapshot are deleted.
-
-**Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen, and black holes don't drag them.
-
-**Out of the pool:** Echo Wand, Static Wand, and the Books of Cold Storage and Fork Bomb. They still exist by id but nothing gives them and no button does; the books' spell is on RMB (recharges of 20 s and 8 s). They come back reworked ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §4). The **Book of Firewall is retired**: a saved one is a Scroll of Firewall.
+**Out of the pool:** Echo Wand and Static Wand. They still exist by id but nothing gives them and no button does. They come back reworked ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §4).
 
 ## 3. How a magic weapon works in code
 
@@ -93,7 +77,6 @@ Everything is in `combat/spell`.
 | `Magic` | Shared by all spells: hits, aim, who is near, the floor, drawing an effect |
 | `BoltType`, `SpellBoltEntity` | Flying bolts: a spell declares what its bolts do |
 | `Lasting` | What stays in the room, with a limit per caster |
-| `Scrolls`, `ScrollItem`, `Rewind` | The scrolls |
 
 **Adding a spell:**
 
@@ -118,7 +101,7 @@ Everything is in `combat/spell`.
 
 | Class | Job |
 |---|---|
-| `SpellFx` | One short-lived `SpellEffect` per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
+| `SpellFx` | One short-lived `SpellEffect` per payload: strike, blast, meteor, spikes, rune circles, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
 | `BoltFx` | Bolts in flight. They are drawn leaving the hand and slide onto their true path |
 | `SpellLooks` | What a spell draws of its own, registered per style in `wand/WandLooks`, `staff/StaffLooks`, `tome/TomeLooks` |
 | `FxSparks` | Loose sparks, flames and smoke; follows Minecraft's particle setting |
@@ -142,7 +125,7 @@ Rules, learned from the screenshots:
 
 - `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, and throws
   what is thrown, checks the damage and takes close-up screenshots. About two and a half minutes.
-- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `hopAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork`, `tomeAttacksWork`, `chainsAndLastingThingsWork`, `staffChainsWork`, `oldMagicSavesStillLoad` and `scrollsWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
+- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `hopAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork`, `chainsAndLastingThingsWork`, `staffChainsWork`, and `oldMagicSavesStillLoad` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
 - **Shared with the melee thread:** `Shape.SWEEP` draws any sword of light in a caster's hand, `Shape.FLOAT`, `PILLARS` and `TORNADO` take a place and a size. Send them with `Magic.fx`. Its `combat/weapon/BigFx` is particles and item models; ours is the canvas.
 - By hand: playground, weapon range, **MAGIC** board.
 

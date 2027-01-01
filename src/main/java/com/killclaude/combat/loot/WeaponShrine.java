@@ -198,12 +198,14 @@ public final class WeaponShrine {
 
     /** The key of why this can't be brought up to date, or null if it can. */
     public static @Nullable String noUpdate(ItemStack held, int layer) {
+        if (com.killclaude.utility.freetrial.Loans.isLoan(held)) return "killclaude.free_trial.shrine";
         if (!WeaponLoot.isWeapon(held)) return "killclaude.shrine.no_weapon";
         return WeaponVersions.of(held) >= WeaponVersions.ofLayer(layer) ? "killclaude.shrine.newest" : null;
     }
 
     /** The key of why this can't be gambled, or null if it can. */
     public static @Nullable String noGamble(ItemStack held) {
+        if (com.killclaude.utility.freetrial.Loans.isLoan(held)) return "killclaude.free_trial.shrine";
         if (GunKit.isStarter(held)) return "killclaude.shrine.starter";
         return WeaponLoot.canReroll(held) ? null : "killclaude.shrine.no_weapon";
     }

@@ -32,7 +32,7 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 - **Nine of the fourteen are small** (james, 2026-12-30: "too many rare chests on each layer right now", "more common and uncommon items should be received"). Before, half of a layer's chests were weapon, large or golden ones; now five in fourteen are.
 - **Weapons are in weapon chests only** (james, 2026-12-30: "move weapons and utilities out of the normal chest item pool", "we want people mostly collecting the items"). A small, large or golden chest holds passives.
   Every layer has one weapon chest, and in about a third of runs a second one stands where a small chest would (`Economy.SECOND_WEAPON_CHEST`). Never three, and never at a spot of its own.
-  Grenades and scrolls are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
+  Utility items are in a branch's supply chests ([CHESTS.md](CHESTS.md) §2).
 - **Every layer has the same chests, so every layer costs the same to buy out:** 645 Tokens on layer 1, 675 with a second weapon chest. A new map needs no balancing for it.
 - **A Shrine of Chance stands in place of one small chest in two layers out of five** ("Shrines" below), so that layer has thirteen chests.
 - **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck of whoever is there when the layer before is won: it goes along in the save (`Progress.luck`), so the layer deals the same chests whenever it is built again. Layer 1 has none.
@@ -211,7 +211,7 @@ wool was taken, and a boss gave nothing anybody saw. Now the boss hands over wha
 - **What the playtests said before this:** in james's own runs of b4 he finished two branches a layer, earned about 480 on layer 1 and 770 on layer 2, spent 135 and 490 of it, mostly on small chests and food, and left the golden chest shut both times (`logs/runs`).
   A handful of runs, all before Tokens stayed behind: too few to balance by, so these numbers are worked out, not measured.
 
-**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and something to throw or read out: [CHESTS.md](CHESTS.md) §2.
+**Supply chests** in a branch give each player two Patches, ammo if they carry a gun or food if they don't, and two utility rolls: [CHESTS.md](CHESTS.md) §2.
 
 **Since weapons left the chests** the sums above hold as they are: a second weapon chest makes a layer 30 Tokens dearer (all three branches then buy 105% of The Terraces' chests, two 75%), and a Shrine of Chance takes a small chest's 25 away and asks for more than that.
 

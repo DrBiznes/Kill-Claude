@@ -1,6 +1,6 @@
 package com.killclaude.combat.spell;
 
-/** Numbers more than one spell uses, and the scrolls'. A spell's own are in its file. Mirrored in docs/MAGIC.md. Ticks, blocks, HP. */
+/** Numbers more than one spell uses. A spell's own are in its file. Mirrored in docs/MAGIC.md. Ticks, blocks, HP. */
 public final class SpellTuning {
     private SpellTuning() {}
 
@@ -20,24 +20,4 @@ public final class SpellTuning {
     public static final double AIM_RANGE = 48;
     public static final int METEOR_FALL = 16;
     public static final double METEOR_HEIGHT = 22;
-    public static final double FIREWALL_DISTANCE = 4;
-    public static final int FIREWALL_DAMAGE_EVERY = 10;
-    public static final double FIREWALL_HEIGHT = 3;
-    // Scrolls
-    public static final double INTERRUPT_RANGE = 32;
-    public static final double INTERRUPT_PUSH_RANGE = 6;
-    public static final int SCROLL_STACK = 16;
-    public static final int SCROLL_COOLDOWN = 10;
-    /** Scroll of Undo: how far back it goes. */
-    public static final int UNDO_TICKS = 60;
-    /** Scroll of Firewall. */
-    public static final int WALL_TICKS = 160;
-    public static final int WALL_WIDTH = 9;
-    public static final double WALL_DAMAGE = 5;
-    /** Scroll of Meteor Shower: one rock every so many ticks, each somewhere near where you look just then. */
-    public static final int SHOWER_ROCKS = 10;
-    public static final int SHOWER_EVERY = 5;
-    public static final double SHOWER_SPREAD = 5;
-    public static final double SHOWER_RADIUS = 3;
-    public static final double SHOWER_DAMAGE = 20;
 }

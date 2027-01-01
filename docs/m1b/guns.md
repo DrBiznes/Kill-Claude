@@ -63,8 +63,8 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 
 | Class | Kit now | Missing |
 |---|---|---|
-| `duelist` | Blade | Scroll of Interrupt |
-| `gunslinger` | Blackpowder Revolver (starter) + 1 random common modifier **as an item**, to install with G when the room is clear | Scroll of Interrupt |
+| `duelist` | Blade | Stop Button |
+| `gunslinger` | Blackpowder Revolver (starter) + 1 random common modifier **as an item**, to install with G when the room is clear | Stop Button |
 | `mage` | refused: Spark Wand not built | everything |
 
 Swapping class replaces the whole arena inventory. The stash is untouched.

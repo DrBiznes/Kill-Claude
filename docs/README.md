@@ -24,6 +24,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The boss of each branch, the final bosses of a layer | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
 | The three magic styles, and a brief for every spell | [MAGIC_BRIEFS.md](MAGIC_BRIEFS.md) |
+| The utility items: the ten, their tiers, where they come from | [UTILITIES.md](UTILITIES.md) |
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
 | The locals of each layer, what they say, and the shop they run | [LOCALS.md](LOCALS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |

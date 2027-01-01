@@ -50,7 +50,7 @@ of one tier do about the same, "so one starting kit doesnt feel overpowered". Th
 | Legendary | 64 | 45 |
 
 - **Ranged does 70% of melee.** It is paid for in safety: a blade has to stand where the shots are. Before this the guns did 6 to 27 a second and the wands about 18, against 40 to 56 for melee, which is why the Blade set felt so strong.
-- **Magic whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow, Book of Garbage Collection). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Staff, Bubble Sort, Overclock).
+- **Magic whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Staff, Bubble Sort, Overclock).
 - **A step is about 15%,** and Legendary is 60% over Common. Before, Legendary melee was 40% over Common.
 - **Everything is within a tenth of its number,** and tests fail if it isn't (`MeleeGameTests.chainsKeepToTheirTier`, `WeaponGameTests.rangedKeepsToItsTier`). The numbers are in `combat/loot/TierPower`.
 - **Guns on Iron's Arms' frames** are multiplied up to it (`combat/gun/GunPower`, table in [m1b/arsenal.md](m1b/arsenal.md) §2d). A plain frame does 28, and a build's modifiers add to that, so pool guns sit at or above their tier's number.
@@ -67,12 +67,12 @@ of one tier do about the same, "so one starting kit doesnt feel overpowered". Th
 So a weapon kept up to date at the shrine stays where it was, and an old favourite has to be updated or replaced. A v3 Common does more than a v1 Rare.
 
 **The gaps the numbers showed,** and what filled them: every kind had a weapon in every tier except wands, with no Common but the starting one and no Legendary. Someone who starts with the wand gets half
-their weapons as wands (§3), so in those two tiers they never did. **Hop Count** (Common, now Hop Count) and **Stack Overflow** (then Legendary) are new ([MAGIC.md](MAGIC.md) §2). Thrown weapons still have no Rare or Legendary;
+their weapons as wands (§3), so in those two tiers they never did. **Prompt Wand** (Common, now Hop Count) and **Stack Overflow** (then Legendary) are new ([MAGIC.md](MAGIC.md) §2). Thrown weapons still have no Rare or Legendary;
 nobody starts with one, so that waits.
 **A wand's tier follows how impressive it looks** (**Decided**, james, 2026-12-31): the plain ones are low, the biggest spectacles are Legendary. The starting wand stays Common.
 **Rare had one wand,** Dark Mode, so whoever started with the wand saw it again and again (james, 2026-12-29). Seven more wands came that day, three of them Rare: [MAGIC.md](MAGIC.md) §2.
 
-**Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
+**Without a tier:** Tokens, food, ammo, healing, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
 You use them up, or everybody gets them. Their names are white and they are drawn by weight (§3).
 
 **Cursed** is not a fifth tier. It is a mark in dark red for a strong effect with a price. Only Claude's deals give it, no chest ever does.
@@ -113,7 +113,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry.** If you carry all of a tier, you get the tier above.
 - **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
-- **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
+- **Utilities** roll their tier first, then by weight. Supply chests and elites roll them at the layer's grade ([UTILITIES.md](UTILITIES.md) §3).
 - **Healing** from a small chest is an Update for your Hotfix, one chest in four, and a passive once it is version 5 (COMBAT §2.9). Patches are in supply chests, not in the chests for Tokens ([CHESTS.md](CHESTS.md) §2).
 
 **Weapons a layer.** A weapon chest gives two, and a layer has one or two of them; with the shop's one, the big chest and the last boss that is 5 to 7 on offer, for COMBAT §2.8's aim of 3 taken.
@@ -225,7 +225,7 @@ A quarter more than until 0.2.2, as chests are dearer. A Legendary on a shelf is
 |---|---|
 | Passive | 64 |
 | Weapon, spell | 1. Two of the same don't add up; an old one is what the weapon shrine is for |
-| Scroll, grenade | 16 |
+| Utility item | 5, 4, 3 or 2 by tier |
 | Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
 
 **Carry as many as you find, and copies add up as in Risk of Rain 2** (**Decided**, james, 2026-12-27). The curves and limits below are **Claude's call**, awaiting playtest.
@@ -314,7 +314,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start | **Breaking Change**, **Full Stop**, **Kernel Panic**, **Beam Search**, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404**, **Ship It**, **Uplink** |
 | Melee | **Blade**, **Backslash**, **Bit Shift**, **Brute Force**, **LGTM**, **Mechanical Keyboard**, **Pointer**, **Git Pull**, **Heap Dump**, **Semicolon**, **Knuckle Sandwich**, **Patch Cable**, Gauntlets | **Tab and Shift**, **Merge Conflict**, **Force Quit**, **Kill Switch**, **Return Statement**, **Ping**, **Breakpoint**, **Counterweight**, **Off By One**, **Two Factor**, **Tether** | **Backdraft**, **Legacy Code**, **Ban Hammer**, **Absolute Zero**, **Cron Job**, **Five Nines**, **Paper Cut**, **High Voltage**, **Daisy Chain**, **Observer** | **Zero Latency**, **Singularity**, **Hard Fork**, **Reply All**, **Main Branch**, **Split Brain**, **God Object** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
-| Magic | **Spark Wand**, **Hop Count**, **Callback**, **Extended Thinking** | **Frost Wand**, **Heavy Load**, **Bubble Sort**, *Echo Wand*, *Fork Bomb* | **Ember Staff**, **Dark Mode**, **Spin Lock**, **Stack Overflow**, **Garbage Collection**, *Static Wand*, *Cold Storage* | **Floating Point**, **Overclock**, **Cutting Edge**, **Full Attention** |
+| Magic | **Spark Wand**, **Hop Count**, **Callback**, **Extended Thinking** | **Frost Wand**, **Heavy Load**, **Bubble Sort**, *Echo Wand* | **Ember Staff**, **Dark Mode**, **Spin Lock**, **Stack Overflow**, *Static Wand* | **Floating Point**, **Overclock**, **Cutting Edge** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
 
@@ -333,7 +333,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 
 **Every item that moves you is Uncommon** (**Decided**, james, 2026-12-28), Tail Call too.
 
-**No tier:** **Scrolls of Interrupt, Undo, Firewall and Meteor Shower**; **Hard Reset**, **Rate Limiter**, **Zip Bomb**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
+**No tier:** **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
 
 **What moved, and why**
@@ -342,6 +342,8 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 - **Warm Standby Locket is Uncommon:** twice a small heal is nothing to play for.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
+
+Utility items have tiers of their own ([UTILITIES.md](UTILITIES.md)).
 
 **Gaps** the next items should fill, in this order: more Common passives, a Rare and a Legendary weapon to throw, and what COMBAT §3a lists as missing from the builds.
 
@@ -353,11 +355,11 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context, Rubber Duck Launcher, Pop-Up Blocker, Kernel Panic, Beam Search, 404, Ship It, Uplink, and the other builds | Low Latency, Lazy Loading, Retry, Hot Reload, Bullet Points |
-| Magic | A wand, staff or tome, or helps one | Spark Wand, Hop Count, Callback, Ember Staff, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge, Book of Garbage Collection, Book of Full Attention | Warm Cache, Hot Reload, Spell Check |
+| Magic | A wand, staff or tome, or helps one | Spark Wand, Hop Count, Callback, Ember Staff, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
 | Melee | Blades and other close weapons | All forty melee weapons, Cherry Picks, Throw Exception | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Pop-Up Blocker, Beam Search, Uplink; Blade, Pointer, Backslash, Ping, Tab and Shift, Reply All, Zero Latency, Hard Fork, Semicolon, Off By One, Paper Cut, Split Brain, Knuckle Sandwich, Two Factor, High Voltage, Cherry Picks; Spark Wand, Hop Count, Callback, Bubble Sort, Dark Mode, Overclock, Spin Lock, Stack Overflow, Book of Full Attention | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Pop-Up Blocker, Beam Search, Uplink; Blade, Pointer, Backslash, Ping, Tab and Shift, Reply All, Zero Latency, Hard Fork, Semicolon, Off By One, Paper Cut, Split Brain, Knuckle Sandwich, Two Factor, High Voltage, Cherry Picks; Spark Wand, Hop Count, Callback, Bubble Sort, Dark Mode, Overclock, Spin Lock, Stack Overflow | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Rubber Duck Launcher, Kernel Panic, 404, Ship It; Brute Force, Bit Shift, LGTM, Mechanical Keyboard, Force Quit, Kill Switch, Return Statement, Legacy Code, Ban Hammer, Singularity, Throw Exception; Ember Staff, Heavy Load, Extended Thinking, Floating Point, Cutting Edge | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights, Warm Boot Band, Cold Boot Band, Critical Path |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Rubber Duck Launcher, Pop-Up Blocker, Kernel Panic, Beam Search, Ship It, Uplink; Tab and Shift, Reply All, Git Pull, Legacy Code, Ban Hammer, Zero Latency, Singularity, Hard Fork, Merge Conflict, Backdraft, LGTM, Mechanical Keyboard, Kill Switch, Return Statement, Breakpoint, Absolute Zero, Heap Dump, Counterweight, Five Nines, Cron Job, Main Branch, Off By One, Paper Cut, Split Brain, God Object, Patch Cable, Tether, Daisy Chain, Observer; every wand but Spark Wand, Hop Count and Extended Thinking; both books | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Rubber Duck Launcher, Pop-Up Blocker, Kernel Panic, Beam Search, Ship It, Uplink; Tab and Shift, Reply All, Git Pull, Legacy Code, Ban Hammer, Zero Latency, Singularity, Hard Fork, Merge Conflict, Backdraft, LGTM, Mechanical Keyboard, Kill Switch, Return Statement, Breakpoint, Absolute Zero, Heap Dump, Counterweight, Five Nines, Cron Job, Main Branch, Off By One, Paper Cut, Split Brain, God Object, Patch Cable, Tether, Daisy Chain, Observer; every wand but Spark Wand, Hop Count and Extended Thinking | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |
 | Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed, Token Limit, Critical Path, Cherry-Pick |
 | Chance | Goes off by chance: better with many hits, and with luck | Stack Overflow | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry, Token Limit, Fan-Out, Cherry-Pick |
 | Effect | Leaves something on enemies, or makes use of it | Hot Path; Legacy Code, Ban Hammer, Backdraft, Absolute Zero, Cron Job, Five Nines, Paper Cut, High Voltage, Daisy Chain, Observer; Ember Staff, Frost Wand, Dark Mode, Floating Point, Overclock, Spin Lock | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace, Warm Boot Band, Cold Boot Band |

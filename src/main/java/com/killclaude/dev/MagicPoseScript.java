@@ -78,7 +78,7 @@ final class MagicPoseScript {
             release(false);
             for (boolean wool : new boolean[] {false, true}) {
                 String n = v + "_attention" + (wool ? "_wool" : "");
-                hold(Tomes.BOOK_OF_FULL_ATTENTION.get(), wool ? new ItemStack(Items.RED_WOOL) : null);
+                hold(Tomes.DARK_MODE.get(), wool ? new ItemStack(Items.RED_WOOL) : null);
                 snap(20, n + "_idle");
                 press(false);
                 snaps(n + "_channel", 12);

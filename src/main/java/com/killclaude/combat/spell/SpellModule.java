@@ -2,11 +2,9 @@ package com.killclaude.combat.spell;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.combat.spell.ScrollItem.Scroll;
 import com.killclaude.combat.spell.staff.Staffs;
 import com.killclaude.combat.spell.tome.Tomes;
 import com.killclaude.combat.spell.wand.Wands;
-import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -14,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -36,10 +33,6 @@ public final class SpellModule {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, KillClaude.MODID);
 
-    /** What spellbooks had before they were tomes. Nothing reads it; it stays so that a saved book still loads. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGES =
-            COMPONENTS.registerComponentType("charges", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
-
     /** On a magic weapon while its big spell comes back. Synced for the item bar. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpellItem.Recharge>> RECHARGE =
             COMPONENTS.registerComponentType("recharge", b -> b.persistent(SpellItem.Recharge.CODEC).networkSynchronized(SpellItem.Recharge.STREAM_CODEC));
@@ -47,10 +40,6 @@ public final class SpellModule {
     private static final Map<Spell, DeferredItem<SpellItem>> SPELLS = new LinkedHashMap<>();
     private static @Nullable Map<String, BoltType> bolts;
 
-    public static final DeferredItem<ScrollItem> SCROLL_OF_INTERRUPT = scroll("scroll_of_interrupt", Scroll.INTERRUPT);
-    public static final DeferredItem<ScrollItem> SCROLL_OF_UNDO = scroll("scroll_of_undo", Scroll.UNDO);
-    public static final DeferredItem<ScrollItem> SCROLL_OF_FIREWALL = scroll("scroll_of_firewall", Scroll.FIREWALL);
-    public static final DeferredItem<ScrollItem> SCROLL_OF_METEOR_SHOWER = scroll("scroll_of_meteor_shower", Scroll.METEOR_SHOWER);
 
     public static final DeferredHolder<EntityType<?>, EntityType<SpellBoltEntity>> BOLT_ENTITY = ENTITIES.register("spell_bolt",
             () -> EntityType.Builder.<SpellBoltEntity>of(SpellBoltEntity::new, MobCategory.MISC)
@@ -60,8 +49,6 @@ public final class SpellModule {
     static {
         // It was the Prompt Wand: one in a saved run or chest turns into this.
         ITEMS.addAlias(KcIds.id("prompt_wand"), KcIds.id("hop_count"));
-        // Retired: the scroll casts the same wall.
-        ITEMS.addAlias(KcIds.id("book_of_firewall"), KcIds.id("scroll_of_firewall"));
     }
 
     /** One spell's item. Only the style lists call it: {@code wand/Wands}, {@code staff/Staffs}, {@code tome/Tomes}. */
@@ -104,12 +91,7 @@ public final class SpellModule {
         return bolts.get(id);
     }
 
-    private static DeferredItem<ScrollItem> scroll(String id, Scroll scroll) {
-        return ITEMS.register(id, () -> new ScrollItem(new Item.Properties().stacksTo(SpellTuning.SCROLL_STACK), scroll));
-    }
-
     public static void init(IEventBus modBus) {
-        Rewind.init();
         Wands.init();
         Staffs.init();
         Tomes.init();
@@ -131,11 +113,10 @@ public final class SpellModule {
         Magic.freeCaster(player);
     }
 
-    /** The pool (docs/MAGIC.md §2): every magic weapon that drops, and the scrolls. For the playground. */
+    /** The pool (docs/MAGIC.md §2): every magic weapon that drops. For the playground. */
     public static List<ItemStack> allSpellItems() {
         List<ItemStack> out = new ArrayList<>();
         for (Spell spell : pool()) out.add(new ItemStack(item(spell)));
-        for (DeferredItem<?> scroll : List.of(SCROLL_OF_INTERRUPT, SCROLL_OF_UNDO, SCROLL_OF_FIREWALL, SCROLL_OF_METEOR_SHOWER)) out.add(new ItemStack(scroll.get(), 4));
         return out;
     }
 }

@@ -7,7 +7,7 @@ Everything below that is Claude's call. A spell that is built moves its numbers 
 
 - **LMB** is the basic attack, unlimited. **RMB** is the big spell, which recharges by itself, also while you hold something else. No mana, no charges, no new keys.
 - One tier ladder and one damage measure ([TIERS.md](TIERS.md) §2a), big spell counted. A style changes how damage arrives, never how much.
-- Scrolls stay as they are: the limited-use spells.
+- What one uses up is a utility item ([UTILITIES.md](UTILITIES.md)). Scrolls and the old spellbooks are gone (**Decided**, james, 2026-12-31).
 - Colour and drawing rules of [MAGIC.md](MAGIC.md) §4. Bosses are never lifted, carried or shoved far.
 - **A tier follows how impressive it looks** (Decided): Legendaries are the biggest spectacles.
 - **Every spell has one trick no other spell has.** A recolour of another spell is not done.
@@ -22,22 +22,16 @@ Everything below that is Claude's call. A spell that is built moves its numbers 
 
 The off hand model never matters to a tome: a wool may be in it.
 
-## 3. The 16 we have
+## 3. The 14 we have
 
 | Style | Spells |
 |---|---|
 | Wand | Spark Wand (C), Hop Count (C), Callback (C), Frost Wand (U), Stack Overflow (R) |
 | Staff | Extended Thinking (C), Heavy Load (U), Ember Staff (R), Spin Lock (R), Floating Point (L), Cutting Edge (L) |
-| Tome | Bubble Sort (U), Dark Mode (R), Book of Garbage Collection (R), Overclock (L), Book of Full Attention (L) |
+| Tome | Bubble Sort (U), Dark Mode (R), Overclock (L) |
 
 Ids never change, so saved runs keep working. A moved spell keeps its numbers. "Ember Wand" is the Ember Staff since the restyle.
 
-**The two old books get an LMB and lose their charges:**
-
-| Tome | LMB | RMB (was the whole book) | Recharge |
-|---|---|---|---|
-| Book of Garbage Collection | Small motes that circle outward, then drift in on the nearest enemy | The black hole | 14 s |
-| Book of Full Attention | A thin ray of light while held | The great beam | 16 s |
 
 ## 4. The 24 new
 
@@ -76,13 +70,12 @@ C, U, R, L are the tiers. After these there are 11 Common, 12 Uncommon, 11 Rare,
 | Book of Footnotes | C | Paper darts that circle you, then fly one by one | A storm of pages | Stored shots while you dodge |
 | Book of Bookmarks | C | Lays a sigil on the floor that zaps (three at most) | Every sigil erupts | Turrets |
 | Book of Moths | C | Small moths that seek and bite, and leave a bleed | A cloud of them that stays | Never needs aim |
-| Book of Cold Storage (benched, reworked) | U | Frost motes that hang where you send them and chill | A snowstorm in one place | A field you keep |
-| Book of Fork Bomb (benched, reworked) | U | A seed that splits once | One that splits, and splits again, to eight | Better with room to spread |
+| Cold Storage (the old book is deleted) | U | Frost motes that hang where you send them and chill | A snowstorm in one place | A field you keep |
+| Fork Bomb (the old book is deleted) | U | A seed that splits once | One that splits, and splits again, to eight | Better with room to spread |
 | Book of Static (was Static Wand) | R | A held arc that stays on an enemy and grows | A net of arcs between everyone near | Holding pays |
 | Book of Background Tasks | R | A small familiar fires when you do | Two more for 10 s | Company that casts |
 | Book of Alignment | L | Three sigils turn over the book and fire together | Draws enemies into a line and sends one ray through them all | Arranges the room |
 
-Book of Firewall does not come back: the Scroll of Firewall does its job.
 
 ## 5. Build order
 

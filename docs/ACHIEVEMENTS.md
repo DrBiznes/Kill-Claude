@@ -58,7 +58,6 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Train of Thought | Carry 2 Chains of Thought at once | Broadcast Storm |
 | Overconfident | Carry 4 High Confidences at once | Critical Path |
 | Escalated to Management | Defeat 6 bosses | Reply All |
-| Attention Is All You Need | Defeat 150 enemies with a magic weapon in your hand | Full Attention |
 | Ship It | Win a run | Long Context |
 | Cloud Native | Defeat 15 enemies while you are in the air | Air Gapped |
 | Rule of Thumb | Defeat 100 enemies with a gun in your hand | Heuristic |

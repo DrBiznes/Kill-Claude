@@ -16,7 +16,7 @@ and builds that feel different in the hands, not just in the numbers.
 4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this. The one exception is a boss's bullet hell (BOSSES §1b), which may fill the floor: up to 90.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
-   Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
+   the Stop Button (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
    deliberately not imported (open question for playtest).
 7. **Physics follows the same rules (decided 2026-11-20).**
    - Moving hazards (swinging blades, falling platforms, rolling boulders) telegraph like attacks:
@@ -33,8 +33,8 @@ and builds that feel different in the hands, not just in the numbers.
 - **Guns are built on Iron's Arms 'n Artifice.** It is a required dependency. Every gun in a
   run is one we pre-built on its gun and modifier systems. Players never mod guns themselves (§2.2,
   decided 2026-11-30).
-- **Spells are our own** and come as items. There is no spell button: you switch to a wand, staff, tome
-  or scroll in the hotbar.
+- **Spells are our own** and come as items. There is no spell button: you switch to a wand, staff
+  or tome in the hotbar.
 - We do **not** use Iron's Spells 'n Spellbooks.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
 
@@ -70,8 +70,8 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Kind | What | Hotbar | Pack |
   |---|---|---|---|
   | Weapon | What you fight with all the time: blades, guns, magic, thrown, summoning | yes | **no** |
-  | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes | **no** |
-  | Utility | Stays, with charges or a long recharge | yes | **no** |
+  | Consumable | Used up, or refilled by finding more: healing, food, Heart Containers | yes | **no** |
+  | Utility | The utility items, used up ([UTILITIES.md](UTILITIES.md)) | yes | **no** |
   | Tool | Opens the way: Hookshot, Tool Use | yes | **no** |
   | Ammo | Bullets | **no** | yes |
   | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
@@ -97,7 +97,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
   `Inventory.add` or `PackRules.give` (§2.2c), never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
-- Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
+- Otherwise organise it however you like. Utility items stack to 2 to 5 by tier. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
 - Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
@@ -109,7 +109,7 @@ there is no armour, and passives do its work (§2.9).
 
 The player picks a **class**, in the invite lobby or in the hub's class room, and can switch there between runs.
 A class is a **starting item set** and nothing more: a weapon, a Hotfix (§2.9),
-1 Scroll of Interrupt and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
+1 Stop Button and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
 - It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
 - Everyone has Double Jump; the other moves are items found during the run (§2.5).
@@ -163,7 +163,7 @@ We ship none of its files. Players install it, and we only reference its registr
 
 **The pool: 40 guns** (**Decided**, james, 2026-12-31: "like 40 guns total at most 45"). 19 have a model of ours, among them all five Legendaries: Edge Case, Long Context, 404, Ship It and Uplink. The other 21 are
 one of Iron's Arms' seven frames with one to three locked modifiers, the everyday finds, and each frame is in at least one. **Rarity shows** (**Decided**, james: low tiers grounded, Legendaries with showstopping effects;
-the steps are Claude's call, [m1b/gun_rework.md](m1b/gun_rework.md) §3). The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: the forty melee weapons (§2.3), Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
+the steps are Claude's call, [m1b/gun_rework.md](m1b/gun_rework.md) §3). The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: the forty melee weapons (§2.3), Cherry Picks, Throw Exception, the magic pool. Utility items are in [UTILITIES.md](UTILITIES.md).
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -302,7 +302,7 @@ Code: `items/trade`.
 ### 2.2c Items are personal, and a full pack swaps
 
 **Decided** (james, 2026-12-28): items that work by being carried "are only recieved by those who opened the chest and can only be destroyed to make room for another item instead". No trading, no giving to a friend.
-Weapons, food, scrolls, grenades, tools and ammo are not meant: they can be thrown down and shared as in Minecraft.
+Weapons, food, utility items, tools and ammo are not meant: they can be thrown down and shared as in Minecraft.
 
 - **It is about everything of the kind Passive** (§2), so Heart Pieces too (**Claude's call**).
 - **Thrown out, an item comes straight back,** and a line says why. If it has to lie on the ground, because the pack is full, only its owner can pick it up (`PackRules.give`).
@@ -324,7 +324,7 @@ Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
-guns, blades (melee), utility (grenades, scrolls, shields) and summoner
+guns, blades (melee), magic, utility items ([UTILITIES.md](UTILITIES.md)), shields and summoner
 (bows were cut, §2.3a, and so were the Chakram and Force Push: **Decided**, james, 2026-12-28).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
 tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
@@ -351,14 +351,13 @@ The whole table is in [m1b/melee-kit.md](m1b/melee-kit.md). Below are the fourte
 | **Force Quit** | Melee | Uncommon, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
-| **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
 | **Gauntlets** | Melee | Planned: fast punches; RMB parry reflects purple, staggers on a perfect time. The four fist weapons that exist have no parry |
 
 Melee weapons are found in runs like guns. They never use ammo.
 
 **Offhand shield: Content Filter** (Rare, and part of the unlockable Shield set).
 - An offhand item. Hold RMB to raise it (vanilla shield rule: it only works when the main-hand item
-  has no RMB action of its own). So it pairs with most guns and scrolls, but not with the
+  has no RMB action of its own). So it pairs with most guns, but not with the
   Blade. That trade-off is part of the build.
 - Blocks enemy projectiles from the front. Each block drains its charge bar (the item bar); it refills
   over time and breaks for 5 s at zero.
@@ -407,15 +406,12 @@ To cast, you switch to a spell item and press a button:
 | Kind | Buttons | Recharge | Role |
 |---|---|---|---|
 | **Wand**, **staff**, **tome** | LMB: the basic attack, unlimited. RMB: the **big spell** ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §2) | The big spell comes back by itself, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
-| **Scroll** | LMB | Single use, stacks to 16 | Cheap panic buttons |
 
 | Spell item | Kind | School | What it does |
 |---|---|---|---|
 | **Spark Wand** | Wand | Shock | Seeking sparks. Big spell: **Thunderstrike**, lightning where you aim that jumps on through the crowd. Wand set |
 | **Ember Staff** | Staff | Ignite | Two fireballs and a great one; they burst and burn. Big spell: **Meteor** |
 | **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
-| **Book of Garbage Collection** | Tome | Void | Motes that drift in on enemies. Big spell: a black hole that drags them together, swallows their shots, then bursts |
-| **Book of Full Attention** | Tome | None | A thin ray while held. Big spell: a huge beam that follows your look for three seconds |
 | **Heavy Load** | Staff | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
 | **Dark Mode** | Tome | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
 | **Callback** | Wand | Light | A ring that flies out and comes back through everyone. Big spell: three big rings |
@@ -425,10 +421,8 @@ To cast, you switch to a spell item and press a button:
 | **Floating Point** | Staff | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
 | **Overclock** | Tome | Fire | A stream of fire. Big spell: rings of fire pillars round you |
 | **Cutting Edge** | Staff | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
-| **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
-| **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
 
-They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
+They are meant to be combined: an Ice Wave holds a crowd still for a gun. What is used up instead of cast is in [UTILITIES.md](UTILITIES.md).
 
 **Later:** 24 more ([MAGIC_BRIEFS](MAGIC_BRIEFS.md) §4).
 
@@ -522,16 +516,12 @@ that turns your speed with a small push, and keeping speed through landings is a
 **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**, whatever they carry, and only Leap clears it.
 64 Skip Connections go exactly as far as one (robot, to the tenth of a block). And no wool may be reached through open air without going through a door that starts shut: `LevelGameTests.noMoveSkipsAWing` checks every level.
 
-### 2.6 Interrupt (our "blank", a scroll)
+### 2.6 The Stop Button (our "blank")
 
-The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy projectile in the
-room (all colours) and pushes nearby enemies back. It deals no damage.
-- It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
-  items under pressure, so there's no dedicated key.
-- All starting items include 1. Claude hands each player 1 more at the start of every layer ("in case you
-  need a break"). Shops sell more, and they are an uncommon chest roll.
+The panic button, the commonest utility ([UTILITIES.md](UTILITIES.md)). It deletes every enemy projectile in the room (all colours) and pushes nearby enemies back. It deals no damage.
+- There's no dedicated key: you switch to it like any item. Minecraft players already swap items under pressure.
+- Every starting set has 1.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
-- An Interrupt also resets timed puzzle hazards.
 
 ### 2.7 Tools (each belongs to its branch)
 
@@ -694,25 +684,24 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Git Pull, Ban Hammer: a swing | 6, 10 |
 | Zero Latency: a cut, out of the sheath | 2.5, 6 |
 | A javelin aimed to the end | 9 |
-| Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
-| Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
+| Ember's splash, Full Stop's shockwave, Backprop, Stop Button | 3, 8, 8, 8 |
+| Slam, a lightning strike, a meteor | 10, 10, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
 | Black hole | Pulls light things in, then 12 |
-| Full Attention's beam | 2 a hit |
 
 A swing pushes the way you look, an explosion away from its middle and a little up. Walls protect. Moving platforms never budge.
 
 ### 2.8 Loot flow and synergies
 
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
-  thrown), spell items, passives, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
+  thrown), spell items, passives, offhand items, and extras: food, healing, ammo. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, weapon shrine (§2.2a) and Guardian come on top.
 - Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
 - **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:
   - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
   - Chain of Thought + Static Wand: +1 arc.
-  - Recursion + Kernel Panic: the grenade explodes three times.
+  - Recursion + Kernel Panic: its shot explodes three times.
 
   Target: about one synergy per weapon.
 
@@ -870,7 +859,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
-| Legendary | Bottomless Context | Big spells come back 25% sooner; scrolls have a 25% chance not to be used up |
+| Legendary | Bottomless Context | Big spells come back 25% sooner; utilities have a 25% chance not to be used up |
 | Uncommon | Warm Boot Band | **Built.** A hit of 25 or more burns everyone within 4 blocks for 300% of it over 3 s. Again after 10 s |
 | Uncommon | Cold Boot Band | **Built.** The same hit sets off an ice blast for 250% of it and slows the enemy. Again after 10 s |
 | Legendary | Fan-Out | **Built.** Webhook, Autocomplete and Orphan Process send three bolts for every one |
@@ -905,7 +894,7 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
-- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), Ember Staff's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), and Ember Staff's meteor (28) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
 - **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
@@ -1123,7 +1112,7 @@ Every one answers the question of §3a, "what does it do for something I already
 | **Checkpoint** | Common | Clearing a room heals 2 hearts | +2 hearts each | Everyone | On room clear |
 | **Unit Test** | Uncommon | A crit heals half a heart, once a second | Half a heart more each | Crit, Bleed | On crit |
 | **Mark and Sweep** | Uncommon | An enemy that falls while bleeding heals 1 heart | +1 heart each | Bleed | On kill, asks for bleed |
-| **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout, grenades | Asks for the explosion tag |
+| **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout | Asks for the explosion tag |
 | **Jump Table** | Uncommon | A double jump sends out a ring: 6 damage within 3 blocks, and a push | +6 damage each | Sky | On jump |
 | **Return Call** | Rare | A bolt that defeats its enemy flies on to the next one | One more enemy each | Missiles | Asks for the bolt tag |
 | **Load Balancer** | Rare | Lightning jumps to 2 more enemies, and each jump hits 15% harder than the one before | +2 jumps each | Chain | Asks for the lightning tag |
@@ -1133,10 +1122,9 @@ Every one answers the question of §3a, "what does it do for something I already
 Notes on the first wave:
 - **Four names changed on the way in,** because a wand, two guns and a gun modifier had them: Callback became Return Call, Freeze Frame became Frost Byte, Garbage Collector became Mark and Sweep, Cache Hit became Heap Space.
 - **Built** (code: `items/Wave`; tests: `dev/WaveGameTests`). Robots have run it, no person has played it. Give them from BUILDS in the playground, the six buttons that begin with NEW.
-- **Payload does not widen a grenade,** whose reach is Iron's Arms' own: it only hits harder there.
 - **A frozen enemy is switched off the plain way** (Minecraft's no-AI flag). One that was in the middle of an attack may look odd when it thaws; to be seen in play.
 - **Load Balancer is not what was first said.** "Lightning loses nothing as it jumps" meant nothing: Chain of Thought never lost any. So it grows as it goes. Broadcast Storm reaches 2 more enemies with it.
-- **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring, and grenades. A new explosive item gets it without a line of code.
+- **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring. A new explosive item gets it without a line of code.
 - **Healing is small and capped by time or by kills** (Unit Test once a second, Checkpoint once a room). The Medic build stays the one that heals a party.
 - **Golden hearts of Heap Space and the Failover Necklace add up** and are one bar.
 

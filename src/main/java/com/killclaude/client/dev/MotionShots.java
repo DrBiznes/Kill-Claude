@@ -87,7 +87,7 @@ public final class MotionShots {
     /** A spell of the pose's style, one that makes that move. */
     private static Item cast(String name) {
         if (name.startsWith("magic_wand")) return Wands.SPARK_WAND.get();
-        if (name.startsWith("magic_tome")) return Tomes.BOOK_OF_FULL_ATTENTION.get();
+        if (name.startsWith("magic_tome")) return Tomes.DARK_MODE.get();
         return (name.endsWith("lift") ? Staffs.HEAVY_LOAD : name.endsWith("spin") ? Staffs.SPIN_LOCK : name.endsWith("sweep") ? Staffs.CUTTING_EDGE
                 : name.endsWith("slam") ? Staffs.FLOATING_POINT : name.endsWith("thrust") ? Staffs.EMBER_WAND : Staffs.EXTENDED_THINKING).get();
     }

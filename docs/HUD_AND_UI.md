@@ -452,7 +452,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 | Nothing, or anything not named here | Nothing |
 | **A gun** | **Iron's Arms' own crosshair,** with nothing of ours on it: no dot, hit mark or bar (**Decided**, james, 2026-12-28: "get out of the way") |
 | A blade or a whip | An edge on each side |
-| A magic weapon or scroll | Four sparks |
+| A magic weapon | Four sparks |
 | Something to throw | Two rungs below, to aim over |
 | Tool Use | Four corners. Faint with nothing in reach, teal on what it can take (a loose object, or a Stub in the ground), closed in round what it holds. The server says which (`ToolGripPayload`), because only it knows what is loose and light enough |
 | The Hookshot | One pixel. Its marks are on its targets, in the same corners: teal takes you there, **gold** brings it to you, a grey one with a number is too far, small diamonds are the other anchors |

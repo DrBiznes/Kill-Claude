@@ -1,0 +1,9 @@
+{
+  "item.killclaude.sudo": "sudo",
+  "item.killclaude.sudo.desc": "For 8 seconds: no reloading, and no waiting for wands or melee specials.",
+  "killclaude.sudo.title": "ROOT ACCESS",
+  "killclaude.sudo.sub": "%s seconds. No reloads, no recharges.",
+  "killclaude.sudo.timer": "sudo %s",
+  "killclaude.sudo.over": "sudo session ended.",
+  "killclaude.sudo.already": "You already have root."
+}

@@ -52,7 +52,7 @@ final class CrosshairScript {
         then(1, player -> walk = "u");
         then(4, player -> walk = "");
         then(24, player -> {});
-        hold("a grenade", new ItemStack(ThrownModule.HARD_RESET.get(), 4), false);
+        hold("a thrown utility", new ItemStack(com.killclaude.utility.UtilityModule.LOGIC_BOMB.get(), 4), false);
         // Right in front of one, for the blade.
         then(2, player -> {
             Vec3 at = target(player).position();

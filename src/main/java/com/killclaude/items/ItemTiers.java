@@ -19,7 +19,7 @@ public final class ItemTiers {
         Tier tier = byRarity(stack.getRarity());
         if (tier != Tier.COMMON) return tier;
         // White is also the colour of everything without a tier.
-        return stack.getItem() instanceof PassiveItem || WeaponLoot.isWeapon(stack) ? tier : null;
+        return stack.getItem() instanceof PassiveItem || stack.getItem() instanceof com.killclaude.utility.UtilityItem || WeaponLoot.isWeapon(stack) ? tier : null;
     }
 
     /** The tier a name colour stands for. */

@@ -23,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Pacer {
     private static final int HEAL_PITY = 14, AMMO_PITY = 6;
+    /** How often an elite leaves a utility behind (docs/UTILITIES.md §3). */
+    public static final double ELITE_UTILITY = 0.25;
     /** With this many rounds, loaded and carried, a gun user is well stocked and sees no ammo drops. */
     public static final int WELL_STOCKED = 96;
     /** Enemy drops hold this many bullets. */
@@ -97,6 +99,10 @@ public final class Pacer {
         if (elite || random.nextDouble() < 0.02 + hurt * 0.16 + hungry * 0.10 || (sinceHeal >= HEAL_PITY && hurt + hungry > 0.2)) {
             sinceHeal = 0;
             drop(killer, enemy, hurt > hungry ? LootRolls.Kind.HEALING : LootRolls.Kind.FOOD);
+        }
+        if (elite && random.nextDouble() < ELITE_UTILITY) {
+            ItemStack utility = LootRolls.one(killer, LootRolls.Kind.UTILITY, LootRolls.utilityGrade(LootOdds.layer()), random.nextLong());
+            if (!utility.isEmpty()) drop(enemy, utility);
         }
         double need = ammoNeed(killer);
         for (ServerPlayer mate : party) {

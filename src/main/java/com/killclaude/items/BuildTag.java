@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 public enum BuildTag {
     /** Guns, and what helps them. */
     GUN,
-    /** Wands, and what helps them. */
     /** Wands, staffs and tomes. */
     MAGIC,
     /** Blades and thrown weapons. */

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "killclaude:item/logic_bomb"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "killclaude:detonator": 1
+      },
+      "model": "killclaude:item/logic_bomb_detonator"
+    }
+  ]
+}
