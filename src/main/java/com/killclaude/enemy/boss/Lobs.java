@@ -5,6 +5,7 @@ import com.killclaude.combat.DamageEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,13 +43,18 @@ final class Lobs {
 
     /** One at the feet of everybody it can see, and {@code more} beside each. None lands outside the circle round {@code centre}. */
     void throwAt(List<ServerPlayer> players, int more, Vec3 centre, double radius) {
+        throwAt(players, more, centre, radius, player -> centre.y);
+    }
+
+    /** The same in a room with more than one floor: {@code floor} says how high the one is that a player stands on. */
+    void throwAt(List<ServerPlayer> players, int more, Vec3 centre, double radius, ToDoubleFunction<ServerPlayer> floor) {
         int n = 0;
         for (ServerPlayer player : players) {
             for (int i = 0; i <= more; i++) {
                 double a = random.nextDouble() * Math.PI * 2, r = i == 0 ? 0 : 3.5 + random.nextDouble() * 2.5;
                 Vec3 at = player.position().add(Math.cos(a) * r, 0, Math.sin(a) * r).subtract(centre);
                 double keep = Math.min(1, radius / Math.max(Math.hypot(at.x, at.z), 0.01));
-                bags.add(new Bag(new Vec3(centre.x + at.x * keep, centre.y, centre.z + at.z * keep), boss.tickCount + FLIGHT + 3 * n++));
+                bags.add(new Bag(new Vec3(centre.x + at.x * keep, floor.applyAsDouble(player), centre.z + at.z * keep), boss.tickCount + FLIGHT + 3 * n++));
             }
         }
         boss.playSound(SoundEvents.CROSSBOW_SHOOT, 2f, 0.6f);

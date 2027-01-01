@@ -47,6 +47,16 @@ Then, on the pitch: "Lock in this design", and "Start the build".
 | "for the section where the marbles are falling from the ceiling can you put a few holes in the ground for people to fall into that way you have to remember where to walk since you will be looking up anyways thats the challenge of this room now" | Five holes in the marble room. A straight walk ends in one, a way round is always open, and whoever falls is back on the dry floor before that stretch with their crate ([NOON_AND_TOYS](layers/sandbox/NOON_AND_TOYS.md) §3) | **Waiting** |
 | Jack is "too easy you just throw the box at him three times we gotta make it a times thing or something else with throwing the box and then him throwing it back and you gotta catch it" | A rally: he throws it back, you catch it and throw again before a clock runs out, two, three and four hits a round ([BOSSES](BOSSES.md) §38) | **Waiting** |
 
+## Notes of 2026-12-31, on Pull Request
+
+**Liked. Keep it:** "the basic concept is okay pulling the boss down", and it should not be "too similar to the other hookshot boss".
+
+| james said | What was done | Now |
+|---|---|---|
+| "the platforms should go back in earlier you have too much time to mess up and jump between them right now" | The bridge stays 4 s (was 7), the step drawers 6 (11), the tray 3½ (6) | **Waiting** |
+| The boss "needs its own model and a bit of a rework like the sliding and resseting platforms should be a part of it somehow" | Its own model. Four drawers in the walls, and its handle can only be pulled from up on one (BOSSES §24) | **Waiting** |
+| "the bullet hell attacks are too high up to actually hit you" | The shots start at the height of whoever it aims at, floor or drawer | **Waiting** |
+
 ## Notes of 2026-12-30, on 0.2.3, for 0.2.4
 
 **Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.

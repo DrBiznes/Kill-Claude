@@ -30,7 +30,7 @@ public final class SandboxLayer {
             new Wing("garbage_collection", GarbageCollection::build, EnemyEntities.SWEEPER.id(), Blocks.BROWN_WOOL, 0xB07A4A,
                     "The inside of a sandcastle. Every anchor crumbles once somebody hangs on it and falls as a weight. Boss: the Sweeper, opened by dropping weights on it."),
             new Wing("pull_request", PullRequest::build, EnemyEntities.STACKER.id(), Blocks.RED_WOOL, 0xE0574A,
-                    "A wall of drawers. Pull them out by their orange handles with the Hookshot and walk on them. Boss: the Stacker, whose stack is pulled out from under it."));
+                    "A wall of drawers. Pull them out by their orange handles with the Hookshot and walk on them. Boss: the Stacker, pulled off its pile from up on the drawers in its walls."));
 
     /** Those on its landmark spots, two for the wide one. */
     public static final List<Wing> LANDMARKS = List.of(
