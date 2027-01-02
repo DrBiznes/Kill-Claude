@@ -54,6 +54,7 @@
   "killclaude.ghost.up.one": "%s of %s teammates is still up",
   "killclaude.ghost.fly": "Fly where you like until then",
   "killclaude.goal.shop": "Shop",
-  "killclaude.goal.find.chest": "Unopened chest",
-  "killclaude.goal.find.shrine": "Unused shrine"
+  "killclaude.goal.food_shop": "Food",
+  "killclaude.goal.local_shop": "Locals' shop",
+  "killclaude.goal.find.chest": "Unopened chest"
 }

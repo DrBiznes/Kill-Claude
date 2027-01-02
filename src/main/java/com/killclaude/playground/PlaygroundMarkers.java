@@ -2,6 +2,7 @@ package com.killclaude.playground;
 
 import com.killclaude.run.Locator;
 import com.killclaude.world.Playground;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -74,6 +75,18 @@ final class PlaygroundMarkers {
         level.setBlock(at, Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_ALL);
         Locator.put(PREFIX + name, Locator.Mark.goal(kind, level.dimension(), Vec3.atBottomCenterOf(at.above()),
                 Component.translatable("killclaude.playground.btn.loc_" + name), 0xFFFFFF));
+    }
+
+    private static final String ICONS = PREFIX + "icon_";
+
+    /** Four marks in a row ahead of the viewer, to compare their icons. Takes away the last four: the bar shows only so many. */
+    static void icons(ServerLevel level, Vec3 from, float yaw, List<Locator.Kind> kinds, List<String> names) {
+        Locator.removeAll(ICONS);
+        Vec3 ahead = Vec3.directionFromRotation(0, yaw), right = Vec3.directionFromRotation(0, yaw + 90);
+        for (int i = 0; i < kinds.size(); i++) {
+            Vec3 at = from.add(ahead.scale(16)).add(right.scale((i - (kinds.size() - 1) / 2.0) * 6));
+            Locator.put(ICONS + i, Locator.Mark.goal(kinds.get(i), level.dimension(), at, Component.translatable(names.get(i)), 0xFFFFFF));
+        }
     }
 
     /** Removes every playground mark, its armour stand and its lodestone. */

@@ -35,6 +35,7 @@ import com.killclaude.world.shop.ShopkeeperEntity;
 import com.killclaude.world.shop.Vendor;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -188,25 +189,41 @@ public final class SiteLoot implements SavePart {
     private static final String FOUND = "found";
 
     /**
-     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and what a Search has found
+     * For the locator bar and the maps (HUD_AND_UI §2a): every shop, shrine machine and grove here as a mark of its kind that only the maps show, and what a Search has found
      * for the party ({@link #find}), until this player has opened that chest or somebody has used that shrine.
      */
     public List<LocatorPayload.Entry> marks(ServerPlayer player) {
         List<LocatorPayload.Entry> out = new ArrayList<>();
-        // One mark for a shop, however many shelves it has.
-        List<BlockPos> shops = new ArrayList<>();
-        for (BlockPos shelf : offers.keySet()) if (shops.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) shops.add(shelf);
-        for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
+        // One mark for a shop, however many shelves it has. Two kinds of shop side by side keep a mark each.
+        Map<Locator.Kind, List<BlockPos>> shops = new EnumMap<>(Locator.Kind.class);
+        offers.forEach((shelf, offer) -> {
+            List<BlockPos> same = shops.computeIfAbsent(shopKind(offer.goods()), kind -> new ArrayList<>());
+            if (same.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) same.add(shelf);
+        });
+        shops.forEach((kind, places) -> places.forEach(shop -> out.add(mark(kind, LocatorPayload.FLAG_MAP_ONLY, shop, switch (kind) {
+            case FOOD_SHOP -> "killclaude.goal.food_shop";
+            case LOCAL_SHOP -> "killclaude.goal.local_shop";
+            default -> "killclaude.goal.shop";
+        }))));
         SpotShrines.Kind spot = SpotShrines.pick(live.site, live.run.seed());
-        if (spot != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.shrineSpot.pos(), spot == SpotShrines.Kind.CHANCE ? "killclaude.loot.chance" : "killclaude.goal.copy_press"));
-        if (live.site.grove != null) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, live.site.grove.pos(), "killclaude.goal.grove"));
+        if (spot == SpotShrines.Kind.CHANCE) out.add(mark(Locator.Kind.CHANCE_SHRINE, LocatorPayload.FLAG_MAP_ONLY, live.site.shrineSpot.pos(), "killclaude.loot.chance"));
+        else if (spot == SpotShrines.Kind.COPY_PRESS) out.add(mark(Locator.Kind.COPY_PRESS, LocatorPayload.FLAG_MAP_ONLY, live.site.shrineSpot.pos(), "killclaude.goal.copy_press"));
+        if (live.site.grove != null) out.add(mark(Locator.Kind.GROVE, LocatorPayload.FLAG_MAP_ONLY, live.site.grove.pos(), "killclaude.goal.grove"));
         for (Site.ChestSpot chest : dealt.keySet()) {
             if (live.facts().has(FOUND, "c" + chest.id()) && !opened(chest, player)) out.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
         }
         for (Site.Shrine shrine : live.site.shrines) {
-            if (live.facts().has(FOUND, "s" + shrine.id()) && !live.facts().has(SHRINE, shrine.id())) out.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
+            if (!live.facts().has(FOUND, "s" + shrine.id()) || live.facts().has(SHRINE, shrine.id())) continue;
+            boolean combat = shrine.kind() == Site.ShrineKind.COMBAT;
+            out.add(mark(combat ? Locator.Kind.COMBAT_SHRINE : Locator.Kind.MOUNTAIN_SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), combat ? "killclaude.loot.combat" : "killclaude.loot.mountain"));
         }
         return out;
+    }
+
+    /** Whose counter a shelf is at, as the maps show it. */
+    private static Locator.Kind shopKind(Site.Goods goods) {
+        Site.Trade trade = Site.Trade.of(goods);
+        return trade == null ? Locator.Kind.LOCAL_SHOP : trade == Site.Trade.FOOD ? Locator.Kind.FOOD_SHOP : Locator.Kind.SHOP;
     }
 
     /** Where there is still something for this player that no Search has found: its fact and its place. */
