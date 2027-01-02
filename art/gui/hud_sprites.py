@@ -35,6 +35,12 @@ P = {
     "c": (217, 119, 87, 255),      # clay
     "C": (240, 162, 131, 255),     # clay highlight
     "D": (166, 79, 54, 255),       # clay shadow
+    "n": (122, 184, 82, 255),      # leaf green
+    "N": (78, 134, 58, 255),       # leaf shadow
+    "p": (167, 118, 224, 255),     # chance purple
+    "P": (112, 76, 164, 255),      # purple shadow
+    "a": (127, 200, 255, 255),     # mountain blue
+    "A": (74, 132, 190, 255),      # mountain shadow
 }
 
 
@@ -199,7 +205,7 @@ grid("locator/monument", [
     ".....k.....",
 ])
 
-# A market stall: striped awning over a counter. Only on the maps.
+# Shops, only on the maps. The shopkeeper's: a market stall, striped awning over a counter.
 grid("locator/shop", [
     ".kkkkkkk.",
     "kyWyWyWyk",
@@ -212,17 +218,95 @@ grid("locator/shop", [
     "kkkkkkkkk",
 ])
 
-# A shrine nobody has used: a standing stone with a flame.
-grid("locator/shrine", [
-    "....k....",
-    "...kyk...",
-    "..kyWyk..",
-    "...kyk...",
-    "..kkkkk..",
-    "..kiiik..",
-    "..kiiik..",
-    ".kiiiiik.",
+# Food: a red awning over a steaming bowl.
+grid("locator/food_shop", [
     ".kkkkkkk.",
+    "krWrWrWrk",
+    "kkkkkkkkk",
+    "..wk.wk..",
+    "...wk.wk.",
+    "kkkkkkkkk",
+    "kyyyyyyyk",
+    ".kbbbbbk.",
+    "..kkkkk..",
+])
+
+# The locals' shop: a teal awning, and one of them looking over the counter.
+grid("locator/local_shop", [
+    ".kkkkkkk.",
+    "ktWtWtWtk",
+    "ktWtWtWtk",
+    "kkkkkkkkk",
+    ".kiiiiik.",
+    ".kikikik.",
+    "kkkkkkkkk",
+    "kCCCCCCCk",
+    "kkkkkkkkk",
+])
+
+# The Shrine of Chance: a die.
+grid("locator/chance_shrine", [
+    ".kkkkkkk.",
+    "kpppppppk",
+    "kpWpppWpk",
+    "kpppppppk",
+    "kpppWpppk",
+    "kpppppppk",
+    "kpWpppWpk",
+    "kPPPPPPPk",
+    ".kkkkkkk.",
+])
+
+# The Copy Press: a card and its copy.
+grid("locator/copy_press", [
+    "kkkkkk...",
+    "kooook...",
+    "kookkkkkk",
+    "kookiiiik",
+    "kookiccik",
+    "kkkkiiiik",
+    "...kiccik",
+    "...kiiiik",
+    "...kkkkkk",
+])
+
+# The wild grove: a sprout.
+grid("locator/grove", [
+    ".kk...kk.",
+    "knnk.knnk",
+    "knNnknNnk",
+    ".knNkNnk.",
+    "..kkNkk..",
+    "...kNk...",
+    ".kkkNkkk.",
+    "kgggggggk",
+    "kkkkkkkkk",
+])
+
+# The combat shrine: crossed swords, red hilts.
+grid("locator/combat_shrine", [
+    "kk.....kk",
+    "kWk...kWk",
+    ".kWk.kWk.",
+    "..kWkWk..",
+    "...kWk...",
+    ".kkWkWkk.",
+    ".krrkrrk.",
+    "krk...krk",
+    "kk.....kk",
+])
+
+# The mountain shrine: a peak under snow.
+grid("locator/mountain_shrine", [
+    "....k....",
+    "...kWk...",
+    "..kWWWk..",
+    "..kWaWk..",
+    ".kaaaaak.",
+    ".kaaaaak.",
+    "kaaaaaaak",
+    "kAAAAAAAk",
+    "kkkkkkkkk",
 ])
 
 grid("locator/bell", [

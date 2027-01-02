@@ -37,6 +37,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Sewing room:** outfits in three tiers, hats, scarves and dyes.
 - **Ranch life:** everybody sees everybody's pets, which play, work and join in.
 
+**Maps**
+- **New map icons:** each kind of shop and shrine has its own.
+
 **Melee**
 - **Forty melee weapons,** up from sixteen, including daggers, fists, whips and polearms.
 - **They drop far more often.**

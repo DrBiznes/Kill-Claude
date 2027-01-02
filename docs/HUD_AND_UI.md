@@ -130,7 +130,21 @@ locator answers "which way do I turn".
 **Nothing stands in the world** (**Decided**, james, playtest of 28 Dec: "waypoint always visible on screen only in the tracker bar at the bottom"). The signs that stood over
 far goals are gone; the bar and the maps are the waypoints. With a single goal the distance number shows whichever way you look.
 
-**Shops are on the maps only** (**Decided**, james, same playtest). Each shop of the level is one stall icon on the minimap and the big map, never on the bar and never in the world. On the
+**Shops are on the maps only** (**Decided**, james, same playtest). Each shop of the level is one icon on the minimap and the big map, never on the bar and never in the world. **Each kind has its own**
+(james asked; the drawings are **Claude's call**, `art/gui/hud_sprites.py`):
+
+| On the map | Icon |
+|---|---|
+| The shopkeeper's shop | A stall with a yellow awning |
+| Food | A red awning over a steaming bowl |
+| The locals' shop | A teal awning, one of them looking over the counter |
+| Shrine of Chance | A purple die |
+| Copy Press | A card and its copy |
+| Wild grove | A sprout |
+| Combat shrine, once a Search found it | Crossed swords |
+| Mountain shrine, once a Search found it | A snowy peak |
+
+On the
 minimap it shows once it is on the map: it is not held at the edge like a goal. (`SiteLoot.marks`, `LocatorPayload.FLAG_MAP_ONLY`.)
 
 **A Search adds what is left to take** (a Subagent, [SUBAGENTS.md](SUBAGENTS.md) §2): each time it is called, the three nearest chests its owner hasn't opened and shrines nobody has used, hidden ones too, on the bar and the maps of the whole party. A chest goes from yours when you open it.

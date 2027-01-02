@@ -192,6 +192,10 @@ public final class PlaygroundCommands {
                 .then(objective("guardian", Locator.Kind.GUARDIAN, PlaygroundMarkers.GUARDIAN_SPOT))
                 .then(objective("chest", Locator.Kind.CHEST, PlaygroundMarkers.CHEST_SPOT))
                 .then(objective("exit", Locator.Kind.EXIT, PlaygroundMarkers.EXIT_SPOT))
+                .then(icons("shops", List.of(Locator.Kind.SHOP, Locator.Kind.FOOD_SHOP, Locator.Kind.LOCAL_SHOP, Locator.Kind.GROVE),
+                        List.of("killclaude.goal.shop", "killclaude.goal.food_shop", "killclaude.goal.local_shop", "killclaude.goal.grove")))
+                .then(icons("shrines", List.of(Locator.Kind.CHANCE_SHRINE, Locator.Kind.COPY_PRESS, Locator.Kind.COMBAT_SHRINE, Locator.Kind.MOUNTAIN_SHRINE),
+                        List.of("killclaude.loot.chance", "killclaude.goal.copy_press", "killclaude.loot.combat", "killclaude.loot.mountain")))
                 .then(Commands.literal("clear").executes(ctx -> {
                     ServerLevel level = playground(ctx.getSource());
                     if (level == null) return 0;
@@ -208,6 +212,15 @@ public final class PlaygroundCommands {
             PlaygroundMarkers.objective(level, name, kind, at);
             ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.locator.objective",
                     Component.translatable("killclaude.playground.btn.loc_" + name), at.getX(), at.getY(), at.getZ()), true);
+            return 1;
+        });
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> icons(String name, List<Locator.Kind> kinds, List<String> names) {
+        return Commands.literal(name).executes(ctx -> {
+            ServerLevel level = playground(ctx.getSource());
+            if (level == null) return 0;
+            PlaygroundMarkers.icons(level, ctx.getSource().getPosition(), ctx.getSource().getRotation().y, kinds, names);
             return 1;
         });
     }

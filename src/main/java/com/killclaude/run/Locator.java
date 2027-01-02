@@ -44,11 +44,19 @@ public final class Locator {
         BRANCH,
         MONUMENT,
         BELL,
+        /** The shopkeeper's. */
         SHOP,
-        /** A combat or mountain shrine nobody has used. */
-        SHRINE,
+        /** A mountain shrine nobody has used. */
+        MOUNTAIN_SHRINE,
         /** Somebody a new player is to go and talk to. */
-        TASK
+        TASK,
+        FOOD_SHOP,
+        LOCAL_SHOP,
+        CHANCE_SHRINE,
+        COPY_PRESS,
+        GROVE,
+        /** A combat shrine nobody has used. */
+        COMBAT_SHRINE
     }
 
     /**

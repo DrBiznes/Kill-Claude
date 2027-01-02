@@ -137,6 +137,8 @@ public final class PlaygroundSelfTest {
             Map.entry("plane_hub", PlaneScript::hub),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
+            // The map icons of shops and shrines, four at a time on the locator bar.
+            Map.entry("icons", PlaygroundSelfTest::icons),
             // The two shops on The Terraces.
             Map.entry("shop", ShopScripts::shop),
             // The four peoples of the layers on their board, then The Terraces and The Sandbox: their shop, and everybody who lives there.
@@ -458,6 +460,7 @@ public final class PlaygroundSelfTest {
         view(40, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 90, 8, false);
         view(40, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 180, -20, false);
         press(buttons, "locator/clear", 15);
+        icons(buttons);
         press(buttons, "moves/none", 10);
 
         ItemScripts.items(buttons);
@@ -583,6 +586,15 @@ public final class PlaygroundSelfTest {
     public static volatile Vec3 pointerNow, lookNow;
     /** Seen from the side: the client moves its pointer as a mouse moved this far would, once. */
     public static volatile double[] mouseMove;
+
+    private static void icons(Map<String, PlacedButton> buttons) {
+        for (String id : new String[] {"shops", "shrines"}) {
+            view(40, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+            press(buttons, "locator/" + id, 15);
+            then(100, player -> KillClaude.LOGGER.info("[selftest] the {} icons are up", id));
+        }
+        press(buttons, "locator/clear", 15);
+    }
 
     static void check(String what, boolean ok, String detail) {
         if (ok) KillClaude.LOGGER.info("[selftest] PASS {} ({})", what, detail);
