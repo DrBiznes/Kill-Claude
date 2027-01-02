@@ -1,5 +1,6 @@
 package com.killclaude.client.hud;
 
+import com.killclaude.world.hub.opening.client.OpeningClient;
 import com.killclaude.KcIds;
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.client.fx.FxTuning;
@@ -68,12 +69,16 @@ final class CombatHud {
         // Somebody who is down still wants to see how the others do.
         boolean covered = HudClient.covered();
         if (!covered) {
-            HudLayout.Part.PARTY.begin(g);
-            int under = PartyHud.frames(g, mc);
-            HudLayout.Part.PARTY.end(g);
-            HudLayout.Part.VOICE.begin(g);
-            int below = PartyHud.voice(g, mc, PartyHud.voiceTop(under));
-            HudLayout.Part.VOICE.end(g);
+            // The first walk's cards stand where the friends' frames do.
+            int under = 6, below = 6;
+            if (!OpeningClient.teaching()) {
+                HudLayout.Part.PARTY.begin(g);
+                under = PartyHud.frames(g, mc);
+                HudLayout.Part.PARTY.end(g);
+                HudLayout.Part.VOICE.begin(g);
+                below = PartyHud.voice(g, mc, PartyHud.voiceTop(under));
+                HudLayout.Part.VOICE.end(g);
+            }
             if (!player.isSpectator()) {
                 HudLayout.Part.ITEMS.begin(g);
                 ProcHud.render(g, mc, ProcHud.top(under, below));

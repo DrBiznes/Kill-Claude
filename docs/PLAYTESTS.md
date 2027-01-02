@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## The opening with a friend, 2027-01-02
+
+| james said | What was done | Now |
+|---|---|---|
+| "The opening tutorial is a bit broken in multiplayer make sure it stays synced between players and waits for everyone at the chest section" | He starts once nobody is in the lobby, waits at the chest for everyone, and moves a party on when each has done every step, or after 90 seconds. One player running ahead no longer skips the quay for the rest (STORY §2c) | **Waiting** |
+| "The party hud covers up the tutorial prompts so hide the party hud when doing the tutorial" | Friends' health frames are hidden while the first walk's errand or practice card is up | **Waiting** |
+
 ## Utility items redesign, 2026-12-31
 
 james's request, word for word:

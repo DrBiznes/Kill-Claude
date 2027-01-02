@@ -22,7 +22,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **Your first minutes**
 - **A new opening:** Claude's message, a talk on the quay, then the ranch and the gate.
 - **Your next errand** is on screen, on the locator bar and on Claude's inbox.
-- **Practice chest:** optional, and shows how items stack.
+- **Practice chest:** shows how items stack. A party waits there for each other.
 - **First-run hints** explain shops, Claude's offers and your first wool.
 - **The chase** has new scenes when you arrive in a world and with its Keeper.
 - **Speech boxes** look like chats, show who is speaking, and no longer cover each other.

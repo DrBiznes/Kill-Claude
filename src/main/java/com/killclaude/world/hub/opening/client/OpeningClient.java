@@ -26,6 +26,11 @@ public final class OpeningClient {
         return errand;
     }
 
+    /** Whether the first walk's prompts are up: an errand of it, or the practice chest's card. */
+    public static boolean teaching() {
+        return errand != Errand.NONE || PracticeCard.done() >= 0;
+    }
+
     public static void init() {
         PracticeCard.init();
         GoalCard.init();
