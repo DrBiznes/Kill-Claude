@@ -85,11 +85,6 @@ if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) 
     }
 
     @Override
-    public boolean wrapped() {
-        return true;
-    }
-
-    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (SAYS.equals(key)) saysSince = tickCount;
