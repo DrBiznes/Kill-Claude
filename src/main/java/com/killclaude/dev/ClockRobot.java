@@ -53,8 +53,8 @@ final class ClockRobot {
         for (int round = 1; round <= 3; round++) round(live, round);
         until("the end of the fight", 400, () -> live.isCleared("clock_top"));
         waitTicks(40);
-        put(live, 4, 16, 0);
-        look(live, 4, 22, 1.5, -2, true, "9_wool");
+        put(live, 4, 19, 0);
+        look(live, 4, 25, 1.5, -2, true, "9_wool");
         act(RunManager::quit);
         waitTicks(20);
         PlaygroundSelfTest.aimAt = null;
@@ -143,12 +143,9 @@ final class ClockRobot {
         until(id, 200, () -> live.fighting(id));
         if (pictures) {
             // In the way, until a hand gets it.
-            Dial dial = on(() -> ClockTower.dial(live, id));
             waitTicks(50);
             act(() -> me().setHealth(me().getMaxHealth()));
-            act(() -> RunSelfTest.click(live, dial.bell(1)));
-            waitTicks(4);
-            quick("clock_" + storey + "_leap");
+            quick("clock_" + storey + "_hands");
         }
         slay(id, run, live, () -> live.isCleared(id));
         waitTicks(10);

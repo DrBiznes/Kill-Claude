@@ -492,3 +492,11 @@ They got stuck at the bell. Whether they then played the last fight, they didn't
 | Floating enemies left and right of the moving platform in that branch | A Cursor on each pier (`2c6f5c7`) | **Confirmed** in playtest two |
 | A better enemy system: spawn tags, a first layer for each, modifiers later | ENEMIES.md | **Open:** thread 2 |
 | Total conversion: our own menu, two hubs, inviting friends | PR 7, `65c5d0e`, PR 10 | **Built**, first played in playtest three |
+
+## Notes of 2027-01-02, on The Clock Tower
+
+| They said | What was done | Tried |
+|---|---|---|
+| "On the enemy wave layers of the clocktower the enemies can spawn outside the combat rooms" | Every fight, in every level: when more enemies share a spawn point than one, each extra stood 0.9 blocks further out without limit. None is now further than 1.8, or in or behind a wall | A game test |
+| "the combat rooms should remove the bell lights and instead have the clockhands be longer ... and they should move more often but still on a rhythm" | No bells or lamp posts on the fight floors. Hands reach the walls and step once a second (CLOCK_TOWER §1) | **Waiting** |
+| "The boss room for the clocktower is also underwhelming its the smallest room and crowded" | The inside of the great clock: 33 across and 17 high, four bells, glass clock faces (CLOCK_TOWER §2) | **Waiting** |
