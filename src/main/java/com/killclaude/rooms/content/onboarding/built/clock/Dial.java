@@ -16,22 +16,28 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A round floor of The Clock Tower in a run: its hands, and the bells round it, each with as many lamps over it as it has strikes. In a puzzle the hands point
- * at bells ({@link Strikes}). In a fight they go round by themselves, an hour at a time, and a bell sends them that many hours on at once.
+ * A round floor of The Clock Tower in a run: its hands, and on some floors bells round it, each with as many lamps over it as it has strikes. In a puzzle
+ * the hands point at bells ({@link Strikes}). In a fight they go round by themselves, an hour a second. Only the boss's floor has bells in a fight: one
+ * sends the hands that many hours on at once.
  * Server thread only.
  */
 public final class Dial {
-    /** How far out the bells stand, and how long the hands are. */
-    static final double BELLS = 8.6, HAND = 7.8;
     private static final Block LIT = Blocks.OCHRE_FROGLIGHT, DARK = Blocks.POLISHED_DEEPSLATE;
     /** What a bell of a puzzle stands on: green while it may be rung, copper while a hand has yet to point at it, dark once it is out. */
     private static final Block OPEN = Blocks.VERDANT_FROGLIGHT, WAITS = Blocks.WAXED_COPPER_BLOCK;
     private static final int GREEN = 0x9BE86A, RED = 0xFF7A6A, WHITE = 0xFFFFFF;
-    private static final int HOUR = 34, RESTS = 60;
-    private static final double TICKS = 6, LEAPS = 10;
+    /** Ticks between two steps of a fight's hands: a second, as a clock has it. */
+    private static final int HOUR = 20, RESTS = 60;
+    private static final double TICKS = 5, LEAPS = 10;
 
-    /** Where it is and what it says over its bells. */
-    record Plan(String id, int x, int feet, int z, int... numbers) {
+    /**
+     * Where it is and what it says over its bells.
+     *
+     * @param reach   how far out the bells stand
+     * @param hand    how long the hands are
+     * @param numbers none where there are no bells: a fight's hands only go round
+     */
+    record Plan(String id, int x, int feet, int z, double reach, double hand, int... numbers) {
         double angle(int bell) {
             // The doors are at the quarters.
             return -90 + (bell + (numbers.length % 4 == 0 ? 0.5 : 0)) * 360.0 / numbers.length;
@@ -40,7 +46,7 @@ public final class Dial {
         /** The block the bell stands on. */
         BlockPos foot(int bell) {
             double a = Math.toRadians(angle(bell));
-            return new BlockPos((int) Math.floor(x + 0.5 + Math.cos(a) * BELLS), feet, (int) Math.floor(z + 0.5 + Math.sin(a) * BELLS));
+            return new BlockPos((int) Math.floor(x + 0.5 + Math.cos(a) * reach), feet, (int) Math.floor(z + 0.5 + Math.sin(a) * reach));
         }
 
         BlockPos bell(int bell) {
@@ -135,7 +141,7 @@ public final class Dial {
         if (hands.size() < count) {
             if (live.playersHere().stream().noneMatch(p -> p.position().closerThan(centre, 40)) || !live.level.isPositionEntityTicking(BlockPos.containing(centre))) return;
             while (hands.size() < count) {
-                ClockHandEntity hand = ClockHandEntity.lay(live.level, centre.add(0, hands.size() * 0.02, 0), -90 + 180 * hands.size() + (strikes == null ? 15 : 0), HAND, strikes != null);
+                ClockHandEntity hand = ClockHandEntity.lay(live.level, centre.add(0, hands.size() * 0.02, 0), -90 + 180 * hands.size() + (strikes == null ? 15 : 0), plan.hand, strikes != null);
                 hand.addTag(Site.RUN_TAG);
                 hands.add(hand);
             }
@@ -154,7 +160,7 @@ public final class Dial {
         if (!runs.getAsBoolean() || now() % HOUR != 0) return;
         // The second one goes the other way round.
         for (int i = 0; i < hands.size(); i++) hands.get(i).step(i == 0 ? 30 : -30, TICKS);
-        live.sound(BlockPos.containing(plan.centre()), now() / HOUR % 2 == 0 ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF, 2f, 0.5f);
+        live.sound(BlockPos.containing(plan.centre()), now() / HOUR % 2 == 0 ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF, 2f, now() / HOUR % 2 == 0 ? 0.7f : 0.5f);
     }
 
     private void lamps(int bell, boolean on) {

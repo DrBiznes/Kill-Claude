@@ -43,7 +43,7 @@ public class GrandfatherEntity extends BossEntity implements FloorMarks, ClockHa
     public static final int HOP = 12, WINDED = 26;
     /** How far a leap may have come in the second round, in degrees, before he hears it. */
     public static final double HEARS = 100;
-    private static final double WALK = 0.1;
+    private static final double WALK = 0.14;
     private static final float CHIME_DAMAGE = 3, PENDULUM_DAMAGE = 4, CUCKOO_DAMAGE = 2.4f, REACH = 6;
 
     private enum Attack {

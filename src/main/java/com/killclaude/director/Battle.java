@@ -31,6 +31,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,6 +57,8 @@ public final class Battle implements Encounter {
     private static final double SHOULD_BE_AWAKE = 64;
 
     private static final int MOST_PER_WAVE = 14;
+    /** However many share a marker, none stands further from it than this. */
+    private static final double MOST_BESIDE = 1.8;
 
     /** @param coins what it drops, once the whole fight is bought */
     private record Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier, @Nullable Component name, int coins) {
@@ -451,13 +456,32 @@ public final class Battle implements Encounter {
             int slot = from == air ? 1 : from == turret ? 2 : 0;
             Spawn spawn = from.get(next[slot] % from.size());
             // A second round on the same marker stands beside the first.
-            double off = next[slot]++ / from.size() * 0.9;
+            int again = next[slot]++ / from.size();
             // Whoever the fight ends with comes when the others have had their moment.
             boolean ends = asks.last() != null && order.enemy().id().getPath().equals(asks.last());
             if (ends) KillClaude.LOGGER.info("[battle] {}: its last wave ends with {}", site.id, asks.last());
-            pending.add(new Pending(order, site.world(spawn.pos()).add(off * (random.nextBoolean() ? 1 : -1), 0, off * (random.nextBoolean() ? 1 : -1)),
+            pending.add(new Pending(order, beside(site.world(spawn.pos()), again, order.enemy(), mode),
                     ticks + WARNING + (ends ? ENDS_AFTER : (i++ % 4) * 4)));
         }
+    }
+
+    /**
+     * Where one more than the room has markers for stands. Never far from its marker, however many share it (when the party stands near
+     * most markers, a whole wave can fall to one), and never in or behind a wall: then it stands on the marker itself.
+     */
+    private Vec3 beside(Vec3 marker, int again, Enemy<?> enemy, Mode mode) {
+        if (again == 0) return marker;
+        double far = Math.min(MOST_BESIDE, 0.9 * again), turn = random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < 8; i++) {
+            double a = turn + i * Math.PI / 4;
+            Vec3 at = marker.add(Math.cos(a) * far, 0, Math.sin(a) * far);
+            var wall = level.clip(new ClipContext(marker.add(0, 0.5, 0), at.add(0, 0.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+            if (wall.getType() != HitResult.Type.MISS || !level.noCollision(enemy.get().getDimensions().makeBoundingBox(at))) continue;
+            BlockPos under = BlockPos.containing(at.x, at.y - 0.5, at.z);
+            if (mode == Mode.GROUND && level.getBlockState(under).getCollisionShape(level, under).isEmpty()) continue;
+            return at;
+        }
+        return marker;
     }
 
     /** This mode's markers in random order, those too close to a player last. */
