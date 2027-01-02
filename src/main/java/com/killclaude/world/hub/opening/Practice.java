@@ -126,6 +126,12 @@ public final class Practice {
         return student != null && has(student.steps, Step.OPEN);
     }
 
+    /** Whether they have done every step. */
+    static boolean finished(ServerPlayer player) {
+        Student student = students.get(player.getUUID());
+        return student != null && student.steps == ALL;
+    }
+
     public static void stop(ServerPlayer player) {
         boolean had = students.remove(player.getUUID()) != null;
         strip(player);

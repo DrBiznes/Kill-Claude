@@ -53,8 +53,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The first walk through the hub (the quay, the practice chest, the ranch, the gate), and the first arrival in each world. Nothing waits for it: whoever runs past is
- * not held up, and at the gate the hub's own way of starting a run takes over. Server thread only.
+ * The first walk through the hub (the quay, the practice chest, the ranch, the gate), and the first arrival in each world. Whoever runs past is not held up, except
+ * that at the practice chest a party waits for each other. At the gate the hub's own way of starting a run takes over. Server thread only.
  */
 public final class Opening {
     private Opening() {}
@@ -69,6 +69,8 @@ public final class Opening {
     private static final int CALLS_FIRST = 20 * 8, CALLS_AGAIN = 20 * 30;
     /** How long the chest may stay shut before he goes on, and the breath after it is opened. */
     private static final int SHUT = 20 * 12, OPENED = 20 * 4;
+    /** How long a party's practice may take, once everybody is there, before he goes on without whoever hasn't finished. */
+    private static final int PATIENCE = 20 * 90;
     /** After first arriving in a world: when he speaks. The title has the first seconds. */
     private static final int FIRST_WORDS = 90;
 
@@ -205,7 +207,10 @@ public final class Opening {
         if (RunManager.busy() || server.getTickCount() % 10 != 0) return;
         // Friends come in one at a time. For one who comes late he doesn't leave the others at the gate; they get the walk in a game of their own.
         if (hub.players().stream().anyMatch(p -> !Lobby.waiting(p) && !due.contains(p))) return;
-        if (fresh.stream().noneMatch(p -> FREE.get(p.getUUID()) >= (SHOWN.contains(p.getUUID()) ? READING : BREATH) && near(p, HubLayout.LAND.world(HubLayout.LAND.row()), ALONE))) return;
+        // A party starts together: nobody still picking, and everybody on their feet long enough.
+        if (hub.players().stream().anyMatch(Lobby::waiting)) return;
+        if (!fresh.stream().allMatch(p -> FREE.get(p.getUUID()) >= (SHOWN.contains(p.getUUID()) ? READING : BREATH))) return;
+        if (fresh.stream().noneMatch(p -> near(p, HubLayout.LAND.world(HubLayout.LAND.row()), ALONE))) return;
         if (Hub.ready(false)) walk = new Walk(hub, fresh.stream().allMatch(p -> seen(p).met()));
     }
 
@@ -309,12 +314,16 @@ public final class Opening {
     // ---- The chest ------------------------------------------------------------------------------
 
     /**
-     * The quay, the walk up the road, and the chest. He goes there whether or not anybody comes, and waits for as long as it takes;
-     * once somebody has met him there he sends them on, chest opened or not.
+     * The quay, the walk up the road, and the chest. He goes there whether or not anybody comes, and waits there until everybody
+     * on the walk has. Somebody on their own is then sent on, chest opened or not; a party when each of them has done the practice,
+     * or after {@link #PATIENCE}.
      */
     private static final class Walk {
         private int line, quiet, waited;
         private boolean walking, arrived, ranOff, offered, opened, solo;
+        /** Who has done every step of the practice, and how long since everybody got there and it was offered. */
+        private final Set<UUID> finished = new HashSet<>();
+        private int patience;
         /** The next line of the send-off, or -1 before it. */
         private int sendOff = -1;
         private List<String> quay = Stop.QUAY.lines();
@@ -340,10 +349,10 @@ public final class Opening {
         boolean tick(ServerLevel hub, List<ServerPlayer> due) {
             if (arrived) return atTheChest(hub, due);
             if (walking) return true;
-            ServerPlayer front = due.stream().min(Comparator.comparingDouble(ServerPlayer::getZ)).orElseThrow();
+            ServerPlayer last = due.stream().max(Comparator.comparingDouble(ServerPlayer::getZ)).orElseThrow();
             ServerPlayer listener = due.stream().filter(p -> HubClaude.near(p, 16) != null).findFirst().orElse(null);
-            // Whoever has gone past doesn't want to hear about it.
-            if (line == 0 && front.getZ() < place(Stop.QUAY).z - PAST || listener == null && line > 0) {
+            // Once they have all gone past, nobody wants to hear about it.
+            if (line == 0 && last.getZ() < place(Stop.QUAY).z - PAST || listener == null && line > 0) {
                 setOff(hub);
                 return true;
             }
@@ -375,8 +384,9 @@ public final class Opening {
             Component chat = speaker == claude ? Says.chat(said, false)
                     : Component.translatable("killclaude.claude.says", speaker.getName().copy().withColor(0xE8D5A8), said);
             for (ServerPlayer player : due) {
-                if (HubClaude.near(player, 16) == null) continue;
+                // The whole party reads it, near enough to hear or not.
                 player.sendSystemMessage(chat);
+                if (HubClaude.near(player, 16) == null) continue;
                 if (mail != null) mail.metAtQuay(player);
                 if (captain != null) captain.metAtQuay(player);
                 if (!seen(player).met()) Profiles.change(player, Seen.PART, Seen::withMet);
@@ -398,10 +408,13 @@ public final class Opening {
             if (sendOff >= 0) return sendOff(due);
             List<ServerPlayer> here = due.stream().filter(p -> HubClaude.near(p, HEARS) != null).toList();
             if (!offered) {
-                if (here.isEmpty()) {
-                    nag(due);
+                List<ServerPlayer> missing = due.stream().filter(p -> !here.contains(p)).toList();
+                if (!missing.isEmpty()) {
+                    nag(missing);
                     return true;
                 }
+                // A friend still in the lobby is on the way.
+                if (hub.players().stream().anyMatch(Lobby::waiting)) return true;
                 if (ranOff) {
                     ranOff = false;
                     quiet = say(here.getFirst(), due, Stop.BASE + "wait.found");
@@ -412,6 +425,8 @@ public final class Opening {
                 here.forEach(Practice::begin);
                 return true;
             }
+            due.stream().filter(Practice::finished).forEach(p -> finished.add(p.getUUID()));
+            if (due.size() > 1) return partyAtTheChest(hub, due, here);
             waited++;
             if (!opened && due.stream().anyMatch(Practice::opened)) {
                 opened = true;
@@ -421,9 +436,19 @@ public final class Opening {
             return true;
         }
 
-        /** They are somewhere else: he says so, now and then, across the whole hub. */
-        private void nag(List<ServerPlayer> due) {
-            if (due.stream().anyMatch(p -> HubClaude.near(p, ALONE) != null)) {
+        private boolean partyAtTheChest(ServerLevel hub, List<ServerPlayer> due, List<ServerPlayer> here) {
+            // Who comes late, or wandered off and back before finishing, gets the practice too.
+            here.stream().filter(p -> !finished.contains(p.getUUID())).forEach(Practice::begin);
+            boolean all = due.stream().allMatch(p -> finished.contains(p.getUUID())) && hub.players().stream().noneMatch(Lobby::waiting);
+            // A breath after the last one, for his word to them.
+            waited = all ? waited + 1 : 0;
+            if (waited >= OPENED || ++patience >= PATIENCE) sendOff = 0;
+            return true;
+        }
+
+        /** Somebody is somewhere else: he tells them, now and then, across the whole hub. */
+        private void nag(List<ServerPlayer> missing) {
+            if (missing.stream().anyMatch(p -> HubClaude.near(p, ALONE) != null)) {
                 waited = 0;
                 return;
             }
@@ -431,7 +456,7 @@ public final class Opening {
             if (++waited % CALLS_AGAIN != CALLS_FIRST) return;
             ranOff = true;
             Component said = Component.translatable(Stop.BASE + "wait." + (waited / CALLS_AGAIN % 3 + 1));
-            due.forEach(p -> p.sendSystemMessage(Says.chat(said, false)));
+            missing.forEach(p -> p.sendSystemMessage(Says.chat(said, false)));
         }
 
         private boolean sendOff(List<ServerPlayer> due) {
