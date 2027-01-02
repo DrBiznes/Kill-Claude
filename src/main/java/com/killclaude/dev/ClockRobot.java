@@ -53,8 +53,8 @@ final class ClockRobot {
         for (int round = 1; round <= 3; round++) round(live, round);
         until("the end of the fight", 400, () -> live.isCleared("clock_top"));
         waitTicks(40);
-        put(live, 4, 20, 0);
-        look(live, 4, 26, 1.5, -2, true, "9_wool");
+        put(live, 4, 19, 0);
+        look(live, 4, 25, 1.5, -2, true, "9_wool");
         act(RunManager::quit);
         waitTicks(20);
         PlaygroundSelfTest.aimAt = null;

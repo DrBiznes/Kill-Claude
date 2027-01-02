@@ -99,7 +99,7 @@ public final class ClockTower {
         return f + STOREY * storey;
     }
 
-    /** Takes 16 blocks round (x, z), 20 round the top of it and 28 to the east there, and 88 up. The door faces west. */
+    /** Takes 16 blocks round (x, z), 20 round the top of it and 27 to the east there, and 88 up. The door faces west. */
     public static void build(Site site, Sculpt s, int x, int z, int floor) {
         Look before = s.look;
         float depth = s.depth;
@@ -298,29 +298,29 @@ public final class ClockTower {
         site.arrival("gate_" + ID, x - 19.5, f, z + 0.5, 90);
         site.arrival("in_" + ID, x - 7.5, f, z + 0.5, -90);
         site.buildings.put(ID, new Site.Building(ID, List.of(box(x - 14, f - 1, z - 16, x + 24, feet(4) - 4, z + 16), box(x - 16, f + 7, z - 16, x - 14, feet(4) - 4, z + 16),
-                box(x - HEAD - 1, feet(4) - 3, z - HEAD - 1, x + 28, feet(4) + 40, z + HEAD + 1)), box(x - 19, f, z - 2, gx - 1, f + 2, z + 2)));
+                box(x - HEAD - 1, feet(4) - 3, z - HEAD - 1, x + 27, feet(4) + 40, z + HEAD + 1)), box(x - 19, f, z - 2, gx - 1, f + 2, z + 2)));
         site.labels.put("gate_" + ID, new Vec3(gx - 0.8, f + 6, z + 0.5));
     }
 
     /** Where the wool stands, and a line down. Shutters keep out whoever climbs up the outside, and open on the whole layer once the boss is free. */
     private void balcony() {
         int feet = feet(4);
-        s.box(x + 19, feet - 1, z - 5, x + 27, feet - 1, z + 5, (bx, y, bz, seed, depth) -> (bx == x + 27 || Math.abs(bz - z) == 5 ? Blocks.WAXED_CUT_COPPER : Blocks.DARK_OAK_PLANKS).defaultBlockState());
-        s.clear(x + 21, feet, z - 5, x + 27, feet + 6, z + 5);
-        for (int i = 0; i < 5; i++) s.box(x + 20, feet - 2 - i, z - 4, x + 26 - i, feet - 2 - i, z + 4, Blocks.STRIPPED_DARK_OAK_WOOD);
-        for (int bx = x + 21; bx <= x + 27; bx++) for (int bz = z - 5; bz <= z + 5; bz++) if (bx == x + 27 || Math.abs(bz - z) == 5) s.set(bx, feet, bz, Blocks.DARK_OAK_FENCE);
-        for (int bx : new int[] {x + 21, x + 27}) for (int side : new int[] {-5, 5}) s.box(bx, feet, z + side, bx, feet + 4, z + side, Blocks.STRIPPED_DARK_OAK_WOOD);
-        s.box(x + 21, feet + 5, z - 6, x + 24, feet + 5, z + 6, Blocks.WAXED_OXIDIZED_CUT_COPPER);
-        s.set(x + 24, feet + 5, z, s.look.light);
-        WoolStand.build(site, s, ID, x + 24, feet, z - 2, Direction.SOUTH);
-        BlockPos post = new BlockPos(x + 25, feet, z + 4);
-        int ex = x + 25, ez = z + 36, ey = s.top(ex, ez, f + 14, f - 14) + 1;
+        s.box(x + 18, feet - 1, z - 5, x + 26, feet - 1, z + 5, (bx, y, bz, seed, depth) -> (bx == x + 26 || Math.abs(bz - z) == 5 ? Blocks.WAXED_CUT_COPPER : Blocks.DARK_OAK_PLANKS).defaultBlockState());
+        s.clear(x + 20, feet, z - 5, x + 26, feet + 6, z + 5);
+        for (int i = 0; i < 5; i++) s.box(x + 19, feet - 2 - i, z - 4, x + 25 - i, feet - 2 - i, z + 4, Blocks.STRIPPED_DARK_OAK_WOOD);
+        for (int bx = x + 20; bx <= x + 26; bx++) for (int bz = z - 5; bz <= z + 5; bz++) if (bx == x + 26 || Math.abs(bz - z) == 5) s.set(bx, feet, bz, Blocks.DARK_OAK_FENCE);
+        for (int bx : new int[] {x + 20, x + 26}) for (int side : new int[] {-5, 5}) s.box(bx, feet, z + side, bx, feet + 4, z + side, Blocks.STRIPPED_DARK_OAK_WOOD);
+        s.box(x + 20, feet + 5, z - 6, x + 27, feet + 5, z + 6, Blocks.WAXED_OXIDIZED_CUT_COPPER);
+        s.set(x + 23, feet + 5, z, s.look.light);
+        WoolStand.build(site, s, ID, x + 23, feet, z - 2, Direction.SOUTH);
+        BlockPos post = new BlockPos(x + 24, feet, z + 4);
+        int ex = x + 24, ez = z + 36, ey = s.top(ex, ez, f + 14, f - 14) + 1;
         com.killclaude.rooms.zip.ZipLine.build(site, s, post, new BlockPos(ex, ey, ez + 1), Blocks.STRIPPED_DARK_OAK_WOOD);
         // All three sides are one door. Last, because the line goes through it.
         List<BlockPos> shutters = new ArrayList<>();
         for (int h = 1; h <= 4; h++) {
-            for (int bx = x + 22; bx <= x + 26; bx++) for (int side : new int[] {-5, 5}) shutters.add(new BlockPos(bx, feet + h, z + side));
-            for (int bz = z - 4; bz <= z + 4; bz++) shutters.add(new BlockPos(x + 27, feet + h, bz));
+            for (int bx = x + 21; bx <= x + 25; bx++) for (int side : new int[] {-5, 5}) shutters.add(new BlockPos(bx, feet + h, z + side));
+            for (int bz = z - 4; bz <= z + 4; bz++) shutters.add(new BlockPos(x + 26, feet + h, bz));
         }
         BlockState shut = Blocks.WAXED_OXIDIZED_COPPER_GRATE.defaultBlockState();
         shutters.forEach(p -> s.set(p.getX(), p.getY(), p.getZ(), shut));
@@ -381,7 +381,7 @@ public final class ClockTower {
         site.onSetup.add(this::live);
         for (int i = 0; i + 1 < IN.length; i++) site.camera("clock_" + i, x - 3.5, feet(i) + 5.5, z + 7.5, x + 3, feet(i), z - 3);
         site.camera("clock_4", x - 12, feet + 7, z + 8, x + 6, feet + 4, z - 5);
-        site.camera("clock_far", x - 60, f + 40, z + 46, x, f + 30, z).camera("clock_door", x - 32, f + 6, z + 8, x - 8, f + 10, z).camera("clock_wool", x + 44, feet + 10, z + 14, x + 20, feet, z)
+        site.camera("clock_far", x - 60, f + 40, z + 46, x, f + 30, z).camera("clock_door", x - 32, f + 6, z + 8, x - 8, f + 10, z).camera("clock_wool", x + 43, feet + 10, z + 14, x + 19, feet, z)
                 .camera("clock_stair", x + 0.5 + Math.cos(0.6) * 12.3, feet(0) + 3.5, z + 0.5 + Math.sin(0.6) * 12.3, x + 0.5 + Math.cos(1.2) * 12.3, feet(0) + 5, z + 0.5 + Math.sin(1.2) * 12.3);
     }
 
