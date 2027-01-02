@@ -6,13 +6,13 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.keg.KegEntity;
 import com.killclaude.combat.keg.KegTarget;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.ProjectilePatterns;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,7 +26,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 /**
  * The Party Popper, a boss of The Firework Shed (docs/BOSSES.md). Only a keg that bursts beside it opens it: one in round 1,
@@ -48,7 +47,6 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
     /** Of the shells at each player in the last round. Never the one at their feet. */
     private static final int DUDS = 2;
     private static final double[] WALK = {0.11, 0.13, 0.15};
-    private static final DustParticleOptions CIRCLE = new DustParticleOptions(new Vector3f(1f, 0.95f, 0.85f), 1.2f), DUD = new DustParticleOptions(new Vector3f(0.55f, 0.85f, 0.25f), 1.4f);
 
     private enum Attack {
         STOMP(14), RING(18), MORTAR(22);
@@ -79,7 +77,7 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
         void noMoreKegs();
     }
 
-    private record Shell(Vec3 at, int lands, boolean dud) {}
+    private record Shell(Vec3 at, int lands, boolean dud, PopperShellEntity picture) {}
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(PartyPopperEntity.class, EntityDataSerializers.BYTE);
 
@@ -293,12 +291,16 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
                 spots.add(player.position().add(Math.cos(a) * r, 0, Math.sin(a) * r));
             }
         }
+        if (!(level() instanceof ServerLevel server)) return;
         int each = round() + 2;
         Vec3 centre = arena().centre();
         for (int i = 0; i < spots.size(); i++) {
             Vec3 at = spots.get(i).subtract(centre);
             double keep = Math.min(1, arena().radius() / Math.max(Math.hypot(at.x, at.z), 0.01));
-            shells.add(new Shell(new Vec3(centre.x + at.x * keep, centre.y, centre.z + at.z * keep), tickCount + SHELL_FLIGHT + i % each * 3, round() == ROUNDS && i % each >= each - DUDS));
+            Vec3 spot = new Vec3(centre.x + at.x * keep, centre.y, centre.z + at.z * keep);
+            int flight = SHELL_FLIGHT + i % each * 3;
+            boolean dud = round() == ROUNDS && i % each >= each - DUDS;
+            shells.add(new Shell(spot, tickCount + flight, dud, PopperShellEntity.mark(EnemyEntities.POPPER_SHELL.get(), server, this, spot, flight, dud)));
         }
         playEnemySound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 2f, 0.6f);
     }
@@ -306,28 +308,19 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
     private void tickShells(ServerLevel server) {
         if (shells.isEmpty()) return;
         if (isFreed() || getEnemyState() == EnemyState.BREAKING) {
+            shells.forEach(shell -> shell.picture.discard());
             shells.clear();
             return;
         }
         for (Shell shell : List.copyOf(shells)) {
-            int left = shell.lands - tickCount;
+            if (shell.lands > tickCount) continue;
             Vec3 at = shell.at;
-            DustParticleOptions dust = shell.dud ? DUD : CIRCLE;
-            if (left % 3 == 0) {
-                for (int i = 0; i < 20; i++) {
-                    double a = i * Math.PI / 10;
-                    server.sendParticles(dust, at.x + Math.cos(a) * SHELL_RADIUS, at.y + 0.12, at.z + Math.sin(a) * SHELL_RADIUS, 1, 0, 0, 0, 0);
-                }
-            }
-            // Down out of the dome in the last half second.
-            if (left < 12) server.sendParticles(ParticleTypes.FIREWORK, at.x, at.y + left * 0.9, at.z, 2, 0.05, 0.1, 0.05, 0.01);
-            if (left > 0) continue;
             shells.remove(shell);
+            shell.picture.land();
             if (shell.dud) {
                 arena().dud(at);
                 continue;
             }
-            server.sendParticles(ParticleTypes.FIREWORK, at.x, at.y + 0.4, at.z, 24, 0.5, 0.2, 0.5, 0.14);
             server.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, getSoundSource(), 1.2f, 1.2f);
             for (Player player : server.players()) {
                 Vec3 to = player.position().subtract(at);

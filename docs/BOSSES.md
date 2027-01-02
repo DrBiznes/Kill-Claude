@@ -837,6 +837,17 @@ Code hides the `box_*` bones and nothing else. The lamp and the bead glow.
 
 Until the model is wired in, the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for these three. Changing the names is one line in `PartyPopperEntity.Attack`, done when the model goes in.
 
+### 19b. Its shell
+
+GeckoLib Animated Model, object id `popper_shell`, made by `art/scripts/popper_shell.py` (Claude's call, 2027-01-02, asked for by james: no more rings of dust). A picture only: the fight counts the ticks and does the harm.
+
+- A ring of orange and red pixels, its outer edge the edge of the harm (2.3 blocks), with six little squibs that hop faster as the shell comes.
+- A see-through fill grows from the middle. **Full means now.**
+- A fat party cracker drops into it nose down in the last 0.6 s, then bursts into twenty pieces of confetti.
+- A dud is the same in a sick green, and leaves its keg instead of bursting.
+
+Animations: `fall` (1.4 s, played slower for a later shell), `burst` (0.6 s).
+
 ## 20. Model brief: the Catherine Wheel
 
 GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **Made** by `art/scripts/catherine_wheel.py`, exported from Blockbench. The fight's timing is in the lengths below: don't change them.

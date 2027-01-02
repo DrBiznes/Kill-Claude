@@ -84,7 +84,7 @@ public final class LevelViews implements DataProvider {
                 far = camera.name().startsWith("map") ? 4000 : 520;
                 BufferedImage image = render(camera.eye(), camera.look(), camera.fov());
                 try {
-                    Path file = OUT.resolve(RANCH > 0 ? LEVEL + "_ranch_" + RANCH : LEVEL).resolve(camera.name() + ".png");
+                    Path file = OUT.resolve(RANCH > 0 ? LEVEL + "_ranch_" + RANCH : LEVEL.replace(":", "_")).resolve(camera.name() + ".png");
                     Files.createDirectories(file.getParent());
                     ImageIO.write(image, "png", file.toFile());
                 } catch (IOException e) {
