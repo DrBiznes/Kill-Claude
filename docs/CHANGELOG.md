@@ -28,6 +28,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Speech boxes** look like chats, show who is speaking, and no longer cover each other.
 
 **The ranch and pets**
+- **(fix)** Pets waiting in a world show their gear, not a bundle.
 - **No starting pet:** earn the Fork from a new quest on The Terraces.
 - **Several pets a run:** one quest in each layer, kept once its boss falls.
 - **Build up your ranch:** trampolines, sparring stage, pool and railway. Each strengthens your pets.

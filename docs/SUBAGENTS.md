@@ -155,7 +155,7 @@ Their tiers and numbers go into COMBAT_AND_ITEMS when they are built.
 - **One quest in a layer,** and it is always there. The Terraces has two, Fork's and Sprout's: **somebody in the party without a Fork gets the Fork's** (**Decided**, james). Else, as everywhere, the kind somebody in the party wants (the first in the party goes first), else one most of them lack, else any.
 - **Several in one run** (**Decided**, james): each layer is its own quest, so a first run can earn the Fork on layer 1 and one each on layers 2 and 3. Each is yours once that layer's last boss falls, and waits in its bundle at the ranch.
 - **The wanted board** is in the rancher's book: every kind, where it lives and a line of how. Click **Wanted** on one.
-- **Won, it walks with the party** in its bundle, and can be borrowed for the rest of the run by a click.
+- **Won, it walks with the party,** and can be borrowed for the rest of the run by a click.
 - **Beat the layer's last boss and it is yours,** for everybody in the party, each in a skin of their own. A skin you don't have of it yet, so doing it again collects them. The flourish rolls the skin twice and keeps the rarer.
 - A run lost before that boss keeps nothing (open question for james: should a won quest be kept?).
 - It stays in the main area, apart from paths, chests and the monument. A physics thing in it has a reset.

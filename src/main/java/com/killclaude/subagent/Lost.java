@@ -471,7 +471,7 @@ public final class Lost {
         }
 
         /**
-         * Helped, it walks with whoever of the party is nearest, bundle on its back, for as long as somebody is in the main area. It
+         * Helped, it walks with whoever of the party is nearest, for as long as somebody is in the main area. It
          * goes into no branch: it waits out of sight and is back beside the first who returns.
          */
         private void follow(List<ServerPlayer> here) {
