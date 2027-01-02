@@ -153,7 +153,7 @@ final class ColdPlaces {
 
     /**
      * One of the harbor town's houses, the first on the right as you walk up from where you arrive, is a curio shop: the one door
-     * that stands open, with the world's shrine spot facing it (docs/LOOT.md, "Shrines").
+     * that stands open.
      */
     static void curioShop(Site site, Sculpt s, Land land) {
         // Level with the road, so that you walk straight in.
@@ -168,8 +168,7 @@ final class ColdPlaces {
             s.box(px, y - 3, pz, px, y, pz, Blocks.SPRUCE_PLANKS);
             s.clear(px, f, pz, px, f + 3, pz);
         }
-        site.shrineSpot(h.wx(0, 6), f, h.wz(0, 6), Direction.WEST);
-        // A rug of sea-green stone under the spot, and out to where you stand.
+        // A rug of sea-green stone, out to where you stand.
         for (int a = -2; a <= 2; a++) for (int back = 3; back <= 7; back++) s.set(h.wx(a, back), y, h.wz(a, back), Math.abs(a) == 2 || back == 3 ? Blocks.DARK_PRISMARINE : Blocks.PRISMARINE_BRICKS);
         // Behind it, what somebody dug out of the ice, each piece under its own lamp.
         for (int a = -4; a <= 4; a++) {
@@ -184,9 +183,8 @@ final class ColdPlaces {
         s.set(h.wx(4, 2), f, h.wz(4, 2), Blocks.CHISELED_BOOKSHELF);
         s.set(h.wx(4, 3), f, h.wz(4, 3), Blocks.BARREL);
         s.set(h.wx(4, 3), f + 1, h.wz(4, 3), Blocks.SOUL_LANTERN);
-        s.wallSign(x - 1, f + 1, h.wz(2, 0), Direction.WEST, "killclaude.sign.shrine_spot", 3);
         site.mapInsides.add(new AABB(x, y, z - 5, x + 10, y + 9, z + 6));
-        site.camera("shrine_spot", x - 9, f + 3, z - 6, x, f + 2, z).camera("shrine_spot_in", x + 1.3, f + 2.6, z + 2.5, x + 6.5, f + 0.8, z);
+        site.camera("curio_shop", x - 9, f + 3, z - 6, x, f + 2, z);
     }
 
     private static void combatShrine(Site site, Sculpt s) {

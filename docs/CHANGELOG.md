@@ -33,6 +33,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Build up your ranch:** trampolines, sparring stage, pool and railway. Each strengthens your pets.
 - **Materials:** bosses and wools pay cloth, pets left at home bring timber. Errands are gone.
 - **Wild groves:** one in each world with an outfit, for outfit materials and food.
+- **Explore for them:** groves and chance/press shrines are far from where you arrive.
 - **Garden and kitchen:** grow food, then cook a meal and a treat for your run.
 - **Sewing room:** outfits in three tiers, hats, scarves and dyes.
 - **Ranch life:** everybody sees everybody's pets, which play, work and join in.

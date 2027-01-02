@@ -122,15 +122,15 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 | **Shrine of Chance** | As in Risk of Rain 2 (james, 2026-12-30). One of the two things that can stand on the shrine spot. A try costs 20 Tokens, then 30, 40, 55: 1.4 times as much each time. 45 tries in 100 give nothing; the others a passive at the shop's odds (grade 2). After two items it has nothing left for you. Everyone has their own tries, prices and luck. The numbers are **Claude's call** (`Economy.CHANCE_*`) |
 | **Copy Press** | The other thing on the shrine spot. A copy of the passive it shows for one of yours of the same tier, no Tokens. The deeper the layer, the better what it shows (COMBAT §2.2b) |
 
-**The shrine spot** (james, 2027-01-01: one spot on each layer for both, and for other shrines later). The seed picks which stands there, half and half (`rooms/level/SpotShrines`; a new kind is one more value there). The maps mark it. A level authors it with `site.shrineSpot`, and `LevelChecks` keeps a 3 by 3 by 3 free with a row of floor in front. Where, and how it is dressed, is **Claude's call**:
+**The shrine spot** (james, 2027-01-01: one spot on each layer for both, and for other shrines later). The seed picks which stands there, half and half (`rooms/level/SpotShrines`; a new kind is one more value there). The maps mark it. A level authors it with `site.shrineSpot`, and `LevelChecks` keeps a 3 by 3 by 3 free with a row of floor in front. **It is out where you have to explore to find it, and so is the grove, on another side of the map** (james, 2027-01-02). Where exactly, and how it is dressed, is **Claude's call**:
 
-| World | The spot |
+| World | The spot, well out from where you arrive |
 |---|---|
-| The Terraces | A garden pavilion with red tile, beside the way up from the gate, past the arch |
-| The Sandbox | A beach umbrella and towel by the row of four castles |
-| The Frontier | The parlor on Main Street: red cloth, card tables, a wheel of fortune on a curtain |
-| Cold Storage | The curio shop: the red harbor house with its door open, right of the road up |
-| The Fine Print | A folded-paper roof with a ribbon bookmark and lanterns, beside the way up the fold |
+| The Terraces | A garden pavilion with red tile, out on the east side past the drop tower |
+| The Sandbox | A beach umbrella and towel, in the far north-east of the tray |
+| The Frontier | A card dealer's awning with a wheel of fortune, north-east in the badlands |
+| Cold Storage | An ice shelter with soul lanterns, west of the middle of the globe |
+| The Fine Print | A folded-paper roof with a ribbon bookmark and lanterns, up in the north-east of the page |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.

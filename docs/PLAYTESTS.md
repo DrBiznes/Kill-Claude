@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2027-01-02, on the shrine spots and groves
+
+| james said | What was done | Now |
+|---|---|---|
+| "The shrine spot in the terraces has a sign under one of the pillars of the shrine pagoda its overlapping" | The sign stands out in front of the floor, clear of the posts (same on the other shrine spots) | **Waiting** |
+| "The multi printer/chance shrine spots should be revised and the grathering spots also to not be clustered so close to the spawn for each layer they should be placed around the map so you have to go explore to find them" | All five worlds: both moved far from the arrival, on different sides ([LOOT](LOOT.md), "Shrines"). The Frontier's and Cold Storage's shrine spots are now out of doors | **Waiting** |
+
 ## Utility items redesign, 2026-12-31
 
 james's request, word for word:

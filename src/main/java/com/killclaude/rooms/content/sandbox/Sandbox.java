@@ -133,8 +133,8 @@ public final class Sandbox {
         plants(s, land);
         if (!bare) Ninepins.build(site, s);
         // By the row of castles that he made four of: the thing that makes another of yours.
-        if (!bare) ShrineNooks.parasol(site, s, -11, s.top(-11, 127, BEACH + 20, BEACH - 20) + 1, 127, Direction.EAST);
-        if (!bare) GroveNooks.shore(site, s, 13, s.top(13, 127, BEACH + 20, BEACH - 20) + 1, 127, Direction.WEST);
+        if (!bare) ShrineNooks.parasol(site, s, 84, 66, -96, Direction.SOUTH);
+        if (!bare) GroveNooks.shore(site, s, -114, 67, 63, Direction.EAST);
         settle(s);
         if (!bare) TurtleWay.hill(site, s);
         Plot entry = plot("entry");

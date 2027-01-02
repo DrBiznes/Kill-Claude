@@ -156,9 +156,9 @@ public final class Terraces {
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         // Beside the way up from the gate, past the arch.
-        ShrineNooks.pavilion(site, s, 10, s.top(10, 85, LAWN + 20, LAWN - 10) + 1, 85, Direction.WEST);
+        ShrineNooks.pavilion(site, s, 134, 68, -10, Direction.WEST);
         // Across the way up, and past the chest by the arch: the wild grove.
-        GroveNooks.blossom(site, s, -12, LAWN + 1, 91, Direction.EAST);
+        GroveNooks.blossom(site, s, -118, 73, -43, Direction.EAST);
         Cottagers.build(site, s);
         // The Sprout's quest, on top of whatever grew on that corner of the lawn.
         SproutGarden.build(site, s);

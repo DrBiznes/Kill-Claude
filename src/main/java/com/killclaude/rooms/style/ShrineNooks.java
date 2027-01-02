@@ -51,7 +51,10 @@ public final class ShrineNooks {
     }
 
     private static void finish(Site site, Spot p) {
-        p.s.sign(p.wx(2, 2), p.f, p.wz(2, 2), p.faces, "killclaude.sign.shrine_spot", 3);
+        // Out in front of the floor, clear of the corner posts and the row you walk up by.
+        if (p.s.v.isAir(p.wx(3, 2), p.f - 1, p.wz(3, 2))) p.set(3, -1, 2, Blocks.COARSE_DIRT);
+        p.s.clear(p.wx(3, 2), p.f, p.wz(3, 2), p.wx(3, 2), p.f + 1, p.wz(3, 2));
+        p.s.sign(p.wx(3, 2), p.f, p.wz(3, 2), p.faces, "killclaude.sign.shrine_spot", 3);
         site.shrineSpot(p.x, p.f, p.z, p.faces);
         site.camera("shrine_spot", p.x + 0.5 + p.faces.getStepX() * 8 + p.faces.getClockWise().getStepX() * 4, p.f + 4.0, p.z + 0.5 + p.faces.getStepZ() * 8 + p.faces.getClockWise().getStepZ() * 4,
                 p.x + 0.5, p.f + 2.2, p.z + 0.5);
@@ -124,6 +127,38 @@ public final class ShrineNooks {
         for (int up = 0; up <= 4; up++) p.set(-2, up, 0, up == 0 ? Blocks.RED_CARPET : Blocks.RED_WOOL);
         p.set(-2, 0, -1, PaperBlocks.CARD_BLACK.get());
         p.set(-2, 0, 1, PaperBlocks.CARD_BLACK.get());
+        finish(site, p);
+    }
+
+    /** The Frontier: a card dealer's awning in red and black, with a wheel of fortune stood up at the back. */
+    public static void wheel(Site site, Sculpt s, int x, int f, int z, Direction faces) {
+        Spot p = new Spot(s, x, f, z, faces);
+        p.floor(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_WOOD, Blocks.TERRACOTTA);
+        for (int ahead : new int[] {-2, 2}) for (int across : new int[] {-2, 2}) {
+            for (int up = 0; up <= 3; up++) p.set(ahead, up, across, Blocks.SPRUCE_FENCE);
+        }
+        for (int ahead = -2; ahead <= 2; ahead++) for (int across = -2; across <= 2; across++) p.set(ahead, 4, across, across % 2 == 0 ? Blocks.RED_WOOL : Blocks.BLACK_WOOL);
+        for (int across = -1; across <= 1; across++) for (int up = 0; up <= 2; up++) {
+            p.set(-2, up, across, up == 1 && across == 0 ? Blocks.GOLD_BLOCK : (up + across + 2) % 2 == 0 ? Blocks.BLACK_WOOL : Blocks.OCHRE_FROGLIGHT);
+        }
+        for (int across : new int[] {-2, 2}) {
+            p.set(-1, 0, across, Blocks.BARREL);
+            p.set(-1, 1, across, Blocks.LANTERN);
+        }
+        finish(site, p);
+    }
+
+    /** Cold Storage: a shelter cut from packed ice, with a blue ice back and lamps under its roof. */
+    public static void icehouse(Site site, Sculpt s, int x, int f, int z, Direction faces) {
+        Spot p = new Spot(s, x, f, z, faces);
+        p.floor(Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, Blocks.PACKED_ICE);
+        for (int ahead : new int[] {-2, 2}) for (int across : new int[] {-2, 2}) {
+            for (int up = 0; up <= 3; up++) p.set(ahead, up, across, Blocks.PACKED_ICE);
+        }
+        for (int across = -1; across <= 1; across++) for (int up = 0; up <= 2; up++) p.set(-2, up, across, Blocks.BLUE_ICE);
+        for (int ahead = -2; ahead <= 2; ahead++) for (int across = -2; across <= 2; across++) p.set(ahead, 4, across, Blocks.SNOW_BLOCK);
+        for (int ahead = -1; ahead <= 1; ahead++) for (int across = -1; across <= 1; across++) p.set(ahead, 5, across, Blocks.SNOW_BLOCK);
+        for (int ahead : new int[] {-1, 1}) for (int across : new int[] {-2, 2}) p.set(ahead, 3, across, hung(Blocks.SOUL_LANTERN));
         finish(site, p);
     }
 }

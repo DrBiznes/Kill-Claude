@@ -287,14 +287,10 @@ final class Street {
         site.mapInsides.add(new AABB(-17, F, 55, -FACE, F + 7, 66));
     }
 
-    /**
-     * What was the telegraph office is a parlor: the world's shrine spot at the back, in front of a curtain with a wheel of fortune on
-     * it, on red cloth, with a card table to each side. What stands there is the run's choice (docs/LOOT.md, "Shrines").
-     */
+    /** What was the telegraph office is a parlor: a curtain with a wheel of fortune on it, on red cloth, with a card table to each side. */
     private static void parlor(Site site, Sculpt s) {
         int f = F + 1, mid = 45;
         s.clear(-FACE, f, mid, -FACE, f + 1, mid);
-        site.shrineSpot(-13, f, mid, Direction.EAST);
         for (int x = -14; x <= -10; x++) for (int z = mid - 2; z <= mid + 2; z++) s.set(x, F, z, Math.abs(z - mid) == 2 || x == -10 ? Blocks.BLACK_WOOL : Blocks.RED_WOOL);
         // The curtain, in folds.
         for (int z = 42; z <= 48; z++) s.box(-15, f, z, -15, f + 4, z, z % 2 == 0 ? Blocks.RED_WOOL : Blocks.NETHER_WART_BLOCK);
@@ -306,9 +302,8 @@ final class Street {
             s.set(x, f + 1, z, x == -11 ? Blocks.LANTERN.defaultBlockState() : Blocks.GREEN_CARPET.defaultBlockState());
         }
         for (int z : new int[] {43, 47}) for (int x : new int[] {-14, -9}) s.set(x, F + 6, z, Blocks.OCHRE_FROGLIGHT);
-        s.wallSign(-FACE + 1, f + 1, mid - 2, Direction.EAST, "killclaude.sign.shrine_spot", 3);
         site.mapInsides.add(new AABB(-16, F, 41, -FACE, F + 7, 50));
-        site.camera("shrine_spot", -2.5, f + 2.2, mid + 3, -13, f + 1, mid + 0.5).camera("shrine_spot_in", -8.2, f + 2.4, mid + 1.8, -13.5, f + 1.4, mid);
+        site.camera("parlor", -2.5, f + 2.2, mid + 3, -13, f + 1, mid + 0.5);
     }
 
     /** The bank is shut, and what is in it shows through the bars: he had read that a bank has gold in it, so it has, on shelves. */

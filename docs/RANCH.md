@@ -47,7 +47,7 @@ Everyone in the party earns in runs that count. Each thing is paid once and is i
 
 ### 2b. Wild groves
 
-One in each world with an outfit, in the main area, on the map: three nodes side by side, in a place dressed as its world. **Hit a node three times** with whatever is in your hand. Each player has their own, once a run.
+One in each world with an outfit, in the main area, on the map, far from where you arrive and away from the shrine spot (james, 2027-01-02): three nodes side by side, in a place dressed as its world. **Hit a node three times** with whatever is in your hand. Each player has their own, once a run.
 
 | World | Grove | For clothes | Food | Its dish |
 |---|---|---|---|---|

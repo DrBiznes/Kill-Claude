@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.frontier;
 import static com.killclaude.rooms.level.Site.box;
 
 import com.killclaude.rooms.style.GroveNooks;
+import com.killclaude.rooms.style.ShrineNooks;
 import com.killclaude.rooms.content.frontier.built.derby.Ranch;
 import com.killclaude.rooms.content.frontier.built.few_shot.Gallery;
 import com.killclaude.rooms.level.Plot;
@@ -105,8 +106,9 @@ public final class Frontier {
         FrontierRun.build(site, s);
         Drifters.build(site, land);
         Posts.build(s, land);
-        // Off the road into town, on the way up from where you arrive.
-        GroveNooks.lode(site, s, 15, land.top(15, 166) + 1, 166, Direction.WEST);
+        // Out on opposite sides of the badlands, so that both have to be gone looking for.
+        ShrineNooks.wheel(site, s, 104, 65, -78, Direction.WEST);
+        GroveNooks.lode(site, s, -125, 65, 55, Direction.EAST);
         plants(s, land);
         settle(s);
         fence(s, land);

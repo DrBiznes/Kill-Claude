@@ -74,8 +74,8 @@ public final class FinePrint {
         Woods.build(site, s, land);
         DogEars.build(site, s, plot("footnote"), land::top);
         // Beside the way up the fold, where the first thing you do is read.
-        ShrineNooks.bookmark(site, s, 9, land.top(9, 86) + 1, 86, Direction.WEST);
-        GroveNooks.leaf(site, s, -12, land.top(-12, 86) + 1, 86, Direction.EAST);
+        ShrineNooks.bookmark(site, s, 100, 68, -56, Direction.WEST);
+        GroveNooks.leaf(site, s, -116, 67, 1, Direction.EAST);
         QuestPlaces.build(site, s, land);
 
         Plot entry = plot("entry");
