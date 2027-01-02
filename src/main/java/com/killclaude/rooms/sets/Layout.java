@@ -55,6 +55,14 @@ public final class Layout {
     /** Where the playground's two signs stand, in the lobby and at the end. */
     final List<Post> posts = new ArrayList<>();
 
+    /** Kegs that would stand inside a block, where no burst can see them. In the branch's own coordinates. */
+    public List<BlockPos> buriedKegs() {
+        return kegs.stream().map(k -> BlockPos.containing(k.at())).filter(at -> {
+            var state = site.sculpt.v.get(at.getX(), at.getY(), at.getZ());
+            return state != null && !state.isAir();
+        }).toList();
+    }
+
     /** The middles of what is under its presses, for the robot. In the branch's own coordinates. */
     public List<net.minecraft.world.phys.Vec3> pressed() {
         return presses.stream().map(p -> p.under().getCenter()).toList();

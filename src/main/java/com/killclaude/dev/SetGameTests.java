@@ -33,11 +33,13 @@ public final class SetGameTests {
         for (RoomSet set : Layouts.SETS) {
             List<String> problems = java.util.stream.LongStream.range(0, LAYOUTS).parallel().boxed().flatMap(seed -> {
                 try {
-                    Site site = new Layout(set, Layout.plan(set, seed, null)).site;
+                    Layout layout = new Layout(set, Layout.plan(set, seed, null));
+                    Site site = layout.site;
                     site.sculpt.connect();
                     com.killclaude.rooms.level.Reachable reach = new com.killclaude.rooms.level.Reachable(site);
                     site.traps = reach.traps(net.minecraft.core.BlockPos.containing(site.arrivals.get("in").pos()));
-                    return LevelChecks.run(site).stream().map(p -> seed + ": " + p);
+                    return java.util.stream.Stream.concat(LevelChecks.run(site).stream(), layout.buriedKegs().stream().map(at -> "a keg inside a block at " + at.toShortString()))
+                            .map(p -> seed + ": " + p);
                 } catch (RuntimeException e) {
                     return java.util.stream.Stream.of(seed + ": " + e);
                 }

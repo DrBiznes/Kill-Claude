@@ -41,6 +41,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.SPROUT.get(), SproutRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_KEY.get(), KeyCapRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.POPPER_SHELL.get(), PopperShellRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_MARK.get(), MarkRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_FRIEND.get(), FriendRenderer::new);
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);

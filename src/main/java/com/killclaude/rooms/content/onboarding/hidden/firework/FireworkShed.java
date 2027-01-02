@@ -254,6 +254,8 @@ public final class FireworkShed {
         p.enter(false);
         p.exit(8, 1, -27, Direction.EAST);
         Halls.mouth(s, -4, 1, -33, Direction.SOUTH);
+        // The end wall's own post stands where the last keg goes. Inside it, no burst could see the keg.
+        s.box(-6, 1, -32, -2, 5, -32, Sculpt.AIR);
         p.plug("store", -6, 1, -36, -2, 5, -36, PAPER);
         for (int i = 0; i < 8; i++) p.keg(-4, 1, -11 - i * 3);
         p.site.supply("gallery", -4, 1, -45, Direction.SOUTH, SupplyKind.MONEY);

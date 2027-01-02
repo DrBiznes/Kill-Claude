@@ -18,6 +18,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.6
+
+- **(fix)** The Firework Shed: a row of kegs runs to its end and tears the paper wall.
+- **The Party Popper:** its shells have modelled landing rings, a falling cracker and confetti.
+
 ## 0.2.5
 **Your first minutes**
 - **A new opening:** Claude's message, a talk on the quay, then the ranch and the gate.

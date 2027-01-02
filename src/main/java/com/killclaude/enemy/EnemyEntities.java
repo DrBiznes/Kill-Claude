@@ -361,6 +361,10 @@ public final class EnemyEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),
             () -> EntityType.Builder.<KeyCapEntity>of(KeyCapEntity::new, MobCategory.MISC).sized(KeyCapEntity.SIZE, KeyCapEntity.HEIGHT)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(20).build(KcIds.ATK_TUTORIAL_KEY.toString()));
+    /** Where The Party Popper's shells land: the ring, the shell and its confetti. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.killclaude.enemy.boss.PopperShellEntity>> POPPER_SHELL = ENTITY_TYPES.register("popper_shell",
+            () -> EntityType.Builder.<com.killclaude.enemy.boss.PopperShellEntity>of(com.killclaude.enemy.boss.PopperShellEntity::new, MobCategory.MISC).sized(4.6f, 0.5f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(20).build("popper_shell"));
     /** What The Concierge throws. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.killclaude.enemy.boss.SuitcaseEntity>> SUITCASE = ENTITY_TYPES.register("suitcase",
             () -> EntityType.Builder.<com.killclaude.enemy.boss.SuitcaseEntity>of(com.killclaude.enemy.boss.SuitcaseEntity::new, MobCategory.MISC).sized(0.9f, 0.45f)
